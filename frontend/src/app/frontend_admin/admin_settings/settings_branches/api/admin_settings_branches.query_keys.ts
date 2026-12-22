@@ -1,12 +1,25 @@
 export interface AdminSettingsBranchesQueryScope {
+  role?: string | null;
   libraryId?: string | null;
   branchId?: string | null;
+  userId?: string | null;
+}
+
+export function buildSettingsBranchesScopeKey(scope?: AdminSettingsBranchesQueryScope): string {
+  return [
+    scope?.role ?? 'admin',
+    scope?.libraryId ?? '',
+    scope?.branchId ?? 'all',
+    scope?.userId ?? '',
+  ].join('|');
 }
 
 function normalizeScope(scope?: AdminSettingsBranchesQueryScope) {
   return {
+    role: scope?.role ?? 'admin',
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? 'all',
+    userId: scope?.userId ?? null,
   };
 }
 

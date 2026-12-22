@@ -1,84 +1,82 @@
 'use client';
+// RESPONSIBILITY: Main orchestrator view for attendance_daily composing header, tabs, filters, KPIs, roster, and turnover queue.
 
 import { ManagerAttendanceDailyLoadingState } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_empty_states/ManagerAttendanceDailyLoadingState';
 import { ManagerAttendanceDailyHeaderBanner } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyHeaderBanner';
 import { ManagerAttendanceDailyKpis } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyKpis';
+import { ManagerAttendanceDailySectionErrorBoundary } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailySectionErrorBoundary';
 import { ManagerAttendanceDailyTable } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyTable';
 import { ManagerAttendanceDailyToolbar } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyToolbar';
 import { ManagerAttendanceDailyFloorTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_widgets/ManagerAttendanceDailyFloorTurnoverQueue';
 import { MANAGER_ATTENDANCE_DAILY_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
+import { MANAGER_ATTENDANCE_DAILY_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_daily/constants/ManagerAttendanceDailyConstants';
 import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyData';
+import { useManagerAttendanceDailyDebounce } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyDebounce';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
-import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
-import { Save } from 'lucide-react';
+import {
+  exportManagerAttendanceDailyCsv,
+  formatDailyLocalIsoDate,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import {
+  resolveDailyAttendanceErrorMessage,
+  type DailyAttendanceErrorKey,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyErrorHelpers';
+import { Loader2, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-function toLocalDateInputValue(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 export default function ManagerAttendanceDailyPage({ view, id, name, phone, smartId }: ManagerAttendanceDailyMainProps) {
-  const tManagerUi = useTranslations('manager.manager_attendance.ui');
-  const todayStr = toLocalDateInputValue(new Date());
-  const yesterdayDate = new Date();
-  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yesterdayStr = toLocalDateInputValue(yesterdayDate);
+  const tUi = useTranslations('manager.manager_attendance.ui');
+  const tErrors = useTranslations('manager.manager_attendance.errors');
+  const todayStr = formatDailyLocalIsoDate(new Date());
+  const yest = new Date();
+  yest.setDate(yest.getDate() - 1);
+  const yesterdayStr = formatDailyLocalIsoDate(yest);
 
   const [activeTab, setActiveTab] = useState<'roster' | 'turnover'>('roster');
   const [date, setDate] = useState(() => todayStr);
   const [shift, setShift] = useState('All');
-  const {
-    students,
-    setStatus,
-    setField,
-    evictOverstay: handleEvictOverstay,
-    updateTurnoverRecord,
-    saveAttendance,
-    refetchRoster,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-  } = useManagerAttendanceDailyData(date);
   const [searchQuery, setSearchQuery] = useState(() => smartId ?? name ?? phone ?? '');
+  const debouncedSearch = useManagerAttendanceDailyDebounce(searchQuery, MANAGER_ATTENDANCE_DAILY_LIMITS.DEBOUNCE_MS);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  const shiftLabels: Record<string, string> = {
-    Morning: tManagerUi('morning'),
-    Afternoon: tManagerUi('afternoon'),
-    Evening: tManagerUi('evening'),
-  };
-  const shiftLabel = (value: string) => (value === 'All' ? tManagerUi('all') : shiftLabels[value] ?? value);
+  const data = useManagerAttendanceDailyData(date);
 
-  const handleSyncAttendance = async () => {
-    const res = await refetchRoster();
+  const shiftLabel = (value: string) => {
+    const map: Record<string, string> = {
+      All: tUi('all'),
+      Morning: tUi('morning'),
+      Afternoon: tUi('afternoon'),
+      Evening: tUi('evening'),
+      Night: tUi('night'),
+      'Full Day': tUi('full_day'),
+    };
+    return map[value] ?? value;
+  };
+
+  const handleSync = async () => {
+    const res = await data.refetchRoster();
     if (res.isError) {
-      toast.error(res.error instanceof Error ? res.error.message : 'Failed to synchronize attendance register', {
+      toast.error(resolveDailyAttendanceErrorMessage(res.error, (k: DailyAttendanceErrorKey) => tErrors(k)), {
         id: 'attendance-daily-sync',
       });
       return;
     }
-    toast.success('Attendance roster synchronized with server database', {
-      id: 'attendance-daily-sync',
-    });
+    toast.success(tUi('toast_sync_success'), { id: 'attendance-daily-sync' });
   };
 
   const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return students.filter((s) => {
-      const matchShift = shift === 'All' || s.shift === shift;
+    const q = debouncedSearch.trim().toLowerCase();
+    return data.students.filter((s) => {
+      const matchShift = shift === 'All' || s.shift.toLowerCase().includes(shift.toLowerCase());
       const matchSearch = !q || s.name.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return matchShift && matchSearch;
     });
-  }, [students, shift, searchQuery]);
+  }, [data.students, shift, debouncedSearch]);
 
   const totalRows = filtered.length;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
@@ -93,171 +91,120 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const late = filtered.filter((s) => s.status === 'late').length;
 
   const handleSendAlert = (student: Student) => {
-    toast.success(
-      `Absentee warning notice dispatched to ${student.name} (${student.smartId}) for ${student.consecutiveAbsent} consecutive days!`,
-      { id: `attendance-absent-alert-${student.id}` }
-    );
+    toast.info(tUi('toast_use_absentee_report', { name: student.name }), {
+      id: `attendance-absent-alert-${student.id}`,
+    });
   };
 
-  const dateLabel = useMemo(() => {
-    if (date === todayStr) return 'Today';
-    if (date === yesterdayStr) return 'Yesterday';
-    return date;
-  }, [date, todayStr, yesterdayStr]);
+  const dateLabel = date === todayStr ? tUi('date_today') : date === yesterdayStr ? tUi('date_yesterday') : date;
 
   const handleExportCsv = () => {
-    exportManagerAttendanceDailyCsv(filtered, dateLabel);
-    toast.success('Attendance register exported to CSV', { id: 'attendance-daily-export-csv' });
+    exportManagerAttendanceDailyCsv(filtered, dateLabel, [
+      tUi('col_smart_id'), tUi('col_name'), tUi('col_shift'), tUi('col_status'), tUi('in'), tUi('out'),
+    ]);
+    toast.success(tUi('toast_csv_exported'), { id: 'attendance-daily-export-csv' });
   };
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
-    toast.success('Daily attendance register sent to printer / PDF', { id: 'attendance-daily-print' });
-  };
-
-  const handleSaveAttendance = async () => {
-    await saveAttendance(dateLabel, marked);
+    toast.success(tUi('toast_print_sent'), { id: 'attendance-daily-print' });
   };
 
   const turnoverCount = useMemo(
-    () =>
-      students.filter(
-        (s) => Boolean(s.isOverstay) || (s.status === 'present' && Boolean(s.outTime) && s.outTime !== '—'),
-      ).length,
-    [students],
+    () => data.students.filter((s) => Boolean(s.isOverstay) || (s.status === 'present' && Boolean(s.outTime) && s.outTime !== '—')).length,
+    [data.students],
   );
 
-  if (isLoading && students.length === 0) {
-    return <ManagerAttendanceDailyLoadingState />;
-  }
+  if (data.isLoading && data.students.length === 0) return <ManagerAttendanceDailyLoadingState />;
 
   return (
     <div className="space-y-6 w-full max-w-full" data-route-view={view} data-route-id={id}>
-      {isError && students.length === 0 && (
-        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-danger-text">{error ?? 'Failed to load daily attendance roster.'}</span>
-          <button
-            type="button"
-            onClick={() => void handleSyncAttendance()}
-            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
-          >
-            Retry
+      {data.isError && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger-text">{data.error ?? tErrors('LOAD_FAILED')}</span>
+          <button type="button" onClick={() => void handleSync()} className="min-h-11 px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
+            {tErrors('RETRY')}
           </button>
         </div>
       )}
 
       <ManagerAttendanceDailyHeaderBanner
-        title={tManagerUi('daily_attendance')}
-        subtitle={tManagerUi('mark_attendance_for_all_enrolled_students_by_shift')}
-        isSyncing={isFetching}
-        onSync={() => void handleSyncAttendance()}
+        title={tUi('daily_attendance')}
+        subtitle={tUi('mark_attendance_for_all_enrolled_students_by_shift')}
+        isSyncing={data.isFetching}
+        isExportingServerCsv={data.isExportingCsv}
+        onSync={() => void handleSync()}
         onExportCsv={handleExportCsv}
+        onExportServerCsv={() => void data.exportServerCsv()}
         onPrint={handlePrint}
       />
 
-      {/* ── View Mode Tabs ── */}
-      <div className="flex items-center gap-3 border-b border-border">
+      <div role="tablist" className="flex items-center gap-4 border-b border-border overflow-x-auto">
         <button
-          type="button"
-          onClick={() => setActiveTab('roster')}
-          className={`pb-3 px-1 text-sm font-semibold border-b-2 motion-safe:transition-all cursor-pointer ${
-            activeTab === 'roster' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-primary'
+          type="button" role="tab" aria-selected={activeTab === 'roster'} onClick={() => setActiveTab('roster')}
+          className={`min-h-11 pb-2 px-1 text-sm font-semibold border-b-2 whitespace-nowrap cursor-pointer ${
+            activeTab === 'roster' ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-text-primary'
           }`}
         >
-          {tManagerUi('roster_tab')}
+          {tUi('roster_tab')}
         </button>
-        <Link
-          href={MANAGER_ATTENDANCE_DAILY_ROUTES.monthlyHistory}
-          className="flex items-center gap-1.5 pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-text-secondary hover:text-primary motion-safe:transition-all cursor-pointer"
-        >
-          <span>Monthly Attendance History</span>
+        <Link href={MANAGER_ATTENDANCE_DAILY_ROUTES.monthlyHistory} className="inline-flex min-h-11 items-center pb-2 px-1 text-sm font-semibold border-b-2 border-transparent text-text-secondary hover:text-text-primary whitespace-nowrap">
+          {tUi('monthly_history_tab')}
         </Link>
         <button
-          type="button"
-          onClick={() => setActiveTab('turnover')}
-          className={`flex items-center gap-1.5 pb-3 px-1 text-sm font-semibold border-b-2 motion-safe:transition-all cursor-pointer ${
-            activeTab === 'turnover' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-primary'
+          type="button" role="tab" aria-selected={activeTab === 'turnover'} onClick={() => setActiveTab('turnover')}
+          className={`inline-flex min-h-11 items-center gap-1.5 pb-2 px-1 text-sm font-semibold border-b-2 whitespace-nowrap cursor-pointer ${
+            activeTab === 'turnover' ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-text-primary'
           }`}
         >
-          <span>{tManagerUi('turnover_queue_tab')}</span>
-          <span className="rounded-full bg-danger-bg text-danger border border-border px-2 py-0.5 text-xs font-bold">{turnoverCount}</span>
+          <span>{tUi('turnover_queue_tab')}</span>
+          <span className="rounded-full bg-danger-bg text-danger-text border border-danger px-2 py-0.5 text-xs font-bold">{turnoverCount}</span>
         </button>
       </div>
 
       {activeTab === 'turnover' ? (
-        <ManagerAttendanceDailyFloorTurnoverQueue
-          students={students}
-          onTurnoverAction={updateTurnoverRecord}
-        />
+        <ManagerAttendanceDailySectionErrorBoundary sectionName="turnover" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
+          <ManagerAttendanceDailyFloorTurnoverQueue students={data.students} isBusy={data.isMarking} onTurnoverAction={data.updateTurnoverRecord} />
+        </ManagerAttendanceDailySectionErrorBoundary>
       ) : (
         <>
-          <ManagerAttendanceDailyToolbar
-            date={date}
-            setDate={setDate}
-            todayStr={todayStr}
-            yesterdayStr={yesterdayStr}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            shift={shift}
-            setShift={setShift}
-            present={present}
-            absent={absent}
-            late={late}
-            startItem={startItem}
-            endItem={endItem}
-            totalRows={totalRows}
-            dateLabel={dateLabel}
-            onExportCsv={handleExportCsv}
-            onResetPage={() => setPage(0)}
-          />
+          <ManagerAttendanceDailySectionErrorBoundary sectionName="toolbar" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
+            <ManagerAttendanceDailyToolbar
+              date={date} setDate={setDate} todayStr={todayStr} yesterdayStr={yesterdayStr}
+              searchQuery={searchQuery} setSearchQuery={setSearchQuery} shift={shift} setShift={setShift}
+              shiftOptions={Array.from(new Set(data.students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
+              present={present} absent={absent} late={late} startItem={startItem} endItem={endItem} totalRows={totalRows}
+              onExportCsv={handleExportCsv} onResetPage={() => setPage(0)}
+            />
+          </ManagerAttendanceDailySectionErrorBoundary>
 
-          <ManagerAttendanceDailyKpis
-            filtered={filtered}
-            dateLabel={dateLabel}
-            shift={shift}
-            shiftLabel={shiftLabel}
-            present={present}
-            absent={absent}
-            late={late}
-            marked={marked}
-          />
+          <ManagerAttendanceDailySectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
+            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shift} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} />
+          </ManagerAttendanceDailySectionErrorBoundary>
 
-          <ManagerAttendanceDailyTable
-            filtered={filtered}
-            paginatedStudents={paginatedStudents}
-            shift={shift}
-            shiftLabel={shiftLabel}
-            dateLabel={dateLabel}
-            totalRows={totalRows}
-            startItem={startItem}
-            endItem={endItem}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
-            page={page}
-            setPage={setPage}
-            pageCount={pageCount}
-            effectivePage={effectivePage}
-            onStatusChange={setStatus}
-            onFieldChange={setField}
-            onSendAlert={handleSendAlert}
-            onEvictOverstay={handleEvictOverstay}
-          />
+          <ManagerAttendanceDailySectionErrorBoundary sectionName="table" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
+            <ManagerAttendanceDailyTable
+              filtered={filtered} paginatedStudents={paginatedStudents} shift={shift} shiftLabel={shiftLabel} dateLabel={dateLabel}
+              totalRows={totalRows} startItem={startItem} endItem={endItem} pageSize={pageSize} setPageSize={setPageSize}
+              page={page} setPage={setPage} pageCount={pageCount} effectivePage={effectivePage}
+              onStatusChange={data.setStatus} onFieldChange={data.setField} onMarkOut={data.markOut} onSendAlert={handleSendAlert}
+              onEvictOverstay={(student) => void data.evictOverstay(student)}
+            />
+          </ManagerAttendanceDailySectionErrorBoundary>
 
-          {/* ── Sticky Save Bar ── */}
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-md flex items-center justify-between gap-4">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs text-text-secondary">
-              <strong className="text-primary font-bold">{marked}</strong> {tManagerUi('of')}{' '}
-              <strong className="text-primary font-bold">{filtered.length}</strong>{' '}
-              {tManagerUi('in_the_local_preview_for')}{' '}
-              <strong className="text-primary font-bold">{date}</strong>
+              {tUi('save_bar_summary', { marked, total: filtered.length, date })}
             </p>
             <button
               type="button"
-              onClick={handleSaveAttendance}
-              className="mgr-btn-primary px-4 py-2 rounded-xl text-xs font-semibold shadow-sm inline-flex items-center gap-1.5"
+              disabled={data.isSaving}
+              onClick={() => void data.saveAttendance(dateLabel, marked)}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-90 disabled:opacity-50 cursor-pointer"
               data-testid="manager-engagement-attendance-save"
             >
-              <Save size={14} /> Save Attendance
+              {data.isSaving ? <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Save size={16} strokeWidth={2} aria-hidden="true" />}
+              <span>{data.isSaving ? tUi('saving_btn') : tUi('save_attendance_btn')}</span>
             </button>
           </div>
         </>

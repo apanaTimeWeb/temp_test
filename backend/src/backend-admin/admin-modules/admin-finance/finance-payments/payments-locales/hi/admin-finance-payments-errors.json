@@ -1,1 +1,8 @@
-{}
+{
+  "errors.admin_finance_payments.unauthorized": "Payment record ya reverse karne ke liye login zaroori hai.",
+  "errors.admin_finance_payments.validationFailed": "Kripya payment ki jaankari check karke dobara try karein.",
+  "errors.admin_finance_payments.notFound": "Payment ya member nahi mila.",
+  "errors.admin_finance_payments.conflict": "Yeh payment request maujooda receipt ya payment status se takra rahi hai.",
+  "errors.admin_finance_payments.databaseUnavailable": "Payments service abhi uplabdh nahi hai.",
+  "errors.admin_finance_payments.transactionFailed": "Payment request poori nahi ho saki. Kripya dobara try karein."
+}

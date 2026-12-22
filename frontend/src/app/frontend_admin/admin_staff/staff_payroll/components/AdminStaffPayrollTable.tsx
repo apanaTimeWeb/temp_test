@@ -17,9 +17,11 @@ interface Props {
 type PayrollSortField = 'staffName' | 'branchName' | 'baseSalary' | 'allowances' | 'deductions' | 'netPayable' | 'status';
 
 function getInitials(name: string): string {
-  if (!name) return 'ST';
-  const parts = name.trim().split(/\s+/);
-  return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return 'ST';
+  const last = parts[parts.length - 1];
+  return parts.length === 1 || !last ? first.slice(0, 2).toUpperCase() : `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }
 
 function getRoleBadge(role: string): string {
@@ -80,7 +82,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-micro font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -108,7 +110,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="border-b border-border bg-surface text-micro font-bold uppercase tracking-wider text-text-secondary">
+          <thead className="border-b border-border bg-surface text-xs font-bold uppercase tracking-wider text-text-secondary">
             <tr>
               {renderSortableHeader('staffName', t('COL_STAFF'))}
               {renderSortableHeader('branchName', t('COL_BRANCH'))}
@@ -117,8 +119,8 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
               {renderSortableHeader('deductions', t('COL_DEDUCTIONS'), 'right')}
               {renderSortableHeader('netPayable', t('COL_NET_PAYABLE'), 'right')}
               {renderSortableHeader('status', t('COL_STATUS'))}
-              <th className="px-3.5 py-2.5 whitespace-nowrap text-micro font-bold uppercase tracking-wider text-text-secondary">{t('COL_PAYMENT_INFO')}</th>
-              <th className="px-3.5 py-2.5 text-right whitespace-nowrap text-micro font-bold uppercase tracking-wider text-text-secondary">{t('COL_ACTIONS')}</th>
+              <th className="px-3.5 py-2.5 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COL_PAYMENT_INFO')}</th>
+              <th className="px-3.5 py-2.5 text-right whitespace-nowrap text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COL_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -129,15 +131,15 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
               return (
                 <tr key={r.id} className="motion-safe:transition-colors hover:bg-surface-hover">
                   <td className="px-3.5 py-2.5 font-medium">
-                    <div className="flex items-center gap-2.5 min-w-[190px]">
+                    <div className="flex items-center gap-2.5 min-w-48">
                       <div className="h-8 w-8 rounded-full bg-info-bg border border-info flex items-center justify-center text-info-text font-bold text-xs shrink-0 shadow-inner">
                         {getInitials(r.staffName)}
                       </div>
                       <div className="min-w-0">
                         <span className="font-bold text-xs text-text-primary block truncate">{r.staffName}</span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="font-mono text-micro text-text-secondary font-medium">{r.staffId}</span>
-                          <span className={`text-micro font-medium border px-1.5 py-0.5 rounded-md truncate max-w-[120px] ${getRoleBadge(r.role)}`}>{r.role}</span>
+                          <span className="font-mono text-xs text-text-secondary font-medium">{r.staffId}</span>
+                          <span className={`text-xs font-medium border px-1.5 py-0.5 rounded-md truncate max-w-32 ${getRoleBadge(r.role)}`}>{r.role}</span>
                         </div>
                       </div>
                     </div>
@@ -151,7 +153,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs text-success-text font-bold whitespace-nowrap">+{formatAdminStaffPayrollCurrency(r.allowances)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs whitespace-nowrap">
                     {r.deductions > 0 ? <span className="font-bold text-danger-text">-{formatAdminStaffPayrollCurrency(r.deductions)}</span> : <span className="text-text-secondary font-normal">{formatAdminStaffPayrollCurrency(0)}</span>}
-                    {r.advanceSalaryDeduction > 0 && <div className="text-micro text-text-secondary font-sans font-normal mt-0.5">({t('ADV_PREFIX')}: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
+                    {r.advanceSalaryDeduction > 0 && <div className="text-xs text-text-secondary font-sans font-normal mt-0.5">({t('ADV_PREFIX')}: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                     <span className="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-success-bg border border-success font-mono text-xs font-bold text-success-text shadow-xs">{formatAdminStaffPayrollCurrency(r.netPayable)}</span>
@@ -166,12 +168,12 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                     {isDisbursed ? (
                       <div className="text-xs space-y-0.5">
                         <span className="inline-flex items-center gap-1 font-semibold text-text-primary"><CreditCard size={12} className="text-success-text" /><span>{r.paymentMethod?.replace('_', ' ')}</span></span>
-                        {r.transactionRef && <span className="block font-mono text-micro text-text-secondary truncate max-w-[130px]">{r.transactionRef}</span>}
+                        {r.transactionRef && <span className="block font-mono text-xs text-text-secondary truncate max-w-36">{r.transactionRef}</span>}
                       </div>
                     ) : r.status === 'PENDING' ? (
-                      <span className="inline-flex items-center gap-1 text-micro text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>{t('AWAITING_AUTH')}</span></span>
+                      <span className="inline-flex items-center gap-1 text-xs text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>{t('AWAITING_AUTH')}</span></span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-micro text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>{t('HOLD_REVIEW')}</span></span>
+                      <span className="inline-flex items-center gap-1 text-xs text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>{t('HOLD_REVIEW')}</span></span>
                     )}
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">

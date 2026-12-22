@@ -1,13 +1,16 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for communication notices.
-// FLOW: AdminCommunicationNoticesCommandController | AdminCommunicationNoticesQueryController | AdminCommunicationNoticesService -> AdminCommunicationNoticeCreateDto
+// RESPONSIBILITY: Validated DTOs with strict YYYY-MM-DD and Swagger metadata for communication notices.
+// FLOW: controllers | service -> admin-communication-notices.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { ADMIN_NOTICE_PRIORITY_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
+import {
+  ADMIN_COMMUNICATION_NOTICES_DATE_RE,
+  ADMIN_NOTICE_PRIORITY_VALUES,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
 
 import type { AdminNoticePriorityType } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 
@@ -21,18 +24,18 @@ export class AdminCommunicationNoticeCreateDto {
   @IsUUID()
   superadminNoticeId?: string;
 
-  @ApiProperty({ example: 'Holiday Notice - Independence Day' })
+  @ApiProperty({ example: 'Holiday Notice - Independence Day', maxLength: 160 })
   @IsString()
   @MaxLength(160)
   title!: string;
 
-  @ApiProperty({ example: 'All study halls remain open on regular timings.' })
+  @ApiProperty({ example: 'All study halls remain open on regular timings.', maxLength: 4000 })
   @IsString()
   @MaxLength(4000)
   message!: string;
 
-  @ApiProperty({ example: '2026-12-31' })
-  @IsDateString()
+  @ApiProperty({ example: '2026-12-31', description: 'YYYY-MM-DD' })
+  @Matches(ADMIN_COMMUNICATION_NOTICES_DATE_RE, { message: 'validTill must be YYYY-MM-DD' })
   validTill!: string;
 
   @ApiPropertyOptional({ enum: ADMIN_NOTICE_PRIORITY_VALUES })
@@ -40,10 +43,12 @@ export class AdminCommunicationNoticeCreateDto {
   @IsIn(ADMIN_NOTICE_PRIORITY_VALUES)
   priority?: AdminNoticePriorityType;
 
-  @ApiPropertyOptional({ example: ['WHATSAPP', 'EMAIL'] })
+  @ApiPropertyOptional({ example: ['WHATSAPP', 'EMAIL'], type: [String] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(10)
   @IsString({ each: true })
+  @MaxLength(24, { each: true })
   channels?: string[];
 }
 
@@ -53,21 +58,21 @@ export class AdminCommunicationNoticeUpdateDto {
   @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
   @IsString()
   @MaxLength(160)
   title?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 4000 })
   @IsOptional()
   @IsString()
   @MaxLength(4000)
   message?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: '2026-12-31', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_COMMUNICATION_NOTICES_DATE_RE, { message: 'validTill must be YYYY-MM-DD' })
   validTill?: string;
 
   @ApiPropertyOptional({ enum: ADMIN_NOTICE_PRIORITY_VALUES })
@@ -78,7 +83,9 @@ export class AdminCommunicationNoticeUpdateDto {
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(10)
   @IsString({ each: true })
+  @MaxLength(24, { each: true })
   channels?: string[];
 }
 
@@ -98,7 +105,7 @@ export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {
   @IsIn(['true', 'false'])
   activeOnly?: 'true' | 'false';
 
-  @ApiPropertyOptional({ description: 'Search by notice title, message, or branch name' })
+  @ApiPropertyOptional({ description: 'Search by notice title, message, or branch name', maxLength: 160 })
   @IsOptional()
   @IsString()
   @MaxLength(160)

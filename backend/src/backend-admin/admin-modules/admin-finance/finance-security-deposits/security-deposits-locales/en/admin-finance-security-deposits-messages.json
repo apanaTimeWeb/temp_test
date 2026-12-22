@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "admin_finance_deposits": {
+      "listed": "Security deposits loaded successfully.",
+      "created": "Security deposit recorded successfully.",
+      "settled": "Security deposit updated successfully."
+    }
+  }
+}

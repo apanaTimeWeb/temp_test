@@ -1,73 +1,22 @@
 # Manager dashboard-overview Frozen API & Event Contract
 
-Base path: `/api/v1/manager/dashboard/overview` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
+Base paths: `/api/v1/manager/dashboard/overview`, `/api/v1/manager/overview`, `/api/v1/manager/dashboard` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
 
-## Public HTTP Endpoints
-### 1. `GET /api/v1/manager/dashboard/overview`
-- **Handler**: `ManagerDashboardOverviewQueryController.getOverview` → `ManagerDashboardOverviewService.getOverview()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (5 Pure Read-Only GET Routes)
+1. `GET /` — Full overview payload (KPIs, seat map, action items, recent admissions/enquiries, live shift, cash drawer, operational alerts, birthdays)
+2. `GET /kpis` — Overview KPI projection
+3. `GET /recent-activity` — Recent admissions & enquiries projection
+4. `GET /occupancy-summary` — Seat occupancy projection
+5. `GET /quick-stats` — Quick action stats projection
 
-### 2. `GET /api/v1/manager/dashboard/overview/kpis`
-- **Handler**: `ManagerDashboardOverviewQueryController.getKpis` → `ManagerDashboardOverviewService.getOverview()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### Query Parameters
+- `branchId?` (UUID, verified against JWT `actorBranchId` and `public.branches`)
+- `timeRange?` (`today | this_week | week | this_month | month | custom`)
+- `startDate?`, `endDate?` (valid `YYYY-MM-DD`, `startDate <= endDate`)
+- `format?` (`json | rag` — RAG wraps response in `ApiSuccess` envelope and recursively strips PII keys from nested arrays!)
 
-### 3. `GET /api/v1/manager/dashboard/overview/recent-activity`
-- **Handler**: `ManagerDashboardOverviewQueryController.getRecentActivity` → `ManagerDashboardOverviewService.getOverview()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 4. `GET /api/v1/manager/dashboard/overview/occupancy-summary`
-- **Handler**: `ManagerDashboardOverviewQueryController.getOccupancySummary` → `ManagerDashboardOverviewService.getOverview()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 5. `GET /api/v1/manager/dashboard/overview/quick-stats`
-- **Handler**: `ManagerDashboardOverviewQueryController.getQuickStats` → `ManagerDashboardOverviewService.getOverview()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### Response Body (`ApiSuccess<ManagerDashboardOverviewDomain>`)
+- Matches FE `ManagerDashboardOverviewDataSchema` 1:1 (`cashDrawer` minor units parsed via `BigInt` from `::bigint::text`).
 
 ## Emitted Domain Events
-### `manager.dashboard.overview.loaded`
-- Constant: `LOADED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+None (pure read-only module).

@@ -9,7 +9,7 @@ import { ThemeProvider } from 'next-themes';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback,useEffect,useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 /**
  * @description Owns the admin application shell only: provider, responsive sidebar, fixed header, and content offset.
@@ -42,7 +42,7 @@ export function AdminShellRoute({ children }: { children: ReactNode }) {
                 <div className="motion-safe:transition-opacity motion-safe:duration-base">{children}</div>
               </main>
             </div>
-            <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-body' }} />
+            <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-sm' }} />
           </div>
         </AdminBranchProvider>
       </AdminQueryProvider>

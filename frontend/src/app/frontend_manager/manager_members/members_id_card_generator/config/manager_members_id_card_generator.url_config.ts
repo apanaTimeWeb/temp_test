@@ -16,6 +16,7 @@ export const MANAGER_MEMBERS_ID_CARD_GENERATOR_ROUTES = {
 } as const;
 export const MANAGER_MEMBERS_ID_CARD_GENERATOR_API = {
   LIST: '/api/v1/manager/members/id-cards/candidates',
+  ISSUED_LIST: '/api/v1/manager/members/id-cards',
   DETAIL: (id: string) => `/api/v1/manager/members/id-cards/${encodeURIComponent(id)}`,
   ISSUE: '/api/v1/manager/members/id-cards',
   RECORD_PRINT: (id: string) => `/api/v1/manager/members/id-cards/${encodeURIComponent(id)}/print`,

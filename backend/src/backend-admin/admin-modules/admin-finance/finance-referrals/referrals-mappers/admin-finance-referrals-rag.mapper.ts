@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-referrals (Rule 117).
-// FLOW: AdminFinanceReferralsCommandController | AdminFinanceReferralsQueryController -> admin-finance-referrals-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-finance-referrals (Rule 117).
+// FLOW: AdminFinanceReferralsQueryController -> admin-finance-referrals-rag.mapper.ts -> RAG output
 
 export interface AdminFinanceReferralsRagDocument {
   readonly id: string;
@@ -10,7 +10,26 @@ export interface AdminFinanceReferralsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'referrerPhone', 'referrerEmail', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'referrerPhone',
+  'referrerEmail',
+  'referrerCode',
+  'referredMemberNames',
+  'mobile',
+  'contact',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'apiKey',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
+  'bankAccount',
+  'upiId',
+  'cardNumber',
 ]);
 
 export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFinanceReferralsRagDocument {
@@ -19,8 +38,9 @@ export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFi
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-finance-referrals-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-finance-referrals-${String(index)}`;
   const title =
+    (typeof rec.referrerName === 'string' && rec.referrerName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
@@ -29,7 +49,7 @@ export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFi
     id,
     source: 'admin-finance-referrals',
     title,
-    summary: 'admin-finance-referrals record ' + title,
+    summary: `admin-finance-referrals record ${title}`,
     metadata,
   };
 }

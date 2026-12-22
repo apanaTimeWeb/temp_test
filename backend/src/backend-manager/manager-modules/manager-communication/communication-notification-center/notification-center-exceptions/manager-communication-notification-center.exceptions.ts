@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Typed exceptions for manager notification center.
-// FLOW: ManagerCommunicationNotificationCenterRepository | ManagerCommunicationNotificationCenterService -> ManagerCommunicationNotificationValidationException -> HTTP error mapping
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -20,6 +20,21 @@ export class ManagerCommunicationNotificationValidationException extends HttpExc
   }
 }
 
+export class ManagerCommunicationNotificationForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_NOTIFICATION_CENTER_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_NOTIFICATION_CENTER_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_NOTIFICATION_CENTER_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_NOTIFICATION_CENTER_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class ManagerCommunicationNotificationNotFoundException extends HttpException {
   readonly errorCode = MANAGER_NOTIFICATION_CENTER_ERRORS.NOT_FOUND.errorCode;
 
@@ -31,6 +46,21 @@ export class ManagerCommunicationNotificationNotFoundException extends HttpExcep
         message: detail ?? MANAGER_NOTIFICATION_CENTER_ERRORS.NOT_FOUND.messageKey,
       },
       HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerCommunicationNotificationConflictException extends HttpException {
+  readonly errorCode = MANAGER_NOTIFICATION_CENTER_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_NOTIFICATION_CENTER_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_NOTIFICATION_CENTER_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_NOTIFICATION_CENTER_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

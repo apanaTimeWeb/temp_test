@@ -50,4 +50,19 @@ describe('managerAccountsExpensesAddExpenseModalSchema', () => {
       mode: 'cash',
     }).success).toBe(false);
   });
+
+  it('enforces backend DTO column width limits (category <= 80, description <= 255)', () => {
+    expect(managerAccountsExpensesAddExpenseModalSchema.safeParse({
+      category: 'C'.repeat(81),
+      description: 'Valid description',
+      amount: '100',
+      mode: 'cash',
+    }).success).toBe(false);
+    expect(managerAccountsExpensesAddExpenseModalSchema.safeParse({
+      category: 'Utilities',
+      description: 'D'.repeat(256),
+      amount: '100',
+      mode: 'cash',
+    }).success).toBe(false);
+  });
 });

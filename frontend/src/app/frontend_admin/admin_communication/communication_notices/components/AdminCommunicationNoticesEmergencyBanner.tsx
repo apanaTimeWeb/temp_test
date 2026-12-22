@@ -23,7 +23,7 @@ export function AdminCommunicationNoticesEmergencyBanner({
         </div>
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="rounded-full bg-danger text-on-primary px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider">
+            <span className="rounded-full bg-danger text-on-danger px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider">
               Network-Wide Emergency Alert Active
             </span>
             <span className="text-xs text-text-secondary font-mono">Scope: {targetBranch || 'All Branches'}</span>
@@ -35,7 +35,7 @@ export function AdminCommunicationNoticesEmergencyBanner({
       <button
         type="button"
         onClick={onRebroadcast}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-card-hover motion-safe:transition-all shadow-sm shrink-0 self-end sm:self-center"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-sm shrink-0 self-end sm:self-center"
       >
         <Send size={14} className="text-danger-text" />
         <span>Re-Broadcast Blast</span>

@@ -3,15 +3,31 @@
   "role": "manager",
   "domain": "manager-assets",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "EventPublisher",
+    "AuditLogger"
+  ],
+  "contracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "EventPublisher",
+    "AuditLogger"
+  ],
   "emittedEvents": [
-    "manager.assets.register.created",
-    "manager.assets.register.updated",
-    "manager.assets.register.deleted"
+    "ASSETS.REGISTER.CREATED",
+    "ASSETS.REGISTER.UPDATED",
+    "ASSETS.REGISTER.DELETED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

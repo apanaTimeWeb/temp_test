@@ -26,7 +26,7 @@ export function ManagerMembersDirectoryProfileFrozenBanner({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-info text-sm">Membership Currently Paused / Frozen</span>
-            <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-info-bg text-info border border-info">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-info-bg text-info border border-info">
               {leaveDetails?.days || 15} Days Leave
             </span>
           </div>
@@ -40,7 +40,7 @@ export function ManagerMembersDirectoryProfileFrozenBanner({
             <span className="font-semibold text-info">{leaveDetails?.reason || 'Home visit / Exams'}</span>
           </p>
           {leaveDetails?.notes && (
-            <p className="text-text-secondary text-micro mt-0.5 italic">Remarks: &quot;{leaveDetails.notes}&quot;</p>
+            <p className="text-text-secondary text-xs mt-0.5 italic">Remarks: &quot;{leaveDetails.notes}&quot;</p>
           )}
         </div>
       </div>

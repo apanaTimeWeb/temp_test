@@ -4,7 +4,7 @@ import { ManagerSeatsMatrixFreeSeatPanel } from '@/app/frontend_manager/manager_
 import { ManagerSeatsMatrixShiftRoster } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixShiftRoster';
 import { ManagerSeatsMatrixStudentProfileModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileModal';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { ArrowLeftRight, CheckCircle, LogOut, User, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 interface ManagerSeatsMatrixModalActionsTabProps {
   selectedSeat: SeatData;
   candidates?: RegisteredStudentCandidate[];
+  shifts?: SeatMatrixBranchShift[];
   isAssigning: boolean;
   setIsAssigning: (val: boolean) => void;
   studentName: string;
@@ -31,6 +32,7 @@ interface ManagerSeatsMatrixModalActionsTabProps {
 export function ManagerSeatsMatrixModalActionsTab({
   selectedSeat,
   candidates = [],
+  shifts = [],
   isAssigning,
   setIsAssigning,
   studentName,
@@ -54,6 +56,7 @@ export function ManagerSeatsMatrixModalActionsTab({
       <ManagerSeatsMatrixFreeSeatPanel
         selectedSeat={selectedSeat}
         candidates={candidates}
+        shifts={shifts}
         isAssigning={isAssigning}
         setIsAssigning={setIsAssigning}
         studentName={studentName}
@@ -96,7 +99,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-text-primary">Seat Under Maintenance</h3>
-              <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-surface text-text-secondary border border-border shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-surface text-text-secondary border border-border shrink-0">
                 {tManagerUi('maintenance')}
               </span>
             </div>
@@ -152,8 +155,8 @@ export function ManagerSeatsMatrixModalActionsTab({
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${
               selectedSeat.status === 'expiring'
-                ? 'bg-warning-bg text-warning border border-warning-border'
-                : 'bg-danger-bg text-danger border border-danger-border'
+                ? 'bg-warning-bg text-warning border border-warning'
+                : 'bg-danger-bg text-danger border border-danger'
             }`}
           >
             {selectedSeat.status === 'expiring' ? tManagerUi('expiring_soon') : tManagerUi('occupied')}
@@ -162,13 +165,13 @@ export function ManagerSeatsMatrixModalActionsTab({
 
         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border text-xs">
           <div className="p-2.5 rounded-lg bg-card border border-border">
-            <span className="text-micro text-text-secondary uppercase font-semibold block mb-0.5">
+            <span className="text-xs text-text-secondary uppercase font-semibold block mb-0.5">
               {tManagerUi('shift_469d5b')}
             </span>
             <span className="font-semibold text-text-primary">{shiftLabel}</span>
           </div>
           <div className="p-2.5 rounded-lg bg-card border border-border">
-            <span className="text-micro text-text-secondary uppercase font-semibold block mb-0.5">
+            <span className="text-xs text-text-secondary uppercase font-semibold block mb-0.5">
               {tManagerUi('expires')}
             </span>
             <span className={`font-semibold ${selectedSeat.status === 'expiring' ? 'text-danger font-bold' : 'text-text-primary'}`}>
@@ -178,7 +181,7 @@ export function ManagerSeatsMatrixModalActionsTab({
         </div>
       </div>
 
-      <ManagerSeatsMatrixShiftRoster selectedSeat={selectedSeat} />
+      <ManagerSeatsMatrixShiftRoster selectedSeat={selectedSeat} shifts={shifts} />
 
       <div className="space-y-2.5 pt-1">
         <div className="flex flex-wrap gap-2">

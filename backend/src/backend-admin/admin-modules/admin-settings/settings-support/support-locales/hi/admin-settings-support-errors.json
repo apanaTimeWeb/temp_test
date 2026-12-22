@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_settings_support": {
+      "validationFailed": "Support ticket request data sahi nahi hai.",
+      "unauthorized": "Login actor ID zaroori hai.",
+      "notFound": "Support ticket ya branch nahi mila.",
+      "idempotencyConflict": "Support ticket mein takraav hai.",
+      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
+      "transactionFailed": "Support ticket kaam poora nahi ho saka."
+    }
+  }
+}

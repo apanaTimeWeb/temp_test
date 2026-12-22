@@ -1,6 +1,6 @@
 'use client';
 
-import { ADMIN_ASSET_AMC_STATUSES, ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
+import { ADMIN_ASSET_AMC_STATUSES, ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 import type { AdminAssetAmcStatus, AdminAssetCategory } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { useTranslations } from 'next-intl';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -82,7 +82,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={assetCode}
             onChange={(e) => setAssetCode(e.target.value)}
             placeholder={tModal('ASSET_CODE_PLACEHOLDER')}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm uppercase font-mono"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary uppercase font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={tModal('NAME_PLACEHOLDER')}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -154,7 +154,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={locationWithinBranch}
             onChange={(e) => setLocationWithinBranch(e.target.value)}
             placeholder={tModal('LOCATION_PLACEHOLDER')}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -172,7 +172,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={purchaseCostRupees}
             onChange={(e) => setPurchaseCostRupees(e.target.value)}
             placeholder="48000"
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm font-mono"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -187,7 +187,7 @@ export function AdminAssetsRegisterAddFormFields({
             required
             value={purchaseDate}
             onChange={(e) => setPurchaseDate(e.target.value)}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -202,7 +202,7 @@ export function AdminAssetsRegisterAddFormFields({
             required
             value={warrantyExpiryDate}
             onChange={(e) => setWarrantyExpiryDate(e.target.value)}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -218,7 +218,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={vendorName}
             onChange={(e) => setVendorName(e.target.value)}
             placeholder={tModal('VENDOR_NAME_PLACEHOLDER')}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -234,7 +234,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={vendorContact}
             onChange={(e) => setVendorContact(e.target.value)}
             placeholder={tModal('VENDOR_CONTACT_PLACEHOLDER')}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -247,7 +247,7 @@ export function AdminAssetsRegisterAddFormFields({
             id="modal-asset-amcstatus"
             value={amcStatus}
             onChange={(e) => setAmcStatus(e.target.value as AdminAssetAmcStatus)}
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {ADMIN_ASSET_AMC_STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -268,7 +268,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={serialNumber}
             onChange={(e) => setSerialNumber(e.target.value)}
             placeholder="FTKF50TV16U-001"
-            className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm font-mono"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
       </div>
@@ -284,7 +284,7 @@ export function AdminAssetsRegisterAddFormFields({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="e.g. Free 4th quarter servicing included by vendor"
-          className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+          className="w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         />
       </div>
     </>

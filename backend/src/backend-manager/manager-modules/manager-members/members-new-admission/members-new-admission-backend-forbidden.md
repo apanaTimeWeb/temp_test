@@ -1,27 +1,12 @@
-# Manager members-new-admission Forbidden Invariants & Anti-Patterns
+# Manager members-new-admission Forbidden Practices
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (members-alumni, members-directory, members-enquiries, members-group-admission, members-id-card-generator, members-referral-bonus) from members-new-admission.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: members-new-admission can no longer be compiled/repaired in isolation and a change in a sibling silently alters members-new-admission behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-members/common/`, `manager-members/shared/` or loose business files at the manager-members root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerMembersNewAdmissionRepositoryBase (tables admin_membership_plans, admin_shifts, admin_seats, admin_lockers) from controllers such as ManagerMembersNewAdmissionCommandController; only services of members-new-admission may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside members-new-admission's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never emit event names as inline strings; use the constants (`manager.members.new_admission.created`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+1. Never import sibling sub-modules (`members-alumni`, `members-directory`, `members-enquiries`, `members-group-admission`, `members-id-card-generator`, `members-referral-bonus`).
+2. Never use relative imports, barrel `index.ts`, `any`, `@ts-ignore`, `require()`, `console.*`, `process.env`, or raw numeric HTTP status literals.
+3. Never silently coerce invalid `paymentMode` values to `'CASH'` (strict `400` validation required).
+4. Never trust client `libraryId` / `x-library-id` or allow cross-branch options, coupon validation, referrer lookup, enquiry conversion, seat/locker writes, or admission (`403` required).
+5. Never exceed live PG widths (`gender <= 24`, `department <= 80`) or cast minor units to `int` / compute coupon discounts with floats (`BigInt` required).
+6. Never use `CURRENT_DATE`, server UTC clock, or `Date.now()` receipts; always resolve tenant `businessDate` from `public.libraries.timezone`.
+7. Never write fake `revision` updates on tables without `revision` (`manager_seat_allocation_history`, `manager_member_subscriptions`, `manager_payment_promises`) or omit explicit PG enum casts.
+8. Never emit unregistered event names (`manager.members.new_admission.created`).
+9. Never expose PII (`referrers`, `name`, `phone`, `email`, `libraryId`, secrets) in `?format=rag` responses or `audit_logs`.
+10. Never use Devanagari in locale JSONs, exceed 200 lines in non-test `.ts` files, or omit 2-line headers.

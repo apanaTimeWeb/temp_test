@@ -1,5 +1,7 @@
 {
-  "errors": {
-    "manager_seats_history": {}
-  }
+  "MANAGER.SEATS_HISTORY.VALIDATION_FAILED": "Seat history filter data is invalid.",
+  "MANAGER.SEATS_HISTORY.FORBIDDEN": "Cross-branch seat history access is denied.",
+  "MANAGER.SEATS_HISTORY.NOT_FOUND": "Branch was not found.",
+  "MANAGER.SEATS_HISTORY.DATABASE_UNAVAILABLE": "Seat history database connection is unavailable.",
+  "MANAGER.SEATS_HISTORY.TRANSACTION_FAILED": "Could not load seat history records."
 }

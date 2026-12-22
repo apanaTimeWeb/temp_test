@@ -1,5 +1,13 @@
 {
   "errors": {
-    "manager_settings_security": {}
+    "manager_settings_security": {
+      "MANAGER.SECURITY.VALIDATION_FAILED": "Security settings request data galat ya adhoora hai.",
+      "MANAGER.SECURITY.UNAUTHORIZED": "Authentication ya valid actor zaroori hai.",
+      "MANAGER.SECURITY.FORBIDDEN": "Doosre branch ki security settings par access mana hai.",
+      "MANAGER.SECURITY.NOT_FOUND": "Maanga gaya session ya branch nahi mila.",
+      "MANAGER.SECURITY.CONFLICT": "Security record update mein conflict aaya hai.",
+      "MANAGER.SECURITY.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.SECURITY.TRANSACTION_FAILED": "Security operation poora nahi ho saka."
+    }
   }
 }

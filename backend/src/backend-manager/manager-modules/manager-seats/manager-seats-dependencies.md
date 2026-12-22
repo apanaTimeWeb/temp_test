@@ -1,26 +1,32 @@
 # Manager manager-seats Dependency Graph (Rule 49)
 
+Synced from live source on `2026-12-21`.
+
 ## Cross-domain code dependencies
-None. Sub-modules in this domain import no sibling or other-domain business code (verified by static import scan in each sub-module feature doc, Section 19).
+None. Sub-modules in this domain import no sibling or other-domain business code.
 
 ## Runtime event dependencies
-### Published
+### Published (registered in `src/core/event-registry.constants.ts`)
 | Sub-module | Event | Constant |
 |---|---|---|
-| seats-matrix | `manager.seats.matrix.allocated` | `ALLOCATED` |
-| seats-matrix | `manager.seats.matrix.released` | `RELEASED` |
+| seats-matrix | `ADMIN.MEMBERS_DIRECTORY.UPDATED` | `MEMBER_UPDATED` |
+| seats-matrix | `ADMIN.SEATS_MATRIX.SEAT_ALLOCATED` | `SEAT_ALLOCATED` |
+| seats-matrix | `ADMIN.SEATS_MATRIX.SEAT_CREATED` | `SEAT_CREATED` |
+| seats-matrix | `ADMIN.SEATS_MATRIX.SEAT_VACATED` | `SEAT_VACATED` |
+| seats-matrix | `ADMIN.SEATS_MATRIX.SHIFT_UPDATED` | `SHIFT_UPDATED` |
+| seats-matrix | `ADMIN.SEATS_MATRIX.STATUS_UPDATED` | `STATUS_UPDATED` |
 
 ### Consumed
 No event consumers are declared by any sub-module in this domain.
 
 ## Host/core contracts per sub-module
-| Sub-module | Declared host contracts |
+| Sub-module | Declared host contracts (`contracts/required-core-contracts.json`) |
 |---|---|
-| seats-history | none |
-| seats-matrix | none |
+| seats-history | 6: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
+| seats-matrix | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
 
 ## External packages per sub-module
 | Sub-module | Packages |
 |---|---|
-| seats-history | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-validator`, `node:crypto`, `typeorm` |
+| seats-history | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |
 | seats-matrix | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm` |

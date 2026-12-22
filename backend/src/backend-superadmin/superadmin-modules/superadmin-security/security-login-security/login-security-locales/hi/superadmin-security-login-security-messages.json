@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "getPolicySuccess": "Login security policy safaltapoorvak prapt hui.",
+    "updatePolicySuccess": "Login security policy safaltapoorvak update ho gayi.",
+    "listLockedSuccess": "Locked accounts safaltapoorvak prapt hue.",
+    "unlockSuccess": "Locked account safaltapoorvak unlock ho gaya.",
+    "recoverySentSuccess": "Recovery link dispatch safaltapoorvak record ho gaya."
+  }
+}

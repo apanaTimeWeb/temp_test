@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Command controller for analytics security reports & export (Rule 48, ISSUE-036).
+// RESPONSIBILITY: Command controller for analytics security reports & export (Rule 48, Rule 103, ISSUE-036).
 // FLOW: HTTP request -> SuperadminValidationPipe -> SuperadminAnalyticsSecurityReportsCommandController -> SuperadminAnalyticsSecurityReportsService -> response envelope
 
 import { Body, Controller, HttpStatus, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
@@ -12,6 +12,7 @@ import {
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-constants/superadmin-analytics-security-reports-constants.js';
@@ -19,22 +20,30 @@ import { SuperadminAnalyticsSecurityReportsCommandResponseDto } from '@/backend-
 import { SuperadminAnalyticsSecurityReportsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-dto/superadmin-analytics-security-reports-filter.dto.js';
 import { SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-dto/superadmin-analytics-security-reports-security-report-export-request.dto.js';
 import { SuperadminAnalyticsSecurityReportsSecurityReportOverviewResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-dto/superadmin-analytics-security-reports-security-report-overview-response.dto.js';
-import {
-  SuperadminAnalyticsSecurityReportsService,
-  type SecurityAnalyticsExportResult,
-  type SecurityAnalyticsReportOverview,
-} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-services/superadmin-analytics-security-reports.service.js';
+import { SuperadminAnalyticsSecurityReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-services/superadmin-analytics-security-reports.service.js';
+
+import type {
+  SecurityAnalyticsExportResult,
+  SecurityAnalyticsReportOverview,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-types/superadmin-analytics-security-reports-types.js';
+
+interface SecurityReportsCommandRequest {
+  user?: Record<string, unknown>;
+  headers?: Record<string, string | undefined>;
+  ip?: string;
+}
 
 /**
  * Command controller for security analytics report queries and exports.
  * Intent: Handle validated POST report queries and awaited export commands with idempotency protection.
  * Edge Cases: Rejects unknown payload fields via SuperadminValidationPipe.
- * Side Effects: Enforces Idempotency-Key header via SuperadminIdempotencyInterceptor.
+ * Side Effects: Enforces Idempotency-Key header via SuperadminIdempotencyInterceptor and logs audit/outbox on export.
  * AI Notes: Thin HTTP boundary only (Rule 48).
  */
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - analytics-security-reports')
 @Controller([
@@ -46,9 +55,6 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
 
   /**
    * @description Executes a parameterized security analytics overview query via POST.
-   * @param req - Authenticated HTTP request carrying verified actor claims.
-   * @param body - Validated filter DTO.
-   * @returns Promise resolving to SecurityAnalyticsReportOverview.
    */
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST analytics-security-reports (overview)' })
@@ -58,9 +64,11 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
     type: SuperadminAnalyticsSecurityReportsSecurityReportOverviewResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter body or missing Idempotency-Key' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions' })
   @Post('overview')
   async queryOverview(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: SecurityReportsCommandRequest,
     @Body() body: SuperadminAnalyticsSecurityReportsFilterDto,
   ): Promise<SecurityAnalyticsReportOverview> {
     return this.service.getReport(resolveVerifiedSuperadminActor(req), {
@@ -82,10 +90,7 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
   }
 
   /**
-   * @description Generates an awaited security analytics report export payload.
-   * @param req - Authenticated HTTP request carrying verified actor claims.
-   * @param body - Validated export request DTO.
-   * @returns Promise resolving to SecurityAnalyticsExportResult.
+   * @description Generates an awaited security analytics report export snapshot with audit and outbox event.
    */
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST analytics-security-reports (export)' })
@@ -95,11 +100,16 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
     type: SuperadminAnalyticsSecurityReportsCommandResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid export body or missing Idempotency-Key' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions' })
   @Post('export')
   async exportReport(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: SecurityReportsCommandRequest,
     @Body() body: SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto,
   ): Promise<SecurityAnalyticsExportResult> {
+    const requestId = req.headers?.['x-request-id'];
+    const ipAddress = req.ip ?? req.headers?.['x-forwarded-for'];
+
     return this.service.exportReport(resolveVerifiedSuperadminActor(req), {
       libraryId: body?.libraryId,
       startDate: body?.startDate,
@@ -107,6 +117,8 @@ export class SuperadminAnalyticsSecurityReportsCommandController {
       exportFormat: body?.exportFormat,
       format: body?.format,
       filters: body?.filters,
+      requestId,
+      ipAddress,
     });
   }
 }

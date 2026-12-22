@@ -1,1 +1,4 @@
-{}
+{
+  "securityReports.messages.exportCompleted": "Exported {count} security events as {format}.",
+  "securityReports.messages.exportTruncated": "Exported {count} security events as {format} (truncated from {total} matching records; limit {limit})."
+}

@@ -2,7 +2,7 @@
 
 import {
   ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS,
-} from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
+} from '@/app/frontend_admin/admin_staff/staff_directory/constants/admin_staff_directory.constants';
 import useAdminStaffDirectoryUnsavedChangesGuard from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectoryUnsavedChangesGuard';
 import {
   createAdminStaffDirectoryCreateManagerSchema,
@@ -25,7 +25,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and provisions a branch manager account via live staff directory mutation. */
@@ -202,8 +202,8 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           <DialogTitle>{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
           <DialogDescription>{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>
           <DialogFooter>
-            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('UNSAVED_CHANGES_STAY')}</button>
-            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
+            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('UNSAVED_CHANGES_STAY')}</button>
+            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -254,7 +254,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
                   </button>
                 </div>
               </div>
-              <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-micro text-warning-text">
+              <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-xs text-warning-text">
                 {t('CREDS_SECURITY_WARNING')}
               </div>
             </div>

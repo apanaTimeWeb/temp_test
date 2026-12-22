@@ -1,16 +1,9 @@
 'use client';
 
 // RESPONSIBILITY: Render the route loading state for superadmin_data/data_export_management; it does not fetch or mutate business data.
-// FLOW: App Router pending state -> loading.tsx -> loading UI -> route content when ready.
-import { SuperadminPageLoader } from '@/app/frontend_superadmin/components/SuperadminLoader';
+// FLOW: App Router pending state -> loading.tsx -> SuperadminDataExportManagementSkeleton -> route content when ready.
+import { SuperadminDataExportManagementSkeleton } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementSkeleton';
 
 export default function ModuleLoading() {
-  return (
-    <SuperadminPageLoader
-      size="md"
-      icon="file-spreadsheet"
-      variant="contra"
-      label="Loading Export Management..."
-    />
-  );
+  return <SuperadminDataExportManagementSkeleton />;
 }

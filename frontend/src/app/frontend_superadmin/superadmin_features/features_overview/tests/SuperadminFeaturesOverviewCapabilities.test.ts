@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 import { fetchPlatformModuleStates, fetchTenantOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
-import { SUPERADMIN_FEATURES_URL_CONFIG } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
+import { SUPERADMIN_FEATURES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
 
 describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
   it('should contain exactly 16 modules as per specification', () => {
@@ -115,7 +115,7 @@ describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
       const overrides = await fetchTenantOverrides();
       expect(overrides.success).toBe(true);
 
-      expect(SUPERADMIN_FEATURES_URL_CONFIG.PAGE_ROUTE).toBe('/superadmin/superadmin_features/features_overview');
+      expect(SUPERADMIN_FEATURES_OVERVIEW_ROUTES.PAGE_ROUTE).toBe('/superadmin/superadmin_features/features_overview');
     } finally {
       fetchSpy.mockRestore();
     }

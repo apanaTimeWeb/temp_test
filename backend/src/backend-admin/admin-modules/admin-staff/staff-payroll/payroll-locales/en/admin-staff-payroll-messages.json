@@ -1,1 +1,6 @@
-{}
+{
+  "ADMIN.STAFF_PAYROLL_LISTED": "Staff payroll records fetched successfully.",
+  "ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED": "Salary slip fetched successfully.",
+  "ADMIN.STAFF_PAYROLL_CREATED": "Monthly payroll entry created successfully.",
+  "ADMIN.STAFF_PAYROLL_DISBURSED": "Salary disbursed and recorded in ledger successfully."
+}

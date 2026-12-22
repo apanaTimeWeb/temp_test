@@ -2,24 +2,35 @@
 
 Base path: `/api/v1/admin/dashboard/overview` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
+## Public HTTP Endpoints (Read-Only)
+
 ### 1. `GET /api/v1/admin/dashboard/overview`
 - **Handler**: `AdminDashboardOverviewQueryController.getOverview` → `AdminDashboardOverviewService.getOverview()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Request Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional hint; verified JWT `libraryId` is authoritative)
+- **Query DTO (`AdminDashboardOverviewQueryDto`)**:
+  - `branchId?` (UUID; scoped through `resolveAuthorizedBranchId`)
+  - `range?` (`today | this_week | this_month | thisMonth | last3Months | thisYear | custom`, default `this_month`)
+  - `startDate?`, `endDate?` (strict `YYYY-MM-DD` real calendar date; `startDate <= endDate`)
+  - `format?` (`json | rag`)
+- **Timezone**: evaluated in tenant `public.libraries.timezone` (fallback `Asia/Kolkata`).
+- **Response**: `200 OK` `ApiSuccess<AdminDashboardOverviewDomain>` (`libraryId`, `branchId`, `totalMembers`, `activeMembers`, `expiringMembers`, `totalSeats`, `occupiedSeats`, `freeSeats`, `maintenanceSeats`, `totalLockers`, `occupiedLockers`, `monthlyRevenueMinor`, `monthlyExpenseMinor`, `pendingDuesMinor`, `openComplaints`, `openEnquiries`, `unreadNotifications`, `currency`). `?format=rag` returns PII-redacted RAG docs.
+- **Errors**: `400`, `401`, `403`, `500`, `503`.
 
-## Emitted Domain Events
-### `admin.dashboard.overview.viewed`
-- Constant: `VIEWED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 2. `GET /api/v1/admin/dashboard/overview/branch-summary`
+- **Handler**: `AdminDashboardOverviewQueryController.getBranchSummary` → `AdminDashboardOverviewService.getBranchSummary()`
+- **Request Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional hint; verified JWT `libraryId` is authoritative)
+- **Query DTO (`AdminDashboardBranchSummaryQueryDto`)**: same validated fields (`branchId?`, `range?`, `startDate?`, `endDate?`, `format?`).
+- **Response**: `200 OK` `ApiSuccess<{ currency: string; branchSummary: AdminDashboardBranchSummaryItem[] }>` ordered `b.name ASC, b.id ASC` (capped at `500`). Each row includes `branchId`, `branchName`, `city`, `managerName`, `activeMembers`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, `renewalRate`, `openComplaints`. `?format=rag` redacts `managerName` and other PII keys.
+- **Currency resolution**: branch-scoped `admin_payments` → `admin_expenses` → `'INR'`.
+- **Errors**: `400`, `401`, `403`, `500`, `503`.
+
+## Declared Domain Events (Rule 50)
+- `DASHBOARD.OVERVIEW.VIEWED` (`ADMIN_DASHBOARD_OVERVIEW_EVENTS.VIEWED`) — read-only module does not emit outbox writes on GET; host `src/core/event-registry.constants.ts` sync tracked as host follow-up (`⚠️`).
 
 ## Consumed Events
 None declared.
+
+## Known Product / Schema Notes (`⚠️`)
+- **ADR-001 (Financial formula — Resolved 2026-12-20, shared with Units 03 & 12):** `admin_expenses` strictly sums `status::text = 'APPROVED'` only (excluding `PENDING_APPROVAL` and `REJECTED`).
+- **Live PG enum note:** `public.admin_payments_status_enum` has `{PAID,COMPLETED,PENDING,REVERSED,REFUNDED,VOIDED}` (no `OVERDUE`/`SUCCESS`/`VERIFIED`/`SETTLED` labels); SQL compares `status::text` safely so no `22P02` error occurs.
+- **Frontend read-only note:** frontend `AdminDashboardRangeSchema` accepts `['today','this_week','this_month','custom']`, which is a strict subset of backend's allowlist (`thisMonth`, `last3Months`, `thisYear` kept for backward compatibility).

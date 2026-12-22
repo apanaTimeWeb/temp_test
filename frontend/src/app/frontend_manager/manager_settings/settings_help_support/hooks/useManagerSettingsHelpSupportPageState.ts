@@ -9,12 +9,19 @@ import type {
   ManagerSettingsHelpSupportTabName,
   ManagerSettingsHelpSupportTicketTab,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  HelpSupportApiError,
+  resolveHelpSupportErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
+import { logger } from '@/lib/logger';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: settings_help_support page -> this hook (TanStack Query v5) -> settings_help_support.api -> backend. */
 export function useManagerHelpSupportPageState(libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_help_support.errors');
   const [activeTab, setActiveTab] = useState<ManagerSettingsHelpSupportTabName>('Support Tickets');
   const [ticketTab, setTicketTab] = useState<ManagerSettingsHelpSupportTicketTab>('My Tickets');
   const [documentationQuery, setDocumentationQuery] = useState('');
@@ -32,11 +39,11 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
     queryFn: async () => {
       const res = await fetchManagerHelpSupportTickets();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load support tickets');
+        logger.warn('Help support tickets fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new HelpSupportApiError('Failed to load support tickets', res.statusCode, res.errorCode);
       }
       return res.data;
     },
-    placeholderData: keepPreviousData,
   });
 
   const announcementsQuery = useQuery({
@@ -44,11 +51,11 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
     queryFn: async () => {
       const res = await fetchManagerHelpSupportAnnouncements();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load announcements');
+        logger.warn('Help support announcements fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new HelpSupportApiError('Failed to load announcements', res.statusCode, res.errorCode);
       }
       return res.data;
     },
-    placeholderData: keepPreviousData,
   });
 
   const systemStatusQuery = useQuery({
@@ -60,26 +67,16 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   });
 
   useEffect(() => {
-    if (ticketsQuery.isError && ticketsQuery.error) {
-      toast.error(
-        ticketsQuery.error instanceof Error
-          ? ticketsQuery.error.message
-          : 'Failed to load support tickets',
-        { id: 'help-support-tickets-error' },
-      );
-    }
-  }, [ticketsQuery.isError, ticketsQuery.error]);
+    if (!ticketsQuery.isError) return;
+    const e = ticketsQuery.error instanceof HelpSupportApiError ? ticketsQuery.error : undefined;
+    toast.error(tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode)), { id: 'help-support-tickets-error' });
+  }, [ticketsQuery.isError, ticketsQuery.error, tErrors]);
 
   useEffect(() => {
-    if (announcementsQuery.isError && announcementsQuery.error) {
-      toast.error(
-        announcementsQuery.error instanceof Error
-          ? announcementsQuery.error.message
-          : 'Failed to load announcements',
-        { id: 'help-support-announcements-error' },
-      );
-    }
-  }, [announcementsQuery.isError, announcementsQuery.error]);
+    if (!announcementsQuery.isError) return;
+    const e = announcementsQuery.error instanceof HelpSupportApiError ? announcementsQuery.error : undefined;
+    toast.error(tErrors(resolveHelpSupportErrorKey(e?.statusCode, e?.errorCode)), { id: 'help-support-announcements-error' });
+  }, [announcementsQuery.isError, announcementsQuery.error, tErrors]);
 
   return {
     activeTab,

@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_lockers_matrix": {
+      "validationFailed": "Locker request ka data sahi nahi hai.",
+      "unauthorized": "Locker manage karne ke liye login zaroori hai.",
+      "notFound": "Locker, branch ya member record nahi mila.",
+      "conflict": "Locker code pehle se maujood hai ya member ke paas pehle se active locker hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Locker operation poora nahi ho saka."
+    }
+  }
+}

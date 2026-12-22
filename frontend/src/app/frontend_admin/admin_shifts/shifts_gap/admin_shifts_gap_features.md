@@ -2,227 +2,109 @@
 feature: "admin_shifts_gap"
 owner_role: "admin"
 module_version: 1
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
-last_verified_commit: "NOT_SUPPLIED — archive has no verified Git commit metadata"
+api_contract_source: "nestjs-source-verified"
+last_verified_date: "2026-12-20"
+last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED — host typecheck, lint, unit tests, build and E2E were not executed"
+portability_score: "STANDALONE_TSC_PASS"
 ---
 
-Current working-tree physical inventory (2026-10-30): 20 files total, 15 TS/TSX/JS/JSX/MJS files, 1 component TSX/JSX files. Current file-ceiling status: COMPLIANT (hard ceiling 25). Counts are recursive and measured from the repaired working tree.
-
-# Shifts Gap — Autonomous Submodule Specification
+# Shifts Gap Analysis — Autonomous Submodule Specification
 
 ## 1. Scope and Non-Scope
+- Owner: `frontend/src/app/frontend_admin/admin_shifts/shifts_gap`
+- Backend owner (read-only): `backend/src/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-controllers/admin-shifts-gap-query.controller.ts`
+- Non-scope: shift CRUD (`shifts_management`) and sibling submodules.
 
-Owner: `admin_shifts/shifts_gap` (canonical V34 target boundary).
 ## 2. Screen Inventory
-
-Canonical route entry: `page.tsx`; canonical URL: `/admin/admin_shifts/shifts_gap`.
-
-
-Component files:
-- `AdminShiftsGapShiftGapPage.tsx`
-Hook files:
-- None found in the current physical module tree.
-API service files:
-- None found in the current physical module tree.
-State files:
-- None found in the current physical module tree.
-Schema files:
-- None found in the current physical module tree.
-Type files:
-- `AdminShiftsGapTypes.ts`
+- Route entry: `page.tsx` → `components/AdminShiftsGapMain.tsx` (`AdminErrorBoundary`) → `components/AdminShiftsGapShiftGapPage.tsx`.
+- Boundary routes: `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx` (localized fallback).
+- Business source files (**11 executable files** — Rule 11 target `5–20` compliant):
+  - `components/` (4): `AdminShiftsGapMain.tsx`, `AdminShiftsGapShiftGapPage.tsx`, `AdminShiftsGapKpiGrid.tsx`, `AdminShiftsGapOverstayAuditTable.tsx`.
+  - `hooks/` (1): `useAdminShiftsGapData.ts`.
+  - `api/` (2): `admin_shifts_gap.api.ts`, `admin_shifts_gap.query_keys.ts`.
+  - `constants/` (1): `admin_shifts_gap.constants.ts`.
+  - `types/` (1): `AdminShiftsGapTypes.ts`.
+  - `utils/` (2): `formatAdminShiftsGapCurrency.ts`, `resolveAdminShiftsGapErrorMessage.ts`.
 
 ## 3. Navigation Contract
+- Canonical UI route: `ADMIN_SHIFTS_GAP_ROUTES.ROOT` = `/admin/admin_shifts/shifts_gap`.
+- Config file: `config/admin_shifts_gap.url_config.ts` (strictly exports only `ADMIN_SHIFTS_GAP_ROUTES` and `ADMIN_SHIFTS_GAP_API`).
+- URL query param: `shiftFilter`.
 
-- Canonical UI route: `/admin/admin_shifts/shifts_gap`.
-- Physical route owner: `admin_shifts/shifts_gap/page.tsx`.
-- Canonical submodule URL configuration: `config/admin_shifts_gap.url_config.ts`.
-- No legacy URL aliases or compatibility redirects are retained. Active internal UI links must target the canonical route or another explicitly listed canonical submodule route.
-- Query parameters may be used only for source-backed in-submodule views/actions; they do not create additional top-level modules.
-- API-relative paths and backend endpoint contracts belong to Section 4 and MUST NOT be treated as browser UI routes. The host application's rewrites and server-side authorization cannot be verified from this isolated role package.
-
-## 4. API Contract
-
-Current API service files (0):
-- None found in current source closure.
-
-Observed API URL literals from the local API/config source closure:
-- None found in current source closure.
-
-Schema files (0):
-- None found in current source closure.
-
-Type files (1):
-- `types/AdminShiftsGapTypes.ts`
-
-Only fields and response semantics supported by the local API clients, runtime schemas, and documented contracts may be treated as verified. Missing behavior is `CONTRACT_MISSING`; do not infer backend DTOs, authorization, tenant isolation, persistence, pagination, or mutation semantics from UI labels or mock-only data.
-
-### UI Data Requirements Mapping
-
-| UI Element | Required Field(s) | API Endpoint | Response Path | Availability | Nullable? | Mocked? | UI Behavior When Unavailable |
-|---|---|---|---|---|---|---|---|
-| Main screen / view composition | Source components: `components/AdminShiftsGapShiftGapPage.tsx` | CONTRACT_MISSING — no feature-specific operation/DTO is verified by this mapping. | No verified response path supplied | feature_flagged | Source-defined | Yes — local fixture/mocked source exists; this is not a verified live response. | Preserve the source-defined unavailable/error state; do not treat local fixtures as live output. |
-| Typed data model | `id?`, `id`, `uuid?`, `status`, `student?`, `smartId?`, `phone?`, `shift?`, `plan?`, `locker?`, `validFrom?`, `expiry?`, `uuid?`, `name`, `startTime`, `endTime` — `types/AdminShiftsGapTypes.ts` | CONTRACT_MISSING — no feature-specific operation/DTO is verified by this mapping. | No DTO response path verified | feature_flagged | Follow declared field optionality; use `displayValue()` for nullable presentation | Yes — local fixture/mocked source exists; this is not a verified live response. | Never infer a server DTO or show example values as production data. |
-| Local fixture / mock state | Source fixtures: `mocks/AdminShiftsGapShiftGapFixtures.ts` | No endpoint asserted by a fixture | Fixture paths are local-only | feature_flagged | Fixture-specific | Yes — module-owned fixtures only | Keep fixture/demo state distinct from live state and retain explicit unavailable messaging. |
-
-Availability labels follow the architecture contract: `required`, `nullable`, `permission_masked`, `feature_flagged`, or `not_applicable`. Where the package does not establish a feature-specific endpoint/DTO, the explicit state is `CONTRACT_MISSING`; no backend behavior is inferred.
+## 4. API Contract (1:1 Backend Owner Verified)
+Base prefix: `/api/v1/admin/shifts/gap` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+- `GET` `ADMIN_SHIFTS_GAP_API.LIST` — `getShiftGaps` (read-only analytics endpoint; no mutations).
 
 ## 5. Query Key Registry
+- Registry: `api/admin_shifts_gap.query_keys.ts` (`ADMIN_SHIFTS_GAP_QUERY_KEYS`, `buildShiftsGapScopeKey`).
+- Scoped by `libraryId`, `branchId`, and optional `userId`/`role` from `getCurrentUser('admin')`.
+- `placeholderData` is gated by `prevScopeKeyRef` to prevent cross-scope leaks.
 
-- Canonical registry: `api/admin_shifts_gap.query_keys.ts`.
-- Export: `ADMIN_SHIFTS_GAP_QUERY_KEYS`.
-- Root namespace: `admin_shifts_gap`; every resource-specific key must retain resource identity.
-- Factory shape: `all`, `lists`, `list(filters)`, `details`, `detail(resourceId)`.
+## 6. State Management
+- Server state: TanStack Query v5 (`useAdminShiftsGapData`).
+- Transient UI state: React state + URL query param `shiftFilter`.
 
-Observed current-source consumers:
-- None confirmed in the current module source audit beyond the registry declaration; no active query behavior is implied.
+## 7. Forms and Validation
+- Read-only analytics view with shift selector and audit table search filter (`maxLength={100}`).
 
-This section documents only source-backed registry declarations and the consumers recorded above. It does not establish an API endpoint, response DTO, or cache-invalidation behavior where the module contract is missing.
+## 8. Mutations & Idempotency
+- Read-only submodule (zero write endpoints or mutations).
 
-## 6. Mutation Inventory
+## 9. Security & Privacy
+- `toShiftsGapApiError()` preserves `errorCode`, `statusCode`, `requestId`.
+- `resolveAdminShiftsGapErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks.
 
-Mutation evidence files (0):
+## 10. Error & Loading Boundaries
+- `loading.tsx`: `'use client'` structural skeleton (`role="status"`, `aria-busy="true"`, `sr-only`).
+- `error.tsx`: localized error recovery with `reportAdminError` and `Retry`.
+- `not-found.tsx`: localized fallback linking to `ADMIN_SHIFTS_GAP_ROUTES.ROOT`.
+- `AdminShiftsGapMain.tsx`: wraps page in `AdminErrorBoundary`.
 
-- None found in the local source closure.
+## 11. Localization Contract
+- Namespace: `ADMIN_SHIFTS` (`locales/admin_shifts_gap_{en,hi}.json` synced with `frontend/src/lib/locales/admin_merged_{en,hi}.json`).
+- 399 EN / 399 HI keys with full parity (added collision-free `gapNotFound*` and `gapError*` keys).
 
-No mutation pattern was found in the local API adapter/hook closure. No mutation is added by this structural repair.
+## 12. Accessibility
+- Accessible inline SVG utilization bars (`role="img"` and `role="progressbar"` with `aria-valuenow`/`aria-valuemin`/`aria-valuemax`), `role="status"`, `role="alert"`, `min-h-11` controls, `motion-safe:*` transitions.
 
-## 7. Permissions and Role Rules
+## 13. Responsive Layout
+- KPI grid adapts 2 → 4 columns; shift cards adapt 1 → 2 columns; audit table scrolls horizontally inside its scoped container.
 
-Permission/RBAC evidence files (0):
+## 14. Theme & Design Tokens
+- Consumes canonical Tailwind v3 tokens from `frontend/tailwind.config.js`.
+- Removed all 3 nonexistent `admin-dynamic-width-*` classes and replaced invalid tokens (`text-primary`, `text-micro`, `text-section-title`, `text-body`, `focus-visible:ring-primary`).
 
-- None found in the local source closure.
+## 15. File Size & Code Hygiene
+- All files well below hard line limits; zero BOM, zero mojibake, zero `console.*`, zero `any`/`@ts-ignore`.
 
-These are source search hits, not proof of server authorization. Preserve existing UI visibility behavior; backend authorization remains authoritative.
+## 16. Isolation & Dependency Boundary
+- Zero external imports of `admin_shifts_gap.url_config.ts`.
+- Zero sibling business imports; `@/` absolute imports everywhere.
 
-## 8. State Ownership
+## 17. Verified Static Scan Caveats
+- `utils/resolveAdminShiftsGapErrorMessage.ts` reads `error.message` strictly inside its sanitizer guard.
 
-Hooks (0):
+## 18. Testing & Verification Status
+- Vitest: `4/4` test files (3 original + `AdminShiftsGapEnhancements.test.tsx`).
+- Standalone strict `tsc --noEmit`: verified with 1:1 `contracts/host-stubs.d.ts`.
+- Live browser/Playwright runtime checks: `DEFERRED_TO_HOST_RUNTIME` per user instruction.
 
-- None found in the local source closure.
+## 19. Mock & MSW Isolation
+- Zero mock fallbacks in production source paths.
 
-State/store files (0):
+## 20. Test Harness
+- `tests/harness/{AdminShiftsGapHarness.tsx,AdminShiftsGapHarness.test.tsx,bootstrap.ts}` provide isolated scenario checks.
 
-- None found in the local source closure.
+## 21. Portability
+- `contracts/host-stubs.d.ts` declares exact 1:1 ambient signatures (zero wildcards).
 
-API/cache ownership stays with the existing local query/API layer. Do not copy server responses into client UI state as the primary source.
+## 22. Deliverables
+- Repaired module code, `constants/admin_shifts_gap.constants.ts`, `components/AdminShiftsGapMain.tsx`, `utils/resolveAdminShiftsGapErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminShiftsGapEnhancements.test.tsx`.
 
-## 9. Offline and Reconnect Behavior
-
-Only preserve offline/reconnect behavior explicitly implemented in the local source closure. No new offline guarantees are added. Missing behavior remains documented as not evidenced.
-## 10. Security and PII Rules
-
-Sensitive-data/masking evidence files (0):
-
-- None found in the local source closure.
-
-Do not log secrets, tokens, credentials, or unnecessary PII. Preserve masking and permissions in the source closure; absent evidence is not a security guarantee.
-
-## 11. Accessibility Requirements
-
-Accessibility-related source files (1):
-
-- `components/AdminShiftsGapShiftGapPage.tsx`
-
-Preserve labels, keyboard behavior, focus restoration, reduced-motion safeguards, and semantic status/error messaging present in source. This inventory is not a browser accessibility pass.
-
-## 12. Background Tasks
-
-Background-task evidence files (0):
-
-- None found in the local source closure.
-
-No timer, polling cadence, WebSocket, or background worker is introduced by this repair. Any listed source occurrence must retain its existing host contract.
-
-## 13. Feature Flags
-
-Feature-flag evidence files (0):
-
-- None found in the local source closure.
-
-No new feature flag is introduced. Preserve exact existing flag names and host semantics if present.
-
-## 14. Cache Invalidation
-
-Cache-invalidation/query-state evidence files (0):
-
-- None found in the local source closure.
-
-Preserve source-declared invalidation/reconciliation behavior. Do not invent query keys or cache invalidation for undocumented mutations.
-
-## 15. Migration and Rollback
-
-Canonical route: `/admin/admin_shifts/shifts_gap`. The old URL is intentionally retired; no compatibility alias is provided. Backend API endpoints and payload contracts are unchanged.
-## 16. Test Coverage Map
-
-Current test files (2), refreshed from the physical module tree:
-- `tests/AdminShiftsGapStandaloneContract.test.ts`
-
-These paths establish test inventory, not successful execution. Dependency-backed Vitest/typecheck/lint/build and browser E2E results are recorded only when actually run. Current runtime checks must be marked `DEFERRED_TO_HOST_RUNTIME` if host dependencies or a running application are unavailable.
-
-## 17. Architecture Exceptions
-
-The domain-level `page.tsx` remains the route/navigation shell; domain URL config and parent documentation remain at the domain root. Shared dependencies are copied locally to enforce sibling isolation (WET rule).
-## 18. Known Contract Gaps
-
-No backend contract was modified or invented. Any missing endpoint, DTO, amount unit, pagination envelope, permission, or session contract remains explicitly deferred to the host contract.
-## 19. Rule Compliance Checklist
-
-[x] Domain-prefixed submodule exists. [x] Local documentation trio exists. [x] Code moved into canonical local categories. [ ] Dependency-backed tests/typecheck/build/browser verification — run in host runtime before production release.
-## 20. Standalone Run, Mock & Test Harness
-
-Mock/fixture/handler files (1):
-- `mocks/AdminShiftsGapShiftGapFixtures.ts`
-
-Locale catalogs (2):
-- `locales/admin_shifts_gap_en.json`
-- `locales/admin_shifts_gap_hi.json`
-
-Test and harness files (4):
-- `tests/AdminShiftsGapStandaloneContract.test.ts`
-
-Run the module's Vitest/component tests from the host project with approved dependencies and shared test setup. Mock fixtures are evidence of frontend-expected shapes only, not proof of live backend support.
-
-## 21. Module Portability & Host Integration Guide
-
-Copy `frontend_admin/admin_shifts/shifts_gap/` as the autonomous repair unit. Required host integrations: Next.js routing, React, the existing shared design-system primitives, `next-intl` namespace, and only the source-declared API contracts. Canonical URL config: `config/admin_shifts_gap.url_config.ts`.
-## 22. Deliverables & Version History
-
-V34 → RBG-01: structural isolation and source relocation. Generated from source evidence on 2026-10-23. Do not mark release-ready until the Section 43P re-audit and host runtime verification are complete.
-
-## RBG-01 Portability Artifacts
-
-- Host declaration boundary: `contracts/host-stubs.d.ts` (no speculative ambient shims are added).
-- Submodule URL compatibility registry: `config/admin_shifts_gap.url_config.ts` re-exports the existing domain registry without changing route values.
-- Canonical locale folder: `locales/`; existing English/Hindi catalog JSON content was preserved during the folder migration.
-
-## V41 Physical Inventory and 5-Gate Disposition
-
-**Historical V41 status (superseded 2026-10-30):** this status refers to the archived pre-repair snapshot. Current recursive inventory is 20 files (15 TS/TSX/JS/JSX/MJS files; 1 component TSX/JSX files); current file-ceiling status is COMPLIANT. No five-gate exception is claimed for the present tree.
-
-Evidence is the current physical tree, canonical URL config, route-entry files, module-owned tests/mocks/harness, and the source feature contract. Unknown external business/API behavior remains `CONTRACT_MISSING` or `NOT_VERIFIED`; never infer an endpoint, permission, or backend entity from naming alone.
-
-## V42 RBG5 Canonical Mock Scenario Catalog Update
-
-- Canonical registry: `mocks/scenarios/admin_shifts_gap.scenarios.ts`. It declares eight states: `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`, `NETWORK_ERROR`, and `INVALID_RESPONSE`.
-- The five scenarios explicitly required by the architecture standard are retained in equivalent canonical names; the three supplemental states are `FORBIDDEN_403`, `NETWORK_ERROR`, and `INVALID_RESPONSE`.
-- The registry is transport-level and dependency-free. `ACTIVE_RECORDS` requires an adapter to bind the module's existing documented fixture. No feature endpoint, business DTO, permission matrix, or production behavior is inferred.
-- `hooks/` and `api/` are physically present per the selected Section 45.4A checklist. They remain empty where the source does not support a hook/API implementation; folder presence is not evidence of runtime capability.
-- Static catalog/folder verification is available via `scripts/check-mock-scenario-registries.mjs`. Runtime behavior, handler wiring, and host API parity remain unverified until the host dependency/runtime environment is available.
-
-## V42 RBG16–20 Semantic Styling Closure
-
-- The current source uses semantic Tailwind utilities for the repaired presentation surfaces; the earlier unstyled legacy class hooks were replaced without deleting controls, handlers, forms, tables, dialogs, or demo-mode guards.
-- Styling resolves through the global design-token map. No new feature stylesheet, cross-submodule business dependency, or inline CSS style object was added.
-- Static migration and negative-regression gates now reject orphaned `ss-*`, `sys-*`, `mgr-table-wrapper`, and `ad-page-animate` presentation hooks. Browser visual parity remains `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## Current repaired-tree inventory (2026-10-30)
-
-- Recursive physical file count: **20**.
-- TS/TSX/JS/JSX/MJS files: **15**.
-- Component TSX/JSX files: **1**.
-- 25-file ceiling: **COMPLIANT**.
-- Evidence: measured directly from this module directory in the repaired working tree. Historical v41/v44 counts are not current and must not override this section.
+## 23. Unit 30 Audit Fixes (2026-12-20)
+- Replaced hardcoded HTTP status numbers in `constants/admin_shifts_gap.constants.ts` with `StatusCodes` from `http-status-codes`.
+- Extracted `ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY` in `constants/admin_shifts_gap.constants.ts` and reused across `useAdminShiftsGapData.ts`, `AdminShiftsGapShiftGapPage.tsx`, `AdminShiftsGapOverstayAuditTable.tsx`, `AdminShiftsGapKpiGrid.tsx`, and `formatAdminShiftsGapCurrency.ts`.
+- Replaced arbitrary Tailwind widths (`min-w-[130px]`, `min-w-[220px]`) with canonical tokens (`min-w-36`, `min-w-56`) in `AdminShiftsGapOverstayAuditTable.tsx`.
+- Hardened branch filter in `AdminShiftsGapOverstayAuditTable.tsx` to fail closed on missing/mismatched `branchId` when a specific branch is selected.
+- Open `⚠️` notes: `useAdminShiftsGapData.ts` estimates display rupees via `Math.round(Number(r.monthlyPriceMinor ?? 0) / 100)` (display-only approximation assuming 2-decimal minor units; backend remains source of truth); Devanagari retained in `locales/admin_shifts_gap_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.

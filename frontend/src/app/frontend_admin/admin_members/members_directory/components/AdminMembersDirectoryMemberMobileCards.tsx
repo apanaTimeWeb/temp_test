@@ -48,14 +48,14 @@ export default function AdminMembersDirectoryMemberMobileCards({
               {onToggleSelectOne && (
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4 rounded border-border bg-input text-primary focus:ring-2 focus:ring-primary"
+                  className="mt-1 h-4 w-4 rounded border-border bg-input text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring"
                   checked={selectedIds.includes(member.id)}
                   onChange={() => onToggleSelectOne(member.id)}
                   aria-label={t('SELECT_MEMBER', { name: member.name })}
                 />
               )}
               <div className="min-w-0">
-                <button type="button" className="text-left font-semibold text-text-primary underline-offset-2 hover:underline hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectMember(member)}>
+                <button type="button" className="text-left font-semibold text-text-primary underline-offset-2 hover:underline hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectMember(member)}>
                   {displayValue(member.name)}
                 </button>
                 <div className="mt-0.5"><span className="font-mono text-xs text-text-secondary">{displayValue(member.id)}</span></div>
@@ -66,38 +66,38 @@ export default function AdminMembersDirectoryMemberMobileCards({
 
           <dl className="grid grid-cols-1 gap-2 text-xs border-t border-border pt-2.5">
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px]">{t('TABLE_CONTACT')}:</span>
+              <span className="text-text-secondary font-medium min-w-20">{t('TABLE_CONTACT')}:</span>
               <dd className="break-words text-text-primary flex-1 font-mono">{displayValue(member.email)}</dd>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px] flex items-center gap-1"><CreditCard size={11} className="text-purple shrink-0" aria-hidden="true" /> {t('TABLE_PLAN')}:</span>
-              <dd className="text-purple font-medium">{displayValue(member.plan)}</dd>
+              <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><CreditCard size={11} className="text-purple-text shrink-0" aria-hidden="true" /> {t('TABLE_PLAN')}:</span>
+              <dd className="text-purple-text font-medium">{displayValue(member.plan)}</dd>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px] flex items-center gap-1"><Armchair size={11} className="text-info-text shrink-0" aria-hidden="true" /> Seat:</span>
+              <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><Armchair size={11} className="text-info-text shrink-0" aria-hidden="true" /> Seat:</span>
               <dd className="text-text-primary">{member.seat ? `Seat ${member.seat}` : '—'}</dd>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-text-secondary font-medium min-w-[70px] flex items-center gap-1"><CalendarClock size={11} className="text-danger-text shrink-0" aria-hidden="true" /> {t('TABLE_EXPIRY')}:</span>
+              <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><CalendarClock size={11} className="text-danger-text shrink-0" aria-hidden="true" /> {t('TABLE_EXPIRY')}:</span>
               <dd className="text-text-secondary">{expiryLabel(member.expiryDate)}</dd>
             </div>
           </dl>
 
           <div className="relative flex flex-wrap items-center gap-2 border-t border-border pt-3">
-            <button type="button" className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectMember(member)}>
+            <button type="button" className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectMember(member)}>
               <Eye size={14} aria-hidden="true" /> {t('ACTION_VIEW_DETAILS')}
             </button>
-            <button type="button" className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover inline-flex items-center justify-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
+            <button type="button" className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover inline-flex items-center justify-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
               <Pencil size={14} aria-hidden="true" /> {t('ACTION_EDIT_MEMBER')}
             </button>
             {member.email && (
-              <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-9 rounded-xl border border-border bg-purple-bg px-3 text-xs font-semibold text-purple hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`Email ${member.name}`} title={`Email ${member.name}`}>
+              <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-9 rounded-xl border border-border bg-purple-bg px-3 text-xs font-semibold text-purple-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={`Email ${member.name}`} title={`Email ${member.name}`}>
                 <Mail size={14} aria-hidden="true" /> Email
               </a>
             )}
             <button
               type="button"
-              className="min-h-9 rounded-xl border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-9 rounded-xl border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={`Chat with ${member.name} on WhatsApp`}
               onClick={() => {
                 const digits = (member.phone || '').replace(/\D/g, '');

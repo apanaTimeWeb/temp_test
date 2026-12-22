@@ -1,27 +1,8 @@
-# Manager finance-trust-scores Forbidden Invariants & Anti-Patterns
+# Forbidden Rules — finance-trust-scores
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (finance-auto-suspend, finance-collect-fee, finance-fines-payments, finance-payment-promises, finance-renewals, finance-security-deposits, finance-subscriptions) from finance-trust-scores.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: finance-trust-scores can no longer be compiled/repaired in isolation and a change in a sibling silently alters finance-trust-scores behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-finance/common/`, `manager-finance/shared/` or loose business files at the manager-finance root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerFinanceTrustScoresRepository (tables manager_member_trust_scores, admin_members) from controllers such as ManagerFinanceTrustScoresQueryController; only services of finance-trust-scores may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside finance-trust-scores's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never return ORM entities (`ManagerFinanceTrustScoresScoreEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+1. Do NOT import sibling submodules under `manager-modules/`.
+2. Do NOT rewrite applied migration `1796600000024-ManagerFinanceTrustScores-CreateTable.ts`.
+3. Do NOT assume a `revision` column exists on live PG `public.manager_member_trust_scores` (`ADR-001`).
+4. Do NOT skip branch checks on `m.branch_id = t.branch_id`, `sh.branch_id = t.branch_id`, or `GET /:smartId`.
+5. Do NOT use server `new Date()` UTC date instead of tenant `businessDate` (`libraries.timezone`) for CSV filename.
+6. Do NOT leak PII (`email`, `phone`, `mobile`, `name`, `studentName`, `smartId`, `libraryId`, secrets) in `?format=rag`.

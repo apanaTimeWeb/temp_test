@@ -1,38 +1,31 @@
 'use client';
 // DATA FLOW: members_blacklist route/container -> this hook -> admin_members_blacklist_api -> backend.
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
-import { ADMIN_BLACKLIST_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist.query_keys';
-import {
-  createAdminBlacklistEntry,
-  fetchAdminBlacklist,
-  revokeAdminBlacklistEntry,
-} from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from '@/lib/toast';
+import { ADMIN_BLACKLIST_QUERY_KEYS, buildBlacklistScopeKey } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist.query_keys';
+import { createAdminBlacklistEntry, fetchAdminBlacklist, revokeAdminBlacklistEntry } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
+import { resolveAdminMembersBlacklistErrorMessage } from '@/app/frontend_admin/admin_members/members_blacklist/utils/resolveAdminMembersBlacklistErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 
 function toLocalIsoCalendarDate(offsetDays = 0): string {
   const d = new Date();
   if (offsetDays) d.setDate(d.getDate() + offsetDays);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function computeBanValidUntil(duration?: string): string | undefined {
-  switch (duration) {
-    case 'TEMPORARY_30_DAYS': return toLocalIsoCalendarDate(30);
-    case 'TEMPORARY_90_DAYS': return toLocalIsoCalendarDate(90);
-    case 'TEMPORARY_180_DAYS': return toLocalIsoCalendarDate(180);
-    case 'TEMPORARY_1_YEAR': return toLocalIsoCalendarDate(365);
-    default: return undefined;
-  }
+  if (duration === 'TEMPORARY_30_DAYS') return toLocalIsoCalendarDate(30);
+  if (duration === 'TEMPORARY_90_DAYS') return toLocalIsoCalendarDate(90);
+  if (duration === 'TEMPORARY_180_DAYS') return toLocalIsoCalendarDate(180);
+  if (duration === 'TEMPORARY_1_YEAR') return toLocalIsoCalendarDate(365);
+  return undefined;
 }
 
 function buildBlacklistPayload(values: AdminBlacklistFormSchemaType, branchId?: string): Parameters<typeof createAdminBlacklistEntry>[0] {
@@ -70,12 +63,30 @@ export default function useAdminMembersBlacklistState() {
   const [selectedRecord, setSelectedRecord] = useState<AdminBlacklistRecord | null>(null);
   const createKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const revokeKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () => ({
+      libraryId: currentUser?.libraryId ?? selectedBranch?.libraryId ?? null,
+      branchId: selectedBranchId ?? 'all',
+      userId: currentUser?.userId ?? 'anon',
+      role: currentUser?.role ?? 'admin',
+    }),
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId, selectedBranch?.libraryId, selectedBranchId],
+  );
+  const scopeKey = buildBlacklistScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+  const isSameScope = prevScopeKeyRef.current === scopeKey;
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
+
+  const resolveError = (err: unknown, fallbackKey = 'MUTATION_BLOCKED') =>
+    resolveAdminMembersBlacklistErrorMessage(err, (k) => t(k), fallbackKey);
 
   const recordsQuery = useQuery({
     queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list(scope, { mode: 'live', limit: 100 }),
     queryFn: () => fetchAdminBlacklist(selectedBranchId, { limit: 100 }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
   const records = recordsQuery.data ?? [];
 
@@ -85,12 +96,12 @@ export default function useAdminMembersBlacklistState() {
     onSuccess: (_data, variables) => {
       createKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all });
-      const scopeMsg = (variables.banScope || 'NETWORK_WIDE') === 'NETWORK_WIDE' ? 'Network-Wide Ban Enforced across all branches' : 'Branch Ban Enforced';
-      toast.success(`Student blacklisted successfully. ${scopeMsg}. Active seat revoked.`, { id: 'admin-blacklist-submit' });
+      const scopeKeyMsg = (variables.banScope || 'NETWORK_WIDE') === 'NETWORK_WIDE' ? t('BAN_SCOPE_NETWORK_ENFORCED') : t('BAN_SCOPE_BRANCH_ENFORCED');
+      toast.success(t('BLACKLIST_CREATED_TOAST', { scope: scopeKeyMsg }), { id: 'admin-blacklist-submit' });
       setShowForm(false);
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-33-1' });
+      toast.error(resolveError(err), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-33-1' });
     },
   });
 
@@ -106,11 +117,11 @@ export default function useAdminMembersBlacklistState() {
         setRemoveId(null);
       } else {
         setSelectedRecord((cur) => (cur?.id === variables.id ? { ...cur, status: 'Pardoned', pardonReason: variables.reason } : cur));
-        toast.success('Ban revoked for student. Member access reinstated.', { id: `admin-blacklist-pardon-${variables.id}` });
+        toast.success(t('BAN_REVOKED_TOAST'), { id: `admin-blacklist-pardon-${variables.id}` });
       }
     },
     onError: (err, variables) => {
-      toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), {
+      toast.error(resolveError(err), {
         id: variables.isRemoval ? 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-50-3' : 'admin-blacklist-pardon-blocked',
       });
       if (variables.isRemoval) setRemoveId(null);
@@ -118,27 +129,21 @@ export default function useAdminMembersBlacklistState() {
   });
 
   const submit = (values: AdminBlacklistFormSchemaType) => {
-    const signature = `${values.name.trim()}:${values.phone.trim()}:${values.reason.trim()}`;
+    const payload = buildBlacklistPayload(values, selectedBranch?.id);
+    const signature = JSON.stringify({ op: 'CREATE', payload });
     if (createKeyRef.current?.signature !== signature) createKeyRef.current = { signature, key: createIdempotencyKey() };
-    createMutation.mutate({ payload: buildBlacklistPayload(values, selectedBranch?.id), idempotencyKey: createKeyRef.current.key, banScope: values.banScope });
+    createMutation.mutate({ payload, idempotencyKey: createKeyRef.current.key, banScope: values.banScope });
   };
 
   const runRevoke = (id: string, reason: string, isRemoval: boolean) => {
-    const signature = `${isRemoval ? 'REMOVE' : 'PARDON'}:${id}:${reason}`;
+    const signature = JSON.stringify({ op: isRemoval ? 'REMOVE' : 'PARDON', id, reason: reason.trim() });
     if (revokeKeyRef.current?.signature !== signature) revokeKeyRef.current = { signature, key: createIdempotencyKey() };
     revokeMutation.mutate({ id, reason, idempotencyKey: revokeKeyRef.current.key, isRemoval });
   };
 
   return {
-    recordsQuery,
-    records,
-    showForm,
-    setShowForm,
-    removeId,
-    setRemoveId,
-    selectedRecord,
-    setSelectedRecord,
-    submit,
+    recordsQuery, records, showForm, setShowForm, removeId, setRemoveId,
+    selectedRecord, setSelectedRecord, submit,
     pardonStudent: (id: string, reason: string) => runRevoke(id, reason, false),
     confirmRemove: () => { if (removeId) runRevoke(removeId, 'Removed by admin', true); },
   } as const;

@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_renewals": {}
+    "manager_finance_renewals": {
+      "MANAGER.RENEWALS.VALIDATION_FAILED": "Renewal request validation failed.",
+      "MANAGER.RENEWALS.FORBIDDEN": "Cross-branch access is not allowed.",
+      "MANAGER.RENEWALS.CONFLICT": "Renewal operation conflicted with current record state.",
+      "MANAGER.RENEWALS.NOT_FOUND": "Requested member, plan, or branch was not found.",
+      "MANAGER.RENEWALS.DATABASE_UNAVAILABLE": "Database service is currently unavailable.",
+      "MANAGER.RENEWALS.TRANSACTION_FAILED": "Unable to complete renewal operation."
+    }
   }
 }

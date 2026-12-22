@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-finance-security-deposits (Rule 117).
-// FLOW: ManagerFinanceSecurityDepositsCommandController | ManagerFinanceSecurityDepositsQueryController -> manager-finance-security-deposits-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
+// FLOW: QueryController -> manager-finance-security-deposits-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerFinanceSecurityDepositsRagDocument {
   readonly id: string;
@@ -10,26 +10,45 @@ export interface ManagerFinanceSecurityDepositsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'name',
+  'studentName',
+  'smartId',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerFinanceSecurityDepositsToRag(item: unknown, index = 0): ManagerFinanceSecurityDepositsRagDocument {
+export function mapManagerFinanceSecurityDepositsToRag(
+  item: unknown,
+  index = 0,
+): ManagerFinanceSecurityDepositsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-finance-security-deposits-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-finance-security-deposits-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.seatCode === 'string' && rec.seatCode.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-finance-security-deposits',
     title,
-    summary: 'manager-finance-security-deposits record ' + title,
+    summary: `manager-finance-security-deposits record ${title}`,
     metadata,
   };
 }

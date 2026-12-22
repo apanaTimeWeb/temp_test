@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_finance_renewals": {}
+    "manager_finance_renewals": {
+      "MANAGER.RENEWALS.LISTED": "Renewals list mil gayi.",
+      "MANAGER.RENEWALS.EXPORTED": "Renewals CSV report successfully export ho gayi.",
+      "MANAGER.RENEWALS.MEMBER_RENEWED": "Member subscription renew ho gaya aur receipt ban gayi.",
+      "MANAGER.RENEWALS.REMINDER_SENT": "Renewal reminder successfully queue ho gaya.",
+      "MANAGER.RENEWALS.SEAT_RELEASED": "Overdue member ki seat release ho gayi.",
+      "MANAGER.RENEWALS.SEATS_AUTO_RELEASED": "Grace period ke baad overdue seats auto-release ho gayin."
+    }
   }
 }

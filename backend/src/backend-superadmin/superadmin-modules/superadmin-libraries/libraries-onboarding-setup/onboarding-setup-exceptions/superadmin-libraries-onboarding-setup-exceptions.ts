@@ -7,10 +7,13 @@ import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '@/backend-super
 
 export class SuperadminLibrariesOnboardingSetupException extends HttpException {
   readonly errorCode: string;
+  readonly messageKey: string;
 
-  constructor(errorCode: string, message: string, status: HttpStatus) {
-    super({ errorCode, message, statusCode: status }, status);
+  constructor(errorCode: string, message: string, status: HttpStatus, messageKey?: string) {
+    const resolvedKey = messageKey ?? `errors.${errorCode.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+    super({ errorCode, messageKey: resolvedKey, message, statusCode: status }, status);
     this.errorCode = errorCode;
+    this.messageKey = resolvedKey;
   }
 }
 
@@ -20,6 +23,7 @@ export class OnboardingDraftNotFoundException extends SuperadminLibrariesOnboard
       SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS.ERROR_CODES.NOT_FOUND,
       `Onboarding draft ${draftId} was not found.`,
       HttpStatus.NOT_FOUND,
+      'errors.onboarding_draft_not_found',
     );
   }
 }

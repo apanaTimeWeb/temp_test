@@ -1,3 +1,7 @@
+/* Clean Tailwind v3.4.14 stylesheet for manager_members/members_directory.
+ * Uses only host CSS variables from src/app/globals.css.
+ */
+
 .md-surface-panel {
   background-color: var(--color-card);
 }
@@ -15,85 +19,85 @@
 }
 
 .md-modal-shell {
-  z-index: 9999;
+  z-index: 30;
 }
 
 .md-modal-card {
-  background-color: var(--color-info-bg);
+  background-color: var(--color-overlay);
 }
 
 .md-freeze-header {
-  background: var(--color-info-bg);
+  background: var(--color-warning-bg);
 }
 
 .md-freeze-banner {
   background: var(--color-info-bg);
 }
 
-.md-kpi-total-idle {
-  background: var(--color-info-bg);
-}
-
+.md-kpi-total-idle,
 .md-kpi-total-active {
   background: var(--color-info-bg);
 }
 
-.md-kpi-total-bar {
-  box-shadow: 0 0 14px rgba(99, 102, 241, 1);
+.md-kpi-total-bar,
+.md-kpi-active-bar,
+.md-kpi-expired-bar,
+.md-kpi-suspended-bar {
+  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
 }
 
-.md-kpi-active-idle {
-  background: var(--color-success-bg);
-}
-
+.md-kpi-active-idle,
 .md-kpi-active-sel {
   background: var(--color-success-bg);
 }
 
-.md-kpi-active-bar {
-  box-shadow: 0 0 14px rgba(16, 185, 129, 1);
-}
-
-.md-kpi-expired-idle {
-  background: var(--color-danger-bg);
-}
-
+.md-kpi-expired-idle,
 .md-kpi-expired-sel {
   background: var(--color-danger-bg);
 }
 
-.md-kpi-expired-bar {
-  box-shadow: 0 0 14px rgba(244, 63, 94, 1);
-}
-
-.md-kpi-suspended-idle {
-  background: var(--color-warning-bg);
-}
-
+.md-kpi-suspended-idle,
 .md-kpi-suspended-sel {
   background: var(--color-warning-bg);
 }
 
-.md-kpi-suspended-bar {
-  box-shadow: 0 0 14px rgba(245, 158, 11, 1);
+/* Native accessible progress bar for Bulk WhatsApp queue progress */
+.md-wa-progress {
+  width: 8rem;
+  height: 0.625rem;
+  appearance: none;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--color-surface-highlight);
+}
+
+.md-wa-progress::-webkit-progress-bar {
+  background-color: var(--color-surface-highlight);
+  border-radius: 9999px;
+}
+
+.md-wa-progress::-webkit-progress-value {
+  background-color: var(--color-success);
+  border-radius: 9999px;
+  transition: width var(--animate-duration-fast) ease;
+}
+
+.md-wa-progress::-moz-progress-bar {
+  background-color: var(--color-success);
+  border-radius: 9999px;
 }
 
 /* Light Mode overrides for Members Directory */
 html.light .mgr-theme .md-surface-panel,
-html:not(.dark) .mgr-theme .md-surface-panel {
-  background-color: var(--color-card);
-}
-
-html.light .mgr-theme .md-surface-sub,
-html:not(.dark) .mgr-theme .md-surface-sub {
-  background-color: var(--color-surface-zebra);
-}
-
+html:not(.dark) .mgr-theme .md-surface-panel,
 html.light .mgr-theme .md-surface-card,
 html:not(.dark) .mgr-theme .md-surface-card {
   background-color: var(--color-card);
 }
 
+html.light .mgr-theme .md-surface-sub,
+html:not(.dark) .mgr-theme .md-surface-sub,
 html.light .mgr-theme .md-surface-card:hover,
 html:not(.dark) .mgr-theme .md-surface-card:hover {
   background-color: var(--color-surface-zebra);
@@ -117,40 +121,37 @@ html:not(.dark) .mgr-theme .md-freeze-banner {
 
 html.light .mgr-theme .md-kpi-total-idle,
 html:not(.dark) .mgr-theme .md-kpi-total-idle {
-  background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-text-primary), var(--color-primary-subtle));
+  background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-card), var(--color-primary-subtle));
 }
 
 html.light .mgr-theme .md-kpi-total-active,
 html:not(.dark) .mgr-theme .md-kpi-total-active {
-  background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-text-primary), var(--color-primary-text));
+  background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-card), var(--color-info-bg));
 }
 
 html.light .mgr-theme .md-kpi-active-idle,
-html:not(.dark) .mgr-theme .md-kpi-active-idle {
-  background: var(--color-success-bg);
-}
-
+html:not(.dark) .mgr-theme .md-kpi-active-idle,
 html.light .mgr-theme .md-kpi-active-sel,
 html:not(.dark) .mgr-theme .md-kpi-active-sel {
   background: var(--color-success-bg);
 }
 
 html.light .mgr-theme .md-kpi-expired-idle,
-html:not(.dark) .mgr-theme .md-kpi-expired-idle {
-  background: var(--color-danger-bg);
-}
-
+html:not(.dark) .mgr-theme .md-kpi-expired-idle,
 html.light .mgr-theme .md-kpi-expired-sel,
 html:not(.dark) .mgr-theme .md-kpi-expired-sel {
   background: var(--color-danger-bg);
 }
 
 html.light .mgr-theme .md-kpi-suspended-idle,
-html:not(.dark) .mgr-theme .md-kpi-suspended-idle {
-  background: var(--color-warning-bg);
-}
-
+html:not(.dark) .mgr-theme .md-kpi-suspended-idle,
 html.light .mgr-theme .md-kpi-suspended-sel,
 html:not(.dark) .mgr-theme .md-kpi-suspended-sel {
   background: var(--color-warning-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-wa-progress::-webkit-progress-value {
+    transition: none;
+  }
 }

@@ -16,9 +16,9 @@ export default function SuperadminModuleNotFound() {
         <SearchX className="h-7 w-7" />
       </div>
       <h1 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-      <p className="mt-2 text-xs sm:text-sm text-secondary max-w-md">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+      <p className="mt-2 text-xs sm:text-sm text-text-secondary max-w-md">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       <Link
-        className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
+        className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
         href={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES.SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_URLS.DASHBOARD_OVERVIEW}
         data-testid="superadmin-subscriptions-overview-not-found-dashboard-link"
       >

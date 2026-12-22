@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "listSuccess": "Pricing catalog plans safaltapoorvak prapt hue.",
+    "detailSuccess": "Pricing catalog plan safaltapoorvak prapt hua.",
+    "createSuccess": "Pricing catalog plan safaltapoorvak ban gaya.",
+    "updateSuccess": "Pricing catalog plan safaltapoorvak update ho gaya.",
+    "emptyCatalog": "Current query se koi pricing plan match nahi hua."
+  }
+}

@@ -1,1 +1,5 @@
-{}
+{
+  "messages.defaults_retrieved": "Library configuration defaults retrieved successfully.",
+  "messages.defaults_updated": "Library configuration defaults updated successfully.",
+  "messages.connection_checked": "Notification channel readiness verified."
+}

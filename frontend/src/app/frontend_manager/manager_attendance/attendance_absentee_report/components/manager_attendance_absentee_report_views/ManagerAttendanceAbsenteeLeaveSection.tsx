@@ -1,21 +1,25 @@
 'use client';
+// RESPONSIBILITY: Administrative excused-leave approval form with DTO-aligned limits and localization.
 
+import { MANAGER_ATTENDANCE_ABSENTEE_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/constants/ManagerAttendanceAbsenteeReportConstants';
 import { FileText } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-const LEAVE_PRESETS = [
-  'Visiting Village / Hometown (10 Days)',
-  'Medical Leave / Health Illness',
-  'College / Competitive Exam',
-  'Family Emergency',
-  'Out of Station Travel',
-  'Official Leave Request Approved',
-];
+const LEAVE_PRESET_KEYS = [
+  'leave_preset_village',
+  'leave_preset_medical',
+  'leave_preset_exam',
+  'leave_preset_family',
+  'leave_preset_travel',
+  'leave_preset_official',
+] as const;
 
 interface ManagerAttendanceAbsenteeLeaveSectionProps {
   smartId: string;
   excused?: boolean;
   leaveReason?: string;
+  isUpdating?: boolean;
   onMarkExcused?: (smartId: string, reason: string, duration?: string) => void;
   onRevokeExcused?: (smartId: string) => void;
 }
@@ -24,92 +28,99 @@ export function ManagerAttendanceAbsenteeLeaveSection({
   smartId,
   excused,
   leaveReason,
+  isUpdating = false,
   onMarkExcused,
   onRevokeExcused,
 }: ManagerAttendanceAbsenteeLeaveSectionProps) {
-  const [selectedReason, setSelectedReason] = useState(LEAVE_PRESETS[0]);
-  const [leaveDays, setLeaveDays] = useState('10');
+  const tUi = useTranslations('manager.manager_absentee_report.ui');
+  const [selectedPresetKey, setSelectedPresetKey] = useState<(typeof LEAVE_PRESET_KEYS)[number]>(
+    LEAVE_PRESET_KEYS[0],
+  );
+  const [leaveDays, setLeaveDays] = useState('');
   const [isAddingLeave, setIsAddingLeave] = useState(false);
 
   return (
     <div className="p-3.5 rounded-xl bg-surface-highlight border border-border space-y-2.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-          <FileText size={13} className="text-primary" />
-          Administrative Leave Approval
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+          <FileText size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+          {tUi('leave_section_title')}
         </span>
         {excused ? (
           <button
             type="button"
+            disabled={isUpdating}
             onClick={() => onRevokeExcused?.(smartId)}
-            className="text-micro text-danger-text hover:underline cursor-pointer"
+            className="min-h-11 px-2 text-xs font-semibold text-danger-text hover:underline cursor-pointer disabled:opacity-50"
           >
-            Revoke Excused Status
+            {tUi('revoke_excused')}
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setIsAddingLeave((prev) => !prev)}
-            className="text-micro text-primary hover:underline cursor-pointer"
+            className="min-h-11 px-2 text-xs font-semibold text-primary-text hover:underline cursor-pointer"
           >
-            {isAddingLeave ? 'Cancel' : '+ Mark as Excused Leave'}
+            {isAddingLeave ? tUi('cancel') : tUi('mark_excused_toggle')}
           </button>
         )}
       </div>
 
       {excused ? (
-        <p className="text-micro text-text-secondary">
-          This absence is recorded as approved ({leaveReason || 'Leave Approved'}). Seat reservation will be protected against unexcused forfeiture.
+        <p className="text-xs text-text-secondary">
+          {tUi('excused_summary', { reason: leaveReason || tUi('approved') })}
         </p>
       ) : isAddingLeave ? (
-        <div className="space-y-2 pt-1">
-          <label htmlFor="leave-reason-select" className="text-micro text-text-secondary block">
-            Select Leave Justification / Note:
+        <div className="space-y-2.5 pt-1">
+          <label htmlFor="leave-reason-select" className="text-xs text-text-secondary block">
+            {tUi('leave_reason_label')}
           </label>
           <select
             id="leave-reason-select"
-            value={selectedReason}
-            onChange={(e) => setSelectedReason(e.target.value)}
-            className="w-full text-xs px-3 py-1.5 rounded-lg bg-card border border-border text-primary cursor-pointer outline-none focus:border-primary"
+            value={selectedPresetKey}
+            onChange={(e) => setSelectedPresetKey(e.target.value as (typeof LEAVE_PRESET_KEYS)[number])}
+            className="w-full min-h-11 text-xs px-3 py-1.5 rounded-lg bg-card border border-border text-text-primary cursor-pointer outline-none focus:ring-2 focus:ring-border-focus"
           >
-            {LEAVE_PRESETS.map((preset) => (
-              <option key={preset} value={preset}>
-                {preset}
+            {LEAVE_PRESET_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {tUi(key)}
               </option>
             ))}
           </select>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="leave-days-input" className="text-micro text-text-secondary whitespace-nowrap">
-              Leave Duration:
+            <label htmlFor="leave-days-input" className="text-xs text-text-secondary whitespace-nowrap">
+              {tUi('leave_duration_label')}
             </label>
             <input
-              maxLength={120}
+              maxLength={MANAGER_ATTENDANCE_ABSENTEE_LIMITS.LEAVE_DURATION_MAX}
               id="leave-days-input"
               type="text"
-              placeholder="e.g. 10 Days"
+              placeholder={tUi('leave_duration_placeholder')}
               value={leaveDays}
               onChange={(e) => setLeaveDays(e.target.value)}
-              className="w-24 text-xs px-2 py-1 rounded-lg bg-card border border-border text-primary outline-none focus:border-primary"
+              className="w-32 min-h-11 text-xs px-2.5 py-1 rounded-lg bg-card border border-border text-text-primary outline-none focus:ring-2 focus:ring-border-focus"
             />
           </div>
 
           <button
             type="button"
+            disabled={isUpdating}
             onClick={() => {
-              const finalReason = `${selectedReason}${leaveDays ? ` (${leaveDays.includes('Day') ? leaveDays : `${leaveDays} Days`})` : ''}`;
-              onMarkExcused?.(smartId, finalReason, leaveDays);
+              const baseReason = tUi(selectedPresetKey);
+              const trimmedDur = leaveDays.trim();
+              const rawReason = trimmedDur ? `${baseReason} (${trimmedDur})` : baseReason;
+              const finalReason = rawReason.slice(0, MANAGER_ATTENDANCE_ABSENTEE_LIMITS.LEAVE_REASON_MAX);
+              onMarkExcused?.(smartId, finalReason, trimmedDur || undefined);
               setIsAddingLeave(false);
             }}
-            className="w-full text-xs py-1.5 rounded-lg bg-info hover:opacity-90 text-on-info font-semibold motion-safe:transition-colors cursor-pointer"
+            className="w-full min-h-11 text-xs py-2 rounded-lg bg-info hover:opacity-90 text-on-info font-semibold motion-safe:transition-opacity cursor-pointer disabled:opacity-50"
           >
-            Approve & Mark Excused
+            {tUi('approve_mark_excused')}
           </button>
         </div>
       ) : (
-        <p className="text-micro text-text-secondary">
-          Unexcused absences exceeding 7 days trigger seat vacancy warnings according to library regulations.
-        </p>
+        <p className="text-xs text-text-secondary">{tUi('leave_policy_hint')}</p>
       )}
     </div>
   );

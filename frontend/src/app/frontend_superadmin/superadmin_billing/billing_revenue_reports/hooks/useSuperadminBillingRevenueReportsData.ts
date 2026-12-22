@@ -1,149 +1,109 @@
-// DATA FLOW: SuperadminBillingOutstandingRevenueReports -> useSuperadminBillingRevenueReportsData -> fetchBillingOutstandingReports API.
+// DATA FLOW: SuperadminBillingOutstandingRevenueReports -> useSuperadminBillingRevenueReportsData -> billing_revenue_reports API.
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { getCurrentUser } from '@/lib/auth';
 import {
   applyBillingLateFee,
   fetchBillingOutstandingReports,
+  type BillingOutstandingFilterParams,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/api/superadmin_billing_revenue_reports.api';
-import { SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/api/superadmin_billing_revenue_reports.query_keys';
-import type { OverdueTenantRecord } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/types/SuperadminBillingRevenueReportsTypes';
+import {
+  SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS,
+  type BillingRevenueReportsQueryScope,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/api/superadmin_billing_revenue_reports.query_keys';
+import { extractBillingRevenueReportsArray } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsEnvelope';
+import {
+  DEFAULT_REVENUE_KPIS,
+  mapOverdueRecords,
+  mapRevenueKpis,
+  type BillingRevenueKpiSummary,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsMappers';
 
-export interface BillingRevenueKpiSummary {
-  monthlyCollectionsInr: number;
-  annualRevenueInr: number;
-  annualGstInr: number;
-  overdue0To30Inr: number;
-  overdue0To30Count: number;
-  overdue31PlusInr: number;
-  overdue31PlusCount: number;
+export type { BillingRevenueKpiSummary };
+
+function readSessionScope(): BillingRevenueReportsQueryScope {
+  const user = getCurrentUser('superadmin');
+  return {
+    userId: typeof user?.userId === 'string' ? user.userId : typeof user?.id === 'string' ? user.id : undefined,
+    tenantId: typeof user?.tenantId === 'string' ? user.tenantId : undefined,
+    branchId: typeof user?.branchId === 'string' ? user.branchId : null,
+  };
 }
 
-const DEFAULT_KPIS: BillingRevenueKpiSummary = {
-  monthlyCollectionsInr: 0,
-  annualRevenueInr: 0,
-  annualGstInr: 0,
-  overdue0To30Inr: 0,
-  overdue0To30Count: 0,
-  overdue31PlusInr: 0,
-  overdue31PlusCount: 0,
-};
-
-export function useSuperadminBillingRevenueReportsData() {
+export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstandingFilterParams) {
   const queryClient = useQueryClient();
+  const tCopy = useTranslations('SUPERADMIN_BILLING_REVENUE_REPORTS');
+  const scope = useMemo(() => readSessionScope(), []);
   const lateFeeKeyRef = useRef<{ invoiceId: string; key: string } | null>(null);
+  const stableFilters = useMemo<BillingOutstandingFilterParams>(
+    () => ({
+      ...(filters?.agingBucket ? { agingBucket: filters.agingBucket } : {}),
+      ...(filters?.status ? { status: filters.status } : {}),
+    }),
+    [filters?.agingBucket, filters?.status],
+  );
 
   const reportsQuery = useQuery({
-    queryKey: SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS.list(),
+    queryKey: SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS.scopedList(scope, stableFilters),
     queryFn: async () => {
-      const res = await fetchBillingOutstandingReports();
+      const hasFilters = Boolean(stableFilters.agingBucket || stableFilters.status);
+      const res = hasFilters
+        ? await fetchBillingOutstandingReports(stableFilters)
+        : await fetchBillingOutstandingReports();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.error || res.message || 'Failed to load outstanding revenue report');
+        throw new Error('Failed to load outstanding revenue report');
       }
-      const envelopeData = (res as {
-        data?: {
-          items?: unknown[];
-          projection?: { items?: unknown[] };
-          kpis?: Partial<BillingRevenueKpiSummary>;
-        };
-      })?.data;
-      const rawItems = Array.isArray(envelopeData?.projection?.items)
-        ? envelopeData.projection.items
-        : Array.isArray(envelopeData?.items)
-          ? envelopeData.items
-          : extractSuperadminArray(res);
-      const records: OverdueTenantRecord[] = Array.isArray(rawItems)
-        ? rawItems.map((raw, idx) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              id: String(r.invoiceId ?? r.libraryId ?? idx),
-              tenant: String(r.tenant ?? 'Library Tenant'),
-              invoiceId: String(r.invoiceId ?? '—'),
-              daysOverdue: Number(r.daysOverdue ?? 0),
-              amount: Number(r.outstandingAmount ?? r.amount ?? 0),
-              contact: String(r.contact ?? '').trim() || '—',
-              phone: typeof r.phone === 'string' ? r.phone.trim() : '',
-            };
-          })
-        : [];
-      const kpis: BillingRevenueKpiSummary = envelopeData?.kpis
-        ? {
-            monthlyCollectionsInr: Number(envelopeData.kpis.monthlyCollectionsInr ?? 0),
-            annualRevenueInr: Number(envelopeData.kpis.annualRevenueInr ?? 0),
-            annualGstInr: Number(envelopeData.kpis.annualGstInr ?? 0),
-            overdue0To30Inr: Number(envelopeData.kpis.overdue0To30Inr ?? 0),
-            overdue0To30Count: Number(envelopeData.kpis.overdue0To30Count ?? 0),
-            overdue31PlusInr: Number(envelopeData.kpis.overdue31PlusInr ?? 0),
-            overdue31PlusCount: Number(envelopeData.kpis.overdue31PlusCount ?? 0),
-          }
-        : DEFAULT_KPIS;
-      return { records, kpis };
+      const data = (res as { data?: { kpis?: Partial<BillingRevenueKpiSummary> } })?.data;
+      return {
+        records: mapOverdueRecords(extractBillingRevenueReportsArray(res)),
+        kpis: mapRevenueKpis(data?.kpis),
+      };
     },
   });
 
-  // Intentionally notify only when reportsQuery.error transitions to a new error.
   useEffect(() => {
     if (reportsQuery.error) {
-      toast.error(
-        reportsQuery.error instanceof Error
-          ? reportsQuery.error.message
-          : 'Failed to load outstanding revenue report',
+      toast.error(tCopy('TOAST_LOAD_ERROR'),
         { id: 'superadmin:billing_revenue_reports:load-error' },
       );
     }
-  }, [reportsQuery.error]);
+  }, [reportsQuery.error, tCopy]);
 
   const lateFeeMutation = useMutation({
     mutationFn: async (invoiceId: string) => {
       if (!lateFeeKeyRef.current || lateFeeKeyRef.current.invoiceId !== invoiceId) {
         lateFeeKeyRef.current = { invoiceId, key: createIdempotencyKey() };
       }
-      const res = await applyBillingLateFee(
-        { invoiceId, feeAmountInr: 500 },
-        lateFeeKeyRef.current.key,
-      );
-      if (!res.success) {
-        throw new Error(res.error || res.message || 'Failed to apply late fee');
-      }
+      const res = await applyBillingLateFee({ invoiceId, feeAmountInr: 500 }, lateFeeKeyRef.current.key);
+      if (!res.success) throw new Error('Failed to apply late fee');
       return res;
     },
     onSuccess: async (_res, invoiceId) => {
       lateFeeKeyRef.current = null;
-      await queryClient.invalidateQueries({
-        queryKey: SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS.all,
-      });
-      toast.success('Applied ₹500 late penalty and persisted to database.', {
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_REVENUE_REPORTS_QUERY_KEYS.scopedAll(scope) });
+      toast.success(tCopy('TOAST_LATE_FEE_OK'), {
         id: `superadmin:billing_revenue_reports:late-fee:${invoiceId}`,
       });
     },
-    onError: (err, invoiceId) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to apply late fee', {
+    onError: (_err, invoiceId) => {
+      toast.error(tCopy('TOAST_LATE_FEE_ERR'), {
         id: `superadmin:billing_revenue_reports:late-fee-error:${invoiceId}`,
       });
     },
   });
 
-  const applyLateFee = useCallback(
-    async (invoiceId: string) => {
-      try {
-        await lateFeeMutation.mutateAsync(invoiceId);
-      } catch {
-        // Error toast already handled in lateFeeMutation.onError
-      }
-    },
-    [lateFeeMutation],
-  );
-
-  const records = useMemo(() => reportsQuery.data?.records ?? [], [reportsQuery.data]);
-  const kpis = reportsQuery.data?.kpis ?? DEFAULT_KPIS;
+  const applyLateFee = useCallback(async (invoiceId: string) => {
+    try { await lateFeeMutation.mutateAsync(invoiceId); } catch { /* handled in onError */ }
+  }, [lateFeeMutation]);
 
   return {
-    records,
-    kpis,
+    records: useMemo(() => reportsQuery.data?.records ?? [], [reportsQuery.data]),
+    kpis: reportsQuery.data?.kpis ?? DEFAULT_REVENUE_KPIS,
     isLoading: reportsQuery.isPending,
     isFetching: reportsQuery.isFetching,
     isError: reportsQuery.isError,

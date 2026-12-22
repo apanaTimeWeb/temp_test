@@ -14,7 +14,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Award, Check, Download, FileText, MessageSquare, Printer, Receipt, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const WAIVER_OPTIONS: readonly WaiverCategory[] = ['EWS_ASSISTANCE', 'MERIT_SCHOLARSHIP', 'LATE_FEE_WAIVER', 'SPECIAL_ADMIN_DISCRETION'];
 
@@ -67,12 +67,12 @@ export function AdminMembersDirectoryDetailModals({
           </div>
           {previewDoc && (
             <>
-              <div className="rounded-xl border border-border bg-surface-highlight p-6 flex flex-col items-center justify-center text-center space-y-3 min-h-[180px]">
-                <div className="w-14 h-14 rounded-2xl bg-primary-subtle text-primary flex items-center justify-center"><FileText size={28} aria-hidden="true" /></div>
+              <div className="rounded-xl border border-border bg-surface-highlight p-6 flex flex-col items-center justify-center text-center space-y-3 min-h-44">
+                <div className="w-14 h-14 rounded-2xl bg-primary-subtle text-primary-text flex items-center justify-center"><FileText size={28} aria-hidden="true" /></div>
                 <div>
                   <p className="text-sm font-bold text-text-primary">{member.name}</p>
                   <p className="text-xs text-text-secondary font-mono mt-0.5">{previewDoc.number}</p>
-                  <p className="text-micro text-success-text font-semibold mt-1">✓ {previewDoc.note || 'Government Identity Verified by Desk Manager'}</p>
+                  <p className="text-xs text-success-text font-semibold mt-1">✓ {previewDoc.note || 'Government Identity Verified by Desk Manager'}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary pt-2">
@@ -101,7 +101,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Particulars:</span><span className="text-text-primary font-medium">{previewReceipt.title}</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Payment Method:</span><span className="text-text-primary">{previewReceipt.mode}</span></div>
                 <div className="flex justify-between pt-1 text-sm font-bold"><span className="text-text-primary">Net Amount Settled:</span><span className="text-success-text font-mono">{previewReceipt.amount}</span></div>
-                <div className="rounded-lg bg-success-bg border border-success p-2 text-center text-micro text-success-text font-semibold">✓ Confirmed & Reconciled in Central Treasury Ledger</div>
+                <div className="rounded-lg bg-success-bg border border-success p-2 text-center text-xs text-success-text font-semibold">✓ Confirmed & Reconciled in Central Treasury Ledger</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button type="button" onClick={() => { toast.success(`Printed receipt ${previewReceipt.id}`, { id: 'admin-member-receipt-print' }); onCloseReceipt(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Slip</button>
@@ -120,7 +120,7 @@ export function AdminMembersDirectoryDetailModals({
           </div>
           <div className="rounded-xl border border-info bg-info-bg p-3 text-xs text-info-text">
             <p className="font-semibold">Member: {member.name} ({member.id}) · Plan: {member.plan}</p>
-            <p className="text-micro text-text-primary mt-0.5">Fee concessions and late fee write-offs are reserved for Master Admin approval. An official credit memo will be generated.</p>
+            <p className="text-xs text-text-primary mt-0.5">Fee concessions and late fee write-offs are reserved for Master Admin approval. An official credit memo will be generated.</p>
           </div>
           <div className="space-y-3 text-xs">
             <div>
@@ -132,7 +132,7 @@ export function AdminMembersDirectoryDetailModals({
                   const found = WAIVER_OPTIONS.find((item) => item === e.target.value);
                   if (found) onChangeWaiverCategory(found);
                 }}
-                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="EWS_ASSISTANCE">EWS Financial Hardship Concession (आर्थिक रूप से कमजोर छात्र)</option>
                 <option value="MERIT_SCHOLARSHIP">Merit Scholarship Concession (मेधावी छात्र छात्रवृत्ति)</option>
@@ -144,14 +144,14 @@ export function AdminMembersDirectoryDetailModals({
               <label htmlFor="admin-waiver-amount" className="block text-text-secondary font-medium mb-1">{t('WAIVER_AMOUNT_LABEL')} ({currencySymbol})</label>
               <div className="relative">
                 <span className="absolute left-3 top-2 text-text-secondary font-bold">{currencySymbol}</span>
-                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full pl-8 pr-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. 1000" />
+                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full pl-8 pr-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="e.g. 1000" />
               </div>
             </div>
             <div>
               <label htmlFor="admin-waiver-reason" className="block text-text-secondary font-medium mb-1">{t('WAIVER_REASON_LABEL')}</label>
-              <textarea id="admin-waiver-reason" maxLength={1000} rows={2} value={waiverReason} onChange={(e) => onChangeWaiverReason(e.target.value)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Reason for concession, income certificate / rank proof ref..." />
+              <textarea id="admin-waiver-reason" maxLength={1000} rows={2} value={waiverReason} onChange={(e) => onChangeWaiverReason(e.target.value)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="Reason for concession, income certificate / rank proof ref..." />
             </div>
-            <div className="rounded-lg bg-surface-highlight border border-border p-2.5 flex items-center justify-between text-micro">
+            <div className="rounded-lg bg-surface-highlight border border-border p-2.5 flex items-center justify-between text-xs">
               <span className="text-text-secondary">Signing Authority:</span>
               <span className="font-semibold text-info-text">Master Operations Admin (Logged-in)</span>
             </div>
@@ -178,7 +178,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Sanction Date:</span><span className="text-text-primary">{previewWaiverSlip.date}</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Justification:</span><span className="text-text-primary text-right max-w-xs">{previewWaiverSlip.reason}</span></div>
                 <div className="flex justify-between pt-1 text-sm font-bold"><span className="text-text-primary">Approved Discount / Waiver:</span><span className="text-info-text font-mono text-base">{previewWaiverSlip.amount}</span></div>
-                <div className="rounded-lg bg-info-bg border border-info p-2 text-center text-micro text-info-text font-semibold">✓ Sanctioned under Executive Admin Power · Dues Adjusted</div>
+                <div className="rounded-lg bg-info-bg border border-info p-2 text-center text-xs text-info-text font-semibold">✓ Sanctioned under Executive Admin Power · Dues Adjusted</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button type="button" onClick={() => printWaiverSlipHtml(member, previewWaiverSlip)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Order Letter</button>

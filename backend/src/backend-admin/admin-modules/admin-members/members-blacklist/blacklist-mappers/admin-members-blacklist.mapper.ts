@@ -1,73 +1,73 @@
-// RESPONSIBILITY: Pure mapper for admin_blacklist_entries (Rule 89).
-// FLOW: AdminMembersBlacklistRepository -> AdminMembersBlacklistMapper -> mapped output
+// RESPONSIBILITY: Pure mapper and date/LIKE helpers for admin_blacklist_entries (Rule 89).
+// FLOW: repositories -> admin-members-blacklist.mapper.ts -> domain output
 
 import { Injectable } from '@nestjs/common';
 
-import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+import { BLACKLIST_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
 
-export interface AdminBlacklistDbRow {
-  readonly id: string;
-  readonly library_id: string;
-  readonly member_id: string | null;
-  readonly branch_id: string | null;
-  readonly branch_name?: string | null;
-  readonly student_name: string;
-  readonly phone: string;
-  readonly reason: string;
-  readonly category: string;
-  readonly ban_scope: string;
-  readonly ban_duration: string;
-  readonly blacklisted_by: string;
-  readonly blacklisted_on: string | null;
-  readonly previous_seat: string | null;
-  readonly status: string;
-  readonly ban_valid_until: string | null;
-  readonly incident_date: string | null;
-  readonly incident_location: string | null;
-  readonly fir_ref_no: string | null;
-  readonly revoked_seat: boolean;
-  readonly revoked_locker: boolean;
-  readonly blocked_biometric: boolean;
-  readonly confiscated_deposit: boolean;
-  readonly incident_notes: string | null;
-  readonly pardon_reason?: string | null;
-  readonly pardon_date?: string | null;
-  readonly pardoned_by?: string | null;
-  readonly created_at: Date | string;
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+import type { BlacklistSqlRow } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-types/admin-members-blacklist.types.js';
+
+export type AdminBlacklistDbRow = BlacklistSqlRow;
+
+export function formatBlacklistDateOnly(val: Date | string | null | undefined): string | null {
+  if (val === null || val === undefined) return null;
+  if (val instanceof Date) {
+    if (Number.isNaN(val.getTime())) return null;
+    return `${String(val.getFullYear()).padStart(4, '0')}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+  }
+  const trimmed = String(val).trim();
+  return trimmed ? trimmed.slice(0, 10) : null;
+}
+
+export function isValidBlacklistCalendarDate(raw: string): boolean {
+  if (!BLACKLIST_ISO_DATE_RE.test(raw)) return false;
+  const [y, m, d] = raw.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+export function escapeBlacklistLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
+export function mapBlacklistRow(row: BlacklistSqlRow): AdminMembersBlacklistDomain {
+  return {
+    id: row.id,
+    libraryId: row.library_id,
+    memberId: row.member_id,
+    branchId: row.branch_id,
+    ...(row.branch_name ? { branchName: row.branch_name } : {}),
+    studentName: row.student_name,
+    phone: row.phone,
+    reason: row.reason,
+    category: row.category,
+    banScope: row.ban_scope,
+    banDuration: row.ban_duration,
+    blacklistedBy: row.blacklisted_by,
+    blacklistedOn: formatBlacklistDateOnly(row.blacklisted_on),
+    previousSeat: row.previous_seat,
+    status: row.status,
+    banValidUntil: formatBlacklistDateOnly(row.ban_valid_until),
+    incidentDate: formatBlacklistDateOnly(row.incident_date),
+    incidentLocation: row.incident_location,
+    firRefNo: row.fir_ref_no,
+    revokedSeat: Boolean(row.revoked_seat),
+    revokedLocker: Boolean(row.revoked_locker),
+    blockedBiometric: Boolean(row.blocked_biometric),
+    confiscatedDeposit: Boolean(row.confiscated_deposit),
+    incidentNotes: row.incident_notes,
+    pardonReason: row.pardon_reason ?? null,
+    pardonDate: formatBlacklistDateOnly(row.pardon_date),
+    pardonedBy: row.pardoned_by ?? null,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  };
 }
 
 @Injectable()
 export class AdminMembersBlacklistMapper {
-  toDomain(row: AdminBlacklistDbRow): AdminMembersBlacklistDomain {
-    return {
-      id: row.id,
-      libraryId: row.library_id,
-      memberId: row.member_id,
-      branchId: row.branch_id,
-      ...(row.branch_name ? { branchName: row.branch_name } : {}),
-      studentName: row.student_name,
-      phone: row.phone,
-      reason: row.reason,
-      category: row.category,
-      banScope: row.ban_scope,
-      banDuration: row.ban_duration,
-      blacklistedBy: row.blacklisted_by,
-      blacklistedOn: row.blacklisted_on,
-      previousSeat: row.previous_seat,
-      status: row.status,
-      banValidUntil: row.ban_valid_until,
-      incidentDate: row.incident_date,
-      incidentLocation: row.incident_location,
-      firRefNo: row.fir_ref_no,
-      revokedSeat: Boolean(row.revoked_seat),
-      revokedLocker: Boolean(row.revoked_locker),
-      blockedBiometric: Boolean(row.blocked_biometric),
-      confiscatedDeposit: Boolean(row.confiscated_deposit),
-      incidentNotes: row.incident_notes,
-      pardonReason: row.pardon_reason ?? null,
-      pardonDate: row.pardon_date ?? null,
-      pardonedBy: row.pardoned_by ?? null,
-      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
-    };
+  toDomain(row: BlacklistSqlRow): AdminMembersBlacklistDomain {
+    return mapBlacklistRow(row);
   }
 }

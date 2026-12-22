@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "LOGIN_SEC_LOAD_ERROR": "Failed to load login security settings. Please try again.",
+      "LOGIN_SEC_SAVE_SUCCESS": "Login security policy saved to PostgreSQL.",
+      "LOGIN_SEC_SAVE_ERROR": "Failed to save login security policy.",
+      "LOGIN_SEC_UNLOCK_CONFIRM": "Unlock account {email} and clear failed attempt lock?",
+      "LOGIN_SEC_UNLOCK_LABEL": "Unlock Account",
+      "LOGIN_SEC_UNLOCK_SUCCESS": "Account unlocked: {email}.",
+      "LOGIN_SEC_UNLOCK_ERROR": "Failed to unlock {email}.",
+      "LOGIN_SEC_RECOVERY_SUCCESS": "Recovery link dispatch recorded ({mins}-min expiry) for {email}.",
+      "LOGIN_SEC_RECOVERY_ERROR": "Failed to send recovery link to {email}."
     }
   }
 }

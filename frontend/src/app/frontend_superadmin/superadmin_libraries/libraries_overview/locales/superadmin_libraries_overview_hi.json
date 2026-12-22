@@ -106,7 +106,11 @@
       "DELETE_LIBRARY_TITLE": "लाइब्रेरी हटाएं",
       "DELETE_LIBRARY_BUTTON": "लाइब्रेरी हटाएं",
       "DELETE_LIBRARY_CONFIRM": "क्या आप वाकई \"{name}\" लाइब्रेरी को हटाना चाहते हैं? यह सॉफ्ट-डिलीट होकर सक्रिय सूची से हट जाएगी।",
-      "DELETE_LIBRARY_SUCCESS": "लाइब्रेरी \"{name}\" सफलतापूर्वक हटा दी गई।"
+      "DELETE_LIBRARY_SUCCESS": "लाइब्रेरी \"{name}\" सफलतापूर्वक हटा दी गई।",
+      "ERR_ADMIN_PROVISION": "लाइब्रेरी \"{name}\" बन गई, लेकिन एडमिन निर्माण विफल रहा। कृपया एडमिन प्रबंधन से पुनः प्रयास करें।",
+      "ERR_CREATE_LIBRARY": "लाइब्रेरी बनाने में विफल",
+      "ERR_DUPLICATE_LIBRARY": "लाइब्रेरी डुप्लिकेट करने में विफल",
+      "ERR_DELETE_LIBRARY": "लाइब्रेरी हटाने में विफल"
     }
   },
   "SUPERADMIN_SETUP_WIZARD": {

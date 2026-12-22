@@ -1,7 +1,8 @@
 // RESPONSIBILITY: HTTP query boundary of api-rate-limits-policy: serves GET /superadmin/api-rate-limits/policy with DTO validation and ?format=rag support.
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminValidationPipe -> SuperadminApiRateLimitsPolicyQueryController
 
-import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -17,6 +18,7 @@ import { SuperadminApiRateLimitsPolicyRagMapper } from '@/backend-superadmin/sup
 import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-services/superadmin-api-rate-limits-policy.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - api-rate-limits-policy')

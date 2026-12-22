@@ -36,10 +36,10 @@ export interface ManagerFinanceFinesPaymentsTablesSectionProps {
 
 const FINE_TYPE_OPTIONS = [
   { value: 'all', label: 'All Fine Types' },
-  { value: 'Overdue Book', label: 'Overdue Book' },
-  { value: 'Lost Book Charge', label: 'Lost Book Charge' },
-  { value: 'Damage Charge', label: 'Damage Charge' },
-  { value: 'Late Fee', label: 'Late Fee' },
+  { value: 'LATE_FEE', label: 'Late Fee' },
+  { value: 'LOST_KEY', label: 'Lost Key' },
+  { value: 'DISCIPLINE', label: 'Discipline' },
+  { value: 'DAMAGE', label: 'Damage' },
 ];
 
 const HISTORY_MODE_OPTIONS = [
@@ -128,7 +128,7 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
         <button
           type="button"
           onClick={isPendingTab ? onExportPendingFinesCsv : isPaidTab ? onExportHistoryCsv : onExportReceiptsCsv}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover hover:border-primary text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 shrink-0 self-start sm:self-center"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover hover:border-primary text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 self-start sm:self-center"
           title={isPendingTab ? 'Export Fines CSV' : isPaidTab ? 'Export Payment History CSV' : 'Export Receipts CSV'}
         >
           <Download size={14} className="text-text-secondary" />

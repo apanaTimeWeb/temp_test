@@ -236,4 +236,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 35):** Extracted `ManagerSettingsBranchInfoFormatting.ts` (`BranchInfoApiError`, `resolveBranchInfoErrorKey()`, `nextBranchInfoIdempotencyKey()`), replaced all 3 raw `throw new Error` calls across both hooks, upgraded both idempotency refs to payload-fingerprinted reuse, added 6 symmetric EN/HI error keys (`68/68`), added helper regression assertions, hardened BE `updatedRaw` tuple unwrap guard, and verified `wifiPassword` is excluded from `audit_logs`/`outbox_events` (`ADR-003`). Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

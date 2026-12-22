@@ -120,6 +120,22 @@
     "WEEK_3": "W3",
     "WEEK_4": "W4",
     "LOAD_FAILED": "Failed to load dashboard reports. Please try again.",
-    "RETRY_BUTTON": "Retry"
+    "RETRY_BUTTON": "Retry",
+    "KPI_TOTAL_REVENUE_LAST_THREE_MONTHS": "Total revenue (3 months)",
+    "KPI_TOTAL_REVENUE_THIS_YEAR": "Total revenue this year",
+    "SORT_HEADER_ASC_ARIA": "Sort by {label} ascending",
+    "SORT_HEADER_DESC_ARIA": "Sort by {label} descending",
+    "PAGINATION_PREV_ARIA": "Previous page",
+    "PAGINATION_NEXT_ARIA": "Next page",
+    "OCCUPANCY_PROGRESS_ARIA": "{name} occupancy: {percent}%",
+    "SECTION_ERROR_TITLE": "This section could not be displayed.",
+    "SECTION_ERROR_DESCRIPTION": "Other report sections remain available. You can retry this section.",
+    "SECTION_ERROR_RETRY": "Retry section",
+    "NOT_FOUND_TITLE": "Report view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested dashboard report view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_REPORTS": "Back to reports",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The report request timed out. Please try again.",
+    "ERRORS_UNEXPECTED": "An unexpected error occurred while loading reports."
   }
 }

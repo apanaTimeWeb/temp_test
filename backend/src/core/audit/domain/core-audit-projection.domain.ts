@@ -5,7 +5,7 @@ export type AuditScalar = null | boolean | number | string;
 export type AuditFieldRule = 'boolean' | 'int32' | 'uint63' | readonly string[];
 export type AuditProjectionPolicy = Readonly<Record<string, AuditFieldRule>>;
 const error = 'AUDIT.PROJECTION.INVALID';
-const sensitive = /password|passwd|secret|token|credential|email|phone|address|government|aadhaar|aadhar|pan_number|card|cvv|account_number|session|cookie|authorization|private_key|otp|birth|name|document|biometric/i;
+const sensitive = /password|passwd|secret|token|credential|email|phone|mobile|address|government|aadhaar|aadhar|pan_number|ssn|passport|iban|api_?key|pin_?code|salt|card|cvv|account_number|session|cookie|authorization|private_key|otp|birth|name|document|biometric/i;
 const safeKey = /^[a-z][a-zA-Z0-9_]{0,63}$/;
 function plain(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));

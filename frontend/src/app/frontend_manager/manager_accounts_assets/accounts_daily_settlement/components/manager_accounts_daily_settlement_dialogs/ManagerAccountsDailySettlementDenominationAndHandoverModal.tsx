@@ -1,18 +1,23 @@
 'use client';
+// RESPONSIBILITY: Hosts denomination counter and handover receipt modal with focus trap, scroll lock, dirty guard, and async submit locking.
 
 import { ManagerAccountsDailySettlementDenominationCounterTab } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationCounterTab';
 import { ManagerAccountsDailySettlementHandoverReceiptTab } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementHandoverReceiptTab';
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
+import { useManagerAccountsDailySettlementDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementDialogA11y';
+import { useManagerAccountsDailySettlementHandoverForm } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementHandoverForm';
+import type {
+  Entry,
+  HandoverConfirmationData,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import {
-  buildWhatsAppHandoverSummary,
-  closingBalanceToMajorRupees,
   DENOMINATIONS,
   formatInrRupees,
   type DenominationCounts,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
-import { Check, CheckCircle2, Coins, Copy, Printer, Receipt, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { Check, CheckCircle2, Coins, Copy, Loader2, Printer, Receipt, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useRef } from 'react';
 
 export { DENOMINATIONS };
 export type { DenominationCounts };
@@ -21,271 +26,223 @@ export interface ManagerAccountsDailySettlementDenominationAndHandoverModalProps
   isOpen: boolean;
   onClose: () => void;
   entry?: Entry | null;
+  branchLabel?: string;
+  defaultManagerName?: string;
   formatCurrency?: (val: number) => string;
-  onConfirmSettlement?: (data: {
-    totalCounted: number;
-    handoverToOwner: number;
-    retainedFloat: number;
-    discrepancy: number;
-    ownerName: string;
-  }) => void;
+  onConfirmSettlement?: (data: HandoverConfirmationData) => Promise<boolean | void> | boolean | void;
 }
 
 export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
   isOpen,
   onClose,
   entry,
+  branchLabel,
+  defaultManagerName,
   onConfirmSettlement,
 }: ManagerAccountsDailySettlementDenominationAndHandoverModalProps) {
-  const expectedCashRupees = useMemo(() => closingBalanceToMajorRupees(entry?.closingBalance), [entry]);
+  const tUi = useTranslations('manager.manager_daily_settlement.ui');
+  const locale = useLocale();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  const [counts, setCounts] = useState<DenominationCounts>({
-    n500: Math.floor(expectedCashRupees / 500),
-    n200: Math.floor((expectedCashRupees % 500) / 200),
-    n100: Math.floor(((expectedCashRupees % 500) % 200) / 100),
-    n50: 0,
-    n20: 0,
-    n10: 0,
-    coins: 0,
+  const vm = useManagerAccountsDailySettlementHandoverForm({
+    isOpen,
+    entry,
+    defaultManagerName,
+    branchLabel,
+    onConfirmSettlement,
+    onClose,
   });
 
-  const [retainedFloat, setRetainedFloat] = useState<number>(500);
-  const [ownerName, setOwnerName] = useState<string>('Library Owner (Mr. R.K. Agarwal)');
-  const [managerName, setManagerName] = useState<string>('Branch Manager Satyam');
-  const [copied, setCopied] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'counter' | 'receipt'>('counter');
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const exp = closingBalanceToMajorRupees(entry?.closingBalance);
-    setCounts({
-      n500: Math.floor(exp / 500),
-      n200: Math.floor((exp % 500) / 200),
-      n100: Math.floor(((exp % 500) % 200) / 100),
-      n50: 0,
-      n20: 0,
-      n10: 0,
-      coins: 0,
-    });
-    setRetainedFloat(500);
-    setActiveTab('counter');
-  }, [isOpen, entry]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  const totalPhysicalCash = useMemo(
-    () =>
-      (counts.n500 || 0) * 500 +
-      (counts.n200 || 0) * 200 +
-      (counts.n100 || 0) * 100 +
-      (counts.n50 || 0) * 50 +
-      (counts.n20 || 0) * 20 +
-      (counts.n10 || 0) * 10 +
-      (counts.coins || 0),
-    [counts]
-  );
-
-  const discrepancy = totalPhysicalCash - expectedCashRupees;
-  const handoverAmount = Math.max(0, totalPhysicalCash - (Number(retainedFloat) || 0));
-
-  const handleCountChange = (key: keyof DenominationCounts, value: string) => {
-    const n = Math.max(0, parseInt(value || '0', 10));
-    setCounts((prev) => ({ ...prev, [key]: Number.isNaN(n) ? 0 : n }));
-  };
-
-  const handleReset = () => {
-    setCounts({ n500: 0, n200: 0, n100: 0, n50: 0, n20: 0, n10: 0, coins: 0 });
-    toast.info('Denominations reset to zero.', { id: 'manager-settlement-denomination-reset' });
-  };
-
-  const handleCopyWhatsApp = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(
-        buildWhatsAppHandoverSummary({
-          entry,
-          counts,
-          totalPhysicalCash,
-          expectedCashRupees,
-          discrepancy,
-          handoverAmount,
-          retainedFloat,
-          managerName,
-          ownerName,
-        })
-      );
-      setCopied(true);
-      toast.success('Cash handover receipt copied for WhatsApp!', { id: 'manager-settlement-copy-wa' });
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2500);
-    }
-  };
-
-  const handlePrintReceipt = () => window.print();
-
-  const handleConfirm = () => {
-    onConfirmSettlement?.({
-      totalCounted: totalPhysicalCash,
-      handoverToOwner: handoverAmount,
-      retainedFloat: Number(retainedFloat) || 0,
-      discrepancy,
-      ownerName,
-    });
-    toast.success(`Shift settlement confirmed! Handed over ${formatInrRupees(handoverAmount)} to ${ownerName}.`, {
-      id: 'manager-settlement-handover-confirm',
-    });
-    onClose();
-  };
+  useModalScrollLock(isOpen);
+  useManagerAccountsDailySettlementDialogA11y(isOpen, dialogRef, vm.requestClose, { isBusy: vm.isSubmitting });
 
   if (!isOpen) return null;
+
+  const fmt = (val: number) => formatInrRupees(val, locale);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="denomination-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center p-2 sm:p-4 bg-page/80 backdrop-blur-sm overflow-y-auto"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) vm.requestClose();
       }}
     >
-      <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-4">
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success-bg text-success-text border border-success-border flex items-center justify-center shrink-0">
-              <Coins size={20} />
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-3xl rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden my-4"
+      >
+        <div className="flex items-start justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-success-bg text-success-text border border-success flex items-center justify-center shrink-0">
+              <Coins size={18} strokeWidth={2} aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="denomination-modal-title" className="text-base font-bold text-text-primary">
-                  Currency Denomination Counter & Owner Handover
+                  {tUi('denom_modal_title')}
                 </h2>
-                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-success-bg text-success-text border border-success-border">
-                  {entry?.shift || 'Daily Shift'}
+                <span className="text-xs px-2 py-0.5 rounded-full font-bold uppercase bg-success-bg text-success-text border border-success">
+                  {entry?.shift || tUi('denom_default_shift')}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5">Physical note counting tool and transparent owner cash handover sign-off receipt</p>
+              <p className="text-xs text-text-secondary mt-0.5">{tUi('denom_modal_subtitle')}</p>
             </div>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-            aria-label="Close dialog"
+            onClick={vm.requestClose}
+            disabled={vm.isSubmitting}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50"
+            aria-label={tUi('close_dialog')}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex items-center justify-between px-5 pt-3 border-b border-border bg-card">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pt-3 border-b border-border bg-card print:hidden">
+          <div className="flex items-center gap-2 overflow-x-auto">
             <button
               type="button"
-              onClick={() => setActiveTab('counter')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'counter' ? 'border-success text-success dark:text-success font-bold' : 'border-transparent text-text-secondary hover:text-text-primary'
+              onClick={() => vm.setActiveTab('counter')}
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring whitespace-nowrap ${
+                vm.activeTab === 'counter'
+                  ? 'border-success text-success-text font-bold'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
-              <Coins size={14} />
-              <span>Denomination Counter</span>
+              <Coins size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{tUi('denom_tab_counter')}</span>
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('receipt')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'receipt' ? 'border-info text-info-text font-bold' : 'border-transparent text-text-secondary hover:text-text-primary'
+              onClick={() => vm.setActiveTab('receipt')}
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring whitespace-nowrap ${
+                vm.activeTab === 'receipt'
+                  ? 'border-info text-info-text font-bold'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
-              <Receipt size={14} />
-              <span>Owner Handover Receipt</span>
+              <Receipt size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{tUi('denom_tab_receipt')}</span>
             </button>
           </div>
-          <div className="hidden sm:flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyWhatsApp}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-micro font-semibold bg-success hover:opacity-90 text-on-success border border-success motion-safe:transition-all cursor-pointer"
-            >
-              {copied ? <Check size={12} /> : <Copy size={12} />}
-              <span>{copied ? 'Copied' : 'WhatsApp Summary'}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-6 max-h-[72vh] overflow-y-auto space-y-5">
-          {activeTab === 'counter' ? (
-            <ManagerAccountsDailySettlementDenominationCounterTab
-              counts={counts}
-              totalPhysicalCash={totalPhysicalCash}
-              expectedCashRupees={expectedCashRupees}
-              discrepancy={discrepancy}
-              retainedFloat={retainedFloat}
-              setRetainedFloat={setRetainedFloat}
-              handoverAmount={handoverAmount}
-              ownerName={ownerName}
-              setOwnerName={setOwnerName}
-              managerName={managerName}
-              setManagerName={setManagerName}
-              onCountChange={handleCountChange}
-              onReset={handleReset}
-            />
-          ) : (
-            <ManagerAccountsDailySettlementHandoverReceiptTab
-              entry={entry}
-              counts={counts}
-              totalPhysicalCash={totalPhysicalCash}
-              discrepancy={discrepancy}
-              handoverAmount={handoverAmount}
-              retainedFloat={retainedFloat}
-              managerName={managerName}
-              ownerName={ownerName}
-              onCopyWhatsApp={handleCopyWhatsApp}
-              onPrintReceipt={handlePrintReceipt}
-            />
-          )}
-        </div>
-
-        <div className="flex items-center justify-between p-4 sm:p-5 border-t border-border bg-surface-highlight">
           <button
             type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            onClick={() => { void vm.handleCopyWhatsApp(); }}
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 mb-2 sm:mb-1 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success border border-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
-            Cancel
+            {vm.copied ? (
+              <Check size={18} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Copy size={18} strokeWidth={2} aria-hidden="true" />
+            )}
+            <span>{vm.copied ? tUi('denom_copied') : tUi('denom_whatsapp_summary')}</span>
           </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrintReceipt}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-            >
-              <Printer size={13} />
-              <span>Print Slip</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-success hover:bg-success text-on-primary text-xs font-bold shadow-md motion-safe:transition-all cursor-pointer"
-            >
-              <CheckCircle2 size={14} />
-              <span>{`Confirm & Sign-Off Handover (${formatInrRupees(handoverAmount)})`}</span>
-            </button>
-          </div>
         </div>
+
+        <form onSubmit={vm.submitHandover}>
+          <div className="p-4 sm:p-6 max-h-[65vh] overflow-y-auto space-y-4">
+            {vm.isPendingCloseConfirm ? (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-warning-text"
+              >
+                <div>
+                  <strong className="block">{tUi('unsaved_changes_title')}</strong>
+                  <span>{tUi('unsaved_changes_desc')}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => vm.setIsPendingCloseConfirm(false)}
+                    className="min-h-11 px-3 py-1.5 rounded-lg border border-border bg-card text-text-primary font-semibold"
+                  >
+                    {tUi('keep_editing')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      vm.setIsPendingCloseConfirm(false);
+                      onClose();
+                    }}
+                    className="min-h-11 px-3 py-1.5 rounded-lg bg-danger text-on-danger font-semibold"
+                  >
+                    {tUi('discard_and_close')}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {vm.activeTab === 'counter' ? (
+              <ManagerAccountsDailySettlementDenominationCounterTab
+                form={vm.form}
+                counts={vm.counts}
+                totalPhysicalCash={vm.totalPhysicalCash}
+                expectedCashRupees={vm.expectedCashRupees}
+                discrepancy={vm.discrepancy}
+                retainedFloat={vm.retainedFloat}
+                handoverAmount={vm.handoverAmount}
+                onCountChange={vm.handleCountChange}
+                onReset={vm.handleResetCounts}
+              />
+            ) : (
+              <ManagerAccountsDailySettlementHandoverReceiptTab
+                entry={entry}
+                branchLabel={branchLabel}
+                counts={vm.counts}
+                totalPhysicalCash={vm.totalPhysicalCash}
+                discrepancy={vm.discrepancy}
+                handoverAmount={vm.handoverAmount}
+                retainedFloat={vm.retainedFloat}
+                managerName={vm.managerName}
+                ownerName={vm.ownerName}
+                onCopyWhatsApp={() => { void vm.handleCopyWhatsApp(); }}
+                onPrintReceipt={() => window.print()}
+              />
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2.5 p-4 sm:p-5 border-t border-border bg-surface-highlight print:hidden">
+            <button
+              type="button"
+              onClick={vm.requestClose}
+              disabled={vm.isSubmitting}
+              className="min-h-11 px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50"
+            >
+              {tUi('cancel')}
+            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+              >
+                <Printer size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{tUi('denom_print_slip')}</span>
+              </button>
+              <button
+                type="submit"
+                disabled={vm.isSubmitting}
+                className="inline-flex min-h-11 min-w-52 items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-bold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {vm.isSubmitting ? (
+                  <>
+                    <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                    <span>{tUi('denom_submitting_btn')}</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
+                    <span>{tUi('denom_confirm_btn', { amount: fmt(vm.handoverAmount) })}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   );

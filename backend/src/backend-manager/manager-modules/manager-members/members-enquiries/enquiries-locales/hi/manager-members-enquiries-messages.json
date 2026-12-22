@@ -1,5 +1,9 @@
 {
-  "messages": {
-    "manager_members_enquiries": {}
-  }
+  "MANAGER.ENQUIRIES.LISTED": "Enquiries ki list safaltapoorvak aa gayi.",
+  "MANAGER.ENQUIRIES.LOADED": "Enquiry ki detail safaltapoorvak mil gayi.",
+  "MANAGER.ENQUIRIES.BRANCH_CONTEXT": "Branch context safaltapoorvak mil gaya.",
+  "MANAGER.ENQUIRIES.CREATED": "Nayi enquiry safaltapoorvak ban gayi.",
+  "MANAGER.ENQUIRIES.FOLLOW_UP_ADDED": "Follow-up safaltapoorvak jod diya gaya.",
+  "MANAGER.ENQUIRIES.STATUS_UPDATED": "Enquiry status safaltapoorvak update ho gaya.",
+  "MANAGER.ENQUIRIES.DELETED": "Enquiry record safaltapoorvak delete ho gaye."
 }

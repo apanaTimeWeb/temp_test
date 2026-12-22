@@ -1,40 +1,13 @@
 # manager_assets_maintenance — Theme Contract
 
-# manager_assets_maintenance — Theme Contract
+## Governing Source
+Uses host Tailwind v3 semantic tokens from `frontend/src/app/globals.css` and `frontend/tailwind.config.js` (`.mgr-theme` dark & light modes).
 
-# Theme Contract — manager_asset_maintenance
+## Module Stylesheet
+- Zero standalone CSS stylesheets. All KPI cards, buttons, and active filter pills consume native host Tailwind semantic classes (`bg-info-bg`, `bg-warning-bg`, `bg-success-bg`, `bg-primary`, `bg-danger`, `bg-success`, `bg-warning`, `bg-info`, `bg-purple-bg`, `border-purple-text`, `text-purple-text`, `text-on-*`). Zero hex values and zero `rgba()` calls.
 
-## Semantic token references found in module CSS
-The maintenance register currently uses source-observed `fin-*` semantic classes plus standard Tailwind utility classes. No new raw color token was introduced by this batch. The supplied module has no separate CSS file owned by the terminal submodule.
-
-## Required behavior
-- Preserve the existing `fin-*` semantic classes and standard responsive utility classes.
-- Do not introduce hard-coded hex/rgb colors or inline style objects.
-- Keep the maintenance table horizontally scrollable at narrow widths.
-- Keep disabled action explanations visible and localized.
-- Keep the empty state announced with `role="status"`; its decorative icon must remain `aria-hidden`.
-- Verify focus, contrast, responsive layout, keyboard and screen-reader behavior in the host browser.
-
-Visual and accessibility verification status: `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_assets_maintenance/`.
-- This document is scoped to the `manager_asset_maintenance` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
+## Z-Index, Contrast & Accessibility
+- Sticky table header: `z-10`.
+- Modal overlays (`AddModal`, `ConfirmModal`, `DetailsModal`, `DeleteDialog`): `z-30 bg-overlay-backdrop` with `bg-overlay shadow-dialog`.
+- Status & KPI copy uses contrast-safe `-text` tokens (`text-danger-text`, `text-warning-text`, `text-info-text`, `text-success-text`, `text-primary-text`).
+- Touch targets enforce `min-h-11` (`44px`), icons use `size={18} strokeWidth={2}`, and animations respect `motion-safe:`.

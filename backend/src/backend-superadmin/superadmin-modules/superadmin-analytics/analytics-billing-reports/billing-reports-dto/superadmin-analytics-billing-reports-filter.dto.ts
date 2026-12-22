@@ -6,14 +6,29 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsISO8601, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 
+import {
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_DATE_RANGES,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIBRARY_STATUSES,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_OUTPUT_FORMATS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_PAYMENT_STATUS_FILTERS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_FIELDS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_ORDERS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
+
+import type {
+  BillingDateRange,
+  BillingSortOrder,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-types/superadmin-analytics-billing-reports.types.js';
+
 const UUID_OR_ALL_REGEX = /^(ALL|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
 
 /**
  * Filter DTO for superadmin billing analytics report queries.
- * Intent: Validate optional libraryId, dateRange/ISO-8601 date range, table pagination/sorting, and RAG projection format.
+ * Intent: Validate optional libraryId, dateRange/ISO-8601 date bounds, status/plan/search filters, pagination, sorting, and RAG format.
  * Edge Cases: Rejects unknown properties via SuperadminValidationPipe (forbidNonWhitelisted); accepts 'ALL' sentinel for UI dropdowns.
  * Side Effects: None.
- * AI Notes: Local WET DTO for analytics-billing-reports.
+ * AI Notes: Local WET DTO for analytics-billing-reports; status allowlist mirrors DB CHK_libraries_rule_2.
  */
 export class SuperadminAnalyticsBillingReportsFilterDto {
   @ApiPropertyOptional({ description: 'Optional UUIDv4 library tenant filter or ALL' })
@@ -25,74 +40,66 @@ export class SuperadminAnalyticsBillingReportsFilterDto {
   @ApiPropertyOptional({ description: 'Optional branch filter or ALL' })
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_BRANCH_TEXT_LENGTH)
   branchId?: string;
 
   @ApiPropertyOptional({ description: 'Optional plan name filter or ALL' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_FILTER_TEXT_LENGTH)
   plan?: string;
 
-  @ApiPropertyOptional({ description: 'Optional status filter or ALL' })
+  @ApiPropertyOptional({ description: 'Optional library status filter or ALL', enum: SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIBRARY_STATUSES })
   @IsOptional()
-  @IsString()
-  @MaxLength(40)
+  @IsIn(SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIBRARY_STATUSES)
   status?: string;
 
   @ApiPropertyOptional({ description: 'Optional admin filter or ALL' })
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_BRANCH_TEXT_LENGTH)
   adminId?: string;
 
-  @ApiPropertyOptional({ description: 'Optional payment status filter', enum: ['ALL', 'PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'] })
+  @ApiPropertyOptional({ description: 'Optional payment status filter', enum: SUPERADMIN_ANALYTICS_BILLING_REPORTS_PAYMENT_STATUS_FILTERS })
   @IsOptional()
-  @IsIn(['ALL', 'PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'])
+  @IsIn(SUPERADMIN_ANALYTICS_BILLING_REPORTS_PAYMENT_STATUS_FILTERS)
   paymentStatus?: string;
 
-  @ApiPropertyOptional({
-    description: 'Preset date range selector',
-    enum: ['today', 'last_7_days', 'last_30_days', 'last_90_days', 'this_year', 'all_time'],
-  })
+  @ApiPropertyOptional({ description: 'Preset date range selector', enum: SUPERADMIN_ANALYTICS_BILLING_REPORTS_DATE_RANGES })
   @IsOptional()
-  @IsIn(['today', 'last_7_days', 'last_30_days', 'last_90_days', 'this_year', 'all_time'])
-  dateRange?: 'today' | 'last_7_days' | 'last_30_days' | 'last_90_days' | 'this_year' | 'all_time';
+  @IsIn(SUPERADMIN_ANALYTICS_BILLING_REPORTS_DATE_RANGES)
+  dateRange?: BillingDateRange;
 
   @ApiPropertyOptional({ description: 'Search query by invoice number, library name, or transaction reference' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_SEARCH_LENGTH)
   searchQuery?: string;
 
-  @ApiPropertyOptional({ description: '1-based page number', default: 1 })
+  @ApiPropertyOptional({ description: '1-based page number', default: SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_PAGE })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number = 1;
+  page?: number = SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_PAGE;
 
-  @ApiPropertyOptional({ description: 'Page size (1..100)', default: 10 })
+  @ApiPropertyOptional({ description: 'Page size (1..100)', default: SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_LIMIT })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
-  limit?: number = 10;
+  @Max(SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_LIMIT)
+  limit?: number = SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_LIMIT;
 
-  @ApiPropertyOptional({
-    description: 'Sort column',
-    enum: ['invoiceDate', 'amountMinor', 'paymentStatus', 'invoiceNumber', 'libraryName', 'createdAt'],
-    default: 'invoiceDate',
-  })
+  @ApiPropertyOptional({ description: 'Sort column', enum: SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_FIELDS, default: 'invoiceDate' })
   @IsOptional()
-  @IsIn(['invoiceDate', 'amountMinor', 'paymentStatus', 'invoiceNumber', 'libraryName', 'createdAt'])
+  @IsIn(SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_FIELDS)
   sortBy?: string = 'invoiceDate';
 
-  @ApiPropertyOptional({ description: 'Sort direction', enum: ['asc', 'desc'], default: 'desc' })
+  @ApiPropertyOptional({ description: 'Sort direction', enum: SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_ORDERS, default: 'desc' })
   @IsOptional()
-  @IsIn(['asc', 'desc'])
-  sortOrder?: 'asc' | 'desc' = 'desc';
+  @IsIn(SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_ORDERS)
+  sortOrder?: BillingSortOrder = 'desc';
 
   @ApiPropertyOptional({ description: 'Inclusive ISO-8601 start timestamp filter', format: 'date-time' })
   @IsOptional()
@@ -104,8 +111,8 @@ export class SuperadminAnalyticsBillingReportsFilterDto {
   @IsISO8601()
   endDate?: string;
 
-  @ApiPropertyOptional({ description: 'Output format projection', enum: ['json', 'rag'], default: 'json' })
+  @ApiPropertyOptional({ description: 'Output format projection', enum: SUPERADMIN_ANALYTICS_BILLING_REPORTS_OUTPUT_FORMATS, default: 'json' })
   @IsOptional()
-  @IsIn(['json', 'rag'])
+  @IsIn(SUPERADMIN_ANALYTICS_BILLING_REPORTS_OUTPUT_FORMATS)
   format?: 'json' | 'rag' = 'json';
 }

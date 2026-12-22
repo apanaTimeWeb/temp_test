@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating CRM enquiries & follow-ups.
-// FLOW: AdminMembersEnquiriesCommandController | AdminMembersEnquiriesQueryController -> AdminMembersEnquiriesService -> DataSource | AdminMembersEnquiriesRepository
+// RESPONSIBILITY: Service orchestrating CRM enquiries, follow-ups, locks, audit logs, and outbox events.
+// FLOW: controllers -> AdminMembersEnquiriesService -> AdminMembersEnquiriesRepository
 
 import { randomUUID } from 'node:crypto';
 
@@ -12,47 +12,57 @@ import { validateSync } from 'class-validator';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import {
+  ADMIN_MEMBERS_ENQUIRIES_EVENTS,
+  ADMIN_MEMBERS_ENQUIRIES_MESSAGES,
+  ENQUIRY_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
+import {
   AdminMembersEnquiryCreateDto,
   AdminMembersEnquiryFollowUpDto,
   AdminMembersEnquiryStatusUpdateDto,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-dto/admin-members-enquiries.dto.js';
 import {
+  AdminMembersEnquiriesConflictException,
   AdminMembersEnquiriesDatabaseUnavailableException,
   AdminMembersEnquiriesNotFoundException,
   AdminMembersEnquiriesTransactionFailedException,
+  AdminMembersEnquiriesUnauthorizedException,
   AdminMembersEnquiriesValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-exceptions/admin-members-enquiries.exceptions.js';
+import { isValidEnquiryCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
 import { AdminMembersEnquiriesRepository } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
+import type {
+  AdminEnquiryActorContext,
+  AdminEnquiryShiftOption,
+  AdminEnquiryStaffOption,
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-types/admin-members-enquiries.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-members-enquiries.service implementation.
- */
 @Injectable()
 export class AdminMembersEnquiriesService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersEnquiriesRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) {
-      throw new AdminMembersEnquiriesValidationException(`Valid ${field} UUID is required`, {
-        [field]: [`Valid ${field} UUID is required`],
-      });
+    if (!t || !ENQUIRY_UUID_RE.test(t)) {
+      throw new AdminMembersEnquiriesValidationException(`Valid ${field} UUID is required`, [{ field, message: `Valid ${field} UUID is required` }]);
     }
     return t;
+  }
+
+  private assertActor(actor?: AdminEnquiryActorContext): { actorId: string; actorRole: string | null } {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !ENQUIRY_UUID_RE.test(actorId)) throw new AdminMembersEnquiriesUnauthorizedException('Authenticated actor ID is required');
+    return { actorId, actorRole: actor?.actorRole?.trim() || null };
   }
 
   private assertDb(): DataSource {
@@ -60,50 +70,54 @@ export class AdminMembersEnquiriesService {
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listEnquiries operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async listEnquiries(
-    libraryId?: string,
-    branchId?: string,
-    status?: string,
-    page?: number,
-    limit?: number,
-    search?: string,
-  ): Promise<ApiSuccess<AdminMembersEnquiryDomain[]>> {
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid request payload');
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      throw new AdminMembersEnquiriesValidationException('Validation failed', errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' })));
+    }
+    return dto;
+  }
+
+  private assertCalendarDate(raw: string, field: string): string {
+    const t = raw.trim();
+    if (!isValidEnquiryCalendarDate(t)) throw new AdminMembersEnquiriesValidationException(`Invalid ${field}; expected YYYY-MM-DD`);
+    return t;
+  }
+
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    if (code === '23505') throw new AdminMembersEnquiriesConflictException('Enquiry record conflict');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminMembersEnquiriesValidationException('Invalid enquiry data reference or constraint');
+    throw new AdminMembersEnquiriesTransactionFailedException();
+  }
+
+  private async emitAuditAndOutbox(
+    manager: EntityManager,
+    p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceType: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
+  ): Promise<void> {
+    await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceType: p.resourceType, resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
+    await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists tenant-scoped enquiries with escaped search and deterministic sorting. */
+  async listEnquiries(libraryId?: string, branchId?: string, status?: string, page?: number, limit?: number, search?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listByLibraryId(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        status?.trim() || undefined,
-        safePage,
-        safeLimit,
-        search?.trim() || undefined,
-      );
-      return {
-        success: true,
-        message: 'ADMIN.ENQUIRIES_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, safePage, safeLimit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, { libraryId: validLibraryId, branchId: validBranchId, status: status?.trim().toUpperCase() || undefined, page: safePage, limit: safeLimit, search: search?.trim() || undefined });
+      return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes getEnquiry operation.
-   * @returns Promise resolving to the operation result.
-   */
+  /** Fetches a single enquiry with follow-up timeline scoped to tenant and optional branch. */
   async getEnquiry(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'enquiryId');
@@ -111,179 +125,129 @@ export class AdminMembersEnquiriesService {
     const ds = this.assertDb();
     try {
       const item = await this.repository.findById(ds.manager, validLibraryId, validId, validBranchId);
-      if (!item) throw new AdminMembersEnquiriesNotFoundException();
-      return { success: true, message: 'ADMIN.ENQUIRY_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      if (!item) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+      return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.RETRIEVED, data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes createEnquiry operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createEnquiry(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
+  /** Creates a new enquiry lead atomically with branch ownership check, audit trail, and outbox event. */
+  async createEnquiry(libraryId: string | undefined, rawInput: unknown, actor?: AdminEnquiryActorContext): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid enquiry payload');
-    const dto = plainToInstance(AdminMembersEnquiryCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminMembersEnquiriesValidationException('Validation failed', fieldErrors);
-    }
-    if (dto.name.trim().length === 0) throw new AdminMembersEnquiriesValidationException('Name must not be blank');
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminMembersEnquiryCreateDto, rawInput);
+    if (!dto.name.trim()) throw new AdminMembersEnquiriesValidationException('Name must not be blank');
+    const enquiryDate = dto.enquiryDate ? this.assertCalendarDate(dto.enquiryDate, 'enquiryDate') : null;
+    const branchId = dto.branchId.toLowerCase();
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.repository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
-        if (!branchOk) throw new AdminMembersEnquiriesNotFoundException();
+        if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminMembersEnquiriesNotFoundException('Branch not found');
         const created = await this.repository.createEnquiry(manager, {
-          libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
-          name: dto.name.trim(),
-          phone: dto.phone.replace(/\s+/g, ''),
-          preferredShift: dto.preferredShift?.trim() ?? null,
-          source: dto.source?.trim() ?? null,
-          handledBy: dto.handledBy?.trim() ?? null,
-          notes: dto.notes?.trim() ?? null,
-          enquiryDate: dto.enquiryDate ? dto.enquiryDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
+          libraryId: validLibraryId, branchId, name: dto.name.trim(), phone: dto.phone.replace(/\s+/g, ''),
+          preferredShift: dto.preferredShift?.trim() || null, source: dto.source?.trim() || null,
+          handledBy: dto.handledBy?.trim() || null, notes: dto.notes?.trim() || null, enquiryDate,
         });
-        return { success: true, message: 'ADMIN.ENQUIRY_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_ENQUIRIES_EVENTS.CREATED,
+          resourceType: 'admin_enquiry', resourceId: created.id, requestId, oldValue: null,
+          newValue: { status: created.status, branchId: created.branchId },
+          payload: { libraryId: validLibraryId, branchId: created.branchId, enquiryId: created.id, status: created.status },
+        });
+        return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes updateStatus operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async updateStatus(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
+  /** Updates enquiry status under FOR UPDATE lock with member ownership verification, audit, and outbox. */
+  async updateStatus(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string, actor?: AdminEnquiryActorContext): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'enquiryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid status payload');
-    const dto = plainToInstance(AdminMembersEnquiryStatusUpdateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminMembersEnquiriesValidationException('Validation failed', fieldErrors);
-    }
-
-    const ds = this.assertDb();
-    try {
-      const updated = await this.repository.updateStatus(
-        ds.manager,
-        validLibraryId,
-        validId,
-        dto.status,
-        dto.lostReason?.trim() ?? null,
-        dto.convertedMemberId?.toLowerCase() ?? null,
-        validBranchId,
-      );
-      if (!updated) throw new AdminMembersEnquiriesNotFoundException();
-      return { success: true, message: 'ADMIN.ENQUIRY_STATUS_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
-    }
-  }
-
-  async addFollowUp(
-    libraryId: string | undefined,
-    id: string,
-    rawInput: unknown,
-    branchId?: string,
-  ): Promise<ApiSuccess<AdminMembersEnquiryFollowUpDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'enquiryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid follow-up payload');
-    const dto = plainToInstance(AdminMembersEnquiryFollowUpDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminMembersEnquiriesValidationException('Validation failed', fieldErrors);
-    }
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminMembersEnquiryStatusUpdateDto, rawInput);
+    const convertedMemberId = dto.convertedMemberId?.toLowerCase() ?? null;
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const existing = await this.repository.findById(manager, validLibraryId, validId, validBranchId);
-        if (!existing) throw new AdminMembersEnquiriesNotFoundException();
-        const followUp = await this.repository.addFollowUp(
-          manager,
-          validLibraryId,
-          validId,
-          {
-            followUpDate: dto.followUpDate.slice(0, 10),
-            remark: dto.remark.trim(),
-            byStaff: dto.byStaff.trim(),
-          },
-          validBranchId,
-        );
-        return { success: true, message: 'ADMIN.ENQUIRY_FOLLOWUP_ADDED', data: followUp, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
+        if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        if (convertedMemberId && !(await this.repository.memberExists(manager, validLibraryId, convertedMemberId))) {
+          throw new AdminMembersEnquiriesNotFoundException('Converted member not found in tenant');
+        }
+        const updated = await this.repository.updateStatus(manager, validLibraryId, validId, dto.status, dto.lostReason?.trim() || null, convertedMemberId, validBranchId);
+        if (!updated) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED,
+          resourceType: 'admin_enquiry', resourceId: updated.id, requestId,
+          oldValue: { status: existing.status, lostReason: existing.lost_reason },
+          newValue: { status: updated.status, lostReason: updated.lostReason, convertedMemberId: updated.convertedMemberId },
+          payload: { libraryId: validLibraryId, branchId: updated.branchId, enquiryId: updated.id, status: updated.status },
+        });
+        return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.STATUS_UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Lists active staff counselors owned by CRM enquiries workflow.
-   */
-  async listStaffOptions(
-    libraryId?: string,
-    branchId?: string,
-  ): Promise<ApiSuccess<Array<{ id: string; name: string; roleLabel: string }>>> {
+  /** Appends a follow-up entry under FOR UPDATE lock with audit trail and outbox event. */
+  async addFollowUp(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string, actor?: AdminEnquiryActorContext): Promise<ApiSuccess<AdminMembersEnquiryFollowUpDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'enquiryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminMembersEnquiryFollowUpDto, rawInput);
+    const followUpDate = this.assertCalendarDate(dto.followUpDate, 'followUpDate');
+    const requestId = randomUUID();
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
+        if (!existing) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        const followUp = await this.repository.addFollowUp(manager, validLibraryId, validId, { followUpDate, remark: dto.remark.trim(), byStaff: dto.byStaff.trim() }, validBranchId);
+        if (!followUp) throw new AdminMembersEnquiriesNotFoundException('Enquiry not found');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_ENQUIRIES_EVENTS.FOLLOW_UP_ADDED,
+          resourceType: 'admin_enquiry_follow_up', resourceId: followUp.id, requestId, oldValue: null,
+          newValue: { enquiryId: validId, followUpDate, byStaff: followUp.byStaff },
+          payload: { libraryId: validLibraryId, branchId: existing.branch_id, enquiryId: validId, followUpId: followUp.id },
+        });
+        return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.FOLLOW_UP_ADDED, data: followUp, requestId, statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Lists active staff counselors for CRM enquiry assignment. */
+  async listStaffOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminEnquiryStaffOption[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listStaffOptions(ds.manager, validLibraryId, validBranchId);
-      return {
-        success: true,
-        message: 'ADMIN.ENQUIRY_STAFF_LISTED',
-        data: items,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.STAFF_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Lists active shift options owned by CRM enquiries workflow.
-   */
-  async listShiftOptions(
-    libraryId?: string,
-    branchId?: string,
-  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+  /** Lists active shift options for CRM enquiry intake. */
+  async listShiftOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminEnquiryShiftOption[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listShiftOptions(ds.manager, validLibraryId, validBranchId);
-      return {
-        success: true,
-        message: 'ADMIN.ENQUIRY_SHIFTS_LISTED',
-        data: items,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.SHIFTS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersEnquiriesTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

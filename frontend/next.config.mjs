@@ -39,39 +39,47 @@ const nextConfig = {
       },
       {
         source: '/auth/login',
-        destination: '/public_auth/auth_sign_in',
+        destination: '/frontend_public_auth/auth_sign_in',
       },
       {
         source: '/auth/signup',
-        destination: '/public_auth/auth_account_registration',
+        destination: '/frontend_public_auth/auth_account_registration',
       },
       {
         source: '/auth/forgot-password',
-        destination: '/public_auth/auth_password_recovery',
+        destination: '/frontend_public_auth/auth_password_recovery',
       },
       {
         source: '/auth/reset-password',
-        destination: '/public_auth/auth_password_reset',
+        destination: '/frontend_public_auth/auth_password_reset',
+      },
+      {
+        source: '/public_auth',
+        destination: '/frontend_public_auth',
+      },
+      {
+        source: '/public_auth/:path*',
+        destination: '/frontend_public_auth/:path*',
       },
       {
         source: '/frontend_public/public_auth',
-        destination: '/public_auth',
+        destination: '/frontend_public_auth',
       },
       {
         source: '/frontend_public/public_auth/auth_sign_in',
-        destination: '/public_auth/auth_sign_in',
+        destination: '/frontend_public_auth/auth_sign_in',
       },
       {
         source: '/frontend_public/public_auth/auth_account_registration',
-        destination: '/public_auth/auth_account_registration',
+        destination: '/frontend_public_auth/auth_account_registration',
       },
       {
         source: '/frontend_public/public_auth/auth_password_recovery',
-        destination: '/public_auth/auth_password_recovery',
+        destination: '/frontend_public_auth/auth_password_recovery',
       },
       {
         source: '/frontend_public/public_auth/auth_password_reset',
-        destination: '/public_auth/auth_password_reset',
+        destination: '/frontend_public_auth/auth_password_reset',
       },
       {
         source: '/manager',

@@ -1,77 +1,31 @@
 # manager_dashboard_reports — Forbidden Rules
 
-# manager_dashboard_reports — Forbidden Rules
+## Module Boundary
 
-# manager_reports — Forbidden Patterns and AI Repair Guardrails
+- Keep all reports-owned components, hooks, API clients, types, schemas, constants, utilities, locales, mocks, and tests inside `frontend_manager/manager_dashboard/dashboard_reports/`.
+- Do not create barrel files (`index.ts`/`index.tsx` or `export * from`) or import sibling modules.
+- Keep `ManagerDashboardReportsPage.tsx` under 300 lines; keep header controls in `ManagerDashboardReportsHeader.tsx`.
 
-## Module boundary
+## API & Data Integrity
 
-- Keep all reports-owned components, hooks, API clients, types, schemas, constants, stores, utilities, locales, fixtures, handlers and tests inside `manager_reports/`.
-- Do not put reports-specific behavior in `manager_navigation/`, a sibling module, or a role-wide `manager_*` business bucket.
-- Do not create generic child folders such as `components/`, `hooks/`, `constants/`, `api/`, `types/`, `schemas/`, `store/`, `utils/`, `mocks/`, `tests/` or `locales/`.
-- Keep the single `components/*Main.tsx` orchestrator at the components root; group all other component files into module-prefixed logical subfolders. Do not flatten page, form, dialog, chart, table or state components into the root.
-- Do not create a second/nested `page.tsx`; route subviews must use the module's existing view-dispatch and URL config.
+- Only call `GET /api/v1/manager/dashboard/reports` from `config/manager_dashboard_reports.url_config.ts` (`MANAGER_DASHBOARD_REPORTS_API.REPORTS`), backed 1:1 by `manager-dashboard-reports.controller.ts`.
+- Only use `apiFetch<unknown>` — never raw `fetch`/`axios` or double-wrapped `apiFetch<ApiResponse<unknown>>`.
+- Never re-introduce `keepPreviousData` or raw `response.message` in thrown errors.
+- Keep MSW handlers strictly in `mocks/` and `tests/`; never fall back to fixtures in production.
 
-## Contract and data traps specific to this module
+## Security, Privacy, & Accessibility
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
-- Do not describe mock/sample data as persisted backend data.
-- Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
-- Do not add schema fields that are not supported by the current module types, form fields or approved API contract.
-- Do not report disabled actions as functional; retain visible explanation until an authoritative contract exists.
-- Do not remove `loading.tsx` or `error.tsx` just because the static archive cannot execute the host application.
+- Always neutralize CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- Never hardcode duplicate DOM `id` values in reusable table components; always use `useId()`.
+- Never use `console.*`, `dangerouslySetInnerHTML`, `localStorage`, or `sessionStorage`.
+- Maintain strict EN/HI parity with zero duplicate JSON keys and sync `manager.manager_reports` into `src/lib/locales/manager_merged_{en,hi}.json`.
 
-## Source-discovered feature vocabulary
+## Styling Prohibitions
 
-The following component paths exist in the current source tree. This list is an inventory only; it does not imply every component is runtime-mounted.
+- Never use Tailwind v4 syntax (`theme(--...)`, `@theme inline`, `color-mix()`): host runs Tailwind CSS `^3.4.14`.
+- Never hardcode hex colors or `rgba()` literals in module CSS or chart theme hooks; read `--chart-*` and `--color-*` tokens from `globals.css`.
 
-- `components/ManagerDashboardReportsEmptyState.tsx`
-- `components/ManagerDashboardReportsMain.tsx`
-- `components/manager_dashboard_reports_charts/ManagerDashboardReportsAbsenteesChart.tsx`
-- `components/manager_dashboard_reports_charts/ManagerDashboardReportsAttendanceChart.tsx`
-- `components/manager_dashboard_reports_charts/ManagerDashboardReportsChartsGrid.tsx`
-- `components/manager_dashboard_reports_charts/ManagerDashboardReportsComplaintsChart.tsx`
-- `components/manager_dashboard_reports_charts/ManagerDashboardReportsGrowthChart.tsx`
-- `components/manager_dashboard_reports_charts/ManagerDashboardReportsShiftOccupancyChart.tsx`
-- `components/manager_dashboard_reports_sections/ManagerDashboardReportsKpiGrid.tsx`
-- `components/manager_dashboard_reports_table_parts/ManagerDashboardReportsChartDataTable.tsx`
-- `components/manager_dashboard_reports_table_parts/ManagerDashboardReportsNativeTable.tsx`
-- `components/manager_dashboard_reports_table_parts/ManagerDashboardReportsTableCard.tsx`
-- `components/manager_dashboard_reports_table_parts/ManagerDashboardReportsTablesGrid.tsx`
-- `components/manager_dashboard_reports_views/ManagerDashboardReportsPage.tsx`
+## Verification Prohibitions
 
-## Verification prohibitions
-
-- Never claim host build, semantic TypeScript, Vitest, Playwright, API, keyboard or visual runtime checks passed without executing them.
-- Never use `TODO`, ellipsis truncation, fake imports, fake CSS variables, invented APIs or fabricated test results in delivered source.
-- If the contract is missing, document `BLOCKED BY SUPPLIED SCOPE` for the product decision and continue every source-level repair that does not require that decision.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_dashboard_reports/`.
-- This document is scoped to the `manager_reports` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Terminal Boundary
-
-- Do not place business implementation at `manager_reports/` root.
-- Do not import sibling business components, hooks, stores, schemas, fixtures or tests.
-- Do not invent API endpoints, request/response fields, persistence or backend authorization guarantees.
-- Do not treat mock/sample repositories as live backend data.
-- Do not enable unverified finance, payment, refund, admission or messaging writes.
-- Do not remove a legacy view until its screen/API contract parity and canonical owner are evidenced.
-- Do not claim semantic typecheck, lint, unit tests, production build, browser E2E or accessibility runtime checks passed unless executed.
-
-
-## V2.11 Terminal Boundary
-
-- Do not place business implementation at `manager_reports/` root.
-- Do not import sibling business components, hooks, stores, schemas, fixtures or tests.
-- Do not invent API endpoints, request/response fields, persistence or backend authorization guarantees.
-- Do not treat mock/sample repositories as live backend data.
-- Do not enable unverified finance, payment, refund, admission or messaging writes.
-- Do not remove a legacy view until its screen/API contract parity and canonical owner are evidenced.
-- Do not claim semantic typecheck, lint, unit tests, production build, browser E2E or accessibility runtime checks passed unless executed.
+- Never claim live browser/API runtime verification executed when waived (`DEFERRED_TO_HOST_RUNTIME`).
+- Never leave `TODO`/`FIXME`/`HACK` or fake assertions.

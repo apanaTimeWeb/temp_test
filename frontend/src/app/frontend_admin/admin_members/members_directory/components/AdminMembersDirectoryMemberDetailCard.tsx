@@ -2,7 +2,7 @@
 // Responsibility: Displays live member profile and DB-backed ledger tabs.
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
-import { fetchAdminMemberLedger, grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { fetchAdminMemberLedger, grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import { AdminMembersDirectoryDetailModals } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailModals';
 import { AdminMembersDirectoryDetailOperationsTabs } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailOperationsTabs';
 import { AdminMembersDirectoryDetailPaymentTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailPaymentTab';
@@ -20,12 +20,13 @@ import { printMemberDossierHtml } from '@/app/frontend_admin/admin_members/membe
 import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import { formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, Copy, Mail, MessageSquare, Printer } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminMembersDirectoryMemberDetailCardProps {
   member: AdminMembersMember;
@@ -80,7 +81,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to grant fee waiver', { id: 'admin-member-waiver-invalid' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to grant fee waiver', { id: 'admin-member-waiver-invalid' });
     },
   });
 
@@ -149,42 +150,27 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       return;
     }
     const reasonText = waiverReason.trim() || 'Authorized by Admin';
-    if (isUuid) {
-      const sig = `${member.id}:${waiverCategory}:${amt}:${reasonText}`;
-      if (waiverKeyRef.current?.signature !== sig) {
-        waiverKeyRef.current = { signature: sig, key: createIdempotencyKey() };
-      }
-      grantWaiverMutation.mutate({
-        payload: { category: waiverCategory, amountMinor: Math.round(amt * 100), reason: reasonText },
-        idempotencyKey: waiverKeyRef.current.key,
+    if (!isUuid) {
+      toast.error('Cannot save waiver until this member record is synced with the server.', {
+        id: 'admin-member-waiver-unsynced',
       });
       return;
     }
-    const label = WAIVER_CATEGORY_LABELS[waiverCategory];
-    const formattedAmt = formatAdminMembersDirectoryCurrency(amt, locale, 0, currencyCode);
-    const newWaiver: MemberPaymentRecord = {
-      id: `WAV-2026-${memberIdClean}${crypto.randomUUID().slice(0, 4).toUpperCase()}`,
-      date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      title: `Special Admin Credit: ${label}`,
-      amount: `-${formattedAmt}`,
-      mode: 'Admin Credit Memo',
-      ref: 'AUTH-ADMIN',
-      status: 'Approved by Admin',
-      isWaiver: true,
-      category: label,
-      reason: reasonText,
-    };
-    setLocalWaivers((prev) => [newWaiver, ...prev]);
-    setShowWaiverModal(false);
-    toast.success(`Fee waiver recorded: ${formattedAmt}`, { id: 'admin-member-waiver-success' });
-    setPreviewWaiverSlip({ id: newWaiver.id, date: newWaiver.date, title: newWaiver.title, amount: formattedAmt, category: label, reason: newWaiver.reason });
+    const sig = `${member.id}:${waiverCategory}:${amt}:${reasonText}`;
+    if (waiverKeyRef.current?.signature !== sig) {
+      waiverKeyRef.current = { signature: sig, key: createIdempotencyKey() };
+    }
+    grantWaiverMutation.mutate({
+      payload: { category: waiverCategory, amountMinor: Math.round(amt * 100), reason: reasonText },
+      idempotencyKey: waiverKeyRef.current.key,
+    });
   };
 
   return (
     <section className="admin-card mt-4 p-5 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-4">
-          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary shadow-card">
+          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary-text shadow-card">
             <span>{initials}</span>
             <div title="Member Avatar" className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
               <Camera size={12} aria-hidden="true" />
@@ -206,7 +192,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
             <MessageSquare size={14} aria-hidden="true" /> <span>WhatsApp</span>
           </button>
           {member.email && (
-            <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Membership Update')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity shadow-card">
+            <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Membership Update')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card">
               <Mail size={14} aria-hidden="true" /> <span>Email</span>
             </a>
           )}

@@ -1,1 +1,7 @@
-{}
+{
+  "ADMIN.AUTO_SUSPEND_RULES_LISTED": "Auto-suspend rules fetched successfully.",
+  "ADMIN.AUTO_SUSPEND_RULE_UPDATED": "Auto-suspend rule updated successfully.",
+  "ADMIN.AUTO_SUSPEND_EXECUTED": "Auto-suspend run completed successfully.",
+  "ADMIN.AUTO_SUSPEND_MEMBERS_LISTED": "Suspended members fetched successfully.",
+  "ADMIN.AUTO_SUSPEND_MEMBER_RESTORED": "Suspended member restored to ACTIVE successfully."
+}

@@ -25,12 +25,13 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES = {
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
   list: '/api/v1/superadmin/subscriptions/overview',
   summary: '/api/v1/superadmin/subscriptions/overview/summary',
-  detail: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
-  history: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}/history`,
+  detail: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}`,
+  history: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}/history`,
   create: '/api/v1/superadmin/subscriptions/overview',
-  update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
+  update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}`,
   actions: '/api/v1/superadmin/subscriptions/overview/actions',
   plansCatalog: '/api/v1/superadmin/subscriptions/overview/plans',
+  librariesCatalog: '/api/v1/superadmin/subscriptions/overview/libraries',
   validatePromotion: (code: string, amount?: number) => {
     const qs = new URLSearchParams({ code: code.trim().toUpperCase() });
     if (typeof amount === 'number' && Number.isFinite(amount)) {
@@ -38,10 +39,4 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
     }
     return `/api/v1/superadmin/subscriptions/overview/promotions/validate?${qs.toString()}`;
   },
-} as const;
-
-/** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
-export const SUPERADMIN_NAVIGATION_ROUTES = {
-  plans_pricing_catalog: '/superadmin/superadmin_plans/plans_pricing_catalog',
-  subscriptions_active_subscribers: '/superadmin/superadmin_subscriptions/subscriptions_active_subscribers',
 } as const;

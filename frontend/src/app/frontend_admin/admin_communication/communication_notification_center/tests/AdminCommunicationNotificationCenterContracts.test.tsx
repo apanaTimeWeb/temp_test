@@ -175,4 +175,39 @@ describe('AdminCommunicationNotificationCenter API adapter', () => {
       expect.objectContaining({ method: 'DELETE', idempotencyKey: 'idem-notif-center-test-key' }),
     );
   });
+
+  it('neutralizes unsafe actionLink values returned from the backend', async () => {
+    apiFetchMock.mockReset();
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-nc-5',
+      data: [
+        {
+          id: 'notif-unsafe',
+          title: 'Unsafe Link',
+          message: 'Should be stripped',
+          category: 'Operations',
+          priority: 'MEDIUM',
+          actionLink: 'javascript:alert(1)',
+          isRead: false,
+          createdAt: '2026-06-01T08:00:00.000Z',
+        },
+        {
+          id: 'notif-empty',
+          title: 'Missing Link',
+          message: 'Defaults to dashboard',
+          category: 'Operations',
+          priority: 'LOW',
+          actionLink: null,
+          isRead: false,
+          createdAt: '2026-06-01T08:00:00.000Z',
+        },
+      ],
+    });
+
+    const items = await fetchAdminNotifications();
+    expect(items[0]?.link).toBe('');
+    expect(items[1]?.link).toBe('/admin/admin_dashboard/dashboard_overview');
+  });
 });

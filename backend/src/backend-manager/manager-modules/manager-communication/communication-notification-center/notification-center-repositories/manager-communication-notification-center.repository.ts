@@ -1,206 +1,165 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager notification center (admin_notifications).
-// FLOW: ManagerCommunicationNotificationCenterService -> ManagerCommunicationNotificationCenterRepository -> PostgreSQL (admin_notifications)
+// RESPONSIBILITY: Parameterized SQL write repository with locking, audit logs, and outbox events for admin_notifications.
+// FLOW: service -> ManagerCommunicationNotificationCenterRepository -> PostgreSQL (admin_notifications, audit_logs, outbox_events)
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { MANAGER_NOTIFICATION_CENTER_EVENTS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
+import { ManagerCommunicationNotificationNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import { ManagerCommunicationNotificationCenterMapper } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center.mapper.js';
 import {
-  ManagerCommunicationNotificationNotFoundException,
-  ManagerCommunicationNotificationValidationException,
-} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+  lockOwnedNotification,
+  NOTIFICATION_SELECT_COLUMNS,
+  recordNotificationAuditAndOutbox,
+  unwrapReturningRows,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
-import type { CreateManagerNotificationDto } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
+import type {
+  ManagerNotificationActorContext,
+  ManagerNotificationClearAllResult,
+  ManagerNotificationDismissResult,
+  ManagerNotificationRow,
+  ManagerNotificationWriteInput,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-types/manager-communication-notification-center.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-communication-notification-center.repository implementation.
+ * [Scope: TENANT_DB] manager-communication-notification-center write repository.
  */
 @Injectable()
 export class ManagerCommunicationNotificationCenterRepository {
-  async listNotifications(
+  async sendNotification(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-    pagination?: { page?: number; limit?: number },
-  ): Promise<ManagerNotificationDomain[]> {
-    const params: unknown[] = [libraryId];
-    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
-    if (branchId) params.push(branchId);
+    input: ManagerNotificationWriteInput,
+    actor: ManagerNotificationActorContext,
+  ): Promise<ManagerNotificationDomain> {
+    const id = randomUUID();
+    const insertedRaw = await manager.query(
+      `INSERT INTO public.admin_notifications (
+         id, library_id, branch_id, title, message, category, priority, icon, is_read, revision
+       ) VALUES (
+         $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::public.admin_notifications_priority_enum, $8, false, 0
+       ) RETURNING ${NOTIFICATION_SELECT_COLUMNS}`,
+      [id, libraryId, input.branchId, input.recipient.slice(0, 160), input.message, input.type.slice(0, 64), input.priority, input.channel],
+    );
+    const domain = ManagerCommunicationNotificationCenterMapper.toDomain(
+      unwrapReturningRows<ManagerNotificationRow>(insertedRaw)[0],
+      input.channel,
+    );
+    const meta = { notificationId: domain.id, branchId: domain.branchId, category: domain.category, priority: domain.priority, channel: domain.channel };
 
-    const page = Math.max(1, pagination?.page ?? 1);
-    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        id, branch_id AS "branchId", title, message, category, priority,
-        icon, action_link AS "actionLink", is_read AS "isRead", created_at::text AS "createdAt"
-       FROM public.admin_notifications
-      WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}
-      ORDER BY created_at DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ManagerNotificationDomain[];
-
-    return rows.map((row) => ({
-      ...row,
-      recipient: row.title,
-      channel: row.icon && ['SMS', 'Email', 'WhatsApp'].includes(row.icon) ? row.icon : 'WhatsApp',
-      status: 'Delivered',
-    }));
+    await recordNotificationAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      operation: 'NOTIFICATION_CREATED',
+      eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.CREATED,
+      resourceId: domain.id,
+      aggregateId: domain.id,
+      detail: `Created notification via ${domain.channel} (${domain.category})`,
+      newValue: { ...meta, isRead: domain.isRead, revision: domain.revision },
+      payload: meta,
+    });
+    return domain;
   }
 
   async markRead(
     manager: EntityManager,
     libraryId: string,
     id: string,
+    actor: ManagerNotificationActorContext,
   ): Promise<ManagerNotificationDomain> {
+    const current = await lockOwnedNotification(manager, libraryId, id, actor);
     const updatedRaw = await manager.query(
       `UPDATE public.admin_notifications
-          SET is_read = true, updated_at = NOW()
+          SET is_read = true, revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id, branch_id AS "branchId", title, message, category, priority,
-                  icon, action_link AS "actionLink", is_read AS "isRead", created_at::text AS "createdAt"`,
+        RETURNING ${NOTIFICATION_SELECT_COLUMNS}`,
       [libraryId, id],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as ManagerNotificationDomain[];
+    const row = unwrapReturningRows<ManagerNotificationRow>(updatedRaw)[0];
+    if (!row) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
+    const domain = ManagerCommunicationNotificationCenterMapper.toDomain(row);
 
-    if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
-    return updated[0];
+    await recordNotificationAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      operation: 'NOTIFICATION_MARKED_READ',
+      eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.READ,
+      resourceId: domain.id,
+      aggregateId: domain.id,
+      detail: 'Marked notification as read',
+      oldValue: { isRead: current.isRead, revision: current.revision },
+      newValue: { isRead: domain.isRead, revision: domain.revision },
+      payload: { notificationId: domain.id, branchId: domain.branchId, isRead: true, revision: domain.revision },
+    });
+    return domain;
   }
 
   async clearAll(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-  ): Promise<{ cleared: boolean }> {
+    branchId: string | undefined,
+    actor: ManagerNotificationActorContext,
+  ): Promise<ManagerNotificationClearAllResult> {
     const params: unknown[] = [libraryId];
-    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
+    const branchClause = branchId ? ` AND branch_id = $2::uuid` : '';
     if (branchId) params.push(branchId);
 
-    await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_notifications
-          SET is_read = true, updated_at = NOW()
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchFilter}`,
+          SET is_read = true, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchClause}
+        RETURNING id`,
       params,
     );
+    const affectedCount = unwrapReturningRows<{ id: string }>(updatedRaw).length;
 
-    return { cleared: true };
-  }
-
-  private async resolveDefaultBranchId(manager: EntityManager, libraryId: string, branchId?: string): Promise<string> {
-    if (branchId) return branchId;
-    const rows = (await manager.query(
-      `SELECT id FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ id: string }>;
-    const resolved = rows[0]?.id;
-    if (!resolved) {
-      throw new ManagerCommunicationNotificationValidationException('Valid branchId UUID is required');
-    }
-    return resolved;
-  }
-
-  async sendNotification(
-    manager: EntityManager,
-    libraryId: string,
-    dto: CreateManagerNotificationDto,
-  ): Promise<ManagerNotificationDomain> {
-    const resolvedBranchId = await this.resolveDefaultBranchId(manager, libraryId, dto.branchId);
-    const id = randomUUID();
-    const insertedRaw = await manager.query(
-      `INSERT INTO public.admin_notifications (
-        id, library_id, branch_id, title, message, category, priority, icon, is_read
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, false)
-      RETURNING id, branch_id AS "branchId", title, message, category, priority,
-                icon, action_link AS "actionLink", is_read AS "isRead", created_at::text AS "createdAt"`,
-      [
-        id,
-        libraryId,
-        resolvedBranchId,
-        dto.recipient.trim(),
-        dto.message.trim(),
-        dto.type.trim().slice(0, 64),
-        dto.priority ?? 'MEDIUM',
-        dto.channel,
-      ],
-    );
-    const inserted = (Array.isArray(insertedRaw[0]) ? insertedRaw[0] : insertedRaw) as ManagerNotificationDomain[];
-    const row = inserted[0];
-    return {
-      ...row,
-      recipient: row.title,
-      channel: row.icon && ['SMS', 'Email', 'WhatsApp'].includes(row.icon) ? row.icon : dto.channel,
-      status: 'Delivered',
-    };
+    await recordNotificationAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      operation: 'NOTIFICATIONS_ALL_READ',
+      eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.ALL_READ,
+      resourceId: branchId ?? libraryId,
+      aggregateId: branchId ?? libraryId,
+      detail: `Marked ${affectedCount} unread notifications as read`,
+      newValue: { branchId: branchId ?? null, affectedCount },
+      payload: { branchId: branchId ?? null, affectedCount },
+    });
+    return { cleared: true, affectedCount };
   }
 
   async dismissNotification(
     manager: EntityManager,
     libraryId: string,
     id: string,
-  ): Promise<{ deleted: boolean; id: string }> {
+    actor: ManagerNotificationActorContext,
+  ): Promise<ManagerNotificationDismissResult> {
+    const current = await lockOwnedNotification(manager, libraryId, id, actor);
     const updatedRaw = await manager.query(
       `UPDATE public.admin_notifications
-          SET deleted_at = NOW(), updated_at = NOW()
+          SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, id],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
+    const updated = unwrapReturningRows<{ id: string }>(updatedRaw);
     if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
+
+    await recordNotificationAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      operation: 'NOTIFICATION_DISMISSED',
+      eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.DISMISSED,
+      resourceId: updated[0].id,
+      aggregateId: updated[0].id,
+      detail: 'Dismissed notification (soft delete)',
+      oldValue: { deletedAt: null, revision: current.revision },
+      newValue: { deleted: true, revision: current.revision + 1 },
+      payload: { notificationId: updated[0].id, branchId: current.branchId },
+    });
     return { deleted: true, id: updated[0].id };
-  }
-
-  async listMemberOptions(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; status: string }>> {
-    const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
-      where += ` AND m.branch_id = $${params.length}::uuid`;
-    }
-    return (await manager.query(
-      `SELECT
-        m.id, m.member_code AS "memberCode", m.name, m.phone,
-        s.seat_code AS "seatCode", m.status
-       FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY m.name ASC
-      LIMIT 200`,
-      params,
-    )) as Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; status: string }>;
-  }
-
-  async listQuickTemplates(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<Array<{ id: string; templateKey: string; title: string; category: string | null; icon: string | null; body: string; dispatchMode: string }>> {
-    return (await manager.query(
-      `SELECT
-        t.id::text AS id,
-        t.template_key AS "templateKey",
-        t.title,
-        t.category,
-        t.icon,
-        t.body,
-        t.dispatch_mode AS "dispatchMode"
-       FROM public.admin_whatsapp_templates t
-      WHERE t.library_id = $1::uuid
-        AND t.deleted_at IS NULL
-      ORDER BY t.updated_at DESC
-      LIMIT 20`,
-      [libraryId],
-    )) as Array<{ id: string; templateKey: string; title: string; category: string | null; icon: string | null; body: string; dispatchMode: string }>;
   }
 }

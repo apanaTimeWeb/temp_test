@@ -1,74 +1,230 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-assets-maintenance (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests covering PG enum fixes (UNDER_REPAIR/OPERATIONAL/OPEN->PENDING), width bounds, branch isolation, terminal/completed 409 guards, auto-expense, audit/outbox, CSV safety, and RAG PII stripping (Rules 11, 101).
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it } from 'node:test';
+import 'reflect-metadata';
+
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERASSETSMAINTENANCE_8_STATES } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-tests/fixtures/manager-assets-maintenance-8states.fixture.js';
-import { createManagerAssetsMaintenanceHarness } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-tests/harness/manager-assets-maintenance.harness.js';
-import { mapManagerAssetsMaintenanceListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance-rag.mapper.js';
+import { HttpStatus } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import {
+  MANAGER_ASSETS_MAINTENANCE_EVENTS,
+  MANAGER_ASSET_STATUS_OPERATIONAL,
+  MANAGER_ASSET_STATUS_UNDER_REPAIR,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import { ManagerAssetsMaintenanceCommandController } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-controllers/manager-assets-maintenance-command.controller.js';
+import {
+  CreateManagerAssetMaintenanceDto,
+  ManagerAssetsMaintenanceQueryDto,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
+import {
+  ManagerAssetsMaintenanceConflictException,
   ManagerAssetsMaintenanceDatabaseUnavailableException,
+  ManagerAssetsMaintenanceForbiddenException,
+  ManagerAssetsMaintenanceNotFoundException,
+  ManagerAssetsMaintenanceTransactionFailedException,
   ManagerAssetsMaintenanceValidationException,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
+import {
+  escapeCsvCell,
+  parseSafeMinorInt,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
+import { mapManagerAssetsMaintenanceListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance-rag.mapper.js';
+import { ManagerAssetsMaintenanceReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-read.repository.js';
+import { ManagerAssetsMaintenanceRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance.repository.js';
+import { ManagerAssetsMaintenanceService } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-services/manager-assets-maintenance.service.js';
+import { MANAGERASSETSMAINTENANCE_8_STATES } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-tests/fixtures/manager-assets-maintenance-8states.fixture.js';
+import { createManagerAssetsMaintenanceHarness } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-tests/harness/manager-assets-maintenance.harness.js';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+import type { DataSource, EntityManager } from 'typeorm';
 
-describe('ManagerAssetsMaintenance unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const OTHER_BRANCH_ID = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+const ASSET_ID = '55555555-5555-4555-8555-555555555555';
+const LOG_ID = '66666666-6666-4666-8666-666666666666';
+
+function mockLogRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: LOG_ID,
+    branchId: BRANCH_ID,
+    assetId: ASSET_ID,
+    assetCode: 'AST-001',
+    assetName: 'AC Unit',
+    locationWithinBranch: 'Hall 1',
+    expenseId: null,
+    issue: 'Cooling coil leak',
+    reportedDate: '2026-12-21',
+    scheduledDate: null,
+    completedDate: null,
+    vendorName: 'CoolTech',
+    costMinor: '150000',
+    currency: 'INR',
+    status: 'PENDING',
+    ...overrides,
+  };
+}
+
+function makeService(em: EntityManager, isInitialized = true) {
+  const readRepo = new ManagerAssetsMaintenanceReadRepository();
+  const ds = {
+    isInitialized,
+    manager: em,
+    transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(em),
+  } as unknown as DataSource;
+  return new ManagerAssetsMaintenanceService(ds, readRepo, new ManagerAssetsMaintenanceRepository(readRepo));
+}
+
+describe('ManagerAssetsMaintenance behavioral unit suite', () => {
+  it('provides 8 canonical states, harness pagination, and PII-stripped RAG projection', () => {
     assert.equal(Object.keys(MANAGERASSETSMAINTENANCE_8_STATES).length, 8);
-    assert.equal(MANAGERASSETSMAINTENANCE_8_STATES.empty.total, 0);
-  });
+    assert.equal(createManagerAssetsMaintenanceHarness().buildMeta(50, 2, 25).totalPages, 2);
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerAssetsMaintenanceHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
-  });
-
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerAssetsMaintenanceListToRag(MANAGERASSETSMAINTENANCE_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+    const rag = mapManagerAssetsMaintenanceListToRag([
+      { id: LOG_ID, assetName: 'AC Unit', email: 'a@b.com', libraryId: LIB_ID },
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-assets-maintenance');
+    assert.equal(rag[0].title, 'AC Unit');
     assert.equal('email' in rag[0].metadata, false);
+    assert.equal('libraryId' in rag[0].metadata, false);
   });
 
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerAssetsMaintenanceValidationException('Invalid libraryId');
-    const dbErr = new ManagerAssetsMaintenanceDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
+  it('sanitizes CSV formula injection and parses BigInt minor units safely', () => {
+    assert.equal(escapeCsvCell('=SUM(A1)'), `"'=SUM(A1)"`);
+    assert.equal(escapeCsvCell('  =SUM(A1)'), `"'  =SUM(A1)"`);
+    assert.equal(parseSafeMinorInt('3000000000', 'costMinor'), 3000000000);
+    assert.throws(() => parseSafeMinorInt('9999999999999999999', 'costMinor'), ManagerAssetsMaintenanceValidationException);
   });
 
-  it('enforces fail-closed tenant UUID guard, DataSource transaction, tenant join, SQL pagination, and ?format=rag wiring', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'maintenance-services/manager-assets-maintenance.service.ts'),
-      'utf8',
-    );
-    const repoSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'maintenance-repositories/manager-assets-maintenance.repository.ts'),
-      'utf8',
-    );
-    const queryCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'maintenance-controllers/manager-assets-maintenance-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'maintenance-controllers/manager-assets-maintenance-command.controller.ts'),
-      'utf8',
-    );
+  it('enforces live PG issue width <= 255, sanitizes HTML, and normalizes status query', async () => {
+    const bad = plainToInstance(CreateManagerAssetMaintenanceDto, { assetId: ASSET_ID, issue: 'X'.repeat(256) });
+    assert.equal((await validate(bad)).some((e) => e.property === 'issue'), true);
 
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(svcSrc, /ds\.transaction\(/);
-    assert.match(repoSrc, /a\.library_id\s*=\s*l\.library_id/);
-    assert.match(repoSrc, /LIMIT\s+\$\$\{params\.length - 1\}::int\s+OFFSET\s+\$\$\{params\.length\}::int/);
-    assert.match(queryCtrlSrc, /format\s*===\s*'rag'/);
-    assert.match(queryCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrlSrc, /ParseUUIDPipe/);
+    const ok = plainToInstance(CreateManagerAssetMaintenanceDto, { assetId: ASSET_ID, issue: '<b>Fan</b> broken' });
+    assert.equal((await validate(ok)).length, 0);
+    assert.equal(ok.issue, 'Fan broken');
+
+    const q = plainToInstance(ManagerAssetsMaintenanceQueryDto, { status: 'in-progress' });
+    assert.equal((await validate(q)).length, 0);
+    assert.equal(q.status, 'IN_PROGRESS');
+  });
+
+  it('maps OPEN alias -> PENDING, returns PaginationMeta totalPages=0 when empty, forbids branch spoofing, and fails closed', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const svc = makeService(em);
+
+    const res = await svc.listLogs(LIB_ID, { status: 'OPEN', page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(res.meta?.totalPages, 0);
+    assert.equal(calls[0].params[2], 'PENDING');
+    assert.match(calls[1].sql, /l\.cost_minor::text/);
+    assert.match(calls[1].sql, /ORDER BY l\.reported_date DESC, l\.created_at DESC, l\.id DESC/);
+
+    await assert.rejects(() => svc.listLogs(LIB_ID, { branchId: OTHER_BRANCH_ID }, { actorId: ACTOR_ID, branchId: BRANCH_ID }), ManagerAssetsMaintenanceForbiddenException);
+    await assert.rejects(() => makeService({} as EntityManager, false).listLogs(LIB_ID, {}), ManagerAssetsMaintenanceDatabaseUnavailableException);
+    await assert.rejects(() => makeService({ query: async () => { throw new Error('db fail'); } } as unknown as EntityManager).listLogs(LIB_ID, {}), ManagerAssetsMaintenanceTransactionFailedException);
+  });
+
+  it('creates ticket transitioning asset to UNDER_REPAIR and blocks RETIRED/DISPOSED assets with 409', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FROM public.admin_assets')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, currency: 'INR', status: 'OPERATIONAL' }];
+        if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow()];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ctrl = new ManagerAssetsMaintenanceCommandController(makeService(em));
+    const res = await ctrl.createLog(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { assetId: ASSET_ID, issue: 'Leak' });
+
+    assert.equal(res.data.id, LOG_ID);
+    const updAsset = calls.find((c) => c.sql.includes('UPDATE public.admin_assets'));
+    assert.equal(updAsset?.params[2], MANAGER_ASSET_STATUS_UNDER_REPAIR);
+    assert.match(updAsset?.sql ?? '', /::public\.admin_assets_status_enum/);
+    assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED);
+
+    const emRet = {
+      query: async (sql: string) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        return [{ id: ASSET_ID, branch_id: BRANCH_ID, currency: 'INR', status: 'RETIRED' }];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emRet).createLog(LIB_ID, { assetId: ASSET_ID, issue: 'Fix' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAssetsMaintenanceConflictException && err.getStatus() === HttpStatus.CONFLICT && err.errorCode === 'ASSETS.MAINTENANCE.ASSET_TERMINAL',
+    );
+  });
+
+  it('completes ticket restoring asset to OPERATIONAL, auto-logs expense with enum casts, blocks COMPLETED re-edit, and deletes within branch', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'Leak', vendor_name: 'V'.repeat(150), cost_minor: '150000', currency: 'INR', status: 'IN_PROGRESS' }];
+        if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow({ status: 'COMPLETED', expenseId: '77777777-7777-4777-8777-777777777777' })];
+        if (sql.includes('DELETE') || sql.includes('deleted_at = NOW()')) return [[{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, status: 'PENDING' }]];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const svc = makeService(em);
+
+    await svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 150000 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(calls.find((c) => c.sql.includes('UPDATE public.admin_assets'))?.params[2], MANAGER_ASSET_STATUS_OPERATIONAL);
+    const insExp = calls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
+    assert.ok(insExp);
+    assert.match(insExp.sql, /::public\.admin_expenses_mode_enum/);
+    assert.match(insExp.sql, /::public\.admin_expenses_status_enum/);
+    assert.equal(insExp.params[7], ACTOR_ID);
+    assert.equal(String(insExp.params[8]).length, 120);
+
+    const outboxes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
+    assert.deepEqual(outboxes, [MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED, MANAGER_ASSETS_MAINTENANCE_EVENTS.EXPENSE_CREATED]);
+
+    const del = await svc.deleteLog(LIB_ID, LOG_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.deepEqual(del.data, { id: LOG_ID, deleted: true });
+
+    const emDone = {
+      query: async (sql: string) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'X', vendor_name: null, cost_minor: '0', currency: 'INR', status: 'COMPLETED' }];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emDone).updateStatus(LIB_ID, LOG_ID, { status: 'PENDING' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAssetsMaintenanceConflictException && err.errorCode === 'ASSETS.MAINTENANCE.ALREADY_COMPLETED',
+    );
+    await assert.rejects(
+      () => makeService({ query: async () => [] } as unknown as EntityManager).deleteLog(LIB_ID, LOG_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsMaintenanceNotFoundException,
+    );
+  });
+
+  it('exports multi-page formula-safe CSV', async () => {
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('COUNT(*)')) return [{ total: 101 }];
+        const offset = Number(params[params.length - 1] ?? 0);
+        if (offset === 0) return Array.from({ length: 100 }, (_, i) => mockLogRow({ id: `m-${i}`, issue: i === 0 ? '=EVIL()' : 'Issue' }));
+        return [mockLogRow({ id: 'm-100', issue: 'Final' })];
+      },
+    } as unknown as EntityManager;
+    const csv = await makeService(em).exportCsv(LIB_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.filename, 'manager-asset-maintenance-2026-12-21.csv');
+    assert.equal(csv.data.csv.startsWith('Asset Code,Asset Name,Issue,Reported Date,Vendor,Cost (Paise),Status\n'), true);
+    assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
   });
 });

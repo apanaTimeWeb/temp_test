@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_accounting_expenses": {}
+    "manager_accounting_expenses": {
+      "listed": "Branch expenses loaded successfully.",
+      "exported": "Branch expenses CSV exported successfully.",
+      "created": "Branch expense submitted successfully.",
+      "deleted": "Branch expense deleted successfully.",
+      "branchContext": "Active branch context loaded successfully."
+    }
   }
 }

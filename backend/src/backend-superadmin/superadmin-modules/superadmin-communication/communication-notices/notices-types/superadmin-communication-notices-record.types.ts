@@ -1,12 +1,28 @@
 // RESPONSIBILITY: Shared domain record type for communication-notices.
 // FLOW: SuperadminCommunicationNoticesOverviewRepository | SuperadminCommunicationNoticesService -> superadmin-communication-notices-record.types.ts
 
+export type CommunicationNoticeAudienceScope = 'ALL_LIBRARIES' | 'SPECIFIC_LIBRARIES';
+export type CommunicationNoticeTargetRole = 'ADMIN' | 'MANAGER';
+export type CommunicationNoticeDeliveryChannel = 'IN_APP' | 'WHATSAPP';
+
+export interface CommunicationNoticeTargetLibrary {
+  readonly id: string;
+  readonly name: string;
+  readonly code: string;
+  readonly city: string;
+  readonly status: string;
+}
+
 export interface CommunicationNoticeRecord {
   readonly id: string;
   readonly title: string;
   readonly message: string;
   readonly validTill: string;
   readonly targetLibrariesCount: number;
+  readonly audienceScope: CommunicationNoticeAudienceScope;
+  readonly targetLibraryIds: readonly string[];
+  readonly targetRoles: readonly CommunicationNoticeTargetRole[];
+  readonly deliveryChannels: readonly CommunicationNoticeDeliveryChannel[];
   readonly status: 'ACTIVE' | 'EXPIRED';
   readonly postedBy?: string;
   readonly createdAt: string;

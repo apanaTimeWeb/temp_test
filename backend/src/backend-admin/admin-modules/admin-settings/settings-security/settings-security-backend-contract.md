@@ -2,57 +2,24 @@
 
 Base path: `/api/v1/admin/settings/security` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `PUT /api/v1/admin/settings/security/policy`
-- **Handler**: `AdminSettingsSecurityCommandController.upsertPolicy` → `AdminSettingsSecurityService.upsertPolicy()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSettingsSecurityPolicyUpsertDto` (admin-settings-security.dto.ts): fields not statically extractable
-  - `AdminSettingsSecurityPolicyResponseDto` (admin-settings-security.dto.ts): fields not statically extractable
-  - `AdminSettingsSecurityListQueryDto` (admin-settings-security.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (10 routes)
+1. `GET /api/v1/admin/settings/security/policy` — `getPolicy` (optional `x-library-id`, `?format=json|rag` envelope-preserving RAG stripping PII & `ipAllowlist`).
+2. `PUT /api/v1/admin/settings/security/policy` — `upsertPolicy` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE`, `ON CONFLICT (library_id)` matching `UQ_adm_sec_pol_library_id`, `ipAllowlist` IP/CIDR validation, `audit_logs` + `outbox_events`).
+3. `GET /api/v1/admin/settings/security/fraud-alerts` — `listFraudAlerts` (tenant & optional authorized `branchId` scoped, `fa.severity::text`, `b.library_id = fa.library_id`, ordered `fa.created_at DESC, fa.id DESC`).
+4. `GET /api/v1/admin/settings/security/sessions` — `listSessions` (tenant-scoped active sessions, ordered `s.last_seen_at DESC, s.id DESC`).
+5. `DELETE /api/v1/admin/settings/security/sessions` — `revokeAllSessions` (`?scope=other|all`, `Idempotency-Key` required, verified actor `401`, targeted `invalidateSession` per revoked row, `audit_logs` + `outbox_events` when `revokedCount > 0`).
+6. `DELETE /api/v1/admin/settings/security/sessions/:sessionId` — `revokeSession` (`Idempotency-Key` required, verified actor `401`, `404` when absent, targeted `invalidateSession`, `audit_logs` + `outbox_events`).
+7. `GET /api/v1/admin/settings/security/failed-logins` — `listFailedLogins` (tenant-scoped, ordered `la.occurred_at DESC, la.id DESC`).
+8. `GET /api/v1/admin/settings/security/users` — `listManagedUsers` (tenant-scoped, ordered locked-first then `display_name ASC, id ASC`).
+9. `PATCH /api/v1/admin/settings/security/users/:userId/status` — `updateUserStatus` (`Idempotency-Key` required, verified actor `401`, self-lockout guard `400`, explicit `$3::text`/`$4::text` casts preventing PG `42P08`, revokes active sessions on lock + `invalidateUser`, `audit_logs` + `outbox_events`).
+10. `GET /api/v1/admin/settings/security/events` — `listEvents` (`category=all|password|account|2fa|session` with SQL/mapper parity, ordered `a.occurred_at DESC, a.id DESC`).
 
-### 2. `GET /api/v1/admin/settings/security/policy`
-- **Handler**: `AdminSettingsSecurityQueryController.getPolicy` → `AdminSettingsSecurityService.getPolicy()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSettingsSecurityPolicyUpsertDto` (admin-settings-security.dto.ts): fields not statically extractable
-  - `AdminSettingsSecurityPolicyResponseDto` (admin-settings-security.dto.ts): fields not statically extractable
-  - `AdminSettingsSecurityListQueryDto` (admin-settings-security.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+## Emitted Domain Events (`public.outbox_events`)
+- `ADMIN.SETTINGS_SECURITY.POLICY_UPDATED`
+- `ADMIN.SETTINGS_SECURITY.SESSION_REVOKED`
+- `ADMIN.SETTINGS_SECURITY.OTHER_SESSIONS_REVOKED`
+- `ADMIN.SETTINGS_SECURITY.USER_STATUS_UPDATED`
 
-### 3. `GET /api/v1/admin/settings/security/fraud-alerts`
-- **Handler**: `AdminSettingsSecurityQueryController.listFraudAlerts` → `AdminSettingsSecurityService.listFraudAlerts()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminSettingsSecurityPolicyUpsertDto` (admin-settings-security.dto.ts): fields not statically extractable
-  - `AdminSettingsSecurityPolicyResponseDto` (admin-settings-security.dto.ts): fields not statically extractable
-  - `AdminSettingsSecurityListQueryDto` (admin-settings-security.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-### `ADMIN.SETTINGS_SECURITY.POLICY_UPDATED`
-- Constant: `POLICY_UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Known Follow-Ups
+- `src/core/event-registry.constants.ts` registration for the 4 emitted events (`⚠️`).
+- Host `admin-idempotency.interceptor.ts` upgrade from RAM `Map` to durable PG `idempotency_keys` (`⚠️`).

@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "admin_shifts_gap": {
+      "validationFailed": "Invalid shift gap query parameters.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "queryFailed": "Shift gap analytics query failed."
+    }
+  }
+}

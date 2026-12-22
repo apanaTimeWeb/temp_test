@@ -1,7 +1,7 @@
 {
-  "submodule": "import-migration",
+  "submodule": "data-import-migration",
   "role": "superadmin",
-  "domain": "superadmin-import",
+  "domain": "superadmin-data",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
     "SuperadminJwtAuthGuard",
@@ -9,9 +9,14 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "IMPORT.BATCH.VALIDATED",
+    "IMPORT.BATCH.COMMITTED",
+    "IMPORT.BATCH.ROLLED_BACK"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": false,
   "offlineTestable": true

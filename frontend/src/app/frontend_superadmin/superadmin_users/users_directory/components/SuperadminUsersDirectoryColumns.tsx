@@ -44,7 +44,7 @@ export function useUsersDirectoryColumns({
           const name = p.value ?? '';
           return (
             <div className="flex items-center gap-2 h-full max-w-[165px]">
-              <div className="h-7 w-7 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center text-xs shadow-sm ring-2 ring-primary shrink-0">
+              <div className="h-7 w-7 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center text-xs shadow-sm ring-2 ring-focus-ring shrink-0">
                 {name.charAt(0)}
               </div>
               <div className="flex flex-col leading-tight min-w-0">
@@ -84,7 +84,7 @@ export function useUsersDirectoryColumns({
                     <button
                       type="button"
                       onClick={() => handleQuickWhatsApp(user)}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-success bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-success-border bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
                       title={`WhatsApp chat with ${user.name}`}
                       aria-label={`WhatsApp chat with ${user.name}`}
                     >
@@ -116,7 +116,7 @@ export function useUsersDirectoryColumns({
                 p.value === 'SuperAdmin'
                   ? 'bg-primary-subtle text-primary-text border-border'
                   : p.value === 'Admin'
-                  ? 'bg-info-bg text-info-text border-info'
+                  ? 'bg-info-bg text-info-text border-info-border'
                   : 'bg-surface text-text-primary border-border'
               }`}
             >
@@ -167,7 +167,7 @@ export function useUsersDirectoryColumns({
         cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => (
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-              p.value === 'Active' ? 'bg-success-bg text-success-text border-success' : 'bg-danger-bg text-danger-text border-danger'
+              p.value === 'Active' ? 'bg-success-bg text-success-text border-success-border' : 'bg-danger-bg text-danger-text border-danger-border'
             }`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${p.value === 'Active' ? 'bg-success motion-safe:animate-pulse' : 'bg-danger'}`} />
@@ -195,7 +195,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => handleOpenEdit(p.data!)}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-success bg-success-bg text-success hover:bg-success-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-success-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                 title="Edit User Permissions"
                 data-testid={`superadmin-users-users-overview-edit-1-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -205,17 +205,17 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => toggleStatus(p.data.id, p.data.status)}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-warning bg-warning-bg text-warning hover:bg-warning-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-warning-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                 title={p.data.status === 'Active' ? 'Suspend Account' : 'Activate Account'}
                 data-testid={`superadmin-users-users-overview-action-suspend-2-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
-                {p.data.status === 'Active' ? <Ban size={11} /> : <Check size={11} className="text-success" />}
+                {p.data.status === 'Active' ? <Ban size={11} /> : <Check size={11} className="text-success-text" />}
                 <span>{p.data.status === 'Active' ? t('COPY.ACTION_SUSPEND') : t('COPY.ACTION_ACTIVATE')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleResetPassword(p.data.name)}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                 title="Send Password Reset"
                 data-testid={`superadmin-users-users-overview-reset-pwd-3-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -229,7 +229,7 @@ export function useUsersDirectoryColumns({
                     e.stopPropagation();
                     handleDeleteUser(p.data!);
                   }}
-                  className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                  className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-danger-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                   title={t('COPY.DELETE')}
                   aria-label={`${t('COPY.DELETE')} ${p.data.name}`}
                   data-testid={`superadmin-users-users-overview-delete-4-${getSuperadminInteractiveTestIdSuffix(p.data)}`}

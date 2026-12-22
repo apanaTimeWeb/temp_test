@@ -1,7 +1,19 @@
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/config/admin_communication_whatsapp_templates.url_config';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { z } from 'zod';
+
+function throwTemplateApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallback: string,
+): never {
+  throw new ApiResponseError(res.message || fallback, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}
 
 const RawWhatsappTemplateRowSchema = z
   .object({
@@ -51,12 +63,12 @@ export async function fetchAdminWhatsappTemplates(params?: {
   const qs = sp.toString() ? `?${sp.toString()}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load WhatsApp templates');
+    throwTemplateApiError(res, 'Failed to load WhatsApp templates');
   }
 
   const parsed = RawWhatsappTemplatesPayloadSchema.safeParse(res.data);
   if (!parsed.success) {
-    throw new Error('Invalid WhatsApp templates payload returned from server.');
+    throw new ApiResponseError('Invalid WhatsApp templates payload returned from server.');
   }
 
   const rows = Array.isArray(parsed.data) ? parsed.data : parsed.data.items;
@@ -95,7 +107,7 @@ export async function createAdminWhatsappTemplate(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to create template');
+    throwTemplateApiError(res, 'Failed to create template');
   }
   return res.data;
 }
@@ -121,7 +133,7 @@ export async function updateAdminWhatsappTemplate(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to update template');
+    throwTemplateApiError(res, 'Failed to update template');
   }
   return res.data;
 }
@@ -132,7 +144,7 @@ export async function deleteAdminWhatsappTemplate(id: string, idempotencyKey?: s
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to delete template');
+    throwTemplateApiError(res, 'Failed to delete template');
   }
   return res.data;
 }

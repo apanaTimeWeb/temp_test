@@ -13,7 +13,7 @@ export interface TrustScoreCsvRow {
 }
 
 /**
- * Exports sorted student trust scores to a CSV file download.
+ * Exports sorted student trust scores to a UTF-8 BOM CSV file download.
  */
 export function exportTrustScoresCsv(
   rows: readonly TrustScoreCsvRow[],
@@ -34,13 +34,32 @@ export function exportTrustScoresCsv(
       sanitizeManagerTrustScoresCsvCell(s.badge),
     ].join(','));
   }
-  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([`\uFEFF${csvLines.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `trust_scores_${Date.now()}.csv`);
+  link.setAttribute('download', `manager_trust_scores_${Date.now()}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Resolves a localized trust-scores error key from backend errorCode or HTTP status.
+ */
+export function resolveTrustScoresErrorKey(
+  statusCode?: number,
+  errorCode?: string,
+): 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT' | 'RATE_LIMITED' | 'SERVER_ERROR' | 'LOAD_FAILED' {
+  const code = (errorCode ?? '').toUpperCase();
+  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
+    return 'SERVER_ERROR';
+  }
+  return 'LOAD_FAILED';
 }

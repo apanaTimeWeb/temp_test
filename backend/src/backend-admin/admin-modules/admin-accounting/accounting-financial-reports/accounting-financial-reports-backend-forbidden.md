@@ -2,26 +2,26 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (accounting-daily-settlement, accounting-expenses, accounting-seat-gap-report) from accounting-financial-reports.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: accounting-financial-reports can no longer be compiled/repaired in isolation and a change in a sibling silently alters accounting-financial-reports behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, or the `@Module` of sibling sub-modules (`accounting-daily-settlement`, `accounting-expenses`, `accounting-seat-gap-report`, `finance-payments`, `finance-refunds`).**
+   Consequence: Breaks standalone AI repairability and introduces cross-module coupling; only read-only same-DB SQL SELECTs are permitted.
+   Rule: 0A.2 items 4 & 7, Gate 3.
 
-2. **Never create `admin-accounting/common/`, `admin-accounting/shared/` or loose business files at the admin-accounting root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never execute `INSERT`, `UPDATE`, `DELETE`, or DDL against `admin_payments`, `admin_expenses`, or `admin_refunds`.**
+   Consequence: Violates single authoritative table ownership (`Rule 39A`) and risks corrupting financial source records.
+   Rule: 39A.
 
-3. **Never call AdminAccountingFinancialReportsRepository (tables admin_payments, admin_expenses, admin_refunds, income_m, expense_m) from controllers such as AdminAccountingFinancialReportsQueryController; only services of accounting-financial-reports may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never use floating-point arithmetic for monetary totals or silently turn DB failures into zeroed reports.**
+   Consequence: Rounding drift or fake `0` P&L totals hide real DB outages. Always use `BigInt` and throw typed `503`/`500` exceptions.
+   Rule: 73, 109, 36.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside accounting-financial-reports's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never trust client-supplied `libraryId` or omit `deleted_at IS NULL` / tenant predicates on any subquery.**
+   Consequence: Cross-tenant financial data leakage (P0 security vulnerability).
+   Rule: 0G, 29, 39.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never filter `admin_refunds` dates using naive UTC-host `created_at::date` without `processed_date` and tenant business timezone.**
+   Consequence: Shifts late-evening Indian refunds across month/day boundaries.
+   Rule: 71, 124.
 
-6. **Never emit event names as inline strings; use the constants (`admin.accounting.financial_report.generated`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+6. **Never use raw numeric HTTP status codes or exceed Rule 75 file-size ceilings.**
+   Consequence: Status code bugs and oversized AI contexts.
+   Rule: 9, 75.

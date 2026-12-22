@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsBranchesCommandController -> AdminSettingsBranchesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -28,20 +28,23 @@ export class AdminSettingsBranchesCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid branch settings payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch not found' })
   @Put(':branchId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
   @ApiOperation({ summary: 'Update operational settings for a specific branch' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiParam({ name: 'branchId', format: 'uuid' })
-  @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
   upsertBranch(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('branchId') branchId: string,
+    @Param('branchId', ParseUUIDPipe) branchId: string,
     @Body() body: AdminSettingsBranchUpsertRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
-    return this.service.upsertBranch(libraryId, authorizedBranchId, body);
+    return this.service.upsertBranch(libraryId, authorizedBranchId, body, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

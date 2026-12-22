@@ -95,7 +95,11 @@
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
       "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
-      "SEAT_COUNT": "{count, plural, =1 {# सीट} other {# सीटें}}"
+      "SEAT_COUNT": "{count, plural, =1 {# सीट} other {# सीटें}}",
+      "TOAST_LOAD_ERROR": "सहेजा गया ऑनबोर्डिंग ड्राफ़्ट पुनर्स्थापित करने में विफल",
+      "TOAST_SAVE_ERROR": "ऑनबोर्डिंग चरण सहेजने में विफल",
+      "TOAST_LAUNCH_OK": "लाइब्रेरी सेटअप सफलतापूर्वक लॉन्च किया गया",
+      "TOAST_LAUNCH_ERROR": "लाइब्रेरी सेटअप लॉन्च करने में विफल"
     },
     "VALIDATION": {
       "AT_LEAST_1_SEAT_REQUIRED": "कम से कम 1 सीट आवश्यक है।",

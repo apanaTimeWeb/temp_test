@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.STAFF_PAYROLL.VALIDATION_FAILED": "Staff payroll ka input sahi nahi hai ya net salary negative hai.",
+  "ADMIN.STAFF_PAYROLL.UNAUTHORIZED": "Is payroll action ke liye verified admin login zaroori hai.",
+  "ADMIN.STAFF_PAYROLL.NOT_FOUND": "Is library ya branch mein staff payroll record nahi mila.",
+  "ADMIN.STAFF_PAYROLL.CONFLICT": "Is mahine ka payroll pehle se maujood hai ya current status mein disburse nahi ho sakta.",
+  "ADMIN.STAFF_PAYROLL.DATABASE_UNAVAILABLE": "Payroll database abhi uplabdh nahi hai.",
+  "ADMIN.STAFF_PAYROLL.TRANSACTION_FAILED": "Payroll operation poora nahi ho saka. Kripya dobara koshish karein."
+}

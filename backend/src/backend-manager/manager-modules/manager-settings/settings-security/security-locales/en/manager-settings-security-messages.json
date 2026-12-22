@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_settings_security": {}
+    "manager_settings_security": {
+      "MANAGER.SECURITY.OVERVIEW_LOADED": "Security settings overview load hua.",
+      "MANAGER.SECURITY.POLICY_UPDATED": "Security policy safaltapoorvak update hui.",
+      "MANAGER.SECURITY.SESSION_REVOKED": "Session safaltapoorvak band kiya gaya.",
+      "MANAGER.SECURITY.OTHER_SESSIONS_REVOKED": "Baaki active sessions safaltapoorvak band hue.",
+      "MANAGER.SECURITY.PASSWORD_UPDATED": "Password safaltapoorvak update hua."
+    }
   }
 }

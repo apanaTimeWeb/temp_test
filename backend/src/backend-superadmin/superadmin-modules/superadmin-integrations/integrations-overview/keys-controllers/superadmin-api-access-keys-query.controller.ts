@@ -1,7 +1,8 @@
 // RESPONSIBILITY: HTTP query boundary of api-access-keys: serves GET /superadmin/api-access/keys with DTO validation and ?format=rag support.
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminValidationPipe -> SuperadminApiAccessKeysQueryController
 
-import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 
@@ -18,6 +19,7 @@ import { SuperadminApiAccessKeysRagMapper } from '@/backend-superadmin/superadmi
 import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-services/superadmin-api-access-keys.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @ApiBearerAuth()

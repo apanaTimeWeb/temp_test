@@ -1,6 +1,9 @@
+// RESPONSIBILITY: Render localized, mobile-first search, status filter, and export toolbar for subscriptions_overview.
 'use client';
-// RESPONSIBILITY: Filter, search, and export toolbar for SaaS subscriptions overview (< 150 lines).
-import { Search, X, RotateCcw, Download, FileSpreadsheet, Printer } from 'lucide-react';
+
+import { useTranslations } from 'next-intl';
+import { Download, FileSpreadsheet, Printer, RotateCcw, Search, X } from 'lucide-react';
+import { SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
 
 interface SuperadminSubscriptionsOverviewFilterBarProps {
   searchQuery: string;
@@ -27,87 +30,90 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
   filteredCount,
   totalCount,
 }: SuperadminSubscriptionsOverviewFilterBarProps) {
+  const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all';
 
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-card flex-wrap">
-      {/* Search Input */}
-      <div className="relative flex-1 min-w-[200px]">
-        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
-        <input maxLength={100}
+      <div className="relative flex-1 min-w-48">
+        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
+        <input
+          maxLength={120}
           type="search"
-          placeholder="Search tenant, plan, contact..."
+          aria-label={t('COPY.FILTER_SEARCH_ARIA')}
+          placeholder={t('COPY.FILTER_SEARCH_PLACEHOLDER')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
+          className="w-full min-h-11 pl-9 pr-9 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {searchQuery && (
-          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
-            <X size={12} />
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            aria-label={t('COPY.FILTER_CLEAR_SEARCH')}
+            className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {/* Status Filter Dropdown */}
       <select
-        aria-label="Filter by subscription status"
+        aria-label={t('COPY.FILTER_STATUS_ARIA')}
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none cursor-pointer"
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
-        <option value="all">All Subscription Statuses</option>
-        <option value="Active">Active</option>
-        <option value="Trial">Trial</option>
-        <option value="Grace Period">Grace Period</option>
-        <option value="Past Due">Past Due</option>
-        <option value="Suspended">Suspended</option>
-        <option value="Cancelled">Cancelled</option>
-        <option value="Expired">Expired</option>
+        <option value="all">{t('COPY.FILTER_STATUS_ALL')}</option>
+        {SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES.map((status) => (
+          <option key={status} value={status}>
+            {status}
+          </option>
+        ))}
       </select>
 
-      {/* Reset */}
       {hasActiveFilters && (
         <button
           type="button"
           onClick={onReset}
-          className="p-1.5 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger cursor-pointer"
-          title="Reset filters"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          aria-label={t('COPY.FILTER_RESET')}
+          title={t('COPY.FILTER_RESET')}
         >
-          <RotateCcw size={12} />
+          <RotateCcw size={14} aria-hidden="true" />
         </button>
       )}
 
-      {/* Export & Print */}
-      <div className="flex items-center gap-1.5 flex-wrap ml-auto">
+      <div className="flex items-center gap-1.5 flex-wrap sm:ml-auto">
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer"
-          title="Export filtered subscribers to CSV"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          title={t('COPY.EXPORT_CSV_TITLE')}
         >
-          <Download size={12} />
-          <span>CSV</span>
+          <Download size={14} aria-hidden="true" />
+          <span>{t('COPY.EXPORT_CSV')}</span>
         </button>
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold cursor-pointer"
-          title="Export filtered subscribers to Excel (.xls)"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          title={t('COPY.EXPORT_EXCEL_TITLE')}
         >
-          <FileSpreadsheet size={12} />
-          <span>Excel</span>
+          <FileSpreadsheet size={14} aria-hidden="true" />
+          <span>{t('COPY.EXPORT_EXCEL')}</span>
         </button>
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
-          title="Print Subscriptions Report"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          title={t('COPY.EXPORT_PRINT_TITLE')}
         >
-          <Printer size={12} />
-          <span>Print</span>
+          <Printer size={14} aria-hidden="true" />
+          <span>{t('COPY.EXPORT_PRINT')}</span>
         </button>
-        <span className="text-xs text-text-primary font-medium px-2 py-1 rounded-lg bg-card border border-border/50">
-          {filteredCount} of {totalCount}
+        <span className="text-xs text-text-primary font-medium px-2.5 py-2 rounded-lg bg-card border border-border">
+          {t('COPY.FILTER_COUNT_OF', { filtered: filteredCount, total: totalCount })}
         </span>
       </div>
     </div>

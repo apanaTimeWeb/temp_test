@@ -28,6 +28,7 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 - CSS file location: checked by the source inventory.
 - Token names: listed from CSS `var()` references only; names are not asserted as valid unless defined in the supplied design system/host tokens.
 - Visual/runtime compliance: `DEFERRED_TO_HOST_RUNTIME`.
+- Static token audit (2026-12-19): confirm overlay aligned (`z-30 / bg-page/80`, `min-h-11` buttons), undefined tokens (`border-*-border`, `shadow-xs`, `text-micro`) replaced with host-defined tokens.
 
 
 ## Autonomous Submodule Boundary

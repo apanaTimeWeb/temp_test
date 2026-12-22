@@ -64,8 +64,8 @@ export default function SuperadminRolePermissionEditorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-5xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog text-text-primary my-8 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="relative w-full max-w-5xl rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog text-text-primary my-8 max-h-[90vh] flex flex-col">
         {/* Header */}
         <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary cursor-pointer">
           <X size={18} />
@@ -100,7 +100,7 @@ export default function SuperadminRolePermissionEditorModal({
             <button
               type="button"
               onClick={() => handleApplyPreset('view_only')}
-              className="px-2.5 py-1 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover font-semibold cursor-pointer"
             >
               View Only
             </button>
@@ -160,7 +160,7 @@ export default function SuperadminRolePermissionEditorModal({
                           onClick={() => toggleCell(mod.key, act.key)}
                           className={`inline-flex items-center justify-center h-6 w-6 rounded-md motion-safe:transition-all cursor-pointer ${
                             isChecked
-                              ? 'bg-success-bg border border-success text-success-text hover:bg-success-bg'
+                              ? 'bg-success-bg border border-success-border text-success-text hover:bg-success-bg'
                               : 'bg-card border border-border text-transparent hover:border-border-focus'
                           }`}
                           title={`${mod.label} - ${act.label}: ${isChecked ? 'Allowed' : 'Denied'}`}

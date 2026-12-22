@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-accounting-expenses (Rule 117).
-// FLOW: ManagerAccountingExpensesCommandController | ManagerAccountingExpensesQueryController -> manager-accounting-expenses-rag.mapper.ts -> mapped output
+// FLOW: ManagerAccountingExpensesQueryController -> manager-accounting-expenses-rag.mapper.ts -> sanitized RAG output
 
 export interface ManagerAccountingExpensesRagDocument {
   readonly id: string;
@@ -11,29 +11,38 @@ export interface ManagerAccountingExpensesRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id',
 ]);
 
+/**
+ * Projects a single branch expense payload into a token-lean, PII-stripped RAG document.
+ */
 export function mapManagerAccountingExpensesToRag(item: unknown, index = 0): ManagerAccountingExpensesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-accounting-expenses-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `manager-accounting-expenses-${String(index)}`;
   const title =
+    (typeof rec.categoryName === 'string' && rec.categoryName) ||
+    (typeof rec.voucherNo === 'string' && rec.voucherNo) ||
     (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
+  const datePart = typeof rec.expenseDate === 'string' ? ` on ${rec.expenseDate}` : '';
+  const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,
     source: 'manager-accounting-expenses',
     title,
-    summary: 'manager-accounting-expenses record ' + title,
+    summary: `branch expense ${title}${datePart}${statusPart}`,
     metadata,
   };
 }
 
+/**
+ * Projects a list, single item, or ApiSuccess envelope into RAG projection format.
+ */
 export function mapManagerAccountingExpensesListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapManagerAccountingExpensesToRag(item, idx));

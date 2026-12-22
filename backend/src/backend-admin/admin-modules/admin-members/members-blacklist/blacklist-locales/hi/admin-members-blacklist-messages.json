@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "admin_members_blacklist": {
+      "listed": "Blacklist records mil gaye.",
+      "created": "Member blacklist mein add ho gaya.",
+      "revoked": "Blacklist ban hata diya gaya."
+    }
+  }
+}

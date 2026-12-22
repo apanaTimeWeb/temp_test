@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Formats system audit logs responses into RAG-ready chunk payloads when ?format=rag is requested.
 // FLOW: SuperadminSystemAuditLogsService -> SuperadminSystemAuditLogsRagMapper -> Controller response
 
-import type { SystemAuditLogRecord } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
+import type { SystemAuditLogRecord } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-types/superadmin-system-audit-logs-types.js';
 
 export interface SystemAuditLogRagChunk {
   readonly id: string;

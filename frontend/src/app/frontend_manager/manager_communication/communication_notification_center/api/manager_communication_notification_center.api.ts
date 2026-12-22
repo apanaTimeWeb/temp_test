@@ -1,4 +1,10 @@
+// RESPONSIBILITY: Typed API client for manager notification center with Zod validation and branchId forwarding.
+
 import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_manager/manager_communication/communication_notification_center/config/manager_communication_notification_center.url_config';
+import {
+  MANAGER_NOTIFICATION_CENTER_HTTP_STATUS,
+  MANAGER_NOTIFICATION_CENTER_LIMITS,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/constants/ManagerCommunicationNotificationCenterConstants';
 import {
   ManagerNotificationDismissSchema,
   ManagerNotificationItemSchema,
@@ -11,15 +17,17 @@ import {
   type ManagerNotificationRawRecord,
   type ManagerNotificationsClearAllResult,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/schemas/ManagerCommunicationNotificationCenterApiSchema';
-import type { ManagerCommunicationNotificationCenterMemberOption } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import type {
+  ManagerCommunicationNotificationCenterMemberOption,
+  NotificationCenterChannel,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-const HTTP_BAD_GATEWAY = 502;
-
 export interface SendManagerNotificationPayload {
+  branchId?: string;
   recipient: string;
   type: string;
-  channel: 'SMS' | 'Email' | 'WhatsApp';
+  channel: NotificationCenterChannel;
   message: string;
   priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 }
@@ -28,18 +36,31 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
     success: false,
     data: null,
-    message: 'Unexpected response format from notification center service.',
+    message: 'INVALID_RESPONSE_SCHEMA',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: MANAGER_NOTIFICATION_CENTER_HTTP_STATUS.BAD_GATEWAY,
     requestId,
   };
   return failure;
 }
 
-export async function fetchManagerNotifications(): Promise<ApiResponse<ManagerNotificationRawRecord[]>> {
-  const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}?limit=100`, {
-    method: 'GET',
+function withBranchQuery(base: string, params: Record<string, string | undefined>): string {
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value?.trim()) qs.set(key, value.trim());
+  }
+  const encoded = qs.toString();
+  return encoded ? `${base}?${encoded}` : base;
+}
+
+export async function fetchManagerNotifications(
+  branchId?: string,
+): Promise<ApiResponse<ManagerNotificationRawRecord[]>> {
+  const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, {
+    limit: String(MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX),
+    branchId,
   });
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerNotificationsListSchema.safeParse(res.data);
   if (!parsed.success) {
@@ -99,11 +120,10 @@ export async function dismissManagerNotification(
 
 export async function clearAllManagerNotifications(
   idempotencyKey: string,
+  branchId?: string,
 ): Promise<ApiResponse<ManagerNotificationsClearAllResult>> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.CLEAR_ALL, {
-    method: 'POST',
-    idempotencyKey,
-  });
+  const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.CLEAR_ALL, { branchId });
+  const res = await apiFetch<unknown>(url, { method: 'POST', idempotencyKey });
   if (!res.success) return res;
   const parsed = ManagerNotificationsClearAllSchema.safeParse(res.data);
   if (!parsed.success) {
@@ -112,12 +132,13 @@ export async function clearAllManagerNotifications(
   return { ...res, data: parsed.data };
 }
 
-export async function fetchManagerNotificationMembers(): Promise<
-  ApiResponse<ManagerCommunicationNotificationCenterMemberOption[]>
-> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MEMBERS_DIRECTORY, {
-    method: 'GET',
+export async function fetchManagerNotificationMembers(
+  branchId?: string,
+): Promise<ApiResponse<ManagerCommunicationNotificationCenterMemberOption[]>> {
+  const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MEMBERS_DIRECTORY, {
+    branchId,
   });
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerNotificationMembersListSchema.safeParse(res.data);
   if (!parsed.success) {

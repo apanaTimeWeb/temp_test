@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager security deposits.
-// FLOW: ManagerFinanceSecurityDepositsRepository | ManagerFinanceSecurityDepositsService -> ManagerFinanceSecurityDepositsValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager security deposits.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerFinanceSecurityDepositsValidationException extends HttpExcep
         message: detail ?? MANAGER_SECURITY_DEPOSITS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinanceSecurityDepositsForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_SECURITY_DEPOSITS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SECURITY_DEPOSITS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_SECURITY_DEPOSITS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_SECURITY_DEPOSITS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

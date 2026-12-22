@@ -1,1 +1,6 @@
-{}
+{
+  "ADMIN.STAFF_PAYROLL_LISTED": "Staff payroll records safaltapoorvak aa gaye.",
+  "ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED": "Salary slip safaltapoorvak aa gayi.",
+  "ADMIN.STAFF_PAYROLL_CREATED": "Monthly payroll entry ban gayi.",
+  "ADMIN.STAFF_PAYROLL_DISBURSED": "Salary disburse ho gayi aur ledger mein darj ho gayi."
+}

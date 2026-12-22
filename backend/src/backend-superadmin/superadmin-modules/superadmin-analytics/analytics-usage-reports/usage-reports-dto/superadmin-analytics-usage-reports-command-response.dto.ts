@@ -1,4 +1,4 @@
-// RESPONSIBILITY: OpenAPI response DTO for superadmin usage report export command.
+// RESPONSIBILITY: OpenAPI response DTO for superadmin usage report export command (Rule 12, Rule 82A, Rule 116).
 // FLOW: SuperadminAnalyticsUsageReportsCommandController.exportReport -> SuperadminAnalyticsUsageReportsCommandResponseDto
 
 import { ApiProperty } from '@nestjs/swagger';
@@ -10,31 +10,18 @@ import {
 import { SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-dto/superadmin-analytics-usage-reports-usage-report-overview-response.dto.js';
 
 /**
- * Export command response payload containing metadata and awaited usage metrics.
+ * Export command response payload containing metadata, summary message, and awaited usage metrics.
  */
 export class SuperadminAnalyticsUsageReportsCommandResponseDto {
-  @ApiProperty({
-    description: 'ISO-8601 UTC timestamp when the export was generated.',
-    example: '2026-12-13T10:00:00.000Z',
-  })
-  exportedAt!: string;
+  @ApiProperty({ description: 'ISO-8601 UTC timestamp when the export was generated.', format: 'date-time' })
+  declare exportedAt: string;
 
-  @ApiProperty({
-    description: 'Export format used for the report.',
-    enum: SUPERADMIN_ANALYTICS_USAGE_REPORTS_EXPORT_FORMATS,
-    example: 'CSV',
-  })
-  format!: SuperadminAnalyticsUsageReportsExportFormat;
+  @ApiProperty({ description: 'Canonical export format.', enum: [...SUPERADMIN_ANALYTICS_USAGE_REPORTS_EXPORT_FORMATS], example: 'CSV' })
+  declare format: SuperadminAnalyticsUsageReportsExportFormat;
 
-  @ApiProperty({
-    description: 'Human-readable export summary message.',
-    example: 'Exported 10 usage records as CSV',
-  })
-  message?: string;
+  @ApiProperty({ description: 'Human-readable export summary message.', example: 'Exported 4 usage records as CSV' })
+  declare message: string;
 
-  @ApiProperty({
-    description: 'Authoritative usage report snapshot.',
-    type: SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto,
-  })
-  report!: SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto;
+  @ApiProperty({ description: 'Authoritative usage report snapshot.', type: SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto })
+  declare report: SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto;
 }

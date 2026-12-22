@@ -9,13 +9,17 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
   "emittedEvents": [
     "FEATURES.PLATFORM_DEFAULT.TOGGLED",
-    "FEATURES.PLAN_ENTITLEMENT.UPDATED"
+    "FEATURES.PLATFORM_DEFAULT.UPDATED",
+    "FEATURES.PLAN_ENTITLEMENT.UPDATED",
+    "FEATURES.TENANT_OVERRIDE.SAVED",
+    "FEATURES.TENANT_OVERRIDE.DELETED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
+  "mockCatalogImplemented": true,
   "offlineTestable": true
 }

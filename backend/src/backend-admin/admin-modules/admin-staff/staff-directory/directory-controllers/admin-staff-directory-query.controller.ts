@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
+// RESPONSIBILITY: Query controller for staff directory, sessions, login history, and audit activity (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -36,11 +36,13 @@ export class AdminStaffDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List branch staff & managers' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'roleLabel', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff directory listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   async listStaff(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
@@ -53,14 +55,16 @@ export class AdminStaffDirectoryQueryController {
       query?.roleLabel,
       query,
     );
-    return query?.format === 'rag' ? mapAdminStaffDirectoryListToRag(res.data) : res;
+    return query?.format === 'rag' ? mapAdminStaffDirectoryListToRag(res) : res;
   }
 
   @Get('sessions')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List active sessions for branch staff & managers' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active staff sessions listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   listSessions(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
@@ -73,7 +77,9 @@ export class AdminStaffDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List login history for branch staff & managers' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff login history listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   listLoginHistory(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
@@ -86,7 +92,9 @@ export class AdminStaffDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List audit activity for branch staff & managers' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff audit activity listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or pagination parameters' })
   listActivity(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
@@ -99,12 +107,14 @@ export class AdminStaffDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Get single staff member details' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Staff profile retrieved successfully' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Staff profile not found' })
   getStaffById(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     return this.service.getStaffById(libraryId, id, tenantContext?.branchId);
   }

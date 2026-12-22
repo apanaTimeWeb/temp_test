@@ -1,1 +1,7 @@
-{}
+{
+  "INTEGRATIONS.PROVIDERS.FORBIDDEN": "Insufficient integration providers permissions.",
+  "INTEGRATIONS.PROVIDERS.NOT_FOUND": "Integration provider was not found.",
+  "INTEGRATIONS.PROVIDERS.VALIDATION_FAILED": "Invalid integration provider request.",
+  "INTEGRATIONS.PROVIDERS.DUPLICATE_KEY": "Integration provider already exists.",
+  "INTEGRATIONS.PROVIDERS.INTERNAL_ERROR": "Integration provider persistence failed."
+}

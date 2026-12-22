@@ -1,1 +1,4 @@
-{}
+{
+  "SYSTEM_AUDIT_LOGS_LIST_LOADED": "System audit logs loaded successfully.",
+  "SYSTEM_AUDIT_LOGS_RAG_LOADED": "System audit logs RAG chunks generated successfully."
+}

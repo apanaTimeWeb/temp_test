@@ -1,1 +1,12 @@
-{}
+{
+  "ADMIN.STAFF_LISTED": "Staff directory fetched successfully.",
+  "ADMIN.STAFF_RETRIEVED": "Staff profile fetched successfully.",
+  "ADMIN.STAFF_CREATED": "Staff profile created successfully.",
+  "ADMIN.STAFF_UPDATED": "Staff profile updated successfully.",
+  "ADMIN.STAFF_DELETED": "Staff profile deactivated and removed successfully.",
+  "ADMIN.STAFF_PASSWORD_RESET": "One-time staff password reset issued successfully.",
+  "ADMIN.STAFF_SESSIONS_LISTED": "Active staff sessions fetched successfully.",
+  "ADMIN.STAFF_SESSION_REVOKED": "Staff session revoked successfully.",
+  "ADMIN.STAFF_LOGIN_HISTORY_LISTED": "Staff login history fetched successfully.",
+  "ADMIN.STAFF_ACTIVITY_LISTED": "Staff audit activity fetched successfully."
+}

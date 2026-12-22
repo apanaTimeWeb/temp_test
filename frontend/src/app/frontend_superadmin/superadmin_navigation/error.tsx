@@ -14,12 +14,12 @@ export default function SuperadminNavigationRootError({ error, reset }: DomainEr
       role="alert"
       className="mx-auto my-12 max-w-lg rounded-2xl border border-danger-border bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger-border">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger-border">
         <AlertTriangle size={24} />
       </div>
       <h3 className="mt-4 text-base font-bold text-text-primary">Navigation Domain Error</h3>
       <p className="mt-1.5 text-xs text-danger-text">
-        {error.message || 'An unexpected error occurred in the Navigation Shell domain.'}
+        An unexpected error occurred in the Navigation Shell domain.
       </p>
       <button
         type="button"

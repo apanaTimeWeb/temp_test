@@ -1,6 +1,7 @@
 'use client';
 
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
+import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersFormatters';
 
 type SubscriberContactFields = SuperadminSubscriptionRecord & {
   billingContact?: string;
@@ -10,11 +11,12 @@ type SubscriberContactFields = SuperadminSubscriptionRecord & {
 /**
  * Prints subscriber roster.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminSubscriptionsRoster(
   subscribers: SuperadminSubscriptionRecord[],
-  title = 'Active Subscribers Directory'
+  title = 'Active Subscribers Directory',
+  locale = 'en-IN',
 ): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
@@ -30,7 +32,7 @@ export function printSuperadminSubscriptionsRoster(
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 10px;">${escapeHtml(sub.tenant)}</td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: #e0e7ff; color: #3730a3;">${escapeHtml(sub.plan)}</span></td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #64748b; font-size: 9.5px;">${escapeHtml(sub.cycle)}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; font-size: 10px; color: #059669;">₹${sub.mrr?.toLocaleString('en-IN') ?? 0}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; font-size: 10px; color: #059669;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(sub.mrr ?? 0, 'INR', locale))}</td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${sub.status === 'Paid' ? '#dcfce7; color: #15803d;' : sub.status === 'Due Soon' ? '#fef3c7; color: #b45309;' : '#ffe4e6; color: #e11d48;'}">${escapeHtml(sub.status)}</span></td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9.5px; color: #334155;">${escapeHtml((sub as SubscriberContactFields).billingContact || 'Primary Admin')}<br/><span style="color:#0284c7;font-weight:600;">${escapeHtml((sub as SubscriberContactFields).phone || '')}</span></td>
     </tr>`
@@ -68,7 +70,7 @@ export function printSuperadminSubscriptionsRoster(
       <div class="header">
         <div>
           <h1 class="title">${escapeHtml(title)}</h1>
-          <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
+          <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${escapeHtml(new Date().toLocaleString(locale))}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">
           <button onclick="window.print()" style="background:#4f46e5;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Print Roster</button>
@@ -77,18 +79,18 @@ export function printSuperadminSubscriptionsRoster(
       </div>
       <div class="kpis">
         <div class="kpi"><span class="kpi-label">Active Subscribers:</span><span class="kpi-val">${subscribers.length}</span></div>
-        <div class="kpi"><span class="kpi-label">Total MRR:</span><span class="kpi-val" style="color:#059669;">₹${totalMrr.toLocaleString('en-IN')}</span></div>
+        <div class="kpi"><span class="kpi-label">Total MRR:</span><span class="kpi-val" style="color:#059669;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale))}</span></div>
         <div class="kpi"><span class="kpi-label">Paid Ratio:</span><span class="kpi-val">${Math.round((paidCount / Math.max(1, subscribers.length)) * 100)}%</span></div>
       </div>
       <table>
         <thead>
           <tr>
-            <th style="width: 25%;">Tenant / Library</th>
-            <th style="width: 12%; text-align: center;">Plan</th>
-            <th style="width: 12%; text-align: center;">Cycle</th>
-            <th style="width: 16%; text-align: right;">MRR Contribution</th>
-            <th style="width: 14%; text-align: center;">Payment Status</th>
-            <th style="width: 21%;">Contact Details</th>
+            <th scope="col" style="width: 25%;">Tenant / Library</th>
+            <th scope="col" style="width: 12%; text-align: center;">Plan</th>
+            <th scope="col" style="width: 12%; text-align: center;">Cycle</th>
+            <th scope="col" style="width: 16%; text-align: right;">MRR Contribution</th>
+            <th scope="col" style="width: 14%; text-align: center;">Payment Status</th>
+            <th scope="col" style="width: 21%;">Contact Details</th>
           </tr>
         </thead>
         <tbody>

@@ -2,7 +2,8 @@
 
 import { ManagerFinanceSubscriptionsEmptyState } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_empty_states/ManagerFinanceSubscriptionsEmptyState';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
-import { ArrowDown,ArrowUp,ArrowUpDown,Eye,RefreshCw,TrendingUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ClipboardList, Eye, RefreshCw, TrendingUp } from 'lucide-react';
+import { useId } from 'react';
 
 const STATUS_BADGE: Record<string, string> = {
   active: 'fin-badge fin-badge--success',
@@ -90,6 +91,7 @@ export default function ManagerFinanceSubscriptionsTable({
   displayPlan,
   labels,
 }: ManagerFinanceSubscriptionsTableProps) {
+  const rowsPerPageId = useId();
   const renderSortableHeader = (field: SubSortField, label: string, align: 'left' | 'right' = 'left') => {
     const isActive = sortField === field;
     return (
@@ -143,7 +145,7 @@ export default function ManagerFinanceSubscriptionsTable({
             <tr>
               <td colSpan={13}>
                 <ManagerFinanceSubscriptionsEmptyState className="fin-empty-state">
-                  <div className="fin-empty-state__icon">📋</div>
+                  <div className="fin-empty-state__icon"><ClipboardList size={28} aria-hidden="true" /></div>
                   <p className="fin-empty-state__title">
                     {searchQuery ? 'No subscriptions matching your search query.' : labels.noSubscriptions}
                   </p>
@@ -177,30 +179,30 @@ export default function ManagerFinanceSubscriptionsTable({
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-xs"
+                      className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-sm"
                       onClick={() => (onRenewSubscription ? onRenewSubscription(s) : onSelectSubscription(s))}
                       title={`Renew subscription plan for ${s.studentName}`}
                     >
-                      <RefreshCw size={11} /> Renew
+                      <RefreshCw size={11} aria-hidden="true" /> Renew
                     </button>
                     {onUpgradeSubscription && (
                       <button
                         type="button"
                         data-testid={`upgrade-plan-btn-${s.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary hover:opacity-90 border border-border cursor-pointer motion-safe:transition-colors shadow-xs"
+                        className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:opacity-90 border border-border cursor-pointer motion-safe:transition-colors shadow-sm"
                         onClick={() => onUpgradeSubscription(s)}
                         title={`Pro-rata plan upgrade for ${s.studentName}`}
                       >
-                        <TrendingUp size={11} /> Upgrade
+                        <TrendingUp size={11} aria-hidden="true" /> Upgrade
                       </button>
                     )}
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-xs"
+                      className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info-text hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-sm"
                       onClick={() => onSelectSubscription(s)}
                       title="View Subscription Details"
                     >
-                      <Eye size={11} /> {labels.view}
+                      <Eye size={11} aria-hidden="true" /> {labels.view}
                     </button>
                   </div>
                 </td>
@@ -217,14 +219,14 @@ export default function ManagerFinanceSubscriptionsTable({
           </span>
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center sm:justify-end">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="rows-per-page-finance-subscriptions" className="text-xs text-text-secondary whitespace-nowrap">
+              <label htmlFor={rowsPerPageId} className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
               <select
-                id="rows-per-page-finance-subscriptions"
+                id={rowsPerPageId}
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+                className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -234,7 +236,7 @@ export default function ManagerFinanceSubscriptionsTable({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
+                className="min-h-11 px-3 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
                 disabled={effectivePage <= 0}
                 onClick={onPrevPage}
               >
@@ -245,7 +247,7 @@ export default function ManagerFinanceSubscriptionsTable({
               </span>
               <button
                 type="button"
-                className="px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
+                className="min-h-11 px-3 py-1 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors"
                 disabled={effectivePage >= pageCount - 1}
                 onClick={onNextPage}
               >

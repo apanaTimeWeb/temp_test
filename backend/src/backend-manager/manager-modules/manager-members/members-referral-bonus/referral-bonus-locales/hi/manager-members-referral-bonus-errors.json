@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_referral_bonus": {}
-  }
+  "MANAGER.REFERRAL_BONUS.VALIDATION_FAILED": "Referral bonus request data sahi nahi hai.",
+  "MANAGER.REFERRAL_BONUS.FORBIDDEN": "Doosri branch ka referral bonus dekhne ya badalne ki anumati nahi hai.",
+  "MANAGER.REFERRAL_BONUS.CONFLICT": "Yeh referral bonus record pehle se maujood hai.",
+  "MANAGER.REFERRAL_BONUS.NOT_FOUND": "Referral record, member ya branch nahi mili.",
+  "MANAGER.REFERRAL_BONUS.DATABASE_UNAVAILABLE": "Referral bonus database connection abhi uplabdh nahi hai.",
+  "MANAGER.REFERRAL_BONUS.TRANSACTION_FAILED": "Referral bonus operation poora nahi ho saka."
 }

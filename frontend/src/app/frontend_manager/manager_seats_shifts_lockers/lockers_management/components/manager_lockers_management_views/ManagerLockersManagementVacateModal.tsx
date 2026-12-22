@@ -1,6 +1,9 @@
 'use client';
 
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import type {
+  ManagerLockerPolicy,
+  ManagerLockersManagementSampleLocker as Locker,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { Key } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -9,6 +12,7 @@ import React from 'react';
 interface ManagerLockersManagementVacateModalProps {
   freeTarget: Locker;
   dialogRef: React.Ref<HTMLDivElement>;
+  policy?: ManagerLockerPolicy | null;
   keyStatus: 'returned' | 'lost';
   setKeyStatus: (val: 'returned' | 'lost') => void;
   remarks: string;
@@ -20,6 +24,7 @@ interface ManagerLockersManagementVacateModalProps {
 export function ManagerLockersManagementVacateModal({
   freeTarget,
   dialogRef,
+  policy = null,
   keyStatus,
   setKeyStatus,
   remarks,
@@ -28,6 +33,10 @@ export function ManagerLockersManagementVacateModal({
   onConfirm,
 }: ManagerLockersManagementVacateModalProps) {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
+  const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+  const lostKeyFee = policy ? policy.lostKeyFeeMinor / 100 : null;
+  const deduction = keyStatus === 'lost' ? (lostKeyFee ?? 0) : 0;
+  const netRefund = depositAmount !== null ? Math.max(0, depositAmount - deduction) : null;
 
   return (
     <div className="ss-modal-overlay" onClick={onClose}>
@@ -55,7 +64,7 @@ export function ManagerLockersManagementVacateModal({
           {/* Escrow deposit card */}
           <div className="flex items-center justify-between rounded-lg border border-border bg-card p-3 text-sm">
             <span className="text-text-secondary">{tManagerUi('security_deposit_held')}</span>
-            <span className="font-bold text-text-primary">{formatManagerLockerInr(500, true)}</span>
+            <span className="font-bold text-text-primary">{depositAmount !== null ? formatManagerLockerInr(depositAmount, true) : 'Not configured'}</span>
           </div>
 
           {/* Physical Key inspection options */}
@@ -109,7 +118,9 @@ export function ManagerLockersManagementVacateModal({
                   {tManagerUi('key_lost_option')}
                 </p>
                 <p className="text-xs text-text-secondary">
-                  Lock must be re-keyed. {formatManagerLockerInr(150)} penalty deducted from deposit.
+                  {lostKeyFee !== null
+                    ? `Lock must be re-keyed. ${formatManagerLockerInr(lostKeyFee)} penalty deducted from deposit.`
+                    : 'Lock must be re-keyed. Configure lost-key fee in Admin locker policy.'}
                 </p>
               </div>
             </label>
@@ -120,12 +131,12 @@ export function ManagerLockersManagementVacateModal({
             <div className="flex justify-between text-text-secondary">
               <span>{tManagerUi('deduction_amount')}</span>
               <span className={keyStatus === 'lost' ? 'font-bold text-danger' : 'font-medium'}>
-                - {formatManagerLockerInr(keyStatus === 'lost' ? 150 : 0, true)}
+                {keyStatus === 'lost' && lostKeyFee === null ? 'Not configured' : `- ${formatManagerLockerInr(deduction, true)}`}
               </span>
             </div>
             <div className="flex justify-between font-bold text-sm text-text-primary pt-1.5 border-t border-border">
               <span>{tManagerUi('net_refund_payable')}</span>
-              <span className="text-success">{formatManagerLockerInr(keyStatus === 'lost' ? 350 : 500, true)}</span>
+              <span className="text-success">{netRefund !== null ? formatManagerLockerInr(netRefund, true) : 'Not configured'}</span>
             </div>
           </div>
 

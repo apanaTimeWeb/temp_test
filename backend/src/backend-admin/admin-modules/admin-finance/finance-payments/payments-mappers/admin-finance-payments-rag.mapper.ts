@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-finance-payments (Rule 117).
-// FLOW: AdminFinancePaymentsCommandController | AdminFinancePaymentsQueryController -> admin-finance-payments-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-finance-payments (Rule 117).
+// FLOW: AdminFinancePaymentsQueryController -> admin-finance-payments-rag.mapper.ts -> RAG output
 
 export interface AdminFinancePaymentsRagDocument {
   readonly id: string;
@@ -10,7 +10,28 @@ export interface AdminFinancePaymentsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'studentEmail', 'phone', 'studentPhone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'studentName',
+  'studentEmail',
+  'phone',
+  'studentPhone',
+  'mobile',
+  'contact',
+  'smartId',
+  'memberCode',
+  'receivedBy',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'apiKey',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
+  'bankAccount',
+  'upiId',
+  'cardNumber',
 ]);
 
 export function mapAdminFinancePaymentsToRag(item: unknown, index = 0): AdminFinancePaymentsRagDocument {
@@ -19,8 +40,9 @@ export function mapAdminFinancePaymentsToRag(item: unknown, index = 0): AdminFin
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-finance-payments-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-finance-payments-${String(index)}`;
   const title =
+    (typeof rec.receiptNumber === 'string' && rec.receiptNumber) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
@@ -29,7 +51,7 @@ export function mapAdminFinancePaymentsToRag(item: unknown, index = 0): AdminFin
     id,
     source: 'admin-finance-payments',
     title,
-    summary: 'admin-finance-payments record ' + title,
+    summary: `admin-finance-payments record ${title}`,
     metadata,
   };
 }

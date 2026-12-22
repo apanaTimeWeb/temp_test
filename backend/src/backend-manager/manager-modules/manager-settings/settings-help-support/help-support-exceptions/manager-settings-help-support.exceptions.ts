@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager help and support.
-// FLOW: ManagerSettingsHelpSupportRepository | ManagerSettingsHelpSupportService -> ManagerSettingsHelpSupportValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions with dotted errorCodes for manager help & support.
+// FLOW: repositories | services | guard helper -> typed HttpException -> HTTP response
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerSettingsHelpSupportValidationException extends HttpException
         message: detail ?? MANAGER_HELP_SUPPORT_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerSettingsHelpSupportForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_HELP_SUPPORT_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_HELP_SUPPORT_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_HELP_SUPPORT_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_HELP_SUPPORT_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerSettingsHelpSupportConflictException extends HttpException {
+  readonly errorCode = MANAGER_HELP_SUPPORT_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_HELP_SUPPORT_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_HELP_SUPPORT_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_HELP_SUPPORT_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

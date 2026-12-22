@@ -120,7 +120,8 @@
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
       "CONFIRM_DIALOG_CONTINUE": "Continue",
-      "RETRY": "Retry"
+      "RETRY": "Retry",
+      "SUPPORT_TICKETS_LOAD_ERROR": "Unable to load support tickets. Please try again."
     }
   },
   "SUPERADMIN_COMMUNICATION": {

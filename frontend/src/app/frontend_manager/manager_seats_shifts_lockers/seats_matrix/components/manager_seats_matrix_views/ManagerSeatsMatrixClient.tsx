@@ -1,5 +1,5 @@
 'use client';
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { Loader2 } from 'lucide-react';
 import { ManagerSeatsMatrixModals } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModals';
 import { ManagerSeatsMatrixGridView } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridView';
 import { ManagerSeatsMatrixTableView, type SeatSortField } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixTableView';
@@ -8,6 +8,7 @@ import { useManagerSeatsMatrixCandidates } from '@/app/frontend_manager/manager_
 import { useManagerSeatsMatrix } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/useManagerSeatsMatrixSeatMatrix';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { sanitizeManagerSeatMatrixCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixCsv';
+import { formatMatrixLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixFormatting';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -31,6 +32,7 @@ export function ManagerSeatsMatrixClient() {
     isFetching,
     refetch,
     visible,
+    branchShifts,
     freeCount,
     activeTab,
     setActiveTab,
@@ -111,7 +113,7 @@ export function ManagerSeatsMatrixClient() {
     const success = await swapSeats(sourceSeatId, targetSeatId, reason);
     if (success) {
       toast.success(
-        `Seat S-${sourceSeatId} successfully swapped with Seat S-${targetSeatId}${
+        `Seat ${sourceSeatId} successfully swapped with Seat ${targetSeatId}${
           reason ? ` · ${reason}` : ''
         }`,
         { id: 'manager-seat-matrix-swap-success' }
@@ -152,7 +154,7 @@ export function ManagerSeatsMatrixClient() {
     const headers = ['Seat No', 'Wing / Hall', 'Shift', 'Status', 'Assigned Student', 'Smart ID', 'Gender'];
     const rows = filteredTableSeats.map((s) => [
       sanitizeManagerSeatMatrixCsvCell(s.id),
-      sanitizeManagerSeatMatrixCsvCell(s.wing ?? 'Ground Floor — AC Silent Reading Hall'),
+      sanitizeManagerSeatMatrixCsvCell(s.wing ?? ''),
       sanitizeManagerSeatMatrixCsvCell(s.shift ?? activeTab),
       sanitizeManagerSeatMatrixCsvCell(s.status),
       sanitizeManagerSeatMatrixCsvCell(s.student ?? '—'),
@@ -161,7 +163,7 @@ export function ManagerSeatsMatrixClient() {
     ]);
     const blob = new Blob([[headers.join(','), ...rows.map((r) => r.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const link = Object.assign(document.createElement('a'), { href: url, download: `seat_matrix_${new Date().toISOString().slice(0, 10)}.csv` });
+    const link = Object.assign(document.createElement('a'), { href: url, download: `seat_matrix_${formatMatrixLocalIsoDate()}.csv` });
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -180,7 +182,7 @@ export function ManagerSeatsMatrixClient() {
           onClick={() => { void refetch(); }}
           disabled={isFetching}
         >
-          {isFetching ? <ButtonLoader icon="grid-3x3" /> : null}
+          {isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
           <span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span>
         </button>
       </section>
@@ -198,6 +200,8 @@ export function ManagerSeatsMatrixClient() {
           setPage(0);
         }}
         activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setPage(0); }}
+        shiftOptions={branchShifts}
+        zoneOptions={Array.from(new Set(visible.map((s) => s.wing).filter((w): w is string => Boolean(w && w.trim())))).sort((a, b) => a.localeCompare(b))}
         statusFilter={statusFilter} onStatusChange={(val) => { setStatusFilter(val); setPage(0); }}
         genderFilter={genderFilter} onGenderChange={(val) => { setGenderFilter(val); setPage(0); }}
         zoneFilter={zoneFilter} onZoneChange={(val) => { setZoneFilter(val); setPage(0); }}
@@ -218,6 +222,7 @@ export function ManagerSeatsMatrixClient() {
           onSelectSeat={setSelectedSeat}
           shiftLabel={shiftLabel}
           searchQuery={searchQuery}
+          shifts={branchShifts}
         />
       ) : (
         <ManagerSeatsMatrixTableView
@@ -233,7 +238,7 @@ export function ManagerSeatsMatrixClient() {
       )}
 
       <ManagerSeatsMatrixModals
-        visible={visible} candidates={candidates} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
+        visible={visible} candidates={candidates} shifts={branchShifts} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
         updateSeat={updateSeat} addSeat={addSeat} isAddModalOpen={isAddModalOpen}
         setIsAddModalOpen={setIsAddModalOpen} isSwapModalOpen={isSwapModalOpen}
         setIsSwapModalOpen={setIsSwapModalOpen} swapSourceSeat={swapSourceSeat}

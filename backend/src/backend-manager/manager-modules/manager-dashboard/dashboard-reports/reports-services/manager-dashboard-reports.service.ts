@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Service orchestrating manager dashboard reports with tenant/branch/range validation.
+// RESPONSIBILITY: Service orchestrating tenant/branch-scoped manager dashboard reports with timezone-aware bounds.
 // FLOW: ManagerDashboardReportsQueryController -> ManagerDashboardReportsService -> DataSource | ManagerDashboardReportsRepository
 
 import { randomUUID } from 'node:crypto';
@@ -6,12 +6,17 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { MANAGER_DASHBOARD_REPORT_RANGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
+import {
+  MANAGER_DASHBOARD_REPORTS_MESSAGES,
+  MANAGER_DASHBOARD_REPORT_RANGES,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
 import {
   ManagerDashboardReportsDatabaseUnavailableException,
+  ManagerDashboardReportsForbiddenException,
   ManagerDashboardReportsTransactionFailedException,
   ManagerDashboardReportsValidationException,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-exceptions/manager-dashboard-reports.exceptions.js';
+import { resolveReportDateBounds } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports.mapper.js';
 import { ManagerDashboardReportsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports.repository.js';
 
 import type { DataSource } from 'typeorm';
@@ -20,12 +25,13 @@ import type {
   ManagerDashboardReportRange,
   ManagerDashboardReportsDomain,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
+import type {
+  ManagerDashboardReportsActorContext,
+  ManagerDashboardReportsDateWindow,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-types/manager-dashboard-reports.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * manager-dashboard-reports.service implementation.
- */
 @Injectable()
 export class ManagerDashboardReportsService {
   constructor(
@@ -50,35 +56,50 @@ export class ManagerDashboardReportsService {
     return this.dataSource;
   }
 
+  private resolveScopedBranch(
+    requestedBranchId: string | undefined,
+    actor: ManagerDashboardReportsActorContext,
+  ): string | undefined {
+    const validRequested = requestedBranchId?.trim() ? this.assertUuid(requestedBranchId, 'branchId') : undefined;
+    const validActorBranch = actor.actorBranchId?.trim()
+      ? this.assertUuid(actor.actorBranchId, 'actorBranchId')
+      : undefined;
+    if (validActorBranch && validRequested && validActorBranch !== validRequested) {
+      throw new ManagerDashboardReportsForbiddenException('Cross-branch access denied');
+    }
+    return validActorBranch ?? validRequested;
+  }
+
   async getReports(
     libraryId?: string,
     branchId?: string,
     range?: string,
-    customWindow?: { startDate?: string; endDate?: string },
+    customWindow?: ManagerDashboardReportsDateWindow,
+    actor: ManagerDashboardReportsActorContext = {},
   ): Promise<ApiSuccess<ManagerDashboardReportsDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const scopedBranchId = this.resolveScopedBranch(branchId, actor);
     const normRange = (range?.trim() || 'This Month') as ManagerDashboardReportRange;
     if (!(MANAGER_DASHBOARD_REPORT_RANGES as readonly string[]).includes(normRange)) {
       throw new ManagerDashboardReportsValidationException('range must be This Week, This Month, or Last 30 Days');
     }
-    const startDate = customWindow?.startDate?.trim() || undefined;
-    const endDate = customWindow?.endDate?.trim() || undefined;
-    if (startDate && endDate && startDate > endDate) {
-      throw new ManagerDashboardReportsValidationException('startDate must not be after endDate');
-    }
-
     const ds = this.assertDb();
+
     try {
-      const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId, {
-        startDate,
-        endDate,
-      });
+      if (scopedBranchId) {
+        const owned = await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId);
+        if (!owned) {
+          throw new ManagerDashboardReportsForbiddenException('Branch does not belong to this library');
+        }
+      }
+      const businessDate = await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const bounds = resolveReportDateBounds(businessDate, normRange, customWindow);
+      const data = await this.repository.getReports(ds.manager, validLibraryId, bounds, scopedBranchId);
       return {
         success: true,
-        message: 'MANAGER.DASHBOARD_REPORTS_GENERATED',
+        message: MANAGER_DASHBOARD_REPORTS_MESSAGES.GENERATED,
         data,
-        requestId: randomUUID(),
+        requestId: actor.requestId?.trim() || randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {

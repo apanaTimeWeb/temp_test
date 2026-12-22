@@ -1,221 +1,114 @@
 ---
 feature: "admin-communication-notification-center"
 owner_role: "admin"
-module_version: "1.0.0"
+module_version: "1.2.0"
 api_contract_source: "communication-notification-center-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "AUDITED_AND_VERIFIED_MODULE_SCOPED"
+portability_score: "MODULE_SCOPED_PASS (host/env follow-ups tracked in AI_REPAIR_SCOPE.md)"
 ---
 
 # Admin communication-notification-center Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP routes under `/api/v1/admin/communication/notifications`: `POST /api/v1/admin/communication/notifications`, `PATCH /api/v1/admin/communication/notifications/mark-all-read`, `PATCH /api/v1/admin/communication/notifications/:id/read`, `GET /api/v1/admin/communication/notifications`
-- **In-Scope**: Business services `AdminCommunicationNotificationCenterService` and repositories `AdminCommunicationNotificationCenterRepository`; owned tables `admin_notifications`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `communication-complaints`, `communication-notices`, `communication-whatsapp-logs`, `communication-whatsapp-templates` are never imported (events only, Rule 0A.2).
+- **In-Scope:** 5 HTTP routes under `/api/v1/admin/communication/notifications`; `AdminCommunicationNotificationCenterService`; concern-split repositories (`read`, `write`, facade); owned table `public.admin_notifications`.
+- **Non-Scope / Delegated:** Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), tenant extraction (`AdminTenantScope`), idempotency interceptor, global exception filter, BullMQ outbox relay, and `admin-navigation-shell.controller.ts` live in `admin-core/` or `src/core/`.
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
+| File | Type | Responsibility |
 |---|---|---|
-| `communication-notification-center.module.ts` | module | NestJS module wiring for communication-notification-center: registers its controllers, services, repositories and mappers. |
-| `notification-center-constants/admin-communication-notification-center.constants.ts` | constants | Constants, enums, events, and error codes for notification center. |
-| `notification-center-controllers/admin-communication-notification-center-command.controller.ts` | controller | Query & command controllers for persistent notification center (Rule 48). |
-| `notification-center-controllers/admin-communication-notification-center-query.controller.ts` | controller | Query & command controllers for persistent notification center (Rule 48). |
-| `notification-center-domain/admin-communication-notification-center.domain.ts` | domain | Pure domain model for persistent admin notifications. |
-| `notification-center-dto/admin-communication-notification-center.dto.ts` | dto | Validated DTOs with Swagger metadata for notification center. |
-| `notification-center-exceptions/admin-communication-notification-center.exceptions.ts` | exception | Typed exceptions for notification center. |
-| `notification-center-mappers/admin-communication-notification-center-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-communication-notification-center (Rule 117). |
-| `notification-center-mappers/admin-communication-notification-center.mapper.ts` | mapper | Pure mapper transforming admin_notifications rows to domain model. |
-| `notification-center-repositories/admin-communication-notification-center-notification.entity.ts` | entity | TENANT_DB entity for persistent in-app notifications (Rule 111). |
-| `notification-center-repositories/admin-communication-notification-center.repository.ts` | repository | Parameterized SQL repository for admin_notifications. |
-| `notification-center-services/admin-communication-notification-center.service.ts` | service | Service orchestrating persistent notification center queries & read markers. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `communication-notification-center.module.ts` | module | NestJS module registration |
+| `notification-center-constants/...constants.ts` | constants | Priority enum, Rule 50 events, messages, error codes |
+| `notification-center-controllers/...command.controller.ts` | controller | 4 mutation routes (`POST`, `PATCH mark-all-read`, `PATCH :id/read`, `DELETE :id`) |
+| `notification-center-controllers/...query.controller.ts` | controller | 1 query route (`GET`) with `?format=rag` |
+| `notification-center-domain/...domain.ts` | domain | Pure domain types |
+| `notification-center-dto/...dto.ts` | dto | Create, ListQuery, MarkAllReadQuery DTOs |
+| `notification-center-exceptions/...exceptions.ts` | exception | Typed HTTP exceptions with `messageKey` & `validationErrors` |
+| `notification-center-mappers/...mapper.ts` | mapper | Row->Domain, `escapeLikePattern`, `isSafeActionLink` |
+| `notification-center-mappers/...rag.mapper.ts` | mapper | `?format=rag` projection with PII stripping |
+| `notification-center-repositories/...entity.ts` | entity | TypeORM entity for `public.admin_notifications` |
+| `notification-center-repositories/...read.repository.ts` | repository | Scoped list, `ESCAPE '\\'`, `FOR UPDATE OF n`, branch check |
+| `notification-center-repositories/...write.repository.ts` | repository | Qualified `RETURNING` writes, `audit_logs`, `outbox_events` |
+| `notification-center-repositories/...repository.ts` | repository | Thin injectable facade |
+| `notification-center-services/...service.ts` | service | Orchestration + safe `actionLink` + atomic audit/outbox |
+| `notification-center-types/...types.ts` | types | Internal SQL row, filter, write, audit, outbox types |
+| `notification-center-migrations/1796500000006-...` | migration | Registered initial migration (untouched, Rule 24) |
+| `contracts/core-contracts.stub.ts` | contract | 7/7 host contract slots |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
+| Controller | Verb | Path | Guards | Roles | Idempotency |
 |---|---|---|---|---|---|
-| `AdminCommunicationNotificationCenterCommandController.createNotification` | POST | `/api/v1/admin/communication/notifications` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminCommunicationNotificationCenterCommandController.markAllRead` | PATCH | `/api/v1/admin/communication/notifications/mark-all-read` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminCommunicationNotificationCenterCommandController.markRead` | PATCH | `/api/v1/admin/communication/notifications/:id/read` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminCommunicationNotificationCenterQueryController.listNotifications` | GET | `/api/v1/admin/communication/notifications` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| `QueryController.listNotifications` | `GET` | `/api/v1/admin/communication/notifications` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | N/A |
+| `CommandController.createNotification` | `POST` | `/api/v1/admin/communication/notifications` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
+| `CommandController.markAllRead` | `PATCH` | `/api/v1/admin/communication/notifications/mark-all-read` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
+| `CommandController.markRead` | `PATCH` | `/api/v1/admin/communication/notifications/:id/read` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
+| `CommandController.dismissNotification` | `DELETE` | `/api/v1/admin/communication/notifications/:id` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Naturally idempotent |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/communication/notifications` | body: AdminCommunicationNotificationCreateDto(category, priority, icon, actionLink); AdminCommunicationNotificationCenterListQueryDto() | — |
-| `PATCH /api/v1/admin/communication/notifications/mark-all-read` | body: AdminCommunicationNotificationCreateDto(category, priority, icon, actionLink); AdminCommunicationNotificationCenterListQueryDto() | — |
-| `PATCH /api/v1/admin/communication/notifications/:id/read` | body: AdminCommunicationNotificationCreateDto(category, priority, icon, actionLink); AdminCommunicationNotificationCenterListQueryDto() | — |
-| `GET /api/v1/admin/communication/notifications` | query: AdminCommunicationNotificationCreateDto(category, priority, icon, actionLink); AdminCommunicationNotificationCenterListQueryDto() | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-communication-notification-center-rag.mapper.ts`, `admin-communication-notification-center.mapper.ts`; no standalone response DTO interface was detected.
+See `communication-notification-center-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `PATCH /api/v1/admin/communication/notifications/mark-all-read`, `GET /api/v1/admin/communication/notifications` (accept @Query parameters validated in the service).
+Verified read-only against `frontend/src/app/frontend_admin/admin_communication/communication_notification_center/` (`url_config.ts`, `api.ts`, `_features.md`):
+- Endpoints: 4/4 frontend routes match backend routes (`POST` create preserved as backend-owned producer endpoint).
+- Response fields: all 11 frontend fields (`id`, `branchId`, `branchName`, `title`, `message`, `category`, `priority`, `icon`, `actionLink`, `isRead`, `createdAt`) match.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/communication/notifications**
-1. AdminCommunicationNotificationCenterCommandController.createNotification runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationNotificationCenterService.createNotification().
-3. AdminCommunicationNotificationCenterRepository reads/writes `admin_notifications`, `branches`.
+- Reads: Controller -> `Service` -> `Repository` -> `read.repository.ts` -> PostgreSQL (`library_id` + optional `branch_id` + `deleted_at IS NULL`).
+- Mutations: Controller (`IdempotencyInterceptor` on `POST`/`PATCH`) -> `Service` -> `ds.transaction` -> `branchBelongsToLibrary` / `FOR UPDATE OF n` -> `write.repository.ts` -> `audit_logs` + `outbox_events`.
 
-**PATCH /api/v1/admin/communication/notifications/mark-all-read**
-1. AdminCommunicationNotificationCenterCommandController.markAllRead runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationNotificationCenterService.markAllRead().
-3. AdminCommunicationNotificationCenterRepository reads/writes `admin_notifications`, `branches`.
+## 7. Security, Multi-Tenancy & RBAC
+- Authoritative `libraryId` and `actorId` come from verified JWT (`AdminTenantScope`). `x-library-id` is optional hint only.
+- Missing/invalid `actorId` throws `401 Unauthorized`.
+- `isSafeActionLink` blocks `javascript:`, `data:`, `vbscript:`, and `//` protocol-relative URLs.
+- All `RETURNING` subqueries qualify `public.admin_notifications.branch_id` and `public.admin_notifications.library_id`.
 
-**PATCH /api/v1/admin/communication/notifications/:id/read**
-1. AdminCommunicationNotificationCenterCommandController.markRead runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationNotificationCenterService.markRead().
-3. AdminCommunicationNotificationCenterRepository reads/writes `admin_notifications`, `branches`.
+## 8. Database Schema & Migrations (Live PG Parity)
+- Owner table: `public.admin_notifications` (`TENANT_DB`). Live PG `library_os_master` columns (14) and `admin_notifications_priority_enum` (`LOW`, `MEDIUM`, `HIGH`, `URGENT`) match entity 100%; 3 indexes present (`PK_1fecd1cab747b7ab6e850091901`, `IDX_adm_notif_gym_read`, `idx_adm_notif_branch`) — no duplicate index found on live PG. Applied migration `1796500000006` untouched (Rule 24).
+- `highOnly` filter uses bound enum array `ANY($N::public.admin_notifications_priority_enum[])` (`[AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]`), and `createNotification` defaults to `AdminNotificationPriority.MEDIUM` (Rule 95).
+- Shared tables written in-transaction: `public.audit_logs`, `public.outbox_events`. Read-only join: `public.branches`.
 
-**GET /api/v1/admin/communication/notifications**
-1. AdminCommunicationNotificationCenterQueryController.listNotifications runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminCommunicationNotificationCenterService.listNotifications().
-3. AdminCommunicationNotificationCenterRepository reads/writes `admin_notifications`, `branches`.
+## 9. Transactions, Locking & Idempotency
+- All 4 mutations wrapped in `ds.transaction` with `FOR UPDATE OF n` on single-row read/dismiss.
+- `POST` and both `PATCH` routes enforce durable PostgreSQL-backed `IdempotencyInterceptor` (`public.idempotency_keys`); `DELETE` is naturally idempotent.
 
-## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
+## 10. Validation & Error Handling
+- `class-validator` (`whitelist: true`, `forbidNonWhitelisted: true`), strict `@IsIn(['true','false'])` on `unreadOnly`/`highOnly`, `@IsIn(['json','rag'])` on `format`, `AdminNotificationMarkAllReadQueryDto`.
+- Maps `23505 -> 409`, `22P02/22001/22003/23503 -> 400`, unknown errors -> safe `500`.
 
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+## 11. Pagination, Search & RAG Projection
+- `ESCAPE '\\'` LIKE escaping across `title`, `message`, `category`, `b.name`; deterministic `ORDER BY n.created_at DESC, n.id DESC`; limit capped at `100`; `?format=rag` supported.
 
-## 8. Data and State Architecture
-- **DB Entities**: `AdminCommunicationNotificationCenterNotificationEntity` → `admin_notifications`.
-- **Tables referenced by repository SQL**: `admin_notifications`, `branches`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+## 12. Business Rules & Timezone Handling
+- Timestamps stored as `timestamptz` and serialized as ISO-8601 UTC strings. No `DATE`-only columns.
 
-## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminCommunicationNotificationCenterRepository` | `admin_notifications`, `branches` | `listNotifications`, `createNotification`, `markRead`, `markAllRead` | no | no |
+## 13. Events & Outbox Contracts
+- `COMMUNICATION.NOTIFICATION.{CREATED,READ,ALL_READ,DISMISSED}` (schema v1, `status: 'PENDING'`).
 
-## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+## 14. Caching, Jobs & Queues
+- None owned locally. BullMQ/Redis outbox relay is a host concern.
 
-## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `CREATED` | `admin.communication.notification.created` | none |
-| `READ` | `admin.communication.notification.read` | none |
-| `ALL_READ` | `admin.communication.notification.all_read` | none |
+## 15. Localization (i18n EN / HI Roman Hinglish)
+- `notification-center-locales/en/` & `hi/`: `6` error keys and `5` message keys, exact key parity, Roman Hinglish in `hi/` (zero Devanagari).
 
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+## 16. Core Contract Slots (7 / 7)
+- Declared in `contracts/required-core-contracts.json` and `contracts/core-contracts.stub.ts`.
 
-## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+## 17. Rule 0I Decomposition Check
+- 15 non-test, non-migration, non-stub `.ts` source files (within Rule 0I target `5-20`).
+- Single entity lifecycle (`admin_notifications`) mapped 1:1 to frontend route `/admin/admin_communication/communication_notification_center`.
 
-## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/communication/notifications [no idem header read]`, `PATCH /api/v1/admin/communication/notifications/mark-all-read [no idem header read]`, `PATCH /api/v1/admin/communication/notifications/:id/read [no idem header read]`.
+## 18. Rule 75 Line-Count Compliance
+- Zero `ARCHITECTURE-EXCEPTION` comments; every `.ts` file within its Rule 75 ceiling.
 
-## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+## 19. Dependency & Isolation Audit
+- Zero sibling imports, zero relative parent imports, zero DTO barrels, zero `forRoot`/`forRootAsync`.
 
-## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+## 20. Test Fixtures & Harness
+- 8 canonical states + standalone harness + deterministic seed + compiled unit suite.
 
-## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+## 21. Verification Evidence Summary
+- Verified via strict `tsc`, compiled unit suite, live PostgreSQL `BEGIN ... ROLLBACK`, static hygiene scan, and `npm run test:sql-parity`.
 
-## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
-
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/communication/notifications; PATCH /api/v1/admin/communication/notifications/mark-all-read; PATCH /api/v1/admin/communication/notifications/:id/read (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-communication/communication-notification-center/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: communication-complaints, communication-notices, communication-whatsapp-logs, communication-whatsapp-templates) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 17 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/communication/notifications; PATCH /api/v1/admin/communication/notifications/mark-all-read; PATCH /api/v1/admin/communication/notifications/:id/read (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 2/1. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/3 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/3 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-communication-notification-center-8states.fixture.ts`, `admin-communication-notification-center-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-communication-notification-center.harness.ts`, `communication-notification-center.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | communication-notification-center-backend-feature.md, communication-notification-center-backend-forbidden.md, communication-notification-center-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_notifications`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
-
-## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-communication-notification-center.harness.ts`, `communication-notification-center.seed.ts` in `notification-center-tests/harness/`.
-2. **Fixtures**: `admin-communication-notification-center-8states.fixture.ts`, `admin-communication-notification-center-mock-scenarios.ts` in `notification-center-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-communication/communication-notification-center/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
-
-## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `communication-notification-center/` into `src/backend-admin/admin-modules/admin-communication/`.
-2. Import `CommunicationNotificationCenterModule` in `admin-communication.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
-
-## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
-| Version | Date | Author | Changes |
-|---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+## 22. Open Risks / Host Follow-Ups
+- See `AI_REPAIR_SCOPE.md` Section 3.

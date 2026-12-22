@@ -1,24 +1,67 @@
 'use client';
+// RESPONSIBILITY: Accessible category and initial status pill selectors for the Add Asset modal.
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
 import type { ManagerAssetsRegisterAssetFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import { Archive, Armchair, Camera, CheckCircle2, Cpu, Package, Wrench } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { UseFormSetValue } from 'react-hook-form';
 
 export type CategoryType = 'Appliance' | 'Electronics' | 'Furniture' | 'Security';
 export type StatusType = 'active' | 'maintenance' | 'disposed';
 
 export const ASSET_CATEGORIES = [
-  { id: 'Appliance' as const, label: 'Appliance', sub: 'AC, RO, Cooler', icon: Package, activeClass: 'mar-pill-appliance-active' },
-  { id: 'Electronics' as const, label: 'Electronics', sub: 'Inverter, Wi-Fi', icon: Cpu, activeClass: 'mar-pill-electronics-active' },
-  { id: 'Furniture' as const, label: 'Furniture', sub: 'Chairs, Desks', icon: Armchair, activeClass: 'mar-pill-furniture-active' },
-  { id: 'Security' as const, label: 'Security', sub: 'CCTV, Biometric', icon: Camera, activeClass: 'mar-pill-security-active' },
+  {
+    id: 'Appliance' as const,
+    labelKey: 'category_appliance' as const,
+    subKey: 'category_appliance_sub' as const,
+    icon: Package,
+    activeClass: 'shadow-card bg-info border-info text-on-info',
+  },
+  {
+    id: 'Electronics' as const,
+    labelKey: 'category_electronics' as const,
+    subKey: 'category_electronics_sub' as const,
+    icon: Cpu,
+    activeClass: 'shadow-card bg-purple-bg border-purple-text text-purple-text',
+  },
+  {
+    id: 'Furniture' as const,
+    labelKey: 'category_furniture' as const,
+    subKey: 'category_furniture_sub' as const,
+    icon: Armchair,
+    activeClass: 'shadow-card bg-warning border-warning text-on-warning',
+  },
+  {
+    id: 'Security' as const,
+    labelKey: 'category_security' as const,
+    subKey: 'category_security_sub' as const,
+    icon: Camera,
+    activeClass: 'shadow-card bg-success border-success text-on-success',
+  },
 ];
 
 export const ASSET_STATUSES = [
-  { id: 'active' as const, label: 'Active', sub: 'Operational', icon: CheckCircle2, activeClass: 'mar-pill-active-state' },
-  { id: 'maintenance' as const, label: 'Maintenance', sub: 'Under Repair', icon: Wrench, activeClass: 'mar-pill-maintenance-state' },
-  { id: 'disposed' as const, label: 'Disposed', sub: 'Decommissioned', icon: Archive, activeClass: 'mar-pill-disposed-state' },
+  {
+    id: 'active' as const,
+    labelKey: 'status_active' as const,
+    subKey: 'status_active_sub' as const,
+    icon: CheckCircle2,
+    activeClass: 'shadow-card bg-success border-success text-on-success',
+  },
+  {
+    id: 'maintenance' as const,
+    labelKey: 'status_maintenance' as const,
+    subKey: 'status_maintenance_sub' as const,
+    icon: Wrench,
+    activeClass: 'shadow-card bg-warning border-warning text-on-warning',
+  },
+  {
+    id: 'disposed' as const,
+    labelKey: 'status_disposed' as const,
+    subKey: 'status_disposed_sub' as const,
+    icon: Archive,
+    activeClass: 'shadow-card bg-text-secondary border-text-secondary text-on-primary',
+  },
 ];
 
 export function ManagerAssetsRegisterCategorySelector({
@@ -32,12 +75,14 @@ export function ManagerAssetsRegisterCategorySelector({
   setValue: UseFormSetValue<ManagerAssetsRegisterAssetFormData>;
   errorMessage?: string;
 }) {
+  const tUi = useTranslations('manager.manager_assets_register.ui');
+
   return (
-    <div>
-      <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
-        <Package size={14} className="text-text-primary" />
-        Asset Category *
-      </label>
+    <fieldset>
+      <legend className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
+        <Package size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+        {tUi('field_category')} *
+      </legend>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {ASSET_CATEGORIES.map((cat) => {
           const Icon = cat.icon;
@@ -46,29 +91,30 @@ export function ManagerAssetsRegisterCategorySelector({
             <button
               key={cat.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => {
                 setSelectedCategory(cat.id);
-                setValue('category', cat.id, { shouldValidate: true });
+                setValue('category', cat.id, { shouldValidate: true, shouldDirty: true });
               }}
-              className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                isSelected ? `${cat.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
+              className={`flex min-h-11 flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                isSelected
+                  ? `${cat.activeClass} font-bold`
+                  : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
               }`}
             >
-              <Icon size={16} className="mb-1 shrink-0" />
-              <span className="text-xs font-bold leading-tight">{cat.label}</span>
-              <span className={`text-micro mt-0.5 ${isSelected && cat.id === 'Furniture' ? 'text-on-primary' : isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>
-                {cat.sub}
-              </span>
+              <Icon size={16} strokeWidth={2} className="mb-1 shrink-0" aria-hidden="true" />
+              <span className="text-xs font-bold leading-tight">{tUi(cat.labelKey)}</span>
+              <span className="text-[11px] mt-0.5 opacity-90">{tUi(cat.subKey)}</span>
             </button>
           );
         })}
       </div>
       {errorMessage && (
-        <p id="asset-category-error" role="alert" className="text-danger text-micro mt-1 font-medium">
+        <p id="asset-category-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">
           {errorMessage}
         </p>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -81,10 +127,14 @@ export function ManagerAssetsRegisterStatusSelector({
   setSelectedStatus: (val: StatusType) => void;
   setValue: UseFormSetValue<ManagerAssetsRegisterAssetFormData>;
 }) {
+  const tUi = useTranslations('manager.manager_assets_register.ui');
+
   return (
-    <div>
-      <label className="text-xs font-semibold text-text-secondary block mb-2">Initial Operational Condition *</label>
-      <div className="grid grid-cols-3 gap-2">
+    <fieldset>
+      <legend className="text-xs font-semibold text-text-secondary block mb-2">
+        {tUi('field_initial_condition')} *
+      </legend>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {ASSET_STATUSES.map((st) => {
           const Icon = st.icon;
           const isSelected = selectedStatus === st.id;
@@ -92,23 +142,24 @@ export function ManagerAssetsRegisterStatusSelector({
             <button
               key={st.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => {
                 setSelectedStatus(st.id);
-                setValue('status', st.id, { shouldValidate: true });
+                setValue('status', st.id, { shouldValidate: true, shouldDirty: true });
               }}
-              className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                isSelected ? `${st.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
+              className={`flex min-h-11 flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                isSelected
+                  ? `${st.activeClass} font-bold`
+                  : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
               }`}
             >
-              <Icon size={15} className="mb-1 shrink-0" />
-              <span className="text-xs font-bold leading-tight">{st.label}</span>
-              <span className={`text-micro mt-0.5 ${isSelected && st.id === 'maintenance' ? 'text-on-primary' : isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>
-                {st.sub}
-              </span>
+              <Icon size={16} strokeWidth={2} className="mb-1 shrink-0" aria-hidden="true" />
+              <span className="text-xs font-bold leading-tight">{tUi(st.labelKey)}</span>
+              <span className="text-[11px] mt-0.5 opacity-90">{tUi(st.subKey)}</span>
             </button>
           );
         })}
       </div>
-    </div>
+    </fieldset>
   );
 }

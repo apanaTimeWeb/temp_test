@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_finance_auto_suspend": {}
+    "manager_finance_auto_suspend": {
+      "LISTED": "Auto-suspend queue loaded successfully.",
+      "EXPORTED": "Auto-suspend queue exported successfully.",
+      "SUSPENDED": "Member suspended successfully.",
+      "REINSTATED": "Member reinstated successfully."
+    }
   }
 }

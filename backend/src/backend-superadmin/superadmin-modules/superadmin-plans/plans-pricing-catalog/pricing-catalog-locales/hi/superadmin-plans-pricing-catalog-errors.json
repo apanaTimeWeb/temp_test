@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "notFound": "Pricing plan nahi mila.",
+    "conflict": "Pricing plan beech mein badal gaya hai; revision refresh karke dobara koshish karein.",
+    "validationFailed": "Request payload ya query parameters validation mein fail ho gaye.",
+    "transportInvalid": "Pricing plan wire payload ya If-Match header galat hai.",
+    "unauthorized": "Authentication token missing ya galat hai.",
+    "forbidden": "Aapko pricing catalog plans access karne ki anumati nahi hai.",
+    "idempotencyConflict": "Idempotency key alag request payload ke saath dobara use hui hai.",
+    "policyDenied": "Dependency ya currency policy ke kaaran plan badlaav mana kiya gaya."
+  }
+}

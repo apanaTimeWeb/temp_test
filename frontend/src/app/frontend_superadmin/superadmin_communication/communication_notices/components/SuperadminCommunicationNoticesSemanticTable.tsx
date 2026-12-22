@@ -76,6 +76,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                 <th
                   key={field}
                   scope="col"
+                  aria-sort={canSort ? (isSorted ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   className={`border-b border-border px-4 py-3 font-semibold text-xs uppercase tracking-wider text-text-secondary ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
@@ -109,7 +110,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
         <tbody>
           {visibleRows.length === 0 ? (
             <tr>
-              <td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-secondary" role="status">
+              <td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-text-secondary" role="status">
                 <SuperadminCommunicationNoticesEmptyState filtered />
               </td>
             </tr>

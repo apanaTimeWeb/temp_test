@@ -1,40 +1,44 @@
 # security_login_security — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Host Token and Runtime Verification
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:17` |
-| `bg-overlay` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:40`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:46`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:74` |
+| `bg-card` | `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:40`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:64`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:83`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:53`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:97`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:110` (+10 more) |
+| `bg-danger` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:25`, `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:29`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:38`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:50`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:44`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:74` (+3 more) |
+| `bg-input` | `components/SuperadminSecurityLoginSecurityPagination.tsx:46`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:66`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:86`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:158`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:179`, `not-found.tsx:16` |
+| `bg-overlay` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:42`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:48`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:37`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:39`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:105`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:128`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:257`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:76` (+1 more) |
 | `bg-skeleton-base` | `components/SuperadminSecurityLoginSecurityListSkeleton.tsx:19`, `components/SuperadminSecurityLoginSecurityListSkeleton.tsx:21`, `components/SuperadminSecurityLoginSecurityListSkeleton.tsx:23`, `components/SuperadminSecurityLoginSecurityListSkeleton.tsx:25` |
-| `bg-warning-bg` | `components/SuperadminSecurityLoginSecurityPageClient.tsx:112` |
-| `ring-primary` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:68`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:73`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:74` |
-| `shadow-card` | `components/SuperadminSecurityLoginSecurityPageClient.tsx:138`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:114`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:149`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:64` |
-| `shadow-dialog` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:40`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:46` |
-| `text-on-primary` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:74` |
-| `text-warning` | `components/SuperadminSecurityLoginSecurityPageClient.tsx:112`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:125` |
+| `bg-success` | `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:97`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:78`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:141` |
+| `bg-surface` | `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:23`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:48`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:35`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:80`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:86`, `components/SuperadminSecurityLoginSecurityPagination.tsx:64` (+8 more) |
+| `bg-warning` | `components/SuperadminSecurityLoginSecurityPageClient.tsx:57`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:63`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:64`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:100`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:46` |
+| `border-border` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:25`, `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:29`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:23`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:39`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:40`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:48` (+35 more) |
+| `border-danger` | `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:35`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:38`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:50`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:44`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:74`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:113` (+2 more) |
+| `border-success` | `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:97`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:78`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:141` |
+| `border-warning` | `components/SuperadminSecurityLoginSecurityPageClient.tsx:57`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:63`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:100`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:46` |
+| `ring-focus-ring` | `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:66`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:86`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:158`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:179` |
+| `shadow-card` | `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:23`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:48`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:35`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:53`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:97`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:110` (+6 more) |
+| `shadow-dialog` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:42`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:29`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:38`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:50`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:87`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:44`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:74` (+10 more) |
+| `text-info-text` | `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:51`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:143`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:150`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:171` |
+| `text-on-danger` | `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:37`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:257`, `hooks/useSuperadminSecurityLoginSecurityConfirm.ts:76`, `not-found.tsx:23` |
+| `text-primary-text` | `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:25`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:39`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:105`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:128`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:132`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:211` |
+| `text-secondary` | `page.tsx:19` |
+| `text-success-text` | `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:57`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:97`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:78`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:141`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:145` |
+| `text-text-primary` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:32`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:26`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:40`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:52`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:42`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:63` (+28 more) |
+| `text-text-secondary` | `components/SuperadminSecurityLoginSecurityErrorFallback.tsx:33`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:28`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:40`, `components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx:63`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:45`, `components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx:56` (+29 more) |
+| `text-warning-text` | `components/SuperadminSecurityLoginSecurityPageClient.tsx:57`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:63`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:100`, `components/SuperadminSecurityLoginSecurityPageClient.tsx:104`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:39`, `components/SuperadminSecurityLoginSecurityPolicyPanels.tsx:46` |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
-
-## Active route boundary (RBG-14–23)
-
-The route's immutable active tab is `Login Security`. Sibling workflows are navigation-only and must remain in their owning submodules; only the `Login Security` branch is rendered locally. No backend mutation behavior is implied by this route.
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Typed exceptions for manager WhatsApp delivery logs.
-// FLOW: ManagerCommunicationWhatsappLogsRepository | ManagerCommunicationWhatsappLogsService -> ManagerCommunicationWhatsappLogsValidationException -> HTTP error mapping
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -20,6 +20,21 @@ export class ManagerCommunicationWhatsappLogsValidationException extends HttpExc
   }
 }
 
+export class ManagerCommunicationWhatsappLogsForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_WHATSAPP_LOGS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_WHATSAPP_LOGS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_WHATSAPP_LOGS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_WHATSAPP_LOGS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class ManagerCommunicationWhatsappLogsNotFoundException extends HttpException {
   readonly errorCode = MANAGER_WHATSAPP_LOGS_ERRORS.NOT_FOUND.errorCode;
 
@@ -31,6 +46,21 @@ export class ManagerCommunicationWhatsappLogsNotFoundException extends HttpExcep
         message: detail ?? MANAGER_WHATSAPP_LOGS_ERRORS.NOT_FOUND.messageKey,
       },
       HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerCommunicationWhatsappLogsConflictException extends HttpException {
+  readonly errorCode = MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

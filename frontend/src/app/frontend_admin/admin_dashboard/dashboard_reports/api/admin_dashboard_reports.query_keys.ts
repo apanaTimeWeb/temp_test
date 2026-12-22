@@ -1,15 +1,28 @@
-/** Dedicated query-key registry for this autonomous submodule. */
-
+// RESPONSIBILITY: Dedicated tenant-, branch-, role-, and user-scoped query-key registry for dashboard_reports.
 export interface AdminDashboardReportsQueryTenantScope {
   readonly libraryId?: string | null;
   readonly branchId?: string | null;
+  readonly userId?: string;
+  readonly role?: string;
 }
 
 function normalizeScope(scope?: AdminDashboardReportsQueryTenantScope) {
-  return {
+  const base = {
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? null,
-  } as const;
+  };
+  if (scope?.userId !== undefined || scope?.role !== undefined) {
+    return {
+      ...base,
+      userId: scope?.userId ?? 'anon',
+      role: scope?.role ?? 'admin',
+    } as const;
+  }
+  return base;
+}
+
+export function buildReportsScopeKey(scope?: AdminDashboardReportsQueryTenantScope): string {
+  return `${scope?.role ?? 'admin'}|${scope?.userId ?? 'anon'}|${scope?.libraryId ?? 'all'}|${scope?.branchId ?? 'all'}`;
 }
 
 export const ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS = {

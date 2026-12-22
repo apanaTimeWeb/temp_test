@@ -26,6 +26,15 @@ import {
 
 export type { RoleDefinitionRecord };
 
+function formatZodIssueFields(issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
+  const fields = issues.map((i) => (i.path.length > 0 ? i.path.join('.') : 'payload'));
+  return Array.from(new Set(fields)).join(',') || 'payload';
+}
+
+function sanitizeRagText(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\|/g, '/').trim();
+}
+
 @Injectable()
 export class SuperadminUsersRolesPermissionsRoleCreateService {
   constructor(
@@ -37,9 +46,6 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     assertSuperadminActor(actor, perm, 'USERS.ROLES.FORBIDDEN');
   }
 
-  /**
-   * @description Lists active role definitions with server-side search, category filtering, pagination, and optional RAG formatting.
-   */
   async list(actor: RolesPermissionsActorContext, rawFilter?: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.VIEW);
     const normalizedFilter =
@@ -48,7 +54,9 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
         : (rawFilter ?? {});
     const parsed = SuperadminUsersRolesListQuerySchema.safeParse(normalizedFilter);
     if (!parsed.success) {
-      throw new SuperadminUsersRolesPermissionsValidationException(parsed.error.message);
+      throw new SuperadminUsersRolesPermissionsValidationException(
+        `USERS.ROLES.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
 
     if (parsed.data.format === 'rag') {
@@ -57,9 +65,9 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
         format: 'rag' as const,
         total: allItems.length,
         chunks: allItems.map((r) => ({
-          id: `role:${r.roleKey}`,
+          id: `role:${sanitizeRagText(r.roleKey)}`,
           source: 'superadmin-users-roles-permissions',
-          text: `Role ${r.name} (${r.roleKey}): ${r.description}`,
+          text: `Role ${sanitizeRagText(r.name)} (${sanitizeRagText(r.roleKey)}): ${sanitizeRagText(r.description)}`,
           metadata: { roleKey: r.roleKey, updatedAt: r.updatedAt },
         })),
       };
@@ -72,39 +80,27 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
       limit: parsed.data.limit,
     });
     const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
-
     return {
       total: result.total,
       page: result.page,
       limit: result.limit,
       items: result.items,
       summary: result.summary,
-      meta: {
-        total: result.total,
-        page: result.page,
-        limit: result.limit,
-        totalPages,
-        hasNextPage: result.page < totalPages,
-        hasPrevPage: result.page > 1,
-      },
+      meta: { total: result.total, page: result.page, limit: result.limit, totalPages, hasNextPage: result.page < totalPages, hasPrevPage: result.page > 1 },
     };
   }
 
-  /**
-   * @description Creates a new custom role definition and optionally copies permissions from a base template role.
-   */
   async create(actor: RolesPermissionsActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.CREATE);
     const parsed = SuperadminUsersRoleCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersRolesPermissionsValidationException(parsed.error.message);
+      throw new SuperadminUsersRolesPermissionsValidationException(
+        `USERS.ROLES.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     const roleKey = parsed.data.name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-    if (!roleKey) {
-      throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.INVALID_ROLE_NAME');
-    }
-    const existing = await this.repo.findByKeyAsync(roleKey);
-    if (existing) {
+    if (!roleKey) throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.INVALID_ROLE_NAME');
+    if (await this.repo.findByKeyAsync(roleKey)) {
       throw new SuperadminUsersRolesPermissionsConflictException(`USERS.ROLES.ALREADY_EXISTS:${roleKey}`);
     }
 
@@ -112,10 +108,7 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     if (parsed.data.baseRoleKey) {
       const template = await this.repo.findByKeyAsync(parsed.data.baseRoleKey);
       if (template?.permissions) {
-        initialPermissions = JSON.parse(JSON.stringify(template.permissions)) as Record<
-          string,
-          Record<string, boolean>
-        >;
+        initialPermissions = JSON.parse(JSON.stringify(template.permissions)) as Record<string, Record<string, boolean>>;
       }
     }
 
@@ -134,62 +127,44 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     return this.repo.saveWithAuditAsync({ record, actor, operation: 'ROLE_CREATED' });
   }
 
-  /**
-   * @description Updates the permission matrix of an existing role.
-   */
   async updatePermissions(actor: RolesPermissionsActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.UPDATE);
     const parsed = SuperadminUsersRolePermissionUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersRolesPermissionsValidationException(parsed.error.message);
+      throw new SuperadminUsersRolesPermissionsValidationException(
+        `USERS.ROLES.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     const existing = await this.repo.findByKeyAsync(parsed.data.roleKey);
-    if (!existing) {
-      throw new SuperadminUsersRolesPermissionsNotFoundException(parsed.data.roleKey);
-    }
+    if (!existing) throw new SuperadminUsersRolesPermissionsNotFoundException(parsed.data.roleKey);
     const updated: RoleDefinitionRecord = {
       ...existing,
       permissions: parsed.data.permissions,
       updatedAt: new Date().toISOString().slice(0, 10),
     };
-    return this.repo.saveWithAuditAsync({
-      record: updated,
-      actor,
-      operation: 'ROLE_PERMISSIONS_UPDATED',
-    });
+    return this.repo.saveWithAuditAsync({ record: updated, actor, operation: 'ROLE_PERMISSIONS_UPDATED' });
   }
 
-  /**
-   * @description Soft-deletes a custom role by roleKey.
-   */
   async deleteRole(actor: RolesPermissionsActorContext, roleKey: string) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.UPDATE);
     const normalizedKey = roleKey?.trim() ?? '';
-    if (!normalizedKey) {
-      throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.ROLE_KEY_REQUIRED');
-    }
+    if (!normalizedKey) throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.ROLE_KEY_REQUIRED');
     const existing = await this.repo.findByKeyAsync(normalizedKey);
-    if (!existing) {
-      throw new SuperadminUsersRolesPermissionsNotFoundException(normalizedKey);
-    }
-    if (existing.isSystemRole) {
-      throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.SYSTEM_ROLE_IMMUTABLE');
-    }
-    const deleted = await this.repo.softDeleteWithAuditAsync(normalizedKey, actor);
-    if (!deleted) {
+    if (!existing) throw new SuperadminUsersRolesPermissionsNotFoundException(normalizedKey);
+    if (existing.isSystemRole) throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.SYSTEM_ROLE_IMMUTABLE');
+    if (!(await this.repo.softDeleteWithAuditAsync(normalizedKey, actor))) {
       throw new SuperadminUsersRolesPermissionsNotFoundException(normalizedKey);
     }
     return { deleted: true, roleKey: normalizedKey };
   }
 
-  /**
-   * @description Lists platform & tenant users with role assignments, security locks, MFA status, sessions, and login history.
-   */
   async listUsers(actor: RolesPermissionsActorContext, rawFilter?: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.VIEW);
     const parsed = SuperadminUsersSecurityUsersQuerySchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminUsersRolesPermissionsValidationException(parsed.error.message);
+      throw new SuperadminUsersRolesPermissionsValidationException(
+        `USERS.ROLES.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     const result = await this.repo.listUsersPaginatedAsync({
       search: parsed.data.search,
@@ -205,14 +180,7 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
       page: result.page,
       limit: result.limit,
       summary: result.summary,
-      meta: {
-        total: result.total,
-        page: result.page,
-        limit: result.limit,
-        totalPages,
-        hasNextPage: result.page < totalPages,
-        hasPrevPage: result.page > 1,
-      },
+      meta: { total: result.total, page: result.page, limit: result.limit, totalPages, hasNextPage: result.page < totalPages, hasPrevPage: result.page > 1 },
       message: 'OK',
     };
   }

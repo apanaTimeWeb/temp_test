@@ -11,18 +11,12 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "SECURITY.MFA.UPDATED",
+    "SECURITY.MFA.RECOVERY_REGENERATED",
+    "SECURITY.MFA.TEST_AUTH_CHALLENGED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "security-mfa",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

@@ -3,13 +3,24 @@
   "role": "admin",
   "domain": "admin-settings",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "consumedHostContracts": [
+    "CoreAuthorizationContextService"
+  ],
   "emittedEvents": [
-    "ADMIN.SETTINGS_SECURITY.POLICY_UPDATED"
+    "ADMIN.SETTINGS_SECURITY.POLICY_UPDATED",
+    "ADMIN.SETTINGS_SECURITY.SESSION_REVOKED",
+    "ADMIN.SETTINGS_SECURITY.OTHER_SESSIONS_REVOKED",
+    "ADMIN.SETTINGS_SECURITY.USER_STATUS_UPDATED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
+  "offlineTestable": true,
   "maxContracts": 7,
-  "contracts": []
+  "contracts": [
+    {
+      "name": "CoreAuthorizationContextService",
+      "importPath": "@/core/authorization/services/core-authorization-context.service.js",
+      "usage": "Targeted session cache invalidation (`invalidateSession`) and user lock cache invalidation (`invalidateUser`)"
+    }
+  ]
 }

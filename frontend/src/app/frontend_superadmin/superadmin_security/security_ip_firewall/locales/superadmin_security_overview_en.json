@@ -145,7 +145,17 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "IP_FIREWALL_LOAD_ERROR": "Failed to load IP firewall rules. Please try again.",
+      "IP_FIREWALL_SAVE_SUCCESS": "IP rule \"{cidr}\" ({action}) saved.",
+      "IP_FIREWALL_SAVE_ERROR": "Failed to save IP firewall rule.",
+      "IP_FIREWALL_REMOVE_CONFIRM": "Remove IP firewall rule {label}?",
+      "IP_FIREWALL_REMOVE_LABEL": "Remove Rule",
+      "IP_FIREWALL_REMOVE_SUCCESS": "IP firewall rule removed.",
+      "IP_FIREWALL_REMOVE_ERROR": "Failed to remove IP rule.",
+      "IP_FIREWALL_EXPORT_EMPTY": "No IP firewall rules available to export.",
+      "IP_FIREWALL_EXPORT_SUCCESS": "Exported {count} IP firewall rule(s).",
+      "IP_FIREWALL_EXPORT_ERROR": "Failed to export IP firewall rules."
     }
   }
 }

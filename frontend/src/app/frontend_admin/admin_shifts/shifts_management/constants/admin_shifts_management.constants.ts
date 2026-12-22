@@ -1,4 +1,33 @@
+import { StatusCodes } from 'http-status-codes';
+
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
+
+export const ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY = 'INR' as const;
+
+export const ADMIN_SHIFTS_MANAGEMENT_HTTP_STATUS = {
+  OK: StatusCodes.OK,
+  CREATED: StatusCodes.CREATED,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
+  CONFLICT: StatusCodes.CONFLICT,
+  UNPROCESSABLE_ENTITY: StatusCodes.UNPROCESSABLE_ENTITY,
+  TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+} as const;
+
+export const ADMIN_SHIFTS_MANAGEMENT_SKELETON_KPIS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;
+
+export const ADMIN_SHIFTS_MANAGEMENT_SKELETON_CARDS = [
+  'card-1',
+  'card-2',
+  'card-3',
+  'card-4',
+  'card-5',
+  'card-6',
+] as const;
 
 export const LIBRARY_PRICING_STORAGE_KEY = 'LIBRARY_OS_PRICING_CONFIG_V1';
 

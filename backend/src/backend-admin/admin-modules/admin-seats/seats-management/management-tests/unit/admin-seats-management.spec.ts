@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-seats-management (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification for admin-seats-management covering 8 states, RAG PII, locks, enum casts, audit/outbox, and PG error mapping.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,111 +6,168 @@ import assert from 'node:assert/strict';
 import { ADMINSEATSMANAGEMENT_8_STATES } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-tests/fixtures/admin-seats-management-8states.fixture.js';
 import { createAdminSeatsManagementHarness } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-tests/harness/admin-seats-management.harness.js';
 import { mapAdminSeatsManagementListToRag } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management-rag.mapper.js';
-import { AdminSeatsManagementMapper } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management.mapper.js';
+import {
+  AdminSeatsManagementMapper,
+  escapeSeatLikePattern,
+  formatSeatDateOnly,
+  isValidSeatCalendarDate,
+} from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management.mapper.js';
 import { AdminSeatsManagementReadRepository } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-read.repository.js';
 import { AdminSeatsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-write.repository.js';
 import { AdminSeatsManagementService } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-services/admin-seats-management.service.js';
-import { AdminSeatsManagementValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-exceptions/admin-seats-management.exceptions.js';
+import {
+  AdminSeatsManagementConflictException,
+  AdminSeatsManagementNotFoundException,
+  AdminSeatsManagementUnauthorizedException,
+  AdminSeatsManagementValidationException,
+} from '@/backend-admin/admin-modules/admin-seats/seats-management/management-exceptions/admin-seats-management.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const SEAT_ID = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+const SHIFT_ID = '55555555-5555-4555-8555-555555555555';
+
+const sampleRow = {
+  id: SEAT_ID,
+  library_id: LIB_ID,
+  branch_id: BRANCH_ID,
+  branch_name: 'Central Branch',
+  seat_code: 'A-12',
+  zone_label: 'Floor 1',
+  shift_id: SHIFT_ID,
+  status: 'FREE',
+  assigned_to: 'Aarav',
+  maintenance_note: 'Chair hinge loose',
+  last_maintenance_date: '2026-12-15',
+  created_at: new Date('2026-12-01T00:00:00.000Z'),
+};
+
+function makeDs(manager: EntityManager): DataSource {
+  return {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager),
+  } as unknown as DataSource;
+}
+
+function makeService(manager: EntityManager): AdminSeatsManagementService {
+  const mapper = new AdminSeatsManagementMapper();
+  return new AdminSeatsManagementService(
+    makeDs(manager),
+    new AdminSeatsManagementReadRepository(mapper),
+    new AdminSeatsManagementWriteRepository(mapper),
+  );
+}
+
 describe('AdminSeatsManagement unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination harness', () => {
     assert.equal(Object.keys(ADMINSEATSMANAGEMENT_8_STATES).length, 8);
     assert.equal(ADMINSEATSMANAGEMENT_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminSeatsManagementHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createAdminSeatsManagementHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminSeatsManagementListToRag(ADMINSEATSMANAGEMENT_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'admin-seats-management');
-    assert.equal('email' in rag[0].metadata, false);
+  it('strips PII including assignedTo in RAG projection and preserves envelope', () => {
+    const rag = mapAdminSeatsManagementListToRag({
+      success: true,
+      data: [{ id: 's-1', seatCode: 'A-01', assignedTo: 'Aarav', phone: '9999999999', address: 'Hidden', dob: '2000-01-01', documents: [] }],
+    }) as { format: string; data: Array<{ source: string; metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.data[0].source, 'admin-seats-management');
+    for (const k of ['assignedTo', 'phone', 'address', 'dob', 'documents']) {
+      assert.equal(k in rag.data[0].metadata, false);
+    }
+    assert.equal(formatSeatDateOnly(new Date(2026, 11, 20, 0, 0, 0, 0)), '2026-12-20');
+    assert.equal(isValidSeatCalendarDate('2026-02-29'), false);
+    assert.equal(isValidSeatCalendarDate('2024-02-29'), true);
+    assert.equal(escapeSeatLikePattern('A%_\\1'), 'A\\%\\_\\\\1');
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
+  it('uses explicit enum casts, ESCAPE, and deterministic sort in listSeats', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const mockManager = {
+    const manager = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('COUNT(*)')) return [{ total: '12' }];
-        return [];
+        return [sampleRow];
       },
     } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const mapper = new AdminSeatsManagementMapper();
-    const service = new AdminSeatsManagementService(
-      mockDs,
-      new AdminSeatsManagementReadRepository(mapper),
-      new AdminSeatsManagementWriteRepository(mapper),
-    );
+    const service = makeService(manager);
 
     await assert.rejects(() => service.listSeats(undefined), AdminSeatsManagementValidationException);
-
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listSeats(libraryId, undefined, 'FREE', 2, 25, 'A-');
+    const res = await service.listSeats(LIB_ID, undefined, 'FREE', 2, 25, 'A%_1');
     assert.equal(res.meta?.total, 12);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 25);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
-    assert.equal(queries[1]?.sql.includes('branch_name'), true);
-    assert.equal(queries[1]?.sql.includes('assigned_to'), true);
+    assert.equal(queries[0].sql.includes('admin_seats_status_enum'), true);
+    assert.equal(queries[0].sql.includes('admin_members_status_enum'), true);
+    assert.equal(queries[0].sql.includes("ESCAPE '\\'"), true);
+    assert.equal(queries[0].params.includes('%A\\%\\_1%'), true);
+    assert.equal(queries[1].sql.includes('ORDER BY s.seat_code ASC, s.id ASC'), true);
+    assert.equal(queries[1].sql.includes('ORDER BY m.created_at DESC, m.id DESC'), true);
   });
 
-  it('creates, updates, and blocks deleting seats with active student assignments', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const seatId = '33333333-3333-4333-8333-333333333333';
-    const sampleRow = {
-      id: seatId,
-      library_id: libraryId,
-      branch_id: branchId,
-      branch_name: 'Central Branch',
-      seat_code: 'A-12',
-      zone_label: 'Floor 1',
-      shift_id: null,
-      status: 'BROKEN',
-      assigned_to: 'Aarav',
-      maintenance_note: 'Chair hinge loose',
-      last_maintenance_date: '2026-12-15',
-      created_at: new Date('2026-12-01T00:00:00.000Z'),
-    };
-    const mockManager = {
-      query: async (sql: string) => {
-        if (sql.includes('INSERT INTO public.admin_seats') || sql.includes('UPDATE public.admin_seats')) return [sampleRow];
-        if (sql.includes('FROM public.branches')) return [{ id: branchId }];
-        if (sql.includes('FROM public.admin_members')) return [{ occupied: 1 }];
+  it('enforces 401, branch/shift checks, audit, and outbox in createSeat', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.startsWith('INSERT INTO public.admin_seats')) return [sampleRow];
+        if (sql.includes('FROM public.branches')) return [{ id: BRANCH_ID }];
+        if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
         return [];
       },
     } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(fn: (mgr: EntityManager) => Promise<T>) => fn(mockManager),
-    } as unknown as DataSource;
-    const mapper = new AdminSeatsManagementMapper();
-    const service = new AdminSeatsManagementService(
-      mockDs,
-      new AdminSeatsManagementReadRepository(mapper),
-      new AdminSeatsManagementWriteRepository(mapper),
-    );
+    const service = makeService(manager);
 
-    const created = await service.createSeat(libraryId, { branchId, seatCode: 'a-12', zoneLabel: 'Floor 1' });
+    await assert.rejects(() => service.createSeat(LIB_ID, {}), AdminSeatsManagementUnauthorizedException);
+    const created = await service.createSeat(LIB_ID, { branchId: BRANCH_ID, seatCode: 'a-12', zoneLabel: 'Floor 1', shiftId: SHIFT_ID }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
     assert.equal(created.data.seatCode, 'A-12');
-    assert.equal(created.data.branchName, 'Central Branch');
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_seats') && q.sql.includes('admin_seats_status_enum')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.CREATED' && q.params[5] === 1), true);
+  });
 
-    const updated = await service.updateSeat(libraryId, seatId, { status: 'BROKEN', lastMaintenanceDate: '2026-12-15' }, branchId);
-    assert.equal(updated.data.status, 'BROKEN');
-    assert.equal(updated.data.assignedTo, 'Aarav');
+  it('enforces 401, FOR UPDATE lock, blank/date guards, occupant block, audit, and outbox in updateSeat and deleteSeat', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    let occupied = true;
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF s')) return [sampleRow];
+        if (sql.includes('SELECT 1 AS occupied')) return occupied ? [{ occupied: 1 }] : [];
+        if (sql.startsWith('UPDATE public.admin_seats')) return [{ ...sampleRow, status: 'BROKEN' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = makeService(manager);
 
-    await assert.rejects(() => service.deleteSeat(libraryId, seatId, branchId), AdminSeatsManagementValidationException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN' }), AdminSeatsManagementUnauthorizedException);
+    await assert.rejects(() => service.deleteSeat(LIB_ID, SEAT_ID), AdminSeatsManagementUnauthorizedException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { seatCode: '   ' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { lastMaintenanceDate: '2026-02-29' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
+
+    const upd = await service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN', lastMaintenanceDate: '2026-12-15' }, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(upd.data.status, 'BROKEN');
+    await assert.rejects(() => service.deleteSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
+
+    occupied = false;
+    const del = await service.deleteSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(del.data.deleted, true);
+    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF s')).length, 3);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.UPDATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.DELETED'), true);
+
+    const missingSvc = makeService({ query: async () => [] } as unknown as EntityManager);
+    await assert.rejects(() => missingSvc.deleteSeat(LIB_ID, SEAT_ID, undefined, { actorId: ACTOR_ID }), AdminSeatsManagementNotFoundException);
+
+    const dupSvc = makeService({ query: async () => { throw { driverError: { code: '23505' } }; } } as unknown as EntityManager);
+    await assert.rejects(() => dupSvc.listSeats(LIB_ID), AdminSeatsManagementConflictException);
+
+    const badNumSvc = makeService({ query: async () => { throw { code: '22003' }; } } as unknown as EntityManager);
+    await assert.rejects(() => badNumSvc.listSeats(LIB_ID), AdminSeatsManagementValidationException);
   });
 });

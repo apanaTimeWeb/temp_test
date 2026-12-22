@@ -1,1 +1,7 @@
-{}
+{
+  "API_ACCESS.KEYS.FORBIDDEN": "Insufficient API access key permissions.",
+  "API_ACCESS.KEYS.NOT_FOUND": "API access key was not found.",
+  "API_ACCESS.KEYS.VALIDATION_FAILED": "Invalid API access key request.",
+  "API_ACCESS.KEYS.DUPLICATE_KEY": "API access key already exists.",
+  "API_ACCESS.KEYS.INTERNAL_ERROR": "API access key persistence failed."
+}

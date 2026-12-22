@@ -155,7 +155,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
               type="button"
               onClick={handleManualRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
               data-testid="superadmin-system-health-refresh-telemetry-btn"
             >
               <RefreshCw size={14} className={refreshing ? 'motion-safe:animate-spin' : ''} />
@@ -166,7 +166,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
             <button
               type="button"
               onClick={() => setDiagnosticsOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
             >
               <Stethoscope size={14} className="text-info-text" />
               <span>{t("COPY.RUN_DIAGNOSTICS")}</span>
@@ -176,7 +176,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold shadow-sm motion-safe:transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
             >
               <Download size={14} />
               <span>{t("COPY.EXPORT_SNAPSHOT")}</span>

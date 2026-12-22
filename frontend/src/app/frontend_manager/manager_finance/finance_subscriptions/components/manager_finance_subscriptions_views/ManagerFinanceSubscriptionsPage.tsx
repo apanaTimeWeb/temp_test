@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerFinanceSubscriptionsLoadingState } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_empty_states/ManagerFinanceSubscriptionsLoadingState';
+import { ManagerFinanceSubscriptionsBulkNotifyModal } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsBulkNotifyModal';
 import ManagerFinanceSubscriptionsDetailModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsDetailModal';
 import ManagerFinanceSubscriptionsHeader from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsHeader';
 import ManagerFinanceSubscriptionsKpiGrid from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsKpiGrid';
@@ -18,8 +19,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 const URL_FILTERS = {
   status: { defaultValue: 'all', allowedValues: ['all', 'active', 'expired', 'suspended', 'cancelled'] },
-  plan: { defaultValue: 'all', allowedValues: ['all', 'Basic Plan', 'Premium Plan'] },
-  shift: { defaultValue: 'all', allowedValues: ['all', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] },
+  plan: { defaultValue: 'all' },
+  shift: { defaultValue: 'all' },
 } as const;
 
 type SubSortField = 'studentName' | 'smartId' | 'plan' | 'startDate' | 'endDate' | 'daysLeft' | 'total' | 'due' | 'status';
@@ -47,6 +48,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
   const [renewingSub, setRenewingSub] = useState<(typeof rows)[0] | null>(null);
   const [upgradingSub, setUpgradingSub] = useState<(typeof rows)[0] | null>(null);
+  const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -57,6 +59,15 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   useEffect(() => {
     setPage(0);
   }, [statusFilter, planFilter, shiftFilter]);
+
+  const planOptions = useMemo(
+    () => Array.from(new Set(rows.map((r) => r.plan).filter((p): p is string => Boolean(p && p.trim())))).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(rows.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -98,42 +109,45 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   }
 
   return (
-    <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+    <div className="space-y-6" data-testid="manager-finance-subscriptions-page" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
       {isError && (
-        <div role="alert" className="mgr-card p-3 border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
-          <span>{(error as Error | null)?.message || 'Unable to load subscriptions from server.'}</span>
-          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm">
-            Retry
+        <div role="alert" className="mgr-card p-3 border border-danger bg-danger-bg text-danger-text flex items-center justify-between gap-3 text-xs">
+          <span>{error || tManagerUi('load_failed_notice')}</span>
+          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost min-h-11 mgr-btn-sm">
+            {tManagerUi('retry_label')}
           </button>
         </div>
       )}
-      <p className="hidden" data-testid="manager-finance-subscriptions-sample-warning" role="status">
-        {tManagerUi('subscription_rows_and_amounts_are_illustrative_sample_da_4b9c16')}
-      </p>
-      <button type="button" className="hidden" disabled aria-hidden="true" tabIndex={-1}>{tManagerUi('renewal_unavailable')}</button>
 
       <ManagerFinanceSubscriptionsHeader
         title={tManagerUi('subscriptions')}
         importLabel={tManagerUi('import')}
         onQuickRenew={() => { const urgent = [...rows].sort((a, b) => a.daysLeft - b.daysLeft)[0] || rows[0]; if (urgent) setRenewingSub(urgent); }}
-        onExportCsv={() => { exportSubscriptionsCsv(rows); setActionFeedback('Subscriptions CSV exported successfully.'); }}
-        onPrint={() => { if (typeof window !== 'undefined') window.print(); setActionFeedback('Subscription summary report sent to printer.'); }}
-        onImport={() => { void refetch(); setActionFeedback(`Subscription directory synced: ${rows.length} member subscription records verified.`); }}
+        onExportCsv={() => { exportSubscriptionsCsv(rows); setActionFeedback(tManagerUi('exported_csv_notice')); }}
+        onPrint={() => { if (typeof window !== 'undefined') window.print(); setActionFeedback(tManagerUi('print_notice')); }}
+        onImport={() => { void refetch(); setActionFeedback(tManagerUi('synced_notice', { count: rows.length })); }}
         onWhatsApp={() => {
           const activeCount = rows.filter((r) => r.status === 'active').length;
           const expiringCount = rows.filter((r) => r.status === 'active' && r.daysLeft <= 15).length;
           const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Library Subscription Notice: ${activeCount} active subscriptions (${expiringCount} expiring soon). Please verify your renewals.`)}`;
-          if (typeof window !== 'undefined') window.open(waUrl, '_blank', 'noopener,noreferrer');
-          setActionFeedback('WhatsApp subscription reminder broadcast opened.');
+          if (typeof window !== 'undefined') {
+            const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (popup) popup.opener = null;
+          }
+          setActionFeedback(tManagerUi('whatsapp_broadcast_opened'));
         }}
-        onSms={() => setActionFeedback('SMS subscription renewal notice dispatched to members.')}
-        onEmail={() => setActionFeedback('Subscription summary invoice email dispatched.')}
+        onSms={() => setBulkNotifyChannel('SMS')}
+        onEmail={() => setBulkNotifyChannel('EMAIL')}
       />
 
-      {actionFeedback && (
-        <div className="p-3 bg-success-bg border border-success text-success text-sm rounded-lg flex items-center justify-between" role="status">
-          <div className="flex items-center gap-2"><CheckCircle size={16} /><span>{actionFeedback}</span></div>
-          <button type="button" onClick={() => setActionFeedback(null)} className="text-success hover:opacity-75" aria-label="Dismiss"><X size={16} /></button>
+      {actionFeedback ? (
+        <div className="p-3 bg-success-bg border border-success text-success-text text-sm rounded-lg flex items-center justify-between gap-2" role="status" aria-live="polite">
+          <div className="flex items-center gap-2"><CheckCircle size={16} aria-hidden="true" /><span>{actionFeedback}</span></div>
+          <button type="button" onClick={() => setActionFeedback(null)} className="min-h-11 min-w-11 inline-flex items-center justify-center text-success-text hover:opacity-75 cursor-pointer" aria-label={tManagerUi('dismiss_label')}><X size={16} aria-hidden="true" /></button>
+        </div>
+      ) : (
+        <div className="sr-only" role="status" aria-live="polite">
+          {tManagerUi('subscriptions_loaded_status', { count: filteredRows.length })}
         </div>
       )}
 
@@ -142,36 +156,35 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} type="text" placeholder="Search student, smart ID, plan..." className="mgr-input !pl-10 !pr-9 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} type="text" placeholder="Search student, smart ID, plan..." aria-label="Search student, smart ID, or plan" className="mgr-input !pl-10 !pr-11 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary p-0.5 rounded cursor-pointer" title="Clear search">
-              <X size={13} />
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} aria-label="Clear search" className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title="Clear search">
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
-        <select className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer min-w-[120px]" value={statusFilter} onChange={(e) => setUrlFilter('status', e.target.value)} aria-label={tManagerUi('all_status')}>
+        <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={statusFilter} onChange={(e) => setUrlFilter('status', e.target.value)} aria-label={tManagerUi('all_status')}>
           <option value="all">{tManagerUi('all_status')}</option>
           <option value="active">{tManagerUi('active')}</option>
           <option value="expired">{tManagerUi('expired')}</option>
           <option value="suspended">{tManagerUi('suspended')}</option>
           <option value="cancelled">{tManagerUi('cancelled')}</option>
         </select>
-        <select className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer min-w-[120px]" value={planFilter} onChange={(e) => setUrlFilter('plan', e.target.value)} aria-label={tManagerUi('all_plans')}>
+        <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={planFilter} onChange={(e) => setUrlFilter('plan', e.target.value)} aria-label={tManagerUi('all_plans')}>
           <option value="all">{tManagerUi('all_plans')}</option>
-          <option value="Basic Plan">{tManagerUi('basic_plan')}</option>
-          <option value="Premium Plan">{tManagerUi('premium_plan')}</option>
+          {planOptions.map((plan) => (
+            <option key={plan} value={plan}>{displayPlan(plan)}</option>
+          ))}
         </select>
-        <select className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer min-w-[120px]" value={shiftFilter} onChange={(e) => setUrlFilter('shift', e.target.value)} aria-label={tManagerUi('all_shifts')}>
+        <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={shiftFilter} onChange={(e) => setUrlFilter('shift', e.target.value)} aria-label={tManagerUi('all_shifts')}>
           <option value="all">{tManagerUi('all_shifts')}</option>
-          <option value="Morning">{tManagerUi('morning')}</option>
-          <option value="Afternoon">{tManagerUi('afternoon')}</option>
-          <option value="Evening">{tManagerUi('evening')}</option>
-          <option value="Night">{tManagerUi('night')}</option>
-          <option value="Full Day">{tManagerUi('full_day')}</option>
+          {shiftOptions.map((shift) => (
+            <option key={shift} value={shift}>{shift}</option>
+          ))}
         </select>
         {(statusFilter !== 'all' || planFilter !== 'all' || shiftFilter !== 'all' || searchQuery.trim() !== '') && (
-          <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setUrlFilter('plan', 'all'); setUrlFilter('shift', 'all'); setPage(0); }} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer">
-            <X size={12} /> Reset
+          <button type="button" onClick={() => { setSearchQuery(''); setUrlFilter('status', 'all'); setUrlFilter('plan', 'all'); setUrlFilter('shift', 'all'); setPage(0); }} className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer">
+            <X size={12} /> {tManagerUi('reset_filters_label')}
           </button>
         )}
       </div>
@@ -224,6 +237,18 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
           setActionFeedback(`Subscription upgraded to ${newShift} (${newPlanName}) successfully.`);
         }}
       />
+      {bulkNotifyChannel && (
+        <ManagerFinanceSubscriptionsBulkNotifyModal
+          isOpen={Boolean(bulkNotifyChannel)}
+          channel={bulkNotifyChannel}
+          subscriptions={filteredRows}
+          onClose={() => setBulkNotifyChannel(null)}
+          onDispatched={(res) => {
+            const modeLabel = res.deliveryMode === 'provider_configured_queued' ? 'provider queued' : 'outbox queued (configure SMTP/SMS gateway env to deliver externally)';
+            setActionFeedback(`${res.channel} dispatch: ${res.queuedCount} queued, ${res.skippedCount} skipped — ${modeLabel}.`);
+          }}
+        />
+      )}
     </div>
   );
 }

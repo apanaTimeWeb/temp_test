@@ -34,7 +34,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                   aria-current={active ? 'page' : undefined}
                   className={`inline-flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-xs sm:text-sm font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     active
-                      ? 'border-b-2 border-primary bg-primary-subtle text-primary-text shadow-xs'
+                      ? 'border-b-2 border-primary-border bg-primary-subtle text-primary-text shadow-xs'
                       : 'border-b-2 border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                   data-testid={`superadmin_plans-secondary-link-${route.key}`}

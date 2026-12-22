@@ -1,17 +1,12 @@
 'use client';
+// RESPONSIBILITY: Localized template list sidebar selector with semantic tokens and accessible pressed states.
 
+import type {
+  Template,
+  TemplateMeta,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import { ChevronRight } from 'lucide-react';
-import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
-
-export interface TemplateMeta {
-  icon: React.ReactNode;
-  conditionTag: string;
-  conditionDesc: string;
-  badge: string;
-  iconBox: string;
-  accentBorder: string;
-  ring: string;
-}
+import { useTranslations } from 'next-intl';
 
 interface ManagerCommunicationWhatsappTemplatesSidebarProps {
   templates: Template[];
@@ -28,13 +23,15 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
   templateConfigs,
   templateLabel,
 }: ManagerCommunicationWhatsappTemplatesSidebarProps) {
+  const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
+
   return (
     <div className="lg:col-span-4 xl:col-span-4 space-y-3">
-      <div className="flex items-center justify-between px-1">
+      <div className="flex items-center justify-between px-1 gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-          Trigger Conditions ({templates.length})
+          {tUi('trigger_conditions_heading', { count: templates.length })}
         </span>
-        <span className="text-micro text-text-secondary">Select to customize</span>
+        <span className="text-xs text-text-secondary">{tUi('select_to_customize')}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
@@ -47,38 +44,31 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
               type="button"
               onClick={() => setActiveId(t.id)}
               aria-pressed={isActive}
-              className={`w-full p-3 sm:p-3.5 rounded-xl text-left motion-safe:transition-all motion-safe:duration-fast cursor-pointer flex items-center justify-between border ${
+              className={`w-full min-h-11 p-3 sm:p-3.5 rounded-xl text-left motion-safe:transition-colors cursor-pointer flex items-center justify-between border ${
                 isActive
-                  ? `bg-surface-highlight ${config.accentBorder} shadow-md ring-1 ${config.ring}`
-                  : 'bg-card border-border hover:bg-card hover:border-border-focus'
-              } active:scale-[0.99]`}
+                  ? `bg-surface ${config.accentBorder} shadow-card ring-1 ${config.ring}`
+                  : 'bg-card border-border hover:bg-surface-hover hover:border-border-focus'
+              }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-xs ${config.iconBox}`}
-                >
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${config.iconBox}`}>
                   {config.icon}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`text-xs sm:text-sm font-bold truncate ${isActive ? 'text-text-primary' : 'text-text-primary'}`}>
-                      {templateLabel(t)}
-                    </span>
-                  </div>
-                  <p className="text-micro text-text-secondary truncate mt-0.5">
-                    {config.conditionDesc}
-                  </p>
+                  <span className="text-xs sm:text-sm font-bold truncate block text-text-primary">
+                    {templateLabel(t)}
+                  </span>
+                  <p className="text-xs text-text-secondary truncate mt-0.5">{config.conditionDesc}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                <span
-                  className={`text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${config.badge}`}
-                >
+                <span className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${config.badge}`}>
                   {config.conditionTag}
                 </span>
                 <ChevronRight
                   size={14}
+                  aria-hidden="true"
                   className={isActive ? 'text-text-primary' : 'text-text-secondary'}
                 />
               </div>

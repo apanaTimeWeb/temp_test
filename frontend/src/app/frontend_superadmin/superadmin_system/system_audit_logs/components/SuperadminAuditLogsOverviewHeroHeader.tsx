@@ -36,11 +36,11 @@ export default function SuperadminAuditLogsOverviewHeroHeader({
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href={SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES.SUPERADMIN_AUDIT_LOGS_OVERVIEW_URLS.SECURITY_OVERVIEW}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold shadow-xs motion-safe:transition-all cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold shadow-xs motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98]"
           >
-            <ShieldCheck size={14} />
+            <ShieldCheck size={14} aria-hidden="true" />
             <span>Security Center</span>
-            <ArrowUpRight size={13} />
+            <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
         </div>
       </div>

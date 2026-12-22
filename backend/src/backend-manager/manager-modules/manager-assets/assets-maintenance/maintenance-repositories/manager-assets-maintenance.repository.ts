@@ -1,250 +1,190 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager asset maintenance logs (manager_asset_maintenance_logs + admin_assets + admin_expenses).
-// FLOW: ManagerAssetsMaintenanceService -> ManagerAssetsMaintenanceRepository -> PostgreSQL (manager_asset_maintenance_logs, admin_assets, admin_expenses)
+// RESPONSIBILITY: Concern-split transactional write repository for manager asset maintenance logs (Rules 7, 0G, 41, 95).
+// FLOW: ManagerAssetsMaintenanceService -> ManagerAssetsMaintenanceRepository -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerAssetsMaintenanceNotFoundException } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
+import {
+  MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY,
+  MANAGER_ASSET_STATUS_OPERATIONAL,
+  MANAGER_ASSET_STATUS_UNDER_REPAIR,
+  MANAGER_ASSET_TERMINAL_STATUSES,
+  ManagerAssetMaintenanceStatus,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import {
+  ManagerAssetsMaintenanceConflictException,
+  ManagerAssetsMaintenanceNotFoundException,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
+import { ManagerAssetsMaintenanceReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
+import type { CreateManagerAssetMaintenanceDto } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
 import type {
-  CreateManagerAssetMaintenanceDto,
-  ManagerAssetsMaintenanceQueryDto,
-  UpdateManagerAssetMaintenanceStatusDto,
-} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
+  ManagerAssetMaintenanceDeleteOutcome,
+  ManagerAssetMaintenanceUpdateOutcome,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
+
+function extractReturning<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  return (Array.isArray(raw[0]) ? raw[0] : raw) as T[];
+}
 
 /**
- * [Scope: TENANT_DB] manager-assets-maintenance.repository implementation.
+ * [Scope: TENANT_DB] Transactional writes on manager_asset_maintenance_logs, admin_assets (owner: admin-assets), and admin_expenses.
  */
 @Injectable()
 export class ManagerAssetsMaintenanceRepository {
-  async listLogs(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerAssetsMaintenanceQueryDto,
-  ): Promise<ManagerAssetMaintenanceDomain[]> {
-    const params: unknown[] = [libraryId];
-    let where = `l.library_id = $1::uuid AND l.deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND l.branch_id = $${params.length}::uuid`;
-    }
-    if (query.status) {
-      params.push(query.status);
-      where += ` AND l.status = $${params.length}`;
-    }
+  constructor(private readonly readRepository: ManagerAssetsMaintenanceReadRepository) {}
 
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        l.id, l.branch_id AS "branchId", l.asset_id AS "assetId",
-        a.asset_code AS "assetCode", a.name AS "assetName",
-        a.location_within_branch AS "locationWithinBranch",
-        l.expense_id AS "expenseId", l.issue,
-        l.reported_date::text AS "reportedDate",
-        l.scheduled_date::text AS "scheduledDate",
-        l.completed_date::text AS "completedDate",
-        l.vendor_name AS "vendorName",
-        l.cost_minor::double precision AS "costMinor",
-        l.currency, l.status
-       FROM public.manager_asset_maintenance_logs l
-       JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY l.reported_date DESC, l.created_at DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ManagerAssetMaintenanceDomain[];
-
-    return rows;
-  }
-
-  private async findLogById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-  ): Promise<ManagerAssetMaintenanceDomain> {
-    const rows = (await manager.query(
-      `SELECT
-        l.id, l.branch_id AS "branchId", l.asset_id AS "assetId",
-        a.asset_code AS "assetCode", a.name AS "assetName",
-        a.location_within_branch AS "locationWithinBranch",
-        l.expense_id AS "expenseId", l.issue,
-        l.reported_date::text AS "reportedDate",
-        l.scheduled_date::text AS "scheduledDate",
-        l.completed_date::text AS "completedDate",
-        l.vendor_name AS "vendorName",
-        l.cost_minor::double precision AS "costMinor",
-        l.currency, l.status
-       FROM public.manager_asset_maintenance_logs l
-       JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
-      WHERE l.library_id = $1::uuid AND l.id = $2::uuid AND l.deleted_at IS NULL`,
-      [libraryId, id],
-    )) as ManagerAssetMaintenanceDomain[];
-    const row = rows[0];
-    if (!row) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found');
-    return row;
-  }
-
+  /**
+   * Creates a maintenance ticket and transitions a non-terminal asset to UNDER_REPAIR inside the active transaction.
+   */
   async createLog(
     manager: EntityManager,
     libraryId: string,
+    reportedDate: string,
+    scheduledDate: string | null,
     dto: CreateManagerAssetMaintenanceDto,
+    branchId?: string,
   ): Promise<ManagerAssetMaintenanceDomain> {
     const assetRows = (await manager.query(
-      `SELECT id, branch_id, currency FROM public.admin_assets
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+      `SELECT id::text AS id, branch_id::text AS branch_id, currency, status::text AS status
+         FROM public.admin_assets
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, dto.assetId],
-    )) as Array<{ id: string; branch_id: string; currency: string }>;
+      [libraryId, dto.assetId, branchId ?? null],
+    )) as Array<{ id: string; branch_id: string; currency: string; status: string }>;
 
     const asset = assetRows[0];
-    if (!asset) throw new ManagerAssetsMaintenanceNotFoundException('Asset not found');
+    if (!asset) throw new ManagerAssetsMaintenanceNotFoundException('Asset not found in tenant/branch scope.');
+    if (MANAGER_ASSET_TERMINAL_STATUSES.has(asset.status)) {
+      throw new ManagerAssetsMaintenanceConflictException('ASSET_TERMINAL', 'Cannot log maintenance on a retired or disposed asset.');
+    }
 
     const id = randomUUID();
-    const today = new Date().toISOString().slice(0, 10);
-
     await manager.query(
       `INSERT INTO public.manager_asset_maintenance_logs (
         id, library_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, 'PENDING')`,
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, $11::public.manager_asset_maintenance_logs_status_enum)`,
       [
-        id,
-        libraryId,
-        asset.branch_id,
-        asset.id,
-        dto.issue.trim(),
-        today,
-        dto.scheduledDate ? dto.scheduledDate.slice(0, 10) : null,
-        dto.vendorName?.trim() ?? null,
-        dto.costMinor ?? 0,
-        asset.currency || 'INR',
+        id, libraryId, asset.branch_id, asset.id, dto.issue.trim(), reportedDate,
+        scheduledDate, dto.vendorName?.trim() || null, String(dto.costMinor ?? 0),
+        asset.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, ManagerAssetMaintenanceStatus.PENDING,
       ],
     );
 
     await manager.query(
-      `UPDATE public.admin_assets SET status = 'UNDER_MAINTENANCE', updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, asset.id],
+      `UPDATE public.admin_assets
+          SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND deleted_at IS NULL`,
+      [libraryId, asset.id, MANAGER_ASSET_STATUS_UNDER_REPAIR, asset.branch_id],
     );
 
-    return this.findLogById(manager, libraryId, id);
+    const saved = await this.readRepository.findById(manager, libraryId, id, asset.branch_id);
+    if (!saved) throw new ManagerAssetsMaintenanceNotFoundException('Created maintenance log could not be reloaded.');
+    return saved;
   }
 
+  /**
+   * Updates maintenance ticket status, blocks COMPLETED re-opening, auto-logs expense on COMPLETED, and restores asset to OPERATIONAL.
+   */
   async updateStatus(
     manager: EntityManager,
     libraryId: string,
     id: string,
-    dto: UpdateManagerAssetMaintenanceStatusDto,
-  ): Promise<ManagerAssetMaintenanceDomain> {
+    nextStatus: ManagerAssetMaintenanceStatus,
+    costMinor: number | undefined,
+    actorId: string,
+    today: string,
+    branchId?: string,
+  ): Promise<ManagerAssetMaintenanceUpdateOutcome> {
     const rows = (await manager.query(
-      `SELECT id, branch_id, asset_id, expense_id, issue, vendor_name, cost_minor::text, currency
+      `SELECT id::text AS id, branch_id::text AS branch_id, asset_id::text AS asset_id, expense_id::text AS expense_id,
+              issue, vendor_name, cost_minor::text AS cost_minor, currency, status::text AS status
          FROM public.manager_asset_maintenance_logs
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, id],
-    )) as Array<{
-      id: string;
-      branch_id: string;
-      asset_id: string;
-      expense_id: string | null;
-      issue: string;
-      vendor_name: string | null;
-      cost_minor: string;
-      currency: string;
-    }>;
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; branch_id: string; asset_id: string; expense_id: string | null; issue: string; vendor_name: string | null; cost_minor: string; currency: string; status: string }>;
 
     const log = rows[0];
-    if (!log) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found');
+    if (!log) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
+    if (log.status === ManagerAssetMaintenanceStatus.COMPLETED) {
+      throw new ManagerAssetsMaintenanceConflictException('ALREADY_COMPLETED', 'Completed maintenance log cannot be modified.');
+    }
 
-    const today = new Date().toISOString().slice(0, 10);
-    const parsedCost = Number(log.cost_minor);
-    const finalCost = dto.costMinor ?? (Number.isFinite(parsedCost) ? parsedCost : 0);
+    const finalCostBi = costMinor !== undefined ? BigInt(costMinor) : BigInt(log.cost_minor || '0');
     let expenseId = log.expense_id;
+    let createdExpenseId: string | null = null;
 
-    if (dto.status === 'COMPLETED') {
-      if (finalCost > 0 && !expenseId) {
+    if (nextStatus === ManagerAssetMaintenanceStatus.COMPLETED) {
+      if (finalCostBi > 0n && !expenseId) {
         expenseId = randomUUID();
+        createdExpenseId = expenseId;
+        const voucherNo = `EXP-${today.replaceAll('-', '').slice(0, 8)}-${randomBytes(3).toString('hex').toUpperCase()}`;
+        const desc = `Asset maintenance: ${log.issue}`.slice(0, 255);
         await manager.query(
           `INSERT INTO public.admin_expenses (
             id, library_id, branch_id, expense_date, category_name, description, amount_minor,
-            currency, paid_by, mode, vendor_name, status
-          ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, 'Maintenance', $5, $6::bigint, $7, 'Manager', 'CASH', $8, 'PENDING_APPROVAL')`,
-          [
-            expenseId,
-            libraryId,
-            log.branch_id,
-            today,
-            `Asset maintenance: ${log.issue}`,
-            finalCost,
-            log.currency || 'INR',
-            log.vendor_name,
-          ],
+            currency, paid_by, mode, vendor_name, voucher_no, requested_by, status, revision
+          ) VALUES (
+            $1::uuid, $2::uuid, $3::uuid, $4::date, 'Maintenance', $5, $6::bigint,
+            $7, $8, 'CASH'::public.admin_expenses_mode_enum, $9, $10, $11, 'PENDING_APPROVAL'::public.admin_expenses_status_enum, 0
+          )`,
+          [expenseId, libraryId, log.branch_id, today, desc, finalCostBi.toString(), log.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, actorId.slice(0, 120), log.vendor_name ? log.vendor_name.slice(0, 120) : null, voucherNo, actorId.slice(0, 120)],
         );
       }
-
       await manager.query(
         `UPDATE public.admin_assets
-            SET status = 'WORKING', last_service_date = $3::date, updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, log.asset_id, today],
+            SET status = $3::public.admin_assets_status_enum, last_service_date = $4::date, revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $5::uuid AND deleted_at IS NULL`,
+        [libraryId, log.asset_id, MANAGER_ASSET_STATUS_OPERATIONAL, today, log.branch_id],
       );
     }
 
     await manager.query(
       `UPDATE public.manager_asset_maintenance_logs
-          SET status = $3,
+          SET status = $3::public.manager_asset_maintenance_logs_status_enum,
               cost_minor = $4::bigint,
               expense_id = $5::uuid,
-              completed_date = CASE WHEN $3 = 'COMPLETED' THEN $6::date ELSE completed_date END,
+              completed_date = CASE WHEN $3::text = 'COMPLETED' THEN $6::date ELSE completed_date END,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id, dto.status, finalCost, expenseId, today],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $7::uuid AND deleted_at IS NULL`,
+      [libraryId, id, nextStatus, finalCostBi.toString(), expenseId, today, log.branch_id],
     );
 
-    return this.findLogById(manager, libraryId, id);
+    const updated = await this.readRepository.findById(manager, libraryId, id, log.branch_id);
+    if (!updated) throw new ManagerAssetsMaintenanceNotFoundException('Updated maintenance log could not be reloaded.');
+    return { log: updated, previousStatus: log.status, createdExpenseId };
   }
 
-  async listAssetOptions(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<Array<{ id: string; name: string; category: string; locationWithinBranch: string | null; status: string }>> {
-    const params: unknown[] = [libraryId];
-    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
-      where += ` AND branch_id = $${params.length}::uuid`;
-    }
-    return (await manager.query(
-      `SELECT id, name, category, location_within_branch AS "locationWithinBranch", status
-         FROM public.admin_assets
-        WHERE ${where}
-        ORDER BY name ASC
-        LIMIT 200`,
-      params,
-    )) as Array<{ id: string; name: string; category: string; locationWithinBranch: string | null; status: string }>;
-  }
-
+  /**
+   * Soft-deletes a maintenance log strictly scoped by libraryId and optional/forced branchId.
+   */
   async softDeleteLog(
     manager: EntityManager,
     libraryId: string,
     id: string,
-  ): Promise<{ id: string; deleted: boolean }> {
-    const raw = await manager.query(
-      `UPDATE public.manager_asset_maintenance_logs
-          SET deleted_at = NOW(), updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
-      [libraryId, id],
+    branchId?: string,
+  ): Promise<ManagerAssetMaintenanceDeleteOutcome> {
+    const rows = extractReturning<{ id: string; branchId: string; assetId: string; status: string }>(
+      await manager.query(
+        `UPDATE public.manager_asset_maintenance_logs
+            SET deleted_at = NOW(), updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid
+            AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+            AND deleted_at IS NULL
+          RETURNING id::text AS id, branch_id::text AS "branchId", asset_id::text AS "assetId", status::text AS status`,
+        [libraryId, id, branchId ?? null],
+      ),
     );
-    const updated = (Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ id: string }>;
-    if (!updated[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found');
-    return { id: updated[0].id, deleted: true };
+    if (!rows[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
+    return { id: rows[0].id, branchId: rows[0].branchId, assetId: rows[0].assetId, previousStatus: rows[0].status };
   }
 }

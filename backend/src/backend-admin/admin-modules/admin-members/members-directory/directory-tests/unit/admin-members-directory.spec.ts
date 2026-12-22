@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-members-directory (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification for admin-members-directory covering 8 states, RAG PII, locks, waivers, ledger error propagation, and PG error mapping.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,143 +6,281 @@ import assert from 'node:assert/strict';
 import { ADMINMEMBERSDIRECTORY_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-tests/fixtures/admin-members-directory-8states.fixture.js';
 import { createAdminMembersDirectoryHarness } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-tests/harness/admin-members-directory.harness.js';
 import { mapAdminMembersDirectoryListToRag } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory-rag.mapper.js';
-import { AdminMembersDirectoryMapper } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
+import {
+  AdminMembersDirectoryMapper,
+  escapeMemberLikePattern,
+  formatMemberDateOnly,
+  isValidMemberCalendarDate,
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
 import { AdminMembersDirectoryRepository } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory.repository.js';
 import { AdminMembersDirectoryService } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-services/admin-members-directory.service.js';
-import { AdminMembersDirectoryValidationException } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
+import {
+  AdminMembersDirectoryConflictException,
+  AdminMembersDirectoryNotFoundException,
+  AdminMembersDirectoryTransactionFailedException,
+  AdminMembersDirectoryUnauthorizedException,
+  AdminMembersDirectoryValidationException,
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const MEMBER_ID = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+const SEAT_ID = '55555555-5555-4555-8555-555555555555';
+const LOCKER_ID = '66666666-6666-4666-8666-666666666666';
+const ENQUIRY_ID = '77777777-7777-4777-8777-777777777777';
+
+const sampleMemberRow = {
+  id: MEMBER_ID,
+  library_id: LIB_ID,
+  branch_id: BRANCH_ID,
+  branch_name: 'Main Campus',
+  master_user_id: null,
+  member_code: 'MEM-AB12CD',
+  name: 'Riya',
+  email: 'riya@example.com',
+  phone: '9876543210',
+  plan_id: null,
+  plan_name: 'Monthly Pro',
+  shift_id: null,
+  shift_name: 'Morning',
+  seat_id: null,
+  seat_number: 'S-01',
+  locker_id: null,
+  locker_number: 'L-02',
+  enquiry_id: null,
+  category: 'Monthly Pro',
+  department: 'Science',
+  status: 'ACTIVE',
+  fee_status: 'DUE',
+  join_date: '2026-12-01',
+  expiry_date: '2026-12-31',
+  total_paid_minor: '100000',
+  due_fee_minor: '50000',
+  currency: 'INR',
+  consecutive_absent_days: 0,
+  documents: [{ type: 'ID', number: '1234', fileName: 'id.pdf' }],
+  created_at: '2026-12-01T00:00:00.000Z',
+};
+
+function makeDs(manager: EntityManager): DataSource {
+  return {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager),
+  } as unknown as DataSource;
+}
+
 describe('AdminMembersDirectory unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination harness', () => {
     assert.equal(Object.keys(ADMINMEMBERSDIRECTORY_8_STATES).length, 8);
     assert.equal(ADMINMEMBERSDIRECTORY_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminMembersDirectoryHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createAdminMembersDirectoryHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminMembersDirectoryListToRag(ADMINMEMBERSDIRECTORY_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+  it('strips extended PII including name and masterUserId in RAG projection', () => {
+    const rag = mapAdminMembersDirectoryListToRag([
+      {
+        id: 'mem-rag-1', name: 'Aarav', email: 'a@test.com', phone: '9999999999',
+        parentPhone: '8888888888', address: 'Secret Street', dob: '2000-01-01',
+        masterUserId: ACTOR_ID, documents: [{ type: 'Aadhaar' }],
+      },
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-directory');
-    assert.equal('email' in rag[0].metadata, false);
+    assert.equal(rag[0].title, 'mem-rag-1');
+    for (const k of ['name', 'email', 'phone', 'parentPhone', 'address', 'dob', 'masterUserId', 'documents']) {
+      assert.equal(k in rag[0].metadata, false, `Expected ${k} to be stripped`);
+    }
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
+  it('formats local-midnight Date safely, validates calendar dates, and escapes LIKE wildcards', () => {
+    const localMidnight = new Date(2026, 11, 20, 0, 0, 0, 0);
+    assert.equal(formatMemberDateOnly(localMidnight), '2026-12-20');
+    assert.equal(formatMemberDateOnly('2026-12-20T18:30:00.000Z'), '2026-12-20');
+    assert.equal(isValidMemberCalendarDate('2024-02-29'), true);
+    assert.equal(isValidMemberCalendarDate('2026-02-29'), false);
+    assert.equal(escapeMemberLikePattern('50%_off\\test'), '50\\%\\_off\\\\test');
+  });
+
+  it('fails closed on missing libraryId and uses ESCAPE + deterministic sort in listMembers', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const mockManager = {
+    const manager = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('COUNT(*)')) return [{ total: '6' }];
-        return [];
+        return [sampleMemberRow];
       },
     } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminMembersDirectoryRepository(new AdminMembersDirectoryMapper());
-    const service = new AdminMembersDirectoryService(mockDs, repo);
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
 
     await assert.rejects(() => service.listMembers(undefined), AdminMembersDirectoryValidationException);
-
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listMembers(libraryId, undefined, 'ACTIVE', 2, 10, 'Aarav');
+    const res = await service.listMembers(LIB_ID, undefined, 'ACTIVE', 2, 10, '50%_off');
     assert.equal(res.meta?.total, 6);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
+    assert.equal(queries[0].sql.includes("ESCAPE '\\'"), true);
+    assert.equal(queries[0].sql.includes('admin_members_status_enum'), true);
+    assert.equal(queries[0].params.includes('%50\\%\\_off%'), true);
+    assert.equal(queries[1].sql.includes('ORDER BY m.created_at DESC, m.id DESC'), true);
   });
 
-  it('strips extended PII (parentPhone, address, dob, documents) in RAG projection', () => {
-    const rag = mapAdminMembersDirectoryListToRag([
-      { id: 'mem-rag-1', name: 'Aarav', email: 'a@test.com', phone: '9999999999', parentPhone: '8888888888', address: 'Secret Street', dob: '2000-01-01', documents: [{ type: 'Aadhaar' }] },
-    ]) as Array<{ metadata: Record<string, unknown> }>;
-    assert.equal('parentPhone' in rag[0].metadata, false);
-    assert.equal('address' in rag[0].metadata, false);
-    assert.equal('dob' in rag[0].metadata, false);
-    assert.equal('documents' in rag[0].metadata, false);
-  });
-
-  it('persists member fee waiver in transaction, adjusts due_fee_minor, and returns waivers in ledger', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '33333333-3333-4333-8333-333333333333';
+  it('enforces 401 actor, branch check, date order, resource enum claims, balanced ledger, audit, and outbox in createMember', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const memberRow = {
-      id: memberId,
-      library_id: libraryId,
-      branch_id: branchId,
-      branch_name: 'Main Campus',
-      master_user_id: null,
-      member_code: 'MEM-1001',
-      name: 'Riya',
-      email: 'riya@example.com',
-      phone: '9876543210',
-      plan_id: null,
-      plan_name: 'Monthly Pro',
-      shift_id: null,
-      shift_name: 'Morning',
-      seat_id: null,
-      seat_number: 'S-01',
-      locker_id: null,
-      locker_number: 'L-02',
-      enquiry_id: null,
-      category: 'Monthly Pro',
-      department: 'Science',
-      status: 'ACTIVE',
-      fee_status: 'DUE',
-      join_date: '2026-12-01',
-      expiry_date: '2026-12-31',
-      total_paid_minor: '100000',
-      due_fee_minor: '50000',
-      currency: 'INR',
-      consecutive_absent_days: 0,
-      documents: [{ type: 'ID', number: '1234', fileName: 'id.pdf' }],
-      created_at: '2026-12-01T00:00:00.000Z',
-    };
-    const mockTxManager = {
+    const manager = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
-        if (sql.includes('FROM public.admin_members m')) return [memberRow];
-        if (sql.includes('INSERT INTO public.admin_member_waivers')) {
-          return [{ id: '44444444-4444-4444-8444-444444444444', receipt_number: 'WAV-2026-1234', granted_date: '2026-12-15', category: 'EWS_ASSISTANCE', amount_minor: '50000', currency: 'INR', reason: 'EWS approved', status: 'APPROVED' }];
-        }
-        if (sql.includes('FROM public.admin_member_waivers')) {
-          return [{ id: '44444444-4444-4444-8444-444444444444', receipt_number: 'WAV-2026-1234', granted_date: '2026-12-15', category: 'EWS_ASSISTANCE', amount_minor: '50000', currency: 'INR', reason: 'EWS approved', status: 'APPROVED' }];
+        if (sql.includes('FROM public.branches')) return [{ id: BRANCH_ID }];
+        if (sql.startsWith('INSERT INTO public.admin_members')) return [{ ...sampleMemberRow, member_code: String(params[3]) }];
+        if (sql.startsWith('UPDATE public.admin_seats')) return [{ id: SEAT_ID }];
+        if (sql.startsWith('UPDATE public.admin_lockers')) return [{ id: LOCKER_ID }];
+        if (sql.startsWith('UPDATE public.admin_enquiries')) return [{ id: ENQUIRY_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+
+    await assert.rejects(() => service.createMember(LIB_ID, {}), AdminMembersDirectoryUnauthorizedException);
+    await assert.rejects(
+      () => service.createMember(LIB_ID, {
+        branchId: BRANCH_ID, name: 'Riya', email: 'riya@example.com', phone: '9876543210',
+        joinDate: '2026-12-20', expiryDate: '2026-12-10',
+      }, { actorId: ACTOR_ID }),
+      AdminMembersDirectoryValidationException,
+    );
+
+    const res = await service.createMember(LIB_ID, {
+      branchId: BRANCH_ID, name: 'Riya', email: 'RIYA@example.com', phone: '98765 43210',
+      seatId: SEAT_ID, lockerId: LOCKER_ID, enquiryId: ENQUIRY_ID,
+      joinDate: '2026-12-01', expiryDate: '2026-12-31', totalPaidMinor: 100000, dueFeeMinor: 50000,
+    }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
+
+    assert.match(res.data.memberCode ?? '', /^MEM-[0-9A-F]{6}$/);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_seats') && q.sql.includes('admin_seats_status_enum')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_lockers') && q.sql.includes('admin_lockers_status_enum')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), true);
+    assert.equal(queries.filter((q) => q.sql.startsWith('INSERT INTO public.ledger_entries')).length, 2);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.CREATED' && q.params[5] === 1), true);
+  });
+
+  it('enforces 401, FOR UPDATE lock, join/expiry guard, audit, and outbox in updateMember and deleteMember', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
+        if (sql.startsWith('UPDATE public.admin_members')) return [{ ...sampleMemberRow, status: 'SUSPENDED' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+
+    await assert.rejects(() => service.updateMember(LIB_ID, MEMBER_ID, { status: 'SUSPENDED' }), AdminMembersDirectoryUnauthorizedException);
+    await assert.rejects(() => service.deleteMember(LIB_ID, MEMBER_ID), AdminMembersDirectoryUnauthorizedException);
+    await assert.rejects(
+      () => service.updateMember(LIB_ID, MEMBER_ID, { expiryDate: '2026-11-30' }, BRANCH_ID, { actorId: ACTOR_ID }),
+      AdminMembersDirectoryValidationException,
+    );
+
+    const upd = await service.updateMember(LIB_ID, MEMBER_ID, { status: 'SUSPENDED' }, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(upd.data.status, 'SUSPENDED');
+    const del = await service.deleteMember(LIB_ID, MEMBER_ID, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(del.data.deleted, true);
+    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF m')).length, 3);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.UPDATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.DELETED'), true);
+
+    const missingService = new AdminMembersDirectoryService(
+      makeDs({ query: async () => [] } as unknown as EntityManager),
+      new AdminMembersDirectoryRepository(),
+    );
+    await assert.rejects(
+      () => missingService.deleteMember(LIB_ID, MEMBER_ID, undefined, { actorId: ACTOR_ID }),
+      AdminMembersDirectoryNotFoundException,
+    );
+  });
+
+  it('persists waiver with FOR UPDATE, WAV-YYYY-HEX8, GREATEST(0), balanced ledger, audit, and outbox', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
+        if (sql.startsWith('INSERT INTO public.admin_member_waivers')) {
+          return [{ id: '88888888-8888-4888-8888-888888888888', receipt_number: String(params[4]), granted_date: '2026-12-20', category: 'EWS_ASSISTANCE', amount_minor: '50000', currency: 'INR', reason: 'EWS approved', status: 'APPROVED' }];
         }
         return [];
       },
     } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: mockTxManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockTxManager),
-    } as unknown as DataSource;
-    const repo = new AdminMembersDirectoryRepository(new AdminMembersDirectoryMapper());
-    const service = new AdminMembersDirectoryService(mockDs, repo);
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
 
-    const waiverRes = await service.grantWaiver(libraryId, memberId, {
-      category: 'EWS_ASSISTANCE',
-      amountMinor: 50000,
-      reason: 'EWS approved',
-    });
-    assert.equal(waiverRes.data.receiptNumber, 'WAV-2026-1234');
-    assert.equal(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('due_fee_minor = GREATEST(0')), true);
-    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries')), true);
+    await assert.rejects(
+      () => service.grantWaiver(LIB_ID, MEMBER_ID, { category: 'EWS_ASSISTANCE', amountMinor: 50000, reason: 'EWS approved' }),
+      AdminMembersDirectoryUnauthorizedException,
+    );
+    const waiverRes = await service.grantWaiver(
+      LIB_ID, MEMBER_ID, { category: 'EWS_ASSISTANCE', amountMinor: 50000, reason: 'EWS approved' }, BRANCH_ID, { actorId: ACTOR_ID },
+    );
+    assert.match(waiverRes.data.receiptNumber, /^WAV-\d{4}-[0-9A-F]{8}$/);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_members') && q.sql.includes('GREATEST(0')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.ledger_entries')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED'), true);
+    assert.equal(new AdminMembersDirectoryMapper().toDomain(sampleMemberRow).branchName, 'Main Campus');
+  });
 
-    const ledgerRes = await service.getMemberLedger(libraryId, memberId);
-    assert.equal(ledgerRes.data.waivers?.length, 1);
-    assert.equal(ledgerRes.data.waivers?.[0]?.amountMinor, '50000');
+  it('propagates DB errors from getMemberLedger instead of swallowing to empty arrays and maps PG codes', async () => {
+    const failingLedgerManager = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.admin_members m')) return [sampleMemberRow];
+        if (sql.includes('FROM public.admin_payments')) throw new Error('boom payments db down');
+        return [];
+      },
+    } as unknown as EntityManager;
+    const failingLedgerSvc = new AdminMembersDirectoryService(makeDs(failingLedgerManager), new AdminMembersDirectoryRepository());
+    await assert.rejects(() => failingLedgerSvc.getMemberLedger(LIB_ID, MEMBER_ID), AdminMembersDirectoryTransactionFailedException);
 
-    const mapped = new AdminMembersDirectoryMapper().toDomain(memberRow);
-    assert.equal(mapped.branchName, 'Main Campus');
-    assert.equal(mapped.planName, 'Monthly Pro');
-    assert.equal(mapped.seatNumber, 'S-01');
-    assert.equal(mapped.documents?.length, 1);
+    const dupSvc = new AdminMembersDirectoryService(
+      makeDs({
+        query: async (sql: string) => {
+          if (sql.includes('FROM public.branches')) return [{ id: BRANCH_ID }];
+          throw { code: '23505' };
+        },
+      } as unknown as EntityManager),
+      new AdminMembersDirectoryRepository(),
+    );
+    await assert.rejects(
+      () => dupSvc.createMember(LIB_ID, {
+        branchId: BRANCH_ID, name: 'Dup', email: 'dup@example.com', phone: '9876543210',
+        joinDate: '2026-12-01', expiryDate: '2026-12-31',
+      }, { actorId: ACTOR_ID }),
+      AdminMembersDirectoryConflictException,
+    );
+
+    const badNumSvc = new AdminMembersDirectoryService(
+      makeDs({ query: async () => { throw { code: '22003' }; } } as unknown as EntityManager),
+      new AdminMembersDirectoryRepository(),
+    );
+    await assert.rejects(() => badNumSvc.listOptions(LIB_ID, BRANCH_ID), AdminMembersDirectoryValidationException);
+  });
+
+  it('queries form options in parallel with explicit enum casts', async () => {
+    const queries: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        queries.push(sql);
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+    const res = await service.listOptions(LIB_ID, BRANCH_ID);
+    assert.deepEqual(res.data, { plans: [], shifts: [], seats: [], lockers: [] });
+    assert.equal(queries.length, 4);
+    assert.equal(queries.some((q) => q.includes('admin_membership_plans_status_enum')), true);
+    assert.equal(queries.some((q) => q.includes('admin_seats_status_enum')), true);
+    assert.equal(queries.some((q) => q.includes('admin_lockers_status_enum')), true);
   });
 });

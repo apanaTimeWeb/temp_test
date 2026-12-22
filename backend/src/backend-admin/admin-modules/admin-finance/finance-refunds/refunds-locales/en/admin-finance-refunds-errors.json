@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_finance_refunds": {
+      "validationFailed": "Invalid refund request data provided.",
+      "unauthorized": "Authentication is required to manage refunds.",
+      "notFound": "Refund record or referenced entity was not found.",
+      "conflict": "Refund has already been finalized and cannot be modified.",
+      "databaseUnavailable": "Database service is currently unavailable.",
+      "transactionFailed": "Refund operation could not be completed."
+    }
+  }
+}

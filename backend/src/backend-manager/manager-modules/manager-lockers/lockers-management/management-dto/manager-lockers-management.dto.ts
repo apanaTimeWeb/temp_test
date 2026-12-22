@@ -1,23 +1,42 @@
-// RESPONSIBILITY: Validated DTOs for manager lockers management.
-// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController | ManagerLockersManagementRepository | ManagerLockersManagementRepositoryBase | +1 more -> ManagerLockersListQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG lockers & fines schemas.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
+import {
+  MANAGER_LOCKER_STATUSES,
+  MANAGER_LOCKERS_LIMITS,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeUpper(value: unknown): unknown {
+  const clean = sanitizeOptional(value);
+  return typeof clean === 'string' ? clean.toUpperCase() : clean;
+}
+
 export class ManagerLockersListQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: [...MANAGER_LOCKER_STATUSES, 'ALL'] })
+  @Transform(({ value }) => normalizeUpper(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @IsIn([...MANAGER_LOCKER_STATUSES, 'ALL'])
   status?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -27,49 +46,54 @@ export class ManagerLockersListQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerLockerDto {
-  @ApiProperty({ maxLength: 32 })
+  @ApiProperty({ maxLength: MANAGER_LOCKERS_LIMITS.LOCKER_CODE_MAX })
+  @Transform(({ value }) => (typeof value === 'string' ? normalizeUpper(value) ?? '' : value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(32)
+  @MaxLength(MANAGER_LOCKERS_LIMITS.LOCKER_CODE_MAX)
   lockerCode!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ maxLength: MANAGER_LOCKERS_LIMITS.KEY_NUMBER_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @MaxLength(MANAGER_LOCKERS_LIMITS.KEY_NUMBER_MAX)
   keyNumber?: string;
 
   @ApiPropertyOptional({ enum: ['FREE', 'MAINTENANCE'] })
+  @Transform(({ value }) => (value === undefined ? undefined : normalizeUpper(value)))
   @IsOptional()
   @IsIn(['FREE', 'MAINTENANCE'])
   status?: 'FREE' | 'MAINTENANCE';
 }
 
 export class AllotManagerLockerDto {
-  @ApiProperty()
-  @IsUUID('4')
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
   memberId!: string;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ maxLength: MANAGER_LOCKERS_LIMITS.KEY_NUMBER_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @MaxLength(MANAGER_LOCKERS_LIMITS.KEY_NUMBER_MAX)
   keyNumber?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   allottedByStaffId?: string;
 
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: MANAGER_LOCKERS_LIMITS.MANAGER_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_LOCKERS_LIMITS.MANAGER_NAME_MAX)
   allottedByManager?: string;
 
   @ApiPropertyOptional()
@@ -79,11 +103,11 @@ export class AllotManagerLockerDto {
 }
 
 export class ReportLostLockerKeyDto {
-  @ApiProperty({ minimum: 0, maximum: 1000000000 })
+  @ApiProperty({ minimum: 0, maximum: MANAGER_LOCKERS_LIMITS.MAX_FINE_MINOR })
   @Type(() => Number)
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_LOCKERS_LIMITS.MAX_FINE_MINOR)
   fineMinor!: number;
 
   @ApiPropertyOptional()
@@ -96,9 +120,10 @@ export class ReportLostLockerKeyDto {
   @IsBoolean()
   vacateNow?: boolean;
 
-  @ApiPropertyOptional({ maxLength: 255 })
+  @ApiPropertyOptional({ maxLength: MANAGER_LOCKERS_LIMITS.NOTES_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(255)
+  @MaxLength(MANAGER_LOCKERS_LIMITS.NOTES_MAX)
   notes?: string;
 }

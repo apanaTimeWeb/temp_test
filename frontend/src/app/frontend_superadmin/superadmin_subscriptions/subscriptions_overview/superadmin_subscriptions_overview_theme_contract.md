@@ -1,61 +1,50 @@
 # subscriptions_overview — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Observed Consumed Tokens / Classes
-
-
-Source-path references are not duplicated here; use the machine-auditable `## Module Semantic Token Inventory` below as the canonical token-to-source evidence. The inventory is reconciled to current leaf source. Host `globals.css` / Tailwind `@theme inline` mappings remain `NOT_VERIFIED` because the host theme is outside the supplied ZIP scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:39`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:24` |
-| `bg-danger` | `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:22` |
-| `bg-info-bg` | `components/SuperadminSubscriptionsOverviewPageClient.tsx:90` |
-| `bg-input` | `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:37` |
-| `bg-overlay` | `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:40`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:46`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:74` |
-| `bg-primary-subtle` | `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31` |
-| `bg-skeleton-base` | `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:19`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:21`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:23`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:25` |
-| `bg-surface-hover` | `components/SuperadminSubscriptionsOverviewPageClient.tsx:65`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:90`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:48`, `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminSubscriptionsOverviewPageClient.tsx:74` |
-| `border-border` | `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:22`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:65`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:74`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:83`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:90`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:37`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:42`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:48`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:57`, `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:25`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:40`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:46`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:24` |
-| `border-focus` | `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31` |
-| `ring-primary` | `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:68`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:73`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:74` |
-| `shadow-card` | `components/SuperadminSubscriptionsOverviewPageClient.tsx:90` |
-| `shadow-dialog` | `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:40`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:46` |
-| `text-danger` | `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:22`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:74` |
-| `text-primary` | `components/SuperadminSubscriptionsOverviewPageClient.tsx:49`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:90`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:37`, `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:40`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:49`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:68`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminSubscriptionsOverviewEmptyState.tsx:16`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:50`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:65`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:90`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:37`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:39`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:48`, `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:57`, `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:62`, `not-found.tsx:17`, `page.tsx:24` |
-| `text-warning` | `components/SuperadminSubscriptionsOverviewPageClient.tsx:74` |
+| `bg-card` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:184`, `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:23`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:37`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:115`, `components/SuperadminSubscriptionsOverviewHeader.tsx:24`, `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:137` (+7 more) |
+| `bg-danger` | `components/SuperadminSubscriptionsOverviewColumns.tsx:117`, `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:24`, `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:31`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:79`, `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:129`, `components/SuperadminSubscriptionsOverviewKpis.tsx:123` (+5 more) |
+| `bg-info` | `components/SuperadminSubscriptionsOverviewColumns.tsx:180`, `not-found.tsx:15` |
+| `bg-input` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:103`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:115`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:128`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:140`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:147`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:155` (+11 more) |
+| `bg-overlay` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:68`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:69`, `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:91`, `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:95`, `components/SuperadminSubscriptionsOverviewNewModal.tsx:74`, `components/SuperadminSubscriptionsOverviewNewModal.tsx:78` (+3 more) |
+| `bg-primary` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:131`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:185`, `components/SuperadminSubscriptionsOverviewColumns.tsx:57`, `components/SuperadminSubscriptionsOverviewColumns.tsx:76`, `components/SuperadminSubscriptionsOverviewColumns.tsx:140`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:91` (+15 more) |
+| `bg-purple-bg` | `components/SuperadminSubscriptionsOverviewQuickControls.tsx:51` |
+| `bg-skeleton-base` | `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:124`, `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:125`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:19`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:21`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:23`, `components/SuperadminSubscriptionsOverviewListSkeleton.tsx:25` |
+| `bg-success` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:178`, `components/SuperadminSubscriptionsOverviewColumns.tsx:114`, `components/SuperadminSubscriptionsOverviewColumns.tsx:170`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:100`, `components/SuperadminSubscriptionsOverviewHeader.tsx:35`, `components/SuperadminSubscriptionsOverviewHeader.tsx:36` (+4 more) |
+| `bg-surface` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:78`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:120`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:131`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:170`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:184`, `components/SuperadminSubscriptionsOverviewColumns.tsx:96` (+35 more) |
+| `bg-warning` | `components/SuperadminSubscriptionsOverviewColumns.tsx:116`, `components/SuperadminSubscriptionsOverviewKpis.tsx:102`, `components/SuperadminSubscriptionsOverviewKpis.tsx:108`, `components/SuperadminSubscriptionsOverviewQuickControls.tsx:37` |
+| `border-border` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:69`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:70`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:103`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:115`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:120`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:128` (+72 more) |
+| `border-danger` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:103`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:147`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:155`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:160`, `components/SuperadminSubscriptionsOverviewColumns.tsx:117`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:79` (+9 more) |
+| `border-info` | `components/SuperadminSubscriptionsOverviewColumns.tsx:180` |
+| `border-primary` | `components/SuperadminSubscriptionsOverviewKpis.tsx:54`, `components/SuperadminSubscriptionsOverviewKpis.tsx:77`, `components/SuperadminSubscriptionsOverviewKpis.tsx:98`, `components/SuperadminSubscriptionsOverviewKpis.tsx:119`, `components/SuperadminSubscriptionsOverviewPromoField.tsx:49` |
+| `border-success` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:178`, `components/SuperadminSubscriptionsOverviewColumns.tsx:114`, `components/SuperadminSubscriptionsOverviewColumns.tsx:170`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:100`, `components/SuperadminSubscriptionsOverviewHeader.tsx:35`, `components/SuperadminSubscriptionsOverviewPageClient.tsx:116` (+1 more) |
+| `border-warning` | `components/SuperadminSubscriptionsOverviewColumns.tsx:116`, `components/SuperadminSubscriptionsOverviewQuickControls.tsx:37` |
+| `ring-focus-ring` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:78`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:103`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:115`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:128`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:131`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:140` (+51 more) |
+| `ring-overlay` | `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:148` |
+| `shadow-card` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:185`, `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:23`, `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:31`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:37`, `components/SuperadminSubscriptionsOverviewHeader.tsx:24`, `components/SuperadminSubscriptionsOverviewHeader.tsx:64` (+5 more) |
+| `shadow-dialog` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:69`, `components/SuperadminSubscriptionsOverviewHistoryModal.tsx:95`, `components/SuperadminSubscriptionsOverviewNewModal.tsx:78`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:42`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:110`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:148`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:156`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:161`, `components/SuperadminSubscriptionsOverviewColumns.tsx:117`, `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:24` (+19 more) |
+| `text-info-text` | `components/SuperadminSubscriptionsOverviewColumns.tsx:180`, `not-found.tsx:15` |
+| `text-on-danger` | `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:31`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:185`, `components/SuperadminSubscriptionsOverviewHeader.tsx:64`, `components/SuperadminSubscriptionsOverviewNewModal.tsx:285`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:76`, `not-found.tsx:21` |
+| `text-primary-text` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:72`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:75`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:123`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:131`, `components/SuperadminSubscriptionsOverviewColumns.tsx:57`, `components/SuperadminSubscriptionsOverviewColumns.tsx:76` (+25 more) |
+| `text-purple-text` | `components/SuperadminSubscriptionsOverviewQuickControls.tsx:51` |
+| `text-secondary` | `components/SuperadminSubscriptionsOverviewErrorFallback.tsx:28`, `hooks/useSuperadminSubscriptionsOverviewConfirm.ts:64`, `not-found.tsx:19` |
+| `text-success-text` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:178`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:179`, `components/SuperadminSubscriptionsOverviewColumns.tsx:93`, `components/SuperadminSubscriptionsOverviewColumns.tsx:114`, `components/SuperadminSubscriptionsOverviewColumns.tsx:170`, `components/SuperadminSubscriptionsOverviewFilterBar.tsx:100` (+10 more) |
+| `text-text-primary` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:74`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:78`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:92`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:103`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:114`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:115` (+61 more) |
+| `text-text-secondary` | `components/SuperadminSubscriptionsOverviewActionModal.tsx:78`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:125`, `components/SuperadminSubscriptionsOverviewActionModal.tsx:174`, `components/SuperadminSubscriptionsOverviewColumns.tsx:62`, `components/SuperadminSubscriptionsOverviewColumns.tsx:80`, `components/SuperadminSubscriptionsOverviewColumns.tsx:96` (+25 more) |
+| `text-warning-text` | `components/SuperadminSubscriptionsOverviewColumns.tsx:116`, `components/SuperadminSubscriptionsOverviewKpis.tsx:101`, `components/SuperadminSubscriptionsOverviewKpis.tsx:102`, `components/SuperadminSubscriptionsOverviewKpis.tsx:108`, `components/SuperadminSubscriptionsOverviewNewModal.tsx:269`, `components/SuperadminSubscriptionsOverviewQuickControls.tsx:37` |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-| Observed utility | Exact local source evidence |
-|---|---|
-| `border-b-0` | `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:48` |
-| `border-b-2` | `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31` |
-| `border-collapse` | `components/SuperadminSubscriptionsOverviewSemanticTable.tsx:38` |
-| `border-transparent` | `components/SuperadminSubscriptionsOverviewWorkflowNavigation.tsx:31` |
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

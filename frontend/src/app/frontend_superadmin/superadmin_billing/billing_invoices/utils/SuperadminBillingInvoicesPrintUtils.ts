@@ -5,7 +5,7 @@ import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/s
 /**
  * Opens a print dialog for invoice roster.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminInvoicesRoster(
   invoices: SuperadminBillingInvoiceSample[],
@@ -65,7 +65,7 @@ export function printSuperadminInvoicesRoster(
       <div class="header">
         <div>
           <h1 class="title">${escapeHtml(title)}</h1>
-          <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
+          <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${escapeHtml(new Date().toLocaleString('en-IN'))}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">
           <button onclick="window.print()" style="background:rgb(79, 70, 229);color:white;border:none;padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Print Statement</button>
@@ -81,13 +81,13 @@ export function printSuperadminInvoicesRoster(
       <table>
         <thead>
           <tr>
-            <th style="width: 15%;">Invoice ID</th>
-            <th style="width: 25%;">Tenant / Library</th>
-            <th style="width: 12%; text-align: center;">Date</th>
-            <th style="width: 15%; text-align: right;">Amount</th>
-            <th style="width: 12%; text-align: center;">Status</th>
-            <th style="width: 11%; text-align: center;">Method</th>
-            <th style="width: 10%;">GSTIN</th>
+            <th scope="col" style="width: 15%;">Invoice ID</th>
+            <th scope="col" style="width: 25%;">Tenant / Library</th>
+            <th scope="col" style="width: 12%; text-align: center;">Date</th>
+            <th scope="col" style="width: 15%; text-align: right;">Amount</th>
+            <th scope="col" style="width: 12%; text-align: center;">Status</th>
+            <th scope="col" style="width: 11%; text-align: center;">Method</th>
+            <th scope="col" style="width: 10%;">GSTIN</th>
           </tr>
         </thead>
         <tbody>

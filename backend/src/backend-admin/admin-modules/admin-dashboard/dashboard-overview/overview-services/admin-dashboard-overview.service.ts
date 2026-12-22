@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Service serving aggregated admin dashboard overview KPIs.
+// RESPONSIBILITY: Service serving aggregated admin dashboard overview KPIs and branch leaderboard with strict validation.
 // FLOW: AdminDashboardOverviewQueryController -> AdminDashboardOverviewService -> DataSource | AdminDashboardOverviewRepository
 
 import { randomUUID } from 'node:crypto';
@@ -7,33 +7,49 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
+  ADMIN_DASHBOARD_OVERVIEW_MESSAGES,
+  ADMIN_DASHBOARD_RANGE_VALUES,
+  ADMIN_DASHBOARD_UUID_REGEX,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
+import {
   AdminDashboardOverviewDatabaseUnavailableException,
   AdminDashboardOverviewTransactionFailedException,
   AdminDashboardOverviewValidationException,
 } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-exceptions/admin-dashboard-overview.exceptions.js';
+import { isValidIsoCalendarDate } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-mappers/admin-dashboard-overview.mapper.js';
 import { AdminDashboardOverviewRepository } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-repositories/admin-dashboard-overview.repository.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain.js';
+import type {
+  AdminDashboardBranchSummaryResult,
+  DashboardWindowOptions,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-types/admin-dashboard-overview.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ALLOWED_RANGES = new Set<string>(ADMIN_DASHBOARD_RANGE_VALUES);
 
-/**
- * admin-dashboard-overview.service implementation.
- */
+function getPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  return rec.driverError && typeof rec.driverError.code === 'string' ? rec.driverError.code : undefined;
+}
+
 @Injectable()
 export class AdminDashboardOverviewService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminDashboardOverviewRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminDashboardOverviewValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_DASHBOARD_UUID_REGEX.test(t)) {
+      throw new AdminDashboardOverviewValidationException(`Valid ${field} UUID is required`, [
+        { field, message: `${field} must be a valid UUID` },
+      ]);
+    }
     return t;
   }
 
@@ -44,21 +60,44 @@ export class AdminDashboardOverviewService {
     return this.dataSource;
   }
 
-  private resolveRangeOptions(range?: string, startDate?: string, endDate?: string) {
-    const allowed = new Set(['today', 'this_week', 'this_month', 'thisMonth', 'last3Months', 'thisYear', 'custom']);
-    const safeRange = range && allowed.has(range) ? range : 'this_month';
-    const start = startDate?.trim() ? startDate.trim().slice(0, 10) : undefined;
-    const end = endDate?.trim() ? endDate.trim().slice(0, 10) : undefined;
+  private assertIsoDate(raw: string | undefined, field: 'startDate' | 'endDate'): string | undefined {
+    const trimmed = raw?.trim();
+    if (!trimmed) return undefined;
+    if (!isValidIsoCalendarDate(trimmed)) {
+      throw new AdminDashboardOverviewValidationException(`${field} must be a valid YYYY-MM-DD calendar date`, [
+        { field, message: `${field} must be a valid YYYY-MM-DD calendar date` },
+      ]);
+    }
+    return trimmed;
+  }
+
+  private resolveRangeOptions(range?: string, startDate?: string, endDate?: string): DashboardWindowOptions {
+    const trimmedRange = range?.trim();
+    if (trimmedRange && !ALLOWED_RANGES.has(trimmedRange)) {
+      throw new AdminDashboardOverviewValidationException('Invalid dashboard range value', [
+        { field: 'range', message: `range must be one of: ${ADMIN_DASHBOARD_RANGE_VALUES.join(', ')}` },
+      ]);
+    }
+    const safeRange = trimmedRange || 'this_month';
+    const start = this.assertIsoDate(startDate, 'startDate');
+    const end = this.assertIsoDate(endDate, 'endDate');
     if (start && end && start > end) {
-      throw new AdminDashboardOverviewValidationException('startDate must be before or equal to endDate');
+      throw new AdminDashboardOverviewValidationException('startDate must be before or equal to endDate', [
+        { field: 'startDate', message: 'startDate must be before or equal to endDate' },
+      ]);
     }
     return { range: safeRange, startDate: start, endDate: end };
   }
 
-  /**
-   * @description Executes getOverview operation.
-   * @returns Promise resolving to the operation result.
-   */
+  private rethrowMappedError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = getPgErrorCode(err);
+    if (code === '22P02' || code === '22007' || code === '22008') {
+      throw new AdminDashboardOverviewValidationException('Invalid parameter format for dashboard query');
+    }
+    throw new AdminDashboardOverviewTransactionFailedException();
+  }
+
   async getOverview(
     libraryId?: string,
     branchId?: string,
@@ -72,40 +111,25 @@ export class AdminDashboardOverviewService {
     const ds = this.assertDb();
     try {
       const overview = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId, windowOpts);
-      return { success: true, message: 'ADMIN.DASHBOARD_OVERVIEW_RETRIEVED', data: overview, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: ADMIN_DASHBOARD_OVERVIEW_MESSAGES.OVERVIEW_RETRIEVED,
+        data: overview,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminDashboardOverviewTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 
-  /**
-   * @description Executes getBranchSummary operation owned by dashboard-overview.
-   */
   async getBranchSummary(
     libraryId?: string,
     range?: string,
     branchId?: string,
     startDate?: string,
     endDate?: string,
-  ): Promise<
-    ApiSuccess<{
-      currency: string;
-      branchSummary: Array<{
-        branchId: string;
-        branchName: string;
-        city: string | null;
-        managerName: string | null;
-        activeMembers: number;
-        occupiedSeats: number;
-        totalSeats: number;
-        revenueMinor: string;
-        expensesMinor: string;
-        renewalRate: number;
-        openComplaints: number;
-      }>;
-    }>
-  > {
+  ): Promise<ApiSuccess<AdminDashboardBranchSummaryResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const windowOpts = this.resolveRangeOptions(range, startDate, endDate);
@@ -114,14 +138,13 @@ export class AdminDashboardOverviewService {
       const result = await this.repository.getBranchSummary(ds.manager, validLibraryId, windowOpts, validBranchId);
       return {
         success: true,
-        message: 'ADMIN.DASHBOARD_BRANCH_SUMMARY_RETRIEVED',
+        message: ADMIN_DASHBOARD_OVERVIEW_MESSAGES.BRANCH_SUMMARY_RETRIEVED,
         data: result,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminDashboardOverviewTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 }

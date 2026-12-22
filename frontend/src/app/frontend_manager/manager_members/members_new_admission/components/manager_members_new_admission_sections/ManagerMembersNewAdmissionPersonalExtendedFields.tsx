@@ -68,7 +68,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
             id="admission-dob"
             {...register('dob')}
             type="date"
-            max={new Date().toISOString().split('T')[0]}
+            max={new Intl.DateTimeFormat('en-CA').format(new Date())}
             className={`mgr-input mgr-input-with-icon${errors.dob ? ' mgr-input-error' : ''}`}
           />
         </div>

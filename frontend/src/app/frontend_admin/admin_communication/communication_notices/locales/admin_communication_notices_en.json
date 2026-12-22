@@ -259,6 +259,8 @@
     "NOTICE_SINGLE_BRANCH": "1 Branch",
     "NOTICE_MOBILE_CARD_LIST_ARIA": "Notice board cards",
     "NOTICE_COLUMN_TARGET_BRANCH": "Target Branch",
-    "NOTICE_COLUMN_CHANNELS": "Channels"
+    "NOTICE_COLUMN_CHANNELS": "Channels",
+    "NOTICE_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "NOTICE_ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }

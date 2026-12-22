@@ -1,20 +1,19 @@
 // RESPONSIBILITY: Validated query DTO for manager dashboard reports.
-// FLOW: ManagerDashboardReportsQueryController -> ManagerDashboardReportsQueryDto
+// FLOW: QueryController -> ValidationPipe -> ManagerDashboardReportsQueryDto -> service
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsIn, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
 
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
-
 import { MANAGER_DASHBOARD_REPORT_RANGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 import type { ManagerDashboardReportRange } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
 
 export class ManagerDashboardReportsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional({ description: 'Optional branch UUID filter within the tenant.' })
+  @ApiPropertyOptional({ description: 'Optional branch UUID filter within the tenant.', format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: MANAGER_DASHBOARD_REPORT_RANGES, default: 'This Month' })

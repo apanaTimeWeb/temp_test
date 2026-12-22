@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.STAFF_ATT.VALIDATION_FAILED": "Invalid staff attendance, roster, or leave input provided.",
+  "ADMIN.STAFF_ATT.UNAUTHORIZED": "Authenticated admin actor is required for this action.",
+  "ADMIN.STAFF_ATT.NOT_FOUND": "Staff leave request not found for this library or branch.",
+  "ADMIN.STAFF_ATT.CONFLICT": "This leave request has already been decided or duplicates an existing record.",
+  "ADMIN.STAFF_ATT.DATABASE_UNAVAILABLE": "Attendance database connection is currently unavailable.",
+  "ADMIN.STAFF_ATT.TRANSACTION_FAILED": "Unable to complete the staff attendance operation. Please try again."
+}

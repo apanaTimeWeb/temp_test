@@ -1,21 +1,41 @@
-// RESPONSIBILITY: Query & Command controllers for manager asset maintenance logs (Rule 48).
-// FLOW: HTTP request -> ManagerAssetsMaintenanceQueryController -> ManagerAssetsMaintenanceService -> response envelope
+// RESPONSIBILITY: Query controller for manager asset maintenance logs (Rules 9, 12, 48, 83, 116, 117).
+// FLOW: HTTP GET -> ManagerAssetsMaintenanceQueryController -> Service -> ApiSuccess | RAG projection
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 
-import { mapManagerAssetsMaintenanceListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance-rag.mapper.js';
 import { MANAGER_ASSETS_MAINTENANCE_RATE_TIERS } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 import { ManagerAssetsMaintenanceQueryDto } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
+import { mapManagerAssetsMaintenanceListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance-rag.mapper.js';
 import { ManagerAssetsMaintenanceService } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-services/manager-assets-maintenance.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerTenantContext } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
+import type {
+  ManagerAssetMaintenanceActorContext,
+  ManagerAssetMaintenanceExportResult,
+  ManagerAssetOptionItem,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
+
+interface ManagerQueryRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { branchId?: string; actorId?: string; sub?: string; roles?: string[]; role?: string };
+}
+
+function extractActor(req?: ManagerQueryRequest): ManagerAssetMaintenanceActorContext {
+  return {
+    actorId: req?.tenantContext?.actorId ?? req?.user?.actorId ?? req?.user?.sub,
+    branchId: req?.tenantContext?.branchId ?? req?.user?.branchId,
+    roles: req?.tenantContext?.roles ?? req?.user?.roles ?? (req?.user?.role ? [req.user.role] : undefined),
+    actorRole: req?.tenantContext?.roles?.[0] ?? req?.user?.role ?? req?.user?.roles?.[0],
+  };
+}
 
 @ApiTags('Manager Assets - Maintenance')
 @ApiBearerAuth()
@@ -29,36 +49,48 @@ export class ManagerAssetsMaintenanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List asset maintenance tickets and logs' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated maintenance logs' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
   async listLogs(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
     @Query() query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]> | unknown> {
-    const res = await this.service.listLogs(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerAssetsMaintenanceListToRag(res.data);
-    }
-    return res;
+    const res = await this.service.listLogs(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerAssetsMaintenanceListToRag(res) : res;
   }
 
   @Get('asset-options')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List branch asset options for creating maintenance tickets' })
-  listAssetOptions(
+  @ApiResponse({ status: HttpStatus.OK, description: 'Asset dropdown options' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  async listAssetOptions(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
     @Query() query: ManagerAssetsMaintenanceQueryDto,
-  ) {
-    return this.service.listAssetOptions(libraryId, query.branchId);
+  ): Promise<ApiSuccess<ManagerAssetOptionItem[]> | unknown> {
+    const res = await this.service.listAssetOptions(libraryId, query.branchId, extractActor(req));
+    return query.format === 'rag' ? mapManagerAssetsMaintenanceListToRag(res) : res;
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
-  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Export asset maintenance logs as CSV' })
-  exportCsv(
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.EXPORT)
+  @ApiOperation({ summary: 'Export asset maintenance logs as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'CSV export payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  async exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
     @Query() query: ManagerAssetsMaintenanceQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+  ): Promise<ApiSuccess<ManagerAssetMaintenanceExportResult> | unknown> {
+    const res = await this.service.exportCsv(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerAssetsMaintenanceListToRag(res) : res;
   }
 }

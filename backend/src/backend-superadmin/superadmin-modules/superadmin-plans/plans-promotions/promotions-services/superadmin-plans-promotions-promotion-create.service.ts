@@ -43,6 +43,7 @@ export class SuperadminPlansPromotionsPromotionCreateService {
         SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
         'Promotion creation payload failed DTO validation.',
         HttpStatus.BAD_REQUEST,
+        'errors.validationFailed',
       );
     }
     return this.commands.create(context, idempotencyKey, parsed.data);

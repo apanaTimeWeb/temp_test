@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Persistence layer for api-rate-limits-policy: parameterized PostgreSQL access on superadmin_api_rate_limits_records (no runtime DDL or in-memory Map fallback).
 // FLOW: SuperadminApiRateLimitsPolicyService -> SuperadminApiRateLimitsPolicyRepository -> PostgreSQL (public.superadmin_api_rate_limits_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
 import {
   appendIntegrationsAuditAndOutbox,
+  extractPgCode,
   runInIntegrationsTransaction,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { SuperadminApiRateLimitPlanCode } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-constants/superadmin-api-rate-limits-policy-constants.js';
@@ -96,7 +97,10 @@ export class SuperadminApiRateLimitsPolicyRepository {
       )) as ApiRateLimitPolicyRow[];
       return rows.map((r) => mapRateLimitRow(r));
     } catch (error: unknown) {
-      if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
+      if (error instanceof SuperadminApiRateLimitsPolicyInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'API_RATE_LIMITS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'API_RATE_LIMITS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminApiRateLimitsPolicyInternalException('Failed to query API rate-limit policies from PostgreSQL');
     }
   }
@@ -123,8 +127,8 @@ export class SuperadminApiRateLimitsPolicyRepository {
              daily_quota = EXCLUDED.daily_quota,
              enforce_ip_allowlist = EXCLUDED.enforce_ip_allowlist,
              global_ip_allowlist = EXCLUDED.global_ip_allowlist,
-             deleted_at = NULL,
              updated_at = NOW()
+           WHERE public.superadmin_api_rate_limits_records.deleted_at IS NULL
            RETURNING ${RATE_LIMIT_SELECT_COLUMNS}`,
           [
             record.planCode,
@@ -139,7 +143,7 @@ export class SuperadminApiRateLimitsPolicyRepository {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
           operation: 'API_RATE_LIMIT_POLICY_UPSERT',
-          eventType: 'superadmin.api_rate_limit_policy.updated',
+          eventType: 'API_RATE_LIMIT.POLICY.UPDATED',
           resourceType: 'api_rate_limit_policy',
           resourceId: record.planCode,
           newValue: {
@@ -153,7 +157,10 @@ export class SuperadminApiRateLimitsPolicyRepository {
         return rows[0] ? mapRateLimitRow(rows[0]) : record;
       });
     } catch (error: unknown) {
-      if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
+      if (error instanceof SuperadminApiRateLimitsPolicyInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'API_RATE_LIMITS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'API_RATE_LIMITS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminApiRateLimitsPolicyInternalException('Failed to persist API rate-limit policy in PostgreSQL');
     }
   }

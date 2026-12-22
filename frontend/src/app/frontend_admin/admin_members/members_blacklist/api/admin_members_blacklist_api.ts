@@ -3,14 +3,7 @@ import { ADMIN_BLACKLIST_STATUS_VALUES } from '@/app/frontend_admin/admin_member
 import { AdminBlacklistApiResponseSchema } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
 import { apiFetch } from '@/lib/api';
-import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
-
-export class AdminBlacklistApiContractMissingError extends Error {
-  constructor() {
-    super('Blacklist API endpoint/response contract is not supplied; no request was sent.');
-    this.name = 'AdminBlacklistApiContractMissingError';
-  }
-}
+import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
 /** Maps only schema-supported fields; absent or blank display data is shown as unknown. */
 export function nonBlankAdminBlacklistDisplayValue(value: string | undefined): string { return value?.trim() || '—'; }
@@ -63,15 +56,15 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
 
 export async function fetchAdminBlacklist(branchId?: string, opts?: { limit?: number }): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
-  if (!endpoint) throw new AdminBlacklistApiContractMissingError();
   const qs = new URLSearchParams();
   if (opts?.limit) qs.set('limit', String(opts.limit));
   if (branchId && branchId.toUpperCase() !== 'ALL') qs.set('branchId', branchId);
   const querySuffix = qs.toString() ? `?${qs.toString()}` : '';
   const raw = await apiFetch<unknown>(`${endpoint}${querySuffix}`);
   if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
-    const msg = (raw as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : 'Failed to load blacklist records.');
+    const errObj = raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string };
+    const msg = typeof errObj.message === 'string' && errObj.message.trim().length > 0 ? errObj.message : 'Failed to load blacklist records.';
+    throw new ApiResponseError(msg, { errorCode: errObj.errorCode, statusCode: errObj.statusCode, requestId: errObj.requestId });
   }
   const payload = parseApiResponseData(
     normalizeArrayEnvelope(raw),
@@ -101,29 +94,27 @@ export async function createAdminBlacklistEntry(payload: {
   incidentNotes?: string;
 }, idempotencyKey: string): Promise<AdminBlacklistRecord> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
-  if (!endpoint) throw new AdminBlacklistApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
+  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(endpoint, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to create blacklist entry');
+    throw new ApiResponseError(res.message || 'Failed to create blacklist entry', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
   }
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapBlacklistRecord(data);
 }
 
 export async function revokeAdminBlacklistEntry(id: string, pardonReason: string | undefined, idempotencyKey: string): Promise<void> {
-  const detailFn = ADMIN_MEMBERS_BLACKLIST_API.DETAIL;
-  if (!detailFn) throw new AdminBlacklistApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; message?: string }>(`${detailFn(id)}/revoke`, {
+  const endpoint = ADMIN_MEMBERS_BLACKLIST_API.REVOKE(id);
+  const res = await apiFetch<{ success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(endpoint, {
     method: 'PATCH',
     idempotencyKey,
     body: JSON.stringify({ pardonReason: pardonReason?.trim() || 'Administrative pardon' }),
   });
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw new Error(res.message || 'Failed to revoke blacklist entry');
+    throw new ApiResponseError(res.message || 'Failed to revoke blacklist entry', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
   }
 }
 

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager members alumni records.
-// FLOW: ManagerMembersAlumniRepository | ManagerMembersAlumniService -> ManagerMembersAlumniValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager members alumni records.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerMembersAlumniValidationException extends HttpException {
         message: detail ?? MANAGER_MEMBERS_ALUMNI_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerMembersAlumniForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_MEMBERS_ALUMNI_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_MEMBERS_ALUMNI_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_MEMBERS_ALUMNI_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_MEMBERS_ALUMNI_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerMembersAlumniConflictException extends HttpException {
+  readonly errorCode = MANAGER_MEMBERS_ALUMNI_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_MEMBERS_ALUMNI_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_MEMBERS_ALUMNI_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_MEMBERS_ALUMNI_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

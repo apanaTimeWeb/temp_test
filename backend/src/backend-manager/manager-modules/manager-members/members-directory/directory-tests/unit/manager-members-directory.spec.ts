@@ -1,99 +1,151 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-members-directory (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for manager-members-directory (ON_LEAVE, RBAC, seat 409, CSV, RAG, audit).
+// FLOW: npx tsx --test -> service / readRepo / writeRepo / profile.helper / mappers / guards / exceptions
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERMEMBERSDIRECTORY_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/fixtures/manager-members-directory-8states.fixture.js';
-import { createManagerMembersDirectoryHarness } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/harness/manager-members-directory.harness.js';
-import { mapManagerMembersDirectoryListToRag } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper.js';
+import type { DataSource, EntityManager } from 'typeorm';
+
+import { MANAGER_MEMBERS_DIRECTORY_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 import {
+  ManagerMembersDirectoryConflictException,
   ManagerMembersDirectoryDatabaseUnavailableException,
+  ManagerMembersDirectoryForbiddenException,
   ManagerMembersDirectoryNotFoundException,
   ManagerMembersDirectoryTransactionFailedException,
   ManagerMembersDirectoryValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
+import { mapManagerMembersDirectoryListToRag } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper.js';
+import {
+  ManagerMembersDirectoryMapper,
+  parseSafeDirectoryMinor,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory.mapper.js';
+import { ManagerMembersDirectoryReadRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-read.repository.js';
+import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory.repository.js';
+import {
+  assertValidDirDate,
+  escapeDirCsvCell,
+  normalizeDirStatus,
+  sanitizeDirText,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory-guard.helper.js';
+import { ManagerMembersDirectoryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory.service.js';
+import { MANAGERMEMBERSDIRECTORY_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/fixtures/manager-members-directory-8states.fixture.js';
+import { createManagerMembersDirectoryHarness } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-tests/harness/manager-members-directory.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BR_A = '22222222-2222-4222-8222-222222222222';
+const BR_B = '33333333-3333-4333-8333-333333333333';
+const MEM_ID = '44444444-4444-4444-8444-444444444444';
+const SEAT_OLD = '55555555-5555-4555-8555-555555555555';
+const SEAT_NEW = '66666666-6666-4666-8666-666666666666';
+const ACTOR_ID = '77777777-7777-4777-8777-777777777777';
 
-describe('ManagerMembersDirectory unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+function sampleRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: MEM_ID, branch_id: BR_A, member_code: 'SM-5', name: 'Meera', phone: '9999999999',
+    email: 'm@example.com', category: 'General', plan_name: 'Gold', status: 'ACTIVE',
+    join_date: '2026-01-01', expiry_date: '2026-12-31', seat_code: 'A-1', shift_name: 'Morning',
+    locker_code: 'L-1', address: '12 St', dob: '2000-05-10', gender: 'F', department: 'UPSC',
+    parent_phone: '8888888888', parent_email: 'p@example.com', referral_points: 10,
+    referred_by_name: 'Asha', documents: [], ...overrides,
+  };
+}
+
+function makeDs(handler: (sql: string, params?: unknown[]) => unknown) {
+  const manager = { query: async (sql: string, params?: unknown[]) => handler(sql, params) } as unknown as EntityManager;
+  return { isInitialized: true, manager, transaction: async <T>(fn: (em: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+}
+
+describe('ManagerMembersDirectory behavioral suite', () => {
+  it('maps ON_LEAVE to SUSPENDED, enforces dates/BigInt/CSV/sanitize, and dotted exceptions', () => {
     assert.equal(Object.keys(MANAGERMEMBERSDIRECTORY_8_STATES).length, 8);
-    assert.equal(MANAGERMEMBERSDIRECTORY_8_STATES.empty.total, 0);
+    assert.equal(normalizeDirStatus('ON_LEAVE'), 'SUSPENDED');
+    assert.equal(normalizeDirStatus('ALL'), undefined);
+    assert.throws(() => normalizeDirStatus('GHOST'), ManagerMembersDirectoryValidationException);
+    assert.throws(() => assertValidDirDate('2026-02-31', 'dob'), ManagerMembersDirectoryValidationException);
+    assert.equal(sanitizeDirText('<b>Meera\u0000</b>', 20), 'Meera');
+    assert.equal(escapeDirCsvCell('=CMD()'), `"'=CMD()"`);
+    assert.equal(escapeDirCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeDirCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
+    assert.equal(parseSafeDirectoryMinor('125000', 'priceMinor'), 125000);
+    assert.throws(() => parseSafeDirectoryMinor('12.5', 'priceMinor'), ManagerMembersDirectoryValidationException);
+    assert.equal(new ManagerMembersDirectoryValidationException().errorCode, 'MANAGER.MEMBERS_DIR.VALIDATION_FAILED');
+    assert.equal(new ManagerMembersDirectoryForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerMembersDirectoryConflictException().getStatus(), 409);
+    assert.equal(new ManagerMembersDirectoryNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerMembersDirectoryDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerMembersDirectoryTransactionFailedException().getStatus(), 500);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerMembersDirectoryHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('strips all PII in envelope RAG, exports tenant CSV, and propagates empty meta & 503/500', async () => {
+    const rag = mapManagerMembersDirectoryListToRag({
+      success: true,
+      data: [{ ...ManagerMembersDirectoryMapper.toDomain(sampleRow()), libraryId: LIB_ID, token: 'sec' }],
+      meta: createManagerMembersDirectoryHarness().buildMeta(1, 1, 25),
+    }) as { format: string; meta: { totalPages: number }; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.totalPages, 1);
+    for (const k of ['email', 'phone', 'name', 'smartId', 'address', 'dob', 'guardian', 'emergencyContact', 'referredBy', 'documents', 'libraryId', 'token']) {
+      assert.equal(k in rag.data[0].metadata, false);
+    }
+
+    const readRepo = new ManagerMembersDirectoryReadRepository();
+    const repo = new ManagerMembersDirectoryRepository(readRepo);
+    const svcEmpty = new ManagerMembersDirectoryService(makeDs((sql) => (sql.includes('FROM public.branches') ? [{ ok: 1 }] : sql.includes('COUNT(*)') ? [{ total: 0 }] : [])), readRepo, repo);
+    assert.equal((await svcEmpty.listMembers(LIB_ID, { status: 'ON_LEAVE', branchId: BR_A }, { actorBranchId: BR_A })).meta?.totalPages, 0);
+    await assert.rejects(() => svcEmpty.listMembers(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerMembersDirectoryForbiddenException);
+
+    const dsCsv = makeDs((sql) => (sql.includes('FROM public.libraries') ? [{ businessDate: '2026-12-21' }] : sql.includes('COUNT(*)') ? [{ total: 1 }] : [sampleRow({ name: '=SUM(1)' })]));
+    const csv = await new ManagerMembersDirectoryService(dsCsv, readRepo, repo).exportCsv(LIB_ID, {}, {});
+    assert.equal(csv.data.filename, 'manager-members-2026-12-21.csv');
+    assert.match(csv.data.csv, /"'=SUM\(1\)"/);
+
+    await assert.rejects(() => new ManagerMembersDirectoryService(undefined, readRepo, repo).listMembers(LIB_ID, {}), ManagerMembersDirectoryDatabaseUnavailableException);
+    await assert.rejects(() => new ManagerMembersDirectoryService(makeDs(() => { throw new Error('pg'); }), readRepo, repo).listMembers(LIB_ID, {}), ManagerMembersDirectoryTransactionFailedException);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerMembersDirectoryListToRag(MANAGERMEMBERSDIRECTORY_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-members-directory');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
-  });
+  it('updates status & profile with branch-scoped seat conflict (409), revision+1, and registered events', async () => {
+    const readRepo = new ManagerMembersDirectoryReadRepository();
+    const repo = new ManagerMembersDirectoryRepository(readRepo);
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerMembersDirectoryValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_MEMBERS_DIR_VALIDATION_FAILED');
+    const dsSwap = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+        return [{ id: MEM_ID, branch_id: BR_A, seat_id: SEAT_OLD, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
+      }
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_NEW, status: 'FREE' }];
+      return [sampleRow({ seat_code: 'A-2' })];
+    });
+    await repo.updateMemberProfile(dsSwap.manager, LIB_ID, MEM_ID, { seat: 'A-2' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.ok(queries.some((q) => q.sql.includes('FROM public.admin_seats') && q.sql.includes('branch_id = $2::uuid')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_MEMBERS_DIRECTORY_EVENTS.SEAT_STATUS_UPDATED));
 
-    const notFoundErr = new ManagerMembersDirectoryNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_MEMBERS_DIR_NOT_FOUND');
+    const dsBusy = makeDs((sql) => {
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEM_ID, branch_id: BR_A, seat_id: SEAT_OLD, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
+      return [{ id: SEAT_NEW, status: 'OCCUPIED' }];
+    });
+    await assert.rejects(() => repo.updateMemberProfile(dsBusy.manager, LIB_ID, MEM_ID, { seat: 'A-2' }, { actorBranchId: BR_A }), ManagerMembersDirectoryConflictException);
+    const dsCross = makeDs(() => [{ id: MEM_ID, branch_id: BR_B, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }]);
+    await assert.rejects(() => repo.updateMemberStatus(dsCross.manager, LIB_ID, MEM_ID, { status: 'SUSPENDED', expiryDate: null, releaseSeat: false }, { actorBranchId: BR_A }), ManagerMembersDirectoryForbiddenException);
 
-    const dbErr = new ManagerMembersDirectoryDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_MEMBERS_DIR_DB_UNAVAILABLE');
-
-    const txErr = new ManagerMembersDirectoryTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_MEMBERS_DIR_TX_FAILED');
-  });
-
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'directory-controllers/manager-members-directory-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'directory-controllers/manager-members-directory-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'directory-dto/manager-members-directory.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'directory-repositories/manager-members-directory.repository.ts'),
-      'utf8',
-    );
-
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.match(queryCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
-
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@MaxLength\(120\)/);
-    assert.match(dtoSrc, /@MaxLength\(255\)/);
-
-    assert.match(repoSrc, /s\.library_id = m\.library_id/);
-    assert.match(repoSrc, /sh\.library_id = m\.library_id/);
-    assert.match(repoSrc, /lk\.library_id = m\.library_id/);
-    assert.match(repoSrc, /ref\.library_id = m\.library_id/);
-    assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
-    assert.match(repoSrc, /FOR UPDATE/);
+    // Regression: TypeORM returns [rows, affectedCount] tuple for UPDATE ... RETURNING.
+    const depId = '88888888-8888-4888-8888-888888888888';
+    const gradQueries: Array<{ sql: string; params?: unknown[] }> = [];
+    const dsGrad = makeDs((sql, params) => {
+      gradQueries.push({ sql, params });
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+        return [{ id: MEM_ID, branch_id: BR_A, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
+      }
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId }], 1];
+      return [sampleRow({ status: 'EXPIRED' })];
+    });
+    await repo.graduateMember(dsGrad.manager, LIB_ID, MEM_ID, {
+      leftDate: '2026-12-21', duration: '12 Months', exam: 'UPSC', alumniStatus: 'CLEARED_EXAM',
+      designation: 'IAS', testimonial: null, depositStatus: 'REFUNDED', depositAmountMinor: 50000, releaseSeat: true,
+    }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    const depOutbox = gradQueries.find((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED);
+    assert.equal(depOutbox?.params?.[3], depId);
   });
 });

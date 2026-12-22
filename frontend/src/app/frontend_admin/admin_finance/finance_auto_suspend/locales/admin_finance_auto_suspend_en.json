@@ -72,6 +72,8 @@
     "ACTION_RESTORE": "Restore",
     "ACTION_GATE_TEST": "Simulate Turnstile Gate QR Scan for {name}",
     "SENT_PREFIX": "Sent",
-    "EMPTY_SUBTITLE": "Try adjusting your search criteria or shift filters."
+    "EMPTY_SUBTITLE": "Try adjusting your search criteria or shift filters.",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }

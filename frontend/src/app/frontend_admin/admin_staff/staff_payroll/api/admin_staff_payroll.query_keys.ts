@@ -1,5 +1,17 @@
 export interface AdminStaffPayrollQueryScope {
-  branchId?: string;
+  role?: string | null;
+  libraryId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}
+
+export function buildStaffPayrollScopeKey(scope: AdminStaffPayrollQueryScope = {}): string {
+  return [
+    scope.role ?? 'admin',
+    scope.libraryId ?? '',
+    scope.branchId ?? 'all',
+    scope.userId ?? '',
+  ].join('|');
 }
 
 export const ADMIN_STAFF_PAYROLL_QUERY_KEYS = {
@@ -8,6 +20,11 @@ export const ADMIN_STAFF_PAYROLL_QUERY_KEYS = {
   list: (scope: AdminStaffPayrollQueryScope = {}) =>
     [
       ...ADMIN_STAFF_PAYROLL_QUERY_KEYS.lists(),
-      scope.branchId ?? 'all',
+      {
+        role: scope.role ?? 'admin',
+        libraryId: scope.libraryId ?? null,
+        branchId: scope.branchId ?? 'all',
+        userId: scope.userId ?? null,
+      },
     ] as const,
 };

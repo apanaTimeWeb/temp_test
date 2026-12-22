@@ -1,1 +1,9 @@
-{}
+{
+  "ADMIN.ASSETS.VALIDATION_FAILED": "Asset details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
+  "ADMIN.ASSETS.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
+  "ADMIN.ASSETS.FORBIDDEN": "Is asset action ke liye aapke paas zaroori role permission nahi hai.",
+  "ADMIN.ASSETS.NOT_FOUND": "Requested asset ya branch is library mein nahi mila.",
+  "ADMIN.ASSETS.CONFLICT": "Yeh asset code is library mein pehle se exist karta hai.",
+  "ADMIN.ASSETS.DATABASE_UNAVAILABLE": "Asset database abhi unavailable hai. Kripya thodi der baad try karein.",
+  "ADMIN.ASSETS.TRANSACTION_FAILED": "Asset operation save nahi ho saka. Kripya dobara koshish karein."
+}

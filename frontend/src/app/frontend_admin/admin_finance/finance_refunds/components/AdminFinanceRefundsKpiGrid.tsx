@@ -51,7 +51,7 @@ export function AdminFinanceRefundsKpiGrid({
       footer: t('KPI_READY'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
-      iconCls: 'border-border-focus bg-primary-subtle text-primary',
+      iconCls: 'border-border-focus bg-primary-subtle text-primary-text',
       stroke: 'var(--chart-primary)',
       Icon: CheckCircle2,
     },

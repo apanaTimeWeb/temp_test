@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Typed API client for libraries_overview wired to backend /api/v1/superadmin/libraries/directory.
+// RESPONSIBILITY: Typed API client for libraries_overview wired 1:1 to /api/v1/superadmin/libraries/directory.
 // FLOW: Feature caller -> superadmin_libraries_overview.api.ts -> apiFetch -> backend LibraryDirectory controllers
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_LIBRARIES_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
@@ -37,14 +37,14 @@ export async function fetchLibraryPlans(): Promise<ApiResponse<unknown[]>> {
 }
 
 export async function fetchLibraryOrganization(libraryId: string): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.organization(libraryId), { method: 'GET' });
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.organization(libraryId), { method: 'GET' });
 }
 
 export async function createLibraryDirectoryEntry(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.create, {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.create, {
     method: 'POST',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -58,7 +58,7 @@ export async function updateLibraryDirectoryEntry(
   idempotencyKey: string,
   ifMatchRevision: number,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.replace(id), {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.replace(id), {
     method: 'PUT',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -72,7 +72,7 @@ export async function updateLibraryStatus(
   idempotencyKey: string,
   ifMatchRevision: number,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.setStatus(id), {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.setStatus(id), {
     method: 'PUT',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -86,7 +86,7 @@ export async function updateLibrarySettings(
   idempotencyKey: string,
   ifMatchRevision: number,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.setSettings(id), {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.setSettings(id), {
     method: 'PUT',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -99,7 +99,7 @@ export async function createLibraryAdminAccount(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.createAdminAccount(libraryId), {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.createAdminAccount(libraryId), {
     method: 'POST',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -112,7 +112,7 @@ export async function startLibraryImpersonation(
   payload: { reason: string; ticketRef?: string },
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.impersonate(libraryId), {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.impersonate(libraryId), {
     method: 'POST',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -125,7 +125,7 @@ export async function deleteLibraryDirectoryEntry(
   idempotencyKey: string,
   ifMatchRevision?: number,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.delete(id), {
+  return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.delete(id), {
     method: 'DELETE',
     idempotencyKey,
     headers: {

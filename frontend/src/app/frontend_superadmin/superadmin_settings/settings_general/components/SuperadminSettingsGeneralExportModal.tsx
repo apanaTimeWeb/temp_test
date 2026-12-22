@@ -43,7 +43,13 @@ export function SuperadminSettingsGeneralExportModal({
 
   if (!isOpen) return null;
 
-  const jsonString = JSON.stringify(currentValues, null, 2);
+  const sanitizedSnapshot = {
+    ...currentValues,
+    maintenance: currentValues.maintenance
+      ? { ...currentValues.maintenance, emergencyBypassKey: currentValues.maintenance.emergencyBypassKey ? '[REDACTED]' : '' }
+      : currentValues.maintenance,
+  };
+  const jsonString = JSON.stringify(sanitizedSnapshot, null, 2);
 
   const handleCopy = async () => {
     try {
@@ -78,11 +84,11 @@ export function SuperadminSettingsGeneralExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
     >
       <div
         ref={modalRef}
-        className="rounded-2xl border border-border bg-card max-w-xl w-full p-6 shadow-dialog flex flex-col gap-4 text-text-primary max-h-[85vh]"
+        className="rounded-2xl border border-border bg-overlay max-w-xl w-full p-6 shadow-dialog flex flex-col gap-4 text-text-primary max-h-[85vh]"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">

@@ -11,8 +11,6 @@ export const ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG: AdminFinanceAutoSuspendC
   manualRestores: 0,
 };
 
-const VALID_SHIFTS = new Set(['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day']);
-
 export function mapSuspendedMemberRow(
   r: Record<string, unknown>,
   idx: number,
@@ -21,7 +19,7 @@ export function mapSuspendedMemberRow(
 ): AdminFinanceAutoSuspendSuspendedStudent {
   const numericId = typeof r.id === 'number' ? r.id : idx + 1;
   if (r.id !== undefined) uuidMap[numericId] = String(r.id);
-  const shiftStr = String(r.shiftName ?? r.shift ?? 'Morning');
+  const shiftStr = String(r.shiftName ?? r.shift ?? '').trim();
   return {
     id: numericId,
     studentId: numericId,
@@ -37,7 +35,7 @@ export function mapSuspendedMemberRow(
     ),
     phone: typeof r.phone === 'string' ? r.phone : '',
     seat: r.seatNumber ? String(r.seatNumber) : '—',
-    shift: VALID_SHIFTS.has(shiftStr) ? (shiftStr as AdminFinanceAutoSuspendSuspendedStudent['shift']) : 'Morning',
+    shift: shiftStr || '—',
     branchId: typeof r.branchId === 'string' && r.branchId.trim() ? r.branchId : undefined,
     branch: displayValue(typeof r.branchName === 'string' ? r.branchName : selectedBranchName ?? null),
     duesAmount: Number(r.duesAmount ?? r.dueAmount ?? 0),

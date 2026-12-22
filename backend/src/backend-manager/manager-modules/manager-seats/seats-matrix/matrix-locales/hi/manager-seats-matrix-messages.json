@@ -1,5 +1,14 @@
 {
   "messages": {
-    "manager_seats_matrix": {}
+    "manager_seats_matrix": {
+      "MANAGER.SEATS_MATRIX.LOADED": "Seat matrix safaltapoorvak load hua.",
+      "MANAGER.SEATS_MATRIX.ALLOCATIONS_LISTED": "Active seat allocations list load hui.",
+      "MANAGER.SEATS_MATRIX.CANDIDATES_LISTED": "Eligible students ki list load hui.",
+      "MANAGER.SEATS_MATRIX.CREATED": "Nayi seat safaltapoorvak banayi gayi.",
+      "MANAGER.SEATS_MATRIX.ALLOCATED": "Seat member ko safaltapoorvak allot hui.",
+      "MANAGER.SEATS_MATRIX.SWAPPED": "Seats safaltapoorvak swap ya shift ki gayi.",
+      "MANAGER.SEATS_MATRIX.UPDATED": "Seat ki details safaltapoorvak update hui.",
+      "MANAGER.SEATS_MATRIX.RELEASED": "Seat safaltapoorvak khali ki gayi."
+    }
   }
 }

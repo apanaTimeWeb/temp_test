@@ -73,7 +73,9 @@
       "RUN_NOW": "अभी चलाएँ",
       "PING_ALL_SERVICES": "सभी सेवाओं को पिंग करें",
       "RESTART_SERVICE": "पुनः प्रारंभ करें",
-      "INSPECT_SERVICE": "निरीक्षण करें"
+      "INSPECT_SERVICE": "निरीक्षण करें",
+      "HEALTH_LOAD_ERROR": "अभी सिस्टम स्वास्थ्य अवलोकन लोड नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+      "HEALTH_ACTION_ERROR": "अनुरोधित संचालन कार्रवाई पूरी नहीं हो सकी। कृपया पुनः प्रयास करें।"
     }
   },
   "SUPERADMIN_AUDIT_LOGS": {

@@ -60,7 +60,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
                         type="button"
                         onClick={() => changeSort(field)}
                         className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
-                        aria-label={`Sort by ${column.headerName ?? field}, currently ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'unsorted'}`}
+                        aria-label={`Sort by ${column.headerName ?? field}, currently ${isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'unsorted'}`}
                       >
                         <span>{column.headerName}</span>
                         {isActive ? (

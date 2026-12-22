@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for member directory.
-// FLOW: AdminMembersDirectoryService -> AdminMembersDirectoryValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions for member directory with canonical errorCode and messageKey.
+// FLOW: AdminMembersDirectoryService | repositories -> exceptions -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -7,35 +7,51 @@ import { ADMIN_MEMBERS_DIRECTORY_ERRORS } from '@/backend-admin/admin-modules/ad
 
 export class AdminMembersDirectoryValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED.errorCode;
-  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
-    super({ error: ADMIN_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED.error, errorCode: ADMIN_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED.errorCode, message: detail ?? ADMIN_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED.messageKey, ...(fieldErrors ? { fieldErrors } : {}) }, HttpStatus.BAD_REQUEST);
+  constructor(detail?: string, validationErrors?: Array<{ field: string; message: string }>) {
+    const spec = ADMIN_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey, ...(validationErrors && validationErrors.length > 0 ? { validationErrors } : {}) },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class AdminMembersDirectoryUnauthorizedException extends HttpException {
+  readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.UNAUTHORIZED.errorCode;
+  constructor(detail?: string) {
+    const spec = ADMIN_MEMBERS_DIRECTORY_ERRORS.UNAUTHORIZED;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.UNAUTHORIZED);
   }
 }
 
 export class AdminMembersDirectoryNotFoundException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.NOT_FOUND.errorCode;
-  constructor() {
-    super({ error: ADMIN_MEMBERS_DIRECTORY_ERRORS.NOT_FOUND.error, errorCode: ADMIN_MEMBERS_DIRECTORY_ERRORS.NOT_FOUND.errorCode, message: 'ADMIN.MEMBERS_DIRECTORY.NOT_FOUND' }, HttpStatus.NOT_FOUND);
+  constructor(detail?: string) {
+    const spec = ADMIN_MEMBERS_DIRECTORY_ERRORS.NOT_FOUND;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.NOT_FOUND);
   }
 }
 
 export class AdminMembersDirectoryConflictException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.CONFLICT.errorCode;
-  constructor() {
-    super({ error: ADMIN_MEMBERS_DIRECTORY_ERRORS.CONFLICT.error, errorCode: ADMIN_MEMBERS_DIRECTORY_ERRORS.CONFLICT.errorCode, message: 'ADMIN.MEMBERS_DIRECTORY.CONFLICT' }, HttpStatus.CONFLICT);
+  constructor(detail?: string) {
+    const spec = ADMIN_MEMBERS_DIRECTORY_ERRORS.CONFLICT;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.CONFLICT);
   }
 }
 
 export class AdminMembersDirectoryDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {
-    super({ error: ADMIN_MEMBERS_DIRECTORY_ERRORS.DATABASE_UNAVAILABLE.error, errorCode: ADMIN_MEMBERS_DIRECTORY_ERRORS.DATABASE_UNAVAILABLE.errorCode, message: 'ADMIN.MEMBERS_DIRECTORY.DATABASE_UNAVAILABLE' }, HttpStatus.SERVICE_UNAVAILABLE);
+    const spec = ADMIN_MEMBERS_DIRECTORY_ERRORS.DATABASE_UNAVAILABLE;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey }, HttpStatus.SERVICE_UNAVAILABLE);
   }
 }
 
 export class AdminMembersDirectoryTransactionFailedException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.TRANSACTION_FAILED.errorCode;
   constructor() {
-    super({ error: ADMIN_MEMBERS_DIRECTORY_ERRORS.TRANSACTION_FAILED.error, errorCode: ADMIN_MEMBERS_DIRECTORY_ERRORS.TRANSACTION_FAILED.errorCode, message: 'ADMIN.MEMBERS_DIRECTORY.TRANSACTION_FAILED' }, HttpStatus.INTERNAL_SERVER_ERROR);
+    const spec = ADMIN_MEMBERS_DIRECTORY_ERRORS.TRANSACTION_FAILED;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey }, HttpStatus.INTERNAL_SERVER_ERROR);
   }
 }

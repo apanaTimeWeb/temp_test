@@ -97,12 +97,12 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
                   {opt.label}
                 </span>
                 {isDuesOption && studentHasDues && (
-                  <span className="fin-badge fin-badge--danger text-micro px-1 py-0">
+                  <span className="fin-badge fin-badge--danger text-xs px-1 py-0">
                     {formatCollectFeeInr(studentDueMajor)}
                   </span>
                 )}
               </div>
-              <div className="text-micro text-text-secondary mt-1 leading-snug">{opt.description}</div>
+              <div className="text-xs text-text-secondary mt-1 leading-snug">{opt.description}</div>
             </button>
           );
         })}
@@ -128,7 +128,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
 
         {collectionType === 'monthly' && (() => {
           const cycleMonths = Math.max(1, Number(monthsToRenew) || 1);
-          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : (STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200);
+          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : (STANDARD_CYCLE_AMOUNTS[monthsToRenew] ?? 0);
           return (
             <div className="space-y-1">
               <div className="text-text-primary font-medium flex items-center gap-1.5">
@@ -157,7 +157,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
           <div className="text-text-primary font-medium flex items-center gap-1.5">
             <Scale size={14} className="shrink-0 text-warning" />
             <span>
-              Auto-fetched Overdue Fine: <strong>{formatCollectFeeInr(200, true)}</strong>. This records late fee clearance only and will not extend desk validity.
+              Late fee clearance only — this will not extend desk validity. Enter the assessed fine amount to settle open penalties.
             </span>
           </div>
         )}
@@ -169,7 +169,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               <span>Partial Payment Mode Active: Settle part of the target amount (Target: {formatCollectFeeInr(targetReconciliationAmount)}).</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-micro text-text-secondary">Quick amounts:</span>
+              <span className="text-xs text-text-secondary">Quick amounts:</span>
               {quickChips.map((chipVal) => (
                 <button
                   type="button"
@@ -190,9 +190,9 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
 
         {collectionType === 'locker' && (
           <div className="text-text-primary font-medium flex items-center gap-1.5">
-            <Archive size={14} className="shrink-0 text-accent" />
+            <Archive size={14} className="shrink-0 text-primary-text" />
             <span>
-              Auto-fetched Locker Fee: <strong>{formatCollectFeeInr(400, true)}</strong> for monthly locker allocation.
+              Monthly locker allocation fee collection — enter the configured locker fee amount for this branch.
             </span>
           </div>
         )}

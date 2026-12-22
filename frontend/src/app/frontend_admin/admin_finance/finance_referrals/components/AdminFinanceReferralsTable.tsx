@@ -55,15 +55,15 @@ export function AdminFinanceReferralsTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -82,8 +82,8 @@ export function AdminFinanceReferralsTable({
           ))
         ) : filteredCount === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary">👥</div>
-            <p className="text-section-title font-semibold text-text-primary">{t('EMPTY')}</p>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">👥</div>
+            <p className="text-base font-semibold text-text-primary">{t('EMPTY')}</p>
           </div>
         ) : (
           paginatedReferrers.map((r, idx) => {
@@ -123,7 +123,7 @@ export function AdminFinanceReferralsTable({
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => onToggleExpand(isExpanded ? null : r.id)}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary cursor-pointer"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary-text cursor-pointer"
                   >
                     {isExpanded ? '▲' : '▼'} {t(isExpanded ? 'COLLAPSE_STUDENTS' : 'EXPAND_STUDENTS')} ({r.referredNames.length})
                   </button>
@@ -131,7 +131,7 @@ export function AdminFinanceReferralsTable({
                     <button
                       type="button"
                       onClick={() => onViewVoucher(r)}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary cursor-pointer"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary-text cursor-pointer"
                     >
                       <Receipt size={14} aria-hidden="true" />
                       <span>{t('VOUCHER')}</span>
@@ -151,7 +151,7 @@ export function AdminFinanceReferralsTable({
                 {isExpanded ? (
                   <div className="flex flex-wrap gap-1 pt-1">
                     {r.referredNames.map((name: string) => (
-                      <span key={name} className="inline-flex min-h-6 items-center rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold text-primary">
+                      <span key={name} className="inline-flex min-h-6 items-center rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
                         {name}
                       </span>
                     ))}
@@ -192,8 +192,8 @@ export function AdminFinanceReferralsTable({
             <tr>
               <td colSpan={8}>
                 <div data-testid="admin_finance-page-state-001" className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center">
-                  <div data-testid="admin_finance-page-state-002" className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary">👥</div>
-                  <p data-testid="admin_finance-page-state-003" className="text-section-title font-semibold text-text-primary">{t('EMPTY')}</p>
+                  <div data-testid="admin_finance-page-state-002" className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">👥</div>
+                  <p data-testid="admin_finance-page-state-003" className="text-base font-semibold text-text-primary">{t('EMPTY')}</p>
                 </div>
               </td>
             </tr>
@@ -215,7 +215,7 @@ export function AdminFinanceReferralsTable({
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <div className="text-body font-semibold text-text-primary">{r.name}</div>
+                    <div className="text-sm font-semibold text-text-primary">{r.name}</div>
                     <div className="text-caption text-text-secondary font-mono">{r.smartId}</div>
                   </td>
                   <td className="py-3 px-4">
@@ -223,7 +223,7 @@ export function AdminFinanceReferralsTable({
                       type="button"
                       data-testid={`admin_finance-referral-expand-${r.id}`}
                       aria-expanded={isExpanded}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                       onClick={() => onToggleExpand(isExpanded ? null : r.id)}
                     >
                       {isExpanded ? '▲' : '▼'} {t(isExpanded ? 'COLLAPSE_STUDENTS' : 'EXPAND_STUDENTS')} ({r.referredNames.length})
@@ -231,24 +231,24 @@ export function AdminFinanceReferralsTable({
                     {isExpanded && (
                       <div className="flex flex-wrap gap-1 mt-2">
                         {r.referredNames.map((name: string) => (
-                          <span data-testid="admin_finance-page-state-005" key={name} className="inline-flex min-h-6 items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-primary">
+                          <span data-testid="admin_finance-page-state-005" key={name} className="inline-flex min-h-6 items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-primary-text">
                             {name}
                           </span>
                         ))}
                       </div>
                     )}
                   </td>
-                  <td className="py-3 px-4 text-center font-bold text-body text-text-primary font-mono">{r.referredNames.length}</td>
+                  <td className="py-3 px-4 text-center font-bold text-sm text-text-primary font-mono">{r.referredNames.length}</td>
                   <td className="py-3 px-4 text-right text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right text-body text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right font-bold text-body text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-right text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-right font-bold text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
                       {r.redeemed > 0 && onViewVoucher && (
                         <button
                           type="button"
                           onClick={() => onViewVoucher(r)}
-                          className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border-focus bg-primary-subtle hover:opacity-90 px-2.5 py-1 text-xs font-semibold text-primary motion-safe:transition-opacity shadow-card cursor-pointer"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border-focus bg-primary-subtle hover:opacity-90 px-2.5 py-1 text-xs font-semibold text-primary-text motion-safe:transition-opacity shadow-card cursor-pointer"
                           title="View & Print Payout Voucher / Credit Note"
                           aria-label={`View payout voucher for ${r.name}`}
                         >
@@ -268,7 +268,7 @@ export function AdminFinanceReferralsTable({
                           <span>{t('REDEEM')}</span>
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-micro font-medium text-text-secondary">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                           <CheckCircle2 size={11} className="text-success-text" aria-hidden="true" /> {t('SETTLED')}
                         </span>
                       )}

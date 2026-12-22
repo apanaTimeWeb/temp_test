@@ -1,6 +1,7 @@
 import { ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { z } from 'zod';
 
@@ -18,6 +19,7 @@ const RawSeatGapRowSchema = z.object({
 }).passthrough();
 
 const RawSeatGapPayloadSchema = z.object({
+  currency: z.string().min(3).max(3).optional(),
   rows: z.array(RawSeatGapRowSchema).optional(),
 }).passthrough();
 
@@ -54,7 +56,12 @@ export async function fetchAdminSeatGapReport(params?: {
 
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load seat gap report');
+    throw new ApiResponseError(res.message || 'Failed to load seat gap report', {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+      validationErrors: res.validationErrors,
+    });
   }
 
   const parsed = RawSeatGapPayloadSchema.safeParse(res.data);
@@ -62,16 +69,21 @@ export async function fetchAdminSeatGapReport(params?: {
     throw new Error('Invalid seat gap report payload returned from server.');
   }
 
+  const reportCurrency = parsed.data.currency?.trim().toUpperCase() || 'INR';
+
   return (parsed.data.rows ?? []).map((r) => {
     const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
-    const revLossMinor = Number(r.revenueLossMinor ?? 0);
+    const revLossMinor = typeof r.revenueLossMinor === 'number' && Number.isFinite(r.revenueLossMinor) ? r.revenueLossMinor : 0;
+    const gapDays = typeof r.gapDays === 'number' && Number.isFinite(r.gapDays) ? r.gapDays : 0;
     return {
+      seatId: r.seatId !== undefined ? String(r.seatId) : undefined,
       seatNo: displayValue(r.seatCode ?? r.seatId),
       floor: displayValue(r.floorLabel),
-      shift: displayValue(r.shiftName, 'Morning') as AdminAccountingSeatGapRow['shift'],
+      shift: displayValue(r.shiftName, 'Unassigned'),
       lastOccupied: lastOcc,
-      gapDays: Number(r.gapDays ?? 0),
+      gapDays,
       revenueLoss: Math.round(revLossMinor),
+      currency: reportCurrency,
       status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
       branch: r.branchName ? String(r.branchName) : undefined,
     };

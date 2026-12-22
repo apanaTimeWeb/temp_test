@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_assets_register": {}
+    "manager_assets_register": {
+      "listed": "Assets safalta se load ho gaye.",
+      "exported": "Assets CSV safalta se export ho gaya.",
+      "created": "Asset safalta se register ho gaya.",
+      "updated": "Asset safalta se update ho gaya.",
+      "deleted": "Asset safalta se delete ho gaya."
+    }
   }
 }

@@ -2,7 +2,9 @@
 
 # Manager Navigation Forbidden Boundaries
 
-- Do not place feature business components, hooks, API clients, schemas, stores, fixtures, or business tests in this shell module.
+- Do not shadow `@/components/ui/*` in `contracts/host-stubs.d.ts` (keep only approved infra contracts: `api`, `logger`, `display_value`, `auth`, `browserStorage`, `ThemeToggle`).
+- Do not add `@media print`, `body * { visibility: hidden; }`, `#student-id-card-print`, or sibling business selectors into `ManagerNavigationNavigationManager_navigation.css` (enforced by all sibling `ShellPrintBoundary.test.ts` suites).
+- Verified backend endpoints (4 total): `GET /navigation/notifications`, `PATCH /navigation/notifications/:id/read`, `POST /navigation/notifications/clear-all`, `GET /navigation/profile`.
 - Do not recreate business behavior owned by sibling modules.
 - Do not introduce role-wide business buckets.
 - Do not hardcode feature navigation paths in shell components; use `constants/ManagerNavigationNavigationConstants.ts`.

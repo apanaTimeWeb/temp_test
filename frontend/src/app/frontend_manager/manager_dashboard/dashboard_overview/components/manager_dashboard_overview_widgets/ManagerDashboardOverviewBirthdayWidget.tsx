@@ -19,11 +19,17 @@ export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: Manag
   const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
 
   const handleSendWish = (student: ManagerDashboardOverviewBirthdayStudent) => {
-    const greeting = encodeURIComponent(
-      tManagerUi('birthdays_wish_sent', { name: student.name }),
-    );
     let digits = (student.phone || '').replace(/\D/g, '');
     if (digits.length === LEADING_ZERO_LEN && digits.startsWith('0')) digits = digits.slice(1);
+    if (digits.length < LOCAL_PHONE_LEN) {
+      toast.error(tManagerUi('birthdays_invalid_phone', { name: student.name }), {
+        id: `manager-birthday-invalid-phone-${student.id}`,
+      });
+      return;
+    }
+    const greeting = encodeURIComponent(
+      tManagerUi('birthdays_greeting_message', { name: student.name }),
+    );
     const targetPhone = digits.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${digits}` : digits;
     const popup = window.open(`https://wa.me/${targetPhone}?text=${greeting}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;

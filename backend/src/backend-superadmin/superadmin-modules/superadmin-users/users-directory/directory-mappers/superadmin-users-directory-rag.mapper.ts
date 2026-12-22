@@ -17,6 +17,10 @@ export interface SuperadminUsersDirectoryRagDocument {
   };
 }
 
+function sanitizeRagCell(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\|/g, '/').trim();
+}
+
 @Injectable()
 export class SuperadminUsersDirectoryRagMapper {
   toRagDocument(
@@ -30,7 +34,7 @@ export class SuperadminUsersDirectoryRagMapper {
     ];
     for (const u of dir.items) {
       lines.push(
-        `- [${u.username}] ${u.name} (${u.role}) | Branch: ${u.branch} | 2FA: ${u.twoFactor} | Status: ${u.status}`,
+        `- [${sanitizeRagCell(u.username)}] ${sanitizeRagCell(u.name)} (${sanitizeRagCell(u.role)}) | Branch: ${sanitizeRagCell(u.branch)} | 2FA: ${u.twoFactor} | Status: ${sanitizeRagCell(u.status)}`,
       );
     }
     return {

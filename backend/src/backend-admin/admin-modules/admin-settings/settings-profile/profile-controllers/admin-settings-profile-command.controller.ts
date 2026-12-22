@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin profile settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsProfileCommandController -> AdminSettingsProfileService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -19,6 +19,22 @@ import {
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSettingsProfileActor } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
+
+interface AuthenticatedProfileRequest {
+  readonly user?: {
+    readonly actorId?: string;
+    readonly sub?: string;
+    readonly role?: string;
+    readonly roles?: string[];
+  };
+}
+
+function extractActor(req?: AuthenticatedProfileRequest): AdminSettingsProfileActor {
+  const actorId = req?.user?.actorId ?? req?.user?.sub;
+  const actorRole = req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN;
+  return { actorId, actorRole };
+}
 
 @ApiTags('Admin Settings - Profile')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -33,41 +49,52 @@ export class AdminSettingsProfileCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Update admin library profile settings' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid profile update payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Profile settings conflict' })
   updateProfile(
     @AdminTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedProfileRequest,
     @Body() body: AdminSettingsProfileUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
-    return this.service.updateProfile(libraryId, body);
+    return this.service.updateProfile(libraryId, body, extractActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch('password')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Change authenticated admin password (clears temporary password flag)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Password updated successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid password payload or incorrect current password' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
   changePassword(
-    @Req() req: { user?: { actorId?: string; sub?: string } },
+    @AdminTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedProfileRequest,
     @Body() body: AdminSettingsProfileChangePasswordDto,
   ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
-    const userId = req.user?.actorId ?? req.user?.sub;
-    return this.service.changePassword(userId, body);
+    return this.service.changePassword(extractActor(req), body, libraryId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Delete('sessions/:sessionId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Revoke a specific session owned by the authenticated admin account' })
   @ApiParam({ name: 'sessionId', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Session revoked successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid sessionId UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Active session not found' })
   revokeSession(
-    @Req() req: { user?: { actorId?: string; sub?: string } },
-    @Param('sessionId') sessionId: string,
+    @AdminTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedProfileRequest,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    const userId = req.user?.actorId ?? req.user?.sub;
-    return this.service.revokeSession(userId, sessionId);
+    return this.service.revokeSession(extractActor(req), sessionId, libraryId);
   }
 }

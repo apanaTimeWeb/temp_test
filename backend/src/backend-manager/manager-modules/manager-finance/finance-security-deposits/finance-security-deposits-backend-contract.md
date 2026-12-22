@@ -1,79 +1,22 @@
-# Manager finance-security-deposits Frozen API & Event Contract
+# Backend Contract: finance-security-deposits
 
-Base path: `/api/v1/manager/finance/security-deposits` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
+## Base Path
+`/api/v1/manager/finance/security-deposits`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/manager/finance/security-deposits/:id/deduct`
-- **Handler**: `ManagerFinanceSecurityDepositsCommandController.deductDeposit` → `ManagerFinanceSecurityDepositsService.deductDeposit()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerSecurityDepositsQueryDto` (manager-finance-security-deposits.dto.ts): `branchId`, `status`
-  - `RefundManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): `mode`, `reason`
-  - `DeductManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Endpoints (4/4)
+1. `GET /api/v1/manager/finance/security-deposits`
+   - Query: `branchId?` (UUID), `status?` (`HELD | REFUNDED | FORFEITED | ALL`), `search?` (`<=100`), `page?`, `limit?` (`<=100`), `format?` (`json | rag`)
+   - Response: `ApiSuccess<ManagerFinanceSecurityDepositDomain[]>` with `meta: PaginationMeta` (or envelope-wrapped PII-stripped RAG).
+2. `GET /api/v1/manager/finance/security-deposits/export-csv`
+   - Response: `ApiSuccess<{ filename, csv, count }>` (bounded `1000` rows, formula-safe CSV, tenant date filename).
+3. `POST /api/v1/manager/finance/security-deposits/:id/deduct` (`Idempotency-Key`)
+   - Body: `deductionAmountMinor` (`1..1000000000`), `reason` (`1..255`)
+   - Response: `ApiSuccess<ManagerFinanceSecurityDepositDomain>`
+4. `POST /api/v1/manager/finance/security-deposits/:id/refund` (`Idempotency-Key`)
+   - Body: `mode?` (`CASH | UPI | CARD | BANK | BANK_TRANSFER->BANK`), `reason?` (`<=255`)
+   - Response: `ApiSuccess<ManagerFinanceSecurityDepositDomain>`
 
-### 2. `POST /api/v1/manager/finance/security-deposits/:id/refund`
-- **Handler**: `ManagerFinanceSecurityDepositsCommandController.refundDeposit` → `ManagerFinanceSecurityDepositsService.refundDeposit()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerSecurityDepositsQueryDto` (manager-finance-security-deposits.dto.ts): `branchId`, `status`
-  - `RefundManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): `mode`, `reason`
-  - `DeductManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 3. `GET /api/v1/manager/finance/security-deposits`
-- **Handler**: `ManagerFinanceSecurityDepositsQueryController.listDeposits` → `ManagerFinanceSecurityDepositsService.listDeposits()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerSecurityDepositsQueryDto` (manager-finance-security-deposits.dto.ts): `branchId`, `status`
-  - `RefundManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): `mode`, `reason`
-  - `DeductManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 4. `GET /api/v1/manager/finance/security-deposits/export-csv`
-- **Handler**: `ManagerFinanceSecurityDepositsQueryController.exportCsv` → `ManagerFinanceSecurityDepositsService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerSecurityDepositsQueryDto` (manager-finance-security-deposits.dto.ts): `branchId`, `status`
-  - `RefundManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): `mode`, `reason`
-  - `DeductManagerSecurityDepositDto` (manager-finance-security-deposits.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-### `manager.finance.security_deposits.refunded`
-- Constant: `REFUNDED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.finance.security_deposits.deducted`
-- Constant: `DEDUCTED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Live PostgreSQL Enums & Events
+- `public.admin_security_deposits_status_enum`: `HELD`, `REFUNDED`, `FORFEITED` (`'PARTIAL_DEDUCTED'` does NOT exist)
+- `public.admin_refunds_status_enum`: `PENDING`, `REQUESTED`, `APPROVED`, `PROCESSED`, `DISBURSED`, `REJECTED`
+- Registered emitted events: `FINANCE.SECURITY_DEPOSIT.SETTLED`, `FINANCE.REFUND.CREATED`.

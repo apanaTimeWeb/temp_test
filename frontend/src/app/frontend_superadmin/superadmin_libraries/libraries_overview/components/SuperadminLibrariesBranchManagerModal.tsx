@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X, Building2, MapPin, Armchair, Clock, UserCheck, Plus,
   KeyRound, ShieldCheck, AlertCircle, Phone, Mail, Store
@@ -22,6 +22,14 @@ export default function SuperadminLibrariesBranchManagerModal({
   onToggleAdminPanel,
 }: SuperadminLibrariesBranchManagerModalProps) {
   const [showAddForm, setShowAddForm] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const branches = lib.branchList || [
     {
@@ -55,7 +63,7 @@ export default function SuperadminLibrariesBranchManagerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="branch-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-in fade-in motion-safe:duration-200"
     >
       <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-card text-text-primary shadow-dialog overflow-hidden">
         {/* Header */}
@@ -114,7 +122,7 @@ export default function SuperadminLibrariesBranchManagerModal({
             <button
               type="button"
               onClick={() => onToggleAdminPanel(lib.id)}
-              className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border motion-safe:transition-all active:scale-95 cursor-pointer ${
+              className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer ${
                 isAdminPanelEnabled
                   ? 'bg-danger-bg text-danger-text hover:opacity-90'
                   : 'bg-success-bg text-success-text hover:opacity-90'
@@ -138,7 +146,7 @@ export default function SuperadminLibrariesBranchManagerModal({
               <button
                 type="button"
                 onClick={() => setShowAddForm(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary text-xs font-bold motion-safe:transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary text-xs font-bold motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer shadow-xs"
               >
                 <Plus size={13} />
                 <span>+ Add Branch</span>

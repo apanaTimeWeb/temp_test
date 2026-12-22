@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import SuperadminBillingInvoicesScreen from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesScreen';
 import { SUPERADMIN_BILLING_INVOICES_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
@@ -35,7 +35,7 @@ export default async function BillingInvoicesRoutePage({ searchParams }: { searc
     redirect(SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.REVENUE_REPORTS);
   }
   const tCopy = await getTranslations('SUPERADMIN_BILLING');
-  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
+  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
 
   if (view === 'member_invoices_detail') {
     redirect(buildRedirectUrl(SUPERADMIN_BILLING_INVOICES_ROUTES.SUPERADMIN_BILLING_INVOICES_URLS.MEMBER_INVOICES, query, 'detail'));

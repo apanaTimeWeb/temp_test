@@ -1,1 +1,5 @@
-{}
+{
+  "INTEGRATIONS.LOGS.FORBIDDEN": "Integration logs access karne ki permission nahi hai.",
+  "INTEGRATIONS.LOGS.VALIDATION_FAILED": "Integration logs filter invalid hai.",
+  "INTEGRATIONS.LOGS.INTERNAL_ERROR": "Integration logs query karne mein error aaya."
+}

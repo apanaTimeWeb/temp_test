@@ -1,31 +1,43 @@
-// RESPONSIBILITY: Service orchestrating manager auto-suspend queue reads, CSV export, suspend, and reinstate.
-// FLOW: ManagerFinanceAutoSuspendCommandController | ManagerFinanceAutoSuspendQueryController -> ManagerFinanceAutoSuspendService -> DataSource | ManagerFinanceAutoSuspendRepository
+// RESPONSIBILITY: Service orchestrating tenant/branch-scoped auto-suspend queue reads, bounded CSV export, suspend, and reinstate.
+// FLOW: controllers -> ManagerFinanceAutoSuspendService -> DataSource | read/write repositories
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerFinanceAutoSuspendDatabaseUnavailableException,
-  ManagerFinanceAutoSuspendTransactionFailedException,
-  ManagerFinanceAutoSuspendValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+  MANAGER_AUTO_SUSPEND_LIMITS,
+  MANAGER_AUTO_SUSPEND_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
+import { ManagerFinanceAutoSuspendForbiddenException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+import { ManagerFinanceAutoSuspendReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-read.repository.js';
 import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend.repository.js';
+import {
+  assertAutoSuspendDb,
+  assertAutoSuspendUuid,
+  escapeAutoSuspendCsvCell,
+  normalizeAutoSuspendStatus,
+  resolveAutoSuspendRequestId,
+  resolveScopedAutoSuspendBranch,
+  runAutoSuspendOp,
+  sanitizeAutoSuspendText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerFinanceAutoSuspendItemDomain,
   ManagerFinanceAutoSuspendListPayloadDomain,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
-import type { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
+import type {
+  ManagerAutoSuspendActionDto,
+  ManagerAutoSuspendQueryDto,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
+import type {
+  ManagerAutoSuspendActorContext,
+  ManagerAutoSuspendCsvResult,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-types/manager-finance-auto-suspend.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-auto-suspend.service implementation.
- */
 @Injectable()
 export class ManagerFinanceAutoSuspendService {
   constructor(
@@ -33,131 +45,153 @@ export class ManagerFinanceAutoSuspendService {
     @InjectDataSource()
     private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerFinanceAutoSuspendRepository,
+    private readonly readRepository: ManagerFinanceAutoSuspendReadRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinanceAutoSuspendValidationException(`Valid ${field} UUID is required`);
+  private async ensureBranchAccess(manager: EntityManager, libraryId: string, branchId?: string): Promise<void> {
+    if (!branchId) return;
+    const owned = await this.readRepository.branchBelongsToLibrary(manager, libraryId, branchId);
+    if (!owned) {
+      throw new ManagerFinanceAutoSuspendForbiddenException('Branch does not belong to this library');
     }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinanceAutoSuspendDatabaseUnavailableException();
-    }
-    return this.dataSource;
   }
 
   async listQueue(
     libraryId: string | undefined,
     query: ManagerAutoSuspendQueryDto,
+    actor: ManagerAutoSuspendActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendListPayloadDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+    const validLibraryId = assertAutoSuspendUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAutoSuspendBranch(query.branchId, actor);
+    const status = normalizeAutoSuspendStatus(query.status);
+    const search = sanitizeAutoSuspendText(query.search, MANAGER_AUTO_SUSPEND_LIMITS.SEARCH_MAX);
+    const ds = assertAutoSuspendDb(this.dataSource);
 
-    try {
-      const [items, config] = await Promise.all([
-        this.repository.listQueue(ds.manager, validLibraryId, query),
-        this.repository.getSummaryConfig(ds.manager, validLibraryId, query.branchId),
+    return runAutoSuspendOp(async () => {
+      await this.ensureBranchAccess(ds.manager, validLibraryId, scopedBranchId);
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const [queueRes, config] = await Promise.all([
+        this.readRepository.listQueue(ds.manager, validLibraryId, {
+          branchId: scopedBranchId,
+          status,
+          search,
+          businessDate,
+          page: query.page,
+          limit: query.limit,
+        }),
+        this.readRepository.getSummaryConfig(ds.manager, validLibraryId, businessDate, scopedBranchId),
       ]);
       return {
         success: true,
-        message: 'MANAGER.AUTO_SUSPEND_LISTED',
-        data: { items, config },
-        requestId: randomUUID(),
+        message: MANAGER_AUTO_SUSPEND_MESSAGES.LISTED,
+        data: { items: queueRes.items, config },
+        meta: buildPaginationMeta(queueRes.total, queueRes.page, queueRes.limit),
+        requestId: resolveAutoSuspendRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceAutoSuspendTransactionFailedException();
-    }
+    });
   }
 
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerAutoSuspendQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+    actor: ManagerAutoSuspendActorContext = {},
+  ): Promise<ApiSuccess<ManagerAutoSuspendCsvResult>> {
+    const validLibraryId = assertAutoSuspendUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedAutoSuspendBranch(query.branchId, actor);
+    const status = normalizeAutoSuspendStatus(query.status);
+    const search = sanitizeAutoSuspendText(query.search, MANAGER_AUTO_SUSPEND_LIMITS.SEARCH_MAX);
+    const ds = assertAutoSuspendDb(this.dataSource);
 
-    try {
-      const rows = await this.repository.listQueue(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    return runAutoSuspendOp(async () => {
+      await this.ensureBranchAccess(ds.manager, validLibraryId, scopedBranchId);
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const collected: ManagerFinanceAutoSuspendItemDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_AUTO_SUSPEND_LIMITS.CSV_MAX_ROWS) {
+        const res = await this.readRepository.listQueue(ds.manager, validLibraryId, {
+          branchId: scopedBranchId,
+          status,
+          search,
+          businessDate,
+          page,
+          limit: MANAGER_AUTO_SUSPEND_LIMITS.CSV_PAGE_SIZE,
+        });
+        collected.push(...res.items);
+        if (collected.length >= res.total || res.items.length === 0) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_AUTO_SUSPEND_LIMITS.CSV_MAX_ROWS);
       const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee', 'Absent Days', 'Reason'].join(',');
       const lines = rows.map((r) =>
         [
-          escape(r.smartId),
-          escape(r.studentName),
-          escape(r.phone),
-          escape(r.seatCode ?? ''),
-          escape(r.status),
+          escapeAutoSuspendCsvCell(r.smartId),
+          escapeAutoSuspendCsvCell(r.studentName),
+          escapeAutoSuspendCsvCell(r.phone),
+          escapeAutoSuspendCsvCell(r.seatCode ?? ''),
+          escapeAutoSuspendCsvCell(r.status),
           String(r.dueFeeMinor),
           String(r.consecutiveAbsentDays),
-          escape(r.reason),
+          escapeAutoSuspendCsvCell(r.reason),
         ].join(','),
       );
       return {
         success: true,
-        message: 'MANAGER.AUTO_SUSPEND_EXPORTED',
-        data: {
-          filename: `manager-auto-suspend-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
+        message: MANAGER_AUTO_SUSPEND_MESSAGES.EXPORTED,
+        data: { filename: `manager-auto-suspend-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        requestId: resolveAutoSuspendRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceAutoSuspendTransactionFailedException();
-    }
+    });
   }
 
   async suspendMember(
     libraryId: string | undefined,
     id: string,
+    dto: ManagerAutoSuspendActionDto = {},
+    actor: ManagerAutoSuspendActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
+    const validLibraryId = assertAutoSuspendUuid(libraryId, 'libraryId');
+    const validId = assertAutoSuspendUuid(id, 'id');
+    const reason = sanitizeAutoSuspendText(dto.reason, MANAGER_AUTO_SUSPEND_LIMITS.REASON_MAX);
+    const ds = assertAutoSuspendDb(this.dataSource);
 
-    try {
-      const data = await ds.transaction((em) => this.repository.suspendMember(em, validLibraryId, validId));
+    return runAutoSuspendOp(async () => {
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
       return {
         success: true,
-        message: 'MANAGER.MEMBER_SUSPENDED',
-        data,
-        requestId: randomUUID(),
+        message: MANAGER_AUTO_SUSPEND_MESSAGES.SUSPENDED,
+        data: await ds.transaction((em) =>
+          this.repository.suspendMember(em, validLibraryId, validId, businessDate, reason, actor),
+        ),
+        requestId: resolveAutoSuspendRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceAutoSuspendTransactionFailedException();
-    }
+    });
   }
 
   async reinstateMember(
     libraryId: string | undefined,
     id: string,
+    dto: ManagerAutoSuspendActionDto = {},
+    actor: ManagerAutoSuspendActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
+    const validLibraryId = assertAutoSuspendUuid(libraryId, 'libraryId');
+    const validId = assertAutoSuspendUuid(id, 'id');
+    const reason = sanitizeAutoSuspendText(dto.reason, MANAGER_AUTO_SUSPEND_LIMITS.REASON_MAX);
+    const ds = assertAutoSuspendDb(this.dataSource);
 
-    try {
-      const data = await ds.transaction((em) => this.repository.reinstateMember(em, validLibraryId, validId));
+    return runAutoSuspendOp(async () => {
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
       return {
         success: true,
-        message: 'MANAGER.MEMBER_REINSTATED',
-        data,
-        requestId: randomUUID(),
+        message: MANAGER_AUTO_SUSPEND_MESSAGES.REINSTATED,
+        data: await ds.transaction((em) =>
+          this.repository.reinstateMember(em, validLibraryId, validId, businessDate, reason, actor),
+        ),
+        requestId: resolveAutoSuspendRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceAutoSuspendTransactionFailedException();
-    }
+    });
   }
 }

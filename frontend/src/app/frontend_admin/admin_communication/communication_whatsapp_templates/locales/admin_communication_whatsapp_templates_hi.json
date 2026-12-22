@@ -269,6 +269,8 @@
     "COMPLAINT_DEMO_STATUS_UPDATED": "शिकायत की स्थिति इस स्थानीय डेमो सत्र में अपडेट की गई।",
     "COMPLAINT_DEMO_RESOLVED": "शिकायत \"{title}\" को इस स्थानीय डेमो सत्र में हल किया गया।",
     "COMPLAINT_ANONYMOUS": "गुमनाम",
-    "COMPLAINT_UNKNOWN_STUDENT": "विद्यार्थी निर्दिष्ट नहीं"
+    "COMPLAINT_UNKNOWN_STUDENT": "विद्यार्थी निर्दिष्ट नहीं",
+    "WHATSAPP_TEMPLATE_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "WHATSAPP_TEMPLATE_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   }
 }

@@ -70,8 +70,8 @@ export default function SuperadminRoleCreateModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-dialog text-text-primary">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
         <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary cursor-pointer">
           <X size={18} />
         </button>
@@ -87,7 +87,7 @@ export default function SuperadminRoleCreateModal({
         </div>
 
         {errorMsg && (
-          <div role="alert" className="mt-4 p-3 rounded-xl border border-danger bg-danger-bg text-xs text-danger-text flex items-center gap-2">
+          <div role="alert" className="mt-4 p-3 rounded-xl border border-danger-border bg-danger-bg text-xs text-danger-text flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0" />
             <span>{errorMsg}</span>
           </div>

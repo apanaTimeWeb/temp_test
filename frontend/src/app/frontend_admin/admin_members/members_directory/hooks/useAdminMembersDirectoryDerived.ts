@@ -8,8 +8,9 @@ import type {
   AdminMembersMember,
   AdminMembersRenewal,
 } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const CATEGORY_COLORS = ['primary', 'purple', 'warning'] as const;
 
@@ -17,6 +18,7 @@ export function useAdminMembersDirectoryDerived(
   liveMembers: readonly AdminMembersMember[],
   branches: ReadonlyArray<{ id: string; name: string }>,
 ) {
+  const t = useTranslations('ADMIN_MEMBERS');
   const [remindedMembers, setRemindedMembers] = useState<ReadonlySet<string>>(() => new Set());
   const [customCategories, setCustomCategories] = useState<AdminMembersCategory[]>([]);
   const [customDepartments, setCustomDepartments] = useState<AdminMembersDepartment[]>([]);
@@ -107,7 +109,7 @@ export function useAdminMembersDirectoryDerived(
         if (popup) popup.opener = null;
       }
     } else {
-      toast.success(`Renewal reminder queued for ${memberName}.`, { id: 'admin-members-renewal-reminder' });
+      toast.success(t('RENEWAL_REMINDER_QUEUED', { name: memberName }), { id: 'admin-members-renewal-reminder' });
     }
     return true;
   };

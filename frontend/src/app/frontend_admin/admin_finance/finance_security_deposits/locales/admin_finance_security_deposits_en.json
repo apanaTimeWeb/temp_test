@@ -48,6 +48,8 @@
     "FORFEIT_FAILED": "Failed to forfeit security deposit.",
     "REFUND_BTN": "Refund",
     "DEDUCT_BTN": "Deduct",
-    "SETTLED_LABEL": "Settled"
+    "SETTLED_LABEL": "Settled",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }

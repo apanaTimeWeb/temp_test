@@ -14,10 +14,12 @@ import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin
  */
 export class SuperadminPlansPricingCatalogException extends HttpException {
   readonly errorCode: string;
+  readonly messageKey: string | undefined;
 
-  constructor(errorCode: string, message: string, status: HttpStatus) {
-    super({ errorCode, message, statusCode: status }, status);
+  constructor(errorCode: string, message: string, status: HttpStatus, messageKey?: string) {
+    super({ errorCode, message, statusCode: status, ...(messageKey ? { messageKey } : {}) }, status);
     this.errorCode = errorCode;
+    this.messageKey = messageKey;
   }
 }
 
@@ -30,6 +32,7 @@ export class PricingPlanNotFoundException extends SuperadminPlansPricingCatalogE
       SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS.ERROR_CODES.NOT_FOUND,
       `Pricing plan ${planId} was not found.`,
       HttpStatus.NOT_FOUND,
+      'errors.notFound',
     );
   }
 }
@@ -43,6 +46,7 @@ export class PricingPlanVersionConflictException extends SuperadminPlansPricingC
       SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS.ERROR_CODES.CONFLICT,
       `Pricing plan ${planId} was modified concurrently; refresh revision and retry.`,
       HttpStatus.CONFLICT,
+      'errors.conflict',
     );
   }
 }

@@ -12,7 +12,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { format } from 'date-fns';
 import { Download, Target, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface AdminMembersEnquiriesImportModalProps {
   isOpen: boolean;
@@ -63,7 +63,7 @@ export default function AdminMembersEnquiriesImportModal({
       return;
     }
 
-    const headerCols = lines[0].split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    const headerCols = (lines[0] ?? '').split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
     const nameIdx = headerCols.findIndex((h) => h.includes('name'));
     const phoneIdx = headerCols.findIndex((h) => h.includes('phone') || h.includes('mobile') || h.includes('contact'));
     const sourceIdx = headerCols.findIndex((h) => h.includes('source') || h.includes('channel') || h.includes('campaign'));
@@ -73,7 +73,7 @@ export default function AdminMembersEnquiriesImportModal({
 
     const rows: ParsedEnquiryLead[] = [];
     for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
+      const line = (lines[i] ?? '').trim();
       if (!line) continue;
       const values: string[] = [];
       let currentVal = '';
@@ -129,7 +129,21 @@ export default function AdminMembersEnquiriesImportModal({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) readFile(file);
+    if (!file) return;
+    const lower = file.name.toLowerCase();
+    const hasAllowedExt = lower.endsWith('.csv') || lower.endsWith('.txt');
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lower);
+    if (!hasAllowedExt || hasDangerousDoubleExt) {
+      e.target.value = '';
+      toast.error('Please upload a safe .csv or .txt file.', { id: 'admin-enquiries-import-bad-type' });
+      return;
+    }
+    if (file.size === 0) {
+      e.target.value = '';
+      toast.error('Selected CSV file is empty (0 bytes).', { id: 'admin-enquiries-import-empty' });
+      return;
+    }
+    readFile(file);
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -224,7 +238,7 @@ export default function AdminMembersEnquiriesImportModal({
                     <p className="text-sm font-semibold text-text-primary">Click or drag & drop Leads CSV file here</p>
                     <p className="text-xs text-text-secondary mt-1">Accepts CSV files with student prospect names, mobile numbers, and lead channel</p>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-micro text-text-secondary">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-text-secondary">
                     <span>UTF-8 Comma-Separated (.csv)</span>
                     <span>•</span>
                     <span>Instant CRM Pipeline Ingestion</span>

@@ -3,11 +3,25 @@
   "role": "manager",
   "domain": "manager-seats",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "JwtAuthGuard",
+    "RolesGuard",
+    "ManagerTenantId",
+    "PaginationQueryDto",
+    "buildPaginationMeta",
+    "TypeORM DataSource"
+  ],
+  "contracts": [
+    { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
+    { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
+    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
+    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
   "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

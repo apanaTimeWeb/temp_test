@@ -4,6 +4,7 @@
 
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminSecurityFraudAlertsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityFraudAlerts';
+import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
@@ -89,15 +90,15 @@ export function AdminSettingsSecurityAuditTrailPanel() {
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -148,8 +149,8 @@ export function AdminSettingsSecurityAuditTrailPanel() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load anti-fraud audit trail'}</span>
-          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+          <span>{resolveAdminSettingsSecurityErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_AUDIT_TRAIL') })}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>
         </div>
@@ -165,14 +166,14 @@ export function AdminSettingsSecurityAuditTrailPanel() {
               placeholder={t('AUDIT_SEARCH_PLACEHOLDER')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-md border border-border-input bg-card pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-card pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </div>
 
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="rounded-md border border-border-input bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <option value="ALL">{t('AUDIT_ALL_SEVERITIES')}</option>
             <option value="HIGH_RISK">{t('AUDIT_SEV_HIGH')}</option>
@@ -183,7 +184,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
           <select
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
-            className="rounded-md border border-border-input bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <option value="ALL">{t('AUDIT_ALL_ENTITIES')}</option>
             <option value="FEE_DISCOUNT">{t('ENTITY_FEE_DISCOUNT')}</option>
@@ -242,7 +243,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
                       </td>
                       <td className="px-3.5 py-3 whitespace-nowrap">
                         <p className="font-semibold text-text-primary">{log.actionTitle}</p>
-                        <p className="text-xs font-medium text-primary">{log.targetEntity}</p>
+                        <p className="text-xs font-medium text-primary-text">{log.targetEntity}</p>
                       </td>
                       <td className="px-3.5 py-3 whitespace-nowrap text-xs">
                         <p className="line-through text-text-secondary">{log.oldValue}</p>
@@ -256,7 +257,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
                       </td>
                       <td className="px-3.5 py-3">
                         <p className="text-xs text-text-primary max-w-xs">{log.justificationNotes}</p>
-                        <p className="font-mono text-micro text-text-secondary mt-0.5">IP: {log.ipAddress}</p>
+                        <p className="font-mono text-xs text-text-secondary mt-0.5">IP: {log.ipAddress}</p>
                       </td>
                     </tr>
                   ))}

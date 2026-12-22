@@ -1,221 +1,130 @@
 ---
 feature: "manager-finance-fines-payments"
 owner_role: "manager"
-module_version: "1.0.0"
+module_version: "1.1.0"
 api_contract_source: "finance-fines-payments-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-21"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_AGAINST_LIVE_PG_READONLY"
+portability_score: "NOT_CERTIFIED (Host runtime & CI gates pending)"
 ---
 
 # Manager finance-fines-payments Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP routes under `/api/v1/manager/finance/fines-payments`: `PATCH /api/v1/manager/finance/fines-payments/:id/waive`, `POST /api/v1/manager/finance/fines-payments/:id/collect`, `GET /api/v1/manager/finance/fines-payments`, `GET /api/v1/manager/finance/fines-payments/export-csv`
-- **In-Scope**: Business services `ManagerFinanceFinesPaymentsService` and repositories `ManagerFinanceFinesPaymentsRepository`; owned tables `manager_fines`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/manager-core concerns; sibling sub-modules `finance-auto-suspend`, `finance-collect-fee`, `finance-payment-promises`, `finance-renewals`, `finance-security-deposits`, `finance-subscriptions`, `finance-trust-scores` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 4 HTTP routes under `/api/v1/manager/finance/fines-payments` (`GET /`, `GET /export-csv`, `PATCH /:id/waive`, `POST /:id/collect`).
+- **Non-Scope**: Frontend edits, rewriting applied migration `1796600000021`, `manager-core/` internals, sibling finance submodules.
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |
 |---|---|---|
-| `finance-fines-payments.module.ts` | module | Autonomous sub-module NestJS registration for finance-fines-payments (Rule 0A.2). |
-| `fines-payments-constants/manager-finance-fines-payments.constants.ts` | constants | Constants, events, and error codes for manager fines and payments. |
-| `fines-payments-controllers/manager-finance-fines-payments-command.controller.ts` | controller | Query & Command controllers for manager fines and payments (Rule 48). |
-| `fines-payments-controllers/manager-finance-fines-payments-query.controller.ts` | controller | Query & Command controllers for manager fines and payments (Rule 48). |
-| `fines-payments-domain/manager-finance-fines-payments.domain.ts` | domain | Domain contracts for manager fines and payments. |
-| `fines-payments-dto/manager-finance-fines-payments.dto.ts` | dto | Validated DTOs for manager fines and payments. |
-| `fines-payments-exceptions/manager-finance-fines-payments.exceptions.ts` | exception | Typed exceptions for manager fines and payments. |
-| `fines-payments-mappers/manager-finance-fines-payments-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for manager-finance-fines-payments (Rule 117). |
-| `fines-payments-mappers/manager-finance-fines-payments.mapper.ts` | mapper | Pure domain-persistence mapper for manager-finance-fines-payments (Rule 89). |
-| `fines-payments-repositories/manager-finance-fines-payments-fine.entity.ts` | entity | TENANT_DB entity for late-fee & discipline fines (Rule 39A). |
-| `fines-payments-repositories/manager-finance-fines-payments.repository.ts` | repository | Parameterized SQL repository for manager fines (manager_fines + admin_payments). |
-| `fines-payments-services/manager-finance-fines-payments.service.ts` | service | Service orchestrating manager fines listing, CSV export, waive, and collection. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| `fines-payments-constants/manager-finance-fines-payments.constants.ts` | constants | Live PG enums, mode aliases, limits, registered event, Rule 64 error/message keys |
+| `fines-payments-controllers/manager-finance-fines-payments-query.controller.ts` | controller | `GET /` (envelope RAG) and `GET /export-csv` with verified actor scope & Swagger |
+| `fines-payments-controllers/manager-finance-fines-payments-command.controller.ts` | controller | `PATCH /:id/waive` and `POST /:id/collect` with `IdempotencyInterceptor`, `ParseUUIDPipe`, Swagger |
+| `fines-payments-domain/manager-finance-fines-payments.domain.ts` | domain | `ManagerFinanceFineDomain` interface (21 FE-matched fields) |
+| `fines-payments-dto/manager-finance-fines-payments.dto.ts` | dto | Sanitized DTOs aligned with live PG widths (`255`/`120`/`255`) and enums |
+| `fines-payments-exceptions/manager-finance-fines-payments.exceptions.ts` | exception | Typed NestJS `HttpException` subclasses incl. `FORBIDDEN` and `CONFLICT` |
+| `fines-payments-locales/{en,hi}/manager-finance-fines-payments-{errors,messages}.json` | locales | 1:1 EN/HI Roman Hinglish bundles |
+| `fines-payments-mappers/manager-finance-fines-payments.mapper.ts` | mapper | Pure `BigInt` helpers and SQL row -> domain mapper |
+| `fines-payments-mappers/manager-finance-fines-payments-rag.mapper.ts` | mapper | Envelope-preserving RAG projection stripping PII keys |
+| `fines-payments-migrations/1796600000021-ManagerFinanceFinesPayments-CreateTable.ts` | migration | Original table migration (untouched; see ADR-001 drift note) |
+| `fines-payments-repositories/manager-finance-fines-payments-audit.helper.ts` | helper | Shared SQL projection/joins, atomic `audit_logs`, registered `FINANCE.PAYMENT.CREATED` outbox |
+| `fines-payments-repositories/manager-finance-fines-payments-fine.entity.ts` | entity | TypeORM entity for `manager_fines` (see ADR-001 drift note) |
+| `fines-payments-repositories/manager-finance-fines-payments-read.repository.ts` | repository | Branch-scoped read SQL with `COUNT(*)`, `::bigint::text`, tie-breaker, tenant date |
+| `fines-payments-repositories/manager-finance-fines-payments.repository.ts` | repository | Transactional waive/collect repository with `FOR UPDATE` and live PG enum casts |
+| `fines-payments-services/manager-finance-fines-payments-guard.helper.ts` | helper | UUID/DB/branch/status/mode/text/formula-safe CSV guards |
+| `fines-payments-services/manager-finance-fines-payments.service.ts` | service | Orchestration with `PaginationMeta`, multi-page bounded CSV, JWT `received_by` |
+| `fines-payments-types/manager-finance-fines-payments.types.ts` | types | Internal actor, filter, SQL row, locked row, and write input types |
+| `finance-fines-payments.module.ts` | module | Autonomous NestJS module wiring |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `ManagerFinanceFinesPaymentsCommandController.waiveFine` | PATCH | `/api/v1/manager/finance/fines-payments/:id/waive` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerFinanceFinesPaymentsCommandController.collectFine` | POST | `/api/v1/manager/finance/fines-payments/:id/collect` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerFinanceFinesPaymentsQueryController.listFines` | GET | `/api/v1/manager/finance/fines-payments` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
-| `ManagerFinanceFinesPaymentsQueryController.exportCsv` | GET | `/api/v1/manager/finance/fines-payments/export-csv` | — | JwtAuthGuard, RolesGuard | ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN |
+| Controller | Method | Path | Auth | Roles |
+|---|---|---|---|---|
+| `ManagerFinanceFinesPaymentsQueryController.listFines` | GET | `/api/v1/manager/finance/fines-payments` | `JwtAuthGuard`, `RolesGuard` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceFinesPaymentsQueryController.exportCsv` | GET | `/api/v1/manager/finance/fines-payments/export-csv` | `JwtAuthGuard`, `RolesGuard` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceFinesPaymentsCommandController.waiveFine` | PATCH | `/api/v1/manager/finance/fines-payments/:id/waive` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
+| `ManagerFinanceFinesPaymentsCommandController.collectFine` | POST | `/api/v1/manager/finance/fines-payments/:id/collect` | `JwtAuthGuard`, `RolesGuard`, `IdempotencyInterceptor` | `MANAGER`, `BRANCH_MANAGER`, `ADMIN` |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `PATCH /api/v1/manager/finance/fines-payments/:id/waive` | body: ManagerFinesPaymentsQueryDto(branchId, status) | `Idempotency-Key`/`X-Idempotency-Key` header read |
-| `POST /api/v1/manager/finance/fines-payments/:id/collect` | body: ManagerFinesPaymentsQueryDto(branchId, status) | — |
-| `GET /api/v1/manager/finance/fines-payments` | query: ManagerFinesPaymentsQueryDto(branchId, status) | — |
-| `GET /api/v1/manager/finance/fines-payments/export-csv` | query: ManagerFinesPaymentsQueryDto(branchId, status) | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `manager-finance-fines-payments-rag.mapper.ts`, `manager-finance-fines-payments.mapper.ts`; no standalone response DTO interface was detected.
+See `finance-fines-payments-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/manager/finance/fines-payments`, `GET /api/v1/manager/finance/fines-payments/export-csv` (accept @Query parameters validated in the service).
+- `ManagerFinanceFinesPaymentsListSchema` accepts `z.array(ManagerFinanceFineDomainSchema)` — returns `data: items` + `meta: PaginationMeta`.
+- All 21 domain fields preserved; `BANK_TRANSFER` normalized to `BANK`.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**PATCH /api/v1/manager/finance/fines-payments/:id/waive**
-1. ManagerFinanceFinesPaymentsCommandController.waiveFine runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceFinesPaymentsService.waiveFine().
-3. ManagerFinanceFinesPaymentsRepository reads/writes `manager_fines`, `admin_members`, `admin_payments`.
-
-**POST /api/v1/manager/finance/fines-payments/:id/collect**
-1. ManagerFinanceFinesPaymentsCommandController.collectFine runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceFinesPaymentsService.collectFine().
-3. ManagerFinanceFinesPaymentsRepository reads/writes `manager_fines`, `admin_members`, `admin_payments`.
-
-**GET /api/v1/manager/finance/fines-payments**
-1. ManagerFinanceFinesPaymentsQueryController.listFines runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceFinesPaymentsService.listFines().
-3. ManagerFinanceFinesPaymentsRepository reads/writes `manager_fines`, `admin_members`, `admin_payments`.
-
-**GET /api/v1/manager/finance/fines-payments/export-csv**
-1. ManagerFinanceFinesPaymentsQueryController.exportCsv runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to ManagerFinanceFinesPaymentsService.exportCsv().
-3. ManagerFinanceFinesPaymentsRepository reads/writes `manager_fines`, `admin_members`, `admin_payments`.
+- `GET /`: Controller -> Service -> `ReadRepository` (`COUNT(*)` + branch joins + tie-breaker) -> `Mapper` -> `ApiSuccess` (or RAG envelope).
+- `GET /export-csv`: Controller -> Service (bounded multi-page loop `<=1000`, formula-safe cells, tenant business date filename).
+- `PATCH /:id/waive`: Controller (`IdempotencyInterceptor`) -> Service -> `ds.transaction` -> `lockOpenFine (FOR UPDATE)` -> `UPDATE manager_fines` (live PG enum cast; never `'PARTIAL'`) -> `audit_logs`.
+- `POST /:id/collect`: Controller (`IdempotencyInterceptor`) -> Service (JWT `receivedBy`, tenant `businessDate`) -> `ds.transaction` -> `lockOpenFine (FOR UPDATE)` -> `INSERT admin_payments` -> `UPDATE manager_fines` -> `audit_logs` + `FINANCE.PAYMENT.CREATED`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`.
-- Tenant scope: platform-scoped (manager) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- `JwtAuthGuard`, `RolesGuard`, `@Roles(MANAGER, BRANCH_MANAGER, ADMIN)`.
+- Cross-branch listing, detail reads, waivers, and collections denied with `403 Forbidden`.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `ManagerFinanceFinesPaymentsFineEntity` → `manager_fines`.
-- **Tables referenced by repository SQL**: `manager_fines`, `admin_members`, `admin_payments`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+- Owned table: `public.manager_fines` (missing from host `data-architecture-registry.json`, `⚠️`).
+- Cross-role write table: `public.admin_payments` (missing from host `data-architecture-registry.json`, `⚠️`).
+- Same-DB reads: `public.branches`, `public.libraries`, `public.admin_members`, `public.admin_membership_plans`.
+- Audit/events: `public.audit_logs`, `public.outbox_events`.
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `ManagerFinanceFinesPaymentsRepository` | `manager_fines`, `admin_members`, `admin_payments` | `listFines`, `waiveFine`, `collectFine` | yes | no |
+- `ReadRepository`: `branchBelongsToLibrary`, `resolveTenantBusinessDate`, `listFines`, `getFineById`.
+- `Repository`: `waiveFine`, `collectFine` (`FOR UPDATE`).
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- Not applicable (no Redis cache).
 
 ## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `WAIVED` | `manager.finance.fines.waived` | none |
-| `COLLECTED` | `manager.finance.fines.collected` | none |
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emits registered `FINANCE.PAYMENT.CREATED` (`src/core/event-registry.constants.ts:223`) on `collectFine`.
+- No registered fine-waived event exists in `event-registry.constants.ts`; `waiveFine` writes `public.audit_logs` only.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- Not applicable (no BullMQ worker or `@Cron`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: `ManagerFinanceFinesPaymentsRepository` use FOR UPDATE (Rule 41).
-- Idempotency-handling services: none.
-- Mutating routes: `PATCH /api/v1/manager/finance/fines-payments/:id/waive [idem]`, `POST /api/v1/manager/finance/fines-payments/:id/collect [no idem header read]`.
+- `IdempotencyInterceptor` enforced on both `PATCH /:id/waive` and `POST /:id/collect`.
+- `FOR UPDATE` row lock prevents concurrent double-waive/double-collect.
+- Live PG `manager_fines` lacks `revision` column (ADR-001).
 
 ## 14. Error & Exception Registry
-No dotted domain error codes were found in this sub-module; see `*-locales/` for message bundles.
+- `MANAGER.FINES.VALIDATION_FAILED` (`400`), `MANAGER.FINES.FORBIDDEN` (`403`), `MANAGER.FINES.CONFLICT` (`409`), `MANAGER.FINES.NOT_FOUND` (`404`), `MANAGER.FINES.DATABASE_UNAVAILABLE` (`503`), `MANAGER.FINES.TRANSACTION_FAILED` (`500`).
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- `?format=rag` strips `email`, `phone`, `mobile`, `name`, `studentName`, `smartId`, `libraryId`, `library_id`, and credential keys while preserving envelope.
+- CSV export escapes formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- JWT `actorId` prioritized for `received_by`.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-manager/manager-core/manager-decorators/manager-roles.decorator`, `@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator`, `@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard`, `@/backend-manager/manager-core/manager-guards/manager-roles.guard`, `@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- 7/7 declared core contracts in `contracts/required-core-contracts.json` (`offlineTestable: true`).
+- Zero sibling submodule imports.
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- All non-test `.ts` files start with `// RESPONSIBILITY:` and `// FLOW:` headers.
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/manager/finance/fines-payments/:id/collect (PUT replace may be naturally idempotent — owner decision).
-  - Rule 117 — RAG projection for query routes: PARTIALLY_COMPLIANT — rag mapper present: true; GET routes with rag/format handling: 0/2.
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Known Contract Gaps
+- **ADR-001 (Live PG Schema Drift vs Migration/Entity)**: Applied migration `1796600000021` declares `varchar(32)` + `'PARTIAL'` + `revision` column, whereas live PG `public.manager_fines` uses `public.manager_fines_status_enum` (`PENDING`, `PAID`, `WAIVED`, `OVERDUE` — NO `'PARTIAL'`) and has NO `revision` column. Runtime SQL safely targets live PG schema: partial waive/collect preserves existing live status (`PENDING`/`OVERDUE`) and omits `revision`. Applied migration left untouched; forward migration decision pending host team.
+- **ADR-002 (Test DB Enum Drift & Combined Audit Hardening, 2026-12-21)**: `library_os_test.admin_payments.{mode,status}` drifted to `text` whereas `library_os_master` uses `public.admin_payments_mode_enum` and `public.admin_payments_status_enum`. Repository enum casts stay intact to match `master`; live TX rollback test aligns columns strictly inside `BEGIN ... ROLLBACK`. Hardened `FORMULA_PREFIX_RE` to `/^[\u0000-\u0020]*[=+\-@\t\r]/` and replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate()` with `Asia/Kolkata` `en-CA`.
+- Host `data-architecture-registry.json` missing `manager_fines`, `admin_payments`, `admin_members` (`⚠️`).
+- No registered `FINANCE.FINE.WAIVED` event in `src/core/event-registry.constants.ts` (`⚠️`).
+- Shared `manager-idempotency.interceptor.ts`, `manager-jwt-auth.guard.ts`, outbox relay worker, CI scanners pending (`⚠️`).
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-manager/manager-modules/manager-finance/finance-fines-payments/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: finance-auto-suspend, finance-collect-fee, finance-payment-promises, finance-renewals, finance-security-deposits, finance-subscriptions, finance-trust-scores) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 17 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | COMPLIANT | FOR UPDATE present in ManagerFinanceFinesPaymentsRepository |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/manager/finance/fines-payments/:id/collect (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | PARTIALLY_COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 0/2. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | NOT_APPLICABLE | 0/0 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | NOT_APPLICABLE | 0/0 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `manager-finance-fines-payments-8states.fixture.ts`, `manager-finance-fines-payments-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `finance-fines-payments.seed.ts`, `manager-finance-fines-payments.harness.ts`. |
-| 19 | Documentation trio present | COMPLIANT | finance-fines-payments-backend-feature.md, finance-fines-payments-backend-forbidden.md, finance-fines-payments-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `manager_fines`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+Verified via `tsc`, behavioral unit tests, live read-only PG check, SQL parity audit, and static hygiene scan (see `backend/BACKEND_MANAGER_RULE_CHECKLIST.md` for full 35-row table).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `finance-fines-payments.seed.ts`, `manager-finance-fines-payments.harness.ts` in `fines-payments-tests/harness/`.
-2. **Fixtures**: `manager-finance-fines-payments-8states.fixture.ts`, `manager-finance-fines-payments-mock-scenarios.ts` in `fines-payments-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-manager/manager-modules/manager-finance/finance-fines-payments/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Harness: `fines-payments-tests/harness/manager-finance-fines-payments.harness.ts`
+- Fixtures: `fines-payments-tests/fixtures/manager-finance-fines-payments-8states.fixture.ts`
+- Unit spec: `fines-payments-tests/unit/manager-finance-fines-payments.spec.ts`
+- Live read-only PG test: `fines-payments-tests/unit/manager-finance-fines-payments-live-readonly.integration.test.mjs`
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `finance-fines-payments/` into `src/backend-manager/manager-modules/manager-finance/`.
-2. Import `FinanceFinesPaymentsModule` in `manager-finance.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep `finance-fines-payments/` under `src/backend-manager/manager-modules/manager-finance/`.
+2. Import `FinanceFinesPaymentsModule` in `manager-finance.module.ts`.
+3. Provide TypeORM `DataSource` and 7 core contracts.
+4. Reconcile `manager_fines` `PARTIAL`/`revision` schema drift via approved forward migration when desired.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.1.0 | 2026-12-21 | AI Audit | Fixed P0 `'PARTIAL'` enum crash, removed invalid `PARTIAL` writes, enforced live PG mode enum (`BANK_TRANSFER->BANK`, rejected `CHEQUE`), DTO widths (`255`/`120`/`255`), `BigInt` math, tenant business date, branch RBAC (`403`), branch-scoped joins, `COUNT(*)` + `PaginationMeta`, bounded formula-safe CSV, envelope RAG PII strip, atomic `audit_logs` + registered `FINANCE.PAYMENT.CREATED` outbox, 1:1 EN/HI Roman Hinglish locales, 7/7 contracts, 22-section docs, behavioral tests, and live read-only PG check. |

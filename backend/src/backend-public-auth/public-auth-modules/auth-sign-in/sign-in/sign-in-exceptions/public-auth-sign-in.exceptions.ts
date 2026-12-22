@@ -1,40 +1,58 @@
-// RESPONSIBILITY: Typed HTTP exceptions with structured errorCode for public auth sign-in.
+// RESPONSIBILITY: Typed HTTP exceptions with structured errorCode and messageKey for public auth sign-in.
 // FLOW: PublicAuthSignInService -> PublicAuthSignInExceptions -> Global ExceptionFilter -> ApiFailure
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 import { PUBLIC_AUTH_SIGN_IN_ERRORS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
-/**
- * Thrown when the sign-in request payload fails DTO schema/class-validator validation.
- */
+export interface SignInValidationErrorItem {
+  readonly field: string;
+  readonly message: string;
+}
+
+function toValidationErrorItems(fieldErrors?: Record<string, string[]>): SignInValidationErrorItem[] | undefined {
+  if (!fieldErrors) return undefined;
+  const items: SignInValidationErrorItem[] = [];
+  for (const [field, messages] of Object.entries(fieldErrors)) {
+    for (const message of messages) {
+      if (message.trim().length > 0) items.push({ field, message });
+    }
+  }
+  return items.length > 0 ? items : undefined;
+}
+
+/** Thrown when the sign-in request payload or headers fail schema/DTO validation. */
 export class PublicAuthSignInValidationException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.messageKey;
 
   constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
+    const validationErrors = toValidationErrorItems(fieldErrors);
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.messageKey,
         message: detail ?? PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.messageKey,
         ...(fieldErrors ? { fieldErrors } : {}),
+        ...(validationErrors ? { validationErrors } : {}),
       },
       HttpStatus.BAD_REQUEST,
     );
   }
 }
 
-/**
- * Thrown when email lookup fails or scrypt password verification does not match.
- */
+/** Thrown when email lookup fails or scrypt password verification does not match. */
 export class PublicAuthSignInInvalidCredentialsException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.INVALID_CREDENTIALS.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.INVALID_CREDENTIALS.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.INVALID_CREDENTIALS.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.INVALID_CREDENTIALS.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.INVALID_CREDENTIALS.messageKey,
         message: 'AUTH.INVALID_CREDENTIALS',
       },
       HttpStatus.UNAUTHORIZED,
@@ -42,17 +60,17 @@ export class PublicAuthSignInInvalidCredentialsException extends HttpException {
   }
 }
 
-/**
- * Thrown when consecutive failed login attempts exceed the lockout threshold (Rule 54).
- */
+/** Thrown when consecutive failed login attempts exceed the lockout threshold (Rule 54). */
 export class PublicAuthSignInAccountLockedException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_LOCKED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_LOCKED.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_LOCKED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_LOCKED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_LOCKED.messageKey,
         message: 'AUTH.ACCOUNT_LOCKED',
       },
       HttpStatus.TOO_MANY_REQUESTS,
@@ -60,17 +78,17 @@ export class PublicAuthSignInAccountLockedException extends HttpException {
   }
 }
 
-/**
- * Thrown when an authenticated user account is not in ACTIVE status.
- */
+/** Thrown when an authenticated user account is not in ACTIVE status. */
 export class PublicAuthSignInAccountInactiveException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_INACTIVE.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_INACTIVE.messageKey;
 
   constructor(status: string) {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_INACTIVE.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_INACTIVE.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.ACCOUNT_INACTIVE.messageKey,
         message: `AUTH.ACCOUNT_${status.toUpperCase()}`,
       },
       HttpStatus.FORBIDDEN,
@@ -78,17 +96,17 @@ export class PublicAuthSignInAccountInactiveException extends HttpException {
   }
 }
 
-/**
- * Thrown when the user does not hold an active assignment for the requested workspace role.
- */
+/** Thrown when the user does not hold an active assignment or tenant library for the requested role. */
 export class PublicAuthSignInRoleNotAssignedException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.ROLE_NOT_ASSIGNED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.ROLE_NOT_ASSIGNED.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.ROLE_NOT_ASSIGNED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.ROLE_NOT_ASSIGNED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.ROLE_NOT_ASSIGNED.messageKey,
         message: 'AUTH.ROLE_NOT_ASSIGNED',
       },
       HttpStatus.FORBIDDEN,
@@ -96,17 +114,17 @@ export class PublicAuthSignInRoleNotAssignedException extends HttpException {
   }
 }
 
-/**
- * Thrown when the master PostgreSQL DataSource is uninitialized or unreachable.
- */
+/** Thrown when the master PostgreSQL DataSource is uninitialized or unreachable. */
 export class PublicAuthSignInDatabaseUnavailableException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.DATABASE_UNAVAILABLE.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.DATABASE_UNAVAILABLE.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.DATABASE_UNAVAILABLE.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.DATABASE_UNAVAILABLE.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.DATABASE_UNAVAILABLE.messageKey,
         message: 'AUTH.DATABASE_UNAVAILABLE',
       },
       HttpStatus.SERVICE_UNAVAILABLE,
@@ -114,17 +132,17 @@ export class PublicAuthSignInDatabaseUnavailableException extends HttpException 
   }
 }
 
-/**
- * Thrown when an Idempotency-Key is reused with a different sign-in request payload.
- */
+/** Thrown when an Idempotency-Key is reused with a different sign-in or refresh payload. */
 export class PublicAuthSignInIdempotencyConflictException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.messageKey,
         message: 'AUTH.IDEMPOTENCY_CONFLICT',
       },
       HttpStatus.CONFLICT,
@@ -132,17 +150,17 @@ export class PublicAuthSignInIdempotencyConflictException extends HttpException 
   }
 }
 
-/**
- * Thrown when the sign-in database transaction fails unexpectedly.
- */
+/** Thrown when the sign-in or refresh database transaction fails unexpectedly. */
 export class PublicAuthSignInTransactionFailedException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.messageKey,
         message: 'AUTH.SIGN_IN_TRANSACTION_FAILED',
       },
       HttpStatus.INTERNAL_SERVER_ERROR,
@@ -150,17 +168,17 @@ export class PublicAuthSignInTransactionFailedException extends HttpException {
   }
 }
 
-/**
- * Thrown when a refresh token is malformed, unsigned, or bound to a missing session.
- */
+/** Thrown when a refresh token is malformed, unsigned, or bound to a missing session. */
 export class PublicAuthSignInRefreshTokenInvalidException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.messageKey,
         message: 'AUTH.REFRESH_TOKEN_INVALID',
       },
       HttpStatus.UNAUTHORIZED,
@@ -168,17 +186,17 @@ export class PublicAuthSignInRefreshTokenInvalidException extends HttpException 
   }
 }
 
-/**
- * Thrown when the refresh token or underlying persistent session has expired.
- */
+/** Thrown when the refresh token or underlying persistent session has expired. */
 export class PublicAuthSignInRefreshTokenExpiredException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.messageKey,
         message: 'AUTH.REFRESH_TOKEN_EXPIRED',
       },
       HttpStatus.UNAUTHORIZED,
@@ -186,17 +204,17 @@ export class PublicAuthSignInRefreshTokenExpiredException extends HttpException 
   }
 }
 
-/**
- * Thrown when the underlying user session has already been revoked.
- */
+/** Thrown when the underlying user session has already been revoked. */
 export class PublicAuthSignInRefreshTokenRevokedException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.messageKey,
         message: 'AUTH.REFRESH_TOKEN_REVOKED',
       },
       HttpStatus.UNAUTHORIZED,
@@ -204,17 +222,17 @@ export class PublicAuthSignInRefreshTokenRevokedException extends HttpException 
   }
 }
 
-/**
- * Thrown when an already-rotated refresh token is replayed; triggers immediate session revocation.
- */
+/** Thrown when an already-rotated refresh token is replayed; triggers immediate session revocation. */
 export class PublicAuthSignInRefreshTokenReusedException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.messageKey;
 
   constructor() {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.messageKey,
         message: 'AUTH.REFRESH_TOKEN_REUSED',
       },
       HttpStatus.UNAUTHORIZED,

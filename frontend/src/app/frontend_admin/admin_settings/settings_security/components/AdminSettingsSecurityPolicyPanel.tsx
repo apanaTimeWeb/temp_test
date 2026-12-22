@@ -3,6 +3,7 @@
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityPolicyState -> PUT /api/v1/admin/settings/security/policy.
 
 import { useAdminSecurityPolicyState } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
+import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -13,7 +14,7 @@ import { Loader2, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { z } from 'zod';
 
 const PolicyFormSchema = z.object({
@@ -24,25 +25,13 @@ const PolicyFormSchema = z.object({
     .string()
     .max(4000, 'IP allowlist is too long')
     .refine(
-      (val) =>
-        val
-          .split(/[\n,]+/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .every((entry) => entry.length <= 64 && !/\s/.test(entry)),
+      (val) => parseIpAllowlist(val).every((entry) => entry.length <= 64 && !/\s/.test(entry)),
       'Each IP or CIDR entry must be up to 64 non-whitespace characters',
     ),
 });
 
 function parseIpAllowlist(raw: string): string[] {
-  return Array.from(
-    new Set(
-      raw
-        .split(/[\n,]+/)
-        .map((item) => item.trim())
-        .filter(Boolean),
-    ),
-  );
+  return Array.from(new Set(raw.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean)));
 }
 
 type PolicyFormValues = z.infer<typeof PolicyFormSchema>;
@@ -83,9 +72,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
       toast.success('Security policy updated', { id: 'admin-security-policy-saved' });
       setEditing(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update security policy', {
-        id: 'admin-security-policy-error',
-      });
+      toast.error(resolveAdminSettingsSecurityErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('TOAST_POLICY_UPDATE_ERROR') }), { id: 'admin-security-policy-error' });
     }
   };
 
@@ -93,7 +80,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
     <section className="admin-card p-6" aria-labelledby="admin-security-policy-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="admin-security-policy-title" className="text-section-title font-semibold text-text-primary">
+          <h2 id="admin-security-policy-title" className="text-base font-semibold text-text-primary">
             {t('LOGIN_SECURITY_TITLE')}
           </h2>
           <p className="mt-1 text-sm text-text-secondary">
@@ -114,8 +101,8 @@ export default function AdminSettingsSecurityPolicyPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load security policy'}</span>
-          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+          <span>{resolveAdminSettingsSecurityErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_POLICY') })}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>
         </div>
@@ -215,7 +202,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
                   max={50}
                   step={1}
                   {...form.register('maxFailedAttempts')}
-                  className="admin-input mt-1 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary"
+                  className="admin-input mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary"
                 />
                 {form.formState.errors.maxFailedAttempts && (
                   <p className="mt-1 text-xs text-danger-text">{form.formState.errors.maxFailedAttempts.message}</p>
@@ -233,7 +220,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
                   max={1440}
                   step={5}
                   {...form.register('sessionTimeoutMinutes')}
-                  className="admin-input mt-1 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary"
+                  className="admin-input mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary"
                 />
                 {form.formState.errors.sessionTimeoutMinutes && (
                   <p className="mt-1 text-xs text-danger-text">{form.formState.errors.sessionTimeoutMinutes.message}</p>
@@ -244,7 +231,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
                 <input
                   type="checkbox"
                   {...form.register('mfaRequired')}
-                  className="h-4 w-4 rounded border-border-input text-primary"
+                  className="h-4 w-4 rounded border-border text-primary-text"
                 />
                 <span className="text-sm font-medium text-text-primary">{t('POLICY_TWO_FACTOR_DESCRIPTION')}</span>
               </label>
@@ -259,7 +246,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
                   maxLength={4000}
                   placeholder={t('IP_ALLOWLIST_INPUT_PLACEHOLDER')}
                   {...form.register('ipAllowlistText')}
-                  className="admin-input mt-1 w-full rounded-lg border border-border-input bg-input px-3 py-2 font-mono text-xs text-text-primary"
+                  className="admin-input mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 font-mono text-xs text-text-primary"
                 />
                 {form.formState.errors.ipAllowlistText && (
                   <p className="mt-1 text-xs text-danger-text">{form.formState.errors.ipAllowlistText.message}</p>

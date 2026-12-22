@@ -3,6 +3,7 @@
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityManagedUsers -> PATCH /api/v1/admin/settings/security/users/:id/status.
 
 import { useAdminSecurityManagedUsers } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
+import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import type { AdminSecurityManagedUserRecord } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -14,7 +15,7 @@ import { displayValue } from '@/lib/display_value';
 import { Loader2, Lock, Search, Unlock, UserRoundCheck, UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
@@ -61,19 +62,24 @@ export function AdminSecurityBlockedUsersPanel() {
       setPendingAction(null);
       setReason('');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update account lock status', {
-        id: 'admin-security-user-status-error',
-      });
+      toast.error(
+        resolveAdminSettingsSecurityErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('TOAST_USER_STATUS_ERROR'),
+        }),
+        { id: 'admin-security-user-status-error' },
+      );
     }
   };
 
   return (
     <section className="admin-card p-6" aria-labelledby="admin-security-blocked-users-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 id="admin-security-blocked-users-title" className="text-section-title font-semibold text-text-primary">
+        <h2 id="admin-security-blocked-users-title" className="text-base font-semibold text-text-primary">
           {t('BLOCKED_USERS_TITLE')}
         </h2>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             type="text"
@@ -84,15 +90,15 @@ export function AdminSecurityBlockedUsersPanel() {
               setPage(0);
             }}
             placeholder={t('SEARCH_ACCOUNTS_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border-input bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load staff accounts'}</span>
-          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+          <span>{resolveAdminSettingsSecurityErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_USERS') })}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>
         </div>
@@ -203,7 +209,7 @@ export function AdminSecurityBlockedUsersPanel() {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Suspicious activity or temporary suspension"
-                  className="admin-input mt-1 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary"
+                  className="admin-input mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary"
                 />
               </div>
             )}

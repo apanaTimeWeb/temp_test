@@ -1,118 +1,138 @@
-// RESPONSIBILITY: Behavioral unit tests for analytics-security-reports service, PostgreSQL read repository, export, and RAG mapper (Rule 11, Rule 101).
-// FLOW: node --test -> superadmin-analytics-security-reports-query-workflows.spec.ts -> Service | ReadRepository | RagMapper
+// RESPONSIBILITY: Unit tests for analytics-security-reports query flows, RBAC, date validation, LIKE escaping, sort allowlist, and PII-free RAG mapper (Rule 11, Rule 101).
+// FLOW: node --test -> superadmin-analytics-security-reports-query-workflows.spec.ts -> Harness | Service | Repos | Mappers
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import {
+  escapeLikePattern,
+  normalizeAuditIpAddress,
+  resolveDateBounds,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-domain/superadmin-analytics-security-reports-calculations.domain.js';
 import { SuperadminAnalyticsSecurityReportsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-exceptions/superadmin-analytics-security-reports-exceptions.js';
+import { resolveSecuritySortClause } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-mappers/superadmin-analytics-security-reports-filter.mapper.js';
 import { SuperadminAnalyticsSecurityReportsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-mappers/superadmin-analytics-security-reports-rag.mapper.js';
-import { SuperadminAnalyticsSecurityReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-repositories/superadmin-analytics-security-reports-read.repository.js';
-import { SuperadminAnalyticsSecurityReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-services/superadmin-analytics-security-reports.service.js';
+import {
+  ACTIVE_SECURITY_REPORT_FIXTURE,
+  SUPERADMIN_ANALYTICS_SECURITY_REPORTS_MOCK_SCENARIOS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-tests/fixtures/superadmin-analytics-security-reports-mock-scenarios.js';
+import { createAnalyticsSecurityReportsHarness } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-tests/harness/analytics-security-reports.harness.js';
+import {
+  createSeededSecurityRows,
+  SECURITY_REPORTS_SEED_ACTOR,
+  SECURITY_REPORTS_UNAUTHORIZED_ACTOR,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-tests/harness/analytics-security-reports.seed.js';
 
-const ACTOR = {
-  actorId: 'superadmin-1',
-  roleId: 'SUPERADMIN',
-  permissions: ['superadmin.analytics.view'],
-} as const;
-
-test('analytics-security-reports read repository enforces deleted_at IS NULL on MFA enrollments and never swallows DB errors', async () => {
-  const queries: Array<{ sql: string; params: unknown[] | undefined }> = [];
-  const mockDs = {
+function createDefaultMockDs(executed: Array<{ sql: string; params?: readonly unknown[] }>) {
+  const seeded = createSeededSecurityRows();
+  return {
     isInitialized: true,
-    async query(sql: string, params?: unknown[]) {
-      queries.push({ sql, params });
-      if (sql.includes('user_login_attempts')) {
-        return [{ cnt: 7 }];
-      }
-      return [{ mfa_users: 3, total_users: 4 }];
+    async query(sql: string, params?: readonly unknown[]) {
+      executed.push({ sql, params });
+      if (sql.includes('AS cnt') && sql.includes('user_login_attempts')) return [seeded.posture];
+      if (sql.includes('user_mfa_enrollments')) return [seeded.mfa];
+      if (sql.includes('total_logins')) return [seeded.kpis];
+      if (sql.includes('DATE_TRUNC')) return [{ period: '2026-06-15', successful_logins: 50, failed_logins: 20, threat_events: 1 }];
+      if (sql.includes('total_count')) return [{ total_count: 1 }];
+      if (sql.includes('FROM filtered_events') && sql.includes('LIMIT $10::int')) return [seeded.eventRow];
+      if (sql.includes('FROM public.libraries')) return [{ id: 'lib-1', name: 'Central Library' }];
+      if (sql.includes('FROM public.branches')) return [{ id: 'br-1', name: 'Main Campus' }];
+      if (sql.includes('FROM public.superadmin_saas_plans')) return [{ id: 'Pro Growth', name: 'Pro Growth' }];
+      if (sql.includes('FROM public.users')) return [{ id: 'Security Admin', name: 'Security Admin' }];
+      return [];
+    },
+    async transaction() {
+      return undefined;
     },
   };
+}
 
-  const repo = new SuperadminAnalyticsSecurityReportsReadRepository(mockDs as never);
-  const metrics = await repo.getSecurityPostureMetrics({
+test('read repository uses occurred_at, enforces deleted_at IS NULL, and never leaks driver error messages', async () => {
+  const executed: Array<{ sql: string; params?: readonly unknown[] }> = [];
+  const { readRepo } = createAnalyticsSecurityReportsHarness(createDefaultMockDs(executed));
+
+  const metrics = await readRepo.getSecurityPostureMetrics({
     startDate: '2026-01-01T00:00:00.000Z',
     endDate: '2026-12-31T23:59:59.000Z',
   });
-  assert.equal(metrics.blockedAttempts24h, 7);
-  assert.equal(metrics.mfaUsers, 3);
+  assert.equal(metrics.blockedAttempts24h, 12);
+  assert.equal(metrics.mfaUsers, 2);
   assert.equal(metrics.totalUsers, 4);
-  assert.ok(queries[1].sql.includes('user_mfa_enrollments'));
-  assert.ok(queries[1].sql.includes('deleted_at IS NULL'));
+  assert.ok(executed[0].sql.includes('occurred_at >= $1::timestamptz'));
+  assert.ok(!executed[0].sql.includes('created_at >= $1'));
+  assert.ok(executed[1].sql.includes('user_mfa_enrollments') && executed[1].sql.includes('deleted_at IS NULL'));
 
-  const failingRepo = new SuperadminAnalyticsSecurityReportsReadRepository({
+  const failing = createAnalyticsSecurityReportsHarness({
     isInitialized: true,
     async query() {
-      throw new Error('PG_CONN_RESET');
+      throw new Error('SECRET_PG_DRIVER_TEXT');
     },
-  } as never);
-  await assert.rejects(
-    () => failingRepo.getSecurityPostureMetrics(),
-    (err: unknown) => err instanceof SuperadminAnalyticsSecurityReportsInternalException,
-  );
-});
-
-test('analytics-security-reports service computes MFA adoption, rejects inverted dates, enforces RBAC, and awaits exportReport', async () => {
-  const repo = new SuperadminAnalyticsSecurityReportsReadRepository({
-    isInitialized: true,
-    async query(sql: string) {
-      if (sql.includes('user_login_attempts')) return [{ cnt: 12 }];
-      return [{ mfa_users: 3, total_users: 4 }];
-    },
-  } as never);
-  const service = new SuperadminAnalyticsSecurityReportsService(repo);
-
-  const report = await service.getReport(ACTOR);
-  assert.equal(report.blockedAttempts24h, 12);
-  assert.equal(report.mfaAdoptionPercent, 75);
-
-  const exported = await service.exportReport(ACTOR, { exportFormat: 'CSV' });
-  assert.equal(exported.format, 'CSV');
-  assert.equal(exported.report.mfaAdoptionPercent, 75);
-
-  await assert.rejects(
-    () =>
-      service.getReport(ACTOR, {
-        startDate: '2026-12-31T00:00:00.000Z',
-        endDate: '2026-01-01T00:00:00.000Z',
-      }),
-    /VALIDATION_FAILED/,
-  );
-
-  await assert.rejects(
-    () => service.getReport({ actorId: 'a', roleId: 'SUPERADMIN', permissions: [] }),
-    /FORBIDDEN/,
-  );
-});
-
-test('analytics-security-reports RAG mapper formats compact markdown', () => {
-  const rag = SuperadminAnalyticsSecurityReportsRagMapper.toRagDocument({
-    blockedAttempts24h: 12,
-    mfaAdoptionPercent: 75,
-    generatedAt: '2026-06-01T00:00:00.000Z',
-    kpis: {
-      totalLogins: 100,
-      failedLogins: 12,
-      lockedAccounts: 1,
-      permissionChanges: 2,
-      dataExports: 0,
-      suspiciousActivities: 1,
-      threatDistribution: [],
-    },
-    auditTrends: [],
-    items: [],
-    totalCount: 0,
-    page: 1,
-    limit: 20,
-    filterOptions: {
-      libraries: [],
-      branches: [],
-      plans: [],
-      statuses: [],
-      paymentStatuses: [],
-      admins: [],
+    async transaction() {
+      return undefined;
     },
   });
+  await assert.rejects(
+    () => failing.readRepo.getSecurityPostureMetrics(),
+    (err: unknown) =>
+      err instanceof SuperadminAnalyticsSecurityReportsInternalException &&
+      !err.message.includes('SECRET_PG_DRIVER_TEXT'),
+  );
+});
+
+test('service computes MFA adoption, enforces RBAC, rejects NaN and inverted dates, and escapes LIKE wildcards', async () => {
+  const executed: Array<{ sql: string; params?: readonly unknown[] }> = [];
+  const { service } = createAnalyticsSecurityReportsHarness(createDefaultMockDs(executed));
+
+  const report = await service.getReport(SECURITY_REPORTS_SEED_ACTOR, { searchQuery: '50%_test\\ip' });
+  assert.equal(report.blockedAttempts24h, 12);
+  assert.equal(report.mfaAdoptionPercent, 50);
+  assert.equal(report.items[0]?.id, '11111111-1111-4111-8111-111111111111');
+  const kpiCall = executed.find((q) => q.sql.includes('total_logins'));
+  assert.ok(kpiCall?.sql.includes("ESCAPE '\\'"));
+  assert.equal(kpiCall?.params?.[4], '%50\\%\\_test\\\\ip%');
+
+  await assert.rejects(() => service.getReport(SECURITY_REPORTS_UNAUTHORIZED_ACTOR), /FORBIDDEN/);
+  await assert.rejects(
+    () => service.getReport(SECURITY_REPORTS_SEED_ACTOR, { startDate: '2026-12-31T00:00:00.000Z', endDate: '2026-01-01T00:00:00.000Z' }),
+    /VALIDATION_FAILED/,
+  );
+  assert.throws(() => resolveDateBounds({ startDate: 'not-a-date' }), /VALIDATION_FAILED/);
+  assert.throws(() => resolveDateBounds({ endDate: 'not-a-date' }), /VALIDATION_FAILED/);
+});
+
+test('domain helpers prevent prototype sort injection, sanitize IPv4/IPv6, and RAG mapper omits PII', () => {
+  assert.deepEqual(resolveSecuritySortClause('__proto__', 'asc'), { column: 'occurred_at', direction: 'ASC' });
+  assert.deepEqual(resolveSecuritySortClause('severity', 'desc'), { column: 'severity', direction: 'DESC' });
+  assert.equal(escapeLikePattern('a%b_c\\d'), 'a\\%b\\_c\\\\d');
+  assert.equal(normalizeAuditIpAddress('10.0.0.1, 192.168.1.1'), '10.0.0.1');
+  assert.equal(normalizeAuditIpAddress('invalid-ip'), null);
+
+  const rag = SuperadminAnalyticsSecurityReportsRagMapper.toRagDocument(ACTIVE_SECURITY_REPORT_FIXTURE);
   assert.equal(rag.format, 'rag');
   assert.ok(rag.document.includes('# Superadmin Security Analytics Report'));
-  assert.ok(rag.document.includes('75%'));
+  assert.ok(rag.document.includes('50%'));
+  assert.ok(!rag.document.includes('sec@library.test'));
+  assert.ok(!rag.document.includes('10.10.1.5'));
+  assert.equal(Object.keys(SUPERADMIN_ANALYTICS_SECURITY_REPORTS_MOCK_SCENARIOS).length, 8);
+});
+
+test('mapper preserves empty timestamp when occurred_at is null instead of fabricating now', async () => {
+  const { analyticsRepo } = createAnalyticsSecurityReportsHarness({
+    isInitialized: true,
+    async query(sql: string) {
+      if (sql.includes('total_count')) return [{ total_count: 1 }];
+      if (sql.includes('FROM filtered_events') && sql.includes('LIMIT $10::int')) {
+        return [{ id: 'evt-null', occurred_at: null, event_type: 'LOGIN_FAILED', severity: 'MEDIUM' }];
+      }
+      return [];
+    },
+    async transaction() {
+      return undefined;
+    },
+  });
+
+  const agg = await analyticsRepo.getSecurityAnalyticsAggregate();
+  assert.equal(agg.items[0]?.timestamp, '');
+  assert.equal(agg.items[0]?.status, 'UNKNOWN');
+  assert.equal(agg.items[0]?.paymentStatus, 'UNKNOWN');
 });

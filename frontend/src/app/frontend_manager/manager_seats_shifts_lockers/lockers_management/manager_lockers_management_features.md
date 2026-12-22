@@ -3,10 +3,10 @@ feature: "manager_lockers_management"
 owner_role: "manager"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+last_verified_date: "2026-12-19"
+last_verified_commit: "source-audited-unit-32"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "SOURCE_VERIFIED (live host runtime waived by user)"
 ---
 # manager_lockers_management — Feature Contract
 
@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 This module is the autonomous primary sidebar owner for **Lockers**. Its canonical route is `/frontend_manager/manager_seats_shifts_lockers/lockers_management`. The module-root `page.tsx` delegates to `ManagerLockersMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
 
-Terminal owner: `lockers_management`. Current physical inventory: 51 files total (43 non-Markdown, 8 Markdown). Components: 3; API implementations: 1; query-key registries: 1; hooks: 4; schemas: 1; tests: 10; mock/fixture/scenario files: 4; host stubs: 1.
+Terminal owner: `lockers_management`. Current physical inventory: 60 files total, 29 counted business files (single cohesive lockers lifecycle workflow: matrix/table views, add locker, allot student, report lost key, release/vacate, student details modal). Architecture sizing note: `countedBusinessFiles: 29` (>25 soft note) is cohesive to one locker inventory entity lifecycle.
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -44,7 +44,15 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-- `manager_lockers_api/ManagerLockersManagementApi.ts` exports: `fetchManagerLockersSeatMatrix`, `fetchManagerLockersLockerMatrix`, `fetchManagerLockersAllocations`, `fetchManagerLockersSeatHistory`.
+- `api/manager_lockers_management.api.ts` exports: `fetchManagerLockers`, `fetchManagerLockerMemberOptions`, `createManagerLocker`, `allotManagerLocker`, `reportManagerLockerLostKey`, `releaseManagerLocker`.
+- Verified backend endpoints (READ-ONLY controllers `manager-lockers-management-query.controller.ts` & `manager-lockers-management-command.controller.ts`, 6 total):
+  1. `GET /api/v1/manager/lockers` (`LOCKERS`)
+  2. `GET /api/v1/manager/lockers/member-options` (`MEMBER_OPTIONS`)
+  3. `POST /api/v1/manager/lockers` (`LOCKERS`, mandatory `Idempotency-Key`)
+  4. `POST /api/v1/manager/lockers/:lockerId/allot` (`LOCKER_ALLOT`, mandatory `Idempotency-Key`)
+  5. `PATCH /api/v1/manager/lockers/:lockerId/release` (`LOCKER_RELEASE`, mandatory `Idempotency-Key`)
+  6. `PATCH /api/v1/manager/lockers/:lockerId/report-lost-key` (`LOCKER_REPORT_LOST_KEY`, mandatory `Idempotency-Key`)
+- Retry-safe `Idempotency-Key` lifecycle in `useManagerLockersManagementData.ts`: separate `assignKeyRef`, `lostKeyRef`, `vacateKeyRef`, `createKeyRef` initialized lazily (`??=`) and cleared only in `onSuccess`.
 
 - Exact URL config source: `config/manager_lockers_management.url_config.ts`.
 - If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
@@ -281,4 +289,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 32):** Extracted `ManagerLockersManagementFormatting.ts` (`formatLockerLocalIsoDate()`, `resolveLockerErrorKey()`, `nextLockerIdempotencyKey()`), removed both FE UTC slices (`AssignModal`, CSV filename), added `EMPTY_LOCKERS`/`EMPTY_STUDENTS` stable refs + 6 symmetric EN/HI error keys (`351/351`), added helper regression assertions, hardened BE `Asia/Kolkata` fallback + `23505`/`22P02` PG mapping in `runLockerOp()`, and recorded `ADR-002` (5 drifted `text` cols on `library_os_test`). Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

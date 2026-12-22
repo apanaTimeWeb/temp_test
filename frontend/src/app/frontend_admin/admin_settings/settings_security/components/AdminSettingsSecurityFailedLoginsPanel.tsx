@@ -3,6 +3,7 @@
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityFailedLoginsQuery -> GET /api/v1/admin/settings/security/failed-logins.
 
 import { useAdminSecurityFailedLoginsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
+import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
@@ -69,15 +70,15 @@ export default function AdminSecurityFailedLoginsPanel() {
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -91,14 +92,14 @@ export default function AdminSecurityFailedLoginsPanel() {
     <section className="admin-card p-6" aria-labelledby="admin-security-failed-logins-title">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 id="admin-security-failed-logins-title" className="text-section-title font-semibold text-text-primary">
+          <h2 id="admin-security-failed-logins-title" className="text-base font-semibold text-text-primary">
             {t('FAILED_LOGINS_TITLE')}
           </h2>
           <p className="mt-1 text-sm text-text-secondary">
             Authentication failures recorded for staff accounts in this library.
           </p>
         </div>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             maxLength={100}
@@ -109,16 +110,16 @@ export default function AdminSecurityFailedLoginsPanel() {
               setPage(0);
             }}
             placeholder="Search by account or IP..."
-            className="w-full rounded-lg border border-border-input bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load failed login attempts'}</span>
-          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+          <span>{resolveAdminSettingsSecurityErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_FAILED_LOGINS') })}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            {t('RETRY')}
           </button>
         </div>
       )}

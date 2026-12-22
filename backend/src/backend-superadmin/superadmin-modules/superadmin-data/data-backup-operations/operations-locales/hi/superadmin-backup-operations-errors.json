@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "forbidden": "Aapko backup operations dekhne ya trigger karne ki permission nahi hai.",
+    "validationFailed": "Diya gaya backup trigger, filter, ya schedule payload valid nahi hai.",
+    "notFound": "Maanga gaya backup schedule ya operation record nahi mila.",
+    "conflict": "Backup operation ya schedule update maujooda state se conflict kar raha hai.",
+    "internalError": "Backup operations process karte samay internal error aa gaya."
+  }
+}

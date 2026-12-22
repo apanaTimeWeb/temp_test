@@ -7,7 +7,29 @@ import { BadRequestException } from '@nestjs/common';
 
 import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: number; limit: number; search?: string }> {
+const LIBRARY_DIRECTORY_PLAN_TIERS = new Map<string, string>([
+  ['starter', 'STARTER'],
+  ['pro', 'PROFESSIONAL'],
+  ['enterprise', 'ENTERPRISE'],
+]);
+const LIBRARY_DIRECTORY_STATUSES = new Map<string, string>([
+  ['active', 'ACTIVE'],
+  ['maintenance', 'MAINTENANCE'],
+]);
+
+function parseOptionalFilterEnum(rawValue: unknown, allowed: Map<string, string>): string | null {
+  if (rawValue === undefined || rawValue === null || rawValue === '') return null;
+  if (typeof rawValue !== 'string') throw new BadRequestException('VALIDATION.DTO.FAILED');
+  const normalized = rawValue.trim().toLowerCase();
+  if (!normalized || normalized === 'all') return null;
+  const mapped = allowed.get(normalized);
+  if (!mapped) throw new BadRequestException('VALIDATION.DTO.FAILED');
+  return mapped;
+}
+
+export function parseLibraryDirectoryQuery(
+  query: unknown,
+): Readonly<{ page: number; limit: number; search?: string; planTier?: string | null; status?: string | null }> {
   if (!query || typeof query !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(query))) {
     const pagination = parseNumberedPage(query);
     if (pagination.page > 10_000) throw new BadRequestException('VALIDATION.DTO.FAILED');
@@ -18,6 +40,8 @@ export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: num
   if (searchRaw.length > 30 || /[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(searchRaw)) {
     throw new BadRequestException('VALIDATION.DTO.FAILED');
   }
+  const planTier = parseOptionalFilterEnum(rawObj.plan, LIBRARY_DIRECTORY_PLAN_TIERS);
+  const status = parseOptionalFilterEnum(rawObj.status, LIBRARY_DIRECTORY_STATUSES);
   const paginationInput = {
     ...(rawObj.page !== undefined ? { page: rawObj.page } : {}),
     ...(rawObj.limit !== undefined ? { limit: rawObj.limit } : {}),
@@ -25,7 +49,12 @@ export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: num
   const pagination = parseNumberedPage(paginationInput);
   if (pagination.page > 10_000) throw new BadRequestException('VALIDATION.DTO.FAILED');
   const trimmed = searchRaw.trim();
-  return trimmed ? { ...pagination, search: trimmed } : pagination;
+  return {
+    ...pagination,
+    ...(trimmed ? { search: trimmed } : {}),
+    planTier,
+    status,
+  };
 }
 
 /** Parse the filter labels emitted by the library screen. Owner search requires a separate grant. */

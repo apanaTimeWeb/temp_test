@@ -1,6 +1,6 @@
 'use client';
 
-import { ButtonLoader,LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { Loader2, RefreshCw, Search } from 'lucide-react';
 import { ManagerMembersEnquiriesHeaderBanner } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_sections/ManagerMembersEnquiriesHeaderBanner';
 import { ManagerMembersEnquiriesTable } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_table_parts/ManagerMembersEnquiriesTable';
 import { ManagerMembersEnquiriesBulkToolbar } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_widgets/ManagerMembersEnquiriesBulkToolbar';
@@ -14,11 +14,11 @@ import {
 useManagerMembersEnquiries,
 type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesEnquiries';
+import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { RefreshCw } from 'lucide-react';
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
 import { toast } from 'sonner';
 
 // RESPONSIBILITY: Main Client view for CRM Enquiries with Executive Pipeline Analytics, Horizon Filtering and Bulk WhatsApp Dispatch.
@@ -83,8 +83,9 @@ export function ManagerMembersEnquiriesClient() {
   }, [timeHorizon, customStartDate, customEndDate]);
 
   const escapeCsv = (v: unknown) => {
-    let s = String(v ?? '');
-    return /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'"${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
+    const s = String(v ?? '');
+    const safe = /^[\t\r\n\u0000-\u0020\uFEFF]*[=+\-@]/.test(s) ? `'${s}` : s;
+    return `"${safe.replaceAll('"', '""')}"`;
   };
 
   const handleExportCsv = () => {
@@ -96,7 +97,7 @@ export function ManagerMembersEnquiriesClient() {
     const url = URL.createObjectURL(blob);
     const anchor = Object.assign(document.createElement('a'), {
       href: url,
-      download: `crm_enquiries_${horizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`,
+      download: `manager_enquiries_${horizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${formatEnquiriesLocalIsoDate()}.csv`,
       hidden: true,
     });
     document.body.appendChild(anchor);
@@ -116,16 +117,16 @@ export function ManagerMembersEnquiriesClient() {
   if (isError) {
     return (
       <section className="crm-page p-6 sm:p-8" role="alert" aria-live="assertive">
-        <div className="rounded-2xl border border-border bg-danger-bg p-8 text-center max-w-xl mx-auto shadow-xs">
-          <p className="text-destructive font-semibold text-base mb-1">{tManagerUi('unable_to_load_the_enquiry_pipeline')}</p>
+        <div className="rounded-2xl border border-border bg-danger-bg p-8 text-center max-w-xl mx-auto shadow-sm">
+          <p className="text-danger-text font-semibold text-base mb-1">{tManagerUi('unable_to_load_the_enquiry_pipeline')}</p>
           <p className="text-text-secondary text-sm mb-6">{tManagerUi('check_your_connection_and_try_again')}</p>
           <button
             type="button"
-            className="mgr-btn-primary inline-flex items-center gap-2"
+            className="mgr-btn-primary inline-flex min-h-11 items-center gap-2"
             onClick={() => { void refetch(); }}
             disabled={isFetching}
           >
-            {isFetching ? <ButtonLoader icon="search" /> : <RefreshCw size={15} />}
+            {isFetching ? <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={15} aria-hidden="true" />}
             {isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}
           </button>
         </div>
@@ -202,8 +203,8 @@ export function ManagerMembersEnquiriesClient() {
       {/* ── Views: Kanban Board or Table ── */}
       {filtered.length === 0 && !isPending ? (
         <div className="flex flex-col items-center justify-center p-16 text-center bg-card rounded-2xl border border-border space-y-3">
-          <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary flex items-center justify-center text-xl font-bold">
-            🔍
+          <div className="w-12 h-12 rounded-full bg-primary-subtle text-primary-text flex items-center justify-center">
+            <Search size={22} aria-hidden="true" />
           </div>
           <p className="text-base font-bold text-text-primary">
             No enquiries found for {horizonLabel}
@@ -221,14 +222,14 @@ export function ManagerMembersEnquiriesClient() {
               setCustomEndDate('');
               clearSelection();
             }}
-            className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-hover shadow-sm motion-safe:transition-all cursor-pointer"
           >
             View All Time Leads
           </button>
         </div>
       ) : isPending ? (
-        <div className="flex items-center justify-center p-24 bg-card rounded-2xl border border-border" role="status">
-          <LibraryLoader size="md" icon="search" variant="breath" />
+        <div className="flex items-center justify-center p-24 bg-card rounded-2xl border border-border" role="status" aria-busy="true">
+          <Loader2 size={28} className="text-primary-text motion-safe:animate-spin" aria-hidden="true" />
         </div>
       ) : view === 'kanban' ? (
         <ManagerMembersEnquiriesKanban

@@ -51,7 +51,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
               </div>
             </div>
             <p className={`relative z-10 mt-2 text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueClass}`}>{value}</p>
-            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-micro font-medium text-text-secondary">{sub}</span>
+            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-xs font-medium text-text-secondary">{sub}</span>
           </div>
         ))}
       </div>
@@ -138,7 +138,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             value={filters.searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-sm text-text-primary placeholder:text-text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-sm text-text-primary placeholder:text-text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
         </div>
 
@@ -147,7 +147,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             <select
               value={filters.statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <option value="all">{t('ALL_STATUSES')}</option>
               <option value="PRESENT">{t('STATUS_PRESENT')}</option>
@@ -162,7 +162,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
           <select
             value={filters.selectedShift}
             onChange={(e) => setSelectedShift(e.target.value)}
-            className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
             <option value="MORNING">{t('SHIFT_MORNING')}</option>

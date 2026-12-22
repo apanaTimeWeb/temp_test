@@ -85,7 +85,7 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
     <div className="mgr-card p-4 sm:p-6 mt-6 sm:mt-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
         <div>
-          <h3 className="font-bold text-base sm:text-lg text-primary">{tManagerUi('recent_group_admissions')}</h3>
+          <h3 className="font-bold text-base sm:text-lg text-primary-text">{tManagerUi('recent_group_admissions')}</h3>
           <span className="text-xs text-text-secondary">{recentGroups.length} batches enrolled</span>
         </div>
         <div className="mgr-input-icon-wrap w-full sm:w-72">
@@ -122,17 +122,17 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
             ) : (
               paginatedGroups.map((group) => (
                 <tr key={group.batchId} className="border-b border-border hover:bg-surface-hover">
-                  <td className="py-3 px-4 font-mono font-bold text-primary">{group.batchId}</td>
-                  <td className="py-3 px-4 font-semibold text-primary">{group.batchName}</td>
+                  <td className="py-3 px-4 font-mono font-bold text-primary-text">{group.batchId}</td>
+                  <td className="py-3 px-4 font-semibold text-primary-text">{group.batchName}</td>
                   <td className="py-3 px-4 text-text-secondary">{group.date}</td>
                   <td className="py-3 px-4 text-center">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary-text">
                       {group.count} Students
                     </span>
                   </td>
                   <td className="py-3 px-4 text-text-secondary">{group.shift}</td>
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text">
                       {group.status}
                     </span>
                   </td>
@@ -168,19 +168,19 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
                 type="button"
                 disabled={effectivePage === 0}
                 onClick={() => onPageChange(effectivePage - 1)}
-                className="mgr-btn mgr-btn-secondary py-1 px-2.5 text-xs flex items-center gap-1 disabled:opacity-40"
+                className="mgr-btn mgr-btn-secondary min-h-11 py-1 px-2.5 text-xs flex items-center gap-1 disabled:opacity-40"
               >
                 <ChevronLeft size={14} className="text-text-secondary" />
                 <span>Previous</span>
               </button>
-              <span className="text-xs font-medium text-primary">
+              <span className="text-xs font-medium text-primary-text">
                 Page {effectivePage + 1} of {pageCount}
               </span>
               <button
                 type="button"
                 disabled={effectivePage >= pageCount - 1}
                 onClick={() => onPageChange(effectivePage + 1)}
-                className="mgr-btn mgr-btn-secondary py-1 px-2.5 text-xs flex items-center gap-1 disabled:opacity-40"
+                className="mgr-btn mgr-btn-secondary min-h-11 py-1 px-2.5 text-xs flex items-center gap-1 disabled:opacity-40"
               >
                 <span>Next</span>
                 <ChevronRight size={14} className="text-text-secondary" />

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-lockers-matrix (Rule 117).
-// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController -> admin-lockers-matrix-rag.mapper.ts -> mapped output
+// FLOW: AdminLockersMatrixQueryController -> admin-lockers-matrix-rag.mapper.ts -> PII-redacted output
 
 export interface AdminLockersMatrixRagDocument {
   readonly id: string;
@@ -10,7 +10,22 @@ export interface AdminLockersMatrixRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentPhone', 'studentEmail', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'studentName',
+  'studentPhone',
+  'studentEmail',
+  'smartId',
+  'allottedByManager',
+  'allottedByStaffId',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
 ]);
 
 export function mapAdminLockersMatrixToRag(item: unknown, index = 0): AdminLockersMatrixRagDocument {
@@ -19,17 +34,17 @@ export function mapAdminLockersMatrixToRag(item: unknown, index = 0): AdminLocke
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-lockers-matrix-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `admin-lockers-matrix-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.lockerCode === 'string' && rec.lockerCode) ||
     id;
   return {
     id,
     source: 'admin-lockers-matrix',
     title,
-    summary: 'admin-lockers-matrix record ' + title,
+    summary: `admin-lockers-matrix record ${title}`,
     metadata,
   };
 }

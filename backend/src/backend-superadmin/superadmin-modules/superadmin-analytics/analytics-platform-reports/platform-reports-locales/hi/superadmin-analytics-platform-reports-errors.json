@@ -1,1 +1,14 @@
-{}
+{
+  "errors": {
+    "platform_reports": {
+      "forbidden": "Platform analytics reports dekhne ki permission nahi hai.",
+      "validationFailed": "Platform analytics report parameters galat hain.",
+      "invalidStartDate": "startDate ek valid ISO-8601 timestamp hona chahiye.",
+      "invalidEndDate": "endDate ek valid ISO-8601 timestamp hona chahiye.",
+      "invalidDateRange": "startDate, endDate ke baad ki date nahi ho sakti.",
+      "queryFailed": "Platform analytics overview load karne mein galti hui.",
+      "exportAuditFailed": "Platform report export audit record karne mein galti hui.",
+      "serviceUnavailable": "Platform analytics service dependencies abhi initialize nahi hui hain."
+    }
+  }
+}

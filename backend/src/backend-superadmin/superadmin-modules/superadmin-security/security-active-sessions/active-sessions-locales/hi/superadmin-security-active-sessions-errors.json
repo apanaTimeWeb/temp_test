@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "forbidden": "Active session management ki anumati nahi hai.",
+    "validationFailed": "Active session request parameter galat hai.",
+    "invalidQuery": "Active sessions query parameters galat hain.",
+    "invalidSessionId": "sessionId khali nahi hona chahiye aur 128 characters se kam hona chahiye.",
+    "invalidFormat": "Query parameter format sirf \"json\" ya \"rag\" hona chahiye.",
+    "notFound": "Active session nahi mila.",
+    "conflict": "Active session conflict mila.",
+    "internalError": "Active sessions database query fail ho gayi."
+  }
+}

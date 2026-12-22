@@ -11,6 +11,7 @@ import {
   requestSecurityReportExport,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.api';
 import { DEFAULT_SECURITY_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
+import { readSecurityReportsCacheScope } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/utils/SuperadminAnalyticsSecurityReportsScope';
 import type {
   ExportFormatType,
   SuperadminAnalyticsSecurityReportsFilters,
@@ -26,6 +27,8 @@ export function useSuperadminAnalyticsSecurityReports() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const exportIntentRef = useRef<{ signature: string; key: string } | null>(null);
+  const cacheScope = useMemo(() => readSecurityReportsCacheScope(), []);
 
   useEffect(() => {
     return () => {
@@ -54,11 +57,14 @@ export function useSuperadminAnalyticsSecurityReports() {
   );
 
   const { data: response, isPending, isFetching, isError, error, refetch } = useQuery({
-    queryKey: SUPERADMIN_SECURITY_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
+    queryKey: SUPERADMIN_SECURITY_REPORTS_QUERY_KEYS.scopedOverview(
+      cacheScope,
+      queryFilters as unknown as Record<string, unknown>,
+    ),
     queryFn: async () => {
       const res = await fetchSecurityReportsOverview(filters);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load security reports');
+        throw new Error('Failed to load security reports');
       }
       return res;
     },
@@ -74,21 +80,36 @@ export function useSuperadminAnalyticsSecurityReports() {
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
   }, []);
 
+  const handleSortChange = useCallback((sortBy: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      sortBy,
+      sortOrder: prev.sortBy === sortBy && prev.sortOrder === 'desc' ? 'asc' : 'desc',
+      page: 1,
+    }));
+  }, []);
+
   const resetFilters = useCallback(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+    }
     setFilters(DEFAULT_SECURITY_REPORTS_FILTERS);
     setSearchInput('');
   }, []);
 
   const exportMutation = useMutation({
     mutationFn: async (format: ExportFormatType) => {
-      const res = await requestSecurityReportExport({
-        format,
-        filters,
-        idempotencyKey: createIdempotencyKey(),
-      });
+      const signature = JSON.stringify({ format, filters });
+      const idempotencyKey =
+        exportIntentRef.current?.signature === signature
+          ? exportIntentRef.current.key
+          : createIdempotencyKey();
+      exportIntentRef.current = { signature, key: idempotencyKey };
+      const res = await requestSecurityReportExport({ format, filters, idempotencyKey });
       if (!res.success) {
-        throw new Error(res.message || 'Failed to export security report');
+        throw new Error('Failed to export security report');
       }
+      exportIntentRef.current = null;
       return res;
     },
   });
@@ -107,6 +128,7 @@ export function useSuperadminAnalyticsSecurityReports() {
     setSearchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
     filteredRecords,

@@ -1,0 +1,122 @@
+// RESPONSIBILITY: Parameterized tenant-timezone-aware read SQL queries for dashboard overview and branch leaderboard.
+// FLOW: AdminDashboardOverviewRepository -> read.repository.ts -> PostgreSQL
+
+import {
+  ADMIN_DASHBOARD_DEFAULT_CURRENCY,
+  ADMIN_DASHBOARD_DEFAULT_TIMEZONE,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
+import {
+  mapBranchSummarySqlRowToDomain,
+  mapOverviewSqlRowToDomain,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-mappers/admin-dashboard-overview.mapper.js';
+import {
+  bindDashboardDateWindow,
+  buildDateWindowPredicate,
+  TENANT_TODAY_CTE,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-repositories/admin-dashboard-overview-sql.helpers.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain.js';
+import type {
+  AdminDashboardBranchSummaryResult,
+  AdminDashboardBranchSummarySqlRow,
+  AdminDashboardOverviewSqlRow,
+  DashboardWindowOptions,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-types/admin-dashboard-overview.types.js';
+
+export async function queryAdminDashboardOverview(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+  opts?: DashboardWindowOptions,
+): Promise<AdminDashboardOverviewDomain> {
+  const params: unknown[] = [libraryId, ADMIN_DASHBOARD_DEFAULT_TIMEZONE, ADMIN_DASHBOARD_DEFAULT_CURRENCY];
+  let branchFilter = '';
+  if (branchId) {
+    params.push(branchId);
+    branchFilter = ` AND branch_id = $${params.length}::uuid`;
+  }
+  const bindings = bindDashboardDateWindow(opts, params);
+  const payDateFilter = buildDateWindowPredicate('payment_date', opts?.range, bindings);
+  const expDateFilter = buildDateWindowPredicate('expense_date', opts?.range, bindings);
+
+  const rows = (await manager.query(
+    `${TENANT_TODAY_CTE}
+     SELECT
+       (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_members,
+       (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}) AS active_members,
+       (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text = 'EXPIRING_SOON' OR (status::text = 'ACTIVE' AND expiry_date BETWEEN bounds.today AND (bounds.today + 7)))${branchFilter}) AS expiring_members,
+       (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+       (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
+       (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'FREE'${branchFilter}) AS free_seats,
+       (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS maintenance_seats,
+       (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_lockers,
+       (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'OCCUPIED'${branchFilter}) AS occupied_lockers,
+       (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')${payDateFilter}${branchFilter}) AS monthly_revenue_minor,
+       (SELECT COALESCE(SUM(amount_minor), 0)::text FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${expDateFilter}${branchFilter}) AS monthly_expense_minor,
+       (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PENDING', 'OVERDUE')${branchFilter}) AS pending_dues_minor,
+       (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'RESOLVED'${branchFilter}) AS open_complaints,
+       (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'TRIAL_BOOKED')${branchFilter}) AS open_enquiries,
+       (SELECT COUNT(*)::int FROM public.admin_notifications WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchFilter}) AS unread_notifications,
+       COALESCE(
+         (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY payment_date DESC LIMIT 1),
+         (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY expense_date DESC LIMIT 1),
+         $3::text
+       ) AS currency
+     FROM bounds`,
+    params,
+  )) as AdminDashboardOverviewSqlRow[];
+
+  return mapOverviewSqlRowToDomain(rows[0], libraryId, branchId);
+}
+
+export async function queryAdminDashboardBranchSummary(
+  manager: EntityManager,
+  libraryId: string,
+  opts: DashboardWindowOptions = { range: 'this_month' },
+  branchId?: string,
+): Promise<AdminDashboardBranchSummaryResult> {
+  const params: unknown[] = [libraryId, ADMIN_DASHBOARD_DEFAULT_TIMEZONE, ADMIN_DASHBOARD_DEFAULT_CURRENCY];
+  let branchFilter = '';
+  let currencyBranchFilter = '';
+  if (branchId) {
+    params.push(branchId);
+    branchFilter = ` AND b.id = $${params.length}::uuid`;
+    currencyBranchFilter = ` AND branch_id = $${params.length}::uuid`;
+  }
+  const bindings = bindDashboardDateWindow(opts, params);
+  const payDateFilter = buildDateWindowPredicate('p.payment_date', opts.range, bindings);
+  const expDateFilter = buildDateWindowPredicate('e.expense_date', opts.range, bindings);
+
+  const rows = (await manager.query(
+    `${TENANT_TODAY_CTE}
+     SELECT b.id::text AS branch_id,
+            b.name AS branch_name,
+            b.city AS city,
+            abs.manager_name AS manager_name,
+            (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE') AS active_members,
+            (SELECT COALESCE(ROUND(COUNT(*) FILTER (WHERE m.status::text = 'ACTIVE') * 100.0 / NULLIF(COUNT(*), 0)), 0)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL) AS renewal_rate,
+            (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status::text IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,
+            (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL) AS total_seats,
+            (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')${payDateFilter}) AS revenue_minor,
+            (SELECT COALESCE(SUM(e.amount_minor), 0)::text FROM public.admin_expenses e WHERE e.library_id = $1::uuid AND e.branch_id = b.id AND e.deleted_at IS NULL AND e.status::text = 'APPROVED'${expDateFilter}) AS expenses_minor,
+            (SELECT COUNT(*)::int FROM public.admin_complaints c WHERE c.library_id = $1::uuid AND c.branch_id = b.id AND c.deleted_at IS NULL AND c.status::text <> 'RESOLVED') AS open_complaints,
+            COALESCE(
+              (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${currencyBranchFilter} ORDER BY payment_date DESC LIMIT 1),
+              (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${currencyBranchFilter} ORDER BY expense_date DESC LIMIT 1),
+              $3::text
+            ) AS currency
+       FROM public.branches b
+       CROSS JOIN bounds
+       LEFT JOIN public.admin_branch_settings abs ON abs.branch_id = b.id AND abs.library_id = b.library_id AND abs.deleted_at IS NULL
+      WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilter}
+      ORDER BY b.name ASC, b.id ASC
+      LIMIT 500`,
+    params,
+  )) as AdminDashboardBranchSummarySqlRow[];
+
+  return {
+    currency: rows[0]?.currency?.trim() || ADMIN_DASHBOARD_DEFAULT_CURRENCY,
+    branchSummary: rows.map(mapBranchSummarySqlRowToDomain),
+  };
+}

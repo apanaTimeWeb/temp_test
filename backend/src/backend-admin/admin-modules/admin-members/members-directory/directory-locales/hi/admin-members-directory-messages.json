@@ -1,1 +1,12 @@
-{}
+{
+  "ADMIN": {
+    "MEMBERS_LISTED": "Members list successfully mil gayi.",
+    "MEMBER_RETRIEVED": "Member profile successfully mil gaya.",
+    "MEMBER_LEDGER_RETRIEVED": "Member ledger successfully mil gaya.",
+    "MEMBER_CREATED": "Member successfully enroll ho gaya.",
+    "MEMBER_UPDATED": "Member successfully update ho gaya.",
+    "MEMBER_DELETED": "Member successfully remove ho gaya.",
+    "MEMBER_WAIVER_GRANTED": "Member fee waiver successfully grant ho gaya.",
+    "MEMBER_OPTIONS_LISTED": "Member form options successfully mil gaye."
+  }
+}

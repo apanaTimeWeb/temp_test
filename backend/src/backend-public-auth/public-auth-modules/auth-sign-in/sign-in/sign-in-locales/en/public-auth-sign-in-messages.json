@@ -1,0 +1,8 @@
+{
+  "AUTH": {
+    "SIGN_IN_SUCCESS": "Signed in successfully.",
+    "SIGN_IN_REPLAYED": "Signed in successfully (idempotent replay).",
+    "SESSION_REFRESHED": "Session refreshed successfully.",
+    "SESSION_REVOKED": "Signed out successfully."
+  }
+}

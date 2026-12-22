@@ -1,1 +1,7 @@
-{}
+{
+  "WEBHOOKS.ENDPOINTS.FORBIDDEN": "Insufficient webhook endpoint permissions.",
+  "WEBHOOKS.ENDPOINTS.NOT_FOUND": "Webhook endpoint was not found.",
+  "WEBHOOKS.ENDPOINTS.VALIDATION_FAILED": "Invalid webhook endpoint request.",
+  "WEBHOOKS.ENDPOINTS.DUPLICATE_KEY": "Webhook endpoint already exists.",
+  "WEBHOOKS.ENDPOINTS.INTERNAL_ERROR": "Webhook endpoint persistence failed."
+}

@@ -1,1 +1,23 @@
-{}
+{
+  "RESTORE.OPERATIONS.FORBIDDEN": "You do not have permission to access restore operations.",
+  "RESTORE.OPERATIONS.VALIDATION_FAILED": "The restore operation request payload is invalid.",
+  "RESTORE.OPERATIONS.CONFIRMATION_REQUIRED": "confirmationText must equal CONFIRM-RESTORE.",
+  "RESTORE.OPERATIONS.TENANT_REQUIRED": "targetTenantId is required for SPECIFIC_TENANT restore.",
+  "RESTORE.OPERATIONS.INVALID_SNAPSHOT_ID": "snapshotId must be a valid UUID.",
+  "RESTORE.OPERATIONS.INVALID_TENANT_ID": "tenantId must be a valid UUID or ALL.",
+  "RESTORE.OPERATIONS.INVALID_FORMAT": "Unsupported format query parameter; expected json or rag.",
+  "RESTORE.OPERATIONS.INVALID_INPUT_SYNTAX": "Invalid identifier or value syntax for restore operations query.",
+  "RESTORE.OPERATIONS.NOT_FOUND": "The requested restore snapshot or operation record was not found.",
+  "RESTORE.OPERATIONS.SNAPSHOT_NOT_FOUND": "Snapshot was not found in restore operations or backup snapshot records.",
+  "RESTORE.OPERATIONS.LIBRARY_NOT_FOUND": "Target library was not found or has been deleted.",
+  "RESTORE.OPERATIONS.CONFLICT": "A restore operation conflict occurred.",
+  "RESTORE.OPERATIONS.DUPLICATE_KEY": "A restore operation record with the same ID already exists.",
+  "RESTORE.OPERATIONS.INTERNAL_ERROR": "An unexpected restore operations persistence error occurred.",
+  "RESTORE.OPERATIONS.DATASOURCE_UNAVAILABLE": "Authoritative PostgreSQL DataSource is not initialized for restore operations.",
+  "RESTORE.OPERATIONS.QUERY_FAILED": "Failed to list restore operations from PostgreSQL.",
+  "RESTORE.OPERATIONS.PERSIST_FAILED": "Failed to persist restore operation record in PostgreSQL.",
+  "RESTORE.OPERATIONS.CHECKSUM_FAILED": "Failed to verify snapshot checksum state in PostgreSQL.",
+  "RESTORE.OPERATIONS.OVERVIEW_QUERY_FAILED": "Failed to load restore operations overview from PostgreSQL.",
+  "RESTORE.OPERATIONS.SNAPSHOTS_QUERY_FAILED": "Failed to list backup snapshots from PostgreSQL.",
+  "RESTORE.OPERATIONS.LIBRARY_QUERY_FAILED": "Failed to verify target library in PostgreSQL."
+}

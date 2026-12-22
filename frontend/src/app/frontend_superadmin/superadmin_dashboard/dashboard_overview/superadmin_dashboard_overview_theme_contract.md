@@ -1,59 +1,44 @@
 # dashboard_overview — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Observed Consumed Tokens / Classes
-
-
-Source-path references are not duplicated here; use the machine-auditable `## Module Semantic Token Inventory` below as the canonical token-to-source evidence. The inventory is reconciled to current leaf source. Host `globals.css` / Tailwind `@theme inline` mappings remain `NOT_VERIFIED` because the host theme is outside the supplied ZIP scope.
-
-## Dashboard Semantic Table Row Treatment
-
-- Header: `bg-surface-highlight`.
-- Alternating body rows: `bg-card` then `bg-surface-zebra`.
-- Hover: `bg-surface-hover`.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `components/SuperadminDashboardOverviewKpiCard.tsx:64`, `components/SuperadminDashboardOverviewSemanticTable.tsx:48`, `not-found.tsx:15`, `page.tsx:22` |
-| `bg-danger-bg` | `components/SuperadminDashboardOverviewErrorFallback.tsx:22` |
-| `bg-info-bg` | `components/SuperadminDashboardOverviewKpiCard.tsx:51` |
-| `bg-input` | `components/SuperadminDashboardOverviewSemanticTable.tsx:37` |
-| `bg-skeleton-base` | `components/SuperadminDashboardOverviewListSkeleton.tsx:19`, `components/SuperadminDashboardOverviewListSkeleton.tsx:21`, `components/SuperadminDashboardOverviewListSkeleton.tsx:23`, `components/SuperadminDashboardOverviewListSkeleton.tsx:25` |
-| `bg-surface-highlight` | `components/SuperadminDashboardOverviewSemanticTable.tsx:39` |
-| `bg-surface-hover` | `components/SuperadminDashboardOverviewSemanticTable.tsx:48` |
-| `bg-surface-zebra` | `components/SuperadminDashboardOverviewSemanticTable.tsx:48` |
-| `bg-warning-bg` | `components/SuperadminDashboardOverviewKpiCard.tsx:58`, `components/SuperadminDashboardOverviewMain.tsx:23` |
-| `border-border` | `components/SuperadminDashboardOverviewActionItemsPanel.tsx:24`, `components/SuperadminDashboardOverviewActionItemsPanel.tsx:54`, `components/SuperadminDashboardOverviewErrorFallback.tsx:22`, `components/SuperadminDashboardOverviewKpiCard.tsx:51`, `components/SuperadminDashboardOverviewKpiCard.tsx:58`, `components/SuperadminDashboardOverviewMain.tsx:23`, `components/SuperadminDashboardOverviewRecentActivityFeed.tsx:18`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:73`, `components/SuperadminDashboardOverviewSemanticTable.tsx:37`, `components/SuperadminDashboardOverviewSemanticTable.tsx:42`, `components/SuperadminDashboardOverviewSemanticTable.tsx:48`, `components/SuperadminDashboardOverviewSemanticTable.tsx:57`, `components/SuperadminDashboardOverviewSystemHealthPanel.tsx:24`, `components/SuperadminDashboardOverviewSystemHealthPanel.tsx:42`, `not-found.tsx:15`, `page.tsx:22` |
-| `text-danger` | `components/SuperadminDashboardOverviewErrorFallback.tsx:22` |
-| `text-info` | `components/SuperadminDashboardOverviewKpiCard.tsx:52`, `components/SuperadminDashboardOverviewKpiCard.tsx:53` |
-| `text-primary` | `components/SuperadminDashboardOverviewActionItemsPanel.tsx:25`, `components/SuperadminDashboardOverviewActionItemsPanel.tsx:36`, `components/SuperadminDashboardOverviewActionItemsPanel.tsx:46`, `components/SuperadminDashboardOverviewKpiCard.tsx:36`, `components/SuperadminDashboardOverviewKpiCard.tsx:46`, `components/SuperadminDashboardOverviewRecentActivityFeed.tsx:19`, `components/SuperadminDashboardOverviewRecentActivityFeed.tsx:22`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:41`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:50`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:74`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:75`, `components/SuperadminDashboardOverviewSemanticTable.tsx:37`, `components/SuperadminDashboardOverviewSystemHealthPanel.tsx:25`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminDashboardOverviewActionItemsPanel.tsx:36`, `components/SuperadminDashboardOverviewActionItemsPanel.tsx:37`, `components/SuperadminDashboardOverviewActionItemsPanel.tsx:59`, `components/SuperadminDashboardOverviewEmptyState.tsx:16`, `components/SuperadminDashboardOverviewKpiCard.tsx:41`, `components/SuperadminDashboardOverviewKpiCard.tsx:56`, `components/SuperadminDashboardOverviewRecentActivityFeed.tsx:26`, `components/SuperadminDashboardOverviewSemanticTable.tsx:37`, `components/SuperadminDashboardOverviewSemanticTable.tsx:48`, `components/SuperadminDashboardOverviewSemanticTable.tsx:48`, `components/SuperadminDashboardOverviewSemanticTable.tsx:57`, `not-found.tsx:17`, `page.tsx:22` |
-| `text-warning` | `components/SuperadminDashboardOverviewKpiCard.tsx:59`, `components/SuperadminDashboardOverviewKpiCard.tsx:60`, `components/SuperadminDashboardOverviewMain.tsx:23` |
+| `bg-card` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:79`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:172`, `components/SuperadminDashboardOverviewErrorFallback.tsx:16`, `components/SuperadminDashboardOverviewFiltersBar.tsx:53`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:57`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:121` (+29 more) |
+| `bg-danger` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:51`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:84`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:90`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:105`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:116`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:138` (+17 more) |
+| `bg-info` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:69`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:47`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:140`, `components/SuperadminDashboardOverviewKpiCard.tsx:55`, `components/SuperadminDashboardOverviewKpiCard.tsx:58`, `components/SuperadminDashboardOverviewKpiCard.tsx:62` (+18 more) |
+| `bg-input` | `components/SuperadminDashboardOverviewMain.tsx:67`, `components/SuperadminDashboardOverviewMain.tsx:74`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:16`, `components/SuperadminDashboardOverviewSemanticTable.tsx:55` |
+| `bg-primary` | `components/SuperadminDashboardOverviewFiltersBar.tsx:59`, `components/SuperadminDashboardOverviewFiltersBar.tsx:73`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:184`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:190`, `components/SuperadminDashboardOverviewKpiCard.tsx:27`, `components/SuperadminDashboardOverviewKpiCard.tsx:30` (+22 more) |
+| `bg-purple-bg` | `components/SuperadminDashboardOverviewKpiCard.tsx:76`, `components/SuperadminDashboardOverviewKpiCard.tsx:83`, `components/SuperadminDashboardOverviewPendingRequests.tsx:112`, `components/SuperadminDashboardOverviewPendingRequests.tsx:118`, `components/SuperadminDashboardOverviewRecentLibrariesTable.tsx:13` |
+| `bg-skeleton-base` | `components/SuperadminDashboardOverviewListSkeleton.tsx:22`, `components/SuperadminDashboardOverviewListSkeleton.tsx:23`, `components/SuperadminDashboardOverviewListSkeleton.tsx:25`, `components/SuperadminDashboardOverviewListSkeleton.tsx:26`, `components/SuperadminDashboardOverviewListSkeleton.tsx:34`, `components/SuperadminDashboardOverviewListSkeleton.tsx:35` (+4 more) |
+| `bg-success` | `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:62`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:71`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:80`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:122`, `components/SuperadminDashboardOverviewKpiCard.tsx:34`, `components/SuperadminDashboardOverviewKpiCard.tsx:37` (+13 more) |
+| `bg-surface` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:106`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:117`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:128`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:139`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:150`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:161` (+26 more) |
+| `bg-warning` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:57`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:63`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:127`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:149`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:41`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:74` (+7 more) |
+| `border-border` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:51`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:57`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:63`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:69`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:79`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:82` (+137 more) |
+| `border-danger` | `components/SuperadminDashboardOverviewSectionBoundary.tsx:37`, `components/SuperadminDashboardOverviewSectionBoundary.tsx:45` |
+| `ring-focus-ring` | `components/SuperadminDashboardOverviewKpiCard.tsx:205`, `components/SuperadminDashboardOverviewSemanticTable.tsx:55` |
+| `shadow-card` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:79`, `components/SuperadminDashboardOverviewErrorFallback.tsx:16`, `components/SuperadminDashboardOverviewErrorFallback.tsx:26`, `components/SuperadminDashboardOverviewFiltersBar.tsx:53`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:57`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:179` (+30 more) |
+| `text-danger-text` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:37`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:41`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:51`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:84`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:90`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:175` (+19 more) |
+| `text-info-text` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:69`, `components/SuperadminDashboardOverviewFiltersBar.tsx:120`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:47`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:130`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:133`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:148` (+28 more) |
+| `text-on-danger` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:105`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:116`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:138`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:197`, `components/SuperadminDashboardOverviewErrorFallback.tsx:26` |
+| `text-on-primary` | `components/SuperadminDashboardOverviewFiltersBar.tsx:73`, `components/SuperadminDashboardOverviewMain.tsx:82`, `components/SuperadminDashboardOverviewMain.tsx:84`, `components/SuperadminDashboardOverviewPendingRequests.tsx:88`, `components/SuperadminDashboardOverviewPendingRequests.tsx:169`, `components/SuperadminDashboardOverviewRecentActivityFeed.tsx:52` (+8 more) |
+| `text-on-warning` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:127`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:149` |
+| `text-primary-text` | `components/SuperadminDashboardOverviewEmptyState.tsx:17`, `components/SuperadminDashboardOverviewFiltersBar.tsx:59`, `components/SuperadminDashboardOverviewFiltersBar.tsx:102`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:184`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:190`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:200` (+32 more) |
+| `text-purple-text` | `components/SuperadminDashboardOverviewFiltersBar.tsx:138`, `components/SuperadminDashboardOverviewKpiCard.tsx:77`, `components/SuperadminDashboardOverviewKpiCard.tsx:78`, `components/SuperadminDashboardOverviewKpiCard.tsx:84`, `components/SuperadminDashboardOverviewKpiCard.tsx:85`, `components/SuperadminDashboardOverviewPendingRequests.tsx:112` (+6 more) |
+| `text-secondary` | `components/SuperadminDashboardOverviewEmptyState.tsx:16`, `components/SuperadminDashboardOverviewErrorFallback.tsx:23`, `components/SuperadminDashboardOverviewSemanticTable.tsx:117` |
+| `text-success-text` | `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:62`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:71`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:99`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:112`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:115`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:119` (+12 more) |
+| `text-text-primary` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:88`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:106`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:117`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:128`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:139`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:150` (+38 more) |
+| `text-text-secondary` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:94`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:106`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:117`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:128`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:139`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:150` (+80 more) |
+| `text-warning-text` | `components/SuperadminDashboardOverviewCriticalAlerts.tsx:39`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:43`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:57`, `components/SuperadminDashboardOverviewCriticalAlerts.tsx:63`, `components/SuperadminDashboardOverviewFiltersBar.tsx:156`, `components/SuperadminDashboardOverviewInfrastructureHealth.tsx:41` (+5 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-| Observed utility | Exact local source evidence |
-|---|---|
-| `border-b-0` | `components/SuperadminDashboardOverviewSemanticTable.tsx:48` |
-| `border-collapse` | `components/SuperadminDashboardOverviewSemanticTable.tsx:38` |
-| `shadow-inner` | `components/SuperadminDashboardOverviewKpiCard.tsx:64` |
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

@@ -21,7 +21,7 @@ export function ManagerDashboardOverviewSeatMatrix({
   if (!seatData || seatData.length === 0) {
     return (
       <ManagerDashboardOverviewEmptyState
-        className="mgr-card p-6 text-body text-text-secondary"
+        className="rounded-xl border border-border bg-card p-6 text-body text-text-secondary shadow-card"
         testId="manager-dashboard-seat-matrix-empty"
       >
         {tManagerUi('no_seat_data_available')}
@@ -63,24 +63,12 @@ export function ManagerDashboardOverviewSeatMatrix({
 
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
           {seatData.map((seat) => {
-            const isAvailable = seat.status === 'available';
-            const isOccupied = seat.status === 'occupied';
-            const isExpiring = seat.status === 'expiring';
-
             return (
               <button
                 key={seat.id}
                 type="button"
                 aria-label={tManagerUi('open_students_filtered_by_seat_named', { seat: seat.id })}
-                className={`mgr-seat-cell mgr-seat-cell-button ${SEAT_CLASS[seat.status] || ''} h-16 w-full rounded-lg flex flex-col items-center justify-center gap-1 motion-safe:transition-all motion-safe:duration-base cursor-pointer border-2 motion-safe:hover:scale-105 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-                  isAvailable
-                    ? 'bg-success-bg text-success-text border-border hover:border-success'
-                    : isOccupied
-                      ? 'bg-danger-bg text-danger-text border-border hover:border-danger'
-                      : isExpiring
-                        ? 'bg-warning-bg text-warning-text border-border hover:border-warning'
-                        : 'bg-card text-text-secondary border-border'
-                }`}
+                className={`h-16 w-full rounded-lg flex flex-col items-center justify-center gap-1 motion-safe:transition-all motion-safe:duration-base cursor-pointer border-2 motion-safe:hover:scale-105 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${SEAT_CLASS[seat.status] || 'bg-card text-text-secondary border-border'}`}
                 onClick={() =>
                   router.push(
                     `${MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS}?seat=${encodeURIComponent(seat.id)}`,

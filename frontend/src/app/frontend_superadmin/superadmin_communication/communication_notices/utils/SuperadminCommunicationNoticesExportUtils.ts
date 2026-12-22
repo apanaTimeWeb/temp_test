@@ -4,8 +4,20 @@ export { printSuperadminNoticesRoster } from '@/app/frontend_superadmin/superadm
 
 function quoteCsvCell(value: unknown): string {
   const str = String(value ?? '');
-  const formulaSafe = /^[\u0000-\u0020]*[=+\-@]/.test(str) ? `'${str}` : str;
+  const formulaSafe = /^[=+\-@\t\r]|^[\u0000-\u0020]*[=+\-@]/.test(str) ? `'${str}` : str;
   return `"${formulaSafe.replaceAll('"', '""')}"`;
+}
+
+/** Escapes HTML entities and neutralizes spreadsheet formula injection for Excel XML/HTML cells. */
+export function escapeExcelCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return formulaSafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 /** Builds RFC-4180 compliant CSV string for Platform Notices with UTF-8 BOM. */
@@ -70,10 +82,10 @@ export function buildSuperadminNoticesExcel(notices: readonly Notice[]): string 
     <body>
       <table>
         <thead>
-          <tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr>
+          <tr>${headers.map((h) => `<th scope="col">${escapeExcelCell(h)}</th>`).join('')}</tr>
         </thead>
         <tbody>
-          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}
+          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
     </body>

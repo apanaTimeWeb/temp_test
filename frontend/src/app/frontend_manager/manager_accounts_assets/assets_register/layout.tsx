@@ -5,6 +5,6 @@ export const metadata: Metadata = {
   description: 'Furniture, electrical fixtures, study cubicles, and physical library hardware registry',
 };
 
-export default function AccountingModuleLayout({ children }: { children: React.ReactNode }) {
+export default function AssetsRegisterLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

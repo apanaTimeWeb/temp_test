@@ -1,1 +1,7 @@
-{}
+{
+  "FEATURES.OVERVIEW.LISTED": "Platform module states retrieved successfully.",
+  "FEATURES.OVERVIEW.LIBRARIES_LISTED": "Platform libraries and branches retrieved successfully.",
+  "FEATURES.OVERVIEW.TOGGLED": "Platform module toggle updated successfully.",
+  "FEATURES.OVERVIEW.ENTITLEMENTS_UPDATED": "Plan entitlements updated successfully.",
+  "FEATURES.OVERVIEW.SIMULATED": "API guard simulation completed successfully."
+}

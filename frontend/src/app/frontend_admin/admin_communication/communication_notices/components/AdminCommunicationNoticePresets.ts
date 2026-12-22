@@ -11,7 +11,7 @@ export function applyNoticePreset(
   tomorrow.setDate(tomorrow.getDate() + 1);
   const nextWeek = new Date();
   nextWeek.setDate(nextWeek.getDate() + 7);
-  const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+  const formatDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   if (preset === 'WEATHER') {
     noticeForm.setValue('title', 'Urgent: All Library Branches Closed Today Due to Heavy Rainfall', { shouldDirty: true });

@@ -2,7 +2,7 @@
 
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
 import { CheckCircle2, MessageSquare, Printer, Send, ShieldCheck, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface ManagerMembersIdCardBulkDispatchModalProps {
@@ -22,14 +22,19 @@ export function ManagerMembersIdCardBulkDispatchModal({
   const [customNote, setCustomNote] = useState(
     'Please present your digital ID details at the library reception upon arrival.'
   );
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      openerRef.current?.focus();
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen || students.length === 0) return null;
@@ -72,7 +77,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bulk-id-card-title"
@@ -80,7 +85,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+        className="relative w-full max-w-2xl bg-overlay border border-border rounded-2xl shadow-dialog flex flex-col max-h-[90vh] overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
@@ -105,7 +110,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+            className="min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label="Close"
           >
             <X size={18} />
@@ -124,11 +129,12 @@ export function ManagerMembersIdCardBulkDispatchModal({
                 {openedCount} of {totalCount} ID Cards Opened ({progressPct}%)
               </span>
             </div>
-            <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border">
-              <div
-                className={`bg-success h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-slow mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPct)))}`}
-              />
-            </div>
+            <progress
+              className="mgr-idcard-progress"
+              value={Math.min(100, Math.max(0, Math.round(progressPct)))}
+              max={100}
+              aria-label="ID card dispatch progress"
+            />
           </div>
 
           {/* Custom Note input */}
@@ -159,7 +165,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                   className="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-hover motion-safe:transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-surface-highlight border border-border flex items-center justify-center font-bold text-xs text-primary shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-surface-highlight border border-border flex items-center justify-center font-bold text-xs text-primary-text shrink-0">
                       {student.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -183,7 +189,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                         type="button"
                         onClick={() => handleSendSingle(student)}
                         data-testid="manager-id-card-bulk-send-btn"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-card motion-safe:transition-colors cursor-pointer"
                         title={`Send ID Card to ${student.name}`}
                       >
                         <Send size={12} />
@@ -200,7 +206,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
           <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-            <ShieldCheck size={14} className="text-success" />
+            <ShieldCheck size={14} className="text-success-text" />
             <span>Anti-spam click-to-chat protected</span>
           </div>
 
@@ -209,7 +215,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
               type="button"
               onClick={() => window.print()}
               data-testid="manager-id-card-bulk-print-btn"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover shadow-sm motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover shadow-card motion-safe:transition-colors cursor-pointer"
               title="Print all selected students' ID cards"
             >
               <Printer size={13} />
@@ -218,7 +224,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             >
               Close
             </button>
@@ -226,7 +232,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-card motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Clear Selection
               </button>

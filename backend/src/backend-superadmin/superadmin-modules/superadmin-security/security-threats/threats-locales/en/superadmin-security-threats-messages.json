@@ -1,1 +1,5 @@
-{}
+{
+  "messages.threats_listed": "Security threats listed successfully.",
+  "messages.threat_reported": "Security threat incident reported successfully.",
+  "messages.threat_mitigated": "Security threat incident marked as mitigated."
+}

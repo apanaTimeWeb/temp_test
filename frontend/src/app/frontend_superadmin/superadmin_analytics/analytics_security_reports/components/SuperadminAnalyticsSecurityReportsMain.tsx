@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { ShieldAlert, RefreshCw, Download } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSuperadminAnalyticsSecurityReports } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/hooks/useSuperadminAnalyticsSecurityReports';
 import { SuperadminAnalyticsSecurityReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsKpiGrid';
 import { SuperadminAnalyticsSecurityReportsCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsCharts';
@@ -11,20 +12,22 @@ import { SuperadminAnalyticsSecurityReportsFilterBar } from '@/app/frontend_supe
 import { SuperadminAnalyticsSecurityReportsTable } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsTable';
 import { SuperadminAnalyticsSecurityReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsExportModal';
 import { SuperadminAnalyticsSecurityReportsDetailModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsDetailModal';
+import SuperadminAnalyticsSecurityReportsSectionBoundary from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsSectionBoundary';
 
 export function SuperadminAnalyticsSecurityReportsMain() {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_SECURITY_REPORTS');
   const {
     filters,
     searchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
     filteredRecords,
     isPending,
     isFetching,
     isError,
-    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -44,13 +47,13 @@ export function SuperadminAnalyticsSecurityReportsMain() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-danger-bg border border-border text-danger-text text-xs font-semibold mb-2 shadow-card">
               <ShieldAlert size={13} aria-hidden="true" />
-              <span>Security Telemetry & Compliance</span>
+              <span>{t('BADGE')}</span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-text-primary tracking-tight">
-              Platform Security & Threat Audit Reports
+              {t('TITLE')}
             </h1>
             <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">
-              Login history, failed logins, locked accounts, permission changes, exports, and suspicious activities
+              {t('SUBTITLE')}
             </p>
           </div>
 
@@ -60,10 +63,10 @@ export function SuperadminAnalyticsSecurityReportsMain() {
               onClick={() => refetch()}
               disabled={isPending || isFetching}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-input border border-border hover:border-border-focus hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:active:scale-95"
-              title="Refresh security audit log"
+              title={t('REFRESH_TITLE')}
             >
-              <RefreshCw size={13} className={isPending || isFetching ? 'motion-safe:animate-spin text-danger-text' : 'text-danger-text'} />
-              <span>Refresh</span>
+              <RefreshCw size={13} aria-hidden="true" className={isPending || isFetching ? 'motion-safe:animate-spin text-danger-text' : 'text-danger-text'} />
+              <span>{t('REFRESH')}</span>
             </button>
 
             <button
@@ -72,8 +75,8 @@ export function SuperadminAnalyticsSecurityReportsMain() {
               data-testid="security-reports-open-export-btn"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-danger hover:opacity-90 text-on-danger motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
             >
-              <Download size={14} />
-              <span>Export & Print</span>
+              <Download size={14} aria-hidden="true" />
+              <span>{t('EXPORT_PRINT')}</span>
             </button>
           </div>
         </div>
@@ -82,47 +85,59 @@ export function SuperadminAnalyticsSecurityReportsMain() {
       {/* ── Error Banner ── */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>Failed to load security audit telemetry: {error?.message || 'Server error'}</span>
+          <span>{t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
             className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto"
           >
-            Retry Query
+            {t('RETRY_QUERY')}
           </button>
         </div>
       )}
 
       {/* ── 1. KPI Metric Summary Grid ── */}
-      <SuperadminAnalyticsSecurityReportsKpiGrid kpis={reportData?.kpis} />
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_KPI_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsSecurityReportsKpiGrid kpis={reportData?.kpis} />
+      </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 2. Security Trends & Threat Vector Distribution ── */}
-      <SuperadminAnalyticsSecurityReportsCharts
-        auditTrends={reportData?.auditTrends}
-        threatDistribution={reportData?.kpis?.threatDistribution}
-      />
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsSecurityReportsCharts
+          auditTrends={reportData?.auditTrends}
+          threatDistribution={reportData?.kpis?.threatDistribution}
+        />
+      </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 3. Filter Bar (7 Controls + Search) ── */}
-      <SuperadminAnalyticsSecurityReportsFilterBar
-        filters={filters}
-        searchInput={searchInput}
-        onSearchChange={handleSearchChange}
-        onFilterChange={updateFilter}
-        onResetFilters={resetFilters}
-        filterOptions={reportData?.filterOptions}
-      />
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsSecurityReportsFilterBar
+          filters={filters}
+          searchInput={searchInput}
+          onSearchChange={handleSearchChange}
+          onFilterChange={updateFilter}
+          onResetFilters={resetFilters}
+          filterOptions={reportData?.filterOptions}
+        />
+      </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 4. Detailed Security Events Table ── */}
-      <SuperadminAnalyticsSecurityReportsTable
-        records={filteredRecords}
-        isLoading={isPending || isFetching}
-        selectedRecord={selectedRecord}
-        onSelectRecord={setSelectedRecord}
-        totalCount={reportData?.totalCount ?? filteredRecords.length}
-        currentPage={filters.page}
-        pageSize={filters.limit}
-        onPageChange={(page) => updateFilter('page', page)}
-      />
+      <SuperadminAnalyticsSecurityReportsSectionBoundary title={t('SECTION_TABLE_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsSecurityReportsTable
+          records={filteredRecords}
+          isLoading={isPending || isFetching}
+          selectedRecord={selectedRecord}
+          onSelectRecord={setSelectedRecord}
+          onResetFilters={resetFilters}
+          totalCount={reportData?.totalCount ?? filteredRecords.length}
+          currentPage={filters.page}
+          pageSize={filters.limit}
+          onPageChange={(page) => updateFilter('page', page)}
+          sortBy={filters.sortBy}
+          sortOrder={filters.sortOrder}
+          onSortChange={handleSortChange}
+        />
+      </SuperadminAnalyticsSecurityReportsSectionBoundary>
 
       {/* ── 5. Security Event Detail Modal (Full Forensic Payload & Telemetry) ── */}
       <SuperadminAnalyticsSecurityReportsDetailModal

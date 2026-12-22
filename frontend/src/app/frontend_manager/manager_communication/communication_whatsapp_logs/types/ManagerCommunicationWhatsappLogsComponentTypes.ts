@@ -1,4 +1,5 @@
-/** Module-local component props and UI/state types extracted from component files. */
+// RESPONSIBILITY: Module-local component props, scope, error keys, and WhatsApp log types.
+
 import type { ManagerCommunicationWhatsappLogsSearchParams } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsMainTypes';
 import type { ReactNode } from 'react';
 
@@ -21,10 +22,28 @@ export interface ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialogProps {
   typeClassName: string;
   statusClassName: string;
   onClose: () => void;
-  labels: { close: string; messageDetails: string; to: string; student: string; sentAt: string; messageContent: string; error: string };
+  labels: {
+    close: string;
+    messageDetails: string;
+    logRecordId: string;
+    to: string;
+    student: string;
+    sentAt: string;
+    messageContent: string;
+    error: string;
+    copy: string;
+    copyTitle: string;
+    copiedToast: string;
+    copyFailedToast: string;
+    printMessage: string;
+    printTitle: string;
+  };
 }
 
-export interface NativeCellParams<T = object> { data?: T; value?: string | number | boolean | null; }
+export interface NativeCellParams<T = object> {
+  data?: T;
+  value?: string | number | boolean | null;
+}
 
 export interface NativeColumn<T = object> {
   field?: string;
@@ -36,10 +55,25 @@ export interface NativeColumn<T = object> {
   [key: string]: unknown;
 }
 
-export interface ManagerCommunicationWhatsappLogsNativeTableProps<T extends object> { rows: T[]; columns: NativeColumn<T>[]; getRowKey: (row: T) => string; labels?: { previous: string; next: string }; }
+export interface ManagerCommunicationWhatsappLogsTableLabels {
+  previous: string;
+  next: string;
+  rowsPerPage?: string;
+  pageOf?: (page: number, total: number) => string;
+  range?: (start: number, end: number, total: number) => string;
+  sortBy?: (label: string, direction: string) => string;
+  sortedAsc?: string;
+  sortedDesc?: string;
+  unsorted?: string;
+}
 
-// RESPONSIBILITY: Render the ManagerCommunicationWhatsappLogs feature view and preserve route query context.
-// DATA FLOW: Next.js searchParams -> route page -> Main props -> feature view.
+export interface ManagerCommunicationWhatsappLogsNativeTableProps<T extends object> {
+  rows: T[];
+  columns: NativeColumn<T>[];
+  getRowKey: (row: T) => string;
+  labels?: ManagerCommunicationWhatsappLogsTableLabels;
+}
+
 export type ManagerCommunicationWhatsappLogsRouteQueryProps = {
   view?: string;
   id?: string;
@@ -53,3 +87,26 @@ export type ManagerCommunicationWhatsappLogsPageProps = {
 };
 
 export type ManagerCommunicationWhatsappLogsSortDirection = 'asc' | 'desc';
+
+export interface ManagerWhatsappLogsTenantScope {
+  tenantId?: string;
+  branchId?: string;
+  userId?: string;
+}
+
+export interface ManagerWhatsappLogsKeyFilters {
+  status?: string;
+  search?: string;
+}
+
+export type ManagerWhatsappLogsErrorKey =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'SERVER_ERROR'
+  | 'LOAD_FAILED'
+  | 'RESEND_FAILED'
+  | 'REFRESH_FAILED'
+  | 'INVALID_RESPONSE_SCHEMA';

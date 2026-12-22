@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.COMPLAINTS.VALIDATION_FAILED": "Invalid complaint request details. Please check all fields and formats.",
+  "ADMIN.COMPLAINTS.UNAUTHORIZED": "Authentication is required to perform this complaint action.",
+  "ADMIN.COMPLAINTS.NOT_FOUND": "Requested complaint or branch was not found in this library.",
+  "ADMIN.COMPLAINTS.CONFLICT": "Conflict while processing the complaint request.",
+  "ADMIN.COMPLAINTS.DATABASE_UNAVAILABLE": "Complaints database is temporarily unavailable. Please try again later.",
+  "ADMIN.COMPLAINTS.TRANSACTION_FAILED": "Could not complete the complaint operation. Please try again."
+}

@@ -3,10 +3,11 @@
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { AlertCircle, CheckCircle2, IdCard, MessageSquare, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface AdmittedStudentInfo {
+  memberId?: string;
   fullName: string;
   phone: string;
   smartId: string;
@@ -33,6 +34,24 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 }: ManagerMembersNewAdmissionSuccessBannerProps) {
   const [showWhatsAppConfirm, setShowWhatsAppConfirm] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const anyDialogOpen = showWhatsAppConfirm || showResetConfirm;
+
+  useEffect(() => {
+    if (!anyDialogOpen) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowWhatsAppConfirm(false);
+        setShowResetConfirm(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      openerRef.current?.focus();
+    };
+  }, [anyDialogOpen]);
   let cleanPhone = student.phone.replace(/\D/g, '');
   if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
 
@@ -94,7 +113,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               <p className="text-xs text-text-secondary mt-0.5">
                 Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan}</strong>
               </p>
-              <div className="flex items-center gap-1.5 mt-1.5 text-micro font-semibold text-success">
+              <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-success-text">
                 <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 <span>System API: Auto-dispatched 1x Welcome SMS & Digital ID Link to +91 {cleanPhone}</span>
               </div>
@@ -139,16 +158,16 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Partial Payment / Auto Payment Promise Notification */}
         {student.isPartialPayment && Number(student.balanceDue) > 0 && (
-          <div className="p-3 rounded-xl bg-warning-bg border border-warning-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-warning">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-warning-text">
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-warning shrink-0" />
+              <AlertCircle size={16} className="text-warning-text shrink-0" />
               <span>
                 Token advance of <strong>{formatAdmissionInr(Number(student.amountPaid))}</strong> received. Balance of <strong>{formatAdmissionInr(Number(student.balanceDue))}</strong> auto-scheduled in Payment Promises for <strong>{student.promiseDueDate || '7 days'}</strong>.
               </span>
             </div>
             <Link
               href={`/frontend_manager/manager_finance/finance_payment_promises?smartId=${encodeURIComponent(student.smartId)}`}
-              className="inline-flex items-center gap-1 font-bold text-warning hover:opacity-80 underline shrink-0"
+              className="inline-flex items-center gap-1 font-bold text-warning-text hover:opacity-80 underline shrink-0"
             >
               View in Payment Promises →
             </Link>
@@ -168,8 +187,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
       {/* WhatsApp Confirmation Dialog (BUG-18) */}
       {showWhatsAppConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" role="dialog" aria-modal="true" aria-labelledby="wa-confirm-title">
-          <div className="w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="wa-confirm-title">
+          <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-primary">
                 <MessageSquare size={20} />
@@ -206,8 +225,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
       {/* Reset Confirmation Dialog (BUG-20) */}
       {showResetConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
-          <div className="w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+          <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-surface border border-warning text-warning flex items-center justify-center">
                 <AlertCircle size={20} />

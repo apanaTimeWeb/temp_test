@@ -20,11 +20,13 @@ import type {
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
 import {
   type AdminExpenseTimeRange,
-  exportAdminExpensesCsv,
-  exportAdminExpensesExcel,
   filterAdminExpenses,
   resolveExpenseTimeRangeDates,
-} from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesExports';
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesFilter';
+import {
+  exportAdminExpensesCsv,
+  exportAdminExpensesExcel,
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesSpreadsheet';
 import { AlertTriangle, Calendar, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -136,7 +138,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -145,7 +147,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       )}
 
       {isLoading && expenses.length === 0 && (
-        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
       )}
 
 
@@ -163,7 +165,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
                 key={r}
                 type="button"
                 onClick={() => setTimeRange(r)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                   timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -174,9 +176,9 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
           </div>
           {timeRange === 'custom' && (
             <div className="flex items-center gap-1.5 text-xs">
-              <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} aria-label={t('START_DATE_ARIA')} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} aria-label={t('START_DATE_ARIA')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
               <span className="text-text-secondary">{t('RANGE_TO')}</span>
-              <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} aria-label={t('END_DATE_ARIA')} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} aria-label={t('END_DATE_ARIA')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
           )}
         </div>

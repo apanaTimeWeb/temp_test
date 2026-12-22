@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "THREATS_LOAD_ERROR": "सुरक्षा खतरा रिकॉर्ड लोड नहीं किए जा सके। कृपया पुनः प्रयास करें।",
+      "THREATS_VALIDATION_ERROR": "कृपया मान्य सुरक्षा खतरा विवरण दर्ज करें।",
+      "THREATS_REPORT_SUCCESS": "{ip} ({severity}) से सुरक्षा खतरा डेटाबेस में दर्ज किया गया।",
+      "THREATS_REPORT_ERROR": "सुरक्षा खतरा घटना दर्ज नहीं की जा सकी। कृपया पुनः प्रयास करें।",
+      "THREATS_MITIGATE_CONFIRM_TITLE": "सुरक्षा खतरा शमित करें",
+      "THREATS_MITIGATE_CONFIRM_MESSAGE": "क्या {ip} से खतरा घटना को शमित के रूप में चिह्नित करें? इससे स्थायी ऑडिट प्रविष्टि दर्ज होगी।",
+      "THREATS_MITIGATE_CONFIRM_LABEL": "शमित चिह्नित करें",
+      "THREATS_MITIGATE_SUCCESS": "{ip} से खतरा घटना को MITIGATED चिह्नित किया गया।",
+      "THREATS_MITIGATE_ERROR": "सुरक्षा खतरा शमित नहीं किया जा सका। कृपया पुनः प्रयास करें।"
     }
   }
 }

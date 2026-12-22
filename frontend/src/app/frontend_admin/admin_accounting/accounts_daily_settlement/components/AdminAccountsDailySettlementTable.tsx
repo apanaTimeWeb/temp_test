@@ -4,7 +4,7 @@ import AdminAccountsDailySettlementEmptyState from '@/app/frontend_admin/admin_a
 import { AdminAccountsDailySettlementTableRow } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementTableRow';
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { formatPaiseToRupees, formatSettlementDate } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
-import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
+import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintVoucher';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Printer, ShieldAlert } from 'lucide-react';
@@ -111,17 +111,17 @@ export function AdminAccountsDailySettlementTable({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${
             align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''
           }`}
-          aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          aria-label={isActive && sortDirection === 'asc' ? t('TABLE.SORT_DESC_ARIA', { label }) : t('TABLE.SORT_ASC_ARIA', { label })}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
@@ -153,11 +153,39 @@ export function AdminAccountsDailySettlementTable({
                 </p>
                 <p className="text-xs text-text-secondary">{displayValue(record.managerName)}</p>
               </div>
-              <span className="rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-semibold text-text-primary">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  record.status === 'APPROVED'
+                    ? 'border-success bg-success-bg text-success-text'
+                    : record.status === 'DISCREPANCY_FLAGGED'
+                      ? 'border-danger bg-danger-bg text-danger-text'
+                      : 'border-warning bg-warning-bg text-warning-text'
+                }`}
+              >
                 {t(`STATUS.${record.status}`)}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-text-secondary">{t('TABLE.OPENING_CASH')}</span>
+                <p className="font-mono text-text-primary">{formatPaiseToRupees(record.openingCash)}</p>
+              </div>
+              <div>
+                <span className="text-text-secondary">{t('TABLE.COLLECTIONS')}</span>
+                <p className="font-mono text-text-primary">
+                  {formatPaiseToRupees(record.cashCollected)} / {formatPaiseToRupees(record.upiCollected)}
+                </p>
+              </div>
+              <div>
+                <span className="text-text-secondary">{t('TABLE.EXPENSES')}</span>
+                <p className="font-mono text-text-primary">{formatPaiseToRupees(record.expensesPaid)}</p>
+              </div>
+              <div>
+                <span className="text-text-secondary">{t('TABLE.VARIANCE')}</span>
+                <p className={`font-mono font-semibold ${record.difference < 0 ? 'text-danger-text' : record.difference > 0 ? 'text-success-text' : 'text-text-secondary'}`}>
+                  {record.difference > 0 ? '+' : ''}{formatPaiseToRupees(record.difference)}
+                </p>
+              </div>
               <div>
                 <span className="text-text-secondary">{t('TABLE.EXPECTED_CASH')}</span>
                 <p className="font-mono font-medium text-text-primary">{formatPaiseToRupees(record.expectedClosingCash)}</p>
@@ -173,7 +201,7 @@ export function AdminAccountsDailySettlementTable({
                   <button
                     type="button"
                     onClick={() => onApprove(record)}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-primary"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t('ACTIONS.APPROVE_CLEAR')}</span>
@@ -181,18 +209,28 @@ export function AdminAccountsDailySettlementTable({
                   <button
                     type="button"
                     onClick={() => onFlag(record)}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t('ACTIONS.FLAG_DISCREPANCY')}</span>
                   </button>
                 </>
               )}
+              {record.status === 'DISCREPANCY_FLAGGED' && (
+                <button
+                  type="button"
+                  onClick={() => onApprove(record)}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                >
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('REAUDIT_CLEAR')}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => printDailySettlementVoucher(record)}
-                aria-label={`${t('PRINT_SUMMARY')} - ${displayValue(record.branchName)}`}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-3 text-text-secondary hover:text-text-primary"
+                aria-label={t('PRINT_VOUCHER_ARIA', { branch: displayValue(record.branchName), date: record.date })}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-3 text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <Printer className="h-4 w-4" aria-hidden="true" />
               </button>

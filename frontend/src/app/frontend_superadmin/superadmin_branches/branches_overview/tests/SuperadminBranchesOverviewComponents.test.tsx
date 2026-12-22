@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
 import { render, screen, fireEvent } from '@testing-library/react';
+import enMessages from '@/app/frontend_superadmin/superadmin_branches/branches_overview/locales/superadmin_branches_overview_en.json';
 import SuperadminBranchesOverviewHeader from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewHeader';
 import SuperadminBranchesOverviewKpiCards from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewKpiCards';
 import SuperadminBranchesOverviewFilterBar from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewFilterBar';
@@ -8,10 +10,13 @@ import SuperadminBranchesOverviewDetailsModal from '@/app/frontend_superadmin/su
 import SuperadminBranchesOverviewTransferManagerModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewTransferManagerModal';
 import { INITIAL_BRANCHES_DATA, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/mocks/fixtures/superadmin_branches_overview_fixtures';
 
+const renderWithIntl = (ui: React.ReactElement) =>
+  render(<NextIntlClientProvider locale="en" messages={enMessages}>{ui}</NextIntlClientProvider>);
+
 describe('SuperadminBranchesOverview UI Components', () => {
   it('renders Header with title and Create Branch button', () => {
     const onCreate = vi.fn();
-    render(
+    renderWithIntl(
       <SuperadminBranchesOverviewHeader
         onCreateBranch={onCreate}
         onExportCsv={vi.fn()}
@@ -28,7 +33,7 @@ describe('SuperadminBranchesOverview UI Components', () => {
   });
 
   it('renders KPI Cards with branch counts and capacity', () => {
-    render(<SuperadminBranchesOverviewKpiCards branches={INITIAL_BRANCHES_DATA} />);
+    renderWithIntl(<SuperadminBranchesOverviewKpiCards branches={INITIAL_BRANCHES_DATA} />);
     expect(screen.getByText('Total Branches')).toBeInTheDocument();
     expect(screen.getByText('Active')).toBeInTheDocument();
     expect(screen.getByText('Suspended')).toBeInTheDocument();
@@ -42,7 +47,7 @@ describe('SuperadminBranchesOverview UI Components', () => {
     const setStatus = vi.fn();
     const onReset = vi.fn();
 
-    render(
+    renderWithIntl(
       <SuperadminBranchesOverviewFilterBar
         search=""
         setSearch={setSearch}
@@ -122,7 +127,7 @@ describe('SuperadminBranchesOverview UI Components', () => {
     expect(screen.getByText(/Allowed Branch Operational Modules/i)).toBeInTheDocument();
   });
 
-  it('renders TransferManagerModal and submits new manager with reason', () => {
+  it('renders TransferManagerModal and submits new manager with reason', async () => {
     const branch = INITIAL_BRANCHES_DATA[0];
     const onClose = vi.fn();
     const onConfirm = vi.fn();
@@ -148,16 +153,18 @@ describe('SuperadminBranchesOverview UI Components', () => {
     const submitBtn = screen.getByRole('button', { name: /Confirm Transfer & Log/i });
     fireEvent.click(submitBtn);
 
-    expect(onConfirm).toHaveBeenCalledWith(
-      branch.id,
-      expect.objectContaining({ name: 'Suman Sen', email: 'suman.sen@apexlib.in' }),
-      'Promoted to regional lead'
-    );
+    await vi.waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledWith(
+        branch.id,
+        expect.objectContaining({ name: 'Suman Sen', email: 'suman.sen@apexlib.in' }),
+        'Promoted to regional lead'
+      );
+    });
   });
 
   it('triggers Refresh callback in Header and exposes deactivated status in FilterBar', () => {
     const onRefresh = vi.fn();
-    render(
+    renderWithIntl(
       <SuperadminBranchesOverviewHeader
         onCreateBranch={vi.fn()}
         onExportCsv={vi.fn()}
@@ -169,7 +176,7 @@ describe('SuperadminBranchesOverview UI Components', () => {
     fireEvent.click(screen.getByRole('button', { name: /Refresh Branch Directory/i }));
     expect(onRefresh).toHaveBeenCalledTimes(1);
 
-    render(
+    renderWithIntl(
       <SuperadminBranchesOverviewFilterBar
         search=""
         setSearch={vi.fn()}

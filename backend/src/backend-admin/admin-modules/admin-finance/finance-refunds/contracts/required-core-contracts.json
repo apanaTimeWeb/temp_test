@@ -3,11 +3,58 @@
   "role": "admin",
   "domain": "admin-finance",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "emittedEvents": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "JwtAuthGuard",
+    "RolesGuard",
+    "AdminTenantScope",
+    "IdempotencyInterceptor",
+    "ApiSuccess",
+    "buildPaginationMeta",
+    "extractReturningRows"
+  ],
+  "contracts": [
+    {
+      "id": "JwtAuthGuard",
+      "path": "@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "RolesGuard",
+      "path": "@/backend-admin/admin-core/admin-guards/admin-roles.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "AdminTenantScope",
+      "path": "@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js",
+      "kind": "decorator"
+    },
+    {
+      "id": "IdempotencyInterceptor",
+      "path": "@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js",
+      "kind": "interceptor"
+    },
+    {
+      "id": "ApiSuccess",
+      "path": "@/core/types/api-response.types.js",
+      "kind": "type"
+    },
+    {
+      "id": "buildPaginationMeta",
+      "path": "@/core/utils/pagination.utils.js",
+      "kind": "util"
+    },
+    {
+      "id": "extractReturningRows",
+      "path": "@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js",
+      "kind": "util"
+    }
+  ],
+  "emittedEvents": [
+    "FINANCE.REFUND.CREATED",
+    "FINANCE.REFUND.STATUS_UPDATED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

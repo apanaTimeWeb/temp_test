@@ -1,71 +1,81 @@
 'use client';
+// RESPONSIBILITY: Accessible localized 3-card delivery channel picker (WhatsApp, SMS, Email).
 
-import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
+import type { NotificationCenterChannel } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { Check, Mail, MessageSquare, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export const NOTIFICATION_CHANNELS = [
+export const NOTIFICATION_CHANNELS: ReadonlyArray<{
+  id: NotificationCenterChannel;
+  labelKey: string;
+  subtitleKey: string;
+  badgeKey: string;
+  icon: typeof Smartphone;
+  activeGlowClass: string;
+  activeBox: string;
+  activeIcon: string;
+  badgeColor: string;
+}> = [
   {
     id: 'WhatsApp',
-    label: 'WhatsApp',
+    labelKey: 'whatsapp',
+    subtitleKey: 'channel_whatsapp_subtitle',
+    badgeKey: 'channel_whatsapp_badge',
     icon: Smartphone,
-    subtitle: 'Instant delivery (High read rate)',
-    activeGlowClass: 'mnc-channel--emerald',
+    activeGlowClass: 'bg-success-bg border-success',
     activeBox: 'border-success font-bold',
-    activeIcon: 'text-success',
-    badge: 'Popular',
-    badgeColor: 'bg-success-bg text-success border-success',
+    activeIcon: 'text-success-text',
+    badgeColor: 'bg-success-bg text-success-text border-success',
   },
   {
     id: 'SMS',
-    label: 'SMS Text',
+    labelKey: 'sms',
+    subtitleKey: 'channel_sms_subtitle',
+    badgeKey: 'channel_sms_badge',
     icon: MessageSquare,
-    subtitle: 'Carrier text message',
-    activeGlowClass: 'mnc-channel--amber',
+    activeGlowClass: 'bg-warning-bg border-warning',
     activeBox: 'border-warning font-bold',
-    activeIcon: 'text-warning',
-    badge: 'Direct',
-    badgeColor: 'bg-warning-bg text-warning border-warning',
+    activeIcon: 'text-warning-text',
+    badgeColor: 'bg-warning-bg text-warning-text border-warning',
   },
   {
     id: 'Email',
-    label: 'Email',
+    labelKey: 'email',
+    subtitleKey: 'channel_email_subtitle',
+    badgeKey: 'channel_email_badge',
     icon: Mail,
-    subtitle: 'Formal letter dispatch',
-    activeGlowClass: 'mnc-channel--sky',
+    activeGlowClass: 'bg-info-bg border-info',
     activeBox: 'border-info font-bold',
-    activeIcon: 'text-info',
-    badge: 'Official',
-    badgeColor: 'bg-info-bg text-info border-info',
+    activeIcon: 'text-info-text',
+    badgeColor: 'bg-info-bg text-info-text border-info',
   },
-] as const;
+];
 
 interface ManagerCommunicationNotificationCenterChannelPickerProps {
   selectedChannel: string;
-  onSelectChannel: (channel: 'WhatsApp' | 'SMS' | 'Email') => void;
+  onSelectChannel: (channel: NotificationCenterChannel) => void;
 }
 
-/** Interactive 3-card delivery channel picker (WhatsApp, SMS, Email). */
 export function ManagerCommunicationNotificationCenterChannelPicker({
   selectedChannel,
   onSelectChannel,
 }: ManagerCommunicationNotificationCenterChannelPickerProps) {
-  const tManagerUi = useTranslations('manager.manager_notification_center.ui');
+  const tUi = useTranslations('manager.manager_notification_center.ui');
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label
           htmlFor="manager-notification-channel"
           className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary"
         >
-          <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success flex items-center justify-center shrink-0">
-            <Smartphone size={12} />
+          <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success-text flex items-center justify-center shrink-0">
+            <Smartphone size={12} aria-hidden="true" />
           </span>
-          <span>{tManagerUi('message_channel')}</span>
-          <span className="text-danger font-bold">*</span>
+          <span>{tUi('message_channel')}</span>
+          <span className="text-danger-text font-bold" aria-hidden="true">*</span>
         </label>
-        <span className="text-micro text-text-secondary">Click a box to select dispatch route</span>
+        <span className="text-xs text-text-secondary">{tUi('channel_picker_hint')}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -76,33 +86,39 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
               key={ch.id}
               type="button"
               onClick={() => onSelectChannel(ch.id)}
-              className={`relative flex flex-col p-3.5 rounded-2xl border text-left cursor-pointer motion-safe:transition-all ${
+              aria-pressed={isSelected}
+              className={`relative flex min-h-11 flex-col p-3.5 rounded-2xl border text-left cursor-pointer motion-safe:transition-colors ${
                 isSelected
                   ? `${ch.activeGlowClass} ${ch.activeBox}`
-                  : 'bg-card border-border text-text-secondary hover:border-border-focus hover:bg-card hover:text-text-primary'
+                  : 'bg-card border-border text-text-secondary hover:border-border-focus hover:bg-surface-hover hover:text-text-primary'
               }`}
-              aria-pressed={isSelected}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <ch.icon size={17} className={isSelected ? ch.activeIcon : 'text-text-secondary'} />
-                  <span className="font-bold text-xs sm:text-sm text-text-primary">{ch.label}</span>
+                  <ch.icon
+                    size={17}
+                    aria-hidden="true"
+                    className={isSelected ? ch.activeIcon : 'text-text-secondary'}
+                  />
+                  <span className="font-bold text-xs sm:text-sm text-text-primary">
+                    {tUi(ch.labelKey)}
+                  </span>
                 </div>
                 {isSelected ? (
-                  <span className="w-5 h-5 rounded-full bg-primary-subtle border border-border flex items-center justify-center shrink-0">
-                    <Check size={11} className="text-text-primary font-bold" />
+                  <span className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    <Check size={11} aria-hidden="true" />
                   </span>
                 ) : (
-                  <span className="w-5 h-5 rounded-full border border-border shrink-0" />
+                  <span className="w-5 h-5 rounded-full border border-border shrink-0" aria-hidden="true" />
                 )}
               </div>
-              <p className="text-micro text-text-secondary leading-snug">{ch.subtitle}</p>
+              <p className="text-xs text-text-secondary leading-snug">{tUi(ch.subtitleKey)}</p>
               <span
-                className={`mt-2 self-start text-micro font-bold px-1.5 py-0.5 rounded-md border ${
+                className={`mt-2 self-start text-xs font-bold px-2 py-0.5 rounded-md border ${
                   isSelected ? ch.badgeColor : 'bg-surface border-border text-text-secondary'
                 }`}
               >
-                {ch.badge}
+                {tUi(ch.badgeKey)}
               </span>
             </button>
           );

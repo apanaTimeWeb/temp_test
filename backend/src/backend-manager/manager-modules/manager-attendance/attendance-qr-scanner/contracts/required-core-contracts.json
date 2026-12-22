@@ -3,14 +3,25 @@
   "role": "manager",
   "domain": "manager-attendance",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "emittedEvents": [
-    "manager.attendance.qr.checked_in",
-    "manager.attendance.qr.checked_out"
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "AuditLogger"
   ],
+  "contracts": [
+    "TenantContext",
+    "ApiResponse",
+    "PaginationMeta",
+    "AuthGuard",
+    "IdempotencyInterceptor",
+    "AuditLogger"
+  ],
+  "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true
 }

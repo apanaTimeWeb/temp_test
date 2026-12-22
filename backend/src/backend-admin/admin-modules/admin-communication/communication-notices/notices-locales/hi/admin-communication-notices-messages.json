@@ -1,1 +1,7 @@
-{}
+{
+  "ADMIN.NOTICES.LISTED": "Notices list successfully fetch ho gayi.",
+  "ADMIN.NOTICES.CREATED": "Naya notice successfully ban gaya.",
+  "ADMIN.NOTICES.UPDATED": "Notice details successfully update ho gayi.",
+  "ADMIN.NOTICES.BROADCASTED": "Notice broadcast successfully queue ho gaya.",
+  "ADMIN.NOTICES.DELETED": "Notice successfully delete ho gaya."
+}

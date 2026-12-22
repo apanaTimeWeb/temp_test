@@ -47,7 +47,7 @@ export function ManagerMembersDirectoryExtendedCards({
               <span className="font-medium text-primary text-right truncate">{member.floor || 'Unallocated'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-text-secondary flex items-center gap-1.5 shrink-0"><Lock size={14} className="text-accent" /> Locker:</span>
+              <span className="text-text-secondary flex items-center gap-1.5 shrink-0"><Lock size={14} className="text-primary-text" aria-hidden="true" /> Locker:</span>
               <span className="font-medium text-primary text-right truncate">{member.locker || 'None'}</span>
             </div>
           </div>
@@ -58,39 +58,23 @@ export function ManagerMembersDirectoryExtendedCards({
       <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-3 min-w-0 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between border-b border-border pb-2 gap-2 mb-3">
-            <h4 className="font-bold text-primary flex items-center gap-2 text-sm truncate">
-              <CalendarCheck size={16} className="text-success shrink-0" />
-              <span className="truncate">Monthly Attendance</span>
+            <h4 className="font-bold text-text-primary flex items-center gap-2 text-sm truncate">
+              <CalendarCheck size={16} className="text-success-text shrink-0" aria-hidden="true" />
+              <span className="truncate">Attendance Register</span>
             </h4>
-            <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-success-bg text-success border border-success">
-              Nov 2026
-            </span>
           </div>
-          <div className="space-y-2.5 text-xs">
-            <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-text-secondary shrink-0">Attendance Rate:</span>
-              <span className="font-bold text-success bg-success-bg border border-success px-2 py-0.5 rounded text-right font-mono">
-                92.3% Present
-              </span>
-            </div>
-            <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-text-secondary shrink-0">Monthly Breakdown:</span>
-              <span className="font-medium text-primary text-right truncate">24 P · 2 A · 1 L</span>
-            </div>
-            <div className="flex justify-between items-center gap-2 min-w-0">
-              <span className="text-text-secondary shrink-0">Current Streak:</span>
-              <span className="font-semibold text-primary text-right truncate">14 Days Active</span>
-            </div>
-          </div>
+          <p className="text-xs text-text-secondary leading-relaxed">
+            Daily attendance logs, monthly summaries, and streaks are tracked in the Attendance module.
+          </p>
         </div>
         <div className="pt-2 border-t border-border">
           <Link
             href="/frontend_manager/manager_attendance/attendance_daily"
-            className="text-xs text-primary hover:opacity-80 font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:underline"
+            className="min-h-11 text-xs text-primary-text hover:opacity-80 font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:underline"
             title="Open Full Attendance Roll Register"
           >
             <span>Open Attendance Register</span>
-            <ExternalLink size={12} />
+            <ExternalLink size={12} aria-hidden="true" />
           </Link>
         </div>
       </div>

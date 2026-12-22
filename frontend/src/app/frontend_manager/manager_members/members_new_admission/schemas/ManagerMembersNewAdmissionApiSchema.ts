@@ -72,3 +72,13 @@ export const ManagerMembersNewAdmissionCreateResponseSchema = z.object({
   smartId: z.string().optional(),
   memberCode: z.string().optional(),
 }).passthrough();
+
+export const ManagerMembersNewAdmissionEnquiryPrefillSchema = z.object({
+  id: z.string().min(1),
+  branchId: z.string().optional(),
+  name: z.string().default(''),
+  phone: z.string().default(''),
+  preferredShift: z.string().nullable().optional().default(null),
+  notes: z.string().nullable().optional().default(null),
+  status: z.string().optional().default('NEW'),
+}).passthrough();

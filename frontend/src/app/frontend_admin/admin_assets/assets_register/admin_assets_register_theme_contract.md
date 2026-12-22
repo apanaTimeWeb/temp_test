@@ -1,18 +1,8 @@
-# Theme Contract — Admin Assets Register
+# Admin Assets Register — Theme Contract
 
-## Consumed Design Tokens
-
-| UI Surface / Element | Token Class | Purpose |
-| :--- | :--- | :--- |
-| Page Canvas | `bg-canvas` | Top-level background |
-| Cards & Table Container | `bg-card`, `border-border` | Layer 1 surface elevation |
-| Table Header Row | `bg-muted/60`, `text-muted-foreground` | Header differentiation |
-| Table Row Hover | `hover:bg-muted/30` | Subtle interactive hover |
-| Focus Rings | `focus-visible:ring-2 focus-visible:ring-primary` | Accessible focus state |
-| Active AMC Badge | `bg-success-bg`, `text-success-text`, `border-success/30` | Active vendor contract |
-| OEM Warranty Badge | `bg-blue-500/10`, `text-blue-600`, `border-blue-500/30` | Manufacturer warranty |
-| Expired / No AMC Badge | `bg-destructive/15`, `text-destructive`, `border-destructive/30` | Unprotected asset alert |
-| Expiring Soon Alert | `bg-amber-500/15`, `text-amber-700` | <= 30 days to warranty expiry |
-| Primary Action Buttons | `bg-primary`, `text-primary-foreground`, `hover:bg-primary/90` | Main interactive actions |
-| Skeleton Loaders | `bg-surface-highlight`, `motion-safe:animate-pulse` | Loading layout skeleton |
-
+- **Tailwind Version:** v3.4 (`frontend/tailwind.config.js`).
+- **Approved Surface & Border Tokens:** `bg-card`, `bg-overlay`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `bg-success-bg`, `bg-warning-bg`, `bg-danger-bg`, `border-border`, `border-border-focus`, `border-success`, `border-warning`, `border-danger`.
+- **Approved Text & Focus Tokens:** `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`, `text-success-text`, `text-warning-text`, `text-danger-text`, `text-info-text`, `focus-visible:ring-border-focus`.
+- **Approved Typography Scale:** `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-2xl`, `text-3xl`.
+- **Documented Hex Exception:** Standalone printable A5 asset specification card (`utils/adminAssetsRegisterPrintCard.ts`) and Excel `.xls` export (`utils/adminAssetsRegisterSpreadsheet.ts`) contain inline hex colors solely because detached print windows and exported `.xls` files do not load app theme CSS variables.
+- **Motion & Touch Targets:** All interactive controls maintain `min-h-11` (≥ 44px) and wrap animations/transitions with `motion-safe:`.

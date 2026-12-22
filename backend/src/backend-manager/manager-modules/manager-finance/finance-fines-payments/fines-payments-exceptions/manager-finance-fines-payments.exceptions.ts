@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager fines and payments.
-// FLOW: ManagerFinanceFinesPaymentsRepository | ManagerFinanceFinesPaymentsService -> ManagerFinanceFinesPaymentsValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager fines and payments.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerFinanceFinesPaymentsValidationException extends HttpExceptio
         message: detail ?? MANAGER_FINES_PAYMENTS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinanceFinesPaymentsForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_FINES_PAYMENTS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_FINES_PAYMENTS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_FINES_PAYMENTS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_FINES_PAYMENTS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

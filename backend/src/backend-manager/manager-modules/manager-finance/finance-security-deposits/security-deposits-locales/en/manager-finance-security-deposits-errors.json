@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_security_deposits": {}
+    "manager_finance_security_deposits": {
+      "MANAGER.DEPOSITS.VALIDATION_FAILED": "Security deposit request validation failed.",
+      "MANAGER.DEPOSITS.FORBIDDEN": "Cross-branch access is not allowed.",
+      "MANAGER.DEPOSITS.CONFLICT": "Security deposit is already refunded or forfeited.",
+      "MANAGER.DEPOSITS.NOT_FOUND": "Requested security deposit or branch record was not found.",
+      "MANAGER.DEPOSITS.DATABASE_UNAVAILABLE": "Database service is currently unavailable.",
+      "MANAGER.DEPOSITS.TRANSACTION_FAILED": "Unable to complete security deposit operation."
+    }
   }
 }

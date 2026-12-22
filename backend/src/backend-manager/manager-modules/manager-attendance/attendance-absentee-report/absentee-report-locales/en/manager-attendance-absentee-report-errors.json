@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_attendance_absentee_report": {}
+    "manager_attendance_absentee_report": {
+      "validationFailed": "Invalid absentee report request parameters.",
+      "forbidden": "You do not have permission to access this branch absentee report.",
+      "notFound": "Member was not found in tenant/branch scope.",
+      "conflict": "A conflicting attendance record occurred.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process absentee report request right now."
+    }
   }
 }

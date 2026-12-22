@@ -2,11 +2,18 @@ import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmi
 import { formatBranchStatusLabel, formatCurrencyInr } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 
 /** Prints branch operations roster in 1 landscape page without overflow. */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) =>
+  String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
 export function printSuperadminBranchesRoster(
   branches: readonly SuperadminBranchRecord[],
-  title = 'SuperAdmin Branch Operations & Capacity Roster'
+  title = 'SuperAdmin Branch Operations & Capacity Roster',
+  locale = 'en-IN',
 ): void {
   if (typeof window === 'undefined') return;
   const printWindow = window.open('', '_blank', 'width=1000,height=700');
@@ -15,7 +22,7 @@ export function printSuperadminBranchesRoster(
     return;
   }
   printWindow.opener = null;
-  const dateStr = new Date().toLocaleDateString('en-IN', {
+  const dateStr = new Date().toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -67,22 +74,22 @@ export function printSuperadminBranchesRoster(
           </div>
         </div>
         <div class="kpi-strip">
-          <div class="kpi-chip"><span>Total Branches</span><strong>${branches.length}</strong></div>
-          <div class="kpi-chip"><span>Active Branches</span><strong>${activeCount}</strong></div>
-          <div class="kpi-chip"><span>Total Seating Capacity</span><strong>${totalCapacity.toLocaleString('en-IN')}</strong></div>
-          <div class="kpi-chip"><span>Member Dues</span><strong>${formatCurrencyInr(totalDues)}</strong></div>
+          <div class="kpi-chip"><span>Total Branches</span><strong>${escapeHtml(branches.length)}</strong></div>
+          <div class="kpi-chip"><span>Active Branches</span><strong>${escapeHtml(activeCount)}</strong></div>
+          <div class="kpi-chip"><span>Total Seating Capacity</span><strong>${escapeHtml(totalCapacity.toLocaleString(locale))}</strong></div>
+          <div class="kpi-chip"><span>Member Dues</span><strong>${escapeHtml(formatCurrencyInr(totalDues))}</strong></div>
         </div>
         <table>
           <thead>
             <tr>
-              <th style="width: 10%;">Code</th>
-              <th style="width: 22%;">Branch Name</th>
-              <th style="width: 20%;">Tenant / Library</th>
-              <th style="width: 12%;">City</th>
-              <th style="width: 10%;">Status</th>
-              <th style="width: 8%;">Capacity</th>
-              <th style="width: 9%;">Students</th>
-              <th style="width: 9%;">Dues (INR)</th>
+              <th scope="col" style="width: 10%;">Code</th>
+              <th scope="col" style="width: 22%;">Branch Name</th>
+              <th scope="col" style="width: 20%;">Tenant / Library</th>
+              <th scope="col" style="width: 12%;">City</th>
+              <th scope="col" style="width: 10%;">Status</th>
+              <th scope="col" style="width: 8%;">Capacity</th>
+              <th scope="col" style="width: 9%;">Students</th>
+              <th scope="col" style="width: 9%;">Dues (INR)</th>
             </tr>
           </thead>
           <tbody>
@@ -93,8 +100,8 @@ export function printSuperadminBranchesRoster(
                 <td>${escapeHtml(b.libraryName)}</td>
                 <td>${escapeHtml(b.city)}</td>
                 <td><span class="badge ${b.status === 'active' ? 'badge-active' : b.status === 'suspended' ? 'badge-suspended' : 'badge-closed'}">${escapeHtml(formatBranchStatusLabel(b.status))}</span></td>
-                <td>${b.capacity}</td>
-                <td>${b.activeMembers}</td>
+                <td>${escapeHtml(b.capacity)}</td>
+                <td>${escapeHtml(b.activeMembers)}</td>
                 <td>${escapeHtml(formatCurrencyInr(b.memberDues))}</td>
               </tr>
             `).join('')}

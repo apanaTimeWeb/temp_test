@@ -1,6 +1,8 @@
 export interface QueryTenantScope {
+  role?: string | null;
   libraryId?: string | null;
   branchId?: string | null;
+  userId?: string | null;
 }
 
 export interface AdminAccountsFinancialReportsFilters {
@@ -9,9 +11,23 @@ export interface AdminAccountsFinancialReportsFilters {
   endDate?: string;
 }
 
+export function buildAccountsFinancialReportsScopeKey(scope: QueryTenantScope): string {
+  return [scope.role ?? 'admin', scope.libraryId ?? '', scope.branchId ?? '', scope.userId ?? ''].join('|');
+}
+
 export const adminAccountsFinancialReportsQueryKeys = {
   all: (scope: QueryTenantScope) =>
-    ['admin', 'accounting', 'financial-reports', { libraryId: scope.libraryId ?? null, branchId: scope.branchId ?? null }] as const,
+    [
+      'admin',
+      'accounting',
+      'financial-reports',
+      {
+        role: scope.role ?? 'admin',
+        libraryId: scope.libraryId ?? null,
+        branchId: scope.branchId ?? null,
+        userId: scope.userId ?? null,
+      },
+    ] as const,
   report: (scope: QueryTenantScope, filters: AdminAccountsFinancialReportsFilters) =>
     [
       ...adminAccountsFinancialReportsQueryKeys.all(scope),

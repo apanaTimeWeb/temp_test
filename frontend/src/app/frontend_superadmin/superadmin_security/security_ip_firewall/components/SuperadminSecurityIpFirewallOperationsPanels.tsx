@@ -1,7 +1,7 @@
 'use client';
 /** Responsibility: Superadmin Security Operations Panels; keep this view focused on IP firewall rule management and delegate domain/state logic to module-owned hooks. */
 /** Data-Flow: leaf-owned props or hook state -> SuperadminSecurityIpFirewallOperationsPanels -> accessible feature presentation; persistence stays at the leaf API boundary. */
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminSecurityIpFirewallPagination from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallPagination';
 import { Ban, Trash2, Globe, Download, Search, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type {
@@ -47,7 +47,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base sm:text-lg font-bold text-text-primary mb-1 flex items-center gap-2">
-                  <Globe size={20} className="shrink-0 text-danger-text" />
+                  <Globe size={20} className="shrink-0 text-danger-text" aria-hidden="true" />
                   <span className="truncate">{tCopy("COPY.NETWORK_ACCESS_RULES")}</span>
                 </h2>
                 <p className="text-xs sm:text-sm text-text-secondary">
@@ -60,7 +60,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 disabled={isExporting || totalItems === 0}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed self-start sm:self-auto"
               >
-                <Download size={14} />
+                <Download size={14} aria-hidden="true" />
                 <span>{isExporting ? 'Exporting...' : 'Export CSV'}</span>
               </button>
             </div>
@@ -100,12 +100,12 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 onClick={handleAddIp}
                 className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   newAction === 'ALLOW'
-                    ? 'border-success bg-success-bg text-success-text hover:opacity-90'
-                    : 'border-danger bg-danger-bg text-danger-text hover:opacity-90'
+                    ? 'border-success-border bg-success-bg text-success-text hover:opacity-90'
+                    : 'border-danger-border bg-danger-bg text-danger-text hover:opacity-90'
                 }`}
                 data-testid="superadmin-security-ip-firewall-submit-btn"
               >
-                {newAction === 'ALLOW' ? <ShieldCheck size={15} /> : <Ban size={15} />}
+                {newAction === 'ALLOW' ? <ShieldCheck size={15} aria-hidden="true" /> : <Ban size={15} aria-hidden="true" />}
                 <span>{isCreating ? 'Saving...' : newAction === 'ALLOW' ? 'Allow IP' : tCopy("COPY.BLOCK_IP")}</span>
               </button>
             </div>
@@ -147,11 +147,11 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead className="bg-surface text-text-secondary uppercase tracking-wider text-xs border-b border-border whitespace-nowrap">
                   <tr>
-                    <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.IP_CIDR")}</th>
-                    <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.RULE_TYPE")}</th>
-                    <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.REASON_NOTE")}</th>
-                    <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.DATE_ADDED")}</th>
-                    <th className="py-3.5 px-4 font-semibold text-right">{tCopy("COPY.ACTION")}</th>
+                    <th scope="col" className="py-3.5 px-4 font-semibold">{tCopy("COPY.IP_CIDR")}</th>
+                    <th scope="col" className="py-3.5 px-4 font-semibold">{tCopy("COPY.RULE_TYPE")}</th>
+                    <th scope="col" className="py-3.5 px-4 font-semibold">{tCopy("COPY.REASON_NOTE")}</th>
+                    <th scope="col" className="py-3.5 px-4 font-semibold">{tCopy("COPY.DATE_ADDED")}</th>
+                    <th scope="col" className="py-3.5 px-4 font-semibold text-right">{tCopy("COPY.ACTION")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -168,8 +168,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                               isBlocked
-                                ? 'border-danger bg-danger-bg text-danger-text'
-                                : 'border-success bg-success-bg text-success-text'
+                                ? 'border-danger-border bg-danger-bg text-danger-text'
+                                : 'border-success-border bg-success-bg text-success-text'
                             }`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-danger' : 'bg-success'}`} />
@@ -188,7 +188,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                             className="inline-flex items-center justify-center p-2 rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer motion-safe:transition-all disabled:opacity-50"
                             data-testid={`superadmin-security-ip-firewall-delete-btn-${String(rule.id)}`}
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={15} aria-hidden="true" />
                           </button>
                         </td>
                       </tr>
@@ -204,7 +204,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 </tbody>
               </table>
             </div>
-            <SuperadminTablePagination
+            <SuperadminSecurityIpFirewallPagination
               page={Math.max(0, page - 1)}
               pageSize={pageSize}
               totalItems={totalItems}

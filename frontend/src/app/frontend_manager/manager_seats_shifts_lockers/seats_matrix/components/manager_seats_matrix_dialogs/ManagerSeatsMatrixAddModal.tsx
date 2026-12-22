@@ -15,7 +15,7 @@ export function ManagerSeatsMatrixAddModal({
   onAddSeat,
 }: ManagerSeatsMatrixAddModalProps) {
   const [newSeatLabel, setNewSeatLabel] = useState('');
-  const [newSeatWing, setNewSeatWing] = useState('Ground Floor — AC Silent Reading Hall');
+  const [newSeatWing, setNewSeatWing] = useState('');
   const [addFeedback, setAddFeedback] = useState<string | null>(null);
   const addTimerRef = useRef<number | null>(null);
 
@@ -49,7 +49,7 @@ export function ManagerSeatsMatrixAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
@@ -83,21 +83,17 @@ export function ManagerSeatsMatrixAddModal({
           </div>
           <div>
             <label htmlFor="new-seat-wing" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
-              Floor / Reading Hall
+              Floor / Reading Hall / Zone
             </label>
-            <select
+            <input
               id="new-seat-wing"
+              type="text"
+              maxLength={120}
               value={newSeatWing}
               onChange={(e) => setNewSeatWing(e.target.value)}
-              className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              <option value="Ground Floor — AC Silent Reading Hall">Ground Floor — AC Silent Reading Hall</option>
-              <option value="Ground Floor — Discussion & Group Area">Ground Floor — Discussion & Group Area</option>
-              <option value="1st Floor — Main Study Hall">1st Floor — Main Study Hall</option>
-              <option value="1st Floor — AC Cubicles & Premium Seats">1st Floor — AC Cubicles & Premium Seats</option>
-              <option value="2nd Floor — Silent Zone (Non-AC)">2nd Floor — Silent Zone (Non-AC)</option>
-              <option value="2nd Floor — Group Study & Discussion Room">2nd Floor — Group Study & Discussion Room</option>
-            </select>
+              placeholder="e.g. Ground Floor, Section A"
+              className="mgr-input text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
           </div>
           <div className="flex gap-2.5 pt-2">
             <button

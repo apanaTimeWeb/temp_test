@@ -1,35 +1,30 @@
 'use client';
+// RESPONSIBILITY: Query state and row mapping for admin_finance/finance_security_deposits.
 // DATA FLOW: AdminFinanceSecurityDepositsPage -> useAdminFinanceSecurityDepositsData -> admin_finance_security_deposits.api -> backend.
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
-import { useMemo, useRef } from 'react';
-import { toast } from 'sonner';
 import {
   fetchAdminSecurityDeposits,
-  settleAdminSecurityDeposit,
   type FetchAdminSecurityDepositsParams,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
-import { ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.query_keys';
-import type { AdminFinanceSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
+import {
+  ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS,
+  buildSecurityDepositsScopeKey,
+  type AdminFinanceSecurityDepositsQueryScope,
+} from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.query_keys';
+import { useAdminFinanceSecurityDepositsMutations } from '@/app/frontend_admin/admin_finance/finance_security_deposits/hooks/useAdminFinanceSecurityDepositsMutations';
 import { mapDepositRow } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsMapper';
-import { formatAdminFinanceSecurityDepositsCurrency } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/formatAdminFinanceSecurityDepositsCurrency';
-import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useRef } from 'react';
 
-function toLocalCalendarIsoDate(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-interface SettleDepositVars {
-  backendId: string;
-  body: { status: 'HELD' | 'REFUNDED' | 'FORFEITED'; deductionAmountMinor: number; deductionReason?: string; refundedDate?: string };
-  idempotencyKey: string;
-  successMessage: string;
-  onDone: () => void;
+function buildSessionScope(branchId?: string): AdminFinanceSecurityDepositsQueryScope {
+  const user = getCurrentUser('admin');
+  return {
+    branchId: branchId ?? 'all',
+    libraryId: user?.libraryId ?? null,
+    userId: user?.userId ?? null,
+    ...(user?.role ? { role: user.role } : {}),
+  };
 }
 
 export function useAdminFinanceSecurityDepositsData(
@@ -37,10 +32,9 @@ export function useAdminFinanceSecurityDepositsData(
   selectedBranchName: string | undefined,
   filters?: Omit<FetchAdminSecurityDepositsParams, 'branchId'>,
 ) {
-  const t = useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
-  const queryClient = useQueryClient();
-  const settleKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
+  const scope = buildSessionScope(selectedBranchId);
+  const scopeKey = buildSecurityDepositsScopeKey(scope);
+  const prevScopeKeyRef = useRef(scopeKey);
 
   const depositsQuery = useQuery({
     queryKey: ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.list(scope, {
@@ -49,6 +43,13 @@ export function useAdminFinanceSecurityDepositsData(
       status: filters?.status,
       search: filters?.search,
     }),
+    placeholderData: (previousData) => {
+      if (prevScopeKeyRef.current !== scopeKey) {
+        prevScopeKeyRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: () =>
       fetchAdminSecurityDeposits({
         branchId: selectedBranchId,
@@ -58,7 +59,6 @@ export function useAdminFinanceSecurityDepositsData(
         search: filters?.search,
         limit: filters?.limit ?? 100,
       }),
-    placeholderData: keepPreviousData,
   });
 
   const { depositsList, depositUuidMap } = useMemo(() => {
@@ -70,79 +70,17 @@ export function useAdminFinanceSecurityDepositsData(
     return { depositsList: mapped, depositUuidMap: uuidMap };
   }, [depositsQuery.data, selectedBranchName]);
 
-  const settleMutation = useMutation({
-    mutationFn: ({ backendId, body, idempotencyKey }: SettleDepositVars) =>
-      settleAdminSecurityDeposit(backendId, body, idempotencyKey),
-    onSuccess: (_data, variables) => {
-      settleKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.lists(scope) });
-      toast.success(variables.successMessage, { id: 'security-deposit-settle-success' });
-      variables.onDone();
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('SETTLE_FAILED'), { id: 'security-deposit-settle-error' });
-    },
-  });
-
-  const getIntentKey = (signature: string): string => {
-    if (settleKeyRef.current?.signature !== signature) settleKeyRef.current = { signature, key: createIdempotencyKey() };
-    return settleKeyRef.current.key;
-  };
-
-  const confirmRefund = (target: AdminFinanceSecurityDeposit, refundMode: 'cash' | 'upi' | 'bank', onDone: () => void) => {
-    const backendId = depositUuidMap[target.id];
-    if (!backendId) { toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-refund-error' }); return; }
-    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
-    const formattedNet = formatAdminFinanceSecurityDepositsCurrency(netRefund, 0, target.currency ?? 'INR');
-    settleMutation.mutate({
-      backendId,
-      body: {
-        status: 'REFUNDED',
-        deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
-        ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
-        refundedDate: toLocalCalendarIsoDate(),
-      },
-      idempotencyKey: getIntentKey(`REFUND:${backendId}:${refundMode}`),
-      successMessage: t('REFUND_SUCCESS', { amount: formattedNet, name: target.studentName, mode: refundMode.toUpperCase() }),
-      onDone,
-    });
-  };
-
-  const confirmDeduction = (target: AdminFinanceSecurityDeposit, amountStr: string, reasonStr: string, onDone: () => void) => {
-    const amt = Number(amountStr) || 0;
-    if (!Number.isFinite(amt) || amt <= 0) {
-      toast.error(t('DEDUCTION_INVALID'), { id: 'security-deposit-deduction-error' });
-      return;
-    }
-    const newDeductionTotal = (target.deductionAmount || 0) + amt;
-    if (newDeductionTotal > target.depositAmount) {
-      toast.error(t('DEDUCTION_EXCEEDS'), { id: 'security-deposit-deduction-error' });
-      return;
-    }
-    const backendId = depositUuidMap[target.id];
-    if (!backendId) { toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-deduction-error' }); return; }
-    const reasonText = reasonStr.trim() || 'Penalty';
-    const nextStatus: 'HELD' | 'FORFEITED' = newDeductionTotal >= target.depositAmount ? 'FORFEITED' : 'HELD';
-    const formattedAmt = formatAdminFinanceSecurityDepositsCurrency(amt, 0, target.currency ?? 'INR');
-    const successMessage = t('DEDUCTION_SUCCESS', { amount: formattedAmt, name: target.studentName, reason: reasonText });
-    settleMutation.mutate({
-      backendId,
-      body: {
-        status: nextStatus,
-        deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
-        deductionReason: reasonText,
-      },
-      idempotencyKey: getIntentKey(`${nextStatus}:${backendId}:${newDeductionTotal}:${reasonText}`),
-      successMessage,
-      onDone,
-    });
-  };
+  const { isMutating, confirmRefund, confirmDeduction } = useAdminFinanceSecurityDepositsMutations(
+    scope,
+    depositUuidMap,
+  );
 
   return {
     depositsList,
     isLoading: depositsQuery.isPending,
     isError: depositsQuery.isError,
-    isMutating: settleMutation.isPending,
+    error: depositsQuery.error,
+    isMutating,
     refetch: depositsQuery.refetch,
     confirmRefund,
     confirmDeduction,

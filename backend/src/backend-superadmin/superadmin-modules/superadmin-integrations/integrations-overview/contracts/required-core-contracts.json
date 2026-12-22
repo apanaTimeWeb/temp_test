@@ -9,10 +9,20 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "WEBHOOK.ENDPOINT.SAVED",
+    "WEBHOOK.ENDPOINT.DELETED",
+    "API_ACCESS.KEY.SAVED",
+    "API_ACCESS.KEY.REVOKED",
+    "INTEGRATION.ENTITLEMENT.UPDATED",
+    "API_RATE_LIMIT.POLICY.UPDATED",
+    "INTEGRATION.PROVIDER.UPDATED",
+    "WEBHOOK.DELIVERY.RETRY_QUEUED"
+  ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
+  "mockCatalogImplemented": true,
   "offlineTestable": true
 }

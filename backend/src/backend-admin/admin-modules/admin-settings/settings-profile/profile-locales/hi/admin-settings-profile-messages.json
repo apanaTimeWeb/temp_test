@@ -1,1 +1,11 @@
-{}
+{
+  "ADMIN": {
+    "SETTINGS_PROFILE_RETRIEVED": "Profile settings successfully mil gayi.",
+    "SETTINGS_PROFILE_UPDATED": "Profile settings update ho gayi.",
+    "PASSWORD_UPDATED": "Password successfully update ho gaya.",
+    "PROFILE_SESSIONS_LISTED": "Active sessions successfully mil gaye.",
+    "PROFILE_SESSION_REVOKED": "Session successfully revoke ho gaya.",
+    "PROFILE_HISTORY_LISTED": "Login history successfully mil gayi.",
+    "PROFILE_SUBSCRIPTION_RETRIEVED": "Subscription summary successfully mil gayi."
+  }
+}

@@ -1,16 +1,27 @@
-// RESPONSIBILITY: Validated DTOs for manager branch info & Wi-Fi settings.
-// FLOW: ManagerSettingsBranchInfoCommandController | ManagerSettingsBranchInfoQueryController | ManagerSettingsBranchInfoRepository | ManagerSettingsBranchInfoService -> ManagerBranchInfoQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG widths for manager branch info.
+// FLOW: HTTP controllers -> ValidationPipe -> manager-settings-branch-info.dto.ts -> service
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function cleanText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replaceAll(/<[^>]*>/g, '').trim();
+}
+
+function cleanSecretControlChars(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replaceAll(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
 export class ManagerBranchInfoQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -22,52 +33,60 @@ export class ManagerBranchInfoQueryDto extends PaginationQueryDto {
 export class UpdateManagerBranchInfoDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(120)
   timingLabel?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(32)
   supportPhone?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 254 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsEmail()
-  @MaxLength(160)
+  @MaxLength(254)
   supportEmail?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(120)
   wifiSsid?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => cleanSecretControlChars(value))
   @IsOptional()
   @IsString()
-  @MaxLength(128)
+  @MaxLength(120)
   wifiPassword?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(32)
   wifiSecurity?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 80 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @MaxLength(80)
   wifiFrequency?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 500 })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(500)

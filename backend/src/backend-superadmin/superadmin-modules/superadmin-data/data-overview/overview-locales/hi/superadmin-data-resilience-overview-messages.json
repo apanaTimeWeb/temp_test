@@ -1,1 +1,9 @@
-{}
+{
+  "DATA_RESILIENCE.POSTURE_FETCHED": "Data resilience posture successfully mil gaya.",
+  "DATA_RESILIENCE.METRICS_FETCHED": "Data overview metrics successfully mil gaye.",
+  "DATA_RESILIENCE.RPO_RTO_FETCHED": "RPO/RTO status successfully mil gaya.",
+  "DATA_RESILIENCE.ACTIVITY_FETCHED": "Recent data activity successfully mil gayi.",
+  "DATA_RESILIENCE.STORAGE_FETCHED": "Storage breakdown successfully mil gaya.",
+  "DATA_RESILIENCE.QUICK_BACKUP_QUEUED": "Quick backup snapshot successfully queue ho gaya.",
+  "DATA_RESILIENCE.RESTORE_DRILL_COMPLETED": "Sandbox restore verification drill complete ho gaya."
+}

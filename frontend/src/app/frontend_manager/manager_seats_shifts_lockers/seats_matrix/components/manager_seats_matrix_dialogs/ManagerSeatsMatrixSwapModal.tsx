@@ -25,10 +25,10 @@ export function ManagerSeatsMatrixSwapModal({
   const [swapReason, setSwapReason] = useState<string>(SEAT_SWAP_REASONS[0]);
   const [targetFilter, setTargetFilter] = useState<'all' | 'free' | 'occupied'>('all');
 
-  // Available destination seats excluding the source seat itself
+  // Available destination seats excluding the source seat and maintenance seats
   const candidateSeats = useMemo(() => {
     if (!sourceSeat) return [];
-    return allSeats.filter((s) => s.id !== sourceSeat.id);
+    return allSeats.filter((s) => s.id !== sourceSeat.id && s.status !== 'maintenance');
   }, [allSeats, sourceSeat]);
 
   const filteredCandidates = useMemo(() => {
@@ -46,7 +46,7 @@ export function ManagerSeatsMatrixSwapModal({
   if (!isOpen || !sourceSeat) return null;
 
   const isTargetFree = targetSeat?.status === 'free';
-  const isTargetOccupied = Boolean(targetSeat?.student);
+  const isTargetOccupied = targetSeat?.status === 'occupied' || targetSeat?.status === 'expiring';
 
   const handleConfirm = () => {
     if (!selectedTargetId) return;
@@ -57,7 +57,7 @@ export function ManagerSeatsMatrixSwapModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto backdrop-blur-xs motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto backdrop-blur-sm motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-seat-swap-modal-title"
@@ -82,35 +82,35 @@ export function ManagerSeatsMatrixSwapModal({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 relative">
           <div className="p-3.5 rounded-xl border border-primary bg-primary-subtle space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-micro font-bold uppercase tracking-wider text-text-primary">Source Seat (Current)</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-text-primary">Source Seat (Current)</span>
               <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-card text-text-primary border border-border">Seat {sourceSeat.id}</span>
             </div>
             <div className="space-y-1 text-xs">
               <p className="font-bold text-text-primary flex items-center gap-1.5 truncate"><User size={13} className="text-text-primary shrink-0" /><span>{sourceSeat.student || '— No Student Allocated —'}</span></p>
-              <p className="text-text-secondary text-micro">Shift: <strong className="text-text-primary">{sourceSeat.shift || 'Full Day'}</strong> · Smart ID: <span className="font-mono">{sourceSeat.smartId || 'N/A'}</span></p>
-              <p className="text-text-secondary text-micro">Zone: <span className="text-text-primary font-medium">{sourceSeat.wing || 'Reading Hall'}</span></p>
+              <p className="text-text-secondary text-xs">Shift: <strong className="text-text-primary">{sourceSeat.shift || '—'}</strong> · Smart ID: <span className="font-mono">{sourceSeat.smartId || '—'}</span></p>
+              <p className="text-text-secondary text-xs">Zone: <span className="text-text-primary font-medium">{sourceSeat.wing || '—'}</span></p>
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-micro font-bold uppercase tracking-wider text-text-secondary">Destination Seat (Target)</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">Destination Seat (Target)</span>
               {targetSeat ? (
                 <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-card text-text-primary border border-border">Seat {targetSeat.id}</span>
               ) : (
-                <span className="text-micro text-warning font-semibold">Select Target Below</span>
+                <span className="text-xs text-warning font-semibold">Select Target Below</span>
               )}
             </div>
             {targetSeat ? (
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-text-primary flex items-center gap-1.5 truncate">
                   <User size={13} className={isTargetOccupied ? 'text-danger shrink-0' : 'text-success shrink-0'} />
-                  <span>{targetSeat.student || '🟢 Available / Free Seat'}</span>
+                  <span>{isTargetOccupied ? (targetSeat.student || 'Occupied Seat') : '🟢 Available / Free Seat'}</span>
                 </p>
-                <p className="text-text-secondary text-micro">
-                  Status: <span className={isTargetFree ? 'text-success font-bold' : 'text-danger font-bold'}>{isTargetFree ? 'Free for Move' : `Occupied by ${targetSeat.student}`}</span>
+                <p className="text-text-secondary text-xs">
+                  Status: <span className={isTargetFree ? 'text-success font-bold' : 'text-danger font-bold'}>{isTargetFree ? 'Free for Move' : `Occupied${targetSeat.student ? ` by ${targetSeat.student}` : ''}`}</span>
                 </p>
-                <p className="text-text-secondary text-micro">Zone: <span className="text-text-primary font-medium">{targetSeat.wing || 'Reading Hall'}</span></p>
+                <p className="text-text-secondary text-xs">Zone: <span className="text-text-primary font-medium">{targetSeat.wing || '—'}</span></p>
               </div>
             ) : (
               <p className="text-xs text-text-secondary italic py-2">Choose a seat from the selector below to swap or move.</p>
@@ -119,11 +119,11 @@ export function ManagerSeatsMatrixSwapModal({
         </div>
 
         {targetSeat && (
-          <div className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${isTargetFree ? 'bg-success-bg border-success-border text-success' : 'bg-primary-subtle border-primary text-text-primary'}`}>
+          <div className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${isTargetFree ? 'bg-success-bg border-success text-success' : 'bg-primary-subtle border-primary text-text-primary'}`}>
             <CheckCircle2 size={16} className="shrink-0" />
             <div>
-              <span className="font-bold block uppercase tracking-wider text-micro">{isTargetFree ? 'Mode: Direct Relocation (To Free Seat)' : 'Mode: Bilateral Mutual Swap (Exchange)'}</span>
-              <p className="text-micro opacity-90 mt-0.5">
+              <span className="font-bold block uppercase tracking-wider text-xs">{isTargetFree ? 'Mode: Direct Relocation (To Free Seat)' : 'Mode: Bilateral Mutual Swap (Exchange)'}</span>
+              <p className="text-xs opacity-90 mt-0.5">
                 {isTargetFree
                   ? `${sourceSeat.student || 'Student'} will be moved to Seat ${targetSeat.id}. Seat ${sourceSeat.id} will become vacant.`
                   : `${sourceSeat.student} (Seat ${sourceSeat.id}) and ${targetSeat.student} (Seat ${targetSeat.id}) will swap seats instantly with all records preserved.`}
@@ -134,8 +134,8 @@ export function ManagerSeatsMatrixSwapModal({
 
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <label htmlFor="target-seat-select" className="font-bold text-text-secondary uppercase tracking-wider text-micro">Select Destination Seat</label>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-surface border border-border text-micro">
+            <label htmlFor="target-seat-select" className="font-bold text-text-secondary uppercase tracking-wider text-xs">Select Destination Seat</label>
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-surface border border-border text-xs">
               <button type="button" onClick={() => setTargetFilter('all')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'all' ? 'bg-primary text-on-primary font-bold' : 'text-text-secondary hover:text-text-primary'}`}>All</button>
               <button type="button" onClick={() => setTargetFilter('free')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'free' ? 'bg-success text-on-success font-bold' : 'text-text-secondary hover:text-text-primary'}`}>Free Only</button>
               <button type="button" onClick={() => setTargetFilter('occupied')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'occupied' ? 'bg-danger text-on-danger font-bold' : 'text-text-secondary hover:text-text-primary'}`}>Occupied Only</button>
@@ -166,7 +166,7 @@ export function ManagerSeatsMatrixSwapModal({
 
         {/* Reason for Swap */}
         <div className="space-y-1.5 text-xs">
-          <label htmlFor="swap-reason-select" className="font-bold text-text-secondary uppercase tracking-wider text-micro">Reason for Swap / Relocation</label>
+          <label htmlFor="swap-reason-select" className="font-bold text-text-secondary uppercase tracking-wider text-xs">Reason for Swap / Relocation</label>
           <select
             id="swap-reason-select"
             value={swapReason}

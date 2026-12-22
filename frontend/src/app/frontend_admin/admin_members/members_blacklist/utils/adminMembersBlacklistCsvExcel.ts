@@ -1,7 +1,7 @@
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
 import { format, isValid, parseISO } from 'date-fns';
 import { enIN, hi } from 'date-fns/locale';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Safe date-only formatting for the displayed blacklist history. */
 export function formatAdminBlacklistDate(value: string | undefined, locale: string): string {
@@ -12,7 +12,13 @@ export function formatAdminBlacklistDate(value: string | undefined, locale: stri
 }
 
 export function escapeBlacklistHtml(text: string): string {
-  return text.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+function escapeBlacklistExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const safe = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return escapeBlacklistHtml(safe);
 }
 
 function escapeBlacklistCsvCell(value: unknown): string {
@@ -85,8 +91,8 @@ export function exportBlacklistExcel(records: readonly AdminBlacklistRecord[], f
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeBlacklistHtml(String(cell ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeBlacklistExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeBlacklistExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

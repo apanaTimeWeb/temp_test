@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_communication_whatsapp_templates": {}
+    "manager_communication_whatsapp_templates": {
+      "VALIDATION_FAILED": "WhatsApp template request ki jaanch fail hui.",
+      "FORBIDDEN": "Doosri branch ya bina ijazat template access mana hai.",
+      "NOT_FOUND": "WhatsApp template nahi mila.",
+      "CONFLICT": "WhatsApp template ki state badal chuki hai. Kripya dobara koshish karein.",
+      "DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "TRANSACTION_FAILED": "WhatsApp template ka kaam poora nahi ho saka."
+    }
   }
 }

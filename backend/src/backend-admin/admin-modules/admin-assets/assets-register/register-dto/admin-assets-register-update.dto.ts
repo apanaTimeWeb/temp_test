@@ -1,29 +1,26 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for assets register CRUD & AMC updates.
-// FLOW: controllers/services -> AdminAssetsRegisterUpdateDto
+// RESPONSIBILITY: Validated DTO for partial updates to an existing asset.
+// FLOW: AdminAssetsRegisterCommandController -> AdminAssetsRegisterUpdateDto -> AdminAssetsRegisterService
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
-
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 import {
-  ADMIN_ASSET_AMC_STATUS_VALUES,
   ADMIN_ASSET_CATEGORY_VALUES,
   ADMIN_ASSET_STATUS_VALUES,
+  ADMIN_ASSETS_REGISTER_DATE_RE,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 
 import type {
-  AdminAssetAmcStatus,
   AdminAssetCategory,
   AdminAssetStatus,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 
 export class AdminAssetsRegisterUpdateDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
-  @MaxLength(160)
+  @MaxLength(120)
   name?: string;
 
   @ApiPropertyOptional({ enum: ADMIN_ASSET_CATEGORY_VALUES })
@@ -31,16 +28,16 @@ export class AdminAssetsRegisterUpdateDto {
   @IsIn(ADMIN_ASSET_CATEGORY_VALUES)
   category?: AdminAssetCategory;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
-  @MaxLength(160)
+  @MaxLength(120)
   locationWithinBranch?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: '3840000', description: 'Minor units (paise) non-negative integer string' })
   @IsOptional()
   @IsString()
-  @Matches(/^\d{1,18}$/)
+  @Matches(/^\d{1,19}$/)
   currentBookValueMinor?: string;
 
   @ApiPropertyOptional({ enum: ADMIN_ASSET_STATUS_VALUES })
@@ -48,27 +45,25 @@ export class AdminAssetsRegisterUpdateDto {
   @IsIn(ADMIN_ASSET_STATUS_VALUES)
   status?: AdminAssetStatus;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: '2026-08-10', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_ASSETS_REGISTER_DATE_RE, { message: 'lastServiceDate must be YYYY-MM-DD' })
   lastServiceDate?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: '2026-11-10', description: 'YYYY-MM-DD' })
   @IsOptional()
-  @IsDateString()
+  @Matches(ADMIN_ASSETS_REGISTER_DATE_RE, { message: 'nextScheduledServiceDate must be YYYY-MM-DD' })
   nextScheduledServiceDate?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
   @MaxLength(120)
   serialNumber?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
   @IsString()
   @MaxLength(1000)
   notes?: string;
 }
-
-export { AdminAssetsRegisterUpdateAmcDto, AdminAssetsRegisterListQueryDto } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register-extra.dto.js';

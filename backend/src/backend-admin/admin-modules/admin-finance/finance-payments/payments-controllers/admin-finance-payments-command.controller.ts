@@ -1,13 +1,18 @@
-// RESPONSIBILITY: Query & command controllers for finance payments (Rule 48).
-// FLOW: HTTP request -> AdminFinancePaymentsCommandController -> AdminFinancePaymentsService -> response envelope
+// RESPONSIBILITY: Thin command controller for finance payments with verified actor context and idempotency.
+// FLOW: HTTP request -> AdminFinancePaymentsCommandController -> service -> ApiSuccess
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import {
+  AdminTenantId,
+  AdminTenantScope,
+  resolveAuthorizedBranchId,
+  type AdminTenantContext,
+} from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
-import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_FINANCE_PAYMENTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
@@ -24,13 +29,19 @@ import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/ad
 export class AdminFinancePaymentsCommandController {
   constructor(private readonly service: AdminFinancePaymentsService) {}
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
+  @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
   @ApiOperation({ summary: 'Record a member fee payment' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Payment recorded and double-entry ledger posted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation failed' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Member not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Receipt or coupon redemption conflict' })
   createPayment(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
@@ -38,22 +49,28 @@ export class AdminFinancePaymentsCommandController {
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createPayment(libraryId, payload, tenantContext?.actorId);
+    return this.service.createPayment(libraryId, payload, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/reverse')
+  @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
   @ApiOperation({ summary: 'Reverse a payment receipt' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Payment reversed and compensating ledger journal posted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Payment not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Payment already reversed or non-reversible status' })
   reversePayment(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
-    return this.service.reversePayment(libraryId, id, tenantContext?.branchId);
+    return this.service.reversePayment(libraryId, id, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

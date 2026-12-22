@@ -13,6 +13,12 @@ export const SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS = {
   reason: 'Verified against backend controller.',
 } as const;
 
+const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
+function safeApiError(res: unknown, fallback: string): string {
+  const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
+  return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
+
 function unwrapDashboardPayload(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== 'object') return null;
   const rec = raw as Record<string, unknown>;
@@ -39,5 +45,5 @@ export async function fetchSuperadminDashboardOverview(
       };
     }
   }
-  throw new Error((res as { message?: string })?.message || 'Failed to load dashboard overview telemetry');
+  throw new Error(safeApiError(res, 'Failed to load dashboard overview telemetry'));
 }

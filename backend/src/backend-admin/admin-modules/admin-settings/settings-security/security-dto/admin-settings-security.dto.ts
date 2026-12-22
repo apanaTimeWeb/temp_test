@@ -3,8 +3,9 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
+import { ADMIN_SETTINGS_SECURITY_IP_OR_CIDR_RE } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export class AdminSettingsSecurityPolicyUpsertDto {
@@ -38,6 +39,7 @@ export class AdminSettingsSecurityPolicyUpsertDto {
   @ArrayMaxSize(100)
   @IsString({ each: true })
   @MaxLength(64, { each: true })
+  @Matches(ADMIN_SETTINGS_SECURITY_IP_OR_CIDR_RE, { each: true, message: 'Each ipAllowlist entry must be a valid IP or CIDR string' })
   declare ipAllowlist?: string[];
 }
 
@@ -65,10 +67,10 @@ export class AdminSettingsSecurityPolicyResponseDto {
 }
 
 export class AdminSettingsSecurityPolicyQueryDto {
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  declare format?: 'rag';
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }
 
 export class AdminSettingsSecurityListQueryDto extends PaginationQueryDto {

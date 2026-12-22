@@ -56,6 +56,7 @@ export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {
   watch?: UseFormWatch<ManagerMembersNewAdmissionAdmissionFormValues>;
   branchName?: string;
   referrerOptions?: ComboboxOption[];
+  onPhotoFileChange?: (file: File | null) => void;
 }
 
 export interface ManagerMembersNewAdmissionAdmissionSummaryProps {

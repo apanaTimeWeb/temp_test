@@ -28,7 +28,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-bg border border-warning text-warning-text">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-bg border border-warning-border text-warning-text">
             <CreditCard size={20} aria-hidden="true" />
           </div>
           <div>
@@ -43,12 +43,12 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.plansPricingCatalog}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-warning-bg hover:bg-surface-hover border border-warning text-warning-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-warning-bg hover:bg-surface-hover border border-warning-border text-warning-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Plans Module 05</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-warning-bg border border-warning px-3 py-1 text-xs font-semibold text-warning-text">
+          <span className="rounded-full bg-warning-bg border border-warning-border px-3 py-1 text-xs font-semibold text-warning-text">
             Billing Automation
           </span>
         </div>
@@ -62,7 +62,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
               <Clock size={13} className="text-warning-text" aria-hidden="true" />
               Default Free Trial Duration
             </label>
-            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning-border px-2 py-0.5 rounded-lg">
               {trialDays} Days
             </span>
           </div>
@@ -92,7 +92,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
               <Clock size={13} className="text-warning-text" aria-hidden="true" />
               Overdue Grace Period
             </label>
-            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning-border px-2 py-0.5 rounded-lg">
               {graceDays} Days
             </span>
           </div>
@@ -122,7 +122,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
               <Bell size={13} className="text-warning-text" aria-hidden="true" />
               Renewal Reminder Lead
             </label>
-            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning-border px-2 py-0.5 rounded-lg">
               {reminderDays} Days
             </span>
           </div>

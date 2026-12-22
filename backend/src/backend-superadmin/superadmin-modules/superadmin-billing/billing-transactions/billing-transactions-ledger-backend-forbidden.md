@@ -2,8 +2,8 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (billing-invoices, billing-outstanding-revenue-reports) from billing-transactions-ledger.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: billing-transactions-ledger can no longer be compiled/repaired in isolation and a change in a sibling silently alters billing-transactions-ledger behaviour.
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (billing-invoices, billing-revenue-reports) from billing-transactions.**
+   Consequence: The Backend Sub-Module ZIP Guarantee breaks: billing-transactions can no longer be compiled/repaired in isolation and a change in a sibling silently alters billing-transactions-ledger behaviour.
    Rule: 0A.2 items 4 & 7, Gate 3
 
 2. **Never create `superadmin-billing/common/`, `superadmin-billing/shared/` or loose business files at the superadmin-billing root.**

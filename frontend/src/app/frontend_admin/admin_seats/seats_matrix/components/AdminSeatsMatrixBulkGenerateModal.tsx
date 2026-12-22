@@ -7,7 +7,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Armchair, Building2, Layers, Plus, X } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminSeatsMatrixBulkGenerateModalProps {
@@ -85,7 +85,6 @@ export default function AdminSeatsMatrixBulkGenerateModal({
     }
 
     onGenerate(generatedSeats);
-    toast.success(`Successfully generated ${generatedSeats.length} seats for ${branchObj.name}!`, { id: 'admin-seats-bulk-success' });
     onClose();
   };
 
@@ -100,7 +99,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
       <DialogContent className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <Layers size={20} aria-hidden="true" />
             </div>
             <div>
@@ -136,8 +135,8 @@ export default function AdminSeatsMatrixBulkGenerateModal({
               <button type="button" onClick={() => applyPreset('CAB-', 1, 20, 'Premium Reserved Cabin')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors">
                 20 Cabins (CAB-01..20)
               </button>
-              <button type="button" onClick={() => applyPreset('A-', 1, 30, 'AC Silent Hall A')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success motion-safe:transition-colors">
-                Hall A (A-01..30)
+              <button type="button" onClick={() => applyPreset('A-', 1, 30, 'Dedicated AC Zone')} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success motion-safe:transition-colors">
+                Section A (A-01..30)
               </button>
             </div>
           </div>
@@ -145,7 +144,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-branch" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Building2 size={13} className="text-primary" aria-hidden="true" />
+                <Building2 size={13} className="text-primary-text" aria-hidden="true" />
                 <span>Target Branch</span>
               </label>
               <SearchableCombobox
@@ -169,11 +168,11 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 id="bulk-seat-category"
                 value={hallCategory}
                 onChange={(e) => setHallCategory(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
               >
                 <option value="Standard Dedicated">Standard Dedicated Desk</option>
                 <option value="Premium Reserved Cabin">Premium Private Cabin</option>
-                <option value="AC Silent Hall A">AC Silent Study Zone</option>
+                <option value="Dedicated AC Zone">AC Silent Study Zone</option>
                 <option value="Night Owl Special Desk">Night Owl Special Desk</option>
               </select>
             </div>
@@ -187,9 +186,9 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 placeholder="e.g. S-, A-, CAB-"
                 value={prefix}
                 onChange={(e) => setPrefix(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
               />
-              <span className="text-micro text-text-secondary">Leave blank for numeric seats (1, 2, 3...)</span>
+              <span className="text-xs text-text-secondary">Leave blank for numeric seats (1, 2, 3...)</span>
             </div>
 
             <div className="space-y-1.5">
@@ -198,7 +197,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 id="bulk-seat-status"
                 value={defaultStatus}
                 onChange={(e) => setDefaultStatus(e.target.value === 'maintenance' ? 'maintenance' : 'free')}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
               >
                 <option value="free">Available Free (Ready for Allotment)</option>
                 <option value="maintenance">Under Maintenance / Inspection</option>
@@ -207,22 +206,22 @@ export default function AdminSeatsMatrixBulkGenerateModal({
 
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-start" className="text-xs font-semibold text-text-secondary">From Seat Number</label>
-              <input id="bulk-seat-start" type="number" min={1} max={9999} value={startNum} onChange={(e) => setStartNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono" />
+              <input id="bulk-seat-start" type="number" min={1} max={9999} value={startNum} onChange={(e) => setStartNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono" />
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-end" className="text-xs font-semibold text-text-secondary">To Seat Number</label>
-              <input id="bulk-seat-end" type="number" min={startNum} max={9999} value={endNum} onChange={(e) => setEndNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono" />
+              <input id="bulk-seat-end" type="number" min={startNum} max={9999} value={endNum} onChange={(e) => setEndNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono" />
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-primary flex items-center gap-1.5">
+              <span className="font-semibold text-primary-text flex items-center gap-1.5">
                 <Layers size={13} aria-hidden="true" />
                 <span>Batch Generation Summary</span>
               </span>
-              <span className="font-bold text-primary bg-primary-subtle border border-border-focus px-2.5 py-0.5 rounded-full">
+              <span className="font-bold text-primary-text bg-primary-subtle border border-border-focus px-2.5 py-0.5 rounded-full">
                 {totalSeatsToGenerate} Desks
               </span>
             </div>

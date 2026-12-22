@@ -14,7 +14,7 @@ ManagerDashboardReportsTableAbsenteeRow,
 import { formatManagerDashboardReportsCurrency } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsCurrency';
 import { formatManagerReportsCalendarDate, formatManagerReportsMonth } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsDateFormatting';
 import { useLocale,useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 export function ManagerDashboardReportsTablesGrid({
   data,
@@ -26,7 +26,7 @@ export function ManagerDashboardReportsTablesGrid({
   const tManagerUi = useTranslations('manager.manager_reports.ui');
   const locale = useLocale();
 
-  const shiftLabel = (value: unknown) => {
+  const shiftLabel = useCallback((value: unknown) => {
     const raw = String(value ?? '');
     return ({
       Morning: tManagerUi('shift_morning'),
@@ -35,16 +35,16 @@ export function ManagerDashboardReportsTablesGrid({
       Night: tManagerUi('shift_night'),
       'Full Day': tManagerUi('shift_full_day'),
     } as Record<string, string>)[raw] ?? raw;
-  };
+  }, [tManagerUi]);
 
-  const priorityLabel = (value: unknown) => {
+  const priorityLabel = useCallback((value: unknown) => {
     const raw = String(value ?? '');
     return ({
       High: tManagerUi('priority_high'),
       Medium: tManagerUi('priority_medium'),
       Low: tManagerUi('priority_low'),
     } as Record<string, string>)[raw] ?? raw;
-  };
+  }, [tManagerUi]);
 
   const absentee = useMemo<NativeColumn<ManagerDashboardReportsTableAbsenteeRow>[]>(
     () => [
@@ -54,7 +54,7 @@ export function ManagerDashboardReportsTablesGrid({
       { field: 'daysAbsent', headerName: tManagerUi('absent_days'), cellClass: 'mgr-cell-danger' },
       { field: 'lastPresent', headerName: tManagerUi('last_present'), cellClass: 'mgr-cell-secondary', cellRenderer: (p) => formatManagerReportsCalendarDate(String(p.value ?? ''), locale) },
     ],
-    [tManagerUi, locale]
+    [tManagerUi, locale, shiftLabel]
   );
 
   const conversion = useMemo<NativeColumn<ManagerDashboardReportsConversionRow>[]>(
@@ -64,7 +64,7 @@ export function ManagerDashboardReportsTablesGrid({
       { field: 'converted', headerName: tManagerUi('converted') },
       { field: 'rate', headerName: tManagerUi('rate'), cellClass: 'mgr-cell-success' },
     ],
-    [tManagerUi]
+    [tManagerUi, locale]
   );
 
   const seat = useMemo<NativeColumn<ManagerDashboardReportsSeatRow>[]>(
@@ -73,7 +73,7 @@ export function ManagerDashboardReportsTablesGrid({
       { field: 'occupancy', headerName: tManagerUi('occupancy') },
       { field: 'avgDuration', headerName: tManagerUi('avg_duration'), cellClass: 'mgr-cell-secondary' },
     ],
-    [tManagerUi]
+    [tManagerUi, shiftLabel]
   );
 
   const locker = useMemo<NativeColumn<ManagerDashboardReportsLockerRow>[]>(
@@ -93,7 +93,7 @@ export function ManagerDashboardReportsTablesGrid({
       { field: 'reported', headerName: tManagerUi('reported'), cellClass: 'mgr-cell-secondary', cellRenderer: (p) => formatManagerReportsCalendarDate(String(p.value ?? ''), locale) },
       { field: 'priority', headerName: tManagerUi('priority'), cellRenderer: (p) => priorityLabel(p.value), cellClass: (p) => p.value === 'High' ? 'mgr-cell-danger' : p.value === 'Medium' ? 'mgr-cell-warning' : 'mgr-cell-info' },
     ],
-    [tManagerUi, locale]
+    [tManagerUi, locale, priorityLabel]
   );
 
   const profitabilityColumns = useMemo<NativeColumn<ManagerDashboardReportsShiftProfitabilityRow>[]>(
@@ -123,24 +123,30 @@ export function ManagerDashboardReportsTablesGrid({
       },
       {
         field: 'marginRating',
-        headerName: 'Profitability Margin',
+        headerName: tManagerUi('col_profitability_margin'),
         cellRenderer: (p) => {
           const val = String(p.value);
           const colorClass =
             val === 'High'
-              ? 'bg-success-bg text-success-text border-success-border'
+              ? 'bg-success-bg text-success-text border-border'
               : val === 'Good'
-              ? 'bg-info-bg text-info-text border-info-border'
-              : 'bg-warning-bg text-warning-text border-warning-border';
+                ? 'bg-info-bg text-info-text border-border'
+                : 'bg-warning-bg text-warning-text border-border';
+          const badgeLabel =
+            val === 'High'
+              ? tManagerUi('margin_high')
+              : val === 'Good'
+                ? tManagerUi('margin_good')
+                : tManagerUi('margin_moderate');
           return (
-            <span className={`inline-block px-2 py-0.5 rounded-full text-micro font-bold border ${colorClass}`}>
-              {val} Margin
+            <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold border ${colorClass}`}>
+              {badgeLabel}
             </span>
           );
         },
       },
     ],
-    []
+    [tManagerUi]
   );
 
   return (
@@ -148,7 +154,7 @@ export function ManagerDashboardReportsTablesGrid({
       {data.shiftProfitabilityRows && data.shiftProfitabilityRows.length > 0 && (
         <div className="mgr-reports-table-full">
           <ManagerDashboardReportsTableCard<ManagerDashboardReportsShiftProfitabilityRow>
-            title={`Shift-wise Profitability & Revenue Breakdown (Morning vs Evening vs Night) [${dateRange}]`}
+            title={tManagerUi('shift_profitability_title', { scope: dateRange })}
             emptyMessage={tManagerUi('no_report_data_available')}
             rows={data.shiftProfitabilityRows}
             columns={profitabilityColumns}

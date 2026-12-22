@@ -1,21 +1,40 @@
-// RESPONSIBILITY: Query controller for manager member trust scores (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceTrustScoresQueryController -> ManagerFinanceTrustScoresService -> response envelope
+// RESPONSIBILITY: Thin query controller for trust scores with verified actor scope, Swagger, and envelope RAG.
+// FLOW: HTTP GET -> ManagerFinanceTrustScoresQueryController -> ManagerFinanceTrustScoresService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerFinanceTrustScoresListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores-rag.mapper.js';
 import { MANAGER_TRUST_SCORES_RATE_TIER } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
 import { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-dto/manager-finance-trust-scores.dto.js';
+import { mapManagerFinanceTrustScoresListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-mappers/manager-finance-trust-scores-rag.mapper.js';
 import { ManagerFinanceTrustScoresService } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
+import type { ManagerTrustScoreActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-types/manager-finance-trust-scores.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerTrustScoreActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Trust Scores')
 @ApiBearerAuth()
@@ -29,13 +48,15 @@ export class ManagerFinanceTrustScoresQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'List member trust scores and reliability badges' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated trust scores envelope (or RAG projection)' })
   async listTrustScores(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
-  ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
-    const result = await this.service.listTrustScores(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]> | unknown> {
+    const result = await this.service.listTrustScores(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerFinanceTrustScoresListToRag(result) as ApiSuccess<ManagerFinanceTrustScoreDomain[]>;
+      return mapManagerFinanceTrustScoresListToRag(result);
     }
     return result;
   }
@@ -43,22 +64,27 @@ export class ManagerFinanceTrustScoresQueryController {
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
-  @ApiOperation({ summary: 'Export member trust scores as CSV' })
+  @ApiOperation({ summary: 'Export member trust scores as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Formula-safe CSV export payload' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+    return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
   }
 
   @Get(':smartId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'Get trust score detail by smartId or member UUID' })
+  @ApiParam({ name: 'smartId', description: 'Member code or UUID' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member trust score detail envelope' })
   getBySmartId(
     @ManagerTenantId() libraryId: string | undefined,
     @Param('smartId') smartId: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
-    return this.service.getBySmartId(libraryId, smartId);
+    return this.service.getBySmartId(libraryId, smartId, extractVerifiedActor(req));
   }
 }

@@ -1,0 +1,48 @@
+import { resolveQrScannerErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
+import {
+  mapQrScanToRecentLog,
+  parseEarlyShiftError,
+} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
+import { describe, expect, it } from 'vitest';
+
+describe('ManagerAttendanceQrScanner Helpers', () => {
+  it('parses structured early-shift conflict message accurately', () => {
+    const parsed = parseEarlyShiftError('[EARLY_SHIFT]|Vikas|LIB-005|Evening|18:00 - 22:00|08:30 AM|9.5');
+    expect(parsed).toEqual({
+      studentName: 'Vikas',
+      smartId: 'LIB-005',
+      shiftName: 'Evening',
+      shiftWindow: '18:00 - 22:00',
+      currentTimeStr: '08:30 AM',
+      hoursEarly: 9.5,
+    });
+    expect(parseEarlyShiftError('Regular error message')).toBeNull();
+  });
+
+  it('never fabricates current clock time, student name, seat, or shift when absent', () => {
+    const mapped = mapQrScanToRecentLog({ action: 'CHECK_IN', inTime: null, outTime: null });
+    expect(mapped.time).toBe('');
+    expect(mapped.studentName).toBe('');
+    expect(mapped.seat).toBe('');
+    expect(mapped.shift).toBe('');
+    expect(mapped.overrideApplied).toBe(false);
+  });
+
+  it('maps HTTP status codes and domain/idempotency errorCodes to safe error keys', () => {
+    expect(resolveQrScannerErrorKey(401)).toBe('UNAUTHORIZED');
+    expect(resolveQrScannerErrorKey(403)).toBe('FORBIDDEN');
+    expect(resolveQrScannerErrorKey(404)).toBe('NOT_FOUND');
+    expect(resolveQrScannerErrorKey(409)).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(429)).toBe('RATE_LIMITED');
+    expect(resolveQrScannerErrorKey(500)).toBe('SERVER_ERROR');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.NOT_FOUND')).toBe('NOT_FOUND');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.CONFLICT')).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'ATTENDANCE.QR_SCAN.TRANSACTION_FAILED')).toBe('SERVER_ERROR');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'IDEMPOTENCY.KEY_CONFLICT')).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(undefined, 'SCAN_FAILED', 'IDEMPOTENCY.REQUEST_IN_PROGRESS')).toBe('CONFLICT');
+    expect(resolveQrScannerErrorKey(400, 'RECENT_LOAD_FAILED', 'ATTENDANCE.QR_SCAN.VALIDATION_FAILED')).toBe('RECENT_LOAD_FAILED');
+    expect(resolveQrScannerErrorKey(400, 'RECENT_LOAD_FAILED')).toBe('RECENT_LOAD_FAILED');
+  });
+});

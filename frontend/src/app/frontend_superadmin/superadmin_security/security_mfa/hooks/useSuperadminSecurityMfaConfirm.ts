@@ -39,7 +39,7 @@ export function useSuperadminSecurityMfaConfirm() {
       const titleId = `${instanceId}-title`;
       const descriptionId = `${instanceId}-description`;
       dialog.dataset.superadminConfirm = 'true';
-      dialog.className = 'm-auto sa-confirm-dialog max-w-lg rounded-xl border border-border bg-overlay p-0 text-primary shadow-dialog ';
+      dialog.className = 'm-auto sa-confirm-dialog max-w-lg rounded-xl border border-border bg-overlay p-0 text-text-primary shadow-dialog ';
       dialog.setAttribute('aria-labelledby', titleId);
       dialog.setAttribute('aria-describedby', descriptionId);
       dialog.setAttribute('aria-modal', 'true');
@@ -48,12 +48,12 @@ export function useSuperadminSecurityMfaConfirm() {
       panel.className = 'space-y-5 p-6 bg-overlay rounded-xl border border-border shadow-dialog w-full max-w-lg';
       const heading = document.createElement('h2');
       heading.id = titleId;
-      heading.className = 'text-lg font-semibold text-primary';
+      heading.className = 'text-lg font-semibold text-text-primary';
       heading.textContent = options.title || t('COPY.CONFIRM_DIALOG_TITLE');
       let warningRoot: ReturnType<typeof createRoot> | undefined;
       if (destructive) {
         const warningIcon = document.createElement('span');
-        warningIcon.className = 'inline-flex h-5 w-5 shrink-0 text-danger';
+        warningIcon.className = 'inline-flex h-5 w-5 shrink-0 text-danger-text';
         warningIcon.setAttribute('aria-hidden', 'true');
         warningRoot = createRoot(warningIcon);
         warningRoot.render(createElement(AlertTriangle, { size: 18, strokeWidth: 2, 'aria-hidden': true }));
@@ -61,19 +61,19 @@ export function useSuperadminSecurityMfaConfirm() {
       }
       const body = document.createElement('p');
       body.id = descriptionId;
-      body.className = 'text-sm leading-6 text-secondary';
+      body.className = 'text-sm leading-6 text-text-secondary';
       body.textContent = message;
       const actions = document.createElement('div');
       actions.className = 'flex flex-wrap justify-end gap-3';
       const cancelButton = document.createElement('button');
       cancelButton.type = 'button';
-      cancelButton.className = 'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+      cancelButton.className = 'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
       cancelButton.textContent = options.cancelLabel || t('COPY.CONFIRM_DIALOG_CANCEL');
       const confirmButton = document.createElement('button');
       confirmButton.type = 'button';
       confirmButton.className = destructive
-        ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-        : 'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        ? 'inline-flex min-h-11 items-center justify-center rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring'
+        : 'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
       confirmButton.textContent = options.confirmLabel || t('COPY.CONFIRM_DIALOG_CONTINUE');
       actions.append(cancelButton, confirmButton);
       panel.append(heading, body, actions);
@@ -98,7 +98,7 @@ export function useSuperadminSecurityMfaConfirm() {
         dialog.setAttribute('role', 'dialog');
         dialog.setAttribute('tabindex', '-1');
         // Emulate the native modal overlay when showModal() is unavailable.
-        dialog.className = 'sa-confirm-dialog-fallback fixed inset-0 m-0 h-screen w-screen max-w-none max-h-none flex items-center justify-center bg-overlay text-primary p-0';
+        dialog.className = 'sa-confirm-dialog-fallback fixed inset-0 m-0 h-screen w-screen max-w-none max-h-none flex items-center justify-center bg-overlay text-text-primary p-0';
         for (const child of Array.from(document.body.children)) {
           if (child === dialog || !(child instanceof HTMLElement)) continue;
           restoreFallbackBackground.push({ element: child, inert: child.hasAttribute('inert'), ariaHidden: child.getAttribute('aria-hidden') });

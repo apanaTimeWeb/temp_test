@@ -1,13 +1,16 @@
 'use client';
+// RESPONSIBILITY: Layout-matching accessible loading skeleton for the manager accounts expenses page.
+import { useTranslations } from 'next-intl';
 
-/** Layout-matching skeleton for the manager accounts expenses page. */
 export function ManagerAccountsExpensesLoadingState() {
+  const tUi = useTranslations('manager.manager_expenses.ui');
+
   return (
     <div
       className="space-y-6 p-4 md:p-6 motion-safe:animate-pulse"
       role="status"
       aria-busy="true"
-      aria-label="Loading expense ledger"
+      aria-label={tUi('loading_expense_ledger')}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">

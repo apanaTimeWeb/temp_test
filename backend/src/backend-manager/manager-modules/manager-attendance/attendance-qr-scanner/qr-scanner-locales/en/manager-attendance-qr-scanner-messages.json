@@ -1,5 +1,9 @@
 {
   "messages": {
-    "manager_attendance_qr_scanner": {}
+    "manager_attendance_qr_scanner": {
+      "listed": "Recent QR scans loaded successfully.",
+      "checkedIn": "Member checked in via QR scanner.",
+      "checkedOut": "Member checked out via QR scanner."
+    }
   }
 }

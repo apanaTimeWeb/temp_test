@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.NOTICES.VALIDATION_FAILED": "Invalid notice request details. Please check all fields and formats.",
+  "ADMIN.NOTICES.UNAUTHORIZED": "Authentication is required to perform this notice action.",
+  "ADMIN.NOTICES.NOT_FOUND": "Requested notice or branch was not found in this library.",
+  "ADMIN.NOTICES.CONFLICT": "Conflict while processing the notice request.",
+  "ADMIN.NOTICES.DATABASE_UNAVAILABLE": "Notices database is temporarily unavailable. Please try again later.",
+  "ADMIN.NOTICES.TRANSACTION_FAILED": "Could not complete the notice operation. Please try again."
+}

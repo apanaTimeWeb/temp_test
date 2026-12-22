@@ -4,16 +4,22 @@
 import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
-import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import {
   SUPERADMIN_BACKUP_OPERATIONS_ERRORS,
   SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS,
-  SUPERADMIN_BACKUP_SCOPES,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-constants/superadmin-backup-operations-constants.js';
 import type { SuperadminBackupOperationsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-dto/superadmin-backup-operations-filter.dto.js';
+import {
+  BackupScheduleCreateSchema,
+  BackupScheduleToggleSchema,
+  BackupScheduleUpdateSchema,
+  BackupTriggerSchema,
+  type SuperadminBackupOperationsActor,
+  formatZodIssues,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-dto/superadmin-backup-operations-zod.dto.js';
 import {
   SuperadminBackupOperationsInternalException,
   SuperadminBackupOperationsNotFoundException,
@@ -24,62 +30,15 @@ import {
   SuperadminBackupOperationsStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store.repository.js';
 
-export const BackupTriggerSchema = z
-  .object({
-    scope: z.enum(SUPERADMIN_BACKUP_SCOPES),
-    libraryId: z.string().uuid().optional(),
-    snapshotLabel: z.string().trim().min(3).max(64).optional(),
-    dualCloudSync: z.boolean().optional(),
-    includeAuditLogs: z.boolean().optional(),
-    reason: z.string().trim().min(5).max(255).optional(),
-  })
-  .strict()
-  .refine((v) => v.scope !== 'TENANT_SNAPSHOT' || Boolean(v.libraryId), {
-    message: 'libraryId UUID is required for TENANT_SNAPSHOT',
-  });
+export {
+  BackupScheduleCreateSchema,
+  BackupScheduleToggleSchema,
+  BackupScheduleUpdateSchema,
+  BackupTriggerSchema,
+  type SuperadminBackupOperationsActor,
+};
 
-export const BackupScheduleCreateSchema = z
-  .object({
-    name: z.string().trim().min(2).max(120),
-    cronExpression: z.string().trim().min(5).max(64),
-    scope: z.enum(SUPERADMIN_BACKUP_SCOPES),
-    libraryId: z.string().uuid().optional(),
-    enabled: z.boolean().optional(),
-    isActive: z.boolean().optional(),
-    frequency: z.enum(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY']).optional(),
-    storageTarget: z.enum(['DUAL_REGION', 'PRIMARY_ONLY', 'GLACIER_ARCHIVE', 'AWS_S3_STANDARD']).optional(),
-    retentionDays: z.coerce.number().int().min(1).max(3650).optional(),
-    encryptionStandard: z.enum(['AES_256_GCM', 'CHACHA20']).optional(),
-  })
-  .strict()
-  .refine((v) => v.scope !== 'TENANT_SNAPSHOT' || Boolean(v.libraryId), {
-    message: 'libraryId UUID is required for TENANT_SNAPSHOT',
-  });
-
-export const BackupScheduleUpdateSchema = z
-  .object({
-    name: z.string().trim().min(2).max(120).optional(),
-    cronExpression: z.string().trim().min(5).max(64).optional(),
-    scope: z.enum(SUPERADMIN_BACKUP_SCOPES).optional(),
-    libraryId: z.string().uuid().optional(),
-    enabled: z.boolean().optional(),
-    isActive: z.boolean().optional(),
-    frequency: z.enum(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY']).optional(),
-    storageTarget: z.enum(['DUAL_REGION', 'PRIMARY_ONLY', 'GLACIER_ARCHIVE', 'AWS_S3_STANDARD']).optional(),
-    retentionDays: z.coerce.number().int().min(1).max(3650).optional(),
-    encryptionStandard: z.enum(['AES_256_GCM', 'CHACHA20']).optional(),
-  })
-  .strict();
-
-export interface SuperadminBackupOperationsActor {
-  actorId: string;
-  roleId: string;
-  permissions: readonly string[];
-}
-
-/**
- * Application service for backup execution triggers and schedule management.
- */
+/** Application service for backup execution triggers and schedule management. */
 @Injectable()
 export class SuperadminBackupOperationsService {
   constructor(@Optional() private readonly repository?: SuperadminBackupOperationsStoreRepository) {}
@@ -91,18 +50,12 @@ export class SuperadminBackupOperationsService {
     return this.repository;
   }
 
-  /**
-   * Lists backup operation records matching optional filters.
-   */
+  /** Lists backup operation records matching optional filters. */
   async list(
     actor: SuperadminBackupOperationsActor,
     filter?: Pick<SuperadminBackupOperationsFilterDto, 'scope' | 'status' | 'libraryId'>,
   ): Promise<{ total: number; items: BackupOperationRecord[] }> {
-    assertSuperadminActor(
-      actor,
-      SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW,
-      SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN,
-    );
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const items = await this.assertRepository().listAsync({
       scope: filter?.scope,
       status: filter?.status,
@@ -111,18 +64,12 @@ export class SuperadminBackupOperationsService {
     return { total: items.length, items };
   }
 
-  /**
-   * Lists persisted backup schedules.
-   */
+  /** Lists persisted backup schedules. */
   async listSchedules(
     actor: SuperadminBackupOperationsActor,
     filter?: Pick<SuperadminBackupOperationsFilterDto, 'scope' | 'libraryId'>,
   ): Promise<{ total: number; items: BackupOperationRecord[] }> {
-    assertSuperadminActor(
-      actor,
-      SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW,
-      SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN,
-    );
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const items = await this.assertRepository().listAsync({
       kind: 'SCHEDULE',
       scope: filter?.scope,
@@ -131,18 +78,12 @@ export class SuperadminBackupOperationsService {
     return { total: items.length, items };
   }
 
-  /**
-   * Triggers a backup operation in fail-closed QUEUED state.
-   */
+  /** Triggers a backup operation in fail-closed QUEUED state. */
   async trigger(actor: SuperadminBackupOperationsActor, rawInput: unknown): Promise<BackupOperationRecord> {
-    assertSuperadminActor(
-      actor,
-      SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER,
-      SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN,
-    );
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const parsed = BackupTriggerSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminBackupOperationsValidationException(parsed.error.message);
+      throw new SuperadminBackupOperationsValidationException(formatZodIssues(parsed.error));
     }
     // Fail-closed status: never report COMPLETED until durable storage & checksum proof exists (ISSUE-058).
     const entry: BackupOperationRecord = {
@@ -164,18 +105,12 @@ export class SuperadminBackupOperationsService {
     });
   }
 
-  /**
-   * Creates a persistent backup schedule.
-   */
+  /** Creates a persistent backup schedule. */
   async createSchedule(actor: SuperadminBackupOperationsActor, rawInput: unknown): Promise<BackupOperationRecord> {
-    assertSuperadminActor(
-      actor,
-      SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER,
-      SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN,
-    );
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const parsed = BackupScheduleCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminBackupOperationsValidationException(parsed.error.message);
+      throw new SuperadminBackupOperationsValidationException(formatZodIssues(parsed.error));
     }
     const enabled = parsed.data.enabled ?? parsed.data.isActive ?? true;
     const now = new Date().toISOString();
@@ -193,7 +128,7 @@ export class SuperadminBackupOperationsService {
       encryptionStandard: parsed.data.encryptionStandard ?? 'AES_256_GCM',
       libraryId: parsed.data.libraryId,
       status: enabled ? 'ACTIVE' : 'PAUSED',
-      nextRunTimestamp: 'Scheduled',
+      ...(enabled ? { nextRunTimestamp: 'Scheduled' } : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -204,30 +139,22 @@ export class SuperadminBackupOperationsService {
     });
   }
 
-  /**
-   * Updates an existing backup schedule by ID.
-   */
+  /** Updates an existing backup schedule by ID (rejects non-schedule execution IDs). */
   async updateSchedule(
     actor: SuperadminBackupOperationsActor,
     scheduleId: string,
     rawInput: unknown,
   ): Promise<BackupOperationRecord> {
-    assertSuperadminActor(
-      actor,
-      SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER,
-      SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN,
-    );
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const cleanId = scheduleId.trim();
-    if (!cleanId) {
-      throw new SuperadminBackupOperationsValidationException('BACKUP.SCHEDULE_ID.REQUIRED');
-    }
+    if (!cleanId) throw new SuperadminBackupOperationsValidationException('BACKUP.SCHEDULE_ID.REQUIRED');
     const parsed = BackupScheduleUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminBackupOperationsValidationException(parsed.error.message);
+      throw new SuperadminBackupOperationsValidationException(formatZodIssues(parsed.error));
     }
     const repo = this.assertRepository();
     const existing = await repo.findByIdAsync(cleanId);
-    if (!existing) {
+    if (!existing || existing.kind !== 'SCHEDULE') {
       throw new SuperadminBackupOperationsNotFoundException(cleanId);
     }
     const nextScope = parsed.data.scope ?? existing.scope;
@@ -249,6 +176,7 @@ export class SuperadminBackupOperationsService {
       enabled: nextEnabled,
       isActive: nextEnabled,
       status: nextEnabled ? 'ACTIVE' : 'PAUSED',
+      nextRunTimestamp: nextEnabled ? (existing.nextRunTimestamp ?? 'Scheduled') : undefined,
       updatedAt: new Date().toISOString(),
     };
     return repo.saveAsync(updated, {
@@ -258,28 +186,26 @@ export class SuperadminBackupOperationsService {
     });
   }
 
-  /**
-   * Toggles an existing backup schedule's enabled/paused state in PostgreSQL.
-   */
+  /** Toggles an existing backup schedule's enabled/paused state (idempotent when desired state is supplied). */
   async toggleSchedule(
     actor: SuperadminBackupOperationsActor,
     scheduleId: string,
+    rawBody?: unknown,
   ): Promise<{ scheduleId: string; enabled: boolean; status: string; toggledAt: string; actorId: string }> {
-    assertSuperadminActor(
-      actor,
-      SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER,
-      SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN,
-    );
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const cleanId = scheduleId.trim();
-    if (!cleanId) {
-      throw new SuperadminBackupOperationsValidationException('BACKUP.SCHEDULE_ID.REQUIRED');
+    if (!cleanId) throw new SuperadminBackupOperationsValidationException('BACKUP.SCHEDULE_ID.REQUIRED');
+    const parsedBody = BackupScheduleToggleSchema.safeParse(rawBody ?? {});
+    if (!parsedBody.success) {
+      throw new SuperadminBackupOperationsValidationException(formatZodIssues(parsedBody.error));
     }
     const repo = this.assertRepository();
     const existing = await repo.findByIdAsync(cleanId);
-    if (!existing) {
+    if (!existing || existing.kind !== 'SCHEDULE') {
       throw new SuperadminBackupOperationsNotFoundException(cleanId);
     }
-    const nextEnabled = !(existing.enabled ?? existing.isActive ?? existing.status === 'ACTIVE');
+    const desired = parsedBody.data.isActive ?? parsedBody.data.enabled;
+    const nextEnabled = desired ?? !(existing.enabled ?? existing.isActive ?? existing.status === 'ACTIVE');
     const toggledAt = new Date().toISOString();
     const saved = await repo.saveAsync(
       {
@@ -287,6 +213,7 @@ export class SuperadminBackupOperationsService {
         enabled: nextEnabled,
         isActive: nextEnabled,
         status: nextEnabled ? 'ACTIVE' : 'PAUSED',
+        nextRunTimestamp: nextEnabled ? (existing.nextRunTimestamp ?? 'Scheduled') : undefined,
         updatedAt: toggledAt,
       },
       {
@@ -295,12 +222,6 @@ export class SuperadminBackupOperationsService {
         detail: `Schedule ${existing.name ?? existing.id} ${nextEnabled ? 'ACTIVE' : 'PAUSED'}`,
       },
     );
-    return {
-      scheduleId: saved.id,
-      enabled: nextEnabled,
-      status: saved.status,
-      toggledAt,
-      actorId: actor.actorId,
-    };
+    return { scheduleId: saved.id, enabled: nextEnabled, status: saved.status, toggledAt, actorId: actor.actorId };
   }
 }

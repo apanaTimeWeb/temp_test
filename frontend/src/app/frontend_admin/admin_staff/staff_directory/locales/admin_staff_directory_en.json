@@ -237,6 +237,10 @@
     "PAGINATION_OF": "of",
     "PAGINATION_RESULTS": "results",
     "PAGINATION_ROWS_PER_PAGE": "Rows per page:",
-    "PAGINATION_PAGE": "Page"
+    "PAGINATION_PAGE": "Page",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "SESSION_REVOKED_SUCCESS": "Staff session revoked.",
+    "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again."
   }
 }

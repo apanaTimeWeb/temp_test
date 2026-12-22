@@ -1,6 +1,9 @@
 'use client';
 // DATA FLOW: members_enquiries route/container -> this hook -> admin_members_enquiries_api -> backend.
-import { ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries.query_keys';
+import {
+  ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS,
+  buildEnquiriesScopeKey,
+} from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries.query_keys';
 import {
   createAdminEnquiry,
   fetchAdminEnquiries,
@@ -10,9 +13,10 @@ import { matchesAdminEnquiriesEnquirySearch } from '@/app/frontend_admin/admin_m
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 /** @description Owns CRM enquiry pipeline view/search/filter state and derives filtered records for the view layer. */
 export default function useAdminEnquiriesPage() {
@@ -23,10 +27,27 @@ export default function useAdminEnquiriesPage() {
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('statusFilter', 'All', { validValues: ['All', 'New', 'Visited', 'Interested', 'Converted', 'Lost'] });
   const { selectedBranch, selectedBranchId, branches, isAllBranches } = useAdminBranch();
 
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () => ({
+      libraryId: currentUser?.libraryId ?? selectedBranch?.libraryId ?? null,
+      branchId: selectedBranchId ?? 'all',
+      userId: currentUser?.userId ?? 'anon',
+      role: currentUser?.role ?? 'admin',
+    }),
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId, selectedBranch?.libraryId, selectedBranchId],
+  );
+  const scopeKey = buildEnquiriesScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+  const isSameScope = prevScopeKeyRef.current === scopeKey;
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
+
   const enquiriesQuery = useQuery({
-    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.list({ branchId: selectedBranchId }),
+    queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.list(scope),
     queryFn: () => fetchAdminEnquiries(selectedBranchId, { limit: 100 }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
 
   const enquiries = useMemo(() => enquiriesQuery.data ?? [], [enquiriesQuery.data]);
@@ -35,7 +56,7 @@ export default function useAdminEnquiriesPage() {
     mutationFn: async (newLeads: Enquiry[]) => {
       const fallbackBranchId = selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : branches[0]?.id;
       if (!fallbackBranchId) {
-        throw new Error('Select a branch before importing enquiry leads.');
+        throw new Error('BRANCH_REQUIRED_FOR_IMPORT');
       }
       const results = await Promise.all(
         newLeads.map((lead) => {
@@ -65,7 +86,18 @@ export default function useAdminEnquiriesPage() {
   });
 
   const filtered = useMemo(() => enquiries.filter((enquiry) => {
-    const matchBranch = isAllBranches || !selectedBranch || (enquiry.branchId ? enquiry.branchId === selectedBranch.id : true) || (!enquiry.branchId && (!enquiry.preferredBranch || enquiry.preferredBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(enquiry.preferredBranch.toLowerCase())));
+    let matchBranch = true;
+    if (!isAllBranches && selectedBranch) {
+      if (enquiry.branchId) {
+        matchBranch = enquiry.branchId === selectedBranch.id;
+      } else if (!enquiry.preferredBranch) {
+        matchBranch = false;
+      } else {
+        const pref = enquiry.preferredBranch.toLowerCase();
+        const target = selectedBranch.name.toLowerCase();
+        matchBranch = pref.includes(target) || target.includes(pref);
+      }
+    }
     const matchSearch = matchesAdminEnquiriesEnquirySearch(enquiry, search);
     return matchBranch && matchSearch && (statusFilter === 'All' || enquiry.status === statusFilter);
   }), [enquiries, search, statusFilter, isAllBranches, selectedBranch]);

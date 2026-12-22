@@ -1,6 +1,6 @@
 'use client';
 
-import { ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
+import { ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES } from '@/app/frontend_admin/admin_staff/staff_directory/constants/admin_staff_directory.constants';
 import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import type { AdminStaffDirectoryManagerTableProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { getAdminStaffDirectoryLastActiveLabel, maskAdminStaffDirectoryEmail, maskAdminStaffDirectoryPhone } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
@@ -76,11 +76,11 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-4 py-3 whitespace-nowrap">
         <button
           type="button" onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
-          {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />) : (
+          {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
           )}
         </button>
@@ -90,7 +90,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
 
   const renderStatusActionButtons = (manager: AdminStaffDirectoryManager, compact = false) => {
     const base = compact
-      ? 'inline-flex min-h-11 items-center gap-1 rounded-lg border px-2.5 py-2 text-micro font-semibold motion-safe:transition-colors'
+      ? 'inline-flex min-h-11 items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold motion-safe:transition-colors'
       : 'inline-flex min-h-11 px-3 items-center gap-1 rounded-md border text-xs font-semibold';
     return (
       <>
@@ -143,9 +143,9 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const tableContent = (
     <div>
       <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-0 w-full sm:min-w-[240px] max-w-md">
+        <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-primary" />
+          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-border-focus" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => printStaffDirectoryRoster(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title={t('PRINT_ROSTER')}><Printer size={14} className="text-text-secondary" /><span>{t('PRINT_ROSTER')}</span></button>
@@ -163,7 +163,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
               <article key={manager.id} className="rounded-lg border border-border p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <button type="button" className="break-words font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectManager(manager)}>{manager.name}</button>
+                    <button type="button" className="break-words font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => onSelectManager(manager)}>{manager.name}</button>
                     <p className="text-xs text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES[manager.status]}`}>{statusLabels[manager.status]}</span>
@@ -199,7 +199,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
                 {visibleManagers.map((manager) => (
                   <tr key={manager.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
                     <th scope="row" className="px-4 py-3 font-medium text-text-primary">
-                      <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectManager(manager)}>{manager.name}</button>
+                      <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => onSelectManager(manager)}>{manager.name}</button>
                       <span className="block text-xs font-normal text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</span>
                     </th>
                     <td className="px-4 py-3"><span className="block">{maskAdminStaffDirectoryEmail(manager.email)}</span><span className="text-text-secondary">{maskAdminStaffDirectoryPhone(manager.phone)}</span></td>
@@ -210,7 +210,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
                       <div className="flex justify-end items-center gap-1.5">
                         <a href={`https://wa.me/91${manager.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${manager.name}, this is regarding Library Administration.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-all shadow-xs" title={`WhatsApp ${manager.name}`} aria-label={`WhatsApp ${manager.name}`}><MessageSquare size={15} /></a>
                         <a href={`mailto:${manager.email}?subject=${encodeURIComponent('Official Communication - Library Administration')}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-all shadow-xs" title={`Email ${manager.name}`} aria-label={`Email ${manager.name}`}><Mail size={15} /></a>
-                        <button type="button" aria-label={t('VIEW_MANAGER', { name: manager.name })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all" onClick={() => onSelectManager(manager)}><Eye size={16} strokeWidth={2} /></button>
+                        <button type="button" aria-label={t('VIEW_MANAGER', { name: manager.name })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all" onClick={() => onSelectManager(manager)}><Eye size={16} strokeWidth={2} /></button>
                         {renderStatusActionButtons(manager, true)}
                       </div>
                     </td>

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-communication-whatsapp-logs (Rule 117).
-// FLOW: ManagerCommunicationWhatsappLogsCommandController | ManagerCommunicationWhatsappLogsQueryController -> manager-communication-whatsapp-logs-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII for manager-communication-whatsapp-logs (Rule 117).
+// FLOW: QueryController -> manager-communication-whatsapp-logs-rag.mapper.ts -> envelope-preserving RAG response
 
 export interface ManagerCommunicationWhatsappLogsRagDocument {
   readonly id: string;
@@ -10,26 +10,56 @@ export interface ManagerCommunicationWhatsappLogsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'recipientPhone',
+  'recipient_phone',
+  'studentName',
+  'student_name',
+  'student',
+  'name',
+  'title',
+  'messageContent',
+  'message_content',
+  'message',
+  'libraryId',
+  'library_id',
+  'parentPhone',
+  'parent_phone',
+  'parentEmail',
+  'parent_email',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerCommunicationWhatsappLogsToRag(item: unknown, index = 0): ManagerCommunicationWhatsappLogsRagDocument {
+export function mapManagerCommunicationWhatsappLogsToRag(
+  item: unknown,
+  index = 0,
+): ManagerCommunicationWhatsappLogsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-communication-whatsapp-logs-' + String(index);
-  const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-communication-whatsapp-logs-${String(index)}`;
+  const rawTitle =
+    (typeof rec.messageType === 'string' && rec.messageType.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-communication-whatsapp-logs',
-    title,
-    summary: 'manager-communication-whatsapp-logs record ' + title,
+    title: rawTitle,
+    summary: `manager-communication-whatsapp-logs record ${rawTitle}`,
     metadata,
   };
 }

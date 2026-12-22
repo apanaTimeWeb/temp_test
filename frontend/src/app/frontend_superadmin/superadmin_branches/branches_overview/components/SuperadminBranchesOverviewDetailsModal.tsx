@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Building2, MapPin, Phone, Mail, Clock, Armchair, Wallet } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
@@ -24,7 +25,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -35,7 +36,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-primary-subtle border border-border text-primary">
+          <div className="p-2.5 rounded-xl bg-primary-subtle border border-border text-primary-text">
             <Building2 size={22} />
           </div>
           <div>
@@ -43,7 +44,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
               <h2 className="text-lg font-bold text-text-primary">{branch.name}</h2>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary-subtle text-primary-text border border-border">{branch.code}</span>
             </div>
-            <p className="text-xs text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
+            <p className="text-xs text-text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
           </div>
         </div>
 
@@ -70,26 +71,26 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
           {/* Location & Contact */}
           <div className="p-4 rounded-xl border border-border bg-card space-y-2 text-xs">
-            <p className="text-xs font-bold text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
+            <p className="text-xs font-bold text-text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
             <p className="text-text-primary">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
             <div className="flex flex-wrap items-center gap-4 text-text-secondary pt-1">
-              <span className="flex items-center gap-1"><Phone size={12} />{branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
-              <span className="flex items-center gap-1"><Mail size={12} />{branch.email || '—'}</span>
+              <span className="flex items-center gap-1"><Phone size={12} aria-hidden="true" />{displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}</span>
+              <span className="flex items-center gap-1"><Mail size={12} aria-hidden="true" />{displayValue(branch.email)}</span>
             </div>
           </div>
 
           {/* Manager & Admin */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3.5 rounded-xl border border-border bg-card">
-              <p className="font-bold text-info mb-1">Branch Manager</p>
+              <p className="font-bold text-info-text mb-1">Branch Manager</p>
               <p className="font-semibold text-text-primary">{branch.managerName}</p>
-              <p className="text-text-secondary mt-0.5">{branch.managerEmail || '—'} • {branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</p>
+              <p className="text-text-secondary mt-0.5">{displayValue(branch.managerEmail)} • {displayValue(branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : null)}</p>
               <p className="text-xs text-text-secondary mt-1">Has operational desk access strictly to this branch.</p>
             </div>
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-primary-text mb-1">Authorized Library Admin</p>
               <p className="font-semibold text-text-primary">{branch.adminName}</p>
-              <p className="text-secondary mt-0.5">{branch.adminEmail}</p>
+              <p className="text-text-secondary mt-0.5">{branch.adminEmail}</p>
               <p className="text-xs text-text-secondary mt-1">Supervises all branches under {branch.libraryName}.</p>
             </div>
           </div>

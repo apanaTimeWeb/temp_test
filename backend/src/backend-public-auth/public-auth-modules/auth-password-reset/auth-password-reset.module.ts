@@ -3,7 +3,7 @@
 
 import { Module } from '@nestjs/common';
 
-import { AuthPasswordResetModule } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/auth-password-reset.module.js';
+import { AuthPasswordResetModule } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/password-reset.module.js';
 
 @Module({
   imports: [AuthPasswordResetModule],

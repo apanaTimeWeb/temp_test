@@ -1,5 +1,8 @@
 {
-  "messages": {
-    "manager_members_referral_bonus": {}
-  }
+  "MANAGER.REFERRAL_BONUS.LISTED": "Referral bonuses listed successfully.",
+  "MANAGER.REFERRAL_BONUS.EXPORTED": "Referral bonus CSV exported successfully.",
+  "MANAGER.REFERRAL_BONUS.CREATED": "Referral bonus created successfully.",
+  "MANAGER.REFERRAL_BONUS.APPROVED": "Referral payout voucher issued successfully.",
+  "MANAGER.REFERRAL_BONUS.DELETED": "Referral bonus deleted successfully.",
+  "MANAGER.REFERRAL_BONUS.MEMBER_OPTIONS": "Eligible referral members listed successfully."
 }

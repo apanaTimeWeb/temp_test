@@ -1,0 +1,158 @@
+// RESPONSIBILITY: Concern-split write repository for admin_staff CRUD, audit_logs, and transactional outbox_events.
+// FLOW: AdminStaffDirectoryService -> AdminStaffDirectoryWriteRepository -> PostgreSQL
+
+import { randomUUID } from 'node:crypto';
+
+import { Inject, Injectable, Optional } from '@nestjs/common';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import { ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import {
+  AdminStaffDirectoryNotFoundException,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
+import {
+  type AdminStaffSqlRow,
+  mapAdminStaffRowToDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+import type {
+  CreateStaffInput,
+  DirectoryAuditLogEntry,
+  DirectoryOutboxEventEntry,
+  UpdateStaffPatchInput,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-types/admin-staff-directory.types.js';
+
+@Injectable()
+export class AdminStaffDirectoryWriteRepository {
+  constructor(
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
+
+  /** Inserts a new admin_staff record with explicit PG enum cast. */
+  async createStaff(manager: EntityManager, input: CreateStaffInput, branchName: string | null): Promise<AdminStaffDirectoryDomain> {
+    const rows = extractReturningRows(await manager.query(
+      `INSERT INTO public.admin_staff (
+        library_id, branch_id, master_user_id, branch_manager_assignment_id,
+        staff_code, name, username, email, phone, role_label, status,
+        base_salary_minor, currency, bank_details
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4::uuid,
+        $5, $6, $7, LOWER($8), $9, $10, $11::public.admin_staff_status_enum,
+        $12::bigint, $13, $14::jsonb
+      )
+      RETURNING id, library_id, branch_id, master_user_id, branch_manager_assignment_id,
+                staff_code, name, username, email, phone, role_label, status::text AS status,
+                base_salary_minor, currency, last_active_at, bank_details, revision, created_at, updated_at`,
+      [
+        input.libraryId, input.branchId, input.masterUserId, input.branchManagerAssignmentId,
+        input.staffCode, input.name, input.username, input.email, input.phone, input.roleLabel,
+        input.status, input.baseSalaryMinor, input.currency,
+        input.bankDetails ? JSON.stringify(input.bankDetails) : null,
+      ],
+    )) as AdminStaffSqlRow[];
+    return mapAdminStaffRowToDomain({ ...rows[0]!, branch_name: branchName });
+  }
+
+  /** Updates an existing admin_staff record and syncs linked user status/sessions with targeted cache invalidation. */
+  async updateStaff(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    patch: UpdateStaffPatchInput,
+    authorizedBranchId?: string,
+  ): Promise<AdminStaffDirectoryDomain> {
+    const sets: string[] = ['updated_at = NOW()', 'revision = revision + 1'];
+    const params: unknown[] = [libraryId, id];
+    if (patch.branchId !== undefined) { params.push(patch.branchId); sets.push(`branch_id = $${params.length}::uuid`); }
+    if (patch.name !== undefined) { params.push(patch.name); sets.push(`name = $${params.length}`); }
+    if (patch.phone !== undefined) { params.push(patch.phone); sets.push(`phone = $${params.length}`); }
+    if (patch.roleLabel !== undefined) { params.push(patch.roleLabel); sets.push(`role_label = $${params.length}`); }
+    if (patch.status !== undefined) { params.push(patch.status); sets.push(`status = $${params.length}::public.admin_staff_status_enum`); }
+    if (patch.baseSalaryMinor !== undefined) { params.push(patch.baseSalaryMinor); sets.push(`base_salary_minor = $${params.length}::bigint`); }
+    if (patch.bankDetails !== undefined) { params.push(JSON.stringify(patch.bankDetails)); sets.push(`bank_details = $${params.length}::jsonb`); }
+    params.push(authorizedBranchId ?? null);
+    const branchPred = `$${params.length}::uuid`;
+    const rows = extractReturningRows(await manager.query(
+      `WITH updated AS (
+         UPDATE public.admin_staff SET ${sets.join(', ')}
+          WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL
+          RETURNING id, library_id, branch_id, master_user_id, branch_manager_assignment_id,
+                    staff_code, name, username, email, phone, role_label, status::text AS status,
+                    base_salary_minor, currency, last_active_at, bank_details, revision, created_at, updated_at
+       )
+       SELECT u.*, b.name AS branch_name
+         FROM updated u
+         LEFT JOIN public.branches b ON b.id = u.branch_id AND b.library_id = u.library_id AND b.deleted_at IS NULL`,
+      params,
+    )) as AdminStaffSqlRow[];
+    if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    if (patch.status !== undefined && rows[0]!.master_user_id) {
+      await manager.query(`UPDATE public.users SET status = $2, updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL`, [rows[0]!.master_user_id, patch.status]);
+      if (patch.status !== 'ACTIVE') {
+        await manager.query(
+          `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
+            WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
+          [rows[0]!.master_user_id],
+        );
+      }
+      await this.authContext?.invalidateUser(rows[0]!.master_user_id);
+    }
+    return mapAdminStaffRowToDomain(rows[0]!);
+  }
+
+  /** Soft-deletes a staff profile and deactivates/revokes any linked platform user account. */
+  async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_staff
+          SET deleted_at = NOW(), status = 'DEACTIVATED'::public.admin_staff_status_enum, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        RETURNING id::text AS id, master_user_id::text AS master_user_id`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; master_user_id: string | null }>;
+    if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    if (rows[0]!.master_user_id) {
+      await manager.query(`UPDATE public.users SET status = 'DEACTIVATED', deleted_at = NOW(), updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL`, [rows[0]!.master_user_id]);
+      await manager.query(
+        `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
+          WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
+        [rows[0]!.master_user_id],
+      );
+      await this.authContext?.invalidateUser(rows[0]!.master_user_id);
+    }
+    return { id: rows[0]!.id };
+  }
+
+  /** Writes an immutable audit log record within the active transaction. */
+  async writeAuditLog(manager: EntityManager, entry: DirectoryAuditLogEntry): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs (
+        id, library_id, actor_id, actor_role, operation, occurred_at, outcome,
+        resource_type, resource_id, request_id, reason, old_value, new_value
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS',
+        $6, $7, $8::uuid, $9, $10::jsonb, $11::jsonb
+      )`,
+      [
+        randomUUID(), entry.libraryId, entry.actorId, entry.actorRole, entry.operation,
+        entry.resourceType, entry.resourceId, entry.requestId, entry.reason,
+        entry.oldValue ? JSON.stringify(entry.oldValue) : null,
+        entry.newValue ? JSON.stringify(entry.newValue) : null,
+      ],
+    );
+  }
+
+  /** Writes a Rule 50 transactional outbox event within the active transaction. */
+  async writeOutboxEvent(manager: EntityManager, entry: DirectoryOutboxEventEntry): Promise<void> {
+    const eventId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.outbox_events
+        (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+      [randomUUID(), eventId, entry.eventType, entry.aggregateId, JSON.stringify({ ...entry.payload, eventId }), ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION],
+    );
+  }
+}

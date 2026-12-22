@@ -2,15 +2,15 @@
 // RESPONSIBILITY: AdminAccountingSeatGapFilterSection component owned by admin_accounting; responsibility folder: admin_accounting_components_forms.
 import {
   ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS,
-  ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS,
-} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
+} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
 import { Download, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminAccountingSeatGapFilterSection({
-  shift, status, search = '', onSearchChange, onFilterChange, onExport, canExport, exportBlockedLabel, labels,
+  shift, shiftOptions = [], status, search = '', onSearchChange, onFilterChange, onExport, canExport, exportBlockedLabel, labels,
 }: {
-  shift: (typeof ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS)[number];
+  shift: string;
+  shiftOptions?: string[];
   status: (typeof ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS)[number];
   search?: string;
   onSearchChange?: (val: string) => void;
@@ -18,14 +18,14 @@ export default function AdminAccountingSeatGapFilterSection({
   onExport: () => void;
   canExport: boolean;
   exportBlockedLabel: string;
-  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; allStatus: string; vacant: string; maintenance: string; export: string };
+  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; twentyFourHour: string; allStatus: string; vacant: string; maintenance: string; export: string };
 }) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   return (
     <section className="flex flex-wrap items-end gap-4" aria-label={labels.status}>
       {onSearchChange && (
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
-          <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-search">
+        <div className="relative flex-1 min-w-48 max-w-xs">
+          <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-search">
             {t('SEARCH_LABEL')}
           </label>
           <div className="relative">
@@ -35,7 +35,7 @@ export default function AdminAccountingSeatGapFilterSection({
               id="seat-gap-search"
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}
-              className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -43,24 +43,29 @@ export default function AdminAccountingSeatGapFilterSection({
         </div>
       )}
       <div>
-        <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-shift">{labels.shift}</label>
+        <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-shift">{labels.shift}</label>
         <select
           id="seat-gap-shift"
-          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           value={shift}
           onChange={(event) => onFilterChange('shift', event.target.value)}
         >
           <option value="all">{labels.allShifts}</option>
-          <option value="Morning">{labels.morning}</option>
-          <option value="Afternoon">{labels.afternoon}</option>
-          <option value="Night">{labels.night}</option>
+          {shiftOptions.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt === 'Morning' ? labels.morning : opt === 'Afternoon' ? labels.afternoon : opt === 'Night' ? labels.night : opt === '24-Hour' ? labels.twentyFourHour : opt}
+            </option>
+          ))}
+          {shift !== 'all' && !shiftOptions.includes(shift) && (
+            <option value={shift}>{shift}</option>
+          )}
         </select>
       </div>
       <div>
-        <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-status">{labels.status}</label>
+        <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-status">{labels.status}</label>
         <select
           id="seat-gap-status"
-          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           value={status}
           onChange={(event) => onFilterChange('status', event.target.value)}
         >
@@ -71,12 +76,12 @@ export default function AdminAccountingSeatGapFilterSection({
       </div>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
         disabled={!canExport}
         title={!canExport ? exportBlockedLabel : undefined}
         onClick={onExport}
       >
-        <Download size={14} className="text-primary" aria-hidden="true" />
+        <Download size={14} className="text-primary-text" aria-hidden="true" />
         <span>{labels.export}</span>
       </button>
     </section>

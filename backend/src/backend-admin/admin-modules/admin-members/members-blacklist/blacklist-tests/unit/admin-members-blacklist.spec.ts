@@ -1,4 +1,5 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-members-blacklist (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor auth, phone regex fix, legacy enum mapping, row lock, audit, outbox, and RAG redaction.
+// FLOW: node --test -> admin-members-blacklist.spec.ts -> service/repo/mapper assertions
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,156 +7,140 @@ import assert from 'node:assert/strict';
 import { ADMINMEMBERSBLACKLIST_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-tests/fixtures/admin-members-blacklist-8states.fixture.js';
 import { createAdminMembersBlacklistHarness } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-tests/harness/admin-members-blacklist.harness.js';
 import { mapAdminMembersBlacklistListToRag } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist-rag.mapper.js';
-import { AdminMembersBlacklistMapper } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
+import { escapeBlacklistLikePattern, formatBlacklistDateOnly, isValidBlacklistCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
 import { AdminMembersBlacklistRepository } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist.repository.js';
 import { AdminMembersBlacklistService } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-services/admin-members-blacklist.service.js';
-import { AdminMembersBlacklistValidationException } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-exceptions/admin-members-blacklist.exceptions.js';
+import {
+  AdminMembersBlacklistConflictException,
+  AdminMembersBlacklistNotFoundException,
+  AdminMembersBlacklistTransactionFailedException,
+  AdminMembersBlacklistUnauthorizedException,
+  AdminMembersBlacklistValidationException,
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-exceptions/admin-members-blacklist.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const ENTRY_ID = '33333333-3333-4333-8333-333333333333';
+const MEMBER_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
+
+function sampleEntry(overrides: Record<string, unknown> = {}) {
+  return {
+    id: ENTRY_ID, library_id: LIB_ID, member_id: MEMBER_ID, branch_id: BRANCH_ID, branch_name: 'Central Branch',
+    student_name: 'Vikram Rajput', phone: '9876543210', reason: 'Gross misconduct',
+    category: 'INDISCIPLINE_MISCONDUCT', ban_scope: 'BRANCH_SPECIFIC', ban_duration: 'TEMPORARY_30_DAYS',
+    blacklisted_by: ACTOR_ID, blacklisted_on: '2026-12-16', previous_seat: 'A-04', status: 'BLACKLISTED',
+    ban_valid_until: '2027-01-15', incident_date: '2026-12-15', incident_location: 'Reading Hall A',
+    fir_ref_no: 'FIR-99', revoked_seat: true, revoked_locker: false, blocked_biometric: true,
+    confiscated_deposit: false, incident_notes: null, pardon_reason: null, pardon_date: null, pardoned_by: null,
+    created_at: new Date('2026-12-16T10:00:00Z'),
+    ...overrides,
+  };
+}
+
+function makeDs(queryFn: (sql: string, params?: unknown[]) => Promise<unknown>): DataSource {
+  const manager = { query: queryFn } as unknown as EntityManager;
+  return { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+}
+
 describe('AdminMembersBlacklist unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides 8 canonical states, pagination harness, local date formatting, calendar check, and LIKE escaping', () => {
     assert.equal(Object.keys(ADMINMEMBERSBLACKLIST_8_STATES).length, 8);
-    assert.equal(ADMINMEMBERSBLACKLIST_8_STATES.empty.total, 0);
+    assert.equal(createAdminMembersBlacklistHarness().buildMeta(50, 2, 25).totalPages, 2);
+    assert.equal(formatBlacklistDateOnly(new Date(2026, 11, 16, 0, 0, 0)), '2026-12-16');
+    assert.equal(isValidBlacklistCalendarDate('2026-02-28'), true);
+    assert.equal(isValidBlacklistCalendarDate('2026-02-29'), false);
+    assert.equal(escapeBlacklistLikePattern('98%_\\'), '98\\%\\_\\\\');
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminMembersBlacklistHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
-  });
-
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminMembersBlacklistListToRag(ADMINMEMBERSBLACKLIST_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+  it('strips PII keys including studentName, phone, blacklistedBy, pardonedBy, and firRefNo in RAG', () => {
+    const rag = mapAdminMembersBlacklistListToRag([
+      { id: ENTRY_ID, studentName: 'Vikram', phone: '999', blacklistedBy: ACTOR_ID, pardonedBy: ACTOR_ID, firRefNo: 'FIR-1', email: 'a@b.c' },
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-blacklist');
-    assert.equal('email' in rag[0].metadata, false);
+    assert.equal(rag[0].title, ENTRY_ID);
+    for (const k of ['email', 'studentName', 'phone', 'blacklistedBy', 'pardonedBy', 'firRefNo']) {
+      assert.equal(k in rag[0].metadata, false);
+    }
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
-    const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        queries.push({ sql, params });
-        if (sql.includes('COUNT(*)')) return [{ total: '2' }];
-        return [];
-      },
-    } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminMembersBlacklistRepository(new AdminMembersBlacklistMapper());
-    const service = new AdminMembersBlacklistService(mockDs, repo);
-
+  it('lists with ESCAPE backslash and deterministic id tiebreaker', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+      return [sampleEntry()];
+    });
+    const service = new AdminMembersBlacklistService(ds, new AdminMembersBlacklistRepository());
     await assert.rejects(() => service.listEntries(undefined), AdminMembersBlacklistValidationException);
-
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listEntries(libraryId, undefined, 'BLACKLISTED', 2, 10, 'Rajput');
-    assert.equal(res.meta?.total, 2);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
+    const res = await service.listEntries(LIB_ID, BRANCH_ID, 'BLACKLISTED', 1, 20, '50%_ban');
+    assert.equal(res.meta?.total, 1);
+    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY bl.created_at DESC, bl.id DESC')), true);
+    assert.equal(calls.some((c) => c.params.includes('%50\\%\\_ban%')), true);
   });
 
-  it('hydrates branchName, persists pardonReason/pardonDate/pardonedBy on revoke, and restores BLOCKED member status', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const entryId = '33333333-3333-4333-8333-333333333333';
-    const memberId = '44444444-4444-4444-8444-444444444444';
-    const memberUpdates: Array<{ sql: string; params: unknown[] }> = [];
+  it('enforces 401, maps legacy DISCIPLINE/TEMPORARY, fixes \\\\D regex, ignores spoofed blacklistedBy, and writes audit+outbox', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.startsWith('SELECT id::text AS id FROM public.branches')) return [{ id: BRANCH_ID }];
+      if (sql.includes('REGEXP_REPLACE')) return [{ id: MEMBER_ID }];
+      if (sql.startsWith('INSERT INTO public.admin_blacklist_entries')) return [[sampleEntry()], 1];
+      return [];
+    });
+    const service = new AdminMembersBlacklistService(ds, new AdminMembersBlacklistRepository());
+    await assert.rejects(() => service.createEntry(LIB_ID, { studentName: 'Vikram', phone: '9876543210', reason: 'Bad behavior' }), AdminMembersBlacklistUnauthorizedException);
 
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        if (sql.includes('FROM public.admin_blacklist_entries bl')) {
-          return [{
-            id: entryId,
-            library_id: libraryId,
-            member_id: memberId,
-            branch_id: branchId,
-            branch_name: 'Central Branch',
-            student_name: 'Vikram Rajput',
-            phone: '9876543210',
-            reason: 'Gross misconduct',
-            category: 'INDISCIPLINE_MISCONDUCT',
-            ban_scope: 'BRANCH_SPECIFIC',
-            ban_duration: 'TEMPORARY_30_DAYS',
-            blacklisted_by: 'Admin',
-            blacklisted_on: '2026-04-01',
-            previous_seat: 'A-04',
-            status: 'BLACKLISTED',
-            ban_valid_until: '2026-05-01',
-            incident_date: '2026-04-01',
-            incident_location: 'Reading Hall A',
-            fir_ref_no: null,
-            revoked_seat: true,
-            revoked_locker: false,
-            blocked_biometric: true,
-            confiscated_deposit: false,
-            incident_notes: null,
-            pardon_reason: null,
-            pardon_date: null,
-            pardoned_by: null,
-            created_at: new Date('2026-04-01T10:00:00Z'),
-          }];
-        }
-        if (sql.includes('UPDATE public.admin_blacklist_entries')) {
-          return [[{
-            id: entryId,
-            library_id: libraryId,
-            member_id: memberId,
-            branch_id: branchId,
-            branch_name: 'Central Branch',
-            student_name: 'Vikram Rajput',
-            phone: '9876543210',
-            reason: 'Gross misconduct',
-            category: 'INDISCIPLINE_MISCONDUCT',
-            ban_scope: 'BRANCH_SPECIFIC',
-            ban_duration: 'TEMPORARY_30_DAYS',
-            blacklisted_by: 'Admin',
-            blacklisted_on: '2026-04-01',
-            previous_seat: 'A-04',
-            status: 'REVOKED',
-            ban_valid_until: '2026-05-01',
-            incident_date: '2026-04-01',
-            incident_location: 'Reading Hall A',
-            fir_ref_no: null,
-            revoked_seat: true,
-            revoked_locker: false,
-            blocked_biometric: true,
-            confiscated_deposit: false,
-            incident_notes: null,
-            pardon_reason: params[3],
-            pardon_date: '2026-04-12',
-            pardoned_by: params[4],
-            created_at: new Date('2026-04-01T10:00:00Z'),
-          }], 1];
-        }
-        if (sql.includes('UPDATE public.admin_members')) {
-          memberUpdates.push({ sql, params });
-          return [];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
+    const created = await service.createEntry(
+      LIB_ID,
+      { branchId: BRANCH_ID, studentName: 'Vikram Rajput', phone: '+91 98765 43210', reason: 'Gross misconduct', category: 'DISCIPLINE', banDuration: 'TEMPORARY', blacklistedBy: 'spoofed' },
+      { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+    );
+    assert.equal(created.statusCode, 201);
+    const regexCall = calls.find((c) => c.sql.includes('REGEXP_REPLACE'));
+    assert.equal(regexCall?.sql.includes("'\\D'"), true);
+    const insertCall = calls.find((c) => c.sql.startsWith('INSERT INTO public.admin_blacklist_entries'));
+    assert.equal(insertCall?.params[7], 'INDISCIPLINE_MISCONDUCT');
+    assert.equal(insertCall?.params[9], 'TEMPORARY_30_DAYS');
+    assert.equal(insertCall?.params[10], ACTOR_ID);
+    assert.equal(calls.some((c) => c.sql.includes('public.admin_blacklist_entries.library_id')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.BLACKLISTED') && c.params[5] === 1), true);
+  });
 
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
-    } as unknown as DataSource;
-    const repo = new AdminMembersBlacklistRepository(new AdminMembersBlacklistMapper());
-    const service = new AdminMembersBlacklistService(mockDs, repo);
+  it('locks row FOR UPDATE, distinguishes 404 vs 409 on revoke, ignores spoofed pardonedBy, restores member, and maps PG errors', async () => {
+    let scenario: 'missing' | 'revoked' | 'active' = 'missing';
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FOR UPDATE OF bl')) {
+        if (scenario === 'missing') return [];
+        if (scenario === 'revoked') return [sampleEntry({ status: 'REVOKED' })];
+        return [sampleEntry({ status: 'BLACKLISTED' })];
+      }
+      if (sql.startsWith('UPDATE public.admin_blacklist_entries')) return [[sampleEntry({ status: 'REVOKED', pardon_reason: params[3], pardoned_by: params[4], pardon_date: '2026-12-20' })], 1];
+      return [];
+    });
+    const service = new AdminMembersBlacklistService(ds, new AdminMembersBlacklistRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
-    const listed = await service.listEntries(libraryId, branchId);
-    assert.equal(listed.data[0].branchName, 'Central Branch');
+    await assert.rejects(() => service.revokeEntry(LIB_ID, ENTRY_ID, BRANCH_ID, {}, undefined), AdminMembersBlacklistUnauthorizedException);
+    await assert.rejects(() => service.revokeEntry(LIB_ID, ENTRY_ID, BRANCH_ID, {}, actor), AdminMembersBlacklistNotFoundException);
+    scenario = 'revoked';
+    await assert.rejects(() => service.revokeEntry(LIB_ID, ENTRY_ID, BRANCH_ID, {}, actor), AdminMembersBlacklistConflictException);
 
-    const revoked = await service.revokeEntry(libraryId, entryId, branchId, { pardonReason: 'Written apology submitted' });
+    scenario = 'active';
+    const revoked = await service.revokeEntry(LIB_ID, ENTRY_ID, BRANCH_ID, { pardonReason: 'Written apology', pardonedBy: 'spoofed' }, actor);
     assert.equal(revoked.data.status, 'REVOKED');
-    assert.equal(revoked.data.pardonReason, 'Written apology submitted');
-    assert.equal(revoked.data.pardonDate, '2026-04-12');
-    assert.equal(memberUpdates.length, 1);
-    assert.ok(memberUpdates[0].sql.includes("status = 'ACTIVE'"));
+    assert.equal(revoked.data.pardonedBy, ACTOR_ID);
+    assert.equal(calls.some((c) => c.sql.includes("status = 'ACTIVE'::public.admin_members_status_enum")), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.REVOKED')), true);
+
+    const repo = new AdminMembersBlacklistRepository();
+    await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw { code: '23505' }; }), repo).listEntries(LIB_ID), AdminMembersBlacklistConflictException);
+    await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw { code: '22P02' }; }), repo).listEntries(LIB_ID), AdminMembersBlacklistValidationException);
+    await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw new Error('boom'); }), repo).listEntries(LIB_ID), AdminMembersBlacklistTransactionFailedException);
   });
 });

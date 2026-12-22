@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_finance_payment_promises": {}
+    "manager_finance_payment_promises": {
+      "MANAGER.PTP.LISTED": "Payment promises fetched.",
+      "MANAGER.PTP.MEMBERS_LISTED": "Eligible members loaded for payment promises.",
+      "MANAGER.PTP.EXPORTED": "Payment promises CSV report exported successfully.",
+      "MANAGER.PTP.CREATED": "Payment promise created successfully.",
+      "MANAGER.PTP.UPDATED": "Payment promise updated successfully.",
+      "MANAGER.PTP.FULFILLED": "Payment promise marked fulfilled and receipt created."
+    }
   }
 }

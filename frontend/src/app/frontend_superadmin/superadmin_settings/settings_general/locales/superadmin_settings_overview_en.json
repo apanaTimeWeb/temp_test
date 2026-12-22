@@ -80,7 +80,12 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "GENERAL_LOAD_ERROR": "Unable to load persisted platform settings. Please try again.",
+      "GENERAL_SAVE_SUCCESS": "Global settings saved successfully.",
+      "GENERAL_SAVE_ERROR": "Failed to save global settings. Please try again.",
+      "GENERAL_RESET_SUCCESS": "Settings restored to system baseline defaults.",
+      "GENERAL_RESET_ERROR": "Failed to reset settings. Please try again."
     }
   },
   "SUPERADMIN_PROFILE": {

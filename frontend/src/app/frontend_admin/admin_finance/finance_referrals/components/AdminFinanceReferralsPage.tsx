@@ -12,55 +12,24 @@ import {
   AdminFinanceReferralsTimeHorizonBar,
   type AdminFinanceReferralsTimeHorizon,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsTimeHorizonBar';
+import { AdminFinanceReferralsToolbar } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsToolbar';
 import { useAdminFinanceReferralsData } from '@/app/frontend_admin/admin_finance/finance_referrals/hooks/useAdminFinanceReferralsData';
 import type { AdminFinanceDemoReferrer } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
 import {
   exportReferralsCsv,
   exportReferralsExcel,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsCsvExcel';
+import {
+  isValidReferralHorizon,
+  resolveReferralDateWindow,
+} from '@/app/frontend_admin/admin_finance/finance_referrals/utils/AdminFinanceReferralsFormat';
 import { printReferralsLeaderboard } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsPrintHtml';
+import { resolveAdminFinanceReferralsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/resolveAdminFinanceReferralsErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { AlertCircle, Download, FileSpreadsheet, Printer, RefreshCw, RotateCcw, Search, Users2 } from 'lucide-react';
+import { AlertCircle, RefreshCw, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-function isValidHorizon(val: string | null): val is AdminFinanceReferralsTimeHorizon {
-  return val === 'all' || val === 'today' || val === 'this_week' || val === 'this_month' || val === 'custom';
-}
-
-function toLocalIsoDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function resolveReferralDateWindow(
-  timeRange: AdminFinanceReferralsTimeHorizon,
-  customStartDate: string,
-  customEndDate: string,
-): { dateFrom?: string; dateTo?: string } {
-  if (timeRange === 'all') return {};
-  const today = new Date();
-  if (timeRange === 'today') {
-    const iso = toLocalIsoDate(today);
-    return { dateFrom: iso, dateTo: iso };
-  }
-  if (timeRange === 'this_week') {
-    const start = new Date(today);
-    start.setDate(today.getDate() - today.getDay());
-    return { dateFrom: toLocalIsoDate(start), dateTo: toLocalIsoDate(today) };
-  }
-  if (timeRange === 'this_month') {
-    const start = new Date(today.getFullYear(), today.getMonth(), 1);
-    return { dateFrom: toLocalIsoDate(start), dateTo: toLocalIsoDate(today) };
-  }
-  return {
-    ...(customStartDate ? { dateFrom: customStartDate } : {}),
-    ...(customEndDate ? { dateTo: customEndDate } : {}),
-  };
-}
 
 export function AdminFinanceReferralsPage() {
   const t = useTranslations('ADMIN_FINANCE_REFERRALS');
@@ -90,7 +59,7 @@ export function AdminFinanceReferralsPage() {
 
   const initialHorizon = searchParams?.get('range') ?? null;
   const [timeRange, setTimeRangeState] = useState<AdminFinanceReferralsTimeHorizon>(
-    isValidHorizon(initialHorizon) ? initialHorizon : 'all',
+    isValidReferralHorizon(initialHorizon) ? initialHorizon : 'all',
   );
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -103,6 +72,7 @@ export function AdminFinanceReferralsPage() {
     referrers,
     isLoading,
     isError,
+    error,
     refetch,
     activeVoucher,
     setActiveVoucher,
@@ -165,13 +135,14 @@ export function AdminFinanceReferralsPage() {
   const filteredReferrers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return referrers.filter((r) => {
+      const selectedName = (selectedBranch?.name ?? '').toLowerCase().trim();
       const matchBranch =
         isAllBranches ||
         selectedBranchId.toUpperCase() === 'ALL' ||
         !selectedBranch ||
         (r.branchId && selectedBranch.id
           ? r.branchId.toLowerCase() === selectedBranch.id.toLowerCase()
-          : !r.branch || r.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()));
+          : Boolean(selectedName) && Boolean(r.branch?.toLowerCase().includes(selectedName)));
       const matchSearch = !q || r.name.toLowerCase().includes(q) || r.smartId?.toLowerCase().includes(q) || r.referredNames.some((rn) => rn.toLowerCase().includes(q));
       return matchBranch && matchSearch;
     });
@@ -215,7 +186,7 @@ export function AdminFinanceReferralsPage() {
     <div className="space-y-6">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
             <Users2 size={13} aria-hidden="true" />
             {t('BADGE_LABEL')}
           </span>
@@ -228,12 +199,18 @@ export function AdminFinanceReferralsPage() {
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
           <div className="flex items-center gap-2.5">
             <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
-            <span>{t('LOAD_FAILED')}</span>
+            <span>
+              {resolveAdminFinanceReferralsErrorMessage(error, {
+                network: t('ERROR_NETWORK'),
+                timeout: t('ERROR_TIMEOUT'),
+                generic: t('LOAD_FAILED'),
+              })}
+            </span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-bold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-bold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer shrink-0"
           >
             <RefreshCw size={14} aria-hidden="true" />
             <span>{t('RETRY_BUTTON')}</span>
@@ -261,74 +238,27 @@ export function AdminFinanceReferralsPage() {
         currencyCode={filteredReferrers[0]?.currency ?? 'INR'}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-full sm:w-72">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input
-              maxLength={100}
-              type="text"
-              placeholder={t('SEARCH_PLACEHOLDER')}
-              value={search}
-              onChange={(e) => {
-                const nextQ = e.target.value;
-                setSearch(nextQ);
-                setPage(0);
-                syncUrlParams({ q: nextQ, page: 0 });
-              }}
-              className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            />
-          </div>
-          {(search.trim() !== '' || timeRange !== 'all' || sortField !== null) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch('');
-                setTimeRange('all');
-                setCustomStartDate('');
-                setCustomEndDate('');
-                setSortField(null);
-                setPage(0);
-                syncUrlParams({ q: '', range: 'all', page: 0 });
-              }}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover self-start sm:self-auto cursor-pointer"
-            >
-              <RotateCcw size={14} aria-hidden="true" />
-              <span>{t('RESET')}</span>
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
-          <button
-            type="button"
-            onClick={() => exportReferralsCsv(filteredReferrers, selectedBranch?.name ?? t('ALL_BRANCHES'))}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
-            title={t('EXPORT_CSV')}
-          >
-            <Download size={14} className="text-primary" aria-hidden="true" />
-            <span>{t('EXPORT_CSV')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => exportReferralsExcel(filteredReferrers, selectedBranch?.name ?? t('ALL_BRANCHES'))}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
-            title={t('EXPORT_EXCEL')}
-          >
-            <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />
-            <span>{t('EXPORT_EXCEL')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => printReferralsLeaderboard(filteredReferrers, selectedBranch ? selectedBranch.name : t('ALL_BRANCHES'), timeRangeLabel)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
-            title={t('PRINT')}
-          >
-            <Printer size={14} className="text-info-text" aria-hidden="true" />
-            <span>{t('PRINT')}</span>
-          </button>
-        </div>
-      </div>
+      <AdminFinanceReferralsToolbar
+        search={search}
+        hasActiveFilters={search.trim() !== '' || timeRange !== 'all' || sortField !== null}
+        onSearchChange={(nextQ) => {
+          setSearch(nextQ);
+          setPage(0);
+          syncUrlParams({ q: nextQ, page: 0 });
+        }}
+        onReset={() => {
+          setSearch('');
+          setTimeRange('all');
+          setCustomStartDate('');
+          setCustomEndDate('');
+          setSortField(null);
+          setPage(0);
+          syncUrlParams({ q: '', range: 'all', page: 0 });
+        }}
+        onExportCsv={() => exportReferralsCsv(filteredReferrers, selectedBranch?.name ?? t('ALL_BRANCHES'))}
+        onExportExcel={() => exportReferralsExcel(filteredReferrers, selectedBranch?.name ?? t('ALL_BRANCHES'))}
+        onPrint={() => printReferralsLeaderboard(filteredReferrers, selectedBranch ? selectedBranch.name : t('ALL_BRANCHES'), timeRangeLabel)}
+      />
 
       <AdminFinanceReferralsTable
         paginatedReferrers={paginatedReferrers}

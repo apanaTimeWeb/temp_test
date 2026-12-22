@@ -1,5 +1,13 @@
 {
   "errors": {
-    "manager_accounting_seat_gap_report": {}
+    "manager_accounting_seat_gap_report": {
+      "validationFailed": "Seat gap report request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke seat gap report ko access karne ki permission nahi hai.",
+      "notFound": "Shift ya seat gap record nahi mila.",
+      "seatOccupied": "Occupied ya expiring seat ko seat gap report se toggle nahi kar sakte.",
+      "conflict": "Seat gap update mein conflict aaya hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Seat gap report request abhi process nahi ho paayi."
+    }
   }
 }

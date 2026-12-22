@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
+import { addAmountsExact } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-domain/superadmin-billing-outstanding-revenue-reports-read-model.domain.js';
 import type { SuperadminBillingOutstandingRevenueReportsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-filter.dto.js';
 import type { SuperadminBillingOutstandingRevenueReportsProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-projection-response.dto.js';
 import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.js';
@@ -52,9 +53,9 @@ export class SuperadminBillingOutstandingRevenueReportsQueryService {
       ...mapped,
       kpis: {
         ...collected,
-        overdue0To30Inr: mapped.projection.bucket0To7Days + mapped.projection.bucket8To30Days,
+        overdue0To30Inr: addAmountsExact(mapped.projection.bucket0To7Days, mapped.projection.bucket8To30Days),
         overdue0To30Count,
-        overdue31PlusInr: mapped.projection.bucket31To60Days + mapped.projection.bucket60PlusDays,
+        overdue31PlusInr: addAmountsExact(mapped.projection.bucket31To60Days, mapped.projection.bucket60PlusDays),
         overdue31PlusCount,
       },
     };

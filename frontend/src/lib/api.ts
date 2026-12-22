@@ -3,7 +3,12 @@
  * Wraps native fetch and provides standard request/response handling,
  * including idempotency, envelope validation, and mock auth fallbacks.
  */
-import { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage } from '@/lib/apiSchema';
+import {
+  ApiResponseError,
+  ApiResponseEnvelopeSchema,
+  nonEmptyApiMessage,
+  type ApiResponse,
+} from '@/lib/apiSchema';
 import {
   getAuthToken,
   getRefreshToken,
@@ -12,8 +17,17 @@ import {
   refreshAuthSession,
 } from '@/lib/auth';
 import { frontendRuntimeConfig } from '@/lib/env';
+import { StatusCodes } from 'http-status-codes';
 export type { ApiResponse, PaginationMeta, ValidationErrorItem } from '@/lib/apiSchema';
 export { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage };
+
+export type ApiFetchResult<T> = 0 extends 1 & T
+  ? any
+  : [T] extends [Response]
+    ? Response
+    : [T] extends [ApiResponse<unknown>]
+      ? T
+      : ApiResponse<T>;
 
 export interface ApiFetchOptions extends RequestInit {
   /** Required for POST/PATCH/PUT/DELETE in admin workflows. Generate once per user intent and reuse on retry. */
@@ -24,9 +38,24 @@ export interface ApiFetchOptions extends RequestInit {
 
 const MUTATING_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 const AUTH_FAILURE_HTTP_STATUS = {
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
 } as const;
+const CSRF_COOKIE_NAMES = ['csrf_token', 'XSRF-TOKEN', 'csrfToken'] as const;
+
+function readCsrfCookieToken(): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null;
+  for (const part of document.cookie.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    if ((CSRF_COOKIE_NAMES as readonly string[]).includes(name)) {
+      const value = part.slice(idx + 1).trim();
+      if (value) return decodeURIComponent(value);
+    }
+  }
+  return null;
+}
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type ApiAuthFailureHandler = (error: ApiResponseError) => void;
@@ -74,30 +103,57 @@ export interface ApiFailure {
 }
 
 export async function apiFetch(input: string | URL | Request, init?: ApiFetchOptions): Promise<Response>;
-export async function apiFetch<T = any>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<T>;
-export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<T | Response> {
+export async function apiFetch<T = any>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<ApiFetchResult<T>>;
+export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<ApiFetchResult<T> | Response> {
   const urlString = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
 
-  // Public auth transport returns the raw Response (with parsed JSON props attached)
+  // Public auth transport returns the raw Response (with parsed JSON props attached safely)
   // so PublicAuth*Api clients can inspect status codes & validationErrors directly.
   if (urlString.includes('/api/auth/')) {
+    const authMethod = (init?.method ?? 'GET').toUpperCase();
+    const authHeaders = new Headers(init?.headers);
+    if (!authHeaders.has('Accept-Language')) {
+      authHeaders.set('Accept-Language', resolveRequestLocale(init?.locale));
+    }
+    if (MUTATING_METHODS.has(authMethod) && !authHeaders.has('X-CSRF-Token')) {
+      const csrfToken = readCsrfCookieToken();
+      if (csrfToken) authHeaders.set('X-CSRF-Token', csrfToken);
+    }
+    const authIdempotencyKey = init?.idempotencyKey?.trim();
+    if (authIdempotencyKey && !authHeaders.has('Idempotency-Key')) {
+      authHeaders.set('Idempotency-Key', authIdempotencyKey);
+    }
+    const { idempotencyKey: _authIdempotencyKey, locale: _authLocale, ...authRequestInit } = init || {};
+
     try {
-      const res = await fetch(input, init);
+      const res = await fetch(input, {
+        ...authRequestInit,
+        credentials: authRequestInit.credentials ?? 'include',
+        method: authMethod,
+        headers: authHeaders,
+      });
       const contentType = res.headers.get('content-type') ?? '';
       if (contentType.includes('application/json')) {
         try {
           const text = await res.clone().text();
-          const parsed = text ? JSON.parse(text) : null;
+          const parsed: unknown = text ? JSON.parse(text) : null;
           if (parsed && typeof parsed === 'object') {
-            Object.assign(res, parsed);
+            for (const [key, val] of Object.entries(parsed)) {
+              if (key in res) continue;
+              try {
+                (res as unknown as Record<string, unknown>)[key] = val;
+              } catch {
+                // Ignore read-only Response properties
+              }
+            }
           }
         } catch {
           // Leave res as-is for caller to handle invalid JSON
         }
-        return res as unknown as T;
+        return res as unknown as ApiFetchResult<T>;
       }
       if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
-        return res as unknown as T;
+        return res as unknown as ApiFetchResult<T>;
       }
     } catch (err) {
       if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
@@ -128,7 +184,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       headers: { 'Content-Type': 'application/json' },
     });
     Object.assign(syntheticRes, mockData);
-    return syntheticRes as unknown as T;
+    return syntheticRes as unknown as ApiFetchResult<T>;
   }
 
   const method = (init?.method ?? 'GET').toUpperCase();
@@ -160,8 +216,12 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       headers.set('Authorization', `Bearer ${token.trim()}`);
     }
   }
-  if (init?.locale) {
-    headers.set('Accept-Language', resolveRequestLocale(init.locale));
+  if (!headers.has('Accept-Language')) {
+    headers.set('Accept-Language', resolveRequestLocale(init?.locale));
+  }
+  if (MUTATING_METHODS.has(method) && !headers.has('X-CSRF-Token')) {
+    const csrfToken = readCsrfCookieToken();
+    if (csrfToken) headers.set('X-CSRF-Token', csrfToken);
   }
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
   else if (MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
@@ -171,6 +231,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = init || {};
   let response = await fetch(finalUrl, {
     ...requestInit,
+    credentials: requestInit.credentials ?? 'include',
     method,
     headers,
   });
@@ -188,6 +249,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       retryHeaders.set('Authorization', `Bearer ${nextToken.trim()}`);
       response = await fetch(finalUrl, {
         ...requestInit,
+        credentials: requestInit.credentials ?? 'include',
         method,
         headers: retryHeaders,
       });
@@ -236,7 +298,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       }
     }
   }
-  return (payload !== null ? payload : response) as T;
+  return (payload !== null ? payload : response) as ApiFetchResult<T>;
 }
 
 export const fetchApi = apiFetch;

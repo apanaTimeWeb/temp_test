@@ -1,6 +1,5 @@
 'use client';
 
-import { STANDARD_CYCLE_AMOUNTS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/constants/ManagerFinanceCollectFeeConstants';
 import type { ManagerFinanceCollectFeeDraft } from '@/app/frontend_manager/manager_finance/finance_collect_fee/schemas/ManagerFinanceCollectFeeDraftSchema';
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { Calendar, Clock } from 'lucide-react';
@@ -49,7 +48,11 @@ export default function ManagerFinanceCollectFeeDurationSelector({
     if (monthlyRate > 0 && Number.isFinite(months) && months > 0) {
       return monthlyRate * months;
     }
-    return STANDARD_CYCLE_AMOUNTS[monthsKey] ?? (months > 0 ? months * 1200 : undefined);
+    return undefined;
+  };
+  const cycleOptionLabel = (label: string, monthsKey: string): string => {
+    const amt = resolveAmountForMonths(monthsKey);
+    return amt !== undefined ? `${label} (${formatCollectFeeInr(amt)})` : label;
   };
   return (
     <div className="space-y-3">
@@ -118,10 +121,10 @@ export default function ManagerFinanceCollectFeeDurationSelector({
               }
             }}
           >
-            <option value="1">{label1Month} ({formatCollectFeeInr(resolveAmountForMonths('1') ?? 1200)})</option>
-            <option value="3">{label3MonthsQuarterly} ({formatCollectFeeInr(resolveAmountForMonths('3') ?? 3400)})</option>
-            <option value="6">{label6MonthsHalfYearly} ({formatCollectFeeInr(resolveAmountForMonths('6') ?? 6500)})</option>
-            <option value="12">{label12MonthsAnnual} ({formatCollectFeeInr(resolveAmountForMonths('12') ?? 12000)})</option>
+            <option value="1">{cycleOptionLabel(label1Month, '1')}</option>
+            <option value="3">{cycleOptionLabel(label3MonthsQuarterly, '3')}</option>
+            <option value="6">{cycleOptionLabel(label6MonthsHalfYearly, '6')}</option>
+            <option value="12">{cycleOptionLabel(label12MonthsAnnual, '12')}</option>
             <option value="custom">Custom Duration / Months...</option>
           </select>
         ) : (

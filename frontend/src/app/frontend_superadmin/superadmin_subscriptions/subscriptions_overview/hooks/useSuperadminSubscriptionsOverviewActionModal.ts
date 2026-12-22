@@ -1,139 +1,144 @@
+// RESPONSIBILITY: Own React Hook Form v7 + Zod validation, live plan catalog binding, dirty guard, and destructive confirm for Action Modal.
+// DATA FLOW: ActionModal -> useSuperadminSubscriptionsOverviewActionModal -> useConfirm / onSave -> API mutation.
 'use client';
 
-// DATA FLOW: Subscription Action Modal form state + plan catalog sync -> ActionModal component.
-import { useState, useEffect, type FormEvent } from 'react';
+import { useEffect } from 'react';
+import { useForm, type FieldErrors } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
+import {
+  SUPERADMIN_SUBSCRIPTION_ACTION_SCHEMA,
+  type SuperadminSubscriptionActionValues,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
 import type {
-  SuperadminSubscriptionRecord,
   SuperadminSubscriptionPaymentStatus,
+  SuperadminSubscriptionRecord,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
-import { fetchSubscriptionPlansCatalog } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import type { SubscriptionPlanCatalogItem } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
+import { useSuperadminSubscriptionsOverviewConfirm } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewConfirm';
+import { useSuperadminSubscriptionsOverviewUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewUnsavedChangesGuard';
 
 interface UseSubscriptionActionModalParams {
   subscription: SuperadminSubscriptionRecord | null;
   isOpen: boolean;
-  onSave: (updated: SuperadminSubscriptionRecord) => void;
+  onClose: () => void;
+  onSave: (updated: SuperadminSubscriptionRecord, reason?: string) => void;
+  planCatalog: SubscriptionPlanCatalogItem[];
+}
+
+const DESTRUCTIVE_STATUSES = new Set<SuperadminSubscriptionPaymentStatus>(['Suspended', 'Cancelled', 'Expired']);
+const VALID_ACTION_STATUSES = new Set(['Active', 'Trial', 'Past Due', 'Grace Period', 'Suspended', 'Cancelled', 'Expired']);
+
+const EMPTY_ACTION_DEFAULTS: SuperadminSubscriptionActionValues = {
+  subscriptionId: '',
+  plan: '',
+  cycle: 'Monthly',
+  mrr: 0,
+  status: 'Active',
+  gracePeriodDays: 7,
+  autoRenewal: true,
+  discountPercent: 0,
+  reason: '',
+};
+
+function toActionStatus(raw?: string): SuperadminSubscriptionActionValues['status'] {
+  if (raw && VALID_ACTION_STATUSES.has(raw)) return raw as SuperadminSubscriptionActionValues['status'];
+  if (raw === 'Paid') return 'Active';
+  if (raw === 'Due Soon') return 'Grace Period';
+  if (raw === 'Overdue') return 'Past Due';
+  return 'Active';
 }
 
 export function useSuperadminSubscriptionsOverviewActionModal({
   subscription,
   isOpen,
+  onClose,
   onSave,
+  planCatalog,
 }: UseSubscriptionActionModalParams) {
-  const [selectedPlan, setSelectedPlan] = useState('Professional');
-  const [status, setStatus] = useState<SuperadminSubscriptionPaymentStatus>('Active');
-  const [cycle, setCycle] = useState<'Monthly' | 'Yearly'>('Monthly');
-  const [autoRenewal, setAutoRenewal] = useState(true);
-  const [gracePeriodDays, setGracePeriodDays] = useState(7);
-  const [customPrice, setCustomPrice] = useState(2999);
-  const [discountPercent, setDiscountPercent] = useState(0);
-  const [renewalDate, setRenewalDate] = useState('2026-12-01');
-  const [planCatalog, setPlanCatalog] = useState<Array<{ name: string; price: number }>>([]);
+  const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
+  const confirm = useSuperadminSubscriptionsOverviewConfirm();
 
-  useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    void fetchSubscriptionPlansCatalog()
-      .then((res) => {
-        if (!active) return;
-        const raw = extractSuperadminArray(res) ?? [];
-        const mapped = raw
-          .map((item) => {
-            const rec = (item ?? {}) as Record<string, unknown>;
-            const name = String(rec.name ?? rec.planName ?? rec.title ?? '').trim();
-            if (!name) return null;
-            const price =
-              typeof rec.monthlyPriceMinor === 'number'
-                ? Math.round(rec.monthlyPriceMinor / 100)
-                : Number(rec.monthlyPrice ?? rec.price ?? 0);
-            return { name, price: Number.isFinite(price) ? price : 0 };
-          })
-          .filter((p): p is { name: string; price: number } => p !== null);
-        setPlanCatalog(mapped);
-      })
-      .catch(() => {
-        if (active) setPlanCatalog([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isOpen]);
+  const form = useForm<SuperadminSubscriptionActionValues>({
+    resolver: zodResolver(SUPERADMIN_SUBSCRIPTION_ACTION_SCHEMA),
+    defaultValues: EMPTY_ACTION_DEFAULTS,
+    mode: 'onBlur',
+  });
 
+  const { reset, formState, setFocus } = form;
+
+  // Effect contract: hydrate RHF values cleanly whenever the modal opens for a subscription record.
   useEffect(() => {
-    if (subscription) {
-      setSelectedPlan(subscription.plan);
-      setStatus(subscription.status);
-      setCycle(subscription.cycle);
-      setAutoRenewal(subscription.autoRenewal ?? true);
-      setGracePeriodDays(subscription.gracePeriodDays ?? 7);
-      setCustomPrice(subscription.customPrice ?? subscription.mrr);
-      setDiscountPercent(subscription.discountPercent ?? 0);
-      setRenewalDate(subscription.renewalDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
+    if (!isOpen || !subscription) {
+      reset(EMPTY_ACTION_DEFAULTS);
+      return;
     }
-  }, [subscription]);
+    reset({
+      subscriptionId: subscription.id,
+      plan: subscription.plan ?? '',
+      cycle: subscription.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      mrr: Number(subscription.customPrice ?? subscription.mrr ?? 0),
+      status: toActionStatus(subscription.status),
+      gracePeriodDays: subscription.gracePeriodDays ?? 7,
+      autoRenewal: subscription.autoRenewal ?? true,
+      discountPercent: subscription.discountPercent ?? 0,
+      reason: '',
+    });
+  }, [isOpen, subscription, reset]);
 
-  const handleExtendDays = (days: number) => {
-    const base = new Date(renewalDate || Date.now());
-    base.setDate(base.getDate() + days);
-    setRenewalDate(base.toISOString().split('T')[0]);
+  const { confirmLeave } = useSuperadminSubscriptionsOverviewUnsavedChangesGuard(
+    isOpen && formState.isDirty,
+    t('COPY.UNSAVED_CHANGES_SUBSCRIPTION'),
+  );
+
+  const handleRequestClose = async () => {
+    const approved = await confirmLeave();
+    if (approved) onClose();
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!subscription) return;
-    const isUp = selectedPlan === 'Enterprise' && subscription.plan !== 'Enterprise';
-    const isDown = selectedPlan === 'Starter' && subscription.plan !== 'Starter';
-    const actionLabel = isUp
-      ? 'Plan Upgraded'
-      : isDown
-        ? 'Plan Downgraded'
-        : status !== subscription.status
-          ? `Status Changed to ${status}`
-          : 'Manual Adjustment';
+  const onInvalid = (errors: FieldErrors<SuperadminSubscriptionActionValues>) => {
+    const order: Array<keyof SuperadminSubscriptionActionValues> = [
+      'plan', 'status', 'cycle', 'mrr', 'gracePeriodDays', 'discountPercent', 'reason',
+    ];
+    const firstKey = order.find((key) => Boolean(errors[key]));
+    if (firstKey) setFocus(firstKey);
+  };
 
-    onSave({
-      ...subscription,
-      plan: selectedPlan,
-      status,
-      cycle,
-      mrr: Number(customPrice),
-      autoRenewal,
-      gracePeriodDays: Number(gracePeriodDays),
-      discountPercent: Number(discountPercent),
-      customPrice: Number(customPrice),
-      renewalDate,
-      history: [
-        ...(subscription.history || []),
+  const onValid = async (values: SuperadminSubscriptionActionValues) => {
+    if (!subscription) return;
+    if (DESTRUCTIVE_STATUSES.has(values.status) && values.status !== subscription.status) {
+      const approved = await confirm(
+        t('COPY.CONFIRM_DESTRUCTIVE_STATUS', { tenant: subscription.tenant, status: values.status }),
         {
-          id: `h-${Date.now()}`,
-          date: new Date().toISOString().split('T')[0],
-          action: `${actionLabel} (${selectedPlan})`,
-          note: `Status: ${status}, Renewal: ${renewalDate}, MRR: ₹${customPrice}, Discount: ${discountPercent}%, Grace: ${gracePeriodDays}d`,
-          actor: 'SuperAdmin',
+          title: t('COPY.CONFIRM_DESTRUCTIVE_TITLE'),
+          confirmLabel: t('COPY.CONFIRM_DIALOG_CONTINUE'),
+          cancelLabel: t('COPY.CONFIRM_DIALOG_CANCEL'),
+          destructive: true,
         },
-      ],
-    });
+      );
+      if (!approved) return;
+    }
+    onSave(
+      {
+        ...subscription,
+        plan: values.plan,
+        status: values.status,
+        cycle: values.cycle,
+        mrr: values.mrr,
+        customPrice: values.mrr,
+        autoRenewal: values.autoRenewal,
+        gracePeriodDays: values.gracePeriodDays,
+        discountPercent: values.discountPercent,
+      },
+      values.reason?.trim() || undefined,
+    );
   };
 
   return {
-    selectedPlan,
-    setSelectedPlan,
-    status,
-    setStatus,
-    cycle,
-    setCycle,
-    autoRenewal,
-    setAutoRenewal,
-    gracePeriodDays,
-    setGracePeriodDays,
-    customPrice,
-    setCustomPrice,
-    discountPercent,
-    setDiscountPercent,
-    renewalDate,
-    setRenewalDate,
+    form,
     planCatalog,
-    handleExtendDays,
-    handleSubmit,
+    isDirty: formState.isDirty,
+    handleRequestClose,
+    submitForm: form.handleSubmit(onValid, onInvalid),
   };
 }

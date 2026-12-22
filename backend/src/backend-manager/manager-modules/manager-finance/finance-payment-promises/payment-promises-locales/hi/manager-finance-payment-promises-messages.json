@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_finance_payment_promises": {}
+    "manager_finance_payment_promises": {
+      "MANAGER.PTP.LISTED": "Payment promises mil gaye.",
+      "MANAGER.PTP.MEMBERS_LISTED": "Payment promise ke liye eligible members load ho gaye.",
+      "MANAGER.PTP.EXPORTED": "Payment promises CSV report successfully export ho gayi.",
+      "MANAGER.PTP.CREATED": "Payment promise successfully ban gaya.",
+      "MANAGER.PTP.UPDATED": "Payment promise successfully update ho gaya.",
+      "MANAGER.PTP.FULFILLED": "Payment promise fulfill mark ho gaya aur receipt ban gayi."
+    }
   }
 }

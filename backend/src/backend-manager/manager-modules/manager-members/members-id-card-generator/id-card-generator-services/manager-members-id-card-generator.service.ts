@@ -1,17 +1,24 @@
-// RESPONSIBILITY: Service orchestrating member ID card generation and print tracking.
-// FLOW: ManagerMembersIdCardGeneratorCommandController | ManagerMembersIdCardGeneratorQueryController -> ManagerMembersIdCardGeneratorService -> DataSource | ManagerMembersIdCardGeneratorRepository
+// RESPONSIBILITY: Service orchestrating member ID cards with branch scope, tenant date, and pagination.
+// FLOW: controllers -> ManagerMembersIdCardGeneratorService -> guard helper -> repository
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerMembersIdCardDatabaseUnavailableException,
-  ManagerMembersIdCardTransactionFailedException,
-  ManagerMembersIdCardValidationException,
-} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
+  MANAGER_ID_CARD_LIMITS,
+  MANAGER_ID_CARD_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-constants/manager-members-id-card-generator.constants.js';
+import { ManagerMembersIdCardNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
 import { ManagerMembersIdCardGeneratorRepository } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator.repository.js';
+import {
+  assertCardDb,
+  assertCardUuid,
+  resolveCardRequestId,
+  resolveScopedCardBranch,
+  runCardOp,
+  sanitizeCardText,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-services/manager-members-id-card-generator-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -20,136 +27,113 @@ import type {
   GenerateManagerIdCardDto,
   ManagerIdCardListQueryDto,
 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-dto/manager-members-id-card-generator.dto.js';
+import type {
+  ManagerIdCardActorContext,
+  ManagerIdCardCandidateDto,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-types/manager-members-id-card-generator.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-members-id-card-generator.service implementation.
- */
+/** manager-members-id-card-generator.service implementation. */
 @Injectable()
 export class ManagerMembersIdCardGeneratorService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersIdCardGeneratorRepository,
   ) {}
-
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerMembersIdCardValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerMembersIdCardDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
 
   async listIdCards(
     libraryId: string | undefined,
     query: ManagerIdCardListQueryDto,
+    actor: ManagerIdCardActorContext = {},
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listIdCards(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertCardUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedCardBranch(query.branchId, actor);
+    const memberId = query.memberId?.trim() ? assertCardUuid(query.memberId, 'memberId') : undefined;
+    const ds = assertCardDb(this.dataSource);
+    return runCardOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerMembersIdCardNotFoundException('Branch not found');
+      }
+      const { items, total, page, limit } = await this.repository.listIdCards(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, memberId, page: query.page, limit: query.limit,
+      });
       return {
-        success: true,
-        message: 'MANAGER.ID_CARDS_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_ID_CARD_MESSAGES.LISTED, data: items,
+        meta: buildPaginationMeta(total, page, limit), requestId: resolveCardRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersIdCardTransactionFailedException();
-    }
+    });
   }
 
   async generateCard(
     libraryId: string | undefined,
     dto: GenerateManagerIdCardDto,
+    actor: ManagerIdCardActorContext = {},
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.generateCard(em, validLibraryId, dto));
+    const validLibraryId = assertCardUuid(libraryId, 'libraryId');
+    const memberId = assertCardUuid(dto.memberId, 'memberId');
+    const templateCode = sanitizeCardText(dto.templateCode, MANAGER_ID_CARD_LIMITS.TEMPLATE_CODE_MAX) ?? MANAGER_ID_CARD_LIMITS.DEFAULT_TEMPLATE;
+    const scopedActor: ManagerIdCardActorContext = { ...actor, actorBranchId: resolveScopedCardBranch(undefined, actor) };
+    const ds = assertCardDb(this.dataSource);
+    return runCardOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.generateCard(em, validLibraryId, { memberId, templateCode, businessDate }, scopedActor);
+      });
       return {
-        success: true,
-        message: 'MANAGER.ID_CARD_GENERATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
+        success: true, message: MANAGER_ID_CARD_MESSAGES.GENERATED,
+        data, requestId: resolveCardRequestId(actor), statusCode: HttpStatus.CREATED,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersIdCardTransactionFailedException();
-    }
+    });
   }
 
-  /**
-   * @description Executes recordPrint operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async recordPrint(libraryId: string | undefined, cardId: string): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validCardId = this.assertUuid(cardId, 'cardId');
-    const ds = this.assertDb();
+  async recordPrint(
+    libraryId: string | undefined,
+    cardId: string,
+    actor: ManagerIdCardActorContext = {},
+  ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
+    const validLibraryId = assertCardUuid(libraryId, 'libraryId');
+    const validCardId = assertCardUuid(cardId, 'cardId');
+    const scopedActor: ManagerIdCardActorContext = { ...actor, actorBranchId: resolveScopedCardBranch(undefined, actor) };
+    const ds = assertCardDb(this.dataSource);
+    return runCardOp(async () => ({
+      success: true, message: MANAGER_ID_CARD_MESSAGES.PRINTED,
+      data: await ds.transaction((em) => this.repository.recordPrint(em, validLibraryId, validCardId, scopedActor)),
+      requestId: resolveCardRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
 
-    try {
-      const data = await ds.transaction((em) => this.repository.recordPrint(em, validLibraryId, validCardId));
+  async listCandidates(
+    libraryId?: string,
+    branchId?: string,
+    actor: ManagerIdCardActorContext = {},
+  ): Promise<ApiSuccess<ManagerIdCardCandidateDto[]>> {
+    const validLibraryId = assertCardUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedCardBranch(branchId, actor);
+    const ds = assertCardDb(this.dataSource);
+    return runCardOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerMembersIdCardNotFoundException('Branch not found');
+      }
       return {
-        success: true,
-        message: 'MANAGER.ID_CARD_PRINTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_ID_CARD_MESSAGES.CANDIDATES_LISTED,
+        data: await this.repository.listCandidates(ds.manager, validLibraryId, scopedBranchId),
+        requestId: resolveCardRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersIdCardTransactionFailedException();
-    }
+    });
   }
 
-  async listCandidates(libraryId?: string, branchId?: string) {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-    try {
-      const data = await this.repository.listCandidates(ds.manager, validLibraryId, validBranchId);
-      return { success: true as const, message: 'MANAGER.ID_CARD_CANDIDATES_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersIdCardTransactionFailedException();
-    }
-  }
-
-  async getCandidateById(libraryId: string | undefined, id: string) {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-    try {
-      const data = await this.repository.getCandidateById(ds.manager, validLibraryId, validId);
-      return { success: true as const, message: 'MANAGER.ID_CARD_CANDIDATE_LOADED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerMembersIdCardTransactionFailedException();
-    }
+  async getCandidateById(
+    libraryId: string | undefined,
+    id: string,
+    actor: ManagerIdCardActorContext = {},
+  ): Promise<ApiSuccess<ManagerIdCardCandidateDto>> {
+    const validLibraryId = assertCardUuid(libraryId, 'libraryId');
+    const validId = assertCardUuid(id, 'id');
+    const scopedActor: ManagerIdCardActorContext = { ...actor, actorBranchId: resolveScopedCardBranch(undefined, actor) };
+    const ds = assertCardDb(this.dataSource);
+    return runCardOp(async () => ({
+      success: true, message: MANAGER_ID_CARD_MESSAGES.CANDIDATE_LOADED,
+      data: await this.repository.getCandidateById(ds.manager, validLibraryId, validId, scopedActor),
+      requestId: resolveCardRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 }

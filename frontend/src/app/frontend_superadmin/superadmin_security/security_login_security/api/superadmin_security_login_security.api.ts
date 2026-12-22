@@ -2,7 +2,10 @@
 // FLOW: Feature caller -> superadmin_security/security_login_security/api/superadmin_security_login_security.api.ts -> apiFetch -> Zod validation -> backend controller.
 import { z } from 'zod';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractLoginSecurityArray,
+  extractLoginSecurityObject,
+} from '@/app/frontend_superadmin/superadmin_security/security_login_security/utils/SuperadminSecurityLoginSecurityEnvelope';
 import { SUPERADMIN_SECURITY_LOGIN_SECURITY_API } from '@/app/frontend_superadmin/superadmin_security/security_login_security/config/superadmin_security_login_security.url_config';
 import {
   LockedAccountsListResponseSchema,
@@ -22,15 +25,14 @@ export const SUPERADMIN_SECURITY_LOGIN_SECURITY_API_CONTRACT_STATUS = {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim() ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
 export async function fetchLoginSecurityPolicy(): Promise<z.infer<typeof LoginSecurityPolicyResponseSchema>> {
   const res = await apiFetch<unknown>(SUPERADMIN_SECURITY_LOGIN_SECURITY_API.GET);
   assertApiOk(res, 'Failed to load login security policy');
-  const obj = extractSuperadminObject(res);
+  const obj = extractLoginSecurityObject(res);
   const parsed = LoginSecurityPolicyResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid login security policy payload');
@@ -52,7 +54,7 @@ export async function updateLoginSecurityPolicy(
     body: JSON.stringify(reqParsed.data),
   });
   assertApiOk(res, 'Failed to update login security policy');
-  const obj = extractSuperadminObject(res);
+  const obj = extractLoginSecurityObject(res);
   const parsed = LoginSecurityPolicyResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid updated login security policy payload');
@@ -68,7 +70,7 @@ export async function fetchLockedAccounts(
   const res = await apiFetch<unknown>(`${SUPERADMIN_SECURITY_LOGIN_SECURITY_API.LOCKED_ACCOUNTS}?${qs.toString()}`);
   assertApiOk(res, 'Failed to load locked accounts');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractLoginSecurityObject(res);
   if (obj && Array.isArray(obj.items)) {
     const parsed = LockedAccountsListResponseSchema.safeParse(obj);
     if (!parsed.success) {
@@ -77,7 +79,7 @@ export async function fetchLockedAccounts(
     return parsed.data;
   }
 
-  const rawItems = extractSuperadminArray(res);
+  const rawItems = extractLoginSecurityArray(res);
   if (!rawItems) {
     throw new Error('Unexpected locked accounts response shape');
   }
@@ -97,7 +99,7 @@ export async function unlockLockedAccount(
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
   assertApiOk(res, 'Failed to unlock account');
-  const obj = extractSuperadminObject(res);
+  const obj = extractLoginSecurityObject(res);
   const parsed = UnlockAccountResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid unlock account response');
@@ -114,7 +116,7 @@ export async function sendLockedAccountRecoveryLink(
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
   assertApiOk(res, 'Failed to dispatch recovery link');
-  const obj = extractSuperadminObject(res);
+  const obj = extractLoginSecurityObject(res);
   const parsed = RecoveryLinkResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid recovery link response');

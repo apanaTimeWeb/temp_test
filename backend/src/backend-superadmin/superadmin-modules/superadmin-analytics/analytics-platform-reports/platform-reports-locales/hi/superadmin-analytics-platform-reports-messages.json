@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "platform_reports": {
+      "overviewLoaded": "Platform analytics overview safaltapoorvak aa gaya.",
+      "exported": "{exportedCount} platform records {format} format mein export ho gaye",
+      "exportedCapped": "{totalCount} mein se {exportedCount} platform records {format} format mein export hue (har request mein max {limit})"
+    }
+  }
+}

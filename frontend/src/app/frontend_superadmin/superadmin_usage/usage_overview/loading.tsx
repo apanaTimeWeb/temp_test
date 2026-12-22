@@ -1,16 +1,8 @@
 'use client';
 
-// RESPONSIBILITY: Render the route loading state for superadmin_usage/usage_overview; it does not fetch or mutate business data.
-// FLOW: App Router pending state -> loading.tsx -> loading UI -> route content when ready.
-import { SuperadminPageLoader } from '@/app/frontend_superadmin/components/SuperadminLoader';
+// RESPONSIBILITY: Render the route loading state for superadmin_usage/usage_overview.
+import { SuperadminUsageOverviewListSkeleton } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/components/SuperadminUsageOverviewListSkeleton';
 
 export default function ModuleLoading() {
-  return (
-    <SuperadminPageLoader
-      size="md"
-      icon="pie-chart"
-      variant="contra"
-      label="Loading Usage Overview..."
-    />
-  );
+  return <SuperadminUsageOverviewListSkeleton />;
 }

@@ -1,36 +1,35 @@
 'use client';
-// DATA FLOW: attendance_qr_scanner page -> TanStack Query v5 useMutation + useRef Idempotency-Key -> qr_scanner.api -> backend.
+// DATA FLOW: attendance_qr_scanner page -> TanStack Query v5 + ref Idempotency-Key -> qr_scanner.api -> backend.
+// RESPONSIBILITY: Manage tenant-scoped recent QR scans, idempotent check-in/out mutations, and localized feedback.
 
-import {
-  fetchManagerQrRecentScans,
-  scanManagerAttendanceQr,
-} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api';
+import { fetchManagerQrRecentScans, scanManagerAttendanceQr } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api';
 import { MANAGER_ATTENDANCE_QR_SCANNER_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.query_keys';
-import type { ManagerAttendanceQrScannerTenantScope } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
-import {
-  mapQrScanToRecentLog,
-  parseEarlyShiftError,
-  playKioskBeep,
-  type EarlyEntryWarningData,
-  type QrRecentScanLog,
-} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
+import { MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
+import type { EarlyEntryWarningData, ManagerAttendanceQrScannerErrorKey, ManagerAttendanceQrScannerTenantScope, QrRecentScanLog } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
+import { QrScannerRequestError, resolveQrScannerErrorKey } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerErrorHelpers';
+import { mapQrScanToRecentLog, parseEarlyShiftError, playKioskBeep } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-export function useManagerAttendanceQrScanner(
-  initialSmartId: string,
-  scope: ManagerAttendanceQrScannerTenantScope = {},
-) {
+export function useManagerAttendanceQrScanner(initialSmartId: string, scope: ManagerAttendanceQrScannerTenantScope = {}) {
+  const tUi = useTranslations('manager.manager_qr_scanner.ui');
   const tErrors = useTranslations('manager.manager_qr_scanner.errors');
   const queryClient = useQueryClient();
   const scanKeyRef = useRef<string | null>(null);
   const lastScanPayloadRef = useRef<string | null>(null);
-  const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
+  const sessionUser = getCurrentUser('manager');
+
+  const tenantScope = useMemo<ManagerAttendanceQrScannerTenantScope>(
+    () => ({
+      tenantId: scope.tenantId ?? sessionUser?.tenantId ?? sessionUser?.libraryId ?? null,
+      branchId: scope.branchId ?? sessionUser?.branchId ?? null,
+      userId: scope.userId ?? sessionUser?.id ?? null,
+    }),
+    [scope.tenantId, scope.branchId, scope.userId, sessionUser?.tenantId, sessionUser?.libraryId, sessionUser?.branchId, sessionUser?.id],
   );
 
   const [manualInput, setManualInput] = useState(initialSmartId);
@@ -40,24 +39,28 @@ export function useManagerAttendanceQrScanner(
 
   const recentScansQuery = useQuery({
     queryKey: MANAGER_ATTENDANCE_QR_SCANNER_QUERY_KEYS.recentScans(tenantScope),
-    queryFn: () => fetchManagerQrRecentScans(scope.branchId ?? undefined),
+    queryFn: () => fetchManagerQrRecentScans({ branchId: tenantScope.branchId ?? undefined }),
   });
 
   const scanMutation = useMutation({
     mutationFn: async (input: { smartId: string; action: 'CHECK_IN' | 'CHECK_OUT'; overrideEarly: boolean }) => {
-      const payloadSignature = `${input.smartId}|${input.action}|${input.overrideEarly ? '1' : '0'}`;
-      if (lastScanPayloadRef.current !== payloadSignature) {
+      const sig = `${input.smartId}|${input.action}|${input.overrideEarly ? '1' : '0'}`;
+      if (lastScanPayloadRef.current !== sig) {
         scanKeyRef.current = null;
-        lastScanPayloadRef.current = payloadSignature;
+        lastScanPayloadRef.current = sig;
       }
       const key = scanKeyRef.current ?? createIdempotencyKey();
       scanKeyRef.current = key;
       const res = await scanManagerAttendanceQr(
-        { smartId: input.smartId, action: input.action, overrideEarly: input.overrideEarly },
+        { smartId: input.smartId, branchId: tenantScope.branchId ?? undefined, action: input.action, overrideEarly: input.overrideEarly },
         key,
       );
       if (!res.success || !res.data) {
-        throw new Error(res.message || tErrors('SCAN_FAILED'));
+        throw new QrScannerRequestError(
+          res.success ? MANAGER_ATTENDANCE_QR_SCANNER_HTTP_STATUS.BAD_GATEWAY : res.statusCode,
+          res.success ? 'INVALID_RESPONSE_SCHEMA' : res.errorCode || 'SCAN_FAILED',
+          res.success ? '' : res.message || '',
+        );
       }
       return { data: res.data, input };
     },
@@ -67,72 +70,64 @@ export function useManagerAttendanceQrScanner(
       await queryClient.invalidateQueries({ queryKey: MANAGER_ATTENDANCE_QR_SCANNER_QUERY_KEYS.all(tenantScope) });
       if (isSoundEnabled) playKioskBeep('success');
       const mapped = mapQrScanToRecentLog(data, input.smartId);
-      const logEntry: QrRecentScanLog = {
-        ...mapped,
-        action: input.action,
-        warningNote:
-          mapped.warningNote ?? (input.overrideEarly ? 'Manager Override: Approved Early Entry' : undefined),
-      };
+      const logEntry: QrRecentScanLog = { ...mapped, action: input.action, overrideApplied: mapped.overrideApplied || input.overrideEarly };
       setLastScanLog(logEntry);
       setEarlyEntryWarning(null);
       setManualInput('');
       toast.success(
-        `${input.action === 'CHECK_IN' ? 'Check-In' : 'Check-Out'} recorded for ${logEntry.studentName} (${logEntry.smartId}) at ${logEntry.time}!`,
-        {
-          id: `qr-scanner-${input.action.toLowerCase()}-${logEntry.smartId}`,
-        },
+        tUi(input.action === 'CHECK_IN' ? 'toast_checkin_recorded' : 'toast_checkout_recorded', {
+          name: logEntry.studentName || logEntry.smartId,
+          smartId: logEntry.smartId,
+        }),
+        { id: `qr-scanner-${input.action.toLowerCase()}-${logEntry.smartId}` },
       );
     },
     onError: (err) => {
       if (isSoundEnabled) playKioskBeep('warning');
-      const message = err instanceof Error && err.message ? err.message : tErrors('SCAN_FAILED');
-      const earlyWarning = parseEarlyShiftError(message);
-      if (earlyWarning) {
-        setEarlyEntryWarning(earlyWarning);
-        toast.error(
-          `Early Shift Entry Restricted: ${earlyWarning.studentName} is assigned to ${earlyWarning.shiftName} shift (${earlyWarning.shiftWindow}). Scan at ${earlyWarning.currentTimeStr} blocked.`,
-          { id: `qr-scanner-early-entry-${earlyWarning.smartId}` },
-        );
+      if (err instanceof QrScannerRequestError) {
+        const earlyWarning = parseEarlyShiftError(err.rawMessage);
+        if (earlyWarning) {
+          setEarlyEntryWarning(earlyWarning);
+          toast.error(
+            tUi('toast_early_entry_blocked', { name: earlyWarning.studentName, shift: earlyWarning.shiftName, window: earlyWarning.shiftWindow }),
+            { id: `qr-scanner-early-entry-${earlyWarning.smartId}` },
+          );
+          return;
+        }
+        toast.error(tErrors(resolveQrScannerErrorKey(err.statusCode, 'SCAN_FAILED', err.errorCode)), { id: 'qr-scanner-live-error' });
         return;
       }
-      toast.error(message, {
-        id: 'qr-scanner-live-error',
-      });
+      toast.error(tErrors('SCAN_FAILED'), { id: 'qr-scanner-live-error' });
     },
   });
 
   const handleManualAction = useCallback(
     (action: 'CHECK_IN' | 'CHECK_OUT', overrideEarly = false) => {
-      const trimmed = (overrideEarly && earlyEntryWarning?.smartId
-        ? manualInput.trim() || earlyEntryWarning.smartId
-        : manualInput.trim());
+      const trimmed = overrideEarly && earlyEntryWarning?.smartId ? manualInput.trim() || earlyEntryWarning.smartId : manualInput.trim();
       if (!trimmed) {
-        toast.error('Please enter a student Smart ID, Barcode, or Name.', { id: 'qr-scanner-empty-input' });
+        toast.error(tUi('toast_empty_input'), { id: 'qr-scanner-empty-input' });
         return;
       }
-
       void scanMutation.mutateAsync({ smartId: trimmed, action, overrideEarly }).catch(() => undefined);
     },
-    [earlyEntryWarning?.smartId, manualInput, scanMutation],
+    [earlyEntryWarning?.smartId, manualInput, scanMutation, tUi],
   );
 
   const recentScans = recentScansQuery.data ?? [];
   const recentLog = lastScanLog ?? recentScans[0] ?? null;
+  const recentErrorKey: ManagerAttendanceQrScannerErrorKey | null = recentScansQuery.isError
+    ? resolveQrScannerErrorKey(
+        recentScansQuery.error instanceof QrScannerRequestError ? recentScansQuery.error.statusCode : undefined,
+        'RECENT_LOAD_FAILED',
+        recentScansQuery.error instanceof QrScannerRequestError ? recentScansQuery.error.errorCode : undefined,
+      )
+    : null;
 
   return {
-    manualInput,
-    setManualInput,
-    isSoundEnabled,
-    setIsSoundEnabled,
-    earlyEntryWarning,
-    setEarlyEntryWarning,
-    recentLog,
-    recentScans,
-    isLoading: recentScansQuery.isLoading,
-    isError: recentScansQuery.isError,
-    error: recentScansQuery.error,
-    refetchRecentScans: recentScansQuery.refetch,
-    handleManualAction,
-    isScanning: scanMutation.isPending,
+    manualInput, setManualInput, isSoundEnabled, setIsSoundEnabled,
+    earlyEntryWarning, setEarlyEntryWarning, recentLog, recentScans,
+    isLoading: recentScansQuery.isPending, isError: recentScansQuery.isError,
+    recentErrorKey, refetchRecentScans: recentScansQuery.refetch,
+    handleManualAction, isScanning: scanMutation.isPending,
   };
 }

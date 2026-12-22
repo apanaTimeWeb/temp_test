@@ -2,9 +2,20 @@ import type { BillingReportTableRecord } from '@/app/frontend_superadmin/superad
 import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 
 /** Prints billing reports roster in 1 landscape page without overflow. */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) =>
+  String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
-export function printBillingReportsRoster(records: readonly BillingReportTableRecord[], title = 'SuperAdmin Billing & Revenue Analytics Report'): void {
+export function printBillingReportsRoster(
+  records: readonly BillingReportTableRecord[],
+  title = 'SuperAdmin Billing & Revenue Analytics Report',
+  currency = 'INR',
+  locale = 'en-IN',
+): void {
   if (typeof window === 'undefined') return;
   const printWindow = window.open('', '_blank', 'width=1000,height=700');
   if (!printWindow) {
@@ -12,7 +23,7 @@ export function printBillingReportsRoster(records: readonly BillingReportTableRe
     return;
   }
   printWindow.opener = null;
-  const dateStr = new Date().toLocaleDateString('en-IN', {
+  const dateStr = new Date().toLocaleDateString(locale, {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 
@@ -35,9 +46,9 @@ td { padding: 4px 5px; border: 1px solid rgb(226, 232, 240); overflow: hidden; t
 .badge-paid { background: rgb(220, 252, 231); color: rgb(21, 128, 61); } .badge-overdue { background: rgb(254, 226, 226); color: rgb(185, 28, 28); } .badge-pending { background: rgb(254, 243, 199); color: rgb(180, 83, 9); }
 </style></head><body>
 <div class="header"><div><div class="title">${escapeHtml(title)}</div><div style="font-size: 9.5px; color: rgb(100, 116, 139);">Platform Financial Records & Invoice Settlement Roster</div></div><div style="font-size: 8.5px; text-align: right; color: rgb(71, 85, 105);"><div><strong>Generated:</strong> ${escapeHtml(dateStr)}</div><div>Confidential SuperAdmin Financial Export</div></div></div>
-<div class="kpi-strip"><div class="kpi-chip"><span>Total Records</span><strong>${records.length}</strong></div><div class="kpi-chip"><span>Gross Billed Value</span><strong>${escapeHtml(formatBillingCurrency(totalAmountMinor))}</strong></div><div class="kpi-chip"><span>Settled (PAID)</span><strong>${paidCount}</strong></div><div class="kpi-chip"><span>Overdue Invoices</span><strong>${overdueCount}</strong></div></div>
-<table><thead><tr><th style="width: 11%;">Invoice No</th><th style="width: 21%;">Library Name</th><th style="width: 13%;">Branch</th><th style="width: 9%;">Plan</th><th style="width: 8%;">Cycle</th><th style="width: 10%;">Amount</th><th style="width: 9%;">Status</th><th style="width: 9%;">Method</th><th style="width: 10%;">Date</th></tr></thead>
-<tbody>${records.map((r) => `<tr><td><strong>${escapeHtml(r.invoiceNumber)}</strong></td><td>${escapeHtml(r.libraryName)}</td><td>${escapeHtml(r.branchName)}</td><td>${escapeHtml(r.planName)}</td><td>${escapeHtml(r.billingCycle)}</td><td>${escapeHtml(formatBillingCurrency(r.amountMinor))}</td><td><span class="badge ${r.paymentStatus === 'PAID' ? 'badge-paid' : r.paymentStatus === 'OVERDUE' ? 'badge-overdue' : 'badge-pending'}">${escapeHtml(r.paymentStatus)}</span></td><td>${escapeHtml(r.paymentMethod)}</td><td>${escapeHtml(r.invoiceDate)}</td></tr>`).join('')}</tbody></table>
+<div class="kpi-strip"><div class="kpi-chip"><span>Total Records</span><strong>${records.length}</strong></div><div class="kpi-chip"><span>Gross Billed Value</span><strong>${escapeHtml(formatBillingCurrency(totalAmountMinor, currency, locale))}</strong></div><div class="kpi-chip"><span>Settled (PAID)</span><strong>${paidCount}</strong></div><div class="kpi-chip"><span>Overdue Invoices</span><strong>${overdueCount}</strong></div></div>
+<table><thead><tr><th scope="col" style="width: 11%;">Invoice No</th><th scope="col" style="width: 21%;">Library Name</th><th scope="col" style="width: 13%;">Branch</th><th scope="col" style="width: 9%;">Plan</th><th scope="col" style="width: 8%;">Cycle</th><th scope="col" style="width: 10%;">Amount</th><th scope="col" style="width: 9%;">Status</th><th scope="col" style="width: 9%;">Method</th><th scope="col" style="width: 10%;">Date</th></tr></thead>
+<tbody>${records.map((r) => `<tr><td><strong>${escapeHtml(r.invoiceNumber)}</strong></td><td>${escapeHtml(r.libraryName)}</td><td>${escapeHtml(r.branchName)}</td><td>${escapeHtml(r.planName)}</td><td>${escapeHtml(r.billingCycle)}</td><td>${escapeHtml(formatBillingCurrency(r.amountMinor, currency, locale))}</td><td><span class="badge ${r.paymentStatus === 'PAID' ? 'badge-paid' : r.paymentStatus === 'OVERDUE' ? 'badge-overdue' : 'badge-pending'}">${escapeHtml(r.paymentStatus)}</span></td><td>${escapeHtml(r.paymentMethod)}</td><td>${escapeHtml(r.invoiceDate)}</td></tr>`).join('')}</tbody></table>
 <div style="margin-top: 10px; font-size: 8px; color: rgb(148, 163, 184); display: flex; justify-content: space-between; border-top: 1px solid rgb(226, 232, 240); padding-top: 4px;"><span>Smart Library SaaS System · SuperAdmin Financial Reports</span><span>Confidential — Internal System Output</span></div>
 <script>window.onload = function() { window.print(); }</script></body></html>`.trim();
 

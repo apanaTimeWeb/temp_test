@@ -2,6 +2,7 @@
 
 import AdminCommunicationWhatsappLogsFilterBar from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsFilterBar';
 import AdminCommunicationWhatsappLogsKpis from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsKpis';
+import AdminCommunicationWhatsappLogsMobileCards from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsMobileCards';
 import { buildAdminCommunicationWhatsappLogColumns } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsTableColumns';
 import AdminCommunicationWhatsappLogsViewModal from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsViewModal';
 import { useAdminCommunicationWhatsappLogsData } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/hooks/useAdminCommunicationWhatsappLogsData';
@@ -18,8 +19,7 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { displayValue } from '@/lib/display_value';
-import { AlertTriangle, CheckCircle2, Download, Eye, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -68,21 +68,23 @@ export function AdminCommunicationWhatsappLogsPage() {
   const setUrlTablePage0 = useCallback((p: number) => setUrlTablePage(String(p)), [setUrlTablePage]);
 
   useEffect(() => {
+    if (searchInput === search) return;
     const handler = setTimeout(() => {
       setSearch(searchInput);
       setUrlTablePage0(0);
     }, 300);
     return () => clearTimeout(handler);
-  }, [searchInput, setSearch, setUrlTablePage0]);
+  }, [searchInput, search, setSearch, setUrlTablePage0]);
 
   const branchFilteredLogs = useMemo(() => {
     if (isAllBranches || !selectedBranch) return logs;
     return logs.filter(
       (l) =>
-        (l.branchId && l.branchId === selectedBranch.id) ||
-        !l.branch ||
-        l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-        selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
+        l.branchId
+          ? l.branchId === selectedBranch.id
+          : !l.branch ||
+            l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
+            selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
     );
   }, [isAllBranches, selectedBranch, logs]);
 
@@ -107,8 +109,10 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(text);
-      showToast(t('WHATSAPP_COPIED_TOAST'));
+      void navigator.clipboard
+        .writeText(text)
+        .then(() => showToast(t('WHATSAPP_COPIED_TOAST')))
+        .catch(() => undefined);
     }
   };
 
@@ -149,7 +153,7 @@ export function AdminCommunicationWhatsappLogsPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('WHATSAPP_RETRY_BTN')}</span>
@@ -195,7 +199,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             type="button"
             data-testid="admin_communication-export-csv-btn"
             onClick={handleExportCsv}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
           >
             <Download size={14} className="text-text-secondary" />
             <span>{t('WHATSAPP_EXPORT_CSV')}</span>
@@ -204,7 +208,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             type="button"
             data-testid="admin_communication-export-excel-btn"
             onClick={handleExportExcel}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
           >
             <FileSpreadsheet size={14} />
             <span>{t('WHATSAPP_EXPORT_EXCEL')}</span>
@@ -251,7 +255,7 @@ export function AdminCommunicationWhatsappLogsPage() {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
               >
                 <RotateCcw size={14} />
                 <span>{t('WHATSAPP_RESET_FILTERS')}</span>
@@ -260,43 +264,11 @@ export function AdminCommunicationWhatsappLogsPage() {
           </div>
         ) : (
           <>
-            <div className="space-y-3 md:hidden" aria-label={t('WHATSAPP_MOBILE_CARD_LIST_ARIA')}>
-              {visibleLogs.map((log) => (
-                <article key={log.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-text-primary truncate">{displayValue(log.student)}</p>
-                      <p className="text-xs font-mono text-success-text">{displayValue(log.phone)}</p>
-                    </div>
-                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                      log.status === 'Delivered'
-                        ? 'border-success bg-success-bg text-success-text'
-                        : log.status === 'Failed'
-                          ? 'border-danger bg-danger-bg text-danger-text'
-                          : log.status === 'Pending'
-                            ? 'border-warning bg-warning-bg text-warning-text'
-                            : 'border-info bg-info-bg text-info-text'
-                    }`}>
-                      {log.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-text-secondary line-clamp-2">{displayValue(log.message)}</p>
-                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs">
-                    <span className="font-mono text-text-secondary">{displayValue(log.dateTime)}</span>
-                    <div className="flex items-center gap-1.5">
-                      <button type="button" onClick={() => setViewLog(log)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover">
-                        <Eye size={14} aria-hidden="true" /><span>{t('WHATSAPP_VIEW_SHORT')}</span>
-                      </button>
-                      {log.status === 'Failed' && (
-                        <button type="button" onClick={() => handleRetry(log.id)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90">
-                          <RotateCcw size={14} aria-hidden="true" /><span>{t('WHATSAPP_RETRY_BTN')}</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <AdminCommunicationWhatsappLogsMobileCards
+              logs={visibleLogs}
+              onView={setViewLog}
+              onRetry={handleRetry}
+            />
             <div className="hidden md:block min-w-0 overflow-x-auto rounded-xl border border-border bg-surface">
               <DataGrid rowData={visibleLogs} columnDefs={colDefs} rowHeight={48} pagination={true} pageSize={10} page={urlTablePage0} onPageChange={setUrlTablePage0} />
             </div>

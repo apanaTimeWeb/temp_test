@@ -94,7 +94,7 @@ export const ManagerDashboardOverviewDataSchema = z.object({
     z.object({
       name: z.string().trim().min(1),
       smartId: z.string().trim().min(1),
-      shift: z.enum(['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day']),
+      shift: z.string().trim().min(1),
     }),
   ),
   recentEnquiries: z.array(

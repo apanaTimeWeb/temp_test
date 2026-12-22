@@ -11,6 +11,7 @@ import {
   requestUsageReportExport,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
 import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
+import { readUsageReportsCacheScope } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsScope';
 import type {
   ExportFormatType,
   SuperadminAnalyticsUsageReportsFilters,
@@ -26,6 +27,8 @@ export function useSuperadminAnalyticsUsageReports() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const exportIntentRef = useRef<{ signature: string; key: string } | null>(null);
+  const cacheScope = useMemo(() => readUsageReportsCacheScope(), []);
 
   useEffect(() => {
     return () => {
@@ -54,11 +57,14 @@ export function useSuperadminAnalyticsUsageReports() {
   );
 
   const { data: response, isPending, isFetching, isError, error, refetch } = useQuery({
-    queryKey: SUPERADMIN_USAGE_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
+    queryKey: SUPERADMIN_USAGE_REPORTS_QUERY_KEYS.scopedOverview(
+      cacheScope,
+      queryFilters as unknown as Record<string, unknown>,
+    ),
     queryFn: async () => {
       const res = await fetchUsageReportsOverview(filters);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load usage reports');
+        throw new Error('Failed to load usage reports');
       }
       return res;
     },
@@ -74,21 +80,37 @@ export function useSuperadminAnalyticsUsageReports() {
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
   }, []);
 
+  const handleSortChange = useCallback((sortBy: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      sortBy,
+      sortOrder: prev.sortBy === sortBy && prev.sortOrder === 'desc' ? 'asc' : 'desc',
+      page: 1,
+    }));
+  }, []);
+
   const resetFilters = useCallback(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
     setFilters(DEFAULT_USAGE_REPORTS_FILTERS);
     setSearchInput('');
   }, []);
 
   const exportMutation = useMutation({
     mutationFn: async (format: ExportFormatType) => {
-      const res = await requestUsageReportExport({
-        format,
-        filters,
-        idempotencyKey: createIdempotencyKey(),
-      });
+      const signature = JSON.stringify({ format, filters });
+      const idempotencyKey =
+        exportIntentRef.current?.signature === signature
+          ? exportIntentRef.current.key
+          : createIdempotencyKey();
+      exportIntentRef.current = { signature, key: idempotencyKey };
+      const res = await requestUsageReportExport({ format, filters, idempotencyKey });
       if (!res.success) {
-        throw new Error(res.message || 'Failed to export usage report');
+        throw new Error('Failed to export usage report');
       }
+      exportIntentRef.current = null;
       return res;
     },
   });
@@ -106,6 +128,7 @@ export function useSuperadminAnalyticsUsageReports() {
     searchInput,
     setSearchInput,
     handleSearchChange,
+    handleSortChange,
     updateFilter,
     resetFilters,
     reportData,

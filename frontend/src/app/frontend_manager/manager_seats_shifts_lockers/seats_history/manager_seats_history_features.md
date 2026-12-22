@@ -22,8 +22,8 @@ Non-scope: backend implementation, backend authorization enforcement, database p
 
 - Primary sidebar destination: **Seat History**.
 - Canonical entry: `/frontend_manager/manager_seats_shifts_lockers/seats_history`.
-- URL builder: `config/manager_seats_history.url_config.ts` (`MANAGER_SEAT_HISTORY_ROUTES.root`).
-- Canonical route: `/frontend_manager/manager_seats_shifts_lockers/seats_matrix?view=seat_history`.
+- URL builder: `config/manager_seats_history.url_config.ts` (`MANAGER_SEATS_HISTORY_ROUTES.root`).
+- Canonical route: `/frontend_manager/manager_seats_shifts_lockers/seats_history`.
 - Compatibility: legacy owner roots are not included as active route owners in this release. The active feature implementation is owned by this canonical leaf; callers must use its canonical route.
 - View contract: this module's Main renders its assigned primary view; the canonical sidebar does not route to sibling destinations through this module.
 
@@ -45,17 +45,13 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-- `manager_seat_history_api/ManagerSeatsHistoryApi.ts` exports: `fetchManagerSeatHistorySeatMatrix`, `fetchManagerSeatHistoryLockerMatrix`, `fetchManagerSeatHistoryAllocations`, `fetchManagerSeatsHistory`.
-
+- `api/manager_seats_history.api.ts` exports: `fetchManagerSeatsHistory`.
+- Verified backend endpoint (`ManagerSeatsHistoryQueryController`, read-only): `GET /api/v1/manager/seats/history` (`MANAGER_SEATS_HISTORY_API.HISTORY`).
 - Exact URL config source: `config/manager_seats_history.url_config.ts`.
-- If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
-- Request/response validation is defined only where the module schemas and API source provide concrete shapes.
+- Request/response validation uses Zod record parsing inside `api/manager_seats_history.api.ts` and failure envelopes log metadata via `@/lib/logger` without leaking raw backend messages.
 
 Observed API files and exports:
-- `api/ManagerSeatsHistoryApi.ts: fetchManagerSeatHistorySeatMatrix`
-- `api/ManagerSeatsHistoryApi.ts: fetchManagerSeatHistoryLockerMatrix`
-- `api/ManagerSeatsHistoryApi.ts: fetchManagerSeatHistoryAllocations`
-- `api/ManagerSeatsHistoryApi.ts: fetchManagerSeatsHistory`
+- `api/manager_seats_history.api.ts: fetchManagerSeatsHistory`
 
 Only API behavior supported by current source artifacts is described. Backend correctness is not inferred.
 
@@ -282,4 +278,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 33):** Extracted `ManagerSeatsHistoryFormatting.ts` (`SeatsHistoryApiError`, `formatHistoryLocalIsoDate()`, `resolveHistoryErrorKey()`), replaced all 3 raw `throw new Error` calls in `manager_seats_history.api.ts`, removed all 4 FE UTC slices (`AuditModal`, `Client`), added 6 symmetric EN/HI error keys (`340/340`), wired localized error rendering in `Client.tsx`, added helper regression assertions, and hardened BE `runHistOp()` (`22P02` → `400`) + `ADR-003`. Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

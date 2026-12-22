@@ -52,10 +52,10 @@ export function AdminMembersDirectoryDetailProfileTab({
         </div>
 
         <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 shadow-card">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-bg text-purple border border-border"><CreditCard size={18} aria-hidden="true" /></div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-bg text-purple-text border border-border"><CreditCard size={18} aria-hidden="true" /></div>
           <div className="min-w-0">
             <p className="text-xs uppercase font-medium text-text-secondary">Subscription Plan</p>
-            <p className="text-sm font-semibold text-purple mt-0.5">{displayValue(member.plan)}</p>
+            <p className="text-sm font-semibold text-purple-text mt-0.5">{displayValue(member.plan)}</p>
             <p className="text-xs text-text-secondary mt-0.5">Expiry: {expiryDate}</p>
           </div>
         </div>
@@ -89,14 +89,14 @@ export function AdminMembersDirectoryDetailProfileTab({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-3 shadow-card">
           <div className="flex items-center justify-between border-b border-border pb-2 gap-2">
-            <h4 className="font-bold text-primary flex items-center gap-2 text-sm"><Armchair size={16} aria-hidden="true" /> Seat &amp; Shift Allotment</h4>
-            <span className="font-mono text-xs font-bold text-primary bg-primary-subtle border border-border-focus px-2 py-0.5 rounded">
+            <h4 className="font-bold text-primary-text flex items-center gap-2 text-sm"><Armchair size={16} aria-hidden="true" /> Seat &amp; Shift Allotment</h4>
+            <span className="font-mono text-xs font-bold text-primary-text bg-primary-subtle border border-border-focus px-2 py-0.5 rounded">
               {member.seat ? `Seat ${member.seat}` : 'Unassigned'}
             </span>
           </div>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2">
-              <span className="text-text-secondary flex items-center gap-1.5"><Armchair size={14} className="text-primary" aria-hidden="true" /> Assigned Seat:</span>
+              <span className="text-text-secondary flex items-center gap-1.5"><Armchair size={14} className="text-primary-text" aria-hidden="true" /> Assigned Seat:</span>
               <span className="font-semibold text-text-primary">{member.seat ? `Seat ${member.seat}` : '—'}</span>
             </div>
             <div className="flex justify-between items-center gap-2">
@@ -104,7 +104,7 @@ export function AdminMembersDirectoryDetailProfileTab({
               <span className="font-semibold text-text-primary">{displayValue(member.shift)}</span>
             </div>
             <div className="flex justify-between items-center gap-2">
-              <span className="text-text-secondary flex items-center gap-1.5"><Lock size={14} className="text-purple" aria-hidden="true" /> Locker:</span>
+              <span className="text-text-secondary flex items-center gap-1.5"><Lock size={14} className="text-purple-text" aria-hidden="true" /> Locker:</span>
               <span className="font-medium text-text-primary">{displayValue(member.locker)}</span>
             </div>
           </div>
@@ -113,7 +113,7 @@ export function AdminMembersDirectoryDetailProfileTab({
         <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border space-y-3 shadow-card flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-border pb-2 gap-2 mb-3">
-              <h4 className="font-bold text-primary flex items-center gap-2 text-sm"><ShieldCheck size={16} className="text-success-text" aria-hidden="true" /> Ledger &amp; Records</h4>
+              <h4 className="font-bold text-primary-text flex items-center gap-2 text-sm"><ShieldCheck size={16} className="text-success-text" aria-hidden="true" /> Ledger &amp; Records</h4>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between items-center gap-2"><span className="text-text-secondary">Consecutive Absent Days:</span><span className="font-semibold text-text-primary font-mono">{member.consecutiveAbsent ?? 0}</span></div>
@@ -121,10 +121,10 @@ export function AdminMembersDirectoryDetailProfileTab({
             </div>
           </div>
           <div className="pt-3 border-t border-border flex flex-wrap gap-3">
-            <button type="button" onClick={() => onSelectTab?.('paymentHistory')} className="text-xs text-primary hover:underline font-semibold inline-flex items-center gap-1">
+            <button type="button" onClick={() => onSelectTab?.('paymentHistory')} className="text-xs text-primary-text hover:underline font-semibold inline-flex items-center gap-1">
               <FileText size={12} aria-hidden="true" /> View Payment Ledger <ExternalLink size={12} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => onSelectTab?.('activityHistory')} className="text-xs text-primary hover:underline font-semibold inline-flex items-center gap-1">
+            <button type="button" onClick={() => onSelectTab?.('activityHistory')} className="text-xs text-primary-text hover:underline font-semibold inline-flex items-center gap-1">
               <span>View Audit Trail</span> <ExternalLink size={12} aria-hidden="true" />
             </button>
           </div>

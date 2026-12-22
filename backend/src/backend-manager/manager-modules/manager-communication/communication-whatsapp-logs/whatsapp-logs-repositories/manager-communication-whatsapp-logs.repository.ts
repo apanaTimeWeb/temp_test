@@ -1,122 +1,110 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager WhatsApp delivery logs (admin_whatsapp_logs).
-// FLOW: ManagerCommunicationWhatsappLogsService -> ManagerCommunicationWhatsappLogsRepository -> PostgreSQL (admin_whatsapp_logs, admin_members)
+// RESPONSIBILITY: Parameterized SQL write repository for re-queueing WhatsApp delivery logs with locking, audit, and outbox.
+// FLOW: service -> ManagerCommunicationWhatsappLogsRepository -> PostgreSQL (admin_whatsapp_logs, audit_logs, outbox_events)
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerCommunicationWhatsappLogsNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+import {
+  ManagerCommunicationWhatsappLogsForbiddenException,
+  ManagerCommunicationWhatsappLogsNotFoundException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+import { ManagerCommunicationWhatsappLogsMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs.mapper.js';
+import {
+  recordWhatsappResendAuditAndOutbox,
+  WHATSAPP_LOG_SELECT_COLUMNS,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
-import type { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
+import type {
+  ManagerWhatsappLogRow,
+  ManagerWhatsappLogsActorContext,
+  ManagerWhatsappLogSourceRow,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-communication-whatsapp-logs.repository implementation.
+ * [Scope: TENANT_DB] manager-communication-whatsapp-logs write repository.
  */
 @Injectable()
 export class ManagerCommunicationWhatsappLogsRepository {
-  async listLogs(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerWhatsappLogsQueryDto,
-  ): Promise<ManagerWhatsappLogDomain[]> {
-    const params: unknown[] = [libraryId];
-    let where = `w.library_id = $1::uuid AND w.deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND w.branch_id = $${params.length}::uuid`;
-    }
-    if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      where += ` AND w.status = $${params.length}`;
-    }
-    if (query.search?.trim()) {
-      params.push(`%${query.search.trim()}%`);
-      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) OR w.recipient_phone LIKE $${params.length})`;
-    }
-
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        w.id, w.branch_id AS "branchId", w.member_id AS "memberId",
-        m.name AS "studentName", w.template_id AS "templateId",
-        w.recipient_phone AS "recipientPhone", w.status,
-        w.message_type AS "messageType", w.dispatch_mode AS "dispatchMode",
-        w.message_content AS "messageContent", w.error_message AS "errorMessage",
-        w.created_at::text AS "createdAt"
-       FROM public.admin_whatsapp_logs w
-       LEFT JOIN public.admin_members m ON m.id = w.member_id AND m.library_id = w.library_id AND m.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY w.created_at DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ManagerWhatsappLogDomain[];
-
-    return rows;
-  }
-
   async resendMessage(
     manager: EntityManager,
     libraryId: string,
     id: string,
+    actor: ManagerWhatsappLogsActorContext,
   ): Promise<ManagerWhatsappLogDomain> {
-    const existing = (await manager.query(
-      `SELECT branch_id, member_id, template_id, recipient_phone, message_type, dispatch_mode, message_content
+    const locked = (await manager.query(
+      `SELECT id, branch_id, member_id, template_id, recipient_phone,
+              status::text AS status, message_type, dispatch_mode, message_content, revision
          FROM public.admin_whatsapp_logs
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
       [libraryId, id],
-    )) as Array<{
-      branch_id: string;
-      member_id: string | null;
-      template_id: string | null;
-      recipient_phone: string;
-      message_type: string;
-      dispatch_mode: string;
-      message_content: string;
-    }>;
+    )) as ManagerWhatsappLogSourceRow[];
 
-    const src = existing[0];
-    if (!src) throw new ManagerCommunicationWhatsappLogsNotFoundException('WhatsApp log entry not found');
+    const src = locked[0];
+    if (!src) {
+      throw new ManagerCommunicationWhatsappLogsNotFoundException('WhatsApp log entry not found');
+    }
+    if (actor.actorBranchId && src.branch_id.toLowerCase() !== actor.actorBranchId.toLowerCase()) {
+      throw new ManagerCommunicationWhatsappLogsForbiddenException('Cross-branch WhatsApp log resend denied');
+    }
 
     const newId = randomUUID();
+    const recipientPhone = src.recipient_phone.slice(0, 32);
+    const messageType = (src.message_type ?? 'notice').slice(0, 32);
+    const dispatchMode = (src.dispatch_mode ?? 'AUTO_API_SINGLE').slice(0, 32);
+
     await manager.query(
       `INSERT INTO public.admin_whatsapp_logs (
-        id, library_id, branch_id, member_id, template_id, recipient_phone,
-        status, message_type, dispatch_mode, message_content
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6, 'QUEUED', $7, $8, $9)`,
+         id, library_id, branch_id, member_id, template_id, recipient_phone,
+         status, message_type, dispatch_mode, message_content, revision
+       ) VALUES (
+         $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6,
+         'QUEUED'::public.admin_whatsapp_logs_status_enum, $7, $8, $9, 0
+       )`,
       [
         newId,
         libraryId,
         src.branch_id,
         src.member_id,
         src.template_id,
-        src.recipient_phone,
-        src.message_type,
-        src.dispatch_mode,
-        src.message_content,
+        recipientPhone,
+        messageType,
+        dispatchMode,
+        src.message_content ?? '',
       ],
     );
 
     const createdRows = (await manager.query(
-      `SELECT
-        w.id, w.branch_id AS "branchId", w.member_id AS "memberId",
-        m.name AS "studentName", w.template_id AS "templateId",
-        w.recipient_phone AS "recipientPhone", w.status,
-        w.message_type AS "messageType", w.dispatch_mode AS "dispatchMode",
-        w.message_content AS "messageContent", w.error_message AS "errorMessage",
-        w.created_at::text AS "createdAt"
-       FROM public.admin_whatsapp_logs w
-       LEFT JOIN public.admin_members m ON m.id = w.member_id AND m.library_id = w.library_id AND m.deleted_at IS NULL
-      WHERE w.library_id = $1::uuid AND w.id = $2::uuid AND w.deleted_at IS NULL`,
+      `SELECT ${WHATSAPP_LOG_SELECT_COLUMNS}
+         FROM public.admin_whatsapp_logs w
+         LEFT JOIN public.admin_members m
+           ON m.id = w.member_id
+          AND m.library_id = w.library_id
+          AND m.branch_id = w.branch_id
+          AND m.deleted_at IS NULL
+        WHERE w.library_id = $1::uuid AND w.id = $2::uuid AND w.deleted_at IS NULL`,
       [libraryId, newId],
-    )) as ManagerWhatsappLogDomain[];
+    )) as ManagerWhatsappLogRow[];
+
     const created = createdRows[0];
-    if (!created) throw new ManagerCommunicationWhatsappLogsNotFoundException('Re-queued WhatsApp log entry not found');
-    return created;
+    if (!created) {
+      throw new ManagerCommunicationWhatsappLogsNotFoundException('Re-queued WhatsApp log entry not found');
+    }
+
+    await recordWhatsappResendAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      branchId: src.branch_id,
+      sourceLogId: src.id,
+      newLogId: newId,
+      recipientPhone,
+      messageType,
+      dispatchMode,
+    });
+
+    return ManagerCommunicationWhatsappLogsMapper.toDomain(created);
   }
 }

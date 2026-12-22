@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Manager - manager-navigation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "MANAGER_JWT",
+      "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "navigation-shell",
+      "item": [
+        {
+          "name": "GET /api/v1/manager/navigation/notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/navigation/notifications?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "navigation",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/v1/manager/navigation/notifications/:id/read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/navigation/notifications/:id/read",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "navigation",
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/navigation/notifications/clear-all",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/navigation/notifications/clear-all",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "navigation",
+                "notifications",
+                "clear-all"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/manager/navigation/profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/navigation/profile",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "navigation",
+                "profile"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

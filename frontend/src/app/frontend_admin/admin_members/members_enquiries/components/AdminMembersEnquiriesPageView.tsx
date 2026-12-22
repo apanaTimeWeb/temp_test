@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import AdminEnquiriesEnquiryKanbanCard from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminEnquiriesEnquiryKanbanCard';
 import AdminMembersEnquiriesBulkWhatsAppModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesBulkWhatsAppModal';
 import AdminMembersEnquiriesDetailModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesDetailModal';
@@ -9,12 +10,12 @@ import {
 } from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesHeaderKpis';
 import AdminMembersEnquiriesImportModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesImportModal';
 import AdminEnquiriesTable from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesTable';
+import { ADMIN_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import {
   ADMIN_ENQUIRIES_ENQUIRY_DOT_CLASSES,
   ADMIN_ENQUIRIES_ENQUIRY_KANBAN_COLUMNS,
   ADMIN_ENQUIRIES_ENQUIRY_STATUS_FILTERS,
-  ADMIN_ENQUIRIES_URLS,
-} from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
+} from '@/app/frontend_admin/admin_members/members_enquiries/constants/admin_members_enquiries.constants';
 import useEnquiriesPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
 import type { Enquiry } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type { AdminEnquiriesEnquiryKanbanCardProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
@@ -28,7 +29,7 @@ import { Download, FileSpreadsheet, LayoutGrid, List, Mail, MessageSquare, MoreH
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export { AdminEnquiriesEnquiryKanbanCard };
 export type { AdminEnquiriesEnquiryKanbanCardProps };
@@ -49,7 +50,7 @@ export default function AdminEnquiriesPageView() {
       const saved = await importEnquiries(newLeads);
       toast.success(`Successfully imported ${saved.length} enquiry leads.`, { id: 'admin-enquiries-import-success' });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to import enquiry leads', { id: 'admin-enquiries-import-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to import enquiry leads', { id: 'admin-enquiries-import-error' });
     }
   };
 
@@ -135,13 +136,13 @@ export default function AdminEnquiriesPageView() {
 
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="relative min-w-0 flex-1 sm:max-w-sm">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" strokeWidth={2} aria-hidden="true" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_ARIA')}
               disabled={false}
-              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -150,7 +151,7 @@ export default function AdminEnquiriesPageView() {
           <select
             data-testid="admin_enquiries-AdminEnquiriesPageView-control-009"
             aria-label={t('FILTER_ARIA')}
-            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -162,7 +163,7 @@ export default function AdminEnquiriesPageView() {
             <button
               type="button"
               data-testid="admin_enquiries-AdminEnquiriesPageView-control-001"
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${view === 'kanban' ? 'bg-primary text-on-primary shadow-card' : 'text-primary hover:bg-surface-hover'}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${view === 'kanban' ? 'bg-primary text-on-primary shadow-card' : 'text-primary-text hover:bg-surface-hover'}`}
               onClick={() => setView('kanban')}
               title={t('KANBAN_TITLE')}
               aria-label={t('KANBAN_SWITCH')}
@@ -173,7 +174,7 @@ export default function AdminEnquiriesPageView() {
             <button
               type="button"
               data-testid="admin_enquiries-AdminEnquiriesPageView-control-002"
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${view === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-primary hover:bg-surface-hover'}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${view === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-primary-text hover:bg-surface-hover'}`}
               onClick={() => setView('table')}
               title={t('TABLE_TITLE')}
               aria-label={t('TABLE_SWITCH')}
@@ -184,8 +185,8 @@ export default function AdminEnquiriesPageView() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href={ADMIN_ENQUIRIES_URLS.ROUTE_ENQUIRIES_ADD}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.ADD}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Plus size={14} strokeWidth={2.2} aria-hidden="true" /> {t('ADD_ENQUIRY')}
             </Link>
@@ -198,7 +199,7 @@ export default function AdminEnquiriesPageView() {
             <button className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /> Excel
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
               <Printer size={14} strokeWidth={2} aria-hidden="true" /> {t('PRINT')}
             </button>
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-006" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('WHATSAPP_TITLE')} onClick={() => setIsBulkWhatsAppOpen(true)}>
@@ -210,7 +211,7 @@ export default function AdminEnquiriesPageView() {
 
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof Error ? error.message : 'Failed to load enquiries'}</span>
+            <span>{error instanceof ApiResponseError ? error.message : 'Failed to load enquiries'}</span>
             <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
               Retry
             </button>
@@ -236,9 +237,9 @@ export default function AdminEnquiriesPageView() {
                       <div className="flex min-w-0 items-center gap-2">
                         <span className={`h-2 w-2 shrink-0 rounded-full bg-primary ${ADMIN_ENQUIRIES_ENQUIRY_DOT_CLASSES[col.id]}`} />
                         <span className="truncate text-xs font-bold text-text-primary uppercase tracking-wider">{statusLabel(col.label)}</span>
-                        <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-micro font-bold text-text-secondary border border-border">{cards.length}</span>
+                        <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-xs font-bold text-text-secondary border border-border">{cards.length}</span>
                       </div>
-                      <button type="button" data-testid="admin_enquiries-AdminEnquiriesPageView-control-013" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40" title={t('COLUMN_ACTIONS_UNAVAILABLE')} aria-label={t('COLUMN_OPTIONS')} disabled>
+                      <button type="button" data-testid="admin_enquiries-AdminEnquiriesPageView-control-013" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40" title={t('COLUMN_ACTIONS_UNAVAILABLE')} aria-label={t('COLUMN_OPTIONS')} disabled>
                         <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
                       </button>
                     </div>
@@ -247,7 +248,7 @@ export default function AdminEnquiriesPageView() {
                         <div data-testid="admin_enquiries-AdminEnquiriesPageView-state-014" className="rounded-xl border border-dashed border-border p-4 text-center">
                           <PhoneCall size={18} strokeWidth={2} className="mx-auto text-text-disabled mb-2" aria-hidden="true" />
                           <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-015" className="text-xs font-medium text-text-primary">{t('NO_STATUS_LEADS', { status: statusLabel(col.label) })}</p>
-                          <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-016" className="mt-1 text-micro text-text-secondary">{t('LEADS_MOVE_HINT', { status: statusLabel(col.label) })}</p>
+                          <p data-testid="admin_enquiries-AdminEnquiriesPageView-state-016" className="mt-1 text-xs text-text-secondary">{t('LEADS_MOVE_HINT', { status: statusLabel(col.label) })}</p>
                         </div>
                       ) : (
                         cards.map((enq) => <AdminEnquiriesEnquiryKanbanCard key={enq.id} enq={enq} colClass={col.cardClass} onClick={() => setSelectedEnquiryModal(enq)} />)
@@ -269,7 +270,7 @@ export default function AdminEnquiriesPageView() {
         isOpen={Boolean(selectedEnquiryModal)}
         onClose={() => setSelectedEnquiryModal(null)}
         enquiry={selectedEnquiryModal}
-        onNavigateFullPage={(id) => { setSelectedEnquiryModal(null); router.push(ADMIN_ENQUIRIES_URLS.ENQUIRY_DETAIL(id)); }}
+        onNavigateFullPage={(id) => { setSelectedEnquiryModal(null); router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.DETAIL(id)); }}
       />
       <AdminMembersEnquiriesBulkWhatsAppModal isOpen={isBulkWhatsAppOpen} onClose={() => setIsBulkWhatsAppOpen(false)} enquiries={timeFiltered} />
       <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} defaultBranch="" />

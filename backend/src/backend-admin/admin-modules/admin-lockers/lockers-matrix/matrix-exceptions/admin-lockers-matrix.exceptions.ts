@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for lockers matrix.
-// FLOW: AdminLockersMatrixService -> AdminLockersMatrixValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions for lockers matrix with canonical errorCode and messageKey.
+// FLOW: AdminLockersMatrixService | repositories -> exceptions -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -7,35 +7,51 @@ import { ADMIN_LOCKERS_MATRIX_ERRORS } from '@/backend-admin/admin-modules/admin
 
 export class AdminLockersMatrixValidationException extends HttpException {
   readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.VALIDATION_FAILED.errorCode;
-  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
-    super({ error: ADMIN_LOCKERS_MATRIX_ERRORS.VALIDATION_FAILED.error, errorCode: ADMIN_LOCKERS_MATRIX_ERRORS.VALIDATION_FAILED.errorCode, message: detail ?? ADMIN_LOCKERS_MATRIX_ERRORS.VALIDATION_FAILED.messageKey, ...(fieldErrors ? { fieldErrors } : {}) }, HttpStatus.BAD_REQUEST);
+  constructor(detail?: string, validationErrors?: Array<{ field: string; message: string }>) {
+    const spec = ADMIN_LOCKERS_MATRIX_ERRORS.VALIDATION_FAILED;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey, ...(validationErrors && validationErrors.length > 0 ? { validationErrors } : {}) },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class AdminLockersMatrixUnauthorizedException extends HttpException {
+  readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.UNAUTHORIZED.errorCode;
+  constructor(detail?: string) {
+    const spec = ADMIN_LOCKERS_MATRIX_ERRORS.UNAUTHORIZED;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.UNAUTHORIZED);
   }
 }
 
 export class AdminLockersMatrixNotFoundException extends HttpException {
   readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.NOT_FOUND.errorCode;
-  constructor() {
-    super({ error: ADMIN_LOCKERS_MATRIX_ERRORS.NOT_FOUND.error, errorCode: ADMIN_LOCKERS_MATRIX_ERRORS.NOT_FOUND.errorCode, message: 'ADMIN.LOCKERS_MATRIX.NOT_FOUND' }, HttpStatus.NOT_FOUND);
+  constructor(detail?: string) {
+    const spec = ADMIN_LOCKERS_MATRIX_ERRORS.NOT_FOUND;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.NOT_FOUND);
   }
 }
 
 export class AdminLockersMatrixConflictException extends HttpException {
   readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.CONFLICT.errorCode;
-  constructor() {
-    super({ error: ADMIN_LOCKERS_MATRIX_ERRORS.CONFLICT.error, errorCode: ADMIN_LOCKERS_MATRIX_ERRORS.CONFLICT.errorCode, message: 'ADMIN.LOCKERS_MATRIX.CONFLICT' }, HttpStatus.CONFLICT);
+  constructor(detail?: string) {
+    const spec = ADMIN_LOCKERS_MATRIX_ERRORS.CONFLICT;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.CONFLICT);
   }
 }
 
 export class AdminLockersMatrixDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {
-    super({ error: ADMIN_LOCKERS_MATRIX_ERRORS.DATABASE_UNAVAILABLE.error, errorCode: ADMIN_LOCKERS_MATRIX_ERRORS.DATABASE_UNAVAILABLE.errorCode, message: 'ADMIN.LOCKERS_MATRIX.DATABASE_UNAVAILABLE' }, HttpStatus.SERVICE_UNAVAILABLE);
+    const spec = ADMIN_LOCKERS_MATRIX_ERRORS.DATABASE_UNAVAILABLE;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey }, HttpStatus.SERVICE_UNAVAILABLE);
   }
 }
 
 export class AdminLockersMatrixTransactionFailedException extends HttpException {
   readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.TRANSACTION_FAILED.errorCode;
   constructor() {
-    super({ error: ADMIN_LOCKERS_MATRIX_ERRORS.TRANSACTION_FAILED.error, errorCode: ADMIN_LOCKERS_MATRIX_ERRORS.TRANSACTION_FAILED.errorCode, message: 'ADMIN.LOCKERS_MATRIX.TRANSACTION_FAILED' }, HttpStatus.INTERNAL_SERVER_ERROR);
+    const spec = ADMIN_LOCKERS_MATRIX_ERRORS.TRANSACTION_FAILED;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey }, HttpStatus.INTERNAL_SERVER_ERROR);
   }
 }

@@ -1,1 +1,4 @@
-{}
+{
+  "messages.branding_retrieved": "Branding settings retrieved successfully.",
+  "messages.branding_updated": "Branding settings updated successfully."
+}

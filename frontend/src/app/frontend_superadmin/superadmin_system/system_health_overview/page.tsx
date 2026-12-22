@@ -21,7 +21,7 @@ export default async function SuperadminSystemHealthOverviewRoutePage({ searchPa
   const tCopy = await getTranslations("SUPERADMIN_SYSTEM_HEALTH");
   return (
     <div className="min-w-0" data-feature-module="superadmin_system" data-feature-route="system_health_overview">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminSystemHealthOverviewScreen id={id} />
       </Suspense>
     </div>

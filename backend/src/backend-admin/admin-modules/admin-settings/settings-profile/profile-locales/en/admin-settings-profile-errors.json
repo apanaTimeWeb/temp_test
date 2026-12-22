@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_settings_profile": {
+      "validationFailed": "Invalid profile settings request payload.",
+      "unauthorized": "Authenticated actor ID is required.",
+      "notFound": "Profile session record not found.",
+      "conflict": "Profile settings conflict occurred.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "transactionFailed": "Profile settings operation could not be completed."
+    }
+  }
+}

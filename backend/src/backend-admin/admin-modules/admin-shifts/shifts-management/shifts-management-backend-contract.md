@@ -2,82 +2,13 @@
 
 Base path: `/api/v1/admin/shifts` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/shifts`
-- **Handler**: `AdminShiftsManagementCommandController.createShift` → `AdminShiftsManagementService.createShift()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminShiftsCreateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsUpdateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsManagementListQueryDto` (admin-shifts-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (4 routes)
+1. `GET /api/v1/admin/shifts` — `listShifts` (optional `x-library-id`, `branchId`, pagination, `?format=json|rag` envelope-preserving RAG, `m.status = 'ACTIVE'::public.admin_members_status_enum`, ordered `s.start_time ASC, s.name ASC, s.id ASC`).
+2. `POST /api/v1/admin/shifts` — `createShift` (`Idempotency-Key` required, verified actor `401`, branch ownership check `404`, `startTime !== endTime`, overnight shifts allowed, `audit_logs` + `outbox_events`).
+3. `PATCH /api/v1/admin/shifts/:id` — `updateShift` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE`, `startTime !== endTime`, `audit_logs` + `outbox_events`).
+4. `DELETE /api/v1/admin/shifts/:id` — `deleteShift` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE`, blocks active members `409`, soft-delete, `audit_logs` + `outbox_events`).
 
-### 2. `PATCH /api/v1/admin/shifts/:id`
-- **Handler**: `AdminShiftsManagementCommandController.updateShift` → `AdminShiftsManagementService.updateShift()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminShiftsCreateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsUpdateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsManagementListQueryDto` (admin-shifts-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 3. `DELETE /api/v1/admin/shifts/:id`
-- **Handler**: `AdminShiftsManagementCommandController.deleteShift` → `AdminShiftsManagementService.deleteShift()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminShiftsCreateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsUpdateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsManagementListQueryDto` (admin-shifts-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 4. `GET /api/v1/admin/shifts`
-- **Handler**: `AdminShiftsManagementQueryController.listShifts` → `AdminShiftsManagementService.listShifts()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminShiftsCreateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsUpdateRequestDto` (admin-shifts-management.dto.ts): fields not statically extractable
-  - `AdminShiftsManagementListQueryDto` (admin-shifts-management.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-## Emitted Domain Events
-### `ADMIN.SHIFTS_MANAGEMENT.CREATED`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `ADMIN.SHIFTS_MANAGEMENT.UPDATED`
-- Constant: `UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `ADMIN.SHIFTS_MANAGEMENT.DELETED`
-- Constant: `DELETED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Emitted Domain Events (`public.outbox_events`)
+- `ADMIN.SHIFTS_MANAGEMENT.CREATED`
+- `ADMIN.SHIFTS_MANAGEMENT.UPDATED`
+- `ADMIN.SHIFTS_MANAGEMENT.DELETED`

@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "forbidden": "Aapko communication notices manage karne ki anumati nahi hai.",
+    "validation_failed": "Communication notice data ya parameters galat hain.",
+    "not_found": "Communication notice nahi mila.",
+    "internal_error": "Abhi communication notice operation poora nahi ho pa raha hai.",
+    "empty_update": "Update ke liye kam se kam ek field zaroori hai."
+  }
+}

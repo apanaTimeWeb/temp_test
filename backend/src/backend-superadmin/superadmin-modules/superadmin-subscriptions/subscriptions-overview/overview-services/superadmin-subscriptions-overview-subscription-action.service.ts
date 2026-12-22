@@ -14,11 +14,13 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
 import { SuperadminSubscriptionsOverviewActionRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-action-request.dto.js';
 import {
+  SuperadminSubscriptionsOverviewConflictException,
   SuperadminSubscriptionsOverviewNotFoundException,
   SuperadminSubscriptionsOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.helpers.js';
 
 import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-command-response.dto.js';
 import type {
@@ -50,7 +52,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
     this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.ACTION);
     const parsed = SuperadminSubscriptionsOverviewActionRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminSubscriptionsOverviewValidationException(parsed.error.message);
+      throw new SuperadminSubscriptionsOverviewValidationException(
+        formatSafeValidationCode('SUBSCRIPTIONS.OVERVIEW.INVALID_ACTION', parsed.error.issues),
+      );
     }
 
     const input = parsed.data;
@@ -59,6 +63,14 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
       const existing = await this.repository.findById(input.subscriptionId);
       if (!existing) {
         throw new SuperadminSubscriptionsOverviewNotFoundException(input.subscriptionId);
+      }
+      if (
+        typeof input.expectedRevision === 'number' &&
+        input.expectedRevision !== existing.revision
+      ) {
+        throw new SuperadminSubscriptionsOverviewConflictException(
+          `SUBSCRIPTIONS.OVERVIEW.REVISION_MISMATCH:expected=${input.expectedRevision}:actual=${existing.revision}`,
+        );
       }
 
       const nextStatus = toLifecycleSubscriptionStatus(input.status);
@@ -120,6 +132,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
           operation: eventType,
           eventType,
           auditPayload,
+          expectedRevision: existing.revision,
         });
       } else {
         await this.repository.save(updated);

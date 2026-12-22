@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import { CheckCircle2, Info } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSuperadminFeaturesOverviewState } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewState';
 import { useSuperadminFeaturesOverviewConfirm } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewConfirm';
 import SuperadminFeaturesOverviewHeaderKpis from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewHeaderKpis';
@@ -13,8 +14,10 @@ import SuperadminFeaturesOverviewModuleCard from '@/app/frontend_superadmin/supe
 import SuperadminFeaturesOverviewMatrixTable from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewMatrixTable';
 import SuperadminFeaturesOverviewOverrideModal from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewOverrideModal';
 import SuperadminFeaturesOverviewConfirmModal from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewConfirmModal';
+import SuperadminFeaturesOverviewSectionBoundary from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewSectionBoundary';
 
 export default function SuperadminFeaturesOverviewPageClient() {
+  const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   const {
@@ -63,9 +66,9 @@ export default function SuperadminFeaturesOverviewPageClient() {
   // Guarded override deletion
   const handleDeleteOverride = (overrideId: string) => {
     requestConfirm({
-      title: 'Remove Custom Override',
-      message: 'This will restore default plan and platform governance rules for this library. Continue?',
-      confirmLabel: 'Remove Override',
+      title: t('confirm_remove_title'),
+      message: t('confirm_remove_message'),
+      confirmLabel: t('confirm_remove_label'),
       isDestructive: false,
       onConfirm: () => removeOverride(overrideId),
     });
@@ -80,24 +83,26 @@ export default function SuperadminFeaturesOverviewPageClient() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 p-3.5 rounded-2xl border border-border bg-card text-text-primary shadow-dialog flex items-center gap-3 text-xs motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-200"
+          className="fixed bottom-5 right-5 z-30 p-3.5 rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog flex items-center gap-3 text-xs motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-200"
         >
           {notification.type === 'success' ? (
-            <CheckCircle2 size={18} className="text-success-text shrink-0" />
+            <CheckCircle2 size={18} className="text-success-text shrink-0" aria-hidden="true" />
           ) : (
-            <Info size={18} className="text-info-text shrink-0" />
+            <Info size={18} className="text-info-text shrink-0" aria-hidden="true" />
           )}
           <span className="font-semibold">{notification.message}</span>
         </div>
       )}
 
       {/* Header and KPIs */}
-      <SuperadminFeaturesOverviewHeaderKpis
-        platformStates={platformStates}
-        overrides={overrides}
-        onRefresh={() => void refreshAll()}
-        isRefreshing={isRefreshing}
-      />
+      <SuperadminFeaturesOverviewSectionBoundary sectionName={t('boundary_kpis')}>
+        <SuperadminFeaturesOverviewHeaderKpis
+          platformStates={platformStates}
+          overrides={overrides}
+          onRefresh={() => void refreshAll()}
+          isRefreshing={isRefreshing}
+        />
+      </SuperadminFeaturesOverviewSectionBoundary>
 
       {loadError && (
         <SuperadminFeaturesOverviewErrorFallback
@@ -133,33 +138,35 @@ export default function SuperadminFeaturesOverviewPageClient() {
       />
 
       {/* View: Cards Grid or Matrix Table */}
-      {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredModules.map(({ module: mod, state, effective }) => (
-            <SuperadminFeaturesOverviewModuleCard
-              key={mod.id}
-              module={mod}
-              state={state}
-              effective={effective}
-              isGlobalScope={isGlobalScope}
-              onTogglePlatformDefault={handleTogglePlatform}
-              onToggleLibraryModule={toggleLibraryModule}
-              onResetLibraryModule={resetModuleOverride}
-              onOpenOverride={openOverrideModalForModule}
-            />
-          ))}
-        </div>
-      ) : (
-        <SuperadminFeaturesOverviewMatrixTable
-          items={filteredModules}
-          isGlobalScope={isGlobalScope}
-          onTogglePlatformDefault={handleTogglePlatform}
-          onTogglePlanEntitlement={togglePlanEntitlement}
-          onToggleLibraryModule={toggleLibraryModule}
-          onResetLibraryModule={resetModuleOverride}
-          onOpenOverride={openOverrideModalForModule}
-        />
-      )}
+      <SuperadminFeaturesOverviewSectionBoundary sectionName={t('boundary_catalog')}>
+        {viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredModules.map(({ module: mod, state, effective }) => (
+              <SuperadminFeaturesOverviewModuleCard
+                key={mod.id}
+                module={mod}
+                state={state}
+                effective={effective}
+                isGlobalScope={isGlobalScope}
+                onTogglePlatformDefault={handleTogglePlatform}
+                onToggleLibraryModule={toggleLibraryModule}
+                onResetLibraryModule={resetModuleOverride}
+                onOpenOverride={openOverrideModalForModule}
+              />
+            ))}
+          </div>
+        ) : (
+          <SuperadminFeaturesOverviewMatrixTable
+            items={filteredModules}
+            isGlobalScope={isGlobalScope}
+            onTogglePlatformDefault={handleTogglePlatform}
+            onTogglePlanEntitlement={togglePlanEntitlement}
+            onToggleLibraryModule={toggleLibraryModule}
+            onResetLibraryModule={resetModuleOverride}
+            onOpenOverride={openOverrideModalForModule}
+          />
+        )}
+      </SuperadminFeaturesOverviewSectionBoundary>
 
       {/* Modals */}
       {isOverrideModalOpen && targetModule && (

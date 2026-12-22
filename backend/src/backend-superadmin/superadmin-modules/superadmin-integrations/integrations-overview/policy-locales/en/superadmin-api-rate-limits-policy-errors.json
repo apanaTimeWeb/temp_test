@@ -1,3 +1,6 @@
 {
-  "structure_not_implemented": "This capability is not implemented."
+  "API_RATE_LIMITS.FORBIDDEN": "Insufficient API rate-limit policy permissions.",
+  "API_RATE_LIMITS.VALIDATION_FAILED": "Invalid API rate-limit policy request.",
+  "API_RATE_LIMITS.DUPLICATE_KEY": "API rate-limit policy already exists.",
+  "API_RATE_LIMITS.INTERNAL_ERROR": "API rate-limit policy persistence failed."
 }

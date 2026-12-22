@@ -50,7 +50,7 @@ export function AdminMembersDirectoryRenewalsTabView({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -79,7 +79,7 @@ export function AdminMembersDirectoryRenewalsTabView({
           <article key={`mobile-${renewal.member}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card">
             <h3 className="font-semibold text-text-primary">{renewal.member}</h3>
             <dl className="mt-2 grid gap-2 text-sm">
-              <div><dt className="text-text-secondary">{t('RENEWALS_CURRENT_PLAN')}</dt><dd className="text-purple font-medium">{renewal.plan}</dd></div>
+              <div><dt className="text-text-secondary">{t('RENEWALS_CURRENT_PLAN')}</dt><dd className="text-purple-text font-medium">{renewal.plan}</dd></div>
               <div><dt className="text-text-secondary">{t('RENEWALS_EXPIRY_IN')}</dt><dd className="text-danger-text font-medium">{expiryLabel(renewal.expiresIn)}</dd></div>
             </dl>
             <button
@@ -109,7 +109,7 @@ export function AdminMembersDirectoryRenewalsTabView({
             {renewals.map((renewal) => (
               <tr key={renewal.member} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
                 <th scope="row" className="p-3 text-left font-medium text-text-primary">{renewal.member}</th>
-                <td className="p-3 text-purple font-medium">{renewal.plan}</td>
+                <td className="p-3 text-purple-text font-medium">{renewal.plan}</td>
                 <td className="p-3 text-danger-text font-medium">{expiryLabel(renewal.expiresIn)}</td>
                 <td className="p-3">
                   <button

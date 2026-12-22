@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating locker matrix queries & allotments.
-// FLOW: AdminLockersMatrixCommandController | AdminLockersMatrixQueryController -> AdminLockersMatrixService -> DataSource | AdminLockersMatrixRepository
+// RESPONSIBILITY: Service orchestrating locker matrix queries, bulk generation, allotment, policy, audit, and outbox.
+// FLOW: controllers -> AdminLockersMatrixService -> repositories
 
 import { randomUUID } from 'node:crypto';
 
@@ -11,56 +11,44 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
+import { ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY, ADMIN_LOCKERS_MATRIX_EVENTS, ADMIN_LOCKERS_MATRIX_MESSAGES, LOCKER_UUID_RE } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 import { AdminLockersBulkCreateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix-bulk.dto.js';
-import {
-  AdminLockersCreateDto,
-  AdminLockersUpdateDto,
-  AdminLockersUpsertPolicyDto,
-} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
+import { AdminLockersCreateDto, AdminLockersUpdateDto, AdminLockersUpsertPolicyDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import {
   AdminLockersMatrixConflictException,
   AdminLockersMatrixDatabaseUnavailableException,
   AdminLockersMatrixNotFoundException,
   AdminLockersMatrixTransactionFailedException,
+  AdminLockersMatrixUnauthorizedException,
   AdminLockersMatrixValidationException,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
+import { isValidLockerCalendarDate } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
 import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix.repository.js';
-import {
-  AdminLockersMatrixBulkWriteRepository,
-  type AdminLockersBulkResultDomain,
-} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-bulk-write.repository.js';
+import { AdminLockersMatrixBulkWriteRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-bulk-write.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminLockerPolicyDomain,
-  AdminLockersMatrixDomain,
-} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type { AdminLockerPolicyDomain, AdminLockersBulkResultDomain, AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type { AdminLockersActorContext } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-types/admin-lockers-matrix.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-lockers-matrix.service implementation.
- */
 @Injectable()
 export class AdminLockersMatrixService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminLockersMatrixRepository,
-    @Optional()
-    private readonly bulkWriteRepository?: AdminLockersMatrixBulkWriteRepository,
+    @Optional() private readonly bulkWriteRepository?: AdminLockersMatrixBulkWriteRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) {
-      throw new AdminLockersMatrixValidationException(`Valid ${field} UUID is required`, {
-        [field]: [`Valid ${field} UUID is required`],
-      });
-    }
+    if (!t || !LOCKER_UUID_RE.test(t)) throw new AdminLockersMatrixValidationException(`Valid ${field} UUID is required`, [{ field, message: `Valid ${field} UUID is required` }]);
     return t;
+  }
+
+  private assertActor(actor?: AdminLockersActorContext): { actorId: string; actorRole: string | null } {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !LOCKER_UUID_RE.test(actorId)) throw new AdminLockersMatrixUnauthorizedException('Authenticated actor ID is required');
+    return { actorId, actorRole: actor?.actorRole?.trim() || null };
   }
 
   private assertDb(): DataSource {
@@ -68,102 +56,89 @@ export class AdminLockersMatrixService {
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listLockers operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async listLockers(
-    libraryId?: string,
-    branchId?: string,
-    status?: string,
-    page?: number,
-    limit?: number,
-    search?: string,
-  ): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid request payload');
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const details = errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' }));
+      throw new AdminLockersMatrixValidationException('Validation failed', details);
+    }
+    return dto;
+  }
+
+  private assertCalendarDate(raw: string | undefined, field: string): string | undefined {
+    const t = raw?.trim();
+    if (!t) return undefined;
+    if (!isValidLockerCalendarDate(t)) throw new AdminLockersMatrixValidationException(`Invalid ${field}; expected YYYY-MM-DD`);
+    return t;
+  }
+
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    if (code === '23505') throw new AdminLockersMatrixConflictException('Locker code or policy already exists');
+    if (code === '22P02' || code === '23503' || code === '23514') throw new AdminLockersMatrixValidationException('Invalid locker data reference or constraint');
+    throw new AdminLockersMatrixTransactionFailedException();
+  }
+
+  private async emitAuditAndOutbox(
+    manager: EntityManager,
+    p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceType: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
+  ): Promise<void> {
+    await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceType: p.resourceType, resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
+    await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists tenant-scoped lockers with escaped search and deterministic sorting. */
+  async listLockers(libraryId?: string, branchId?: string, status?: string, page?: number, limit?: number, search?: string): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const { page: safePage, limit: safeLimit } = parseNumberedPage({
-      ...(page !== undefined ? { page } : {}),
-      limit: limit ?? 50,
-    });
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), limit: limit ?? 50 });
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listByLibraryId(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        status?.trim() || undefined,
-        safePage,
-        safeLimit,
-        search?.trim() || undefined,
-      );
-      return {
-        success: true,
-        message: 'ADMIN.LOCKERS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, safePage, safeLimit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, { libraryId: validLibraryId, branchId: validBranchId, status: status?.trim() || undefined, page: safePage, limit: safeLimit, search: search?.trim() || undefined });
+      return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminLockersMatrixTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes createLocker operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createLocker(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
+  /** Creates a single FREE locker in a verified branch with audit and outbox. */
+  async createLocker(libraryId: string | undefined, rawInput: unknown, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker payload');
-    const dto = plainToInstance(AdminLockersCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminLockersMatrixValidationException('Validation failed', fieldErrors);
-    }
-    if (dto.lockerCode.trim().length === 0) throw new AdminLockersMatrixValidationException('Locker code must not be blank');
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminLockersCreateDto, rawInput);
+    const lockerCode = dto.lockerCode.trim().toUpperCase();
+    if (!lockerCode) throw new AdminLockersMatrixValidationException('Locker code must not be blank');
+    const branchId = dto.branchId.toLowerCase();
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.repository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
-        if (!branchOk) throw new AdminLockersMatrixNotFoundException();
-        const created = await this.repository.createLocker(manager, validLibraryId, dto.branchId.toLowerCase(), dto.lockerCode.trim().toUpperCase());
-        return { success: true, message: 'ADMIN.LOCKER_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
+        const created = await this.repository.createLocker(manager, validLibraryId, branchId, lockerCode);
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.CREATED, resourceType: 'admin_locker', resourceId: created.id, requestId,
+          oldValue: null, newValue: { lockerCode: created.lockerCode, status: created.status },
+          payload: { libraryId: validLibraryId, branchId, lockerId: created.id, lockerCode: created.lockerCode },
+        });
+        return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '23505') throw new AdminLockersMatrixConflictException();
-      throw new AdminLockersMatrixTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async bulkCreateLockers(
-    libraryId: string | undefined,
-    rawInput: unknown,
-  ): Promise<ApiSuccess<AdminLockersBulkResultDomain>> {
+  /** Bulk generates consecutive lockers (max 200) skipping existing active or soft-deleted codes. */
+  async bulkCreateLockers(libraryId: string | undefined, rawInput: unknown, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockersBulkResultDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminLockersMatrixValidationException('Invalid bulk locker payload');
-    }
-    const dto = plainToInstance(AdminLockersBulkCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminLockersMatrixValidationException('Validation failed', fieldErrors);
-    }
-    if (dto.endNumber < dto.startNumber) {
-      throw new AdminLockersMatrixValidationException('End number must be greater than or equal to start number.');
-    }
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminLockersBulkCreateDto, rawInput);
+    if (dto.endNumber < dto.startNumber) throw new AdminLockersMatrixValidationException('End number must be greater than or equal to start number.');
     const count = dto.endNumber - dto.startNumber + 1;
-    if (count > 200) {
-      throw new AdminLockersMatrixValidationException('Maximum 200 lockers can be generated in a single batch.');
-    }
+    if (count > 200) throw new AdminLockersMatrixValidationException('Maximum 200 lockers can be generated in a single batch.');
     const cleanPrefix = (dto.prefix ?? 'L-').trim().toUpperCase();
     const width = Math.max(2, dto.padWidth ?? 2);
     const codes = Array.from({ length: count }, (_, idx) => {
@@ -171,129 +146,109 @@ export class AdminLockersMatrixService {
       const padded = num < Math.pow(10, width) ? String(num).padStart(width, '0') : String(num);
       return cleanPrefix ? `${cleanPrefix}${padded}` : padded;
     });
+    const branchId = dto.branchId.toLowerCase();
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.repository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
-        if (!branchOk) throw new AdminLockersMatrixNotFoundException();
+        if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
         if (!this.bulkWriteRepository) throw new AdminLockersMatrixTransactionFailedException();
-        const result = await this.bulkWriteRepository.bulkCreateLockers(
-          manager,
-          validLibraryId,
-          dto.branchId.toLowerCase(),
-          codes,
-        );
-        return { success: true, message: 'ADMIN.LOCKERS_BULK_CREATED', data: result, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        const result = await this.bulkWriteRepository.bulkCreateLockers(manager, validLibraryId, branchId, codes);
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.BULK_CREATED, resourceType: 'admin_locker_batch', resourceId: branchId, requestId,
+          oldValue: null, newValue: { totalCreated: result.totalCreated, skippedCount: result.skippedCodes.length },
+          payload: { libraryId: validLibraryId, branchId, totalCreated: result.totalCreated, skippedCodes: result.skippedCodes },
+        });
+        return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.BULK_CREATED, data: result, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminLockersMatrixTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async updateLocker(
-    libraryId: string | undefined,
-    lockerId: string,
-    rawInput: unknown,
-    branchId?: string,
-  ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
+  /** Updates locker status or allotment under row lock while preventing duplicate active assignments. */
+  async updateLocker(libraryId: string | undefined, lockerId: string, rawInput: unknown, branchId?: string, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker update payload');
-    const dto = plainToInstance(AdminLockersUpdateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminLockersMatrixValidationException('Validation failed', fieldErrors);
-    }
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminLockersUpdateDto, rawInput);
+    const allottedDate = this.assertCalendarDate(dto.allottedDate, 'allottedDate');
+    const expiryDate = this.assertCalendarDate(dto.expiryDate, 'expiryDate');
+    if (allottedDate && expiryDate && expiryDate < allottedDate) throw new AdminLockersMatrixValidationException('expiryDate must not be before allottedDate');
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const updated = await this.repository.updateLocker(
-          manager,
-          validLibraryId,
-          validLockerId,
-          {
-            status: dto.status,
-            allottedMemberId: dto.allottedMemberId?.toLowerCase(),
-            studentName: dto.studentName?.trim(),
-            smartId: dto.smartId?.trim(),
-            allottedByManager: dto.allottedByManager?.trim(),
-            allottedDate: dto.allottedDate?.slice(0, 10),
-            expiryDate: dto.expiryDate?.slice(0, 10),
-            keyNumber: dto.keyNumber?.trim(),
-            seatNumber: dto.seatNumber?.trim(),
-            lostKeyReported: dto.lostKeyReported,
-            lostKeyFineMinor: dto.lostKeyFineMinor,
-          },
-          validBranchId,
-        );
-        if (!updated) throw new AdminLockersMatrixNotFoundException();
-        return { success: true, message: 'ADMIN.LOCKER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validLockerId, validBranchId);
+        if (!existing) throw new AdminLockersMatrixNotFoundException('Locker not found');
+        if (dto.status === 'OCCUPIED' && existing.status === 'OCCUPIED') throw new AdminLockersMatrixConflictException('Locker is already occupied');
+        let resolvedMemberId = dto.allottedMemberId?.toLowerCase();
+        if (resolvedMemberId && !(await this.repository.memberExists(manager, validLibraryId, existing.branch_id, resolvedMemberId))) {
+          throw new AdminLockersMatrixNotFoundException('Member not found in locker branch');
+        }
+        if (dto.status === 'OCCUPIED' && !resolvedMemberId && (dto.smartId?.trim() || dto.studentName?.trim())) {
+          resolvedMemberId = await this.repository.findMemberByCodeOrName(manager, validLibraryId, existing.branch_id, dto.smartId?.trim(), dto.studentName?.trim());
+        }
+        if (dto.status === 'OCCUPIED' && resolvedMemberId && (await this.repository.memberHasActiveLocker(manager, validLibraryId, validLockerId, resolvedMemberId))) {
+          throw new AdminLockersMatrixConflictException('Member already holds an active locker');
+        }
+        const updated = await this.repository.updateLocker(manager, validLibraryId, validLockerId, {
+          status: dto.status, allottedMemberId: resolvedMemberId, allottedByStaffId: dto.status === 'OCCUPIED' ? actorId : undefined,
+          allottedByManager: dto.allottedByManager?.trim(), allottedDate, expiryDate,
+          keyNumber: dto.keyNumber?.trim(), seatNumber: dto.seatNumber?.trim(), lostKeyReported: dto.lostKeyReported, lostKeyFineMinor: dto.lostKeyFineMinor,
+        }, validBranchId);
+        if (!updated) throw new AdminLockersMatrixConflictException('Locker could not be updated');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.UPDATED, resourceType: 'admin_locker', resourceId: updated.id, requestId,
+          oldValue: { status: existing.status, allottedMemberId: existing.allotted_member_id },
+          newValue: { status: updated.status, allottedMemberId: updated.allottedMemberId, lostKeyReported: updated.lostKeyReported },
+          payload: { libraryId: validLibraryId, branchId: updated.branchId, lockerId: updated.id, previousStatus: existing.status, status: updated.status },
+        });
+        return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminLockersMatrixTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async getPolicy(
-    libraryId?: string,
-    branchId?: string,
-  ): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
+  /** Fetches branch override or tenant default locker pricing policy. */
+  async getPolicy(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const policy = await this.repository.getPolicy(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.LOCKER_POLICY_FETCHED', data: policy, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.POLICY_FETCHED, data: policy, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminLockersMatrixTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async upsertPolicy(
-    libraryId: string | undefined,
-    rawInput: unknown,
-    authorizedBranchId?: string,
-  ): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
+  /** Upserts locker pricing policy with verified actor, branch check, audit, and outbox. */
+  async upsertPolicy(libraryId: string | undefined, rawInput: unknown, authorizedBranchId?: string, actor?: AdminLockersActorContext): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker policy payload');
-    const dto = plainToInstance(AdminLockersUpsertPolicyDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminLockersMatrixValidationException('Validation failed', fieldErrors);
-    }
-    const targetBranch = authorizedBranchId?.trim()
-      ? this.assertUuid(authorizedBranchId, 'branchId')
-      : (dto.branchId?.trim() ? this.assertUuid(dto.branchId, 'branchId') : null);
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminLockersUpsertPolicyDto, rawInput);
+    const targetBranch = authorizedBranchId?.trim() ? this.assertUuid(authorizedBranchId, 'branchId') : (dto.branchId?.trim() ? this.assertUuid(dto.branchId, 'branchId') : null);
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        if (targetBranch) {
-          const branchOk = await this.repository.branchExists(manager, validLibraryId, targetBranch);
-          if (!branchOk) throw new AdminLockersMatrixNotFoundException();
-        }
+        if (targetBranch && !(await this.repository.branchExists(manager, validLibraryId, targetBranch))) throw new AdminLockersMatrixNotFoundException('Branch not found');
         const saved = await this.repository.upsertPolicy(manager, validLibraryId, {
-          branchId: targetBranch,
-          monthlyRentMinor: dto.monthlyRentMinor,
-          securityDepositMinor: dto.securityDepositMinor,
-          lostKeyFeeMinor: dto.lostKeyFeeMinor,
-          lateFeePerDayMinor: dto.lateFeePerDayMinor,
-          currency: dto.currency ?? 'INR',
+          branchId: targetBranch, monthlyRentMinor: dto.monthlyRentMinor, securityDepositMinor: dto.securityDepositMinor,
+          lostKeyFeeMinor: dto.lostKeyFeeMinor, lateFeePerDayMinor: dto.lateFeePerDayMinor, currency: dto.currency ?? ADMIN_LOCKERS_MATRIX_DEFAULT_CURRENCY,
         });
-        return { success: true, message: 'ADMIN.LOCKER_POLICY_SAVED', data: saved, requestId: randomUUID(), statusCode: HttpStatus.OK };
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.POLICY_UPDATED, resourceType: 'admin_locker_policy', resourceId: saved.id, requestId,
+          oldValue: null, newValue: { monthlyRentMinor: saved.monthlyRentMinor, securityDepositMinor: saved.securityDepositMinor, currency: saved.currency },
+          payload: { libraryId: validLibraryId, branchId: saved.branchId, policyId: saved.id, currency: saved.currency },
+        });
+        return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.POLICY_SAVED, data: saved, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminLockersMatrixTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

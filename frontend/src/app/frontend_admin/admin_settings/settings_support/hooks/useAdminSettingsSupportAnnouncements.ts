@@ -5,17 +5,29 @@ import {
   fetchAdminSupportAnnouncements,
   type AdminSupportAnnouncementDto,
 } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
-import { ADMIN_SETTINGS_SUPPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.query_keys';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  ADMIN_SETTINGS_SUPPORT_QUERY_KEYS,
+  buildSettingsSupportScopeKey,
+  readAdminSupportQueryScope,
+} from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.query_keys';
+import { toSupportApiError } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 
 export function useAdminSupportAnnouncementsData() {
+  const scope = readAdminSupportQueryScope();
+  const scopeKey = buildSettingsSupportScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
+  const canKeep = prevScopeRef.current === scopeKey;
+  useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
+
   const query = useQuery({
-    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.announcements(),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.announcements(scope),
+    placeholderData: (prev) => (canKeep ? prev : undefined),
     queryFn: async (): Promise<readonly AdminSupportAnnouncementDto[]> => {
       const res = await fetchAdminSupportAnnouncements();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load platform announcements');
+        throw toSupportApiError(res, 'Failed to load platform announcements');
       }
       return Array.isArray(res.data) ? res.data : [];
     },

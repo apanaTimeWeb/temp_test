@@ -1,17 +1,29 @@
-// RESPONSIBILITY: Service orchestrating manager lockers listing, allotment, release, and lost-key reporting.
-// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController -> ManagerLockersManagementService -> DataSource | ManagerLockersManagementRepository
+// RESPONSIBILITY: Service orchestrating lockers listing, member options, creation, allotment, release, and lost-key.
+// FLOW: controllers -> ManagerLockersManagementService -> Repository -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerLockersManagementDatabaseUnavailableException,
-  ManagerLockersManagementTransactionFailedException,
+  MANAGER_LOCKERS_LIMITS,
+  MANAGER_LOCKERS_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
+import {
+  ManagerLockersManagementNotFoundException,
   ManagerLockersManagementValidationException,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
 import { ManagerLockersManagementRepository } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management.repository.js';
+import {
+  assertLockerDb,
+  assertLockerUuid,
+  assertValidLockerDate,
+  normalizeLockerStatusFilter,
+  resolveLockerRequestId,
+  resolveScopedLockerBranch,
+  runLockerOp,
+  sanitizeLockerText,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-services/manager-lockers-management-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -22,178 +34,167 @@ import type {
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
+import type {
+  ManagerLockerActorContext,
+  ManagerLockerMemberOption,
+  ManagerLockerPolicy,
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-types/manager-lockers-management.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-lockers-management.service implementation.
- */
 @Injectable()
 export class ManagerLockersManagementService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerLockersManagementRepository,
   ) {}
-
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerLockersManagementValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerLockersManagementDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
 
   async listLockers(
     libraryId: string | undefined,
     query: ManagerLockersListQueryDto,
+    actor: ManagerLockerActorContext = {},
   ): Promise<ApiSuccess<ManagerLockerItemDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listLockers(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedLockerBranch(query.branchId, actor);
+    const status = normalizeLockerStatusFilter(query.status);
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerLockersManagementNotFoundException('Branch not found');
+      }
+      const res = await this.repository.listLockers(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, status, page: query.page, limit: query.limit,
+      });
       return {
-        success: true,
-        message: 'MANAGER.LOCKERS_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_LOCKERS_MESSAGES.LOCKERS_LISTED, data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerLockersManagementTransactionFailedException();
-    }
+    });
+  }
+
+  async listMemberOptions(
+    libraryId: string | undefined,
+    branchId?: string,
+    actor: ManagerLockerActorContext = {},
+  ): Promise<ApiSuccess<ManagerLockerMemberOption[]>> {
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedLockerBranch(branchId, actor);
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerLockersManagementNotFoundException('Branch not found');
+      }
+      return {
+        success: true, message: MANAGER_LOCKERS_MESSAGES.MEMBER_OPTIONS_LISTED,
+        data: await this.repository.listMemberOptions(ds.manager, validLibraryId, scopedBranchId),
+        requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async getLockerPolicy(
+    libraryId: string | undefined,
+    branchId?: string,
+    actor: ManagerLockerActorContext = {},
+  ): Promise<ApiSuccess<ManagerLockerPolicy | null>> {
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedLockerBranch(branchId, actor);
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => {
+      if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerLockersManagementNotFoundException('Branch not found');
+      }
+      return {
+        success: true, message: MANAGER_LOCKERS_MESSAGES.POLICY_FETCHED,
+        data: await this.repository.getLockerPolicy(ds.manager, validLibraryId, scopedBranchId),
+        requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async createLocker(
+    libraryId: string | undefined,
+    dto: CreateManagerLockerDto,
+    actor: ManagerLockerActorContext = {},
+  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const lockerCode = sanitizeLockerText(dto.lockerCode, MANAGER_LOCKERS_LIMITS.LOCKER_CODE_MAX)?.toUpperCase();
+    if (!lockerCode) throw new ManagerLockersManagementValidationException('Valid lockerCode is required');
+    const scopedBranchId = resolveScopedLockerBranch(dto.branchId, actor);
+    const keyNumber = sanitizeLockerText(dto.keyNumber, MANAGER_LOCKERS_LIMITS.KEY_NUMBER_MAX);
+    const status = dto.status === 'MAINTENANCE' ? 'MAINTENANCE' : 'FREE';
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => ({
+      success: true, message: MANAGER_LOCKERS_MESSAGES.LOCKER_CREATED,
+      data: await ds.transaction(async (em) => {
+        if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(em, validLibraryId, scopedBranchId))) {
+          throw new ManagerLockersManagementNotFoundException('Branch not found');
+        }
+        return this.repository.createLocker(em, validLibraryId, { lockerCode, branchId: scopedBranchId, keyNumber, status }, actor);
+      }),
+      requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.CREATED,
+    }));
   }
 
   async allotLocker(
     libraryId: string | undefined,
     lockerId: string,
     dto: AllotManagerLockerDto,
+    actor: ManagerLockerActorContext = {},
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validLockerId = this.assertUuid(lockerId, 'lockerId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.allotLocker(em, validLibraryId, validLockerId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.LOCKER_ALLOTTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerLockersManagementTransactionFailedException();
-    }
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const validLockerId = assertLockerUuid(lockerId, 'lockerId');
+    const memberId = assertLockerUuid(dto.memberId, 'memberId');
+    const expiryDate = assertValidLockerDate(dto.expiryDate, 'expiryDate');
+    const keyNumber = sanitizeLockerText(dto.keyNumber, MANAGER_LOCKERS_LIMITS.KEY_NUMBER_MAX);
+    const scopedActor: ManagerLockerActorContext = { ...actor, actorBranchId: resolveScopedLockerBranch(undefined, actor) };
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => ({
+      success: true, message: MANAGER_LOCKERS_MESSAGES.LOCKER_ALLOTTED,
+      data: await ds.transaction(async (em) => {
+        const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.allotLocker(em, validLibraryId, validLockerId, { memberId, keyNumber, expiryDate, businessDate }, scopedActor);
+      }),
+      requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
-  /**
-   * @description Executes releaseLocker operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async releaseLocker(libraryId: string | undefined, lockerId: string): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validLockerId = this.assertUuid(lockerId, 'lockerId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.releaseLocker(em, validLibraryId, validLockerId));
-      return {
-        success: true,
-        message: 'MANAGER.LOCKER_RELEASED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerLockersManagementTransactionFailedException();
-    }
+  async releaseLocker(
+    libraryId: string | undefined,
+    lockerId: string,
+    actor: ManagerLockerActorContext = {},
+  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const validLockerId = assertLockerUuid(lockerId, 'lockerId');
+    const scopedActor: ManagerLockerActorContext = { ...actor, actorBranchId: resolveScopedLockerBranch(undefined, actor) };
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => ({
+      success: true, message: MANAGER_LOCKERS_MESSAGES.LOCKER_RELEASED,
+      data: await ds.transaction((em) => this.repository.releaseLocker(em, validLibraryId, validLockerId, scopedActor)),
+      requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
   async reportLostKey(
     libraryId: string | undefined,
     lockerId: string,
     dto: ReportLostLockerKeyDto,
+    actor: ManagerLockerActorContext = {},
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validLockerId = this.assertUuid(lockerId, 'lockerId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.reportLostKey(em, validLibraryId, validLockerId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.LOCKER_LOST_KEY_REPORTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerLockersManagementTransactionFailedException();
-    }
-  }
-
-  async createLocker(
-    libraryId: string | undefined,
-    dto: CreateManagerLockerDto,
-  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.createLocker(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.LOCKER_CREATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerLockersManagementTransactionFailedException();
-    }
-  }
-
-  async listMemberOptions(libraryId?: string, branchId?: string) {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId);
-      return {
-        success: true as const,
-        message: 'MANAGER.LOCKER_MEMBER_OPTIONS_LISTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerLockersManagementTransactionFailedException();
-    }
+    const validLibraryId = assertLockerUuid(libraryId, 'libraryId');
+    const validLockerId = assertLockerUuid(lockerId, 'lockerId');
+    const notes = sanitizeLockerText(dto.notes, MANAGER_LOCKERS_LIMITS.NOTES_MAX);
+    const scopedActor: ManagerLockerActorContext = { ...actor, actorBranchId: resolveScopedLockerBranch(undefined, actor) };
+    const ds = assertLockerDb(this.dataSource);
+    return runLockerOp(async () => ({
+      success: true, message: MANAGER_LOCKERS_MESSAGES.LOCKER_LOST_KEY_REPORTED,
+      data: await ds.transaction(async (em) => {
+        const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.reportLostKey(em, validLibraryId, validLockerId, {
+          fineMinor: dto.fineMinor, deductFromDeposit: Boolean(dto.deductFromDeposit),
+          vacateNow: Boolean(dto.vacateNow), notes, businessDate,
+        }, scopedActor);
+      }),
+      requestId: resolveLockerRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 }

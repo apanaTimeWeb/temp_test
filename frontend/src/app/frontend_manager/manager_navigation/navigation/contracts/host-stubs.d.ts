@@ -19,7 +19,11 @@ declare module '@/lib/api' {
     validationErrors?: Array<{ field: string; message: string }>;
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export interface ApiFetchOptions extends RequestInit {
+    idempotencyKey?: string;
+  }
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function createIdempotencyKey(): string;
 }
 
 declare module '@/lib/logger' {
@@ -31,28 +35,45 @@ declare module '@/lib/logger' {
   };
 }
 
-declare module '@/lib/socket' {
-  export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
 
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: React.FC<StubComponentProps>;
-  export default Component;
-  export const Button: React.FC<StubComponentProps>;
-  export const Dialog: React.FC<StubComponentProps>;
-  export const Input: React.FC<StubComponentProps>;
-  export const Card: React.FC<StubComponentProps>;
+declare module '@/lib/auth' {
+  export type AuthRole = 'superadmin' | 'admin' | 'manager';
+  export interface AuthUserSummary {
+    id?: string;
+    displayName?: string;
+    name?: string;
+    email?: string;
+    branchName?: string;
+    libraryName?: string;
+    libraryId?: string;
+    tenantId?: string;
+    branchId?: string | null;
+  }
+  export function getCurrentUser(role?: AuthRole): AuthUserSummary | null;
+  export function clearAuthState(role?: AuthRole): void;
+  export function revokeSessionBestEffort(role?: AuthRole): Promise<void>;
+  export function inferAuthRoleFromContext(requestUrl?: string, explicitRole?: AuthRole): AuthRole | null;
+  export function isJwtExpiringSoon(token: string, skewSeconds?: number): boolean;
+  export function getAuthToken(role?: AuthRole): string | null;
+  export function getRefreshToken(role?: AuthRole): string | null;
+  export function refreshAuthSession(role?: AuthRole, force?: boolean): Promise<string | null>;
 }
 
+declare module '@/lib/browserStorage' {
+  export type BrowserStorageReadResult =
+    | { available: true; value: string | null }
+    | { available: false; value: null };
+  export function readBrowserStorageItem(key: string): BrowserStorageReadResult;
+  export function writeBrowserStorageItem(key: string, value: string): void;
+  export function readBrowserSessionStorageItem(key: string): BrowserStorageReadResult;
+  export function writeBrowserSessionStorageItem(key: string, value: string): void;
+  export function removeBrowserStorageItem(key: string): void;
+  export function clearBrowserSessionStorage(): void;
+  export function expireBrowserCookie(name: string): void;
+}
 
 // Host-owned theme toggle: the shell renders it without props.
 declare module '@/components/ThemeToggle' {

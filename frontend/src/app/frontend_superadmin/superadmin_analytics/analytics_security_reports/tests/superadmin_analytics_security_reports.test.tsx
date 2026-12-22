@@ -3,8 +3,10 @@
 
 import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/locales/superadmin_analytics_security_reports_en.json';
 import { SuperadminAnalyticsSecurityReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsMain';
 import { SuperadminAnalyticsSecurityReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsKpiGrid';
 import { SuperadminAnalyticsSecurityReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsFilterBar';
@@ -21,7 +23,11 @@ function renderWithClient(ui: React.ReactElement) {
       },
     },
   });
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+    </NextIntlClientProvider>
+  );
 }
 
 describe('SuperadminAnalyticsSecurityReports Component Tests', () => {
@@ -36,7 +42,11 @@ describe('SuperadminAnalyticsSecurityReports Component Tests', () => {
       threatDistribution: [],
     };
 
-    render(<SuperadminAnalyticsSecurityReportsKpiGrid kpis={mockKpis} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsSecurityReportsKpiGrid kpis={mockKpis} />
+      </NextIntlClientProvider>
+    );
 
     expect(screen.getByText(/Total Login History/i)).toBeDefined();
     expect(screen.getByText(/Failed Logins/i)).toBeDefined();
@@ -72,20 +82,26 @@ describe('SuperadminAnalyticsSecurityReports Component Tests', () => {
 
   it('does not inject hardcoded mock plan options when filterOptions is undefined', () => {
     render(
-      <SuperadminAnalyticsSecurityReportsFilterBar
-        filters={DEFAULT_SECURITY_REPORTS_FILTERS}
-        searchInput=""
-        onSearchChange={() => {}}
-        onFilterChange={() => {}}
-        onResetFilters={() => {}}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsSecurityReportsFilterBar
+          filters={DEFAULT_SECURITY_REPORTS_FILTERS}
+          searchInput=""
+          onSearchChange={() => {}}
+          onFilterChange={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>
     );
     expect(screen.queryByText('Starter Library')).toBeNull();
     expect(screen.queryByText('Multi-Branch Enterprise')).toBeNull();
   });
 
   it('renders explicit empty states when chart telemetry arrays are empty', () => {
-    render(<SuperadminAnalyticsSecurityReportsCharts auditTrends={[]} threatDistribution={[]} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsSecurityReportsCharts auditTrends={[]} threatDistribution={[]} />
+      </NextIntlClientProvider>
+    );
     expect(screen.getByText(/No authentication trajectory records for the selected period/i)).toBeDefined();
     expect(screen.getByText(/No threat distribution data for the selected filters/i)).toBeDefined();
   });
@@ -98,12 +114,14 @@ describe('SuperadminAnalyticsSecurityReports Component Tests', () => {
       });
 
     render(
-      <SuperadminAnalyticsSecurityReportsExportModal
-        isOpen
-        onClose={() => {}}
-        records={[]}
-        onExportReport={pendingExport}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsSecurityReportsExportModal
+          isOpen
+          onClose={() => {}}
+          records={[]}
+          onExportReport={pendingExport}
+        />
+      </NextIntlClientProvider>
     );
 
     const csvBtn = screen.getByTestId('security-export-csv-btn') as HTMLButtonElement;
@@ -117,6 +135,8 @@ describe('SuperadminAnalyticsSecurityReports Component Tests', () => {
       expect((screen.getByTestId('security-export-download-btn') as HTMLButtonElement).disabled).toBe(true);
     });
 
-    resolveExport();
+    await act(async () => {
+      resolveExport();
+    });
   });
 });

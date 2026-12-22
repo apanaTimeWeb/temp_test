@@ -82,7 +82,7 @@ export class AdminCommunicationComplaintUpdateStatusDto {
   @IsBoolean()
   isEscalatedToHq?: boolean;
 
-  @ApiPropertyOptional({ example: 'Branch Manager' })
+  @ApiPropertyOptional({ description: 'Deprecated legacy hint; server always records verified JWT actorId on RESOLVED' })
   @IsOptional()
   @IsString()
   @MaxLength(120)

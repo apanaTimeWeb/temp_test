@@ -125,7 +125,7 @@ export default function ManagerSettingsBranchInfoPage() {
           <button
             type="button"
             onClick={() => setIsWifiModalOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-warning-bg hover:opacity-80 text-warning border border-warning-border motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-warning-bg hover:opacity-80 text-warning border border-warning motion-safe:transition-all cursor-pointer shadow-sm"
             title="Open Student Wi-Fi Front Desk Standee"
           >
             <Wifi size={13} className="text-warning" />
@@ -135,7 +135,7 @@ export default function ManagerSettingsBranchInfoPage() {
           <button
             type="button"
             onClick={copyAllBranchDetails}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border hover:border-warning-border motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border hover:border-warning motion-safe:transition-all cursor-pointer shadow-sm"
             title="Copy complete branch profile to clipboard"
           >
             <Share2 size={13} className="text-warning" />
@@ -145,7 +145,7 @@ export default function ManagerSettingsBranchInfoPage() {
       </div>
 
       {isError ? (
-        <div role="alert" className="p-3 rounded-xl border border-danger-border bg-danger-bg text-danger text-xs flex items-center justify-between gap-2">
+        <div role="alert" className="p-3 rounded-xl border border-danger bg-danger-bg text-danger text-xs flex items-center justify-between gap-2">
           <span>Failed to load live branch settings from server.</span>
           <button
             type="button"

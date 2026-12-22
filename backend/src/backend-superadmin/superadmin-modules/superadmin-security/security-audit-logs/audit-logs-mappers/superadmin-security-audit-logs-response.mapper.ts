@@ -8,6 +8,10 @@ import type {
   SuperadminSecurityAuditLogsRagResponseDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
 
+function sanitizeLine(value: string): string {
+  return value.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/[\\`*_{}\[\]()#+.!|<>]/g, '\\$&');
+}
+
 export function mapSecurityAuditLogsResponse(
   logs: readonly SuperadminSecurityAuditLogItemDto[],
   format?: 'json' | 'rag',
@@ -17,9 +21,12 @@ export function mapSecurityAuditLogsResponse(
   if (format === 'rag') {
     const lines = [
       '# Superadmin Security Audit Logs',
-      ...logs.map(
-        (l) => `- [${l.occurredAt}] ${l.actorId} -> ${l.operation} (${l.resourceType}:${l.resourceId})`,
-      ),
+      ...(logs.length === 0
+        ? ['No security audit logs matched the current filter.']
+        : logs.map(
+            (l) =>
+              `- [${sanitizeLine(l.occurredAt)}] ${sanitizeLine(l.actorId)} -> ${sanitizeLine(l.operation)} (${sanitizeLine(l.resourceType)}:${sanitizeLine(l.resourceId)})`,
+          )),
     ];
     return {
       format: 'rag',

@@ -28,7 +28,7 @@ export async function fetchSecurityReportsOverview(
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch security reports overview');
+      throw new Error('Failed to fetch security reports overview');
     }
     if (res.data !== undefined) {
       const parsed = securityReportsOverviewSchema.safeParse(res.data);
@@ -39,19 +39,7 @@ export async function fetchSecurityReportsOverview(
     }
     return res;
   }
-  if (res && typeof res === 'object') {
-    const parsed = securityReportsOverviewSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid security reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return {
-      success: true,
-      message: 'OK',
-      data: parsed.data,
-      requestId: 'req-security-reports',
-    };
-  }
-  throw new Error('Unexpected response from analytics endpoint');
+  throw new Error('Unexpected response envelope from analytics endpoint');
 }
 
 export async function requestSecurityReportExport(params: {
@@ -72,7 +60,7 @@ export async function requestSecurityReportExport(params: {
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export security report');
+      throw new Error('Failed to export security report');
     }
     if (res.data !== undefined) {
       const parsed = securityReportExportResponseSchema.safeParse(res.data);
@@ -83,17 +71,5 @@ export async function requestSecurityReportExport(params: {
     }
     return res;
   }
-  if (res && typeof res === 'object') {
-    const parsed = securityReportExportResponseSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid security report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return {
-      success: true,
-      message: 'OK',
-      data: parsed.data,
-      requestId: 'req-sec-exp-001',
-    };
-  }
-  throw new Error('Unexpected response from export endpoint');
+  throw new Error('Unexpected response envelope from export endpoint');
 }

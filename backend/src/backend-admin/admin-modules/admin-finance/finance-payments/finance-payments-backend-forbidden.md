@@ -2,26 +2,26 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (finance-auto-suspend, finance-referrals, finance-refunds, finance-security-deposits) from finance-payments.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: finance-payments can no longer be compiled/repaired in isolation and a change in a sibling silently alters finance-payments behaviour.
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (`finance-auto-suspend`, `finance-referrals`, `finance-refunds`, `finance-security-deposits`) from `finance-payments`.**
    Rule: 0A.2 items 4 & 7, Gate 3
 
-2. **Never create `admin-finance/common/`, `admin-finance/shared/` or loose business files at the admin-finance root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
+2. **Never create `admin-finance/common/`, `admin-finance/shared/` or loose business files at the `admin-finance` root.**
    Rule: 0A.2 item 3, Critical Structure Gate
 
-3. **Never call AdminFinancePaymentsRepository (tables admin_payments, admin_members, admin_coupons, ledger_entries) from controllers such as AdminFinancePaymentsCommandController; only services of finance-payments may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never call `AdminFinancePaymentsRepository` directly from controllers; only `AdminFinancePaymentsService` may call it.**
+   Rule: 7, 8, 89
 
 4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside finance-payments's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
    Rule: 7, 89, 29
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
+5. **Never trust `libraryId`, `receivedBy`, or `actorId` from request body/query/headers for authorization or audit; always use verified JWT context (`@AdminTenantId()`, `@AdminTenantScope()`).**
    Rule: 0G, 83
 
-6. **Never return ORM entities (`AdminFinancePaymentsPaymentEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+6. **Never post unbalanced or mutable ledger entries — every payment and reversal must write a balanced `DEBIT`/`CREDIT` pair to immutable `public.ledger_entries` using `BigInt` minor units.**
+   Rule: 109, Gate 6
+
+7. **Never drop `Idempotency-Key` (`required: true`) on `POST /` or `PATCH /:id/reverse`, and never omit `::public.admin_payments_*_enum` / `::public.admin_members_fee_status_enum` casts or `ESCAPE '\\'` in SQL.**
+   Rule: 103, live PostgreSQL parity
+
+8. **Never use inline or lowercase event strings; use `ADMIN_FINANCE_PAYMENTS_EVENTS` (`FINANCE.PAYMENT.*`).**
+   Rule: 50

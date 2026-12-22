@@ -1,1 +1,9 @@
-{}
+{
+  "RESTORE.OPERATIONS.LISTED": "Restore operations successfully mil gaye.",
+  "RESTORE.OPERATIONS.OVERVIEW_FETCHED": "Restore operations overview successfully mil gaya.",
+  "RESTORE.OPERATIONS.SNAPSHOTS_LISTED": "Backup snapshots successfully mil gaye.",
+  "RESTORE.OPERATIONS.DRILLS_LISTED": "Sandbox restore drills successfully mil gaye.",
+  "RESTORE.OPERATIONS.QUEUED": "Restore operation verification ke liye queue ho gaya.",
+  "RESTORE.OPERATIONS.DRILL_QUEUED": "Sandbox disaster recovery drill queue ho gaya.",
+  "RESTORE.OPERATIONS.CHECKSUM_VERIFIED": "Snapshot checksum verification successfully save ho gaya."
+}

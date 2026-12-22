@@ -1,34 +1,90 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager member subscriptions.
-// FLOW: ManagerFinanceSubscriptionsCommandController | ManagerFinanceSubscriptionsQueryController | ManagerFinanceSubscriptionsValidationException -> manager-finance-subscriptions.constants.ts
+// RESPONSIBILITY: Constants, live PG enums, registered events, limits, and dotted Rule 64 keys for subscriptions.
+// FLOW: controllers | services | repositories | exceptions -> manager-finance-subscriptions.constants.ts
 
-export const MANAGER_SUBSCRIPTIONS_RATE_TIERS = {
+export const MANAGER_SUBSCRIPTIONS_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',
-} as const;
+});
 
-export const MANAGER_SUBSCRIPTIONS_EVENTS = {
-  CANCELLED: 'manager.finance.subscriptions.cancelled',
-} as const;
+// Matches live PG public.manager_member_subscriptions_status_enum.
+export const MANAGER_SUBSCRIPTION_STATUSES = ['ACTIVE', 'EXPIRED', 'SUSPENDED', 'CANCELLED'] as const;
+export type ManagerSubscriptionStatus = (typeof MANAGER_SUBSCRIPTION_STATUSES)[number];
 
-export const MANAGER_SUBSCRIPTIONS_ERRORS = {
+// Matches live PG public.admin_payments_mode_enum.
+export const MANAGER_SUBSCRIPTION_PAYMENT_MODES = ['CASH', 'UPI', 'CARD', 'BANK'] as const;
+export type ManagerSubscriptionPaymentMode = (typeof MANAGER_SUBSCRIPTION_PAYMENT_MODES)[number];
+
+export const MANAGER_SUBSCRIPTION_MODE_ALIASES: Readonly<Record<string, ManagerSubscriptionPaymentMode>> = Object.freeze({
+  CASH: 'CASH',
+  UPI: 'UPI',
+  CARD: 'CARD',
+  BANK: 'BANK',
+  BANK_TRANSFER: 'BANK',
+});
+
+export const MANAGER_SUBSCRIPTIONS_LIMITS = Object.freeze({
+  LIST_LIMIT_MAX: 100,
+  EXPORT_MAX_ROWS: 1000,
+  BULK_NOTIFY_MAX_RECIPIENTS: 200,
+  SEARCH_MAX: 100,
+  REASON_MAX: 255,
+  PLAN_NAME_MAX: 120,
+  SHIFT_NAME_MAX: 80,
+  TXN_REF_MAX: 120,
+  NOTIF_TITLE_MAX: 160,
+  NOTIF_BODY_MAX: 1000,
+  MAX_MONTHS: 36,
+  MAX_AMOUNT_MINOR: 1000000000,
+});
+
+// Registered in src/core/event-registry.constants.ts (lines 14, 121, 122, 210, 223).
+export const MANAGER_SUBSCRIPTIONS_EVENTS = Object.freeze({
+  CANCELLED: 'SUBSCRIPTIONS.SUBSCRIPTION.CANCELLED',
+  RENEWED: 'SUBSCRIPTIONS.SUBSCRIPTION.RENEWED',
+  UPDATED: 'SUBSCRIPTIONS.SUBSCRIPTION.UPDATED',
+  PAYMENT_CREATED: 'FINANCE.PAYMENT.CREATED',
+  NOTIFICATION_CREATED: 'COMMUNICATION.NOTIFICATION.CREATED',
+});
+
+export const MANAGER_SUBSCRIPTIONS_MESSAGES = Object.freeze({
+  SUBSCRIPTIONS_LISTED: 'MANAGER.SUBSCRIPTIONS.LISTED',
+  SUBSCRIPTIONS_EXPORTED: 'MANAGER.SUBSCRIPTIONS.EXPORTED',
+  SUBSCRIPTION_LOADED: 'MANAGER.SUBSCRIPTIONS.LOADED',
+  SUBSCRIPTION_CANCELLED: 'MANAGER.SUBSCRIPTIONS.CANCELLED',
+  SUBSCRIPTION_RENEWED: 'MANAGER.SUBSCRIPTIONS.RENEWED',
+  SUBSCRIPTION_UPGRADED: 'MANAGER.SUBSCRIPTIONS.UPGRADED',
+  BULK_NOTIFY_QUEUED: 'MANAGER.SUBSCRIPTIONS.BULK_NOTIFY_QUEUED',
+});
+
+export const MANAGER_SUBSCRIPTIONS_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_SUBSCRIPTIONS_VALIDATION_FAILED',
+    errorCode: 'MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED',
     messageKey: 'MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.SUBSCRIPTIONS.FORBIDDEN',
+    messageKey: 'MANAGER.SUBSCRIPTIONS.FORBIDDEN',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'MANAGER.SUBSCRIPTIONS.CONFLICT',
+    messageKey: 'MANAGER.SUBSCRIPTIONS.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_SUBSCRIPTIONS_NOT_FOUND',
+    errorCode: 'MANAGER.SUBSCRIPTIONS.NOT_FOUND',
     messageKey: 'MANAGER.SUBSCRIPTIONS.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_SUBSCRIPTIONS_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.SUBSCRIPTIONS.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.SUBSCRIPTIONS.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_SUBSCRIPTIONS_TX_FAILED',
+    errorCode: 'MANAGER.SUBSCRIPTIONS.TRANSACTION_FAILED',
     messageKey: 'MANAGER.SUBSCRIPTIONS.TRANSACTION_FAILED',
   },
-} as const;
+});

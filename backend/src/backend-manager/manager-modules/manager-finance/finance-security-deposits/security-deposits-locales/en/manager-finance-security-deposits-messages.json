@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_finance_security_deposits": {}
+    "manager_finance_security_deposits": {
+      "MANAGER.DEPOSITS.LISTED": "Security deposits fetched.",
+      "MANAGER.DEPOSITS.EXPORTED": "Security deposits CSV report exported successfully.",
+      "MANAGER.DEPOSITS.DEDUCTED": "Security deposit deduction recorded.",
+      "MANAGER.DEPOSITS.REFUNDED": "Security deposit refunded successfully."
+    }
   }
 }

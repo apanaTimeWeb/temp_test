@@ -9,7 +9,7 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X, Settings, Clock, ShieldCheck } from 'lucide-react';
+import { X, Settings, ShieldCheck } from 'lucide-react';
 import type { RetentionRuleRecord } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 import {
   UpdateRetentionRuleSchema,
@@ -31,6 +31,7 @@ export function SuperadminDataArchiveRetentionRuleModal({
   onSave,
   isSaving,
 }: RuleModalProps) {
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
   const {
     register,
     handleSubmit,
@@ -61,6 +62,22 @@ export function SuperadminDataArchiveRetentionRuleModal({
     }
   }, [rule, reset]);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSaving) {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
+  }, [isOpen, isSaving, onClose]);
+
   if (!isOpen || !rule) return null;
 
   const currentDays = watch('retentionPeriodDays');
@@ -70,14 +87,17 @@ export function SuperadminDataArchiveRetentionRuleModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="rule-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-xs"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSaving) onClose();
+      }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-info-bg text-info-text border border-border">
-              <Settings className="w-5 h-5" />
+              <Settings className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2 id="rule-modal-title" className="text-base font-semibold text-text-primary">
@@ -94,18 +114,18 @@ export function SuperadminDataArchiveRetentionRuleModal({
             aria-label="Close modal"
             className="p-1 rounded-lg text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit(onSave)} className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="retention-duration-days" className="block text-xs font-medium text-text-secondary mb-1">
               Retention Duration (Days) *
             </label>
             <div className="flex items-center gap-3">
-              <input maxLength={100}
+              <input id="retention-duration-days" maxLength={100}
                 type="number"
                 min={1}
                 {...register('retentionPeriodDays', { valueAsNumber: true })}
@@ -123,10 +143,11 @@ export function SuperadminDataArchiveRetentionRuleModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="retention-post-action" className="block text-xs font-medium text-text-secondary mb-1">
               Post-Retention Action *
             </label>
             <select
+              id="retention-post-action"
               {...register('postRetentionAction')}
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:ring-2 focus:ring-focus-ring"
             >
@@ -137,10 +158,11 @@ export function SuperadminDataArchiveRetentionRuleModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="retention-storage-tier" className="block text-xs font-medium text-text-secondary mb-1">
               Target Storage Tier *
             </label>
             <select
+              id="retention-storage-tier"
               {...register('targetStorageTier')}
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:ring-2 focus:ring-focus-ring"
             >
@@ -199,7 +221,7 @@ export function SuperadminDataArchiveRetentionRuleModal({
               disabled={isSaving}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-lg shadow-sm motion-safe:transition-colors cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               {isSaving ? 'Updating Policy...' : 'Save Retention Policy'}
             </button>
           </div>

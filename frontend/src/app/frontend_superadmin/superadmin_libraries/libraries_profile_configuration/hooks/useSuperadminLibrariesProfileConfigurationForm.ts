@@ -1,193 +1,133 @@
-// RESPONSIBILITY: Own React Hook Form state, API fetch/save lifecycle, and unsaved-changes guard for Superadmin profile configuration.
-// DATA FLOW: API (fetchLibraryProfile/updateLibraryProfile) -> useSuperadminLibrariesProfileConfigurationForm -> SuperadminLibrariesProfileConfigurationPageClient.
+// RESPONSIBILITY: Own TanStack Query v5 server state, RHF form state, idempotent mutations, and unsaved-changes guard.
+// DATA FLOW: API (fetchLibraryProfile/updateLibraryProfile/changeLibraryProfilePassword) -> TanStack Query -> PageClient.
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 
 import { createIdempotencyKey } from '@/lib/api';
-import {
-  changeLibraryProfilePassword,
-  fetchLibraryProfile,
-  updateLibraryProfile,
-} from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
-import {
-  SuperadminLibrariesProfileConfigurationSchema,
-  type LibraryProfileRecord,
-  type SuperadminSystemProfileFormValues,
-} from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
+import { getCurrentUser } from '@/lib/auth';
+import { changeLibraryProfilePassword, fetchLibraryProfile, updateLibraryProfile } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS, type ProfileConfigurationQueryScope } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.query_keys';
+import { SuperadminLibrariesProfileConfigurationSchema, type LibraryProfileRecord, type SuperadminSystemProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 import { useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard';
+import { buildProfileUpdatePayload, computeProfileInitials, EMPTY_PROFILE_DEFAULTS, toProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/utils/SuperadminLibrariesProfileConfigurationMappers';
 
-const EMPTY_PROFILE_DEFAULTS: SuperadminSystemProfileFormValues = {
-  fullName: '',
-  email: '',
-  phone: '',
-};
-
-function computeInitials(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'SA';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+function readSessionScope(): ProfileConfigurationQueryScope {
+  const user = getCurrentUser('superadmin');
+  return {
+    userId: typeof user?.userId === 'string' ? user.userId : typeof user?.id === 'string' ? user.id : undefined,
+    tenantId: typeof user?.tenantId === 'string' ? user.tenantId : undefined,
+    branchId: typeof user?.branchId === 'string' ? user.branchId : null,
+  };
 }
 
-/**
- * @description Manages profile form state, backend hydration, telemetry, and idempotent profile updates.
- * @dependencies Requires next-intl translation context and backend profile API.
- * @edge-case Reuses the generated Idempotency-Key across failed save retries until succeeded or changed.
- */
 export function useSuperadminLibrariesProfileConfigurationForm() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
+  const queryClient = useQueryClient();
+  const scope = useMemo(() => readSessionScope(), []);
+  const profileKey = useMemo(() => SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedDetail(scope, 'self'), [scope]);
   const [profilePreviewMessage, setProfilePreviewMessage] = useState('');
   const [profileErrorMessage, setProfileErrorMessage] = useState('');
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
-  const [isRefreshingProfile, setIsRefreshingProfile] = useState(false);
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [avatarUploadMessage, setAvatarUploadMessage] = useState('');
-  const [profileTelemetry, setProfileTelemetry] = useState<LibraryProfileRecord | null>(null);
-  const idempotencyKeyRef = useRef<string | null>(null);
-  const passwordKeyRef = useRef<string | null>(null);
+  const saveIntentRef = useRef<{ sig: string; key: string } | null>(null);
+  const passwordIntentRef = useRef<{ sig: string; key: string } | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    formState: { errors, isDirty },
-  } = useForm<SuperadminSystemProfileFormValues>({
+  const { register, handleSubmit, reset, watch, formState: { errors, isDirty } } = useForm<SuperadminSystemProfileFormValues>({
     resolver: zodResolver(SuperadminLibrariesProfileConfigurationSchema),
     defaultValues: EMPTY_PROFILE_DEFAULTS,
     mode: 'onBlur',
   });
 
-  const watchedFullName = watch('fullName');
-  const initials = useMemo(
-    () => computeInitials(watchedFullName || profileTelemetry?.fullName || ''),
-    [watchedFullName, profileTelemetry?.fullName],
-  );
-
-  const loadProfile = useCallback(async (isManualRefresh = false) => {
-    if (isManualRefresh) {
-      setIsRefreshingProfile(true);
-      setProfileErrorMessage('');
-      setProfilePreviewMessage('');
-    } else {
-      setIsLoadingProfile(true);
-    }
-    try {
+  const profileQuery = useQuery<LibraryProfileRecord>({
+    queryKey: profileKey,
+    queryFn: async () => {
       const res = await fetchLibraryProfile();
-      if (!res.success || !res.data) {
-        setProfileErrorMessage(res.message || 'Failed to load profile.');
-        return;
-      }
-      setProfileTelemetry(res.data);
-      reset({
-        fullName: res.data.fullName,
-        email: res.data.email,
-        phone: res.data.phone ?? '',
-      });
-      if (isManualRefresh) {
-        setProfilePreviewMessage('Profile synced from backend database.');
-      }
-    } catch (err) {
-      setProfileErrorMessage(err instanceof Error ? err.message : 'Failed to load profile.');
-    } finally {
-      setIsLoadingProfile(false);
-      setIsRefreshingProfile(false);
-    }
-  }, [reset]);
+      if (!res.success || !res.data) throw new Error(tCopy('COPY.PROFILE_LOAD_FAILED'));
+      return res.data;
+    },
+  });
 
   useEffect(() => {
-    void loadProfile(false);
-  }, [loadProfile]);
+    if (profileQuery.data && !isDirty) reset(toProfileFormValues(profileQuery.data));
+  }, [profileQuery.data, isDirty, reset]);
 
-  useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(
-    isDirty,
-    tCopy('COPY.UNSAVED_CHANGES_WARNING'),
-  );
+  useEffect(() => {
+    if (profileQuery.isError) setProfileErrorMessage(tCopy('COPY.PROFILE_LOAD_FAILED'));
+  }, [profileQuery.isError, tCopy]);
 
-  const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
-    setIsSavingProfile(true);
+  const profileTelemetry = profileQuery.data ?? null;
+  const watchedFullName = watch('fullName');
+  const initials = useMemo(() => computeProfileInitials(watchedFullName || profileTelemetry?.fullName || ''), [watchedFullName, profileTelemetry?.fullName]);
+
+  useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
+
+  const refetchProfile = useCallback(async () => {
     setProfileErrorMessage('');
     setProfilePreviewMessage('');
-    if (!idempotencyKeyRef.current) {
-      idempotencyKeyRef.current = createIdempotencyKey();
+    const result = await profileQuery.refetch();
+    if (result.data) {
+      reset(toProfileFormValues(result.data));
+      setProfilePreviewMessage(tCopy('COPY.PROFILE_SYNCED'));
+    } else if (result.isError) {
+      setProfileErrorMessage(tCopy('COPY.PROFILE_LOAD_FAILED'));
     }
-    try {
-      const res = await updateLibraryProfile(
-        {
-          fullName: data.fullName,
-          email: data.email,
-          phone: data.phone,
-        },
-        idempotencyKeyRef.current,
-      );
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to update profile.');
-      }
-      idempotencyKeyRef.current = null;
+  }, [profileQuery, reset, tCopy]);
+
+  const saveMutation = useMutation({
+    mutationFn: async (data: SuperadminSystemProfileFormValues) => {
+      const payload = buildProfileUpdatePayload(data);
+      const sig = JSON.stringify(payload);
+      if (!saveIntentRef.current || saveIntentRef.current.sig !== sig) saveIntentRef.current = { sig, key: createIdempotencyKey() };
+      const res = await updateLibraryProfile(payload, saveIntentRef.current.key);
+      if (!res.success) throw new Error(tCopy('COPY.PROFILE_UPDATE_FAILED'));
+      saveIntentRef.current = null;
+      return { res, payload };
+    },
+    onSuccess: ({ res, payload }) => {
       if (res.data) {
-        setProfileTelemetry(res.data);
-        reset({
-          fullName: res.data.fullName,
-          email: res.data.email,
-          phone: res.data.phone ?? '',
-        });
+        queryClient.setQueryData(profileKey, res.data);
+        reset(toProfileFormValues(res.data));
       } else {
-        reset(data);
+        reset(payload);
+        void queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
       }
-      setProfilePreviewMessage(res.message && res.message !== 'OK' ? res.message : `Profile updated successfully for ${data.fullName}!`);
-    } catch (error) {
-      setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
-    } finally {
-      setIsSavingProfile(false);
-    }
+      setProfilePreviewMessage(tCopy('COPY.PROFILE_UPDATED_SUCCESS', { name: payload.fullName }));
+    },
+    onError: () => {
+      setProfileErrorMessage(tCopy('COPY.PROFILE_UPDATE_FAILED'));
+    },
+  });
+
+  const passwordMutation = useMutation({
+    mutationFn: async ({ currentPassword, newPassword }: { currentPassword: string; newPassword: string }) => {
+      const sig = JSON.stringify([currentPassword, newPassword]);
+      if (!passwordIntentRef.current || passwordIntentRef.current.sig !== sig) passwordIntentRef.current = { sig, key: createIdempotencyKey() };
+      const res = await changeLibraryProfilePassword({ currentPassword, newPassword }, passwordIntentRef.current.key);
+      if (!res.success) throw new Error(tCopy('COPY.PROFILE_PWD_ERR_FAILED'));
+      passwordIntentRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
+      return tCopy('COPY.PROFILE_PWD_SUCCESS');
+    },
+  });
+
+  const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
+    setProfileErrorMessage('');
+    setProfilePreviewMessage('');
+    try { await saveMutation.mutateAsync(data); } catch { /* surfaced via onError */ }
   };
 
-  const handleChangePassword = async (currentPassword: string, newPassword: string): Promise<string> => {
-    setIsChangingPassword(true);
-    if (!passwordKeyRef.current) {
-      passwordKeyRef.current = createIdempotencyKey();
-    }
-    try {
-      const res = await changeLibraryProfilePassword(
-        { currentPassword, newPassword },
-        passwordKeyRef.current,
-      );
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to update master password.');
-      }
-      passwordKeyRef.current = null;
-      await loadProfile(false);
-      return res.message || 'Master security credentials updated successfully!';
-    } finally {
-      setIsChangingPassword(false);
-    }
-  };
+  const handleChangePassword = (currentPassword: string, newPassword: string): Promise<string> =>
+    passwordMutation.mutateAsync({ currentPassword, newPassword });
 
   return {
-    tCopy,
-    register,
-    handleSubmit,
-    errors,
-    isDirty,
-    initials,
-    profileTelemetry,
-    isLoadingProfile,
-    isRefreshingProfile,
-    refetchProfile: () => loadProfile(true),
-    isSavingProfile,
-    isChangingPassword,
-    profilePreviewMessage,
-    setProfilePreviewMessage,
-    profileErrorMessage,
-    setProfileErrorMessage,
-    avatarUploadMessage,
-    setAvatarUploadMessage,
-    handleSaveProfile,
-    handleChangePassword,
+    tCopy, register, handleSubmit, errors, isDirty, initials, profileTelemetry,
+    isLoadingProfile: profileQuery.isLoading, isRefreshingProfile: profileQuery.isFetching && !profileQuery.isLoading,
+    refetchProfile, isSavingProfile: saveMutation.isPending, isChangingPassword: passwordMutation.isPending,
+    profilePreviewMessage, setProfilePreviewMessage, profileErrorMessage, setProfileErrorMessage,
+    avatarUploadMessage, setAvatarUploadMessage, handleSaveProfile, handleChangePassword,
   };
 }

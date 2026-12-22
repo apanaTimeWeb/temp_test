@@ -20,12 +20,27 @@ import { CoreHostReadinessService } from '@/core/host/services/core-host-readine
 import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from '@/core/http/middleware/core-platform-ingress.middleware.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { createCoreWinstonLogger } from '@/core/observability/logger/core-winston-logger.js';
+import {
+  ensureRequestId,
+  extractActorContext,
+  extractClientIp,
+  hashClientIp,
+  maskClientIp,
+  resolveSlowRequestThresholdMs,
+  sanitizeLogPath,
+  sanitizeUserAgent,
+  type LoggableRequestLike,
+  type LoggableResponseLike,
+} from '@/core/observability/logger/core-request-log.utils.js';
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
-import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
+import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
+import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
@@ -41,8 +56,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         : null;
     redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
-    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
-    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await worker?.stop(); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, adminWorker: CoreResourceChangeOutboxWorker | undefined, authWorker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await Promise.all([worker?.stop(), superadminWorker?.stop(), adminWorker?.stop(), authWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
     try {
         await source.initialize();
         let activeRedis: Redis | null = null;
@@ -73,20 +88,52 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
         const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
-        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache), { bodyParser: false, abortOnError: false, logger: winstonLogger });
+        const managerIdempotencyLease = activeRedis
+            ? new CoreIdempotencyRedisLeaseService(command, { namespace: `${c.ingress.namespace}:mgr`, ttlMs: 30000 })
+            : undefined;
+        const managerSystemStatusProbe = {
+            check: async () => {
+                let redisOk = false;
+                if (activeRedis && activeRedis.status === 'ready') {
+                    try { redisOk = (await activeRedis.ping()) === 'PONG'; } catch { redisOk = false; }
+                }
+                return { redis: redisOk, outboxWorkersActive: Boolean(c.outbox.enabled && worker && adminWorker && authWorker) };
+            },
+        };
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe), { bodyParser: false, abortOnError: false, logger: winstonLogger });
         app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
-        app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
+        const slowRequestThresholdMs = resolveSlowRequestThresholdMs();
+        app.use((req: LoggableRequestLike, res: LoggableResponseLike & { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
             const startedAt = Date.now();
+            const requestId = ensureRequestId(req, res);
             res.on?.('finish', () => {
                 const status = res.statusCode ?? 200;
-                const msg = `${req.method ?? 'GET'} ${req.originalUrl ?? req.url ?? '/'} ${status} - ${Date.now() - startedAt}ms`;
+                const durationMs = Date.now() - startedAt;
+                const method = req.method ?? 'GET';
+                const path = sanitizeLogPath(req.originalUrl ?? req.url);
+                if (path === '/health/live' && status < 400) return;
+                const ip = extractClientIp(req);
+                const isSlow = durationMs >= slowRequestThresholdMs;
+                const meta = {
+                    event: isSlow ? 'HTTP.SLOW_REQUEST' : 'HTTP.REQUEST',
+                    requestId,
+                    method,
+                    path,
+                    statusCode: status,
+                    durationMs,
+                    ip: maskClientIp(ip),
+                    ipHash: hashClientIp(ip),
+                    userAgent: sanitizeUserAgent(req),
+                    ...extractActorContext(req),
+                };
+                const message = `${method} ${path} ${status} - ${durationMs}ms`;
                 if (status >= 500) {
-                    httpLogger.error(msg);
-                } else if (status >= 400) {
-                    httpLogger.warn(msg);
+                    httpLogger.error({ message, ...meta });
+                } else if (status >= 400 || isSlow) {
+                    httpLogger.warn({ message, ...meta });
                 } else {
-                    httpLogger.log(msg);
+                    httpLogger.log({ message, ...meta });
                 }
             });
             next();
@@ -96,7 +143,46 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
         await app.listen(c.port, '127.0.0.1');
-        if (c.outbox.enabled) { worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); }); worker.start(); }
+        if (c.outbox.enabled) {
+            worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); });
+            worker.start();
+            superadminWorker = new CoreResourceChangeOutboxWorker(
+                new SuperadminDomainOutboxDispatchService(source, command, {
+                    masterDatabase: c.database.masterDatabase,
+                    streamKey: `${c.outbox.streamKey}:superadmin`,
+                    maxAttempts: c.outbox.maxAttempts,
+                    retryBaseMs: c.outbox.retryBaseMs,
+                    retryMaxMs: c.outbox.retryMaxMs,
+                }),
+                c.outbox,
+                signal => { if (signal !== 'PUBLISHED') logger.warn(`SUPERADMIN_OUTBOX.${signal}`); },
+            );
+            superadminWorker.start();
+            adminWorker = new CoreResourceChangeOutboxWorker(
+                new AdminDomainOutboxDispatchService(source, command, {
+                    masterDatabase: c.database.masterDatabase,
+                    streamKey: `${c.outbox.streamKey}:admin`,
+                    maxAttempts: c.outbox.maxAttempts,
+                    retryBaseMs: c.outbox.retryBaseMs,
+                    retryMaxMs: c.outbox.retryMaxMs,
+                }),
+                c.outbox,
+                signal => { if (signal !== 'PUBLISHED') logger.warn(`ADMIN_OUTBOX.${signal}`); },
+            );
+            adminWorker.start();
+            authWorker = new CoreResourceChangeOutboxWorker(
+                new AuthDomainOutboxDispatchService(source, command, {
+                    masterDatabase: c.database.masterDatabase,
+                    streamKey: `${c.outbox.streamKey}:auth`,
+                    maxAttempts: c.outbox.maxAttempts,
+                    retryBaseMs: c.outbox.retryBaseMs,
+                    retryMaxMs: c.outbox.retryMaxMs,
+                }),
+                c.outbox,
+                signal => { if (signal !== 'PUBLISHED') logger.warn(`AUTH_OUTBOX.${signal}`); },
+            );
+            authWorker.start();
+        }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
     } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
 }

@@ -1,7 +1,8 @@
 'use client';
-
-import '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_styles/ManagerAccountsExpensesStyles.css';
-import { Building,CreditCard,Download,RotateCcw,Search,Smartphone,Wallet,X } from 'lucide-react';
+// RESPONSIBILITY: Mode filter tabs, debounced search input, reset button, and CSV export triggers.
+import { MANAGER_EXPENSES_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
+import { Building, CreditCard, Download, FileSpreadsheet, Loader2, RotateCcw, Search, Smartphone, Wallet, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerAccountsExpensesToolbarProps {
   searchQuery: string;
@@ -14,7 +15,17 @@ interface ManagerAccountsExpensesToolbarProps {
   totalCount: number;
   timeHorizonLabel: string;
   onExportCsv: () => void;
+  onExportServerCsv: () => void;
+  isExportingCsv?: boolean;
 }
+
+const MODE_TABS = [
+  { id: 'all', labelKey: 'all_modes', icon: Wallet, activeClass: 'bg-primary border-primary text-on-primary' },
+  { id: 'cash', labelKey: 'mode_cash_counter', icon: Wallet, activeClass: 'bg-success border-success text-on-success' },
+  { id: 'upi', labelKey: 'mode_upi_qr', icon: Smartphone, activeClass: 'bg-info border-info text-on-info' },
+  { id: 'card', labelKey: 'mode_card_pos', icon: CreditCard, activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'bank', labelKey: 'mode_bank_transfer', icon: Building, activeClass: 'bg-warning border-warning text-on-warning' },
+] as const;
 
 export function ManagerAccountsExpensesToolbar({
   searchQuery,
@@ -27,36 +38,32 @@ export function ManagerAccountsExpensesToolbar({
   totalCount,
   timeHorizonLabel,
   onExportCsv,
+  onExportServerCsv,
+  isExportingCsv = false,
 }: ManagerAccountsExpensesToolbarProps) {
-  const modeTabs = [
-    { id: 'all', label: 'All Modes', icon: Wallet, activeClass: 'mex-pill-indigo-active' },
-    { id: 'cash', label: 'Cash (Counter)', icon: Wallet, activeClass: 'mex-mode-cash-active' },
-    { id: 'upi', label: 'UPI / QR', icon: Smartphone, activeClass: 'mex-mode-upi-active' },
-    { id: 'card', label: 'Card (POS)', icon: CreditCard, activeClass: 'mex-mode-card-active' },
-    { id: 'bank', label: 'Bank Transfer', icon: Building, activeClass: 'mex-mode-bank-active' },
-  ];
+  const tUi = useTranslations('manager.manager_expenses.ui');
 
   return (
-    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
-      {/* Top Row: Segmented Payment Mode Pills with Glowing Halos */}
+    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          {modeTabs.map((tab) => {
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" role="group" aria-label={tUi('payment_mode')}>
+          {MODE_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = modeFilter.toLowerCase() === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setModeFilter(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? `${tab.activeClass} border shadow-sm font-bold`
+                    ? `${tab.activeClass} border font-bold`
                     : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                <Icon size={14} className="shrink-0" />
-                <span>{tab.label}</span>
+                <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                <span>{tUi(tab.labelKey)}</span>
               </button>
             );
           })}
@@ -66,55 +73,74 @@ export function ManagerAccountsExpensesToolbar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="self-end sm:self-auto inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer"
-            title="Reset all active filters"
+            className="self-start sm:self-auto inline-flex min-h-11 items-center gap-1.5 text-xs text-text-secondary hover:text-danger-text hover:bg-danger-bg px-3 py-2 rounded-lg motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <RotateCcw size={12} />
-            <span>Reset Filters</span>
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('reset_filters')}</span>
           </button>
         )}
       </div>
 
-      {/* Bottom Row: Non-Overlapping Search & CSV Export */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Search Input with Guaranteed Non-Overlapping Icon & Clear Button */}
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <div className="relative flex-1 flex items-center">
-          <input maxLength={100}
+          <Search
+            size={18}
+            strokeWidth={2}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            aria-hidden="true"
+          />
+          <input
+            maxLength={MANAGER_EXPENSES_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search description, payee, or category..."
-            className="w-full text-xs rounded-xl bg-card border border-border py-2 !pl-10 !pr-9 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary motion-safe:transition-all"
-          />
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            aria-label={tUi('search_placeholder')}
+            placeholder={tUi('search_placeholder')}
+            className="w-full min-h-11 text-xs rounded-xl bg-input border border-border py-2 pl-11 pr-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus:border-border-focus"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors cursor-pointer z-10"
-              title="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              aria-label={tUi('clear_search')}
+              title={tUi('clear_search')}
             >
-              <X size={14} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2 justify-between md:justify-end">
+        <div className="flex flex-wrap items-center gap-2 justify-between lg:justify-end">
           <span className="text-xs font-semibold text-text-secondary px-1 shrink-0">
-            Showing <strong className="text-text-primary">{searchedCount}</strong> of {totalCount} records ({timeHorizonLabel})
+            {tUi('showing_records_summary', {
+              shown: searchedCount,
+              total: totalCount,
+              horizon: timeHorizonLabel,
+            })}
           </span>
 
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer shrink-0"
-            title="Export Expenses as CSV"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <Download size={14} />
-            <span>Export CSV</span>
+            <Download size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('export_csv')}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isExportingCsv}
+            onClick={onExportServerCsv}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-60"
+          >
+            {isExportingCsv ? (
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <FileSpreadsheet size={18} strokeWidth={2} aria-hidden="true" />
+            )}
+            <span>{isExportingCsv ? tUi('exporting_server_csv') : tUi('export_server_csv')}</span>
           </button>
         </div>
       </div>

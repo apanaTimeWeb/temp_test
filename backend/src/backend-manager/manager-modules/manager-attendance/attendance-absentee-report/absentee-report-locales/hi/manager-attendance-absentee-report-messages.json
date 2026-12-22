@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_attendance_absentee_report": {}
+    "manager_attendance_absentee_report": {
+      "listed": "Absentee report safalta se load ho gayi.",
+      "exported": "Absentee report CSV safalta se export ho gaya.",
+      "alertsSent": "Absentee parent alerts safalta se process ho gaye.",
+      "parentNotified": "Parent notification safalta se record ho gayi.",
+      "excusedUpdated": "Excused leave status safalta se update ho gaya."
+    }
   }
 }

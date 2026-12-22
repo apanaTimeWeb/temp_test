@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Persistence layer for billing-outstanding-revenue-reports (write): parameterized PostgreSQL update for late fee penalties.
-// FLOW: SuperadminBillingOutstandingRevenueReportsCommandService -> SuperadminBillingOutstandingRevenueReportsWriteRepository -> PostgreSQL (public.superadmin_billing_invoices_records)
+// RESPONSIBILITY: Persistence layer for billing-outstanding-revenue-reports (write): atomic late-fee penalty TX with revision increment, settled-status guard, and canonical outbox event (Rule 22, Rule 49).
+// FLOW: CommandService -> WriteRepository -> PostgreSQL (superadmin_billing_invoices_records, audit_logs, outbox_events)
 
 import { randomUUID } from 'node:crypto';
 
@@ -8,6 +8,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
 import {
   SuperadminOutstandingRevenueReportsInternalException,
   SuperadminOutstandingRevenueReportsNotFoundException,
@@ -44,8 +45,10 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
            SET amount = COALESCE(amount, 0) + $2,
                balance_due = CASE WHEN COALESCE(balance_due, 0) > 0 THEN balance_due + $2 ELSE COALESCE(amount, 0) + $2 END,
                late_fee_applied = COALESCE(late_fee_applied, 0) + $2,
+               revision = COALESCE(revision, 0) + 1,
                updated_at = NOW()
            WHERE deleted_at IS NULL
+             AND UPPER(status) NOT IN ('PAID', 'REFUNDED')
              AND (id::text = $1 OR invoice_number = $1)
            RETURNING id::text AS record_id,
                      COALESCE(invoice_number, id::text) AS invoice_id,
@@ -64,7 +67,7 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
         const updated = rows[0];
         if (!updated) {
           throw new SuperadminOutstandingRevenueReportsNotFoundException(
-            `Invoice ${invoiceId} not found for late fee penalty`,
+            `Invoice ${invoiceId} not found or already settled for late fee penalty`,
           );
         }
 
@@ -94,15 +97,28 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
           `INSERT INTO public.audit_logs (
              id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, new_value, library_id
            )
-           VALUES (gen_random_uuid(), $1, $2, 'SUPERADMIN_BILLING_LATE_FEE_APPLIED', CURRENT_TIMESTAMP, 'SUCCESS', 'billing_invoice', $3, $4, $5::jsonb, $6)`,
-          [resolvedActorId, actor?.actorRole ?? 'SUPERADMIN', updated.record_id, requestId, JSON.stringify(result), resolvedLibraryId],
+           VALUES (gen_random_uuid(), $1, $2, $7, CURRENT_TIMESTAMP, 'SUCCESS', 'billing_invoice', $3, $4, $5::jsonb, $6)`,
+          [
+            resolvedActorId,
+            actor?.actorRole ?? 'SUPERADMIN',
+            updated.record_id,
+            requestId,
+            JSON.stringify(result),
+            resolvedLibraryId,
+            SUPERADMIN_BILLING_OUTSTANDING_REPORTS_EVENTS.LATE_FEE_APPLIED,
+          ],
         );
         await manager.query(
           `INSERT INTO public.outbox_events (
              id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
            )
-           VALUES (gen_random_uuid(), $1, 'superadmin.billing.late_fee.applied', $2, $3::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
-          [eventId, resolvedAggregateId, JSON.stringify({ ...result, recordId: updated.record_id })],
+           VALUES (gen_random_uuid(), $1, $2, $3, $4::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
+          [
+            eventId,
+            SUPERADMIN_BILLING_OUTSTANDING_REPORTS_EVENTS.LATE_FEE_APPLIED,
+            resolvedAggregateId,
+            JSON.stringify({ ...result, recordId: updated.record_id }),
+          ],
         );
 
         return result;

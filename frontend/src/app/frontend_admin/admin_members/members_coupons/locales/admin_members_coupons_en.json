@@ -82,6 +82,12 @@
     "ACTIVE_BRANCH_LABEL": "Active: {branch}",
     "BRANCH_POLICY_TITLE": "Branch Condition Policy",
     "BRANCH_POLICY_ALL": "Global Network: Coupon can be redeemed across all branches.",
-    "BRANCH_POLICY_SINGLE": "Branch-Exclusive: Restricted to \"{branch}\"."
+    "BRANCH_POLICY_SINGLE": "Branch-Exclusive: Restricted to \"{branch}\".",
+    "NOT_FOUND_TITLE": "Coupons view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested coupons view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_COUPONS": "Back to coupons",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load coupons. Please try again."
   }
 }

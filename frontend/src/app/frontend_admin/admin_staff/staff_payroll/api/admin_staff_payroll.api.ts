@@ -21,7 +21,7 @@ export async function disburseAdminStaffPayroll(
   },
   idempotencyKey: string,
 ) {
-  return apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
+  return apiFetch<Record<string, unknown>>(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(body),

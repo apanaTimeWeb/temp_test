@@ -58,7 +58,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
 
   const drawerContent = (
     <div
-      className="sa-panel-overlay fixed inset-0 z-[9999] bg-overlay-backdrop backdrop-blur-md flex justify-end motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="sa-panel-overlay fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex justify-end motion-safe:animate-in fade-in motion-safe:duration-200"
       role="presentation"
       onClick={onClose}
       data-testid="superadmin-superadmin-audit-logs-overview-detail-drawer-div-line-58"
@@ -66,7 +66,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
       <div className="sa-panel-backdrop sr-only" aria-hidden="true" />
       <div
         ref={drawerRef}
-        className="sa-panel-drawer relative w-full max-w-lg bg-card border-l border-border text-text-primary shadow-card h-full flex flex-col overflow-hidden motion-safe:animate-in slide-in-from-right motion-safe:duration-200 ease-out"
+        className="sa-panel-drawer relative w-full max-w-lg bg-overlay border-l border-border text-text-primary shadow-dialog h-full flex flex-col overflow-hidden motion-safe:animate-in slide-in-from-right motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
         aria-label={t("COPY.SAMPLE_AUDIT_ENTRY_ARIA_LABEL", { id: log.id })}
@@ -90,7 +90,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           </div>
           <button
             type="button"
-            className="sa-btn-icon text-text-secondary hover:text-text-primary p-2 rounded-xl hover:bg-surface-hover active:scale-95 motion-safe:transition-all cursor-pointer shrink-0"
+            className="sa-btn-icon text-text-secondary hover:text-text-primary p-2 rounded-xl hover:bg-surface-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shrink-0"
             aria-label={t("COPY.CLOSE_SAMPLE_AUDIT_ENTRY")}
             onClick={onClose}
             data-testid="superadmin-audit-logs-audit-logs-detail-drawer-close-sample-audit-entry-1"
@@ -108,7 +108,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
               <SuperadminAuditLogsOverviewActionBadge action={log.action} />
             </div>
             <span className="font-mono text-text-secondary flex items-center gap-1.5">
-              <Clock size={13} className="text-primary-text" />
+              <Clock size={13} className="text-primary-text" aria-hidden="true" />
               <span>{log.time}</span>
             </span>
           </div>
@@ -116,7 +116,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           {/* Operation Summary */}
           <div className="rounded-xl border border-border bg-surface p-3 space-y-1">
             <div className="flex items-center gap-1.5 font-semibold text-text-secondary">
-              <FileText size={13} className="text-primary-text" />
+              <FileText size={13} className="text-primary-text" aria-hidden="true" />
               <span>Operation Summary & Evidence</span>
             </div>
             <p className="text-text-primary leading-relaxed whitespace-pre-wrap">{log.detail}</p>
@@ -126,7 +126,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           {log.reason && (
             <div className="rounded-xl border border-warning-border bg-warning-bg p-3 space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-warning-text">
-                <HelpCircle size={13} className="text-warning-text" />
+                <HelpCircle size={13} className="text-warning-text" aria-hidden="true" />
                 <span>Audit Reason & Justification</span>
               </div>
               <p className="text-text-primary leading-relaxed">{log.reason}</p>
@@ -155,33 +155,33 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Actor, Target & Technical Context</h3>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div className="rounded-xl border border-border bg-surface p-2.5">
-                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><User size={11} className="text-success-text" /> Performed By (Actor)</dt>
+                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><User size={11} className="text-success-text" aria-hidden="true" /> Performed By (Actor)</dt>
                 <dd className="font-mono text-xs text-success-text font-semibold truncate mt-0.5">{log.user}</dd>
               </div>
 
               <div className="rounded-xl border border-border bg-surface p-2.5">
-                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><FileText size={11} className="text-info-text" /> Target Entity</dt>
+                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><FileText size={11} className="text-info-text" aria-hidden="true" /> Target Entity</dt>
                 <dd className="font-mono text-xs text-text-primary font-semibold truncate mt-0.5">{log.target}</dd>
               </div>
 
               <div className="rounded-xl border border-border bg-surface p-2.5">
-                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Building2 size={11} className="text-info-text" /> Module / Entity Scope</dt>
+                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Building2 size={11} className="text-info-text" aria-hidden="true" /> Module / Entity Scope</dt>
                 <dd className="font-mono text-xs text-info-text font-semibold truncate mt-0.5">{log.entity}</dd>
               </div>
 
               <div className="rounded-xl border border-border bg-surface p-2.5">
-                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Globe size={11} className="text-warning-text" /> IP Address</dt>
+                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Globe size={11} className="text-warning-text" aria-hidden="true" /> IP Address</dt>
                 <dd className="font-mono text-xs text-warning-text font-semibold truncate mt-0.5">{log.ip}</dd>
               </div>
 
               <div className="rounded-xl border border-border bg-surface p-2.5">
-                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Smartphone size={11} className="text-info-text" /> Device / Client Context</dt>
-                <dd className="font-mono text-xs text-info-text truncate mt-0.5">{log.device || 'Chrome / macOS Darwin'}</dd>
+                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Smartphone size={11} className="text-info-text" aria-hidden="true" /> Device / Client Context</dt>
+                <dd className="font-mono text-xs text-info-text truncate mt-0.5">{log.device || '—'}</dd>
               </div>
 
               <div className="rounded-xl border border-border bg-surface p-2.5">
-                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Hash size={11} className="text-primary-text" /> Request ID</dt>
-                <dd className="font-mono text-xs text-primary-text truncate mt-0.5">{log.requestId || `req_${log.id.toLowerCase()}`}</dd>
+                <dt className="text-xs font-semibold text-text-secondary flex items-center gap-1"><Hash size={11} className="text-primary-text" aria-hidden="true" /> Request ID</dt>
+                <dd className="font-mono text-xs text-primary-text truncate mt-0.5">{log.requestId || '—'}</dd>
               </div>
             </dl>
           </div>
@@ -204,17 +204,17 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             <button
               type="button"
               onClick={handleCopyId}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-xs font-semibold text-primary-text motion-safe:transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-xs font-semibold text-primary-text motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
             >
-              <Copy size={12} />
+              <Copy size={12} aria-hidden="true" />
               <span>Copy ID</span>
             </button>
             <button
               type="button"
               onClick={handleCopyJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
             >
-              <FileText size={12} />
+              <FileText size={12} aria-hidden="true" />
               <span>Copy JSON</span>
             </button>
           </div>
@@ -222,7 +222,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-card border border-border hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer active:scale-95"
+            className="px-4 py-1.5 rounded-xl bg-card border border-border hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
           >
             Close
           </button>

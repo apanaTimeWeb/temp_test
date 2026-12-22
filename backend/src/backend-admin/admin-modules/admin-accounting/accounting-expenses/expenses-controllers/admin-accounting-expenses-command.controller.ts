@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for accounting expenses (Rule 48).
-// FLOW: HTTP request -> AdminAccountingExpensesCommandController -> AdminAccountingExpensesService -> response envelope
+// RESPONSIBILITY: Command controller handling expense creation, approval/rejection, and soft-delete (Rule 48, Rule 103).
+// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> IdempotencyInterceptor -> AdminAccountingExpensesCommandController -> Service
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -11,10 +11,8 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
-import {
-  AdminAccountingExpenseApprovalDto,
-  AdminAccountingExpenseCreateDto,
-} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses.dto.js';
+import { AdminAccountingExpenseApprovalDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-approval.dto.js';
+import { AdminAccountingExpenseCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-create.dto.js';
 import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -28,12 +26,17 @@ export class AdminAccountingExpensesCommandController {
   constructor(private readonly service: AdminAccountingExpensesService) {}
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'Record an operating expense' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for retry-safe mutations' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Operating expense recorded.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation failed.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch or category not found.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate conflict.' })
   createExpense(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
@@ -41,39 +44,48 @@ export class AdminAccountingExpensesCommandController {
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createExpense(libraryId, payload);
+    return this.service.createExpense(libraryId, payload, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/approval')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'Approve or reject a petty-cash expense request' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for retry-safe mutations' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense approval status updated.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation failed.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Verified actor identity required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Expense not found.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Expense already processed.' })
   @ApiParam({ name: 'id', format: 'uuid' })
   approveOrReject(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminAccountingExpenseApprovalDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
-    return this.service.approveOrReject(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.approveOrReject(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }
 
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
-  @ApiOperation({ summary: 'Soft-delete an expense record' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiOperation({ summary: 'Soft-delete an expense record (naturally idempotent soft-delete)' })
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Optional idempotency key; soft-delete is naturally idempotent' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense soft-deleted.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Expense not found.' })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteExpense(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteExpense(libraryId, id, tenantContext?.branchId);
+    return this.service.deleteExpense(libraryId, id, tenantContext?.branchId, tenantContext?.actorId, tenantContext?.roles?.[0]);
   }
 }

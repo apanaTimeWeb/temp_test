@@ -25,6 +25,16 @@ export function countUnreadAdminCommunicationNotifications(
   return notifications.reduce((count, notification) => count + (notification.read ? 0 : 1), 0);
 }
 
+/** Allows only single-slash internal /admin/ paths without backslashes, whitespace, control chars, or protocol-relative redirects. */
+export function isSafeAdminNotificationLink(link: string | null | undefined): boolean {
+  if (!link) return false;
+  const trimmed = link.trim();
+  if (!trimmed.startsWith('/admin/')) return false;
+  if (/^\/admin\/\//.test(trimmed)) return false;
+  if (/[\\\s\u0000-\u001f\u007f]/.test(trimmed)) return false;
+  return true;
+}
+
 export type AdminCommunicationNoticeStatus = 'Active' | 'Expired' | 'Unknown';
 
 /** Date-only notices remain active through their stated local calendar day. */

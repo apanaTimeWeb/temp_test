@@ -19,6 +19,6 @@
     "LIBRARIES.MODULES.UPDATED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
+  "mockCatalogImplemented": true,
   "offlineTestable": true
 }

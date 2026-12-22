@@ -2,7 +2,7 @@
 // RESPONSIBILITY: RHF v7 + Zod modal for creating or configuring automated backup policies. No direct API calls.
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, CalendarClock, Loader2, Plus, Save } from 'lucide-react';
@@ -43,6 +43,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
   onSubmit,
   isSubmitting,
 }: SuperadminDataBackupOperationsScheduleModalProps) {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const {
     register,
     handleSubmit,
@@ -59,22 +60,16 @@ export function SuperadminDataBackupOperationsScheduleModal({
     if (!isOpen) return;
     if (initialSchedule) {
       reset({
-        name: initialSchedule.name,
-        frequency: initialSchedule.frequency,
-        cronExpression: initialSchedule.cronExpression,
-        scope: initialSchedule.scope,
-        storageTarget: initialSchedule.storageTarget,
-        retentionDays: initialSchedule.retentionDays,
-        encryptionStandard: initialSchedule.encryptionStandard,
-        isActive: initialSchedule.isActive,
+        name: initialSchedule.name, frequency: initialSchedule.frequency, cronExpression: initialSchedule.cronExpression,
+        scope: initialSchedule.scope, storageTarget: initialSchedule.storageTarget, retentionDays: initialSchedule.retentionDays,
+        encryptionStandard: initialSchedule.encryptionStandard, isActive: initialSchedule.isActive,
       });
-    } else {
-      reset(DEFAULT_SCHEDULE_VALUES);
-    }
+    } else reset(DEFAULT_SCHEDULE_VALUES);
   }, [isOpen, initialSchedule, reset]);
 
   const selectedFrequency = watch('frequency');
 
+  const DEFAULT_SCHEDULE_CLASS = 'w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs';
   const handleFrequencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value as 'HOURLY_WAL' | 'DAILY' | 'TWICE_DAILY' | 'WEEKLY';
     setValue('frequency', val);
@@ -84,26 +79,45 @@ export function SuperadminDataBackupOperationsScheduleModal({
     }
   };
 
-  if (!isOpen) return null;
-
-  const handleModalClose = () => {
+  const handleModalClose = useCallback(() => {
     reset();
     onClose();
-  };
+  }, [onClose, reset]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        e.preventDefault();
+        handleModalClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
+  }, [handleModalClose, isOpen, isSubmitting]);
+
+  if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-modal-title"
       data-testid="data_backup-create-schedule-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) handleModalClose();
+      }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-overlay shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200">
         <div className="flex items-center justify-between p-4 border-b border-border bg-surface">
           <div className="flex items-center gap-2 text-text-primary font-bold text-sm">
             <span className="p-1.5 rounded-lg bg-primary-subtle text-primary-text">
-              <CalendarClock size={16} />
+              <CalendarClock size={16} aria-hidden="true" />
             </span>
             <span id="schedule-modal-title">
               {initialSchedule ? 'Edit Automated Backup Schedule' : 'Create Automated Backup Schedule'}
@@ -115,7 +129,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
             className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close modal"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -133,57 +147,31 @@ export function SuperadminDataBackupOperationsScheduleModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-text-secondary mb-1">Frequency Preset</label>
-              <select
-                value={selectedFrequency}
-                onChange={handleFrequencyChange}
-                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
-              >
-                {SUPERADMIN_BACKUP_FREQUENCIES.map((f) => (
-                  <option key={f.value} value={f.value}>
-                    {f.label}
-                  </option>
-                ))}
+              <label htmlFor="schedule-frequency" className="block font-semibold text-text-secondary mb-1">Frequency Preset</label>
+              <select id="schedule-frequency" value={selectedFrequency} onChange={handleFrequencyChange} className={DEFAULT_SCHEDULE_CLASS}>
+                {SUPERADMIN_BACKUP_FREQUENCIES.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
               </select>
             </div>
-
             <div>
-              <label className="block font-semibold text-text-secondary mb-1">Cron Expression</label>
-              <input maxLength={100}
-                type="text"
-                {...register('cronExpression')}
-                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-primary-text font-mono text-xs focus:outline-none focus:border-border-focus"
-              />
-              {errors.cronExpression && (
-                <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.cronExpression.message}</span>
-              )}
+              <label htmlFor="schedule-cron" className="block font-semibold text-text-secondary mb-1">Cron Expression</label>
+              <input id="schedule-cron" maxLength={100} type="text" {...register('cronExpression')} className="w-full px-3 py-2 rounded-lg bg-input border border-border text-primary-text font-mono text-xs focus:outline-none focus:border-border-focus" />
+              {errors.cronExpression && <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.cronExpression.message}</span>}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-text-secondary mb-1">Backup Scope</label>
-              <select
-                {...register('scope')}
-                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
-              >
+              <label htmlFor="schedule-scope" className="block font-semibold text-text-secondary mb-1">Backup Scope</label>
+              <select id="schedule-scope" {...register('scope')} className={DEFAULT_SCHEDULE_CLASS}>
                 <option value="FULL_PLATFORM">Full Platform Recovery</option>
                 <option value="TENANT_DATABASES">Tenant PostgreSQL DBs Only</option>
                 <option value="BINARY_BLOBS">Binary Object Blobs Only</option>
               </select>
             </div>
-
             <div>
-              <label className="block font-semibold text-text-secondary mb-1">Retention Window (Days)</label>
-              <input maxLength={100}
-                type="number"
-                min={1}
-                {...register('retentionDays', { valueAsNumber: true })}
-                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
-              />
-              {errors.retentionDays && (
-                <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.retentionDays.message}</span>
-              )}
+              <label htmlFor="schedule-retention" className="block font-semibold text-text-secondary mb-1">Retention Window (Days)</label>
+              <input id="schedule-retention" maxLength={100} type="number" min={1} {...register('retentionDays', { valueAsNumber: true })} className={DEFAULT_SCHEDULE_CLASS} />
+              {errors.retentionDays && <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.retentionDays.message}</span>}
             </div>
           </div>
 
@@ -266,12 +254,12 @@ export function SuperadminDataBackupOperationsScheduleModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 size={13} className="motion-safe:animate-spin" />
+                  <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />
                   <span>Saving...</span>
                 </>
               ) : (
                 <>
-                  {initialSchedule ? <Save size={13} /> : <Plus size={13} />}
+                  {initialSchedule ? <Save size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
                   <span>{initialSchedule ? 'Save Changes' : 'Create Policy'}</span>
                 </>
               )}

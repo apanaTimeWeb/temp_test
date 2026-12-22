@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager referral bonus.
-// FLOW: ManagerMembersReferralBonusRepository | ManagerMembersReferralBonusService -> ManagerMembersReferralBonusValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions with dotted Rule 64 error codes for referral bonus.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerMembersReferralBonusValidationException extends HttpExceptio
         message: detail ?? MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerMembersReferralBonusForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerMembersReferralBonusConflictException extends HttpException {
+  readonly errorCode = MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

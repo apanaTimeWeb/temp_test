@@ -9,6 +9,7 @@ import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
@@ -20,7 +21,7 @@ import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/ba
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
-@UseInterceptors(SuperadminIdempotencyInterceptor)
+@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - billing-invoices')
 @Controller([SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX}`])

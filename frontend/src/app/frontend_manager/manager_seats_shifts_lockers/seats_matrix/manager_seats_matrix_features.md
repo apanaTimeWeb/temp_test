@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 This module is the autonomous primary sidebar owner for **Seat Matrix**. Its canonical route is `/frontend_manager/manager_seats_shifts_lockers/seats_matrix`. The module-root `page.tsx` delegates to `ManagerSeatMatrixMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
 
-Terminal owner: `seats_matrix`. Current physical inventory: 53 files total (45 non-Markdown, 8 Markdown). Components: 5; API implementations: 1; query-key registries: 1; hooks: 4; schemas: 1; tests: 9; mock/fixture/scenario files: 4; host stubs: 1.
+Terminal owner: `seats_matrix`. Current counted business source files: `35` (excludes tests, mocks, contracts, config, CSS, and Next.js route stubs). **Rule 11 Split Decision (`>25` evidence):** all 35 files belong to **one cohesive physical seat-matrix lifecycle** under `/api/v1/manager/seats/matrix` (grid view, table view, and add/allocate/swap/config/history/profile dialogs operating on the same seat entity and state). Per Rule 11 (*"Sirf total file count dekhkar cohesive flow mat todo"*), `seats_matrix` is intentionally kept unsplit.
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -22,8 +22,8 @@ Non-scope: backend implementation, backend authorization enforcement, database p
 
 - Primary sidebar destination: **Seat Matrix**.
 - Canonical entry: `/frontend_manager/manager_seats_shifts_lockers/seats_matrix`.
-- URL builder: `config/manager_seats_matrix.url_config.ts` (`MANAGER_SEAT_MATRIX_ROUTES.root`).
-- Canonical route: `/frontend_manager/manager_seats_shifts_lockers/seats_matrix?view=seat_matrix`.
+- URL builder: `config/manager_seats_matrix.url_config.ts` (`MANAGER_SEATS_MATRIX_ROUTES.root`).
+- Canonical route: `/frontend_manager/manager_seats_shifts_lockers/seats_matrix`.
 - Compatibility: legacy owner roots are not included as active route owners in this release. The active feature implementation is owned by this canonical leaf; callers must use its canonical route.
 - View contract: this module's Main renders its assigned primary view; the canonical sidebar does not route to sibling destinations through this module.
 
@@ -46,17 +46,11 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-- `manager_seat_matrix_api/ManagerSeatsMatrixApi.ts` exports: `fetchManagerSeatsMatrix`, `fetchManagerSeatMatrixLockerMatrix`, `fetchManagerSeatMatrixAllocations`, `fetchManagerSeatMatrixSeatHistory`.
-
+- `api/manager_seats_matrix.api.ts` exports: `fetchManagerSeatsMatrix`, `fetchManagerSeatMatrixAllocations`, `fetchManagerSeatMatrixCandidates`, `createManagerMatrixSeat`, `allocateManagerMatrixSeat`, `swapManagerMatrixSeats`, `updateManagerMatrixSeat`, `releaseManagerMatrixSeat`.
+- Verified backend controllers (`ManagerSeatsMatrixQueryController`, `ManagerSeatsMatrixCommandController`, read-only): 8/8 1:1 endpoints under `/api/v1/manager/seats/matrix` with mandatory `Idempotency-Key` on all 5 write endpoints.
 - Exact URL config source: `config/manager_seats_matrix.url_config.ts`.
-- If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
-- Request/response validation is defined only where the module schemas and API source provide concrete shapes.
-
-Observed API files and exports:
-- `api/ManagerSeatsMatrixApi.ts: fetchManagerSeatsMatrix`
-- `api/ManagerSeatsMatrixApi.ts: fetchManagerSeatMatrixLockerMatrix`
-- `api/ManagerSeatsMatrixApi.ts: fetchManagerSeatMatrixAllocations`
-- `api/ManagerSeatsMatrixApi.ts: fetchManagerSeatMatrixSeatHistory`
+- Request/response validation uses Zod record parsing inside `api/manager_seats_matrix.api.ts` and failure envelopes log metadata via `@/lib/logger` without leaking raw backend messages.
+- `hooks/useManagerSeatsMatrixSeatMatrix.ts` delegates mutations to `hooks/useManagerSeatsMatrixMutations.ts` (retry-safe `??=` idempotency keys + `isPending` double-submit guards).
 
 Only API behavior supported by current source artifacts is described. Backend correctness is not inferred.
 
@@ -281,4 +275,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 34):** Fixed **P0** BE `releaseSeat()` TypeORM `[rows, affectedCount]` tuple unwrap bug (prevented PG `23502` / HTTP `500` on occupied seat release) + regression test; extracted FE `ManagerSeatsMatrixFormatting.ts` (`SeatsMatrixApiError`, `formatMatrixLocalIsoDate()`, `resolveMatrixErrorKey()`, `nextMatrixIdempotencyKey()`); moved misplaced `import { z }` to top of `api.ts`; replaced all 9 raw `throw new Error` calls across `api.ts` & `useManagerSeatsMatrixMutations.ts`; replaced UTC CSV filename slice; added 6 symmetric EN/HI error keys (`342/342`); added helper regression tests. Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

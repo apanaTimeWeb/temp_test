@@ -47,15 +47,15 @@ export function AdminAccountsFinancialReportsMonthlyChart({ rows, period }: Admi
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-6" aria-labelledby="accounting-income-expense-chart-title">
       <div className="mb-4 flex items-center justify-between">
-        <h2 id="accounting-income-expense-chart-title" className="text-badge font-semibold uppercase tracking-[0.08em] text-text-secondary">{t('CHART_TITLE')}</h2>
-        <span className="rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
+        <h2 id="accounting-income-expense-chart-title" className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">{t('CHART_TITLE')}</h2>
+        <span className="rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text">
           {periodLabel}
         </span>
       </div>
       <div role="img" aria-label={t('CHART_ARIA')} className="min-h-64">
         <AdminAccountsFinancialReportsApexChart type="bar" options={options} series={series} height={260} width="100%" />
       </div>
-      <p className="mt-2 text-caption text-text-secondary">{t('CHART_PAISE_NOTE')}</p>
+      <p className="mt-2 text-xs text-text-secondary">{t('CHART_PAISE_NOTE')}</p>
     </section>
   );
 }

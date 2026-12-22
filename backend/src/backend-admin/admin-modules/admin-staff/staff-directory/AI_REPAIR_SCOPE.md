@@ -5,9 +5,10 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+- Declared in `contracts/required-core-contracts.json`: `1/7` (`CoreAuthorizationContextService`).
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
+## 3. Host Verification Commands
+- Compile isolated unit scope: `npx tsc -p <scratch>/tsconfig.unit33.json`
+- Execute unit suite via compiled Node test runner: `node --test <scratch>/unit33-dist/...`
+- Verify SQL parity: `npm run test:sql-parity`
 - Verify with the 8-State Mock Catalog in `directory-tests/fixtures/admin-staff-directory-mock-scenarios.ts`

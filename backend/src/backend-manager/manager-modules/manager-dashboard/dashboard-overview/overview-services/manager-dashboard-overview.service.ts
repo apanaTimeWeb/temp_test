@@ -1,27 +1,32 @@
-// RESPONSIBILITY: Service orchestrating manager dashboard overview with tenant/branch validation and standardized envelope.
-// FLOW: ManagerDashboardOverviewQueryController -> ManagerDashboardOverviewService -> DataSource | ManagerDashboardOverviewRepository
+// RESPONSIBILITY: Service orchestrating tenant/branch-scoped manager dashboard overview with timezone-aware date range.
+// FLOW: ManagerDashboardOverviewQueryController -> ManagerDashboardOverviewService -> DataSource | repositories
 
 import { randomUUID } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { MANAGER_DASHBOARD_OVERVIEW_MESSAGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants.js';
 import {
   ManagerDashboardOverviewDatabaseUnavailableException,
+  ManagerDashboardOverviewForbiddenException,
   ManagerDashboardOverviewTransactionFailedException,
   ManagerDashboardOverviewValidationException,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-exceptions/manager-dashboard-overview.exceptions.js';
+import { resolveOverviewDateRange } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview.mapper.js';
+import { ManagerDashboardOverviewCountsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview-counts.repository.js';
 import { ManagerDashboardOverviewRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview.repository.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerDashboardOverviewDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
+import type {
+  ManagerDashboardOverviewActorContext,
+  ManagerDashboardOverviewFilters,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-types/manager-dashboard-overview.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * manager-dashboard-overview.service implementation.
- */
 @Injectable()
 export class ManagerDashboardOverviewService {
   constructor(
@@ -29,6 +34,7 @@ export class ManagerDashboardOverviewService {
     @InjectDataSource()
     private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerDashboardOverviewRepository,
+    private readonly countsRepository: ManagerDashboardOverviewCountsRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -46,27 +52,108 @@ export class ManagerDashboardOverviewService {
     return this.dataSource;
   }
 
-  async getOverview(
-    libraryId?: string,
-    branchId?: string,
-    filters?: { timeRange?: string; startDate?: string; endDate?: string },
+  private resolveScopedBranch(
+    requestedBranchId: string | undefined,
+    actor: ManagerDashboardOverviewActorContext,
+  ): string | undefined {
+    const validRequested = requestedBranchId?.trim() ? this.assertUuid(requestedBranchId, 'branchId') : undefined;
+    const validActorBranch = actor.actorBranchId?.trim()
+      ? this.assertUuid(actor.actorBranchId, 'actorBranchId')
+      : undefined;
+    if (validActorBranch && validRequested && validActorBranch !== validRequested) {
+      throw new ManagerDashboardOverviewForbiddenException('Cross-branch access denied');
+    }
+    return validActorBranch ?? validRequested;
+  }
+
+  private async runSlice(
+    libraryId: string | undefined,
+    branchId: string | undefined,
+    filters: ManagerDashboardOverviewFilters | undefined,
+    actor: ManagerDashboardOverviewActorContext,
+    slice: 'overview' | 'kpis' | 'recent_activity' | 'occupancy_summary' | 'quick_stats',
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const scopedBranchId = this.resolveScopedBranch(branchId, actor);
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId, filters);
+      if (scopedBranchId) {
+        const owned = await this.countsRepository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId);
+        if (!owned) {
+          throw new ManagerDashboardOverviewForbiddenException('Branch does not belong to this library');
+        }
+      }
+      let data: ManagerDashboardOverviewDomain;
+      if (slice === 'recent_activity') {
+        data = await this.repository.getRecentActivity(ds.manager, validLibraryId, scopedBranchId);
+      } else {
+        const businessDate = await this.countsRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+        if (slice === 'occupancy_summary') {
+          data = await this.repository.getOccupancySummary(ds.manager, validLibraryId, scopedBranchId, businessDate);
+        } else {
+          const range = resolveOverviewDateRange(businessDate, filters);
+          if (slice === 'kpis') data = await this.repository.getKpis(ds.manager, validLibraryId, scopedBranchId, range);
+          else if (slice === 'quick_stats') data = await this.repository.getQuickStats(ds.manager, validLibraryId, scopedBranchId, range);
+          else data = await this.repository.getOverview(ds.manager, validLibraryId, scopedBranchId, range);
+        }
+      }
+
       return {
         success: true,
-        message: 'MANAGER.DASHBOARD_OVERVIEW_LOADED',
+        message: MANAGER_DASHBOARD_OVERVIEW_MESSAGES.LOADED,
         data,
-        requestId: randomUUID(),
+        requestId: actor.requestId?.trim() || randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new ManagerDashboardOverviewTransactionFailedException();
     }
+  }
+
+  getOverview(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'overview');
+  }
+
+  getKpis(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'kpis');
+  }
+
+  getRecentActivity(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'recent_activity');
+  }
+
+  getOccupancySummary(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'occupancy_summary');
+  }
+
+  getQuickStats(
+    libraryId?: string,
+    branchId?: string,
+    filters?: ManagerDashboardOverviewFilters,
+    actor: ManagerDashboardOverviewActorContext = {},
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
+    return this.runSlice(libraryId, branchId, filters, actor, 'quick_stats');
   }
 }

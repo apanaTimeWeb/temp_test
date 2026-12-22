@@ -3,10 +3,10 @@ feature: "manager_members_referral_bonus"
 owner_role: "manager"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+last_verified_date: "2026-12-19"
+last_verified_commit: "source-audited-unit-30"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "SOURCE_VERIFIED (live host runtime waived by user)"
 ---
 # manager_members_referral_bonus — Feature Contract
 
@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 This module is the autonomous primary sidebar owner for **Referral Bonus**. Its canonical route is `/frontend_manager/manager_members/members_referral_bonus`. The module-root `page.tsx` delegates to `ManagerReferralBonusMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
 
-Terminal owner: `members_referral_bonus`. Current physical inventory: 23 files total (18 non-Markdown, 5 Markdown). Components: 4; API implementations: 0; query-key registries: 0; hooks: 0; schemas: 0; tests: 1; mock/fixture/scenario files: 1; host stubs: 1.
+Terminal owner: `members_referral_bonus`. Current physical inventory: 43 files total, 18 counted business files (target 5–20 ✅).
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -45,12 +45,15 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-No `api/` directory exists in the supplied Referral Bonus leaf. The module-owned URL config exports an empty API object. The visible client does not make a referral API request; it renders an explicit missing-contract status and keeps create, search, and filter controls disabled.
-
-- **External contract status:** `CONTRACT_MISSING` for referral read/write endpoint, request, response, and persistence semantics.
-- No `fetchManagerReferralBonus`, `fetchManagerStudentById`, or `createManagerStudent` export exists in this module's source inventory.
-- The absence of an API client is intentional fail-closed behavior, not proof that backend services do not exist outside this archive.
-- Request/response validation cannot be described because no referral API schema or payload contract is supplied.
+- `api/manager_members_referral_bonus.api.ts` exports: `fetchManagerReferralBonuses`, `fetchManagerReferralBonusMembers`, `approveManagerReferralBonus`, `deleteManagerReferralBonus`, `exportManagerReferralBonusCsv`, `createManagerReferralBonus`.
+- Verified backend endpoints (READ-ONLY controllers `manager-members-referral-bonus-query.controller.ts` & `manager-members-referral-bonus-command.controller.ts`, 6 total):
+  1. `GET /api/v1/manager/members/referral-bonus` (`LIST`)
+  2. `GET /api/v1/manager/members/referral-bonus/member-options` (`MEMBERS_DIRECTORY`)
+  3. `GET /api/v1/manager/members/referral-bonus/export-csv` (`EXPORT_CSV`)
+  4. `POST /api/v1/manager/members/referral-bonus` (`CREATE`, mandatory `Idempotency-Key`)
+  5. `PATCH /api/v1/manager/members/referral-bonus/:id/approve` (`APPROVE`, mandatory `Idempotency-Key`)
+  6. `DELETE /api/v1/manager/members/referral-bonus/:id` (`DELETE`, mandatory `Idempotency-Key`)
+- Retry-safe `Idempotency-Key` lifecycle in `useManagerMembersReferralBonusData.ts`: separate `approveKeyRef`, `createKeyRef`, `deleteKeyRef` initialized lazily (`??=`) and cleared only in `onSuccess`.
 
 ## 5. Query Key Registry
 
@@ -58,11 +61,9 @@ No query-key registry or TanStack Query data flow is present in this module. Do 
 
 ## 6. Mutation Inventory
 
-- Module-owned API service files: 0.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) in this submodule: 0.
-- The create control is disabled; no mutation is issued.
+- Module-owned API service files: 1 (`api/manager_members_referral_bonus.api.ts`).
+- MSW v2 handlers (`mocks/manager_members_referral_bonus_handlers/ManagerMembersReferralBonusHandlers.ts`): covers all 6 verified backend endpoints (3 GET + 1 POST + 1 PATCH + 1 DELETE with mandatory `Idempotency-Key`).
 - Backend idempotency, ownership checks and persistence remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
-- Add mutation behavior only after an authoritative write contract and an approved source-level scope are provided.
 
 ## 7. Permissions and Role Rules
 
@@ -229,4 +230,5 @@ No `// architecture-exception:` marker was identified in this module source scan
 - **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
 - **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
 - **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
+- **Combined Audit r2 (Unit 30):** Fixed `AddModal` premature success toast/close before async POST completes, fixed `handleRenewalApplied()` optimistic state update before `approveReferral()` confirms, added 3 `--shadow-card` CSS fallbacks, extracted `ManagerMembersReferralBonusFormatting.ts` (`formatReferralLocalIsoDate()`, `resolveReferralErrorKey()`, `nextReferralIdempotencyKey()`), removed all 4 FE UTC date slices, hardened CSV formula escaping, added 6 symmetric EN/HI error keys (`281/281`), added helper regression assertions, and hardened BE `Asia/Kolkata` fallback + CSV regex + `ADR-003`. Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.
 

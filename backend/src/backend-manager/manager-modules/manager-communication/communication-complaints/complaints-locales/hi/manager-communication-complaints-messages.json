@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_communication_complaints": {}
+    "manager_communication_complaints": {
+      "listed": "Complaints safalta se load ho gayi.",
+      "memberOptionsListed": "Member options safalta se load ho gaye.",
+      "created": "Complaint safalta se submit ho gayi.",
+      "updated": "Complaint status safalta se update ho gaya."
+    }
   }
 }

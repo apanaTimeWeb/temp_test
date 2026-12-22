@@ -27,14 +27,14 @@ export default function ManagerFinancePaymentPromisesDueBanner({
           <BellRing size={20} className="motion-safe:animate-bounce" />
         </div>
         <div>
-          <h3 className="text-sm font-black text-danger flex items-center gap-2">
+          <h3 className="text-sm font-black text-danger-text flex items-center gap-2 flex-wrap">
             <span>Critical Due Date Alert</span>
-            <span className="px-2 py-0.5 rounded-full text-micro bg-danger text-on-danger font-bold">
+            <span className="px-2 py-0.5 rounded-full text-xs bg-danger text-on-danger font-bold">
               {dueCount} Promises Due Today / Overdue
             </span>
           </h3>
           <p className="text-xs text-text-secondary mt-0.5">
-            Total <strong className="text-danger font-bold">{formattedTotal}</strong> committed by students for payment on or before today. Collect now to prevent unauthorized study access.
+            Total <strong className="text-danger-text font-bold">{formattedTotal}</strong> committed by students for payment on or before today. Collect now to prevent unauthorized study access.
           </p>
         </div>
       </div>
@@ -42,17 +42,17 @@ export default function ManagerFinancePaymentPromisesDueBanner({
         <button
           type="button"
           onClick={onBulkWhatsApp}
-          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
-          title="Send WhatsApp payment reminder to all students due today"
+          className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
+          title="Open WhatsApp reminder for the next student due today"
         >
           <MessageSquare size={13} />
-          <span>Bulk WhatsApp ({dueCount})</span>
+          <span>WhatsApp Due ({dueCount})</span>
         </button>
         <button
           type="button"
           data-testid="manager-finance-filter-due-today-btn"
           onClick={onFilterToday}
-          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger shadow-xs motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger shadow-sm motion-safe:transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <span>Filter Due Today ({dueCount})</span>
         </button>

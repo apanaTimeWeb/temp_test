@@ -30,7 +30,7 @@ export function resolveComplaintCategory(c: Complaint): {
   if (text.includes('whisper') || text.includes('noise') || text.includes('silent') || text.includes('talking')) {
     return { label: 'Discipline & Quiet', icon: Volume2, badgeClass: 'text-danger-text border-danger bg-danger-bg' };
   }
-  return { label: c.category || 'General Grievance', icon: Tag, badgeClass: 'text-primary border-border-focus bg-primary-subtle' };
+  return { label: c.category || 'General Grievance', icon: Tag, badgeClass: 'text-primary-text border-border-focus bg-primary-subtle' };
 }
 
 export function resolvePriority(c: Complaint): {

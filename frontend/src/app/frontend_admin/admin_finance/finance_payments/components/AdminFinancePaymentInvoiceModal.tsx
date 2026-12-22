@@ -14,7 +14,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Download, FileText, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminFinancePaymentInvoiceModalProps {
   payment: AdminFinancePayment | null;
@@ -93,7 +93,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   Tax Invoice
                 </span>
@@ -110,7 +110,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl border border-border bg-card p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-secondary">
-                <User className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Billed To (Student)
+                <User className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" /> Billed To (Student)
               </div>
               <div>
                 <p className="font-semibold text-text-primary text-sm">{payment.studentName}</p>
@@ -145,9 +145,9 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between"><span className="text-text-secondary">Invoice Date:</span><span className="font-medium text-text-primary">{formatDate(payment.date)}</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">Tax Category:</span><span className="font-mono text-text-primary">SAC 999293 (GST)</span></div>
-                <div className="flex justify-between"><span className="text-text-secondary">Payment Mode:</span><span className="font-bold uppercase text-primary">{payment.mode}</span></div>
+                <div className="flex justify-between"><span className="text-text-secondary">Payment Mode:</span><span className="font-bold uppercase text-primary-text">{payment.mode}</span></div>
                 {payment.txnId && (
-                  <div className="flex justify-between"><span className="text-text-secondary">Txn Ref:</span><span className="font-mono text-text-primary truncate max-w-[150px]">{payment.txnId}</span></div>
+                  <div className="flex justify-between"><span className="text-text-secondary">Txn Ref:</span><span className="font-mono text-text-primary truncate max-w-36">{payment.txnId}</span></div>
                 )}
               </div>
             </div>
@@ -198,7 +198,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus"
           >
             Close
           </button>
@@ -206,7 +206,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleEmailInvoice}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Send invoice via default email client (Zero API Cost)"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,7 +215,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleShareWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Share or resend tax invoice via WhatsApp Web (Zero API Cost)"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -224,7 +224,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle text-primary hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle text-primary-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Download Tax Invoice PDF"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -233,7 +233,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print Tax Invoice (A4)

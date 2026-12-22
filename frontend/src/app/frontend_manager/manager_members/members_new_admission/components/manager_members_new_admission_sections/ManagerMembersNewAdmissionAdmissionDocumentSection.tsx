@@ -5,22 +5,36 @@ import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/fronte
 import { CheckCircle2,FileText,Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { UseFormSetValue,UseFormWatch } from 'react-hook-form';
+import { toast } from 'sonner';
+
+const ALLOWED_DOC_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
+const MAX_DOC_BYTES = 5 * 1024 * 1024;
 
 export interface ManagerMembersNewAdmissionAdmissionDocumentSectionProps {
   setValue?: UseFormSetValue<ManagerMembersNewAdmissionAdmissionFormValues>;
   watch?: UseFormWatch<ManagerMembersNewAdmissionAdmissionFormValues>;
+  onDocumentFileChange?: (file: File | null) => void;
 }
 
 export function ManagerMembersNewAdmissionAdmissionDocumentSection({
   setValue,
+  onDocumentFileChange,
 }: ManagerMembersNewAdmissionAdmissionDocumentSectionProps = {}) {
   const [docType, setDocType] = useState('Aadhaar Card');
   const [docNumber, setDocNumber] = useState('');
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
 
+  const isAadhaar = docType === 'Aadhaar Card';
+  const aadhaarInvalid = isAadhaar && docNumber.length > 0 && docNumber.length !== 12;
+
+  const sanitizeDocNumber = (type: string, raw: string) =>
+    type === 'Aadhaar Card'
+      ? raw.replace(/\D/g, '').slice(0, 12)
+      : raw.replace(/[^a-zA-Z0-9 -]/g, '').slice(0, 30);
+
   const syncDocumentToForm = (type: string, numberVal: string, fileName: string | null) => {
     if (setValue) {
-      const sanitizedNum = numberVal.replace(/[^a-zA-Z0-9 -]/g, '').slice(0, 30);
+      const sanitizedNum = sanitizeDocNumber(type, numberVal);
       setValue(
         'documents',
         [
@@ -30,7 +44,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
             number: sanitizedNum,
             fileName: fileName || `${type.toLowerCase().replace(/\s+/g, '_')}.pdf`,
             status: 'Verified',
-            uploadDate: new Date().toISOString().split('T')[0],
+            uploadDate: new Intl.DateTimeFormat('en-CA').format(new Date()),
           },
         ],
         { shouldValidate: true, shouldDirty: true }
@@ -38,25 +52,56 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
     }
   };
 
+  const hasValidDocSignature = (bytes: Uint8Array, mime: string): boolean => {
+    if (mime === 'application/pdf') return bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+    if (mime === 'image/png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    if (mime === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/webp') return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    return false;
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFileName(file.name);
-      syncDocumentToForm(docType, docNumber, file.name);
+    e.target.value = '';
+    if (!file) return;
+    if (!ALLOWED_DOC_TYPES.has(file.type)) {
+      toast.error('Only PDF, JPG, PNG, and WEBP documents are allowed.', { id: 'admission-doc-type-err' });
+      return;
     }
+    if (file.size === 0) {
+      toast.error('Selected KYC document is empty (0 bytes).', { id: 'admission-doc-size-err' });
+      return;
+    }
+    if (file.size > MAX_DOC_BYTES) {
+      toast.error('KYC document exceeds maximum size of 5 MB.', { id: 'admission-doc-size-err' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const bytes = reader.result instanceof ArrayBuffer ? new Uint8Array(reader.result) : new Uint8Array();
+      if (!hasValidDocSignature(bytes, file.type)) {
+        toast.error('Document contents do not match a valid PDF, JPG, PNG, or WEBP file.', { id: 'admission-doc-type-err' });
+        return;
+      }
+      setSelectedFileName(file.name);
+      onDocumentFileChange?.(file);
+      syncDocumentToForm(docType, docNumber, file.name);
+    };
+    reader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   const handleDocNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // BUG-22: Input sanitization - allow only alphanumeric, spaces, and hyphens up to 30 characters
-    const sanitized = e.target.value.replace(/[^a-zA-Z0-9 -]/g, '').slice(0, 30);
+    const sanitized = sanitizeDocNumber(docType, e.target.value);
     setDocNumber(sanitized);
     syncDocumentToForm(docType, sanitized, selectedFileName);
   };
 
   const handleDocTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newType = e.target.value;
+    const nextNumber = sanitizeDocNumber(newType, docNumber);
     setDocType(newType);
-    syncDocumentToForm(newType, docNumber, selectedFileName);
+    setDocNumber(nextNumber);
+    syncDocumentToForm(newType, nextNumber, selectedFileName);
   };
 
   return (
@@ -92,12 +137,29 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
             <input
               id="admission-doc-number"
               type="text"
+              inputMode={isAadhaar ? 'numeric' : 'text'}
               value={docNumber}
               onChange={handleDocNumberChange}
-              maxLength={100}
-              placeholder={docType === 'Aadhaar Card' ? 'e.g. 5489 1234 5678' : `Enter ${docType} number`}
-              className="mgr-input"
+              maxLength={isAadhaar ? 12 : 30}
+              pattern={isAadhaar ? '^[0-9]{12}$' : undefined}
+              aria-invalid={aadhaarInvalid}
+              aria-describedby={isAadhaar ? 'admission-doc-aadhaar-hint' : undefined}
+              placeholder={isAadhaar ? 'Enter 12-digit Aadhaar (e.g. 548912345678)' : `Enter ${docType} number`}
+              className={`mgr-input ${aadhaarInvalid ? 'border-danger' : ''}`}
             />
+            {isAadhaar && (
+              <p
+                id="admission-doc-aadhaar-hint"
+                role={aadhaarInvalid ? 'alert' : undefined}
+                className={`mt-1 text-xs ${aadhaarInvalid ? 'text-danger font-semibold' : docNumber.length === 12 ? 'text-success font-medium' : 'text-text-secondary'}`}
+              >
+                {aadhaarInvalid
+                  ? `Aadhaar number must be exactly 12 digits (${docNumber.length}/12)`
+                  : docNumber.length === 12
+                    ? 'Valid 12-digit Aadhaar format (12/12)'
+                    : 'Numeric 12 digits only'}
+              </p>
+            )}
           </div>
 
           <div className="mgr-form-field mgr-form-field-full min-w-0">
@@ -115,7 +177,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
               <input
                 id="admission-doc-file"
                 type="file"
-                accept=".pdf,.png,.jpg,.jpeg"
+                accept=".pdf,.png,.jpg,.jpeg,.webp"
                 onChange={handleFileChange}
                 className="sr-only"
               />

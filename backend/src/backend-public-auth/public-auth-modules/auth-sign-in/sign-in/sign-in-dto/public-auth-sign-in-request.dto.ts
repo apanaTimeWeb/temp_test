@@ -3,6 +3,7 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 import {
@@ -20,6 +21,7 @@ export { PublicAuthRoleIds, type PublicAuthRole };
 export class PublicAuthSignInRequestDto {
   /** User email or login identifier. */
   @ApiProperty({ example: 'admin@library.com', description: 'Registered user email address.' })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)

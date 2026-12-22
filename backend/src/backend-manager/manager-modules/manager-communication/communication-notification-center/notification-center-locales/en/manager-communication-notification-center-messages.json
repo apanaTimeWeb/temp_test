@@ -1,5 +1,13 @@
 {
   "messages": {
-    "manager_communication_notification_center": {}
+    "manager_communication_notification_center": {
+      "LISTED": "Notifications loaded successfully.",
+      "SENT": "Notification saved successfully.",
+      "MARKED_READ": "Notification marked as read.",
+      "CLEARED": "All unread notifications marked as read.",
+      "DISMISSED": "Notification dismissed successfully.",
+      "MEMBER_OPTIONS_LISTED": "Member options loaded successfully.",
+      "QUICK_TEMPLATES_LISTED": "Quick templates loaded successfully."
+    }
   }
 }

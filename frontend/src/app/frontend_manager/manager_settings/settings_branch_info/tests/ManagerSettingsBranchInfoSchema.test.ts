@@ -1,4 +1,9 @@
 import { managerBranchInfoDraftSchema } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+import {
+  BranchInfoApiError,
+  nextBranchInfoIdempotencyKey,
+  resolveBranchInfoErrorKey,
+} from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { describe,expect,it } from 'vitest';
 
 const validDraft = {
@@ -55,8 +60,10 @@ describe('managerBranchInfoDraftSchema', () => {
   });
 
   it('provides default wifi configuration when wifi fields are omitted', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { wifiSsid, wifiPassword, wifiSecurity, ...withoutWifi } = validDraft;
+    const withoutWifi: Record<string, unknown> = { ...validDraft };
+    delete withoutWifi.wifiSsid;
+    delete withoutWifi.wifiPassword;
+    delete withoutWifi.wifiSecurity;
     const result = managerBranchInfoDraftSchema.safeParse(withoutWifi);
     expect(result.success).toBe(true);
     if (result.success) {
@@ -64,5 +71,24 @@ describe('managerBranchInfoDraftSchema', () => {
       expect(result.data.wifiPassword).toBe('StudyHub@2026');
       expect(result.data.wifiSecurity).toBe('WPA');
     }
+  });
+
+  it('exposes typed BranchInfoApiError fields, maps localized error keys, and reuses fp idempotency keys', () => {
+    const err = new BranchInfoApiError('Forbidden', 403, 'MANAGER.BRANCH_INFO.FORBIDDEN');
+    expect(err.statusCode).toBe(403);
+    expect(err.errorCode).toBe('MANAGER.BRANCH_INFO.FORBIDDEN');
+    expect(resolveBranchInfoErrorKey(401, undefined)).toBe('UNAUTHORIZED');
+    expect(resolveBranchInfoErrorKey(403, undefined)).toBe('FORBIDDEN');
+    expect(resolveBranchInfoErrorKey(404, undefined)).toBe('NOT_FOUND');
+    expect(resolveBranchInfoErrorKey(409, undefined)).toBe('CONFLICT');
+    expect(resolveBranchInfoErrorKey(429, undefined)).toBe('RATE_LIMITED');
+    expect(resolveBranchInfoErrorKey(503, 'DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveBranchInfoErrorKey(400, 'BAD_REQUEST')).toBe('GENERIC_BODY');
+    const ref: { current: { fp: string; key: string } | null } = { current: null };
+    let seq = 0;
+    const mint = () => `idem-${++seq}`;
+    expect(nextBranchInfoIdempotencyKey(ref, 'fp-1', mint)).toBe('idem-1');
+    expect(nextBranchInfoIdempotencyKey(ref, 'fp-1', mint)).toBe('idem-1');
+    expect(nextBranchInfoIdempotencyKey(ref, 'fp-2', mint)).toBe('idem-2');
   });
 });

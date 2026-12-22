@@ -94,13 +94,13 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
             <table className="w-full text-left text-xs min-w-[760px]">
               <thead className="bg-surface border-b border-border font-semibold text-text-secondary">
                 <tr>
-                  <th className="px-4 sm:px-5 py-3.5 sticky left-0 bg-card z-10 border-r border-border whitespace-nowrap min-w-[190px]">
+                  <th scope="col" className="px-4 sm:px-5 py-3.5 sticky left-0 bg-card z-10 border-r border-border whitespace-nowrap min-w-[190px]">
                     Subscription Tier
                   </th>
                   {PROVIDER_COLUMNS.map((col) => {
                     const Icon = col.icon;
                     return (
-                      <th key={col.key} className="px-3 py-3.5 text-center whitespace-nowrap min-w-[105px]">
+                      <th scope="col" key={col.key} className="px-3 py-3.5 text-center whitespace-nowrap min-w-[105px]">
                         <div className="flex items-center justify-center gap-1.5">
                           <Icon size={12} className="text-purple-text shrink-0" />
                           <span>{col.label}</span>
@@ -130,7 +130,6 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                               role="switch"
                               aria-checked={isAllowed}
                               aria-label={`Toggle ${col.label} for ${plan.planName}`}
-                              aria-pressed={isAllowed}
                               onClick={() => onToggleEntitlement(plan.planId, col.key, !isAllowed)}
                               disabled={isUpdating}
                               className={`premium-switch relative flex items-center w-[62px] h-[28px] p-[3px] rounded-full border cursor-pointer box-border motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed ${

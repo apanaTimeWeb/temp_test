@@ -1,5 +1,6 @@
 'use client';
 
+import { resolveAdminMembersCouponsErrorMessage } from '@/app/frontend_admin/admin_members/members_coupons/utils/resolveAdminMembersCouponsErrorMessage';
 import { AdminCouponsDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsDialog';
 import AdminCouponsOverviewSection, {
   formatAdminCouponsDate,
@@ -28,7 +29,7 @@ import { displayValue } from '@/lib/display_value';
 import { Building2, Power, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { Toaster, toast } from 'sonner';
+import { Toaster, toast } from '@/lib/toast';
 
 export { AdminCouponsDialog };
 export type { AdminCouponsCreateDialogProps };
@@ -72,7 +73,7 @@ export default function AdminCouponsPage() {
             toast.success(t('DEMO_COUPON_CREATED', { code: created.code }), { id: 'admin-coupons-created' });
           },
           onError: (err) => {
-            toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+            toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
           },
         }
       );
@@ -89,7 +90,7 @@ export default function AdminCouponsPage() {
         setCouponToDelete(null);
       },
       onError: (err) => {
-        toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+        toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
         setCouponToDelete(null);
       },
     });
@@ -136,7 +137,7 @@ export default function AdminCouponsPage() {
           : lower.includes('westside')
             ? 'border-warning bg-warning-bg text-warning-text'
             : lower.includes('north')
-              ? 'border-border-focus bg-primary-subtle text-primary'
+              ? 'border-border-focus bg-primary-subtle text-primary-text'
               : 'border-info bg-info-bg text-info-text';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeClass}`}>
@@ -194,19 +195,19 @@ export default function AdminCouponsPage() {
                       toast.success(`Coupon ${data.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' });
                     },
                     onError: (err) => {
-                      toast.error(err instanceof Error ? err.message : 'Failed to update coupon status', { id: 'admin-coupons-toggle-error' });
+                      toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-toggle-error' });
                     },
                   },
                 );
               }}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               <Power size={17} strokeWidth={2} aria-hidden="true" />
             </button>
             <button
               type="button"
               title={t('DEMO_DELETE_COUPON_TITLE', { code: data.code })}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-text-disabled"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:text-text-disabled"
               aria-describedby="admin-coupons-mutation-note"
               aria-label={t('DELETE_DEMO_COUPON_LABEL', { code: data.code })}
               onClick={() => setCouponToDelete(data)}

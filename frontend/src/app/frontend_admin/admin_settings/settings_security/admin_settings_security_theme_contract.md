@@ -1,16 +1,16 @@
-# admin_security_main — Theme Contract
+# Admin Settings — Security (`settings_security`) Theme Contract
 
-## Source-derived tokens
-bg-card, bg-danger-bg, bg-floating, bg-primary-subtle, bg-success-bg, bg-surface-highlight, bg-warning-bg, border-b, border-b-0, border-border, border-success-bg, border-warning-bg, text-3xl, text-danger, text-info, text-left, text-page-title, text-primary, text-secondary, text-section-title, text-sm, text-success, text-warning
+## Token Mapping (Tailwind v3.4 `frontend/tailwind.config.js`)
+| Semantic Role | Approved Token(s) | Forbidden Legacy Token(s) |
+|---|---|---|
+| Surfaces | `bg-card`, `bg-surface-highlight`, `bg-surface-hover`, `bg-surface-zebra`, `bg-input`, `bg-overlay`, `bg-primary-subtle` | raw hex, arbitrary bg colors |
+| Borders | `border-border`, `border-border-focus`, `border-success`, `border-danger`, `border-warning` | `border-border-input` |
+| Text | `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-success-text`, `text-danger-text`, `text-warning-text`, `text-info-text`, `text-on-primary` | `text-primary` |
+| Focus Rings | `focus:ring-border-focus`, `focus-visible:ring-border-focus` | `focus:ring-primary`, `focus-visible:ring-primary`, `focus-visible:ring-focus-ring` |
+| Typography | `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl`, `sm:text-3xl` | `text-micro`, `text-body`, `text-section-title`, `text-page-title` |
+| Motion | `motion-safe:transition-colors`, `motion-safe:transition-opacity`, `motion-safe:animate-pulse`, `motion-safe:animate-spin` | unguarded transitions/animations |
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
-
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+## Accessibility & Contrast
+- Interactive controls, inputs, selects, and sortable table headers use `min-h-11` (44px) and `cursor-pointer`.
+- Error banners use `role="alert"`; loading skeletons use `role="status"` and `aria-busy="true"`.
+- Shared pagination renders on both mobile and desktop viewports.

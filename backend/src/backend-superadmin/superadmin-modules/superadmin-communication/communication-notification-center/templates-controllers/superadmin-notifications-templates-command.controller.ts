@@ -5,6 +5,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { Body, Controller, HttpStatus, Param, Patch, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
@@ -19,7 +20,7 @@ import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/su
 @ApiBearerAuth()
 @ApiTags('Superadmin - notifications-templates')
 @Controller(['superadmin/notifications/templates', 'api/v1/superadmin/notifications/templates', 'superadmin/communication/templates', 'api/v1/superadmin/communication/templates'])
-@UseInterceptors(SuperadminIdempotencyInterceptor)
+@UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
 export class SuperadminNotificationsTemplatesCommandController {
   constructor(private readonly service: SuperadminNotificationsTemplatesService) {}
 

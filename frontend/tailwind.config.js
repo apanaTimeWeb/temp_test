@@ -15,7 +15,10 @@ module.exports = {
         input: 'var(--color-bg-input, #1A1A1A)',
         floating: 'var(--color-bg-floating, #1A1A1A)',
         border: 'var(--color-border, #27272A)',
+        'border-input': 'var(--color-border-input, #71717A)',
         'border-focus': 'var(--color-border-focus, #FACC15)',
+        'focus-ring': 'var(--color-focus-ring, #FACC15)',
+        'social-whatsapp': 'var(--color-social-whatsapp, #25D366)',
         popover: 'var(--color-bg-popover, #2E2E2E)',
         primary: {
           DEFAULT: 'var(--color-primary, #FACC15)',
@@ -56,6 +59,11 @@ module.exports = {
         purple: {
           bg: 'var(--color-purple-bg, #3B0764)',
           text: 'var(--color-purple-text, #D8B4FE)',
+        },
+        female: {
+          bg: 'var(--color-female-bg, #500724)',
+          border: 'var(--color-female-border, #EC4899)',
+          text: 'var(--color-female-text, #F9A8D4)',
         },
         'pay-cash': {
           bg: 'var(--pay-cash-bg, #134E4A)',

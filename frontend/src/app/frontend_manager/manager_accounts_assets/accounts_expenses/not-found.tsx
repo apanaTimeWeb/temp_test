@@ -10,7 +10,7 @@ export default async function NotFound() {
       <p className="text-sm text-text-secondary">{tManagerUi('invalid_resource_description')}</p>
       <Link
         href={MANAGER_ACCOUNTS_EXPENSES_ROUTES.root}
-        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         {tManagerUi('expense_ledger')}
       </Link>

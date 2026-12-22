@@ -18,7 +18,7 @@ import englishMessages from '@/app/frontend_admin/admin_members/members_plans/lo
 import hindiMessages from '@/app/frontend_admin/admin_members/members_plans/locales/admin_members_plans_hi.json';
 import { AdminPlansApiResponseSchema,AdminPlansFormSchema } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 
-import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 
 
 import useUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansUnsavedChangesGuard';

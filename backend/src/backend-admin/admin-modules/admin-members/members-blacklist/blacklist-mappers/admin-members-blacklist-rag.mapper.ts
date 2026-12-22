@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-members-blacklist (Rule 117).
-// FLOW: AdminMembersBlacklistCommandController | AdminMembersBlacklistQueryController -> admin-members-blacklist-rag.mapper.ts -> mapped output
+// FLOW: AdminMembersBlacklistQueryController -> admin-members-blacklist-rag.mapper.ts -> PII-redacted output
 
 export interface AdminMembersBlacklistRagDocument {
   readonly id: string;
@@ -10,7 +10,22 @@ export interface AdminMembersBlacklistRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentPhone', 'studentEmail', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'studentName',
+  'studentPhone',
+  'studentEmail',
+  'blacklistedBy',
+  'pardonedBy',
+  'firRefNo',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
 ]);
 
 export function mapAdminMembersBlacklistToRag(item: unknown, index = 0): AdminMembersBlacklistRagDocument {
@@ -19,17 +34,16 @@ export function mapAdminMembersBlacklistToRag(item: unknown, index = 0): AdminMe
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-members-blacklist-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `admin-members-blacklist-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
     source: 'admin-members-blacklist',
     title,
-    summary: 'admin-members-blacklist record ' + title,
+    summary: `admin-members-blacklist record ${title}`,
     metadata,
   };
 }

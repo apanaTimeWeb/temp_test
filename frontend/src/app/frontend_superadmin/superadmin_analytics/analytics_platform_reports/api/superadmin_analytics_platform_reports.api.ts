@@ -28,7 +28,7 @@ export async function fetchPlatformReportsOverview(
   );
   if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch platform reports overview');
+      throw new Error('Failed to fetch platform reports overview');
     }
     if (res.data !== undefined) {
       const parsed = platformReportsOverviewSchema.safeParse(res.data);
@@ -39,14 +39,7 @@ export async function fetchPlatformReportsOverview(
     }
     return res;
   }
-  if (res && typeof res === 'object') {
-    const parsed = platformReportsOverviewSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid platform reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return { success: true, message: '', data: parsed.data, requestId: '' };
-  }
-  throw new Error('Unexpected response from platform reports endpoint');
+  throw new Error('Unexpected response envelope from platform reports endpoint');
 }
 
 export async function requestPlatformReportExport(params: {
@@ -67,7 +60,7 @@ export async function requestPlatformReportExport(params: {
   );
   if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export platform report');
+      throw new Error('Failed to export platform report');
     }
     if (res.data !== undefined) {
       const parsed = platformReportExportResponseSchema.safeParse(res.data);
@@ -78,12 +71,5 @@ export async function requestPlatformReportExport(params: {
     }
     return res;
   }
-  if (res && typeof res === 'object') {
-    const parsed = platformReportExportResponseSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid platform report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return { success: true, message: '', data: parsed.data, requestId: '' };
-  }
-  throw new Error('Unexpected response from export endpoint');
+  throw new Error('Unexpected response envelope from export endpoint');
 }

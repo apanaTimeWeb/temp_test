@@ -1,67 +1,192 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-dashboard-overview (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests covering 8 states, BigInt minor-unit math, timezone date-range validation, recursive RAG PII scrubbing, branch isolation, live PG enum usage, and DB error propagation.
 
-import fs from 'node:fs';
-import path from 'node:path';
+import 'reflect-metadata';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MANAGERDASHBOARDOVERVIEW_8_STATES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/fixtures/manager-dashboard-overview-8states.fixture.js';
-import { createManagerDashboardOverviewHarness } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/harness/manager-dashboard-overview.harness.js';
-import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';
+import { ManagerDashboardOverviewQueryController } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-controllers/manager-dashboard-overview.controller.js';
 import {
   ManagerDashboardOverviewDatabaseUnavailableException,
+  ManagerDashboardOverviewForbiddenException,
+  ManagerDashboardOverviewTransactionFailedException,
   ManagerDashboardOverviewValidationException,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-exceptions/manager-dashboard-overview.exceptions.js';
+import {
+  parseSafeMinorInt,
+  resolveOverviewDateRange,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview.mapper.js';
+import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';
+import { ManagerDashboardOverviewCountsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview-counts.repository.js';
+import { ManagerDashboardOverviewRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview.repository.js';
+import { ManagerDashboardOverviewService } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-services/manager-dashboard-overview.service.js';
+import { MANAGERDASHBOARDOVERVIEW_8_STATES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/fixtures/manager-dashboard-overview-8states.fixture.js';
+import { createManagerDashboardOverviewHarness } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-tests/harness/manager-dashboard-overview.harness.js';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+import type { DataSource } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_A = '22222222-2222-4222-8222-222222222222';
+const BRANCH_B = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+
+interface RecordedQuery {
+  sql: string;
+  params: unknown[];
+}
+
+function makeService(queryFn: (sql: string, params: unknown[]) => Promise<unknown>) {
+  const queries: RecordedQuery[] = [];
+  const manager = {
+    query: async (sql: string, params: unknown[] = []) => {
+      queries.push({ sql, params });
+      return queryFn(sql, params);
+    },
+  };
+  const ds = { isInitialized: true, manager } as unknown as DataSource;
+  const countsRepo = new ManagerDashboardOverviewCountsRepository();
+  const repo = new ManagerDashboardOverviewRepository(countsRepo);
+  const service = new ManagerDashboardOverviewService(ds, repo, countsRepo);
+  return { service, queries };
+}
 
 describe('ManagerDashboardOverview unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination metadata', () => {
     assert.equal(Object.keys(MANAGERDASHBOARDOVERVIEW_8_STATES).length, 8);
     assert.equal(MANAGERDASHBOARDOVERVIEW_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerDashboardOverviewHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createManagerDashboardOverviewHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerDashboardOverviewListToRag(MANAGERDASHBOARDOVERVIEW_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+  it('validates calendar dates, tenant week/month ranges, and BigInt minor-unit precision', () => {
+    assert.deepEqual(resolveOverviewDateRange('2026-12-21', { timeRange: 'this_month' }), {
+      startDate: '2026-12-01',
+      endDate: '2026-12-21',
+      businessDate: '2026-12-21',
+    });
+    assert.deepEqual(resolveOverviewDateRange('2026-12-20', { timeRange: 'this_week' }), {
+      startDate: '2026-12-14',
+      endDate: '2026-12-20',
+      businessDate: '2026-12-20',
+    });
+    assert.throws(
+      () => resolveOverviewDateRange('2026-12-21', { timeRange: 'custom', startDate: '2026-02-31', endDate: '2026-03-01' }),
+      ManagerDashboardOverviewValidationException,
+    );
+    assert.throws(
+      () => resolveOverviewDateRange('2026-12-21', { timeRange: 'custom', startDate: '2026-12-22', endDate: '2026-12-20' }),
+      ManagerDashboardOverviewValidationException,
+    );
+    assert.equal(parseSafeMinorInt('125000', 'cashInDrawerMinor'), 125000);
+    assert.equal(parseSafeMinorInt('-5', 'cashInDrawerMinor'), 0);
+    assert.throws(() => parseSafeMinorInt('99999999999999999999', 'cashInDrawerMinor'), ManagerDashboardOverviewValidationException);
+  });
+
+  it('recursively scrubs nested PII in ?format=rag envelope and uses live PG enums without float casts or CURRENT_DATE', async () => {
+    const rag = mapManagerDashboardOverviewListToRag(
+      MANAGERDASHBOARDOVERVIEW_8_STATES.populated.items,
+    ) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-dashboard-overview');
     assert.equal('email' in rag[0].metadata, false);
+
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches WHERE')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('AS total_members')) {
+        return [{
+          total_members: 10, today_attendance: 6, new_enquiries_today: 2, total_seats: 20,
+          occupied_seats: 12, fees_due_count: 3, renewals_due_count: 1, open_enquiries_count: 4,
+          dropout_risk_count: 1, facility_tickets_count: 2, overstay_count: 0,
+          cash_minor_text: '50000', digital_minor_text: '75000', settlement_verified: true,
+        }];
+      }
+      if (sql.includes('AS is_expiring')) return [{ seat_code: 'A-1', status: 'OCCUPIED', is_expiring: false }];
+      if (sql.includes('AS shift_name')) return [{ name: 'Aarav', member_code: null, shift_name: 'Morning Batch' }];
+      if (sql.includes('FROM public.admin_enquiries')) return [{ id: ACTOR_ID, name: 'Riya', phone: '9876543210', status: 'FOLLOW_UP' }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ name: 'Morning', start_time: '06:00', end_time: '12:00' }];
+      if (sql.includes('AS smart_id')) return [{ id: ACTOR_ID, name: 'Kabir', smart_id: 'LIB-1', seat: 'A-1', shift: 'Morning', branch: 'Main', phone: '9811111111', age: 21 }];
+      return [];
+    });
+
+    const ctrl = new ManagerDashboardOverviewQueryController(service);
+    const req = { tenantContext: { libraryId: LIB_ID, actorId: ACTOR_ID, branchId: BRANCH_A, roles: ['MANAGER'] }, requestId: ACTOR_ID };
+
+    const jsonRes = (await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A }, req)) as {
+      success: boolean;
+      data: { cashDrawer: { totalCollectionsMinor: number; settlementStatus: string }; recentAdmissions: Array<{ smartId: string }> };
+    };
+    assert.equal(jsonRes.success, true);
+    assert.equal(jsonRes.data.cashDrawer.totalCollectionsMinor, 125000);
+    assert.equal(jsonRes.data.cashDrawer.settlementStatus, 'verified');
+    assert.equal(jsonRes.data.recentAdmissions[0].smartId, 'PENDING');
+
+    const ragRes = (await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
+      success: boolean;
+      format: string;
+      data: { metadata: { recentEnquiries: Array<Record<string, unknown>>; birthdays: Array<Record<string, unknown>>; recentAdmissions: Array<Record<string, unknown>> } };
+    };
+    assert.equal(ragRes.success, true);
+    assert.equal(ragRes.format, 'rag');
+    assert.equal('phone' in ragRes.data.metadata.recentEnquiries[0], false);
+    assert.equal('name' in ragRes.data.metadata.recentEnquiries[0], false);
+    assert.equal('phone' in ragRes.data.metadata.birthdays[0], false);
+    assert.equal('smartId' in ragRes.data.metadata.recentAdmissions[0], false);
+
+    queries.length = 0;
+    await ctrl.getKpis(LIB_ID, { branchId: BRANCH_A }, req);
+    assert.equal(queries.some((q) => q.sql.includes('AS is_expiring')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS shift_name')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS smart_id')), false);
+
+    queries.length = 0;
+    await ctrl.getRecentActivity(LIB_ID, { branchId: BRANCH_A }, req);
+    assert.equal(queries.some((q) => q.sql.includes('AS total_members')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS is_expiring')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS shift_name')), true);
+
+    queries.length = 0;
+    await ctrl.getOccupancySummary(LIB_ID, { branchId: BRANCH_A }, req);
+    assert.equal(queries.some((q) => q.sql.includes('AS total_members')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS shift_name')), false);
+    assert.equal(queries.some((q) => q.sql.includes('AS is_expiring')), true);
+
+    queries.length = 0;
+    await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A }, req);
+    const countsSql = queries.find((q) => q.sql.includes('AS total_members'))!.sql;
+    assert.equal(countsSql.includes('double precision'), false);
+    assert.equal(countsSql.includes('CURRENT_DATE'), false);
+    assert.equal(countsSql.includes('CHECKED_IN'), false);
+    assert.equal(countsSql.includes('ALLOCATED'), false);
+    assert.equal(countsSql.includes("'ESCALATED'"), false);
+    assert.ok(countsSql.includes("'PRESENT', 'LATE'"));
+    assert.ok(countsSql.includes("'OCCUPIED', 'EXPIRING'"));
+    assert.ok(countsSql.includes('is_escalated_to_hq = true'));
+    assert.ok(countsSql.includes('::bigint::text'));
   });
 
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerDashboardOverviewValidationException('Invalid libraryId');
-    const dbErr = new ManagerDashboardOverviewDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
-  });
+  it('enforces cross-branch 403 and propagates DB errors without fake fallbacks', async () => {
+    const { service } = makeService(async () => []);
+    await assert.rejects(
+      () => service.getOverview(LIB_ID, BRANCH_B, {}, { actorBranchId: BRANCH_A }),
+      ManagerDashboardOverviewForbiddenException,
+    );
+    await assert.rejects(
+      () => service.getOverview(LIB_ID, BRANCH_A),
+      ManagerDashboardOverviewForbiddenException,
+    );
+    await assert.rejects(() => service.getOverview('bad-uuid'), ManagerDashboardOverviewValidationException);
 
-  it('enforces fail-closed tenant UUID guard, tenant joins, ?format=rag wiring, and bearer auth', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'overview-services/manager-dashboard-overview.service.ts'),
-      'utf8',
+    const unavailable = new ManagerDashboardOverviewService(
+      undefined,
+      new ManagerDashboardOverviewRepository(new ManagerDashboardOverviewCountsRepository()),
+      new ManagerDashboardOverviewCountsRepository(),
     );
-    const repoSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'overview-repositories/manager-dashboard-overview.repository.ts'),
-      'utf8',
-    );
-    const ctrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'overview-controllers/manager-dashboard-overview.controller.ts'),
-      'utf8',
-    );
+    await assert.rejects(() => unavailable.getOverview(LIB_ID), ManagerDashboardOverviewDatabaseUnavailableException);
 
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(repoSrc, /m\.library_id\s*=\s*s\.library_id/);
-    assert.match(repoSrc, /sh\.library_id\s*=\s*m\.library_id/);
-    assert.match(ctrlSrc, /format\s*===\s*'rag'/);
-    assert.match(ctrlSrc, /@ApiBearerAuth\(\)/);
+    const failing = makeService(async () => {
+      throw new Error('pg down');
+    });
+    await assert.rejects(() => failing.service.getOverview(LIB_ID), ManagerDashboardOverviewTransactionFailedException);
   });
 });

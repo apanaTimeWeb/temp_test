@@ -7,7 +7,7 @@
   "emittedEvents": [],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
+  "offlineTestable": true,
   "maxContracts": 7,
   "contracts": []
 }

@@ -14,6 +14,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Settings, CheckCircle2, RotateCcw, FileDown, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
@@ -36,8 +37,10 @@ import { SuperadminSettingsGeneralSubscriptionGraceCard } from '@/app/frontend_s
 import { SuperadminSettingsGeneralGstTaxCard } from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralGstTaxCard';
 import { SuperadminSettingsGeneralResetConfirmModal } from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralResetConfirmModal';
 import { SuperadminSettingsGeneralExportModal } from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralExportModal';
+import SuperadminSettingsGeneralSectionBoundary from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralSectionBoundary';
 
 export default function SuperadminSettingsGeneralPageClient() {
+  const tCopy = useTranslations('SUPERADMIN_SETTINGS');
   const activeRouteName = 'General';
   const searchParams = useSearchParams();
   const { activeSection, setActiveSection } = useSuperadminSettingsGeneralStore();
@@ -55,7 +58,7 @@ export default function SuperadminSettingsGeneralPageClient() {
     data: serverSettings,
     isPending: isDataLoading,
     isError: isLoadError,
-    error: loadError,
+    error: _loadError,
     isFetching: isRefreshing,
     refetch,
   } = useSuperadminSettingsGeneralData();
@@ -117,13 +120,14 @@ export default function SuperadminSettingsGeneralPageClient() {
 
   return (
     <div className="sa-page-animate flex flex-col gap-6 w-full max-w-full min-w-0 pb-12" data-active-tab={activeRouteName}>
-      <FormProvider {...methods}>
+      <SuperadminSettingsGeneralSectionBoundary sectionName="settings_form">
+        <FormProvider {...methods}>
         <form ref={settingsFormRef} onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-6">
           {/* Hero Header matching Superadmin Support Luxury Palette */}
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1.5 min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
+                <div className="inline-flex items-center gap-2 rounded-full border border-warning-border bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
                   <Settings size={13} />
                   <span>Global Configuration &amp; Governance Hub</span>
                 </div>
@@ -159,7 +163,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => setIsResetOpen(true)}
                   disabled={resetSettings.isPending}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger-border bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-reset-btn"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
@@ -186,20 +190,20 @@ export default function SuperadminSettingsGeneralPageClient() {
           {isLoadError && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
             >
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
                 <span>
-                  {loadError instanceof Error ? loadError.message : 'Failed to load persisted platform settings.'}
+                  {tCopy('COPY.GENERAL_LOAD_ERROR')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+                className="rounded-xl border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
               >
-                Retry
+                {tCopy('COPY.RETRY_MODULE_ROUTE')}
               </button>
             </div>
           )}
@@ -260,7 +264,8 @@ export default function SuperadminSettingsGeneralPageClient() {
             <input type="hidden" {...methods.register('apiConfig.smsProvider')} />
           </div>
         </form>
-      </FormProvider>
+        </FormProvider>
+      </SuperadminSettingsGeneralSectionBoundary>
 
       {/* Confirmation and Tool Modals */}
       <SuperadminSettingsGeneralResetConfirmModal

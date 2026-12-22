@@ -14,6 +14,9 @@ const RawTicketSchema = z.object({
   status: z.string().optional().default('Open'),
   date: z.string().optional(),
   createdAt: z.string().optional(),
+  attachmentName: z.string().nullable().optional(),
+  attachmentMime: z.string().nullable().optional(),
+  attachmentSizeBytes: z.number().nullable().optional(),
 }).passthrough();
 
 const RawAnnouncementSchema = z.object({
@@ -82,8 +85,10 @@ export const ManagerSettingsHelpSupportAnnouncementsListSchema = z
 
 export const ManagerSettingsHelpSupportTicketCreateResponseSchema = z
   .object({
+    id: z.string().optional(),
     ticketCode: z.string().optional(),
     ticketNumber: z.string().optional(),
+    attachmentName: z.string().nullable().optional(),
   })
   .passthrough();
 

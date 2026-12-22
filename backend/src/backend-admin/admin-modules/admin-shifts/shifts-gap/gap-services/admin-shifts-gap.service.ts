@@ -6,12 +6,17 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import {
+  ADMIN_SHIFTS_GAP_MESSAGES,
+  ADMIN_SHIFTS_GAP_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-constants/admin-shifts-gap.constants.js';
 import { AdminShiftsGapListQueryDto } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-dto/admin-shifts-gap.dto.js';
 import {
   AdminShiftsGapDatabaseUnavailableException,
   AdminShiftsGapQueryFailedException,
   AdminShiftsGapValidationException,
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-exceptions/admin-shifts-gap.exceptions.js';
+import { extractShiftGapPgErrorCode } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-mappers/admin-shifts-gap.mapper.js';
 import { AdminShiftsGapReadRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-repositories/admin-shifts-gap-read.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
@@ -19,37 +24,29 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminShiftsGapItemDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-domain/admin-shifts-gap.domain.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-shifts-gap.service implementation.
- */
 @Injectable()
 export class AdminShiftsGapService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminShiftsGapReadRepository,
   ) {}
 
-  /**
-   * @description Executes getShiftGaps operation with bounded pagination.
-   * @returns Promise resolving to the paginated shift gap analytics.
-   */
+  private assertUuid(value: string | undefined, field: string, message: string): string {
+    const trimmed = value?.trim().toLowerCase();
+    if (!trimmed || !ADMIN_SHIFTS_GAP_UUID_RE.test(trimmed)) {
+      throw new AdminShiftsGapValidationException(message, { [field]: [message] });
+    }
+    return trimmed;
+  }
+
+  /** Computes shift capacity vs active enrolled member gaps with bounded pagination. */
   async getShiftGaps(
     libraryId?: string,
     branchId?: string,
     query?: AdminShiftsGapListQueryDto,
   ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
-    const validLibraryId = libraryId?.trim().toLowerCase();
-    if (!validLibraryId || !UUID_RE.test(validLibraryId)) {
-      throw new AdminShiftsGapValidationException('Valid x-library-id UUID header is required');
-    }
-    const validBranchId = branchId?.trim() ? branchId.trim().toLowerCase() : undefined;
-    if (validBranchId && !UUID_RE.test(validBranchId)) {
-      throw new AdminShiftsGapValidationException('Valid branchId UUID is required');
-    }
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId', 'Valid x-library-id UUID header is required');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId', 'Valid branchId UUID is required') : undefined;
 
     let page = 1;
     let limit = 100;
@@ -77,7 +74,7 @@ export class AdminShiftsGapService {
       );
       return {
         success: true,
-        message: 'ADMIN.SHIFTS_GAP_RETRIEVED',
+        message: ADMIN_SHIFTS_GAP_MESSAGES.RETRIEVED,
         data: items,
         meta: buildPaginationMeta(total, page, limit),
         requestId: randomUUID(),
@@ -85,6 +82,10 @@ export class AdminShiftsGapService {
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const code = extractShiftGapPgErrorCode(err);
+      if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+        throw new AdminShiftsGapValidationException('Invalid database input or constraint violation');
+      }
       throw new AdminShiftsGapQueryFailedException();
     }
   }

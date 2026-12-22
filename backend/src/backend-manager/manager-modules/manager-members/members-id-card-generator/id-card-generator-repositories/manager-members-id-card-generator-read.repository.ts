@@ -1,0 +1,129 @@
+// RESPONSIBILITY: Branch-scoped read SQL base repository for ID cards, candidates, and tenant date.
+// FLOW: ManagerMembersIdCardGeneratorRepository -> ManagerMembersIdCardGeneratorReadRepository -> PostgreSQL
+
+import { MANAGER_ID_CARD_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-constants/manager-members-id-card-generator.constants.js';
+import {
+  ManagerMembersIdCardForbiddenException,
+  ManagerMembersIdCardNotFoundException,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
+import { ManagerMembersIdCardGeneratorMapper } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-mappers/manager-members-id-card-generator.mapper.js';
+import {
+  CANDIDATE_JOINS_SQL,
+  CANDIDATE_SELECT_SQL,
+  ID_CARD_JOINS_SQL,
+  ID_CARD_SELECT_SQL,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator-audit.helper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ManagerMemberIdCardDomain } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-domain/manager-members-id-card-generator.domain.js';
+import type {
+  ManagerIdCardActorContext,
+  ManagerIdCardCandidateDto,
+  ManagerIdCardCandidateSqlRow,
+  ManagerIdCardListFilters,
+  ManagerIdCardSqlRow,
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-types/manager-members-id-card-generator.types.js';
+
+export abstract class ManagerMembersIdCardGeneratorReadRepository {
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
+  }
+
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+      ? raw
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  }
+
+  async listIdCards(
+    manager: EntityManager,
+    libraryId: string,
+    filters: ManagerIdCardListFilters,
+  ): Promise<{ items: ManagerMemberIdCardDomain[]; total: number; page: number; limit: number }> {
+    const params: unknown[] = [libraryId];
+    let where = `c.library_id = $1::uuid AND c.deleted_at IS NULL`;
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND c.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.memberId) {
+      params.push(filters.memberId);
+      where += ` AND c.member_id = $${params.length}::uuid`;
+    }
+    const page = Math.max(1, Number(filters.page ?? 1));
+    const limit = Math.min(MANAGER_ID_CARD_LIMITS.LIST_LIMIT_MAX, Math.max(1, Number(filters.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.manager_member_id_cards c WHERE ${where}`,
+      params,
+    )) as Array<{ total: number | string }>;
+    const rows = (await manager.query(
+      `SELECT ${ID_CARD_SELECT_SQL} ${ID_CARD_JOINS_SQL}
+        WHERE ${where}
+        ORDER BY c.issued_date DESC, c.created_at DESC, c.id DESC
+        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
+    )) as ManagerIdCardSqlRow[];
+    return { items: rows.map((r) => ManagerMembersIdCardGeneratorMapper.toCardDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit };
+  }
+
+  protected async getCardById(
+    manager: EntityManager,
+    libraryId: string,
+    cardId: string,
+  ): Promise<ManagerMemberIdCardDomain> {
+    const rows = (await manager.query(
+      `SELECT ${ID_CARD_SELECT_SQL} ${ID_CARD_JOINS_SQL}
+        WHERE c.library_id = $1::uuid AND c.id = $2::uuid AND c.deleted_at IS NULL LIMIT 1`,
+      [libraryId, cardId],
+    )) as ManagerIdCardSqlRow[];
+    if (!rows[0]) throw new ManagerMembersIdCardNotFoundException('ID card not found');
+    return ManagerMembersIdCardGeneratorMapper.toCardDomain(rows[0]);
+  }
+
+  async listCandidates(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerIdCardCandidateDto[]> {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    const rows = (await manager.query(
+      `SELECT ${CANDIDATE_SELECT_SQL} ${CANDIDATE_JOINS_SQL}
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchClause}
+        ORDER BY m.name ASC, m.id ASC LIMIT ${String(MANAGER_ID_CARD_LIMITS.CANDIDATES_MAX)}`,
+      params,
+    )) as ManagerIdCardCandidateSqlRow[];
+    return rows.map((r) => ManagerMembersIdCardGeneratorMapper.toCandidateDto(r));
+  }
+
+  async getCandidateById(
+    manager: EntityManager,
+    libraryId: string,
+    memberId: string,
+    actor: ManagerIdCardActorContext = {},
+  ): Promise<ManagerIdCardCandidateDto> {
+    const rows = (await manager.query(
+      `SELECT ${CANDIDATE_SELECT_SQL} ${CANDIDATE_JOINS_SQL}
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL LIMIT 1`,
+      [libraryId, memberId],
+    )) as ManagerIdCardCandidateSqlRow[];
+    const row = rows[0];
+    if (!row) throw new ManagerMembersIdCardNotFoundException('Member ID card profile not found');
+    if (actor.actorBranchId && row.branchId !== actor.actorBranchId) {
+      throw new ManagerMembersIdCardForbiddenException('Cross-branch access denied');
+    }
+    return ManagerMembersIdCardGeneratorMapper.toCandidateDto(row);
+  }
+}

@@ -276,7 +276,11 @@
       "REJECT_FAILED": "Failed to reject expense.",
       "VIEW_SHORT": "View",
       "MOBILE_CARD_LIST_ARIA": "Expense records cards",
-      "REJECTION_REASON_PLACEHOLDER": "e.g. Quotation too high / Item already covered under AMC / Unapproved personal item"
+      "REJECTION_REASON_PLACEHOLDER": "e.g. Quotation too high / Item already covered under AMC / Unapproved personal item",
+      "REJECTION_REASON_MIN": "Please provide a specific rejection reason (min 5 characters).",
+      "REJECTION_REASON_MAX": "Rejection reason cannot exceed 1000 characters.",
+      "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+      "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
     "EXPENSE_ADD": {
       "LIVE_UNAVAILABLE": "Unable to reach the expense creation service right now. Please try again.",

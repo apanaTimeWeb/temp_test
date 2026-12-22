@@ -1,46 +1,44 @@
-# audit_logs — Theme Contract
+# system_audit_logs — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Observed Consumed Tokens / Classes
-
-
-Source-path references are not duplicated here; use the machine-auditable `## Module Semantic Token Inventory` below as the canonical token-to-source evidence. The inventory is reconciled to current leaf source. Host `globals.css` / Tailwind `@theme inline` mappings remain `NOT_VERIFIED` because the host theme is outside the supplied ZIP scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `components/SuperadminAuditLogsOverviewSemanticTable.tsx:39`, `not-found.tsx:15`, `page.tsx:22` |
-| `bg-danger-bg` | `components/SuperadminAuditLogsErrorFallback.tsx:22` |
-| `bg-input` | `components/SuperadminAuditLogsOverviewSemanticTable.tsx:37` |
+| `bg-card` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:215`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:225`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:16`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:17`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:28`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:39` (+7 more) |
+| `bg-danger` | `components/SuperadminAuditLogsErrorFallback.tsx:22`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:141`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:42`, `components/SuperadminAuditLogsOverviewPageClient.tsx:138`, `components/SuperadminAuditLogsOverviewToolbar.tsx:89`, `components/SuperadminAuditLogsSectionBoundary.tsx:40` |
+| `bg-info` | `components/SuperadminAuditLogsOverviewKpiCards.tsx:53`, `components/SuperadminAuditLogsOverviewToolbar.tsx:107` |
+| `bg-input` | `components/SuperadminAuditLogsOverviewSemanticTable.tsx:75`, `components/SuperadminAuditLogsOverviewToolbar.tsx:52`, `components/SuperadminAuditLogsOverviewToolbar.tsx:73`, `components/SuperadminAuditLogsOverviewToolbar.tsx:139`, `components/SuperadminAuditLogsPagination.tsx:47` |
+| `bg-overlay` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:61`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:69` |
+| `bg-primary` | `components/SuperadminAuditLogsOverviewColumns.tsx:71`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:80`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:85`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:207`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:20`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:39` (+7 more) |
 | `bg-skeleton-base` | `components/SuperadminAuditLogsListSkeleton.tsx:19`, `components/SuperadminAuditLogsListSkeleton.tsx:21`, `components/SuperadminAuditLogsListSkeleton.tsx:23`, `components/SuperadminAuditLogsListSkeleton.tsx:25` |
-| `bg-surface-hover` | `components/SuperadminAuditLogsOverviewSemanticTable.tsx:48` |
-| `border-border` | `components/SuperadminAuditLogsErrorFallback.tsx:22`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:37`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:42`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:48`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:57`, `not-found.tsx:15`, `page.tsx:22` |
-| `text-danger` | `components/SuperadminAuditLogsErrorFallback.tsx:22` |
-| `text-primary` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:68`, `components/SuperadminAuditLogsOverviewPageClient.tsx:135`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:37`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:69`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:73`, `components/SuperadminAuditLogsOverviewEmptyState.tsx:16`, `components/SuperadminAuditLogsOverviewPageClient.tsx:134`, `components/SuperadminAuditLogsOverviewPageClient.tsx:165`, `components/SuperadminAuditLogsOverviewPageClient.tsx:176`, `components/SuperadminAuditLogsOverviewPageClient.tsx:177`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:37`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:39`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:48`, `components/SuperadminAuditLogsOverviewSemanticTable.tsx:57`, `not-found.tsx:17`, `page.tsx:22` |
+| `bg-success` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:86`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:145`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:190`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:26`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:27`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:31` |
+| `bg-surface` | `components/SuperadminAuditLogsOverviewColumns.tsx:38`, `components/SuperadminAuditLogsOverviewColumns.tsx:71`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:78`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:93`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:105`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:117` (+26 more) |
+| `bg-warning` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:127` |
+| `border-border` | `components/SuperadminAuditLogsErrorFallback.tsx:22`, `components/SuperadminAuditLogsOverviewColumns.tsx:38`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:69`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:78`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:105`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:117` (+31 more) |
+| `border-danger` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:141`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:39`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:42`, `components/SuperadminAuditLogsOverviewPageClient.tsx:138`, `components/SuperadminAuditLogsOverviewPageClient.tsx:143`, `components/SuperadminAuditLogsOverviewToolbar.tsx:89` (+2 more) |
+| `border-info` | `components/SuperadminAuditLogsOverviewKpiCards.tsx:50`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:53`, `components/SuperadminAuditLogsOverviewToolbar.tsx:107` |
+| `border-primary` | `components/SuperadminAuditLogsOverviewColumns.tsx:71`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:80`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:85`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:207`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:20`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:39` (+7 more) |
+| `border-success` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:86`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:145`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:190`, `components/SuperadminAuditLogsOverviewHeroHeader.tsx:26`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:28`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:31` |
+| `border-warning` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:127` |
+| `shadow-card` | `components/SuperadminAuditLogsOverviewHeroHeader.tsx:16`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:17`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:28`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:39`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:50`, `components/SuperadminAuditLogsOverviewPageClient.tsx:156` (+1 more) |
+| `shadow-dialog` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:69` |
+| `text-danger-text` | `components/SuperadminAuditLogsErrorFallback.tsx:22`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:141`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:42`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:46`, `components/SuperadminAuditLogsOverviewPageClient.tsx:138`, `components/SuperadminAuditLogsOverviewPageClient.tsx:143` (+4 more) |
+| `text-info-text` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:163`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:168`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:169`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:178`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:179`, `components/SuperadminAuditLogsOverviewKpiCards.tsx:53` (+3 more) |
+| `text-on-primary` | `components/SuperadminAuditLogsOverviewToolbar.tsx:116` |
+| `text-primary-text` | `components/SuperadminAuditLogsOverviewColumns.tsx:22`, `components/SuperadminAuditLogsOverviewColumns.tsx:59`, `components/SuperadminAuditLogsOverviewColumns.tsx:71`, `components/SuperadminAuditLogsOverviewColumns.tsx:74`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:80`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:85` (+14 more) |
+| `text-success-text` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:86`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:145`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:158`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:159`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:190`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:192` (+4 more) |
+| `text-text-primary` | `components/SuperadminAuditLogsOverviewColumns.tsx:29`, `components/SuperadminAuditLogsOverviewColumns.tsx:41`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:69`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:88`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:93`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:122` (+17 more) |
+| `text-text-secondary` | `components/SuperadminAuditLogsOverviewColumns.tsx:38`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:93`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:107`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:110`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:118`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:139` (+34 more) |
+| `text-warning-text` | `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:128`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:129`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:173`, `components/SuperadminAuditLogsOverviewDetailDrawer.tsx:174` |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-| Observed utility | Exact local source evidence |
-|---|---|
-| `border-b-0` | `components/SuperadminAuditLogsOverviewSemanticTable.tsx:48` |
-| `border-collapse` | `components/SuperadminAuditLogsOverviewSemanticTable.tsx:38` |
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

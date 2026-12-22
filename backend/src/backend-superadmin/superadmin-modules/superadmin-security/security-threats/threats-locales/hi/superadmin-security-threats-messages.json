@@ -1,1 +1,5 @@
-{}
+{
+  "messages.threats_listed": "Security threats ki list mil gayi.",
+  "messages.threat_reported": "Naya security threat incident report ho gaya.",
+  "messages.threat_mitigated": "Security threat incident mitigated mark ho gaya."
+}

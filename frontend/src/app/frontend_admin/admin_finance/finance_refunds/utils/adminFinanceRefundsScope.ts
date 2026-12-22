@@ -84,13 +84,13 @@ export function filterRefundsByScope(
   const branchFiltered = isAllBranches || selectedBranchId.toUpperCase() === 'ALL' || !selectedBranch
     ? refunds
     : refunds.filter((r) => {
-        if (r.branchId && r.branchId.toLowerCase() === selectedBranchId.toLowerCase()) return true;
-        if (!r.branchName) return true;
+        if (r.branchId) return r.branchId.toLowerCase() === selectedBranchId.toLowerCase();
+        if (!r.branchName) return false;
         const bName = r.branchName.toLowerCase().trim();
         const sName = (selectedBranch.name ?? '').toLowerCase().trim();
         const sCode = (selectedBranch.code ?? '').toLowerCase().trim();
         const sId = (selectedBranch.id ?? '').toLowerCase().trim();
-        return bName.includes(sName) || sName.includes(bName) || bName === sCode || bName === sId;
+        return (Boolean(sName) && (bName.includes(sName) || sName.includes(bName))) || (Boolean(sCode) && bName === sCode) || (Boolean(sId) && bName === sId);
       });
   const timeFiltered = branchFiltered.filter((r) =>
     matchesAdminFinanceRefundDateRange(r.processedDate ?? r.exitDate ?? r.createdAt, timeRange, customStartDate, customEndDate),

@@ -8,6 +8,6 @@ export const SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTES = {
 export const SUPERADMIN_USAGE_QUOTA_REQUESTS_API = {
   list: '/api/v1/superadmin/usage/quota-requests',
   kpis: '/api/v1/superadmin/usage/quota-requests/kpis',
-  approve: (id: string) => `/api/v1/superadmin/usage/quota-requests/${id}/approve`,
-  reject: (id: string) => `/api/v1/superadmin/usage/quota-requests/${id}/reject`,
+  approve: (id: string) => `/api/v1/superadmin/usage/quota-requests/${encodeURIComponent(id)}/approve`,
+  reject: (id: string) => `/api/v1/superadmin/usage/quota-requests/${encodeURIComponent(id)}/reject`,
 } as const;

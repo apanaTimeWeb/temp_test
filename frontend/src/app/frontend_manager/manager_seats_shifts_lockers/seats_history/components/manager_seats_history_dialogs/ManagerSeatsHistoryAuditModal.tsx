@@ -4,6 +4,7 @@ import { Calendar,Check,Clock,Copy,Filter,Search,ShieldAlert,User,X } from 'luci
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
+import { formatHistoryLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerSeatsHistoryAuditModalProps {
@@ -28,6 +29,24 @@ export function ManagerSeatsHistoryAuditModal({
   const [studentSearch, setStudentSearch] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
+  const dialogPanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogPanelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -56,7 +75,7 @@ export function ManagerSeatsHistoryAuditModal({
       cutoffDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
     }
 
-    const cutoffStr = cutoffDate ? cutoffDate.toISOString().slice(0, 10) : null;
+    const cutoffStr = cutoffDate ? formatHistoryLocalIsoDate(cutoffDate) : null;
     const q = studentSearch.trim().toLowerCase();
 
     return historyData
@@ -113,11 +132,13 @@ export function ManagerSeatsHistoryAuditModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-seat-audit-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto backdrop-blur-xs motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto backdrop-blur-sm motion-safe:animate-in fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        ref={dialogPanelRef}
+        tabIndex={-1}
+        className="w-full max-w-2xl rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border pb-3.5">
@@ -130,17 +151,17 @@ export function ManagerSeatsHistoryAuditModal({
               <p className="text-xs text-text-secondary mt-0.5">Audit past occupants of a seat for damage, theft complaints, or disciplinary review</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer" aria-label="Close"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer" aria-label="Close"><X size={18} /></button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border border-border bg-surface">
           <div className="space-y-1">
-            <label htmlFor="audit-seat-select" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Investigate Seat</label>
+            <label htmlFor="audit-seat-select" className="text-xs font-bold text-text-secondary uppercase tracking-wider">Investigate Seat</label>
             <SearchableCombobox id="audit-seat-select" data-testid="manager-audit-seat-select" options={seatOptions.map((s): ComboboxOption => ({ value: s, label: `Seat ${s}` }))} value={selectedSeat} onChange={setSelectedSeat} placeholder="Select seat..." searchPlaceholder="Search seat..." clearable={false} countLabel="seats" />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="audit-horizon-select" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Audit Time Horizon</label>
+            <label htmlFor="audit-horizon-select" className="text-xs font-bold text-text-secondary uppercase tracking-wider">Audit Time Horizon</label>
             <select id="audit-horizon-select" data-testid="manager-audit-horizon-select" value={timeHorizon} onChange={(e) => setTimeHorizon(e.target.value as '30days' | '7days' | '90days' | 'all')} className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
               <option value="30days">🗓️ Past 1 Month (30 Days)</option>
               <option value="7days">⚡ Past 7 Days</option>
@@ -150,7 +171,7 @@ export function ManagerSeatsHistoryAuditModal({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="audit-student-search" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Filter By Student Name</label>
+            <label htmlFor="audit-student-search" className="text-xs font-bold text-text-secondary uppercase tracking-wider">Filter By Student Name</label>
             <div className="relative">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
               <input maxLength={100} id="audit-student-search" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
@@ -161,7 +182,7 @@ export function ManagerSeatsHistoryAuditModal({
         <div className="flex items-center justify-between text-xs px-1">
           <div className="flex items-center gap-2">
             <span className="font-bold text-text-primary">Occupancy Roster:</span>
-            <span className="px-2 py-0.5 rounded-full bg-warning-bg text-warning font-semibold text-micro border border-warning-border">
+            <span className="px-2 py-0.5 rounded-full bg-warning-bg text-warning font-semibold text-xs border border-warning">
               {seatOccupants.length} student{seatOccupants.length === 1 ? '' : 's'} on Seat {selectedSeat}
             </span>
           </div>
@@ -175,7 +196,7 @@ export function ManagerSeatsHistoryAuditModal({
           {seatOccupants.length === 0 ? (
             <div className="p-8 rounded-xl border border-dashed border-border text-center space-y-1">
               <p className="text-text-secondary text-xs">No students found on Seat {selectedSeat} within the selected audit period.</p>
-              <p className="text-micro text-text-secondary">Try switching the time horizon to "Past 3 Months" or "All Recorded Time".</p>
+              <p className="text-xs text-text-secondary">Try switching the time horizon to &quot;Past 3 Months&quot; or &quot;All Recorded Time&quot;.</p>
             </div>
           ) : (
             seatOccupants.map((occ, idx) => (
@@ -185,13 +206,13 @@ export function ManagerSeatsHistoryAuditModal({
                     <div className="w-7 h-7 rounded-lg bg-primary-subtle text-text-primary flex items-center justify-center shrink-0"><User size={14} /></div>
                     <div>
                       <span className="font-bold text-text-primary text-xs block leading-tight">{occ.studentName}</span>
-                      <span className="font-mono text-micro text-text-secondary">ID: {occ.smartId} · Shift: <strong className="text-text-primary">{occ.shift}</strong></span>
+                      <span className="font-mono text-xs text-text-secondary">ID: {occ.smartId} · Shift: <strong className="text-text-primary">{occ.shift}</strong></span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-micro font-bold bg-card border border-border text-text-secondary">{occ.reason}</span>
+                  <span className="px-2 py-0.5 rounded text-xs font-bold bg-card border border-border text-text-secondary">{occ.reason}</span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between text-micro text-text-secondary pt-1 border-t border-border">
+                <div className="flex flex-wrap items-center justify-between text-xs text-text-secondary pt-1 border-t border-border">
                   <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill}</span>
                   <span className="flex items-center gap-1 font-mono"><Clock size={11} className="text-text-secondary" />Duration: {occ.duration}</span>
                 </div>
@@ -201,10 +222,10 @@ export function ManagerSeatsHistoryAuditModal({
         </div>
 
         <div className="flex items-center justify-between pt-3 border-t border-border">
-          <p className="text-micro text-text-secondary hidden sm:block">Quickly isolate this seat and timeframe in the main history table.</p>
+          <p className="text-xs text-text-secondary hidden sm:block">Quickly isolate this seat and timeframe in the main history table.</p>
           <div className="flex items-center gap-2 ml-auto">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer">Close</button>
-            <button type="button" data-testid="manager-audit-apply-filter-btn" onClick={handleApplyFilter} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer">
+            <button type="button" onClick={onClose} className="min-h-11 px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer">Close</button>
+            <button type="button" data-testid="manager-audit-apply-filter-btn" onClick={handleApplyFilter} className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer">
               <Filter size={13} /><span>Filter Main Table to Seat {selectedSeat}</span>
             </button>
           </div>

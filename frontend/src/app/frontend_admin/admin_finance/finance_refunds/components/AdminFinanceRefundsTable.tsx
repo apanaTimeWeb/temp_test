@@ -9,13 +9,13 @@ import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/A
 import { ArrowDown, ArrowUp, ArrowUpDown, Building2, Check, CheckCircle2, Eye, FileText, MessageSquare, RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const ADMIN_FINANCE_REFUND_STATUS_BADGE: Record<AdminFinanceRefund['status'], string> = {
-  pending: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-warning bg-warning-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-warning-text',
-  approved: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-success-text',
-  rejected: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-danger bg-danger-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-danger-text',
-  processed: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-info bg-info-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-info-text',
+  pending: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-warning bg-warning-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-warning-text',
+  approved: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-success-text',
+  rejected: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-danger bg-danger-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-danger-text',
+  processed: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-info bg-info-bg px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-info-text',
 };
 
 type RefundSortField = 'studentName' | 'branchName' | 'exitDate' | 'depositHeld' | 'deductionAmount' | 'netRefund' | 'status' | 'paymentMethod';
@@ -45,7 +45,7 @@ function RefundRowActions({
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center gap-2'}>
       {refund.status === 'pending' ? (
         <div className={mobile ? 'contents' : 'flex items-center gap-1.5'}>
-          <button type="button" className={`inline-flex items-center justify-center gap-1 rounded-lg font-semibold cursor-pointer ${mobile ? 'min-h-11 flex-1 border border-success bg-success-bg px-3 text-xs text-success-text' : 'px-2.5 py-1 text-xs bg-success text-on-primary hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success motion-safe:transition-opacity'}`} onClick={() => onApprove(refund)}>
+          <button type="button" className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg font-semibold cursor-pointer ${mobile ? 'flex-1 border border-success bg-success-bg px-3 text-xs text-success-text' : 'px-2.5 py-1 text-xs bg-success text-on-success hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity'}`} onClick={() => onApprove(refund)}>
             <Check size={mobile ? 14 : 12} strokeWidth={2.5} aria-hidden="true" /><span>{t('APPROVE')}</span>
           </button>
           <button type="button" className={`inline-flex items-center justify-center gap-1 rounded-lg font-semibold cursor-pointer ${mobile ? 'min-h-11 flex-1 border border-danger bg-danger-bg px-3 text-xs text-danger-text' : 'border border-danger bg-danger-bg px-2.5 py-1 text-xs text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-opacity'}`} onClick={() => onReject(refund)}>
@@ -55,14 +55,14 @@ function RefundRowActions({
       ) : refund.status === 'approved' ? (
         <div className={mobile ? 'contents' : 'flex items-center gap-1.5'}>
           {!mobile && <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full"><CheckCircle2 size={12} aria-hidden="true" /> Approved</span>}
-          <button type="button" className={`inline-flex items-center justify-center gap-1 rounded-lg bg-info text-xs font-semibold text-on-primary cursor-pointer ${mobile ? 'min-h-11 flex-1 px-3' : 'px-2.5 py-1 hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info motion-safe:transition-opacity'}`} onClick={() => (onDisburse ? onDisburse(refund) : onViewDetail?.(refund))} title="Disburse payment & record transaction UTR">
+          <button type="button" className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-info text-xs font-semibold text-on-info cursor-pointer ${mobile ? 'flex-1 px-3' : 'px-2.5 py-1 hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity'}`} onClick={() => (onDisburse ? onDisburse(refund) : onViewDetail?.(refund))} title="Disburse payment & record transaction UTR">
             <RotateCcw size={mobile ? 14 : 11} aria-hidden="true" /><span>Disburse</span>
           </button>
         </div>
       ) : !mobile && refund.status === 'processed' ? (
         <div className="space-y-0.5">
           <span className="inline-flex items-center gap-1 text-xs text-text-primary font-mono font-bold">UTR: {refund.transactionUtr ?? '—'}</span>
-          <span className="block text-micro text-text-secondary font-mono">{refund.paymentMethod ?? '—'} · {refund.receiptNumber ?? `RCT-REF-${refund.id}`}</span>
+          <span className="block text-xs text-text-secondary font-mono">{refund.paymentMethod ?? '—'} · {refund.receiptNumber ?? `RCT-REF-${refund.id}`}</span>
         </div>
       ) : !mobile ? (
         <span className="text-xs text-text-secondary italic">{refund.rejectionReason ?? t('REFUND_VIEW_ONLY')}</span>
@@ -123,9 +123,9 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
     const btnAlign = align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : '';
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3 px-4 whitespace-nowrap ${alignClass} ${extraClass}`}>
-        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
+        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
           <span>{label}</span>
-          {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />}
+          {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />}
         </button>
       </th>
     );
@@ -135,7 +135,7 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
     <div className="space-y-4">
       <div className="grid gap-3 md:hidden" aria-label={t('REFUND_TITLE')}>
         {isPending ? Array.from({ length: 3 }).map((_, idx) => <div key={`mobile-refund-skel-${idx + 1}`} className="h-40 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />) : paginated.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center"><p className="text-section-title font-semibold text-text-primary">{t('REFUND_EMPTY')}</p></div>
+          <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center"><p className="text-base font-semibold text-text-primary">{t('REFUND_EMPTY')}</p></div>
         ) : paginated.map((refund) => (
           <article key={`mobile-${refund.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
             <div className="flex items-start justify-between gap-2">
@@ -152,7 +152,7 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
       </div>
 
       <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
-        <table className="min-w-230 w-full text-left">
+        <table className="min-w-max w-full text-left">
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader('studentName', t('STUDENT'), 'left', 'sticky left-0 bg-surface-highlight')}
@@ -171,13 +171,13 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
                 {Array.from({ length: 8 }).map((__, columnIndex) => <td key={`refund-skeleton-${index}-${columnIndex}`} className="py-3 px-4"><div className="motion-safe:animate-pulse rounded-sm bg-skeleton-base h-4 w-16" /></td>)}
               </tr>
             )) : refunds.length === 0 ? (
-              <tr><td colSpan={8}><div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center"><p className="text-section-title font-semibold text-text-primary">{t('REFUND_EMPTY')}</p></div></td></tr>
+              <tr><td colSpan={8}><div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center"><p className="text-base font-semibold text-text-primary">{t('REFUND_EMPTY')}</p></div></td></tr>
             ) : paginated.map((refund) => (
               <tr key={refund.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                <td className="py-3 px-4 sticky left-0 bg-inherit"><div className="text-body font-semibold text-text-primary">{refund.studentName}</div><div className="text-caption text-text-secondary">{refund.smartId}</div></td>
-                <td className="py-3 px-4 text-caption text-text-secondary"><span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary whitespace-nowrap"><Building2 size={12} className="text-primary shrink-0" aria-hidden="true" /><span>{refund.branchName ?? selectedBranchName ?? '—'}</span></span></td>
+                <td className="py-3 px-4 sticky left-0 bg-inherit"><div className="text-sm font-semibold text-text-primary">{refund.studentName}</div><div className="text-caption text-text-secondary">{refund.smartId}</div></td>
+                <td className="py-3 px-4 text-caption text-text-secondary"><span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary whitespace-nowrap"><Building2 size={12} className="text-primary-text shrink-0" aria-hidden="true" /><span>{refund.branchName ?? selectedBranchName ?? '—'}</span></span></td>
                 <td className="py-3 px-4 text-caption text-text-secondary">{refund.exitDate ? formatDate(refund.exitDate) : '—'}</td>
-                <td className="py-3 px-4 text-right font-semibold text-body text-text-primary">{formatAdminFinanceApiAmount(refund.depositHeld, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
+                <td className="py-3 px-4 text-right font-semibold text-sm text-text-primary">{formatAdminFinanceApiAmount(refund.depositHeld, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
                 <td className={`py-3 px-4 text-right ${refund.deductionAmount > 0 ? 'text-danger-text' : 'text-text-secondary'}`}>{refund.deductionAmount > 0 ? `-${formatAdminFinanceApiAmount(refund.deductionAmount, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}` : t('NONE')}</td>
                 <td className="py-3 px-4 text-right font-semibold text-success-text">{formatAdminFinanceApiAmount(refund.netRefund, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
                 <td className="py-3 px-4"><span className={ADMIN_FINANCE_REFUND_STATUS_BADGE[refund.status]}>{t(getAdminFinanceRefundStatusLabelKey(refund.status))}</span>{refund.status === 'rejected' && refund.rejectionReason ? <div className="text-caption text-text-secondary mt-1 max-w-48 truncate">{refund.rejectionReason}</div> : null}</td>

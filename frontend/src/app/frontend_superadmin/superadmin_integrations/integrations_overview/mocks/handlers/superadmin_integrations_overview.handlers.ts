@@ -34,7 +34,7 @@ export const superadminIntegrationsOverviewHandlers = [
   ),
 
   // 2. Gateway Mutations & Ping
-  http.patch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayUpdate(':id'), async ({ params, request }) => {
+  http.patch('/api/v1/superadmin/integrations/gateways/:id', async ({ params, request }) => {
     const { id } = params;
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const existing = MOCK_INTEGRATION_GATEWAYS.find((g) => g.id === id) || MOCK_INTEGRATION_GATEWAYS[0];
@@ -47,7 +47,7 @@ export const superadminIntegrationsOverviewHandlers = [
     });
   }),
 
-  http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayTestPing(':id'), ({ params }) =>
+  http.post('/api/v1/superadmin/integrations/gateways/:id/test', ({ params }) =>
     HttpResponse.json({
       success: true,
       message: `Live test ping succeeded! Latency: 78ms`,
@@ -56,7 +56,7 @@ export const superadminIntegrationsOverviewHandlers = [
     })
   ),
 
-  http.patch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayToggle(':id'), async ({ params, request }) => {
+  http.patch('/api/v1/superadmin/integrations/gateways/:id/toggle', async ({ params, request }) => {
     const { id } = params;
     const body = (await request.json().catch(() => ({}))) as { isEnabled?: boolean };
     const existing = MOCK_INTEGRATION_GATEWAYS.find((g) => g.id === id) || MOCK_INTEGRATION_GATEWAYS[0];
@@ -100,7 +100,7 @@ export const superadminIntegrationsOverviewHandlers = [
     });
   }),
 
-  http.delete(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookDelete(':id'), ({ params }) =>
+  http.delete('/api/v1/superadmin/integrations/webhooks/:id', ({ params }) =>
     HttpResponse.json({
       success: true,
       message: 'Webhook endpoint removed',
@@ -109,7 +109,7 @@ export const superadminIntegrationsOverviewHandlers = [
     })
   ),
 
-  http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookTestPing(':id'), ({ params }) =>
+  http.post('/api/v1/superadmin/integrations/webhooks/:id/ping', ({ params }) =>
     HttpResponse.json({
       success: true,
       message: 'Webhook ping verified (HTTP 200 OK)',
@@ -127,7 +127,7 @@ export const superadminIntegrationsOverviewHandlers = [
     })
   ),
 
-  http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookRetryTrigger(':id'), ({ params }) =>
+  http.post('/api/v1/superadmin/integrations/webhooks/retries/:id/retry', ({ params }) =>
     HttpResponse.json({
       success: true,
       message: 'Webhook redelivered successfully (Status: 200 OK)',
@@ -169,7 +169,7 @@ export const superadminIntegrationsOverviewHandlers = [
     });
   }),
 
-  http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRotate(':id'), ({ params }) => {
+  http.post('/api/v1/superadmin/integrations/api-keys/:id/rotate', ({ params }) => {
     const plainSecret = `pk_live_rotated_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
     const rotatedKey = {
       ...MOCK_API_KEYS[0],
@@ -186,7 +186,7 @@ export const superadminIntegrationsOverviewHandlers = [
     });
   }),
 
-  http.delete(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRevoke(':id'), ({ params }) =>
+  http.delete('/api/v1/superadmin/integrations/api-keys/:id', ({ params }) =>
     HttpResponse.json({
       success: true,
       message: 'API key revoked immediately and access suspended',

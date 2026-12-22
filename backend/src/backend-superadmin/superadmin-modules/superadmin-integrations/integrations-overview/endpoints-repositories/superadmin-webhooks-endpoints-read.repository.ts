@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL repository for superadmin webhook endpoints.
 // FLOW: SuperadminWebhooksEndpointsService -> SuperadminWebhooksEndpointsReadRepository -> PostgreSQL (superadmin_webhooks_endpoints_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
@@ -10,6 +10,7 @@ import { SuperadminWebhooksEndpointsInternalException } from '@/backend-superadm
 import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-types/superadmin-webhooks-endpoints-record.types.js';
 import {
   appendIntegrationsAuditAndOutbox,
+  extractPgCode,
   runInIntegrationsTransaction,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 
@@ -61,6 +62,14 @@ export class SuperadminWebhooksEndpointsReadRepository {
     return this.dataSource;
   }
 
+  private handleError(error: unknown): never {
+    if (error instanceof SuperadminWebhooksEndpointsInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+    const pgCode = extractPgCode(error);
+    if (pgCode === '23505') throw new ConflictException({ errorCode: 'WEBHOOKS.ENDPOINTS.DUPLICATE_KEY', message: 'Duplicate webhook endpoint conflict.' });
+    if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'WEBHOOKS.ENDPOINTS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
+    throw new SuperadminWebhooksEndpointsInternalException('WEBHOOKS.ENDPOINTS.QUERY_FAILED');
+  }
+
   /**
    * @description Lists active webhook endpoint records from PostgreSQL.
    */
@@ -68,13 +77,11 @@ export class SuperadminWebhooksEndpointsReadRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT ${WEBHOOK_ENDPOINT_SELECT_COLUMNS} FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+        `SELECT ${WEBHOOK_ENDPOINT_SELECT_COLUMNS} FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC LIMIT 200`,
       )) as WebhookEndpointRow[];
       return rows.map((r) => mapWebhookEndpointRow(r));
     } catch (error) {
-      throw new SuperadminWebhooksEndpointsInternalException(
-        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 
@@ -90,9 +97,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
       )) as WebhookEndpointRow[];
       return rows[0] ? mapWebhookEndpointRow(rows[0]) : undefined;
     } catch (error) {
-      throw new SuperadminWebhooksEndpointsInternalException(
-        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 
@@ -114,7 +119,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
             actorId: actor?.actorId,
             actorRole: actor?.roleId,
             operation: 'WEBHOOK_ENDPOINT_DELETE',
-            eventType: 'superadmin.webhook_endpoint.deleted',
+            eventType: 'WEBHOOK.ENDPOINT.DELETED',
             resourceType: 'webhook_endpoint',
             resourceId: id,
             newValue: { id, deleted: true },
@@ -123,9 +128,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
         return deleted;
       });
     } catch (error) {
-      throw new SuperadminWebhooksEndpointsInternalException(
-        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 
@@ -154,8 +157,8 @@ export class SuperadminWebhooksEndpointsReadRepository {
              enabled = EXCLUDED.enabled,
              last_delivered_at = EXCLUDED.last_delivered_at,
              success_rate = EXCLUDED.success_rate,
-             updated_at = NOW(),
-             deleted_at = NULL`,
+             updated_at = NOW()
+           WHERE public.superadmin_webhooks_endpoints_records.deleted_at IS NULL`,
           [
             record.id,
             record.libraryId,
@@ -173,7 +176,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
           operation: 'WEBHOOK_ENDPOINT_SAVE',
-          eventType: 'superadmin.webhook_endpoint.saved',
+          eventType: 'WEBHOOK.ENDPOINT.SAVED',
           resourceType: 'webhook_endpoint',
           resourceId: record.id,
           newValue: {
@@ -186,9 +189,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
       });
       return record;
     } catch (error) {
-      throw new SuperadminWebhooksEndpointsInternalException(
-        `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
-      );
+      this.handleError(error);
     }
   }
 }

@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { ShieldCheck, ShieldAlert, Lock, UserCog, DownloadCloud, AlertTriangle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { SecurityReportsKpiData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 import { formatSecurityNumber } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/utils/SuperadminAnalyticsSecurityReportsFormatters';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_SECURITY_REPORTS');
   const data = kpis ?? {
     totalLogins: 0,
     failedLogins: 0,
@@ -23,9 +25,9 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
 
   const cards = [
     {
-      title: 'Total Login History',
+      title: t('KPI_LOGINS'),
       value: formatSecurityNumber(data.totalLogins),
-      subtitle: 'Authenticated sessions',
+      subtitle: t('KPI_LOGINS_SUB'),
       icon: ShieldCheck,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-success-bg border-border text-success-text shadow-card',
@@ -34,9 +36,9 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-success',
     },
     {
-      title: 'Failed Logins',
+      title: t('KPI_FAILED'),
       value: formatSecurityNumber(data.failedLogins),
-      subtitle: 'Auth rejections logged',
+      subtitle: t('KPI_FAILED_SUB'),
       icon: ShieldAlert,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-warning-bg border-border text-warning-text shadow-card',
@@ -45,9 +47,9 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-warning',
     },
     {
-      title: 'Locked Accounts',
+      title: t('KPI_LOCKED'),
       value: formatSecurityNumber(data.lockedAccounts),
-      subtitle: 'Security lockouts',
+      subtitle: t('KPI_LOCKED_SUB'),
       icon: Lock,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-danger-bg border-border text-danger-text shadow-card',
@@ -56,9 +58,9 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-danger motion-safe:animate-pulse',
     },
     {
-      title: 'Permission Changes',
+      title: t('KPI_PERMISSIONS'),
       value: formatSecurityNumber(data.permissionChanges),
-      subtitle: 'Role & privilege shifts',
+      subtitle: t('KPI_PERMISSIONS_SUB'),
       icon: UserCog,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-purple-bg border-border text-purple-text shadow-card',
@@ -67,9 +69,9 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-purple-text',
     },
     {
-      title: 'Data Exports Triggered',
+      title: t('KPI_EXPORTS'),
       value: formatSecurityNumber(data.dataExports),
-      subtitle: 'Tenant extractions',
+      subtitle: t('KPI_EXPORTS_SUB'),
       icon: DownloadCloud,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-info-bg border-border text-info-text shadow-card',
@@ -78,9 +80,9 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-info',
     },
     {
-      title: 'Suspicious Activities',
+      title: t('KPI_SUSPICIOUS'),
       value: formatSecurityNumber(data.suspiciousActivities),
-      subtitle: 'Flagged IP anomalies',
+      subtitle: t('KPI_SUSPICIOUS_SUB'),
       icon: AlertTriangle,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-danger-bg border-border text-danger-text shadow-card',
@@ -111,7 +113,7 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
               </div>
             </div>
             <div className="relative mt-2.5">
-              <p className={`text-2xl font-black tracking-tight ${card.valueColor}`}>{card.value}</p>
+              <p className={`text-2xl font-black tracking-tight tabular-nums ${card.valueColor}`}>{card.value}</p>
               <div className="mt-2 flex items-center gap-1.5 text-xs">
                 <span className={`inline-flex items-center gap-1.5 font-semibold rounded-full px-2 py-0.5 border text-xs ${card.badgeStyle}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${card.dotColor}`} />

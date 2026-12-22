@@ -1,1 +1,14 @@
-{}
+{
+  "errors": {
+    "not_found": "Branch was not found.",
+    "code_duplicate": "Branch code already exists for this library.",
+    "already_closed": "Branch is already closed.",
+    "close_safety_failed": "Branch cannot be closed until outstanding books and member dues are zero.",
+    "version_conflict": "Branch record was modified by another request. Please refresh and retry.",
+    "validation_failed": "Invalid branch request payload or query parameters.",
+    "unauthorized": "Authentication required.",
+    "forbidden": "You do not have permission to manage branches.",
+    "internal_error": "Unable to process branch operation at this time.",
+    "repository_unavailable": "Branch database connection is unavailable."
+  }
+}

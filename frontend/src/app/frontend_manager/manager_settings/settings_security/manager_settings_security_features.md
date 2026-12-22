@@ -100,3 +100,4 @@ Manager security and authentication workspace (`settings_security`). Owns passwo
 ## 22. Deliverables & Version History
 
 - Full rules compliance update applied 2026-11-27 with local QR utilities, component decomposition, CSS surface extraction, and 22-section contract documentation.
+- Combined Audit r2 (Unit 37): Wired typed `SecurityApiError`, non-reversible FNV-1a payload-fingerprinted `Idempotency-Key` retry helper (`utils/ManagerSettingsSecurityFormatting.ts`), 6 symmetric EN/HI error keys (`ERR_UNAUTHORIZED`..`ERR_GENERIC`), localized `useTranslations` error toasts in all 3 hooks, hoisted `VALID_SECURITY_TABS` in `ManagerSettingsSecurityMain.tsx`, and added `tests/ManagerSettingsSecurityFormatting.test.ts`. Note: `backupCodes` in `ManagerSettingsSecurityTwoFactorPanel.tsx` are client-side transient recovery codes (no dedicated backend table/endpoint in supplied contract), and `QrPoly`/`QrTables` retain pure-math range throws.

@@ -1,1 +1,7 @@
-{}
+{
+  "API_ACCESS.KEYS.FORBIDDEN": "API access key access karne ki permission nahi hai.",
+  "API_ACCESS.KEYS.NOT_FOUND": "API access key nahi mili.",
+  "API_ACCESS.KEYS.VALIDATION_FAILED": "API access key request invalid hai.",
+  "API_ACCESS.KEYS.DUPLICATE_KEY": "API access key pehle se maujood hai.",
+  "API_ACCESS.KEYS.INTERNAL_ERROR": "API access key save karne mein error aaya."
+}

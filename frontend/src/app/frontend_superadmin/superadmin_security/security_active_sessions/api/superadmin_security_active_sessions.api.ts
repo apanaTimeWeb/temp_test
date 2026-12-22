@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security active sessions.
 // FLOW: Feature caller -> superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api.ts -> apiFetch -> Zod validation -> typed caller.
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractActiveSessionsArray,
+  extractActiveSessionsObject,
+} from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/utils/SuperadminSecurityActiveSessionsEnvelope';
 import { SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/config/superadmin_security_active_sessions.url_config';
 import {
   ActiveSessionRecordSchema,
@@ -28,8 +31,7 @@ export interface FetchActiveSessionsQuery {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim() ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
@@ -49,7 +51,7 @@ export async function fetchActiveSessions(
   const res = await apiFetch<unknown>(url);
   assertApiOk(res, 'Failed to load active sessions');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractActiveSessionsObject(res);
   if (obj && Array.isArray(obj.items)) {
     const parsed = ActiveSessionsListPayloadSchema.safeParse(obj);
     if (!parsed.success) {
@@ -58,7 +60,7 @@ export async function fetchActiveSessions(
     return parsed.data;
   }
 
-  const items = extractSuperadminArray(res);
+  const items = extractActiveSessionsArray(res);
   if (!items) {
     throw new Error('Unexpected active sessions response shape');
   }
@@ -79,7 +81,7 @@ export async function revokeActiveSession(
   });
   assertApiOk(res, `Failed to revoke active session ${sessionId}`);
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractActiveSessionsObject(res);
   const parsed = ActiveSessionRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid revoke session response payload');
@@ -96,7 +98,7 @@ export async function revokeAllActiveSessions(
   });
   assertApiOk(res, 'Failed to terminate active sessions');
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractActiveSessionsObject(res);
   const parsed = ActiveSessionsRevokeAllPayloadSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid revoke-all sessions response payload');

@@ -1,91 +1,61 @@
 # Admin members-enquiries Frozen API & Event Contract
 
-Base path: `/api/v1/admin/crm` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/crm` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/crm`
-- **Handler**: `AdminMembersEnquiriesCommandController.createEnquiry` → `AdminMembersEnquiriesService.createEnquiry()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersEnquiryCreateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryStatusUpdateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryFollowUpDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiriesListQueryDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (7 routes)
 
-### 2. `PATCH /api/v1/admin/crm/:id/status`
-- **Handler**: `AdminMembersEnquiriesCommandController.updateStatus` → `AdminMembersEnquiriesService.updateStatus()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersEnquiryCreateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryStatusUpdateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryFollowUpDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiriesListQueryDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 3. `POST /api/v1/admin/crm/:id/follow-ups`
-- **Handler**: `AdminMembersEnquiriesCommandController.addFollowUp` → `AdminMembersEnquiriesService.addFollowUp()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersEnquiryCreateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryStatusUpdateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryFollowUpDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiriesListQueryDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 4. `GET /api/v1/admin/crm`
+### 1. `GET /api/v1/admin/crm`
 - **Handler**: `AdminMembersEnquiriesQueryController.listEnquiries` → `AdminMembersEnquiriesService.listEnquiries()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersEnquiryCreateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryStatusUpdateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryFollowUpDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiriesListQueryDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Query**: `branchId`, `status`, `format=json|rag`, `page`, `limit`, `search`
+- **Response**: `ApiSuccess<AdminMembersEnquiryDomain[]>` with `meta` pagination (`ADMIN.ENQUIRIES_LISTED`). `?format=rag` preserves envelope with PII-redacted RAG docs.
 
-### 5. `GET /api/v1/admin/crm/:id`
+### 2. `GET /api/v1/admin/crm/staff`
+- **Handler**: `AdminMembersEnquiriesQueryController.listStaffOptions` → `AdminMembersEnquiriesService.listStaffOptions()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Query**: `branchId`
+- **Response**: `ApiSuccess<AdminEnquiryStaffOption[]>` (`ADMIN.ENQUIRY_STAFF_LISTED`). Queries `public.admin_staff` with explicit `::public.admin_staff_status_enum`.
+
+### 3. `GET /api/v1/admin/crm/shifts`
+- **Handler**: `AdminMembersEnquiriesQueryController.listShiftOptions` → `AdminMembersEnquiriesService.listShiftOptions()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Query**: `branchId`
+- **Response**: `ApiSuccess<AdminEnquiryShiftOption[]>` (`ADMIN.ENQUIRY_SHIFTS_LISTED`).
+
+### 4. `GET /api/v1/admin/crm/:id`
 - **Handler**: `AdminMembersEnquiriesQueryController.getEnquiry` → `AdminMembersEnquiriesService.getEnquiry()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersEnquiryCreateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryStatusUpdateDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiryFollowUpDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-  - `AdminMembersEnquiriesListQueryDto` (admin-members-enquiries.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
+- **Query**: `format=json|rag`
+- **Response**: `ApiSuccess<AdminMembersEnquiryDomain>` with `followUps` timeline (`ADMIN.ENQUIRY_RETRIEVED`).
 
-## Emitted Domain Events
-None.
+### 5. `POST /api/v1/admin/crm`
+- **Handler**: `AdminMembersEnquiriesCommandController.createEnquiry` → `AdminMembersEnquiriesService.createEnquiry()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersEnquiryCreateDto` (`branchId`, `name`, `phone`, optional `preferredShift`, `source`, `handledBy`, `notes`, `enquiryDate`)
+- **Behavior**: Verifies actor (`401`), branch exists (`404`), calendar `enquiryDate` (defaults to tenant tz date), inserts `admin_enquiries`, writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.CREATED`).
+- **Response**: `201 Created`, `ApiSuccess<AdminMembersEnquiryDomain>` (`ADMIN.ENQUIRY_CREATED`).
+
+### 6. `PATCH /api/v1/admin/crm/:id/status`
+- **Handler**: `AdminMembersEnquiriesCommandController.updateStatus` → `AdminMembersEnquiriesService.updateStatus()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersEnquiryStatusUpdateDto` (`status`, optional `lostReason`, `convertedMemberId`)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF e` (`404`), verifies `convertedMemberId` belongs to tenant (`404`), clears `lost_reason` outside `LOST`, writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.STATUS_UPDATED`).
+- **Response**: `200 OK`, `ApiSuccess<AdminMembersEnquiryDomain>` (`ADMIN.ENQUIRY_STATUS_UPDATED`).
+
+### 7. `POST /api/v1/admin/crm/:id/follow-ups`
+- **Handler**: `AdminMembersEnquiriesCommandController.addFollowUp` → `AdminMembersEnquiriesService.addFollowUp()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersEnquiryFollowUpDto` (`followUpDate`, `remark`, `byStaff`)
+- **Behavior**: Verifies actor (`401`), locks parent enquiry `FOR UPDATE OF e` (`404`), validates calendar `followUpDate`, inserts `admin_enquiry_follow_ups`, writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.FOLLOW_UP_ADDED`).
+- **Response**: `201 Created`, `ApiSuccess<AdminMembersEnquiryFollowUpDomain>` (`ADMIN.ENQUIRY_FOLLOWUP_ADDED`).
+
+## Emitted Domain Events (Rule 50 Outbox)
+- `MEMBER.ENQUIRY.CREATED`
+- `MEMBER.ENQUIRY.STATUS_UPDATED`
+- `MEMBER.ENQUIRY.FOLLOW_UP_ADDED`
 
 ## Consumed Events
-None declared.
+None.
+
+## Frontend Contract Parity (Read-Only Verified)
+- Matches `frontend/src/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config.ts` (`LIST`, `DETAIL`, `STATUS`, `FOLLOW_UPS`, `STAFF_USERS`, `SHIFTS`).

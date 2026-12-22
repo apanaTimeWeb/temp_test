@@ -1,15 +1,21 @@
+// RESPONSIBILITY: Open a safe printable report for the subscriptions roster using locale-aware currency formatting.
 'use client';
 
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 
-/**
- * Opens a print dialog for subscriptions roster.
- */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) =>
+  String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 
 export function printSuperadminSubscriptionsRoster(
   subs: SuperadminSubscriptionRecord[],
-  title = 'SaaS Subscriptions Roster'
+  title = 'SaaS Subscriptions Roster',
+  locale = 'en-IN',
 ): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
@@ -18,17 +24,20 @@ export function printSuperadminSubscriptionsRoster(
   const totalMrr = subs.reduce((sum, s) => sum + (s.mrr || 0), 0);
   const activeCount = subs.filter((s) => s.status === 'Active' || s.status === 'Paid').length;
 
-  const rowsHtml = subs.map((s, idx) => `
+  const rowsHtml = subs
+    .map(
+      (s, idx) => `
     <tr style="background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
       <td style="padding: 6px; border: 1px solid #cbd5e1; font-weight: 700;">${escapeHtml(s.tenant)}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1;">${escapeHtml(s.plan)}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.cycle)}</td>
-      <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; color: #059669;">₹${s.mrr.toLocaleString('en-IN')}</td>
+      <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; color: #059669;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(s.mrr, 'INR', locale))}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700;">${escapeHtml(s.status)}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.renewalDate || 'N/A')}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1;">${escapeHtml(s.email || s.phone || 'N/A')}</td>
-    </tr>
-  `).join('');
+    </tr>`,
+    )
+    .join('');
 
   const html = `
     <!DOCTYPE html><html><head><title>${escapeHtml(title)}</title><meta charset="utf-8"/><style>
@@ -39,13 +48,13 @@ export function printSuperadminSubscriptionsRoster(
       .kpi { padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
     </style></head><body>
       <h1>${escapeHtml(title)}</h1>
-      <p>Generated: ${new Date().toLocaleString('en-IN')}</p>
+      <p>Generated: ${escapeHtml(new Date().toLocaleString(locale))}</p>
       <div class="kpis">
         <div class="kpi"><strong>Total Tenants:</strong> ${subs.length}</div>
         <div class="kpi"><strong>Active Tenants:</strong> ${activeCount}</div>
-        <div class="kpi"><strong>Total MRR:</strong> ₹${totalMrr.toLocaleString('en-IN')}</div>
+        <div class="kpi"><strong>Total MRR:</strong> ${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale))}</div>
       </div>
-      <table><thead><tr><th>Tenant</th><th>Plan</th><th>Cycle</th><th>MRR</th><th>Status</th><th>Renewal Date</th><th>Contact</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <table><thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR</th><th scope="col">Status</th><th scope="col">Renewal Date</th><th scope="col">Contact</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     </body></html>`;
 
   printWindow.document.write(html);

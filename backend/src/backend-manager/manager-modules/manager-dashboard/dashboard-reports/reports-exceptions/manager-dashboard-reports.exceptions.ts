@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Typed exceptions for manager dashboard reports.
-// FLOW: ManagerDashboardReportsService -> ManagerDashboardReportsValidationException -> HTTP error mapping
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerDashboardReportsValidationException extends HttpException {
         message: detail ?? MANAGER_DASHBOARD_REPORTS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerDashboardReportsForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_DASHBOARD_REPORTS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_DASHBOARD_REPORTS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_DASHBOARD_REPORTS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_DASHBOARD_REPORTS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

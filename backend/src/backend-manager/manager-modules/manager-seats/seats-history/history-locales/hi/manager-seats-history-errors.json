@@ -1,5 +1,7 @@
 {
-  "errors": {
-    "manager_seats_history": {}
-  }
+  "MANAGER.SEATS_HISTORY.VALIDATION_FAILED": "Seat history filter data sahi nahi hai.",
+  "MANAGER.SEATS_HISTORY.FORBIDDEN": "Doosri branch ki seat history dekhne ki anumati nahi hai.",
+  "MANAGER.SEATS_HISTORY.NOT_FOUND": "Branch nahi mili.",
+  "MANAGER.SEATS_HISTORY.DATABASE_UNAVAILABLE": "Seat history database connection abhi uplabdh nahi hai.",
+  "MANAGER.SEATS_HISTORY.TRANSACTION_FAILED": "Seat history load nahi ho saki."
 }

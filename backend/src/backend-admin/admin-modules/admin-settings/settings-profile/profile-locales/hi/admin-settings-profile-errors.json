@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_settings_profile": {
+      "validationFailed": "Profile settings request data sahi nahi hai.",
+      "unauthorized": "Login actor ID zaroori hai.",
+      "notFound": "Profile session record nahi mila.",
+      "conflict": "Profile settings mein takraav hai.",
+      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
+      "transactionFailed": "Profile settings kaam poora nahi ho saka."
+    }
+  }
+}

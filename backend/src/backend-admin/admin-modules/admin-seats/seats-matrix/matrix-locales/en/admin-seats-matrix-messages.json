@@ -1,1 +1,11 @@
-{}
+{
+  "ADMIN": {
+    "SEAT_MATRIX_RETRIEVED": "Seat matrix retrieved successfully.",
+    "SEAT_MATRIX_OPTIONS_RETRIEVED": "Seat matrix options retrieved successfully.",
+    "SEAT_MATRIX_STATUS_UPDATED": "Seat status updated successfully.",
+    "SEAT_CREATED": "Seat created successfully.",
+    "SEAT_ALLOCATED": "Seat allocated successfully.",
+    "SEAT_VACATED": "Seat vacated successfully.",
+    "SEAT_SHIFT_UPDATED": "Seat shift updated successfully."
+  }
+}

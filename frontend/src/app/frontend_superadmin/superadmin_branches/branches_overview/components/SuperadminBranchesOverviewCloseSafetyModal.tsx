@@ -9,7 +9,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 interface SuperadminBranchesOverviewCloseSafetyModalProps {
   branch: SuperadminBranchRecord;
   onClose: () => void;
-  onConfirmClose: (id: string, notes: string, forceOverride?: boolean) => { success: boolean; error?: string };
+  onConfirmClose: (id: string, notes: string, forceOverride?: boolean) => Promise<{ success: boolean; error?: string }> | { success: boolean; error?: string };
 }
 
 export default function SuperadminBranchesOverviewCloseSafetyModal({
@@ -32,15 +32,15 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
   const hasBlocker = hasMemberDues;
   const canSubmit = !hasBlocker || isSuperadminOverride;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (hasBlocker && !isSuperadminOverride) {
       setErrorMsg('Cannot proceed with closure while unresolved liabilities exist.');
       return;
     }
     const res = isSuperadminOverride
-      ? onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive', true)
-      : onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive');
+      ? await onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive', true)
+      : await onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive');
     if (!res.success) {
       setErrorMsg(res.error || 'Closure failed');
     } else {
@@ -52,7 +52,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
     >
       <div
@@ -84,7 +84,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
           {/* Software, Admin & Manager Governance Summary */}
           <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2">
             <div className="flex items-center gap-2 text-text-primary font-bold">
-              <ShieldCheck size={16} className="text-primary" />
+              <ShieldCheck size={16} className="text-text-primary" />
               <span>SuperAdmin Software Governance Scope</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
@@ -92,16 +92,16 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               Internal student fee collection and physical asset custody remain operational duties managed by the Library Admin.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
-              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-secondary">
-                <UserX size={13} className="text-warning" />
+              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-text-secondary">
+                <UserX size={13} className="text-warning-text" />
                 <span>Manager Login Revoked</span>
               </div>
-              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-secondary">
-                <Layers size={13} className="text-success" />
+              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-text-secondary">
+                <Layers size={13} className="text-success-text" />
                 <span>1 Plan Slot Released</span>
               </div>
-              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-secondary">
-                <Database size={13} className="text-info" />
+              <div className="p-2 rounded-lg bg-card border border-border flex items-center gap-1.5 text-text-secondary">
+                <Database size={13} className="text-info-text" />
                 <span>100% Records Retained</span>
               </div>
             </div>
@@ -112,13 +112,13 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             {/* 1. Active Student Enrollments Check */}
             <div className="p-3 rounded-xl border border-border bg-card flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Users size={16} className="text-primary" />
+                <Users size={16} className="text-text-primary" />
                 <div>
                   <p className="text-xs font-semibold text-text-primary">Active Student Enrollments</p>
                   <p className="text-xs text-text-secondary">Student accounts will be archived; seat plans soft-closed</p>
                 </div>
               </div>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border">
                 {branch.activeMembers} enrolled
               </span>
             </div>
@@ -128,14 +128,14 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               hasMemberDues ? 'border-border bg-danger-bg' : 'border-border bg-success-bg'
             }`}>
               <div className="flex items-center gap-2.5">
-                <IndianRupee size={16} className={hasMemberDues ? 'text-danger' : 'text-success'} />
+                <IndianRupee size={16} className={hasMemberDues ? 'text-danger-text' : 'text-success-text'} />
                 <div>
                   <p className="text-xs font-semibold text-text-primary">Unpaid Member Dues</p>
                   <p className="text-xs text-text-secondary">All fees must be collected or formally waived by library admin</p>
                 </div>
               </div>
               <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                hasMemberDues ? 'bg-danger-bg text-danger' : 'bg-success-bg text-success'
+                hasMemberDues ? 'bg-danger-bg text-danger-text' : 'bg-success-bg text-success-text'
               }`}>
                 ₹{Number(branch.memberDues ?? 0).toLocaleString()}
               </span>
@@ -144,13 +144,13 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             {/* 3. Financial Cash Register */}
             <div className="p-3 rounded-xl border border-border bg-card flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Wallet size={16} className="text-primary" />
+                <Wallet size={16} className="text-text-primary" />
                 <div>
                   <p className="text-xs font-semibold text-text-primary">Branch Petty Cash Balance</p>
                   <p className="text-xs text-text-secondary">Will be transferred to parent Library Account</p>
                 </div>
               </div>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border">
                 ₹{Number(branch.cashBalance ?? 0).toLocaleString()}
               </span>
             </div>
@@ -160,7 +160,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
           {hasBlocker ? (
             <div className="space-y-3">
               <div className="p-3 rounded-xl border border-border bg-danger-bg flex items-start gap-2.5 text-xs text-danger-text" role="alert">
-                <AlertTriangle size={16} className="text-danger shrink-0 mt-0.5" />
+                <AlertTriangle size={16} className="text-danger-text shrink-0 mt-0.5" />
                 <p>
                   <strong>Closure Blocked:</strong> Clear pending member dues (₹{branch.memberDues.toLocaleString()}) before standard closing.
                 </p>
@@ -168,12 +168,12 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
               {/* SuperAdmin Software Decommissioning Override */}
               <div className="p-3 rounded-xl border border-border bg-success-bg space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-success">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-success-text">
                   <input
                     type="checkbox"
                     checked={isSuperadminOverride}
                     onChange={(e) => setIsSuperadminOverride(e.target.checked)}
-                    className="mt-0.5 rounded border-border text-success-text focus:ring-success cursor-pointer"
+                    className="mt-0.5 rounded border-border text-success-text focus:ring-focus-ring cursor-pointer"
                   />
                   <span>
                     SuperAdmin Software Override: Decommission branch software instance & manager credentials now (Student fee collection remains assigned to the Library Admin).
@@ -183,7 +183,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             </div>
           ) : (
             <div className="p-3 rounded-xl border border-border bg-success-bg flex items-start gap-2.5 text-xs text-success-text">
-              <CheckCircle2 size={16} className="text-success shrink-0 mt-0.5" />
+              <CheckCircle2 size={16} className="text-success-text shrink-0 mt-0.5" />
               <p>
                 <strong>Clean Pre-Flight:</strong> Zero liabilities found. Branch will be <strong>soft-archived</strong> (no data hard-deleted). You can restore it anytime per retention policy.
               </p>
@@ -192,7 +192,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
           {/* Archival Notes Input */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-secondary font-semibold">
+            <label className="block text-text-secondary font-semibold">
               Mandatory Archival Reason / Closure Justification:
             </label>
             <textarea
@@ -200,7 +200,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               value={closingNotes}
               onChange={(e) => setClosingNotes(e.target.value)}
               placeholder="e.g. Lease expired, operations merged into central hub, management decision..."
-              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger"
+              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger-border"
               required
             />
           </div>
@@ -217,7 +217,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-border hover:bg-surface-elevated text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border hover:bg-surface-elevated text-text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>

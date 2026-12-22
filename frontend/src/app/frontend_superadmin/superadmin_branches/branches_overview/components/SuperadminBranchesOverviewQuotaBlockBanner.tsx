@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Send, ShieldAlert } from 'lucide-react';
-import { SUPERADMIN_BRANCHES_OVERVIEW_URLS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
+import { SUPERADMIN_BRANCHES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
 import type { SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewQuotaBlockBannerProps {
@@ -30,17 +30,17 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
   return (
     <div className="rounded-xl border border-border bg-danger-bg p-4 space-y-3" role="alert">
       <div className="flex items-start gap-2.5">
-        <ShieldAlert className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+        <ShieldAlert className="w-5 h-5 text-danger-text shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h4 className="text-xs font-bold text-danger">
+            <h4 className="text-xs font-bold text-danger-text">
               Branch Creation Blocked — Plan Limit Reached
             </h4>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-border">
               {library.currentBranchCount} of {library.maxBranchesAllowed} Branches Used
             </span>
           </div>
-          <p className="text-xs text-danger mt-1 leading-relaxed">
+          <p className="text-xs text-danger-text mt-1 leading-relaxed">
             Library <strong>{library.name}</strong> has already provisioned all {library.maxBranchesAllowed} allowed branches in its current plan. Creating an additional 4th branch requires upgrading the plan or obtaining SuperAdmin expansion approval.
           </p>
         </div>
@@ -48,14 +48,14 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
 
       {isSubmitted ? (
         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-success-bg border border-border text-success-text text-xs font-semibold">
-          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-success-text shrink-0" />
           <span>Branch expansion request submitted to SuperAdmin. You will be notified once reviewed.</span>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-border">
           {/* Upgrade Plan CTA */}
           <Link
-            href={SUPERADMIN_BRANCHES_OVERVIEW_URLS.PLANS_CATALOG}
+            href={SUPERADMIN_BRANCHES_OVERVIEW_ROUTES.SUPERADMIN_BRANCHES_OVERVIEW_URLS.PLANS_CATALOG}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning text-on-warning text-xs font-bold motion-safe:transition-all shadow-xs hover:bg-warning"
           >
             Upgrade Plan <ArrowUpRight className="w-3.5 h-3.5" />
@@ -76,7 +76,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
       {/* Inline Branch Expansion Request Form */}
       {showRequestForm && !isSubmitted && (
         <form onSubmit={handleSendRequest} className="mt-2.5 p-3 rounded-lg bg-card border border-border space-y-2.5">
-          <label className="block text-2xs font-semibold text-secondary uppercase tracking-wider">
+          <label className="block text-2xs font-semibold text-text-secondary uppercase tracking-wider">
             Business Justification for 4th Branch
           </label>
           <textarea

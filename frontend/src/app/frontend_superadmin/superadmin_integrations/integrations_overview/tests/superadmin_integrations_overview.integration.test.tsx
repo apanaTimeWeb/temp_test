@@ -2,6 +2,8 @@
 // Behavioral integration test suite verifying user flows and contracts.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/locales/superadmin_integrations_overview_en.json';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SuperadminIntegrationsOverviewMain } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewMain';
 import {
@@ -47,9 +49,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('renders top heading, subtitle, and KPI summary stats', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -68,9 +72,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('renders gateway cards for Razorpay, WhatsApp, Twilio, SendGrid, R2, and eSSL biometrics', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -85,9 +91,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('filters gateways when typing in the search input', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -105,9 +113,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('switches to Webhooks tab and displays registered endpoints and retries', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -126,9 +136,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('switches to API Keys tab and displays masked keys and rate limit controls', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -147,9 +159,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('switches to Live Logs tab and displays HTTP log table', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -168,9 +182,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('switches to Plan Access tab and displays tier entitlements matrix', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -190,9 +206,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('triggers test ping and toggle mutation on a provider gateway', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -214,9 +232,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('allows opening and interacting with the gateway config modal', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -238,9 +258,11 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
   it('triggers Refresh button, webhook test ping, and validates Zod response schemas', async () => {
     render(
-      <SuperadminIntegrationsOverviewHarness>
-        <SuperadminIntegrationsOverviewMain />
-      </SuperadminIntegrationsOverviewHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminIntegrationsOverviewHarness>
+          <SuperadminIntegrationsOverviewMain />
+        </SuperadminIntegrationsOverviewHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {

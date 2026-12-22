@@ -32,7 +32,7 @@ describe('manager_seats_history.api contract', () => {
     expect(rows[0].reason).toBe('Admission');
   });
 
-  it('fetchManagerSeatsHistory throws on failure envelope', async () => {
+  it('fetchManagerSeatsHistory throws a safe fallback error without leaking internal backend message', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: false,
       requestId: 'req_hist_err',
@@ -40,7 +40,7 @@ describe('manager_seats_history.api contract', () => {
       message: 'Database offline',
     });
 
-    await expect(fetchManagerSeatsHistory()).rejects.toThrow('Database offline');
+    await expect(fetchManagerSeatsHistory()).rejects.toThrow('Unable to load seats history data.');
   });
 
   it('fetchManagerSeatsHistory throws on malformed payload', async () => {

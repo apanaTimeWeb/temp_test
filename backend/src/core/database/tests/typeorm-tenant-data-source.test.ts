@@ -35,12 +35,12 @@ test('createTenantDataSource honors DB_SSL=false without ca and enforces ca othe
   try {
     process.env.DB_SSL = 'false';
     const dsNoSsl = createTenantDataSource(policy, record, baseConn);
-    assert.equal(dsNoSsl.options.ssl, false);
+    assert.equal((dsNoSsl.options as { ssl?: unknown }).ssl, false);
 
     delete process.env.DB_SSL;
     assert.throws(() => createTenantDataSource(policy, record, baseConn), /DATABASE\.CONFIG\.INVALID/);
     const dsWithSsl = createTenantDataSource(policy, record, { ...baseConn, ca: 'CERT_PEM' });
-    assert.deepEqual(dsWithSsl.options.ssl, { ca: 'CERT_PEM', rejectUnauthorized: true });
+    assert.deepEqual((dsWithSsl.options as { ssl?: unknown }).ssl, { ca: 'CERT_PEM', rejectUnauthorized: true });
   } finally {
     if (prevSsl === undefined) delete process.env.DB_SSL;
     else process.env.DB_SSL = prevSsl;

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-settings-security (Rule 117).
-// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController -> manager-settings-security-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: Deeply redacted PII- and secret-free AI/RAG mapper for manager-settings-security (Rule 117).
+// FLOW: ManagerSettingsSecurityQueryController -> manager-settings-security-rag.mapper.ts -> envelope output
 
 export interface ManagerSettingsSecurityRagDocument {
   readonly id: string;
@@ -9,27 +9,38 @@ export interface ManagerSettingsSecurityRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'secretKey', 'secretRef', 'qrPayload', 'backupCodes', 'ip', 'ipAddress', 'otp', 'aadhaar', 'pan',
+const REDACTED_KEYS = new Set([
+  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'secretKey', 'secretRef',
+  'qrPayload', 'backupCodes', 'ip', 'ipAddress', 'otp', 'aadhaar', 'pan', 'libraryId', 'library_id',
+  'profile', 'twoFactor', 'activeSessions', 'loginHistory', 'managerName',
 ]);
+
+function scrubValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry) => scrubValue(entry));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (!REDACTED_KEYS.has(k)) out[k] = scrubValue(v);
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapManagerSettingsSecurityToRag(item: unknown, index = 0): ManagerSettingsSecurityRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-settings-security-' + String(index);
+  const metadata = scrubValue(rec) as Record<string, unknown>;
+  const id = typeof rec.id === 'string' ? rec.id : `manager-settings-security-${String(index)}`;
   const title =
+    (typeof rec.actionTitle === 'string' && rec.actionTitle) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
-    id;
+    'security-overview';
   return {
     id,
     source: 'manager-settings-security',
     title,
-    summary: 'manager-settings-security record ' + title,
+    summary: `manager-settings-security record ${title}`,
     metadata,
   };
 }

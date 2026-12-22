@@ -1,46 +1,37 @@
 'use client';
-
-/** Responsibility: renders the Active Subscribers route UI; delegates state and API fetching to useSuperadminSubscriptionsActiveSubscribers.
- * Tenant subscription plan quotas:
+// RESPONSIBILITY: Render the Active Subscribers screen UI; delegates state and API fetching to useSuperadminSubscriptionsActiveSubscribers.
+// FLOW: Screen -> PageClient -> Hooks -> API / Query Cache -> SemanticTable + Pagination + BulkWhatsAppModal.
+/** Tenant subscription plan quotas:
  * - branches: number of branches allocated
  * - members: total student/member capacity
  * - price: plan subscription price
  * - storage: document/backup storage quota
  * - name, plan, mrr, status, tenant
  */
-import SuperadminSubscriptionsActiveSubscribersSemanticTable, { type SemanticColumnDef, type SemanticCellParams } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersSemanticTable';
-import SuperadminSubscriptionsActiveSubscribersKpis from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersKpis';
-import SuperadminSubscriptionsActiveSubscribersFilterToolbar from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersFilterToolbar';
-import SuperadminSubscriptionsBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsBulkWhatsAppModal';
 
-import { useState, useMemo } from 'react';
-import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
+import { useMemo } from 'react';
+import { AlertCircle, RefreshCw, ShieldCheck, Users } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { buildSuperadminSubscriptionsActiveSubscribersColumns } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersColumns';
+import SuperadminSubscriptionsActiveSubscribersFilterToolbar from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersFilterToolbar';
+import SuperadminSubscriptionsActiveSubscribersKpis from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersKpis';
 import SuperadminSubscriptionsActiveSubscribersListSkeleton from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersListSkeleton';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
-import { Users, Package, Building2, ShieldCheck, MessageSquare, Mail, AlertCircle, RefreshCw } from 'lucide-react';
-import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersFormatters';
+import SuperadminSubscriptionsActiveSubscribersPagination from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersPagination';
+import SuperadminSubscriptionsActiveSubscribersSectionBoundary from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersSectionBoundary';
+import SuperadminSubscriptionsActiveSubscribersSemanticTable from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersSemanticTable';
+import SuperadminSubscriptionsBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsBulkWhatsAppModal';
 import { useSuperadminSubscriptionsActiveSubscribers } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/hooks/useSuperadminSubscriptionsActiveSubscribers';
 import {
   downloadSuperadminSubscriptionsCsv,
   downloadSuperadminSubscriptionsExcel,
-  printSuperadminSubscriptionsRoster,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersExportUtils';
-import { useTranslations, useLocale } from 'next-intl';
-
-/** Derives a stable, non-index row identity for repeated interactive table controls. */
-function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
-  const record = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
-  for (const field of ['id', 'uuid', 'recordId', 'userId', 'subscriberId', 'key', 'name']) {
-    const candidate = record[field];
-    if (typeof candidate === 'string' || typeof candidate === 'number') return String(candidate);
-  }
-  return 'missing-domain-id';
-}
+import { printSuperadminSubscriptionsRoster } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersPrintUtils';
 
 export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
-  const [activeTab] = useState('Active Subscribers');
+  const activeTab = 'Active Subscribers' as const;
+
   const {
     subs,
     loading,
@@ -71,133 +62,35 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     isDispatchingWhatsapp,
   } = useSuperadminSubscriptionsActiveSubscribers();
 
+  const planOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const row of subs) {
+      if (row.plan && row.plan.trim()) names.add(row.plan.trim());
+    }
+    if (planFilter !== 'all' && planFilter.trim()) {
+      names.add(planFilter.trim());
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [subs, planFilter]);
+
   const handleExportCsv = () => {
     downloadSuperadminSubscriptionsCsv(filteredSubs);
-    showToast('Subscribers roster exported as CSV');
+    showToast(t('COPY.TOAST_EXPORT_CSV'));
   };
 
   const handleExportExcel = () => {
-    downloadSuperadminSubscriptionsExcel(filteredSubs);
-    showToast('Subscribers roster exported as Excel (.xls)');
+    downloadSuperadminSubscriptionsExcel(filteredSubs, 'superadmin_subscriptions_export.xls', locale);
+    showToast(t('COPY.TOAST_EXPORT_EXCEL'));
   };
 
   const handlePrintRoster = () => {
-    printSuperadminSubscriptionsRoster(filteredSubs);
+    printSuperadminSubscriptionsRoster(filteredSubs, t('COPY.PRINT_ROSTER_TITLE'), locale);
   };
 
-  const colDefs: SemanticColumnDef[] = useMemo(() => [
-    {
-      headerName: t('COPY.TABLE_COLUMN_TENANT'),
-      field: 'tenant',
-      flex: 1.4,
-      cellRenderer: (p: SemanticCellParams) => (
-        <div className="flex items-center gap-2.5 py-1">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text">
-            <Building2 size={15} />
-          </div>
-          <div className="min-w-0">
-            <p className="font-semibold text-text-primary text-xs truncate">{String(p.value ?? '')}</p>
-            <p className="text-badge text-text-secondary truncate font-mono">{String(p.data?.email ?? '')}</p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      headerName: t('COPY.TABLE_COLUMN_PLAN'),
-      field: 'plan',
-      flex: 1,
-      cellRenderer: (p: SemanticCellParams) => (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
-          <Package size={11} />
-          {String(p.value ?? '')}
-        </span>
-      ),
-    },
-    {
-      headerName: t('COPY.TABLE_COLUMN_MRR'),
-      field: 'mrr',
-      flex: 0.8,
-      cellRenderer: (p: SemanticCellParams) => (
-        <span className="font-mono text-xs font-bold text-success-text">
-          {formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.value ?? 0), 'INR', locale)}
-        </span>
-      ),
-    },
-    {
-      headerName: t('COPY.TABLE_COLUMN_STATUS'),
-      field: 'status',
-      flex: 0.8,
-      cellRenderer: (p: SemanticCellParams) => {
-        const val = String(p.value ?? '');
-        const isPaid = val === 'Paid';
-        const isDue = val === 'Due Soon';
-        return (
-          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-badge font-semibold border ${
-            isPaid ? 'border-success bg-success-bg text-success-text' :
-            isDue ? 'border-warning bg-warning-bg text-warning-text' :
-            'border-danger bg-danger-bg text-danger-text'
-          }`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-success' : isDue ? 'bg-warning' : 'bg-danger'}`} />
-            {val}
-          </span>
-        );
-      },
-    },
-    {
-      headerName: t('COPY.TABLE_COLUMN_NEXT_RENEWAL'),
-      field: 'renewalDate',
-      flex: 0.9,
-      cellRenderer: (p: SemanticCellParams) => (
-        <span className="font-mono text-xs text-text-secondary">
-          {String(p.value ?? '')}
-        </span>
-      ),
-    },
-    {
-      headerName: t('COPY.TABLE_COLUMN_ACTION'),
-      field: 'action',
-      flex: 0.8,
-      cellRenderer: (p: SemanticCellParams) => {
-        const sub = p.data as unknown as SuperadminSubscriptionRecord | undefined;
-        if (!sub) return null;
-        const testIdSuffix = getSuperadminInteractiveTestIdSuffix(sub);
-        const rawPhone = sub.phone?.trim() ?? '';
-        let digits = rawPhone.replace(/\D/g, '');
-        if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-        const normalizedPhone = digits.length === 10 ? `91${digits}` : digits;
-
-        return (
-          <div className="flex items-center gap-1.5 py-1">
-            {normalizedPhone && (
-              <a
-                href={`https://wa.me/${normalizedPhone}?text=${encodeURIComponent(`Hello ${sub.tenant}, this is Smart Library SaaS regarding your ${sub.plan} subscription.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => showToast(`Opening WhatsApp Web for ${sub.tenant} (Zero API Cost)`)}
-                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
-                title={`WhatsApp ${sub.tenant} (Free Web)`}
-                aria-label={`WhatsApp ${sub.tenant}`}
-                data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
-              >
-                <MessageSquare size={13} />
-              </a>
-            )}
-
-            {sub.email && (
-              <a
-                href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Dear ${sub.billingContact || sub.tenant},\n\n`)}`}
-                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
-                title={`Send email to ${sub.tenant} (Free Client)`}
-                aria-label={`Email ${sub.tenant}`}
-              >
-                <Mail size={13} />
-              </a>
-            )}
-          </div>
-        );
-      },
-    },
-  ], [t, locale, showToast]);
+  const colDefs = useMemo(
+    () => buildSuperadminSubscriptionsActiveSubscribersColumns({ t, locale, showToast }),
+    [t, locale, showToast],
+  );
 
   if (loading && subs.length === 0) {
     return <SuperadminSubscriptionsActiveSubscribersListSkeleton />;
@@ -207,7 +100,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <div className="flex items-start gap-3 min-w-0">
@@ -217,9 +110,9 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            Retry
+            {t('COPY.RETRY_MODULE_ROUTE')}
           </button>
         </div>
       )}
@@ -229,47 +122,60 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary-subtle text-primary-text">
-              <Users className="h-6 w-6" />
+              <Users className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
-                  <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
-                  Live Active Subscribers
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
+                  {t('COPY.HERO_LIVE_BADGE')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold text-primary-text">
-                  <ShieldCheck size={12} />
-                  {summary?.totalSubscribers ?? total} Active Records
+                  <ShieldCheck size={12} aria-hidden="true" />
+                  {t('COPY.HERO_ACTIVE_RECORDS', { count: summary?.totalSubscribers ?? total })}
                 </span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-text-secondary">
-                Detailed listing of all live library subscriber instances, active plans, MRR contributions and status.
-              </p>
+              <p className="mt-1 text-xs sm:text-sm text-text-secondary">{t('COPY.HERO_SUBTITLE')}</p>
             </div>
           </div>
           <button
             type="button"
             disabled={isRefreshing}
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
-            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            <RefreshCw size={14} aria-hidden="true" className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
+            <span>{isRefreshing ? t('COPY.BTN_REFRESHING') : t('COPY.BTN_REFRESH')}</span>
           </button>
         </div>
       </div>
 
       {/* Cost Protection Banner */}
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text">
-        <ShieldCheck className="h-4 w-4 shrink-0" />
-        <span><strong>Provider Cost Protection Active:</strong> Zero API cost for subscriber contact. WhatsApp Web click-to-chat and native email client are used for follow-ups and renewal reminders.</span>
+      <div className="flex items-start sm:items-center gap-2 rounded-xl border border-border bg-primary-subtle px-3.5 py-2.5 text-xs font-medium text-primary-text">
+        <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+        <span>
+          <strong>{t('COPY.COST_BANNER_TITLE')}</strong> {t('COPY.COST_BANNER_BODY')}
+        </span>
       </div>
 
-      {/* KPI Cards Grid */}
-      <SuperadminSubscriptionsActiveSubscribersKpis subs={subs} summary={summary} locale={locale} />
+      {/* KPI Cards Grid (isolated ErrorBoundary + interactive status filtering) */}
+      <SuperadminSubscriptionsActiveSubscribersSectionBoundary
+        sectionName="kpis"
+        title={t('COPY.SECTION_ERROR_TITLE')}
+        message={t('COPY.SECTION_ERROR_MESSAGE')}
+        retryLabel={t('COPY.RETRY_MODULE_ROUTE')}
+      >
+        <SuperadminSubscriptionsActiveSubscribersKpis
+          subs={subs}
+          summary={summary}
+          locale={locale}
+          activeStatusFilter={statusFilter}
+          onSelectStatus={setStatusFilter}
+        />
+      </SuperadminSubscriptionsActiveSubscribersSectionBoundary>
 
       {/* Search & Filter Toolbar */}
       <SuperadminSubscriptionsActiveSubscribersFilterToolbar
@@ -277,6 +183,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         setSearchQuery={setSearchQuery}
         planFilter={planFilter}
         setPlanFilter={setPlanFilter}
+        planOptions={planOptions}
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
         cycleFilter={cycleFilter}
@@ -292,22 +199,28 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
 
       {/* Semantic Subscribers Table */}
       {activeTab === 'Active Subscribers' && (
-        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
-          <SuperadminSubscriptionsActiveSubscribersSemanticTable
-            rowData={filteredSubs as unknown as readonly Record<string, unknown>[]}
-            columnDefs={colDefs}
-            pagination={false}
-            hideFilter={true}
-          />
-          <SuperadminTablePagination
-            page={Math.max(0, page - 1)}
-            pageSize={limit}
-            totalItems={total}
-            onPageChange={(nextPage) => setPage(nextPage + 1)}
-            onPageSizeChange={setLimit}
-            itemLabel="subscribers"
-          />
-        </div>
+        <SuperadminSubscriptionsActiveSubscribersSectionBoundary
+          sectionName="table"
+          title={t('COPY.SECTION_ERROR_TITLE')}
+          message={t('COPY.SECTION_ERROR_MESSAGE')}
+          retryLabel={t('COPY.RETRY_MODULE_ROUTE')}
+        >
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
+            <SuperadminSubscriptionsActiveSubscribersSemanticTable
+              rowData={filteredSubs as unknown as readonly Record<string, unknown>[]}
+              columnDefs={colDefs}
+              pagination={false}
+              hideFilter={true}
+            />
+            <SuperadminSubscriptionsActiveSubscribersPagination
+              page={Math.max(0, page - 1)}
+              pageSize={limit}
+              totalItems={total}
+              onPageChange={(nextPage) => setPage(nextPage + 1)}
+              onPageSizeChange={setLimit}
+            />
+          </div>
+        </SuperadminSubscriptionsActiveSubscribersSectionBoundary>
       )}
 
       {/* Bulk WhatsApp Modal */}

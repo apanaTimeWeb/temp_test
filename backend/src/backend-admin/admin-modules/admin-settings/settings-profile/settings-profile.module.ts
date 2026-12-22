@@ -7,6 +7,7 @@ import { AdminSettingsProfileCommandController } from '@/backend-admin/admin-mod
 import { AdminSettingsProfileQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-controllers/admin-settings-profile-query.controller.js';
 import { AdminSettingsProfileMapper } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
 import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
+import { AdminSettingsProfileSubscriptionRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-subscription.repository.js';
 import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-write.repository.js';
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
@@ -15,6 +16,7 @@ import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin
   providers: [
     AdminSettingsProfileMapper,
     AdminSettingsProfileReadRepository,
+    AdminSettingsProfileSubscriptionRepository,
     AdminSettingsProfileWriteRepository,
     AdminSettingsProfileService,
   ],

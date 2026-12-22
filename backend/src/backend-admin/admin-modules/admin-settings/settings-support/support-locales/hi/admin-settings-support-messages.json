@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN": {
+    "SETTINGS_SUPPORT_LISTED": "Support tickets successfully mil gaye.",
+    "SETTINGS_SUPPORT_RETRIEVED": "Support ticket successfully mil gaya.",
+    "SETTINGS_SUPPORT_CREATED": "Support ticket successfully ban gaya.",
+    "SETTINGS_SUPPORT_ANNOUNCEMENTS_LISTED": "Platform announcements successfully mil gayi."
+  }
+}

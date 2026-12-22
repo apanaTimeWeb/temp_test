@@ -1,93 +1,23 @@
 # Admin staff-directory Frozen API & Event Contract
 
-Base path: `/api/v1/admin/staff_users` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base paths: `/api/v1/admin/staff_users` and `/api/v1/admin/staff` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/staff_users`
-- **Handler**: `AdminStaffDirectoryCommandController.createStaff` → `AdminStaffDirectoryService.createStaff()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffDirectoryCreateDto` (admin-staff-directory.dto.ts): `masterUserId`, `branchManagerAssignmentId`, `staffCode`, `roleLabel`, `status`, `baseSalaryMinor`, `currency`, `bankDetails`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (10 routes)
+1. `GET /` — `listStaff` (optional `x-library-id`, `branchId`, `status`, `roleLabel`, pagination, `?format=json|rag` envelope-preserving RAG, PG enum cast, ordered `created_at DESC, id DESC`; preserves legacy manager backfill from `role_user_assignments`).
+2. `GET /sessions` — `listSessions` (optional `x-library-id`, `branchId`, `staffId`, filters unexpired active sessions only, ordered `last_seen_at DESC NULLS LAST, started_at DESC, id DESC`).
+3. `GET /history` — `listLoginHistory` (optional `x-library-id`, `branchId`, `staffId`, ordered `occurred_at DESC, id DESC`).
+4. `GET /activity` — `listActivity` (optional `x-library-id`, `branchId`, `staffId`, ordered `occurred_at DESC, id DESC`).
+5. `GET /:id` — `getStaffById` (optional `x-library-id`, UUID param, PG enum projection).
+6. `POST /` — `createStaff` (`Idempotency-Key` required, verified actor `401`, branch check, duplicate check incl. soft-deleted rows for non-partial UQ `409`, optional `scrypt` platform user provisioning, `audit_logs` + `outbox_events`).
+7. `PATCH /:id` — `updateStaff` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE` lock, branch check, linked user/session status sync w/ `invalidateUser`, `audit_logs` + `outbox_events` emitting `STATUS_CHANGED` or `UPDATED`).
+8. `POST /:id/reset-password` — `resetPassword` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE` lock, `scrypt` hash, revokes active unexpired sessions, targeted `invalidateUser`, decoupled from direct `superadmin_users_directory_records` writes per Rule 0A.2, emits `masterUserId` in `outbox_events`, never logs plaintext password, `audit_logs` + `outbox_events`).
+9. `DELETE /sessions/:sessionId` — `revokeSession` (`Idempotency-Key` required, verified actor `401`, unexpired active session check, targeted `invalidateSession(userId, sessionId)` post-commit, `audit_logs` + `outbox_events`).
+10. `DELETE /:id` — `deleteStaff` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE` lock, soft-delete + linked user deactivation & session revocation w/ `invalidateUser`, `audit_logs` + `outbox_events`).
 
-### 2. `PATCH /api/v1/admin/staff_users/:id`
-- **Handler**: `AdminStaffDirectoryCommandController.updateStaff` → `AdminStaffDirectoryService.updateStaff()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffDirectoryCreateDto` (admin-staff-directory.dto.ts): `masterUserId`, `branchManagerAssignmentId`, `staffCode`, `roleLabel`, `status`, `baseSalaryMinor`, `currency`, `bankDetails`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 3. `DELETE /api/v1/admin/staff_users/:id`
-- **Handler**: `AdminStaffDirectoryCommandController.deleteStaff` → `AdminStaffDirectoryService.deleteStaff()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffDirectoryCreateDto` (admin-staff-directory.dto.ts): `masterUserId`, `branchManagerAssignmentId`, `staffCode`, `roleLabel`, `status`, `baseSalaryMinor`, `currency`, `bankDetails`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 4. `GET /api/v1/admin/staff_users`
-- **Handler**: `AdminStaffDirectoryQueryController.listStaff` → `AdminStaffDirectoryService.listStaff()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffDirectoryCreateDto` (admin-staff-directory.dto.ts): `masterUserId`, `branchManagerAssignmentId`, `staffCode`, `roleLabel`, `status`, `baseSalaryMinor`, `currency`, `bankDetails`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 5. `GET /api/v1/admin/staff_users/:id`
-- **Handler**: `AdminStaffDirectoryQueryController.getStaffById` → `AdminStaffDirectoryService.getStaffById()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffDirectoryCreateDto` (admin-staff-directory.dto.ts): `masterUserId`, `branchManagerAssignmentId`, `staffCode`, `roleLabel`, `status`, `baseSalaryMinor`, `currency`, `bankDetails`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-## Emitted Domain Events
-### `admin.staff.created`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.updated`
-- Constant: `UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.status_changed`
-- Constant: `STATUS_CHANGED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.deleted`
-- Constant: `DELETED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Emitted Domain Events (`public.outbox_events`, Rule 50)
+- `ADMIN.STAFF_DIRECTORY.CREATED`
+- `ADMIN.STAFF_DIRECTORY.UPDATED`
+- `ADMIN.STAFF_DIRECTORY.STATUS_CHANGED`
+- `ADMIN.STAFF_DIRECTORY.DELETED`
+- `ADMIN.STAFF_DIRECTORY.PASSWORD_RESET`
+- `ADMIN.STAFF_DIRECTORY.SESSION_REVOKED`

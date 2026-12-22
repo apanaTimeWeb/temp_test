@@ -278,7 +278,13 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load branch admission options. Please try again.",
         "OPTIONS_MISSING": "Branch, shift, available seat, or plan options are missing for this branch.",
-        "SUBMIT_FAILED": "Unable to register new admission. Please try again."
+        "SUBMIT_FAILED": "Unable to register new admission. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to admit members for this branch.",
+        "NOT_FOUND": "Selected branch, plan, shift, seat, locker, coupon, or enquiry was not found.",
+        "CONFLICT": "Selected seat or locker is already occupied or conflicts with existing data.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while submitting the admission."
       }
     }
   }

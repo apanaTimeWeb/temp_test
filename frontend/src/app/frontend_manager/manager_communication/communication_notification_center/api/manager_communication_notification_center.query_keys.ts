@@ -1,14 +1,46 @@
-export interface ManagerNotificationCenterKeyFilters {
-  category?: string;
-  search?: string;
+// RESPONSIBILITY: Tenant-, branch-, and user-scoped TanStack Query key factory for notification center.
+
+import type {
+  ManagerNotificationCenterKeyFilters,
+  ManagerNotificationCenterTenantScope,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+
+export type { ManagerNotificationCenterKeyFilters };
+
+function normalizeScope(
+  scopeOrLibraryId?: string | ManagerNotificationCenterTenantScope,
+): ManagerNotificationCenterTenantScope {
+  if (typeof scopeOrLibraryId === 'string') return { tenantId: scopeOrLibraryId };
+  return scopeOrLibraryId ?? {};
 }
 
 export const MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS = {
-  all: ['manager', 'communication', 'notification_center'] as const,
-  list: (libraryId: string | undefined, filters?: ManagerNotificationCenterKeyFilters) =>
-    ['manager', 'communication', 'notification_center', 'list', libraryId ?? 'active', filters ?? {}] as const,
-  members: (libraryId: string | undefined) =>
-    ['manager', 'communication', 'notification_center', 'members', libraryId ?? 'active'] as const,
-  quickTemplates: (libraryId: string | undefined) =>
-    ['manager', 'communication', 'notification_center', 'quick_templates', libraryId ?? 'active'] as const,
+  all: (scope: ManagerNotificationCenterTenantScope = {}) =>
+    [
+      'manager',
+      'communication',
+      'notification_center',
+      scope.tenantId ?? 'default',
+      scope.branchId ?? 'default',
+      scope.userId ?? 'default',
+    ] as const,
+  list: (
+    scopeOrLibraryId?: string | ManagerNotificationCenterTenantScope,
+    filters?: ManagerNotificationCenterKeyFilters,
+  ) =>
+    [
+      ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all(normalizeScope(scopeOrLibraryId)),
+      'list',
+      filters ?? {},
+    ] as const,
+  members: (scopeOrLibraryId?: string | ManagerNotificationCenterTenantScope) =>
+    [
+      ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all(normalizeScope(scopeOrLibraryId)),
+      'members',
+    ] as const,
+  quickTemplates: (scopeOrLibraryId?: string | ManagerNotificationCenterTenantScope) =>
+    [
+      ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all(normalizeScope(scopeOrLibraryId)),
+      'quick_templates',
+    ] as const,
 } as const;

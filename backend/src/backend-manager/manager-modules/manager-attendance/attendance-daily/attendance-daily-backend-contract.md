@@ -3,77 +3,36 @@
 Base path: `/api/v1/manager/attendance/daily` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
 
 ## Public HTTP Endpoints
-### 1. `POST /api/v1/manager/attendance/daily/mark`
-- **Handler**: `ManagerAttendanceDailyCommandController.markAttendance` → `ManagerAttendanceDailyService.markAttendance()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAttendanceDailyQueryDto` (manager-attendance-daily.dto.ts): `branchId`, `date`, `shiftId`, `status`
-  - `MarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): `date`, `inTime`, `outTime`, `checkInMethod`, `excused`, `leaveReason`
-  - `BulkMarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
 
-### 2. `POST /api/v1/manager/attendance/daily/bulk-mark`
-- **Handler**: `ManagerAttendanceDailyCommandController.bulkMarkAttendance` → `ManagerAttendanceDailyService.bulkMarkAttendance()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAttendanceDailyQueryDto` (manager-attendance-daily.dto.ts): `branchId`, `date`, `shiftId`, `status`
-  - `MarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): `date`, `inTime`, `outTime`, `checkInMethod`, `excused`, `leaveReason`
-  - `BulkMarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 1. `GET /api/v1/manager/attendance/daily`
+- **Handler:** `ManagerAttendanceDailyQueryController.listDailyAttendance` -> `ManagerAttendanceDailyService.listDailyAttendance()`
+- **Headers:** `Authorization: Bearer <jwt>` (Required)
+- **Query DTO:** `ManagerAttendanceDailyQueryDto` (`branchId?`, `date?`, `shiftId?`, `status?`, `page?`, `limit?`, `format=json|rag`)
+- **Status filters mapped safely:** `PRESENT`, `ABSENT`, `LATE`, `EXCUSED|ON_LEAVE -> EXCUSED`, `NOT_MARKED -> a.id IS NULL`, `OVERSTAY -> is_overstay = true`, `CHECKED_IN -> PRESENT/LATE & out_time IS NULL`, `CHECKED_OUT -> PRESENT/LATE & out_time IS NOT NULL`
+- **Response:** `ApiSuccess<ManagerAttendanceDailyRecordDomain[]>` with canonical `PaginationMeta` (`total`, `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`)
+- **RAG mode (`?format=rag`):** Envelope preserved with `format: "rag"`, PII keys stripped (`phone`, `email`, `libraryId`).
 
-### 3. `GET /api/v1/manager/attendance/daily`
-- **Handler**: `ManagerAttendanceDailyQueryController.listDailyAttendance` → `ManagerAttendanceDailyService.listDailyAttendance()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAttendanceDailyQueryDto` (manager-attendance-daily.dto.ts): `branchId`, `date`, `shiftId`, `status`
-  - `MarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): `date`, `inTime`, `outTime`, `checkInMethod`, `excused`, `leaveReason`
-  - `BulkMarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 2. `GET /api/v1/manager/attendance/daily/export-csv`
+- **Handler:** `ManagerAttendanceDailyQueryController.exportCsv` -> `ManagerAttendanceDailyService.exportCsv()`
+- **Headers:** `Authorization: Bearer <jwt>` (Required)
+- **Query DTO:** `ManagerAttendanceDailyQueryDto`
+- **Response:** `ApiSuccess<{ filename: string; csv: string; count: number }>` (bounded multi-page up to `1000` rows, RFC 4180 formula-safe)
+- **RAG mode (`?format=rag`):** Supported with PII stripping.
 
-### 4. `GET /api/v1/manager/attendance/daily/export-csv`
-- **Handler**: `ManagerAttendanceDailyQueryController.exportCsv` → `ManagerAttendanceDailyService.exportCsv()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerAttendanceDailyQueryDto` (manager-attendance-daily.dto.ts): `branchId`, `date`, `shiftId`, `status`
-  - `MarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): `date`, `inTime`, `outTime`, `checkInMethod`, `excused`, `leaveReason`
-  - `BulkMarkManagerDailyAttendanceDto` (manager-attendance-daily.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+### 3. `POST /api/v1/manager/attendance/daily/mark`
+- **Handler:** `ManagerAttendanceDailyCommandController.markAttendance` -> `ManagerAttendanceDailyService.markAttendance()`
+- **Headers:** `Authorization: Bearer <jwt>` (Required), `Idempotency-Key: <uuid-v4>` (Required)
+- **Body DTO:** `MarkManagerDailyAttendanceDto` (`memberId`, `date?`, `status`, `inTime? <= 16`, `outTime? <= 16`, `checkInMethod?`, `excused?`, `isOverstay?`, `leaveReason? <= 255`)
+- **Behavior:** Locks member & existing daily row `FOR UPDATE` inside tenant/branch scope; maps legacy status & method aliases to live PG enums; avoids double-counting `consecutive_absent_days` on same-day re-mark; writes redacted `audit_logs`.
+
+### 4. `POST /api/v1/manager/attendance/daily/bulk-mark`
+- **Handler:** `ManagerAttendanceDailyCommandController.bulkMarkAttendance` -> `ManagerAttendanceDailyService.bulkMarkAttendance()`
+- **Headers:** `Authorization: Bearer <jwt>` (Required), `Idempotency-Key: <uuid-v4>` (Required)
+- **Body DTO:** `BulkMarkManagerDailyAttendanceDto` (`records: 1..200 MarkManagerDailyAttendanceDto`)
+- **Behavior:** Atomically marks all records in one transaction with redacted `audit_logs` summary.
 
 ## Emitted Domain Events
-### `manager.attendance.daily.marked`
-- Constant: `MARKED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `manager.attendance.daily.bulk_marked`
-- Constant: `BULK_MARKED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+None emitted currently (`manager.attendance.daily.*` not yet registered in `src/core/event-registry.constants.ts`).
 
 ## Consumed Events
-None declared.
+None.

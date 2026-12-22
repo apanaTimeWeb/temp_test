@@ -6,7 +6,7 @@
 
 ## Module boundary
 
-- Keep all seats shifts lockers-owned components, hooks, API clients, types, schemas, constants, stores, utilities, locales, fixtures, handlers and tests inside `manager_seat_matrix/`.
+- Keep all seats shifts lockers-owned components, hooks, API clients, types, schemas, constants, stores, utilities, locales, fixtures, handlers and tests inside `seats_matrix/`.
 - Do not put seats shifts lockers-specific behavior in `manager_navigation/`, a sibling module, or a role-wide `manager_*` business bucket.
 - Do not create generic child folders such as `components/`, `hooks/`, `constants/`, `api/`, `types/`, `schemas/`, `store/`, `utils/`, `mocks/`, `tests/` or `locales/`.
 - Keep the single `components/*Main.tsx` orchestrator at the components root; group all other component files into module-prefixed logical subfolders. Do not flatten page, form, dialog, chart, table or state components into the root.

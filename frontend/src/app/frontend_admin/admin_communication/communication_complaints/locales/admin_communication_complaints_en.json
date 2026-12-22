@@ -259,6 +259,8 @@
     "TABLE_BRANCH": "Branch",
     "BUTTON_VIEW": "View",
     "BUTTON_RESOLVE": "Resolve",
-    "COMPLAINT_SUBMIT": "Submit Complaint"
+    "COMPLAINT_SUBMIT": "Submit Complaint",
+    "COMPLAINT_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "COMPLAINT_ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }

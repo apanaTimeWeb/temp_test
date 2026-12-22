@@ -1,5 +1,10 @@
 {
   "errors": {
-    "manager_dashboard_reports": {}
+    "manager_dashboard_reports": {
+      "VALIDATION_FAILED": "Dashboard reports request validation failed.",
+      "FORBIDDEN": "Cross-branch or unauthorized reports access denied.",
+      "DATABASE_UNAVAILABLE": "Database connection is currently unavailable.",
+      "TRANSACTION_FAILED": "Unable to generate dashboard reports."
+    }
   }
 }

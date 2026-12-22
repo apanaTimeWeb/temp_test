@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_finance_security_deposits": {}
+    "manager_finance_security_deposits": {
+      "MANAGER.DEPOSITS.LISTED": "Security deposits mil gaye.",
+      "MANAGER.DEPOSITS.EXPORTED": "Security deposits CSV report successfully export ho gayi.",
+      "MANAGER.DEPOSITS.DEDUCTED": "Security deposit deduction record ho gaya.",
+      "MANAGER.DEPOSITS.REFUNDED": "Security deposit successfully refund ho gaya."
+    }
   }
 }

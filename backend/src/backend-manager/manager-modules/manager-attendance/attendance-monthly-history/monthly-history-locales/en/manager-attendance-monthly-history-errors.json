@@ -1,5 +1,11 @@
 {
   "errors": {
-    "manager_attendance_monthly_history": {}
+    "manager_attendance_monthly_history": {
+      "validationFailed": "Invalid monthly attendance history request parameters.",
+      "forbidden": "You do not have permission to access this branch monthly attendance history.",
+      "notFound": "Member attendance history was not found in tenant/branch scope.",
+      "databaseUnavailable": "Database service is temporarily unavailable.",
+      "transactionFailed": "Unable to process monthly attendance history request right now."
+    }
   }
 }

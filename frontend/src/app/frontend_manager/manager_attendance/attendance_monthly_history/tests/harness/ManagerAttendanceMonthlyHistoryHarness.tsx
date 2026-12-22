@@ -9,10 +9,19 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
-export function ManagerAttendanceMonthlyHistoryHarness({ children }: { children: ReactNode }) {
+export function ManagerAttendanceMonthlyHistoryHarness({
+  children,
+  locale = 'en',
+}: {
+  children: ReactNode;
+  locale?: 'en' | 'hi';
+}) {
   const [queryClient] = useState(() => createAttendanceMonthlyHistoryTestQueryClient());
   return (
-    <NextIntlClientProvider locale="en" messages={MANAGER_ATTENDANCE_MONTHLY_HISTORY_TEST_MESSAGES}>
+    <NextIntlClientProvider
+      locale={locale}
+      messages={MANAGER_ATTENDANCE_MONTHLY_HISTORY_TEST_MESSAGES[locale]}
+    >
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </NextIntlClientProvider>
   );

@@ -1,47 +1,62 @@
-// RESPONSIBILITY: Pure mapper for admin_coupons (Rule 89).
-// FLOW: AdminMembersCouponsRepository -> AdminMembersCouponsMapper -> mapped output
+// RESPONSIBILITY: Pure mapper and date/LIKE helpers for admin_coupons (Rule 89).
+// FLOW: repositories -> admin-members-coupons.mapper.ts -> domain output
 
 import { Injectable } from '@nestjs/common';
 
-import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import { COUPON_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 
-export interface AdminCouponDbRow {
-  readonly id: string;
-  readonly library_id: string;
-  readonly code: string;
-  readonly discount_type: 'FLAT' | 'PERCENT';
-  readonly discount_value: number;
-  readonly currency: string;
-  readonly used_count: number;
-  readonly max_uses: number;
-  readonly valid_until: string;
-  readonly branch_applicability: string | null;
-  readonly status: string;
-  readonly created_at: Date | string;
+import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import type { CouponSqlRow } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-types/admin-members-coupons.types.js';
+
+export type AdminCouponDbRow = CouponSqlRow;
+
+export function formatCouponDateOnly(val: Date | string | null | undefined): string {
+  if (val === null || val === undefined) return '';
+  if (val instanceof Date) {
+    if (Number.isNaN(val.getTime())) return '';
+    return `${String(val.getFullYear()).padStart(4, '0')}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+  }
+  const trimmed = String(val).trim();
+  return trimmed ? trimmed.slice(0, 10) : '';
+}
+
+export function isValidCouponCalendarDate(raw: string): boolean {
+  if (!COUPON_ISO_DATE_RE.test(raw)) return false;
+  const [y, m, d] = raw.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+export function escapeCouponLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&');
+}
+
+export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
+  const usedCount = Number(row.used_count);
+  const maxUses = Number(row.max_uses);
+  const effectiveStatus = row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses ? 'EXHAUSTED' : row.status;
+  return {
+    id: row.id,
+    libraryId: row.library_id,
+    code: row.code,
+    discountType: row.discount_type,
+    discountValue: Number(row.discount_value),
+    currency: row.currency,
+    currencyCode: row.currency,
+    amountUnit: 'major',
+    usedCount,
+    maxUses,
+    validUntil: formatCouponDateOnly(row.valid_until),
+    branchApplicability: row.branch_applicability,
+    status: effectiveStatus,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  };
 }
 
 @Injectable()
 export class AdminMembersCouponsMapper {
-  toDomain(row: AdminCouponDbRow): AdminMembersCouponDomain {
-    const usedCount = Number(row.used_count);
-    const maxUses = Number(row.max_uses);
-    const effectiveStatus =
-      row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses ? 'EXHAUSTED' : row.status;
-    return {
-      id: row.id,
-      libraryId: row.library_id,
-      code: row.code,
-      discountType: row.discount_type,
-      discountValue: Number(row.discount_value),
-      currency: row.currency,
-      currencyCode: row.currency,
-      amountUnit: 'major',
-      usedCount,
-      maxUses,
-      validUntil: row.valid_until,
-      branchApplicability: row.branch_applicability,
-      status: effectiveStatus,
-      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
-    };
+  toDomain(row: CouponSqlRow): AdminMembersCouponDomain {
+    return mapCouponRow(row);
   }
 }

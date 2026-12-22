@@ -1,7 +1,7 @@
 // FLOW: Feature caller -> superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
 /** Responsibility: Communication Notices read API boundary; owns only the notices resource. */
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractCommunicationNoticesArray } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesEnvelope';
 import { parseSuperadminCommunicationNoticesApiResponse } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesApiResponse';
 import { SUPERADMIN_COMMUNICATION_NOTICES_API as __SUPERADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/config/superadmin_communication_notices.url_config';
 import {
@@ -9,8 +9,26 @@ import {
   SuperadminCommunicationNoticeDeleteResponseSchema,
   SuperadminCommunicationNoticeResponseSchema,
   SuperadminCommunicationNoticesResponseSchema,
+  SuperadminCommunicationTargetLibrariesResponseSchema,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/schemas/SuperadminCommunicationNoticesSchema';
-import type { SuperadminCommunicationNotice } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
+import type {
+  SuperadminCommunicationNotice,
+  SuperadminCommunicationNoticeAudienceScope,
+  SuperadminCommunicationNoticeDeliveryChannel,
+  SuperadminCommunicationNoticeTargetRole,
+  SuperadminCommunicationTargetLibrary,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
+
+export interface SuperadminCommunicationNoticeMutationPayload {
+  title?: string;
+  message?: string;
+  validTill?: string;
+  targetLibrariesCount?: number;
+  audienceScope?: SuperadminCommunicationNoticeAudienceScope;
+  targetLibraryIds?: string[];
+  targetRoles?: SuperadminCommunicationNoticeTargetRole[];
+  deliveryChannels?: SuperadminCommunicationNoticeDeliveryChannel[];
+}
 
 function SuperadminCommunicationDateOnly(value: string | undefined, fallback = ''): string {
   if (!value) return fallback;
@@ -35,7 +53,7 @@ function parseMutationResult<T>(payload: unknown, schema: { parse: (val: unknown
 /** Fetches and runtime-validates the currently documented notice-list response. */
 export async function fetchSuperadminCommunicationNotices(): Promise<SuperadminCommunicationNotice[]> {
   const payload: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST);
-  const unwrapped = extractSuperadminArray(payload);
+  const unwrapped = extractCommunicationNoticesArray(payload);
   const rows = unwrapped
     ? SuperadminCommunicationNoticesResponseSchema.parse(unwrapped)
     : parseSuperadminCommunicationNoticesApiResponse(payload, (data) => SuperadminCommunicationNoticesResponseSchema.parse(data));
@@ -51,12 +69,33 @@ export async function fetchSuperadminCommunicationNotices(): Promise<SuperadminC
       postedDate: SuperadminCommunicationDateOnly(item.createdAt),
       validTill,
       status: isActive ? 'Active' : 'Expired',
+      targetLibrariesCount: typeof item.targetLibrariesCount === 'number' ? item.targetLibrariesCount : 0,
+      audienceScope: item.audienceScope ?? 'ALL_LIBRARIES',
+      targetLibraryIds: Array.isArray(item.targetLibraryIds) ? item.targetLibraryIds : [],
+      targetRoles: Array.isArray(item.targetRoles) && item.targetRoles.length > 0 ? item.targetRoles : ['ADMIN', 'MANAGER'],
+      deliveryChannels: Array.isArray(item.deliveryChannels) && item.deliveryChannels.length > 0 ? item.deliveryChannels : ['IN_APP'],
     };
   });
 }
 
+/** Fetches registered libraries owned by communication-notices endpoint for recipient targeting. */
+export async function fetchSuperadminCommunicationTargetLibraries(): Promise<SuperadminCommunicationTargetLibrary[]> {
+  const payload: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_TARGET_LIBRARIES);
+  const unwrapped = extractCommunicationNoticesArray(payload);
+  const rows = unwrapped
+    ? SuperadminCommunicationTargetLibrariesResponseSchema.parse(unwrapped)
+    : parseSuperadminCommunicationNoticesApiResponse(payload, (data) => SuperadminCommunicationTargetLibrariesResponseSchema.parse(data));
+  return rows.map((item) => ({
+    id: item.id,
+    name: item.name,
+    code: item.code ?? '',
+    city: item.city ?? '',
+    status: item.status ?? 'ACTIVE',
+  }));
+}
+
 export async function createSuperadminCommunicationNotice(
-  payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number },
+  payload: SuperadminCommunicationNoticeMutationPayload & { title: string; message: string; validTill: string },
   idempotencyKey?: string,
 ) {
   const raw: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST, {
@@ -69,7 +108,7 @@ export async function createSuperadminCommunicationNotice(
 
 export async function updateSuperadminCommunicationNotice(
   id: string,
-  payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number },
+  payload: SuperadminCommunicationNoticeMutationPayload,
   idempotencyKey?: string,
 ) {
   const raw: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {

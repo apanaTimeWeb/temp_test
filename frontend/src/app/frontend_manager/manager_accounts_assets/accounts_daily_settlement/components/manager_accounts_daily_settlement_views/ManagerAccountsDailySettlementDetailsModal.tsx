@@ -1,218 +1,190 @@
 'use client';
+// RESPONSIBILITY: Renders shift reconciliation details modal with exact backend cash drawer formula, variance fields, and focus trap.
 
+import { useManagerAccountsDailySettlementDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementDialogA11y';
 import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
+import { displayValue } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDisplayValue';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import {
-Building2,
-CheckCircle2,
-Clock,
-Coins,
-Printer,
-QrCode,
-Scale,
-ShieldCheck,
-TrendingDown,
-X
+  AlertTriangle, Building2, CheckCircle2, Clock, Coins, Printer, QrCode, Scale, ShieldCheck, TrendingDown, X,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 
 export interface ManagerAccountsDailySettlementDetailsModalProps {
   isOpen: boolean;
   entry: Entry | null;
   dateScopeLabel: string;
-  formatCurrency: (val: number) => string;
+  formatCurrency: (val: number, currencyCode?: string) => string;
   onClose: () => void;
   onSettleShift?: (shiftName: string) => void;
 }
 
 export function ManagerAccountsDailySettlementDetailsModal({
-  isOpen,
-  entry,
-  dateScopeLabel,
-  formatCurrency,
-  onClose,
-  onSettleShift,
+  isOpen, entry, dateScopeLabel, formatCurrency, onClose, onSettleShift,
 }: ManagerAccountsDailySettlementDetailsModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const tUi = useTranslations('manager.manager_daily_settlement.ui');
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const active = isOpen && Boolean(entry);
+
+  useModalScrollLock(active);
+  useManagerAccountsDailySettlementDialogA11y(active, dialogRef, onClose, { initialFocusRef: closeBtnRef });
 
   if (!isOpen || !entry) return null;
 
   const isSettled = entry.status === 'settled';
+  const isVariance = entry.status === 'variance';
+  const currency = entry.currency ?? 'INR';
   const totalCollections = entry.cashCollected + entry.upiCollected;
+  const badgeClasses = isSettled
+    ? 'bg-success-bg text-success-text border-success'
+    : isVariance
+    ? 'bg-danger-bg text-danger-text border-danger'
+    : 'bg-warning-bg text-warning-text border-warning';
+  const statusText = isSettled
+    ? tUi('details_verified_closed')
+    : isVariance ? tUi('details_discrepancy_flagged') : tUi('details_pending_verification');
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="settlement-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-page/80 backdrop-blur-sm"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-3">
-            <div
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
-                isSettled
-                  ? 'bg-success-bg text-success-text border-success-border'
-                  : 'bg-warning-bg text-warning-text border-warning-border'
-              }`}
-            >
-              <Scale size={22} />
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-lg rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 max-h-screen overflow-y-auto"
+      >
+        <div className="flex items-start justify-between border-b border-border pb-3 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${badgeClasses}`}>
+              <Scale size={18} strokeWidth={2} aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
-                  SCOPE: {dateScopeLabel}
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
+                  {tUi('details_scope_badge', { scope: dateScopeLabel })}
                 </span>
-                <span
-                  className={`text-micro px-2 py-0.5 rounded-full font-bold uppercase border ${
-                    isSettled
-                      ? 'bg-success-bg text-success-text border-success-border'
-                      : 'bg-warning-bg text-warning-text border-warning-border'
-                  }`}
-                >
-                  {isSettled ? 'Verified & Closed' : 'Pending Verification'}
-                </span>
+                <span className={`text-xs px-2 py-0.5 rounded-full font-bold uppercase border ${badgeClasses}`}>{statusText}</span>
               </div>
               <h2 id="settlement-details-title" className="text-base font-bold text-text-primary mt-1">
-                {entry.shift} Shift Reconciliation
+                {tUi('details_title', { shift: entry.shift })}
               </h2>
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-            aria-label="Close dialog"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+            aria-label={tUi('close_dialog')}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Verification Status Banner */}
-        <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-highlight border border-border">
-          <span className="text-xs text-text-secondary font-medium">Reconciliation Status:</span>
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
-              isSettled
-                ? 'bg-success-bg text-success-text border border-success-border'
-                : 'bg-warning-bg text-warning-text border border-warning-border'
-            }`}
-          >
-            {isSettled ? (
-              <>
-                <CheckCircle2 size={13} /> Settled by {entry.settledBy || 'Branch Manager'}
-              </>
-            ) : (
-              <>
-                <Clock size={13} /> Drawer Awaiting Physical Count
-              </>
-            )}
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-surface-highlight border border-border">
+          <span className="text-xs text-text-secondary font-medium">{tUi('details_reconciliation_status')}</span>
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${badgeClasses}`}>
+            {isSettled ? <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" /> : isVariance ? <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" /> : <Clock size={18} strokeWidth={2} aria-hidden="true" />}
+            <span>
+              {isSettled
+                ? tUi('details_settled_by', { name: displayValue(entry.settledBy) })
+                : isVariance ? tUi('details_discrepancy_flagged') : tUi('details_awaiting_count')}
+            </span>
           </span>
         </div>
 
-        {/* Financial Flow Breakdown */}
         <div className="space-y-2 text-xs">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Cash Flow Summary</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tUi('details_cash_flow_summary')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-                <Building2 size={12} className="text-text-secondary" /> Opening Drawer Float
-              </span>
-              <p className="font-semibold text-text-primary font-mono text-sm">
-                {formatCurrency(entry.openingBalance)}
-              </p>
+              <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><Building2 size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('details_opening_float')}</span></span>
+              <p className="font-semibold text-text-primary font-mono text-sm">{formatCurrency(entry.openingBalance, currency)}</p>
             </div>
-
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-                <Coins size={12} className="text-success dark:text-success" /> Physical Cash Collected (+)
-              </span>
-              <p className="font-semibold text-success dark:text-success font-mono text-sm">
-                {formatCurrency(entry.cashCollected)}
-              </p>
+              <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><Coins size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" /><span>{tUi('details_cash_collected')}</span></span>
+              <p className="font-semibold text-success-text font-mono text-sm">{formatCurrency(entry.cashCollected, currency)}</p>
             </div>
-
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-                <QrCode size={12} className="text-text-primary" /> UPI / QR Payments (+)
-              </span>
-              <p className="font-semibold text-text-primary font-mono text-sm">
-                {formatCurrency(entry.upiCollected)}
-              </p>
+              <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><QrCode size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" /><span>{tUi('details_upi_collected')}</span></span>
+              <p className="font-semibold text-info-text font-mono text-sm">{formatCurrency(entry.upiCollected, currency)}</p>
             </div>
-
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
-              <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
-                <TrendingDown size={12} className="text-danger dark:text-danger" /> Counter Petty Expenses (-)
-              </span>
-              <p className="font-semibold text-danger dark:text-danger font-mono text-sm">
-                {formatCurrency(entry.expenses)}
-              </p>
+              <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><TrendingDown size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" /><span>{tUi('details_expenses_paid')}</span></span>
+              <p className="font-semibold text-danger-text font-mono text-sm">{formatCurrency(entry.expenses, currency)}</p>
             </div>
           </div>
         </div>
 
-        {/* Vault Closing Net */}
-        <div className="p-3.5 rounded-xl bg-primary-subtle border border-border flex items-center justify-between">
-          <div>
-            <span className="text-xs font-bold text-text-primary block">Final Shift Closing Balance</span>
-            <span className="text-micro text-text-secondary">Opening + Cash + UPI - Expenses</span>
+        <div className="p-3.5 rounded-xl bg-primary-subtle border border-border space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <span className="font-bold text-text-primary block">{tUi('details_expected_closing')}</span>
+              <span className="text-text-secondary">{tUi('details_expected_formula')}</span>
+            </div>
+            <span className="text-lg font-bold font-mono text-text-primary">{formatCurrency(entry.closingBalance, currency)}</span>
           </div>
-          <span className="text-lg font-black font-mono text-text-primary">
-            {formatCurrency(entry.closingBalance)}
-          </span>
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+            <span className="text-text-secondary">{tUi('details_total_collections')}</span>
+            <span className="font-semibold font-mono text-text-primary">{formatCurrency(totalCollections, currency)}</span>
+          </div>
+          {entry.actualHandoverCashMinor !== undefined ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-secondary">{tUi('details_actual_handover')}</span>
+              <span className="font-semibold font-mono text-text-primary">{formatCurrency(entry.actualHandoverCashMinor, currency)}</span>
+            </div>
+          ) : null}
+          {entry.differenceMinor !== undefined ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-secondary">{tUi('details_difference')}</span>
+              <span className={`font-semibold font-mono ${entry.differenceMinor === 0 ? 'text-success-text' : entry.differenceMinor > 0 ? 'text-warning-text' : 'text-danger-text'}`}>
+                {formatCurrency(entry.differenceMinor, currency)}
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        {/* Audit Note */}
-        <div className="p-3 rounded-xl bg-surface-highlight border border-border text-micro text-text-secondary leading-relaxed flex items-start gap-2">
-          <ShieldCheck size={16} className="text-text-primary shrink-0 mt-0.5" />
-          <span>
-            This record represents the verified branch register log. Cash and digital receipts are cross-referenced with bank settlement timestamps.
-          </span>
+        {(entry.bankReferenceNumber || entry.managerNotes) ? (
+          <div className="grid grid-cols-1 gap-2 rounded-xl bg-surface-highlight border border-border p-3 text-xs">
+            <div><span className="text-text-secondary font-medium">{tUi('details_bank_ref')}: </span><span className="text-text-primary font-mono">{displayValue(entry.bankReferenceNumber)}</span></div>
+            <div><span className="text-text-secondary font-medium">{tUi('details_manager_notes')}: </span><span className="text-text-primary">{displayValue(entry.managerNotes)}</span></div>
+          </div>
+        ) : null}
+
+        <div className="p-3 rounded-xl bg-surface-highlight border border-border text-xs text-text-secondary leading-relaxed flex items-start gap-2">
+          <ShieldCheck size={18} strokeWidth={2} className="text-primary-text shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{tUi('details_audit_note')}</span>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-border">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-border print:hidden">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
           >
-            <Printer size={14} /> Print Shift Voucher
+            <Printer size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('details_print_voucher')}</span>
           </button>
-
-          <div className="flex items-center gap-2 justify-end">
+          <div className="flex items-center gap-2 justify-end flex-wrap">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+              className="min-h-11 px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
             >
-              Close
+              {tUi('details_close')}
             </button>
             {!isSettled && onSettleShift && (
               <button
                 type="button"
-                onClick={() => {
-                  onClose();
-                  onSettleShift(entry.shift);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:bg-success text-on-primary text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
+                onClick={() => { onClose(); onSettleShift(entry.shift); }}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all"
               >
-                <CheckCircle2 size={14} /> Settle This Shift
+                <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{tUi('details_settle_this_shift')}</span>
               </button>
             )}
           </div>

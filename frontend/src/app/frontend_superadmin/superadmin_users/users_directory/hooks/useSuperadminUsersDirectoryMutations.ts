@@ -1,4 +1,4 @@
-// RESPONSIBILITY: TanStack Query v5 mutation hooks for users directory (create, update, status, WhatsApp dispatch audit).
+// RESPONSIBILITY: TanStack Query v5 mutations for users directory with retry-safe Idempotency-Key (<=150 lines).
 // FLOW: useSuperadminUsersDirectoryData -> useSuperadminUsersDirectoryMutations -> API -> backend controller.
 
 import { useCallback, useRef } from 'react';
@@ -6,195 +6,109 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import {
-  createDirectoryUser,
-  deleteDirectoryUser,
-  dispatchDirectoryUserWhatsapp,
-  updateDirectoryUser,
-  updateDirectoryUserStatus,
+  createDirectoryUser, deleteDirectoryUser, dispatchDirectoryUserWhatsapp,
+  updateDirectoryUser, updateDirectoryUserStatus,
 } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
 import { SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.query_keys';
+import {
+  buildCreateDirectoryUserPayload, buildUpdateDirectoryUserPayload,
+} from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryMappers';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 
-interface UseDirectoryMutationsParams {
-  showToast: (msg: string) => void;
-}
+const TOAST_PREFIX = 'superadmin:superadmin_users:users_directory';
 
-export function useSuperadminUsersDirectoryMutations({ showToast }: UseDirectoryMutationsParams) {
+export function useSuperadminUsersDirectoryMutations({ showToast }: { showToast: (msg: string) => void }) {
   const queryClient = useQueryClient();
-  const idempotencyKeysRef = useRef<Record<string, string>>({});
-
-  const getKey = useCallback((intentKey: string) => {
-    if (!idempotencyKeysRef.current[intentKey]) {
-      idempotencyKeysRef.current[intentKey] = createIdempotencyKey();
-    }
-    return idempotencyKeysRef.current[intentKey];
-  }, []);
-
-  const clearKey = useCallback((intentKey: string) => {
-    delete idempotencyKeysRef.current[intentKey];
-  }, []);
+  const keysRef = useRef<Record<string, string>>({});
+  const getKey = useCallback((slot: string) => (keysRef.current[slot] ??= createIdempotencyKey()), []);
+  const clearKey = useCallback((slot: string) => { delete keysRef.current[slot]; }, []);
+  const invalidateAll = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.all }),
+    [queryClient],
+  );
 
   const createMutation = useMutation({
-    mutationFn: async ({
-      formData,
-      intentKey,
-    }: {
-      formData: SuperadminUsersFormValues;
-      intentKey: string;
-    }) => {
-      const username = formData.username || formData.email.split('@')[0];
-      const branch = formData.branch || 'Headquarters Central';
-      return createDirectoryUser(
-        {
-          name: formData.name,
-          username,
-          email: formData.email,
-          role: formData.role,
-          ...(formData.libraryId ? { libraryId: formData.libraryId } : {}),
-          branch,
-          twoFactor: Boolean(formData.twoFactor ?? false),
-          ...(formData.password ? { password: formData.password } : {}),
-        },
-        getKey(intentKey),
-      );
-    },
-    onSuccess: async (_data, { formData, intentKey }) => {
+    mutationFn: ({ formData, intentKey }: { formData: SuperadminUsersFormValues; intentKey: string }) =>
+      createDirectoryUser(buildCreateDirectoryUserPayload(formData), getKey(intentKey)),
+    onSuccess: async (_d, { formData, intentKey }) => {
       clearKey(intentKey);
       showToast(`User invitation created and sent to ${formData.email}!`);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.lists() });
+      await invalidateAll();
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to create user', {
-        id: 'superadmin:superadmin_users:users_directory:create_error',
-      });
-    },
+    onError: () => toast.error('Failed to create user', { id: `${TOAST_PREFIX}:create_error` }),
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({
-      id,
-      formData,
-      intentKey,
-    }: {
-      id: string;
-      formData: SuperadminUsersFormValues;
-      intentKey: string;
-    }) =>
-      updateDirectoryUser(
-        id,
-        {
-          name: formData.name,
-          username: formData.username,
-          email: formData.email,
-          role: formData.role,
-          branch: formData.branch,
-          twoFactor: Boolean(formData.twoFactor ?? false),
-        },
-        getKey(intentKey),
-      ),
-    onSuccess: async (_data, { formData, intentKey }) => {
+    mutationFn: ({ id, formData, intentKey }: { id: string; formData: SuperadminUsersFormValues; intentKey: string }) =>
+      updateDirectoryUser(id, buildUpdateDirectoryUserPayload(formData), getKey(intentKey)),
+    onSuccess: async (_d, { formData, intentKey }) => {
       clearKey(intentKey);
       showToast(`User ${formData.name} updated successfully!`);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.lists() });
+      await invalidateAll();
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update user', {
-        id: 'superadmin:superadmin_users:users_directory:update_error',
-      });
-    },
+    onError: () => toast.error('Failed to update user', { id: `${TOAST_PREFIX}:update_error` }),
   });
 
   const statusMutation = useMutation({
-    mutationFn: async ({
-      id,
-      nextStatus,
-      intentKey,
-    }: {
-      id: string;
-      nextStatus: 'Active' | 'Suspended';
-      intentKey: string;
-    }) => updateDirectoryUserStatus(id, nextStatus, getKey(intentKey)),
-    onSuccess: async (_data, { nextStatus, intentKey }) => {
+    mutationFn: ({ id, nextStatus, intentKey }: { id: string; nextStatus: 'Active' | 'Suspended'; intentKey: string }) =>
+      updateDirectoryUserStatus(id, nextStatus, getKey(intentKey)),
+    onSuccess: async (_d, { nextStatus, intentKey }) => {
       clearKey(intentKey);
       showToast(`Account status updated to ${nextStatus}.`);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.lists() });
+      await invalidateAll();
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update account status', {
-        id: 'superadmin:superadmin_users:users_directory:status_error',
-      });
+    onError: () => toast.error('Failed to update account status', { id: `${TOAST_PREFIX}:status_error` }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: ({ id, intentKey }: { id: string; intentKey: string }) => deleteDirectoryUser(id, getKey(intentKey)),
+    onSuccess: async (_d, { intentKey }) => {
+      clearKey(intentKey);
+      showToast('User account deleted cleanly.');
+      await invalidateAll();
     },
+    onError: () => toast.error('Failed to delete user', { id: `${TOAST_PREFIX}:delete_error` }),
   });
 
   const whatsappMutation = useMutation({
     mutationFn: async (payload: { userIds: string[]; message: string }) => {
       const intentKey = `whatsapp:${payload.userIds.join(',')}`;
-      const res = await dispatchDirectoryUserWhatsapp(payload, getKey(intentKey));
-      return { res, intentKey };
+      return { res: await dispatchDirectoryUserWhatsapp(payload, getKey(intentKey)), intentKey };
     },
     onSuccess: ({ res, intentKey }) => {
       clearKey(intentKey);
-      showToast(
-        `Logged WhatsApp broadcast audit: ${res.dispatchedCount} eligible (${res.skippedCount} skipped)`,
-      );
+      showToast(`Logged WhatsApp broadcast audit: ${res.dispatchedCount} eligible (${res.skippedCount} skipped)`);
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to record WhatsApp dispatch', {
-        id: 'superadmin:superadmin_users:users_directory:whatsapp_error',
-      });
-    },
+    onError: () => toast.error('Failed to record WhatsApp dispatch', { id: `${TOAST_PREFIX}:whatsapp_error` }),
   });
 
   const saveUser = useCallback(
     (formData: SuperadminUsersFormValues, editUser: SuperadminUserData | null, onDone: () => void) => {
       if (editUser) {
-        const intentKey = `update:${editUser.id}`;
-        updateMutation.mutate({ id: editUser.id, formData, intentKey }, { onSuccess: () => onDone() });
+        updateMutation.mutate({ id: editUser.id, formData, intentKey: `update:${editUser.id}` }, { onSuccess: onDone });
         return;
       }
-      const intentKey = `create:${formData.email}`;
-      createMutation.mutate({ formData, intentKey }, { onSuccess: () => onDone() });
+      createMutation.mutate({ formData, intentKey: `create:${formData.email}` }, { onSuccess: onDone });
     },
     [createMutation, updateMutation],
   );
 
-  const deleteMutation = useMutation({
-    mutationFn: async ({ id, intentKey }: { id: string; intentKey: string }) =>
-      deleteDirectoryUser(id, getKey(intentKey)),
-    onSuccess: async (_data, { intentKey }) => {
-      clearKey(intentKey);
-      showToast('User account deleted cleanly.');
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.lists() });
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete user', {
-        id: 'superadmin:superadmin_users:users_directory:delete_error',
-      });
-    },
-  });
-
   const toggleUserStatus = useCallback(
     (id: string, current: SuperadminUsersStatus) => {
       const nextStatus: 'Active' | 'Suspended' = current === 'Active' ? 'Suspended' : 'Active';
-      const intentKey = `status:${id}:${nextStatus}`;
-      statusMutation.mutate({ id, nextStatus, intentKey });
+      statusMutation.mutate({ id, nextStatus, intentKey: `status:${id}:${nextStatus}` });
     },
     [statusMutation],
   );
 
   const deleteUser = useCallback(
-    async (id: string) => {
-      const intentKey = `delete:${id}`;
-      await deleteMutation.mutateAsync({ id, intentKey });
-    },
+    async (id: string) => { await deleteMutation.mutateAsync({ id, intentKey: `delete:${id}` }); },
     [deleteMutation],
   );
 
   return {
-    saveUser,
-    toggleUserStatus,
-    deleteUser,
+    saveUser, toggleUserStatus, deleteUser,
     recordWhatsappDispatch: whatsappMutation.mutateAsync,
     isRecordingWhatsapp: whatsappMutation.isPending,
   };

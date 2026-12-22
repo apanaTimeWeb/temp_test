@@ -1,5 +1,9 @@
 // RESPONSIBILITY: Zod validation schemas for Superadmin Branch Management forms and actions.
 import { z } from 'zod';
+import {
+  isValidBranchWeeklyHolidays,
+  isValidBranchWorkingHours,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_schedule_utils';
 
 export const SuperadminBranchCreateSchema = z.object({
   name: z.string().min(3, 'Branch name must be at least 3 characters').max(100, 'Branch name cannot exceed 100 characters'),
@@ -13,8 +17,24 @@ export const SuperadminBranchCreateSchema = z.object({
   managerPhone: z.string().min(10, 'Valid 10-digit mobile number is required'),
   managerEmail: z.string().email('Valid email address is required'),
   openingDate: z.string().min(1, 'Opening date is required'),
-  workingHours: z.string().min(1, 'Working hours are required'),
-  weeklyHolidays: z.string().optional(),
+  workingHours: z
+    .string()
+    .trim()
+    .min(1, 'Working hours are required')
+    .max(80, 'Working hours cannot exceed 80 characters')
+    .refine(
+      isValidBranchWorkingHours,
+      'Working hours must be 24x7 or a valid time range (e.g. 06:00 AM - 10:00 PM)',
+    ),
+  weeklyHolidays: z
+    .string()
+    .trim()
+    .max(80, 'Weekly holidays cannot exceed 80 characters')
+    .refine(
+      isValidBranchWeeklyHolidays,
+      'Weekly holidays must be "None" or 1–6 unique weekdays',
+    )
+    .optional(),
   status: z.enum(['active', 'suspended', 'deactivated', 'closed']).default('active'),
   allowedModules: z.array(z.string()).default(['catalog', 'circulation', 'seats', 'fees']),
 });

@@ -1,31 +1,18 @@
 'use client';
+// RESPONSIBILITY: Filter toolbar for shift, alert status, leave status, threshold, and debounced search.
 
+import {
+  ABSENTEE_ALERT_FILTER_KEYS,
+  ABSENTEE_LEAVE_FILTER_KEYS,
+  ABSENTEE_THRESHOLD_KEYS,
+  MANAGER_ATTENDANCE_ABSENTEE_LIMITS,
+} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/constants/ManagerAttendanceAbsenteeReportConstants';
 import { RotateCcw, Search, X } from 'lucide-react';
-
-const SHIFT_OPTIONS = [
-  { id: 'All', label: 'All Shifts' },
-  { id: 'Morning', label: 'Morning' },
-  { id: 'Afternoon', label: 'Afternoon' },
-  { id: 'Evening', label: 'Evening' },
-  { id: 'Night', label: 'Night' },
-  { id: 'Full Day', label: 'Full Day' },
-];
-
-const THRESHOLD_OPTIONS = [
-  { id: '3', label: '3+ Days' },
-  { id: '5', label: '5+ Days' },
-  { id: '7', label: '7+ Days Critical' },
-  { id: 'all', label: 'Show All' },
-];
-
-const ALERT_STATUS_OPTIONS = [
-  { id: 'all', label: 'All Statuses' },
-  { id: 'pending', label: 'Pending Alert' },
-  { id: 'notified', label: 'Notified' },
-] as const;
+import { useTranslations } from 'next-intl';
 
 interface ManagerAttendanceAbsenteeToolbarProps {
   shift: string;
+  shiftOptions?: string[];
   onShiftChange: (value: string) => void;
   alertStatusFilter: 'all' | 'pending' | 'notified';
   onAlertStatusChange: (value: 'all' | 'pending' | 'notified') => void;
@@ -43,6 +30,7 @@ interface ManagerAttendanceAbsenteeToolbarProps {
 
 export function ManagerAttendanceAbsenteeToolbar({
   shift,
+  shiftOptions = [],
   onShiftChange,
   alertStatusFilter,
   onAlertStatusChange,
@@ -57,79 +45,124 @@ export function ManagerAttendanceAbsenteeToolbar({
   criticalCount,
   moderateCount,
 }: ManagerAttendanceAbsenteeToolbarProps) {
+  const tUi = useTranslations('manager.manager_absentee_report.ui');
+
+  const shiftLabel = (id: string) => {
+    const map: Record<string, string> = {
+      All: tUi('all_shifts'),
+      Morning: tUi('morning'),
+      Afternoon: tUi('afternoon'),
+      Evening: tUi('evening'),
+      Night: tUi('night'),
+      'Full Day': tUi('full_day'),
+    };
+    return map[id] ?? id;
+  };
+
+  const alertLabel = (id: (typeof ABSENTEE_ALERT_FILTER_KEYS)[number]) => {
+    const map = {
+      all: tUi('alert_all'),
+      pending: tUi('alert_pending'),
+      notified: tUi('alert_notified'),
+    };
+    return map[id];
+  };
+
+  const leaveLabel = (id: (typeof ABSENTEE_LEAVE_FILTER_KEYS)[number]) => {
+    const map = {
+      all: tUi('leave_all'),
+      unexcused_risk: tUi('leave_unexcused_risk'),
+      on_leave: tUi('leave_on_leave'),
+    };
+    return map[id];
+  };
+
+  const thresholdLabel = (id: string) => {
+    const map: Record<string, string> = {
+      '3': tUi('threshold_3'),
+      '5': tUi('threshold_5'),
+      '7': tUi('threshold_7'),
+      all: tUi('threshold_all'),
+    };
+    return map[id] ?? id;
+  };
+
   return (
-    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
+    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none">
-          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">Shift:</span>
-          {SHIFT_OPTIONS.map((opt) => {
-            const isActive = shift === opt.id;
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0">
+          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">{tUi('filter_shift_label')}</span>
+          {['All', ...shiftOptions.filter((opt) => opt !== 'All')].map((id) => {
+            const isActive = shift === id;
             return (
               <button
-                key={opt.id}
+                key={id}
                 type="button"
-                onClick={() => onShiftChange(opt.id)}
-                className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                aria-pressed={isActive}
+                onClick={() => onShiftChange(id)}
+                className={`inline-flex min-h-11 items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? 'mgr-absentee-pill--indigo border shadow-sm font-bold'
-                    : 'bg-surface-highlight text-text-secondary hover:text-primary hover:bg-surface-hover border border-border'
+                    ? 'bg-primary border-primary text-on-primary shadow-card border font-bold'
+                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                {opt.label}
+                {shiftLabel(id)}
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none shrink-0">
-          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">Alert:</span>
-          {ALERT_STATUS_OPTIONS.map((opt) => {
-            const isActive = alertStatusFilter === opt.id;
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 shrink-0">
+          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">{tUi('filter_alert_label')}</span>
+          {ABSENTEE_ALERT_FILTER_KEYS.map((id) => {
+            const isActive = alertStatusFilter === id;
             const activePill =
-              opt.id === 'pending'
-                ? 'mgr-absentee-pill--amber'
-                : opt.id === 'notified'
-                ? 'mgr-absentee-pill--emerald'
-                : 'mgr-absentee-pill--indigo';
+              id === 'pending'
+                ? 'bg-warning border-warning text-on-warning shadow-card'
+                : id === 'notified'
+                  ? 'bg-success border-success text-on-success shadow-card'
+                  : 'bg-primary border-primary text-on-primary shadow-card';
             return (
               <button
-                key={opt.id}
+                key={id}
                 type="button"
-                onClick={() => onAlertStatusChange(opt.id)}
-                className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                aria-pressed={isActive}
+                onClick={() => onAlertStatusChange(id)}
+                className={`inline-flex min-h-11 items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? `${activePill} border shadow-sm font-bold`
-                    : 'bg-surface-highlight text-text-secondary hover:text-primary hover:bg-surface-hover border border-border'
+                    ? `${activePill} border shadow-card font-bold`
+                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                {opt.label}
+                {alertLabel(id)}
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none shrink-0">
-          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">Status:</span>
-          {(
-            [
-              { id: 'all', label: 'All Absentees', activeClass: 'mgr-absentee-pill--indigo' },
-              { id: 'unexcused_risk', label: 'Dropout Risk (Unexcused)', activeClass: 'mgr-absentee-pill--rose' },
-              { id: 'on_leave', label: 'On Leave / Excused', activeClass: 'mgr-absentee-pill--blue' },
-            ] as const
-          ).map((opt) => {
-            const isActive = leaveStatusFilter === opt.id;
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 shrink-0">
+          <span className="text-xs font-semibold text-text-secondary shrink-0 mr-1">{tUi('filter_status_label')}</span>
+          {ABSENTEE_LEAVE_FILTER_KEYS.map((id) => {
+            const isActive = leaveStatusFilter === id;
+            const activePill =
+              id === 'unexcused_risk'
+                ? 'bg-danger border-danger text-on-danger shadow-card'
+                : id === 'on_leave'
+                  ? 'bg-info border-info text-on-info shadow-card'
+                  : 'bg-primary border-primary text-on-primary shadow-card';
             return (
               <button
-                key={opt.id}
+                key={id}
                 type="button"
-                onClick={() => onLeaveStatusChange(opt.id)}
-                className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                aria-pressed={isActive}
+                onClick={() => onLeaveStatusChange(id)}
+                className={`inline-flex min-h-11 items-center px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? `${opt.activeClass} border shadow-sm font-bold`
-                    : 'bg-surface-highlight text-text-secondary hover:text-primary hover:bg-surface-hover border border-border'
+                    ? `${activePill} border shadow-card font-bold`
+                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                {opt.label}
+                {leaveLabel(id)}
               </button>
             );
           })}
@@ -138,38 +171,41 @@ export function ManagerAttendanceAbsenteeToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer shrink-0 ml-1"
-              title="Reset all active filters"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs text-text-secondary hover:text-danger-text hover:bg-danger-bg px-3 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer shrink-0"
+              title={tUi('reset_filters_title')}
             >
-              <RotateCcw size={12} />
-              <span>Reset Filters</span>
+              <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+              <span>{tUi('reset_filters')}</span>
             </button>
           )}
         </div>
       </div>
 
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[240px] flex items-center">
+        <div className="relative flex-1 min-w-[200px] flex items-center">
+          <Search
+            size={16}
+            strokeWidth={2}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            aria-hidden="true"
+          />
           <input
-            maxLength={100}
+            maxLength={MANAGER_ATTENDANCE_ABSENTEE_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search student name, smart ID, phone, or email..."
-            className="mgr-absentee-search-input w-full text-xs rounded-xl bg-card border border-border py-2 text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary motion-safe:transition-all"
-          />
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            placeholder={tUi('search_placeholder')}
+            aria-label={tUi('search_aria')}
+            className="pl-10 pr-11 w-full min-h-11 text-xs rounded-xl bg-card border border-border py-2 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-primary motion-safe:transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors cursor-pointer z-10"
-              title="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors cursor-pointer z-10"
+              aria-label={tUi('clear_search')}
             >
-              <X size={14} />
+              <X size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -177,17 +213,17 @@ export function ManagerAttendanceAbsenteeToolbar({
         <div className="flex flex-wrap items-center gap-2 justify-between md:justify-end">
           <div className="flex items-center gap-1.5">
             <label htmlFor="absentee-threshold-select" className="text-xs text-text-secondary whitespace-nowrap">
-              Threshold:
+              {tUi('threshold_label')}
             </label>
             <select
               id="absentee-threshold-select"
               value={threshold}
               onChange={(e) => onThresholdChange(e.target.value)}
-              className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-primary cursor-pointer"
+              className="min-h-11 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-primary cursor-pointer"
             >
-              {THRESHOLD_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
+              {ABSENTEE_THRESHOLD_KEYS.map((id) => (
+                <option key={id} value={id}>
+                  {thresholdLabel(id)}
                 </option>
               ))}
             </select>
@@ -195,10 +231,10 @@ export function ManagerAttendanceAbsenteeToolbar({
 
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
-              {criticalCount} Critical
+              {tUi('critical_badge', { count: criticalCount })}
             </span>
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
-              {moderateCount} Moderate
+              {tUi('moderate_badge', { count: moderateCount })}
             </span>
           </div>
         </div>

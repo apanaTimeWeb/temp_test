@@ -3,6 +3,7 @@
 // FLOW: Overview -> OverviewKpis -> display.
 
 import { AlertCircle, CheckCircle2, Radio, Zap } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { NotificationUsageAnalytics } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 
 interface OverviewKpisProps {
@@ -14,30 +15,31 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
   usage,
   failedCount,
 }: OverviewKpisProps) {
+  const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Monthly Dispatched */}
       <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-            Monthly Dispatched
+            {t('KPI_DISPATCHED')}
           </span>
           <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-info-bg border-border text-info-text">
-            <Radio size={18} strokeWidth={2.3} />
+            <Radio size={18} strokeWidth={2.3} aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-3xl font-black tracking-tight text-info-text">
+          <p className="text-3xl font-black tracking-tight tabular-nums text-info-text">
             {(usage?.totalDispatched ?? 0).toLocaleString()}
           </p>
           <span className="inline-flex items-center text-xs font-semibold text-info-text bg-info-bg border border-border px-2.5 py-0.5 rounded-full">
-            3 Channels
+            {t('KPI_CHANNELS_BADGE')}
           </span>
         </div>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border">
-            <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-            {usage?.period ?? 'Current Cycle'} • Live PG Volume
+            <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+            {t('KPI_PERIOD_LIVE', { period: usage?.period ?? t('KPI_CURRENT_CYCLE') })}
           </span>
         </div>
       </div>
@@ -46,24 +48,24 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
       <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-success-text">
-            Delivery Success Rate
+            {t('KPI_DELIVERY_RATE')}
           </span>
           <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-success-bg border-border text-success-text">
-            <CheckCircle2 size={18} strokeWidth={2.3} />
+            <CheckCircle2 size={18} strokeWidth={2.3} aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-3xl font-black tracking-tight text-success-text">
+          <p className="text-3xl font-black tracking-tight tabular-nums text-success-text">
             {usage?.overallDeliveryRate ?? 0}%
           </p>
           <span className="inline-flex items-center text-xs font-semibold text-success-text bg-success-bg border border-border px-2.5 py-0.5 rounded-full">
-            SLA Compliant
+            {t('KPI_SLA_BADGE')}
           </span>
         </div>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border">
-            <span className="w-1.5 h-1.5 rounded-full bg-success" />
-            {(usage?.totalDelivered ?? 0).toLocaleString()} delivered
+          <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border tabular-nums">
+            <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
+            {t('KPI_DELIVERED_SUB', { count: (usage?.totalDelivered ?? 0).toLocaleString() })}
           </span>
         </div>
       </div>
@@ -72,14 +74,14 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
       <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-danger-text">
-            Failures & Bounces
+            {t('KPI_FAILURES')}
           </span>
           <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-danger-bg border-border text-danger-text">
-            <AlertCircle size={18} strokeWidth={2.3} />
+            <AlertCircle size={18} strokeWidth={2.3} aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-3xl font-black tracking-tight text-danger-text">
+          <p className="text-3xl font-black tracking-tight tabular-nums text-danger-text">
             {failedCount}
           </p>
           <span
@@ -89,13 +91,13 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
                 : 'bg-success-bg text-success-text'
             }`}
           >
-            {failedCount > 0 ? 'Needs Attention' : 'Zero Errors'}
+            {failedCount > 0 ? t('KPI_NEEDS_ATTENTION') : t('KPI_ZERO_ERRORS')}
           </span>
         </div>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-danger-text bg-danger-bg border-border">
-            <span className={`w-1.5 h-1.5 rounded-full ${failedCount > 0 ? 'bg-danger motion-safe:animate-pulse' : 'bg-success'}`} />
-            1-Click Retry Enabled
+            <span className={`w-1.5 h-1.5 rounded-full ${failedCount > 0 ? 'bg-danger motion-safe:animate-pulse' : 'bg-success'}`} aria-hidden="true" />
+            {t('KPI_RETRY_ENABLED')}
           </span>
         </div>
       </div>
@@ -104,24 +106,24 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
       <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-purple-text">
-            Automated Policies
+            {t('KPI_POLICIES')}
           </span>
           <div className="p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 bg-purple-bg border-border text-purple-text">
-            <Zap size={18} strokeWidth={2.3} />
+            <Zap size={18} strokeWidth={2.3} aria-hidden="true" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-3xl font-black tracking-tight text-purple-text">
+          <p className="text-3xl font-black tracking-tight tabular-nums text-purple-text">
             {usage?.activeAutomatedTriggersCount ?? 0}
           </p>
           <span className="inline-flex items-center text-xs font-semibold text-purple-text bg-purple-bg border border-border px-2.5 py-0.5 rounded-full">
-            All Active
+            {t('KPI_ALL_ACTIVE')}
           </span>
         </div>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-purple-text bg-purple-bg border-border">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-            Invites, Renewals & Outages
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+            {t('KPI_TRIGGERS_SUB')}
           </span>
         </div>
       </div>

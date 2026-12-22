@@ -1,19 +1,11 @@
-# Theme Contract — Admin Accounts Daily Settlement
+# Accounts Daily Settlement — Theme & Token Contract
 
-## Consumed Design Tokens
-
-| UI Surface / Element | Token Class | Purpose |
-| :--- | :--- | :--- |
-| Page Canvas | `bg-canvas` | Top-level background |
-| Cards & Table Container | `bg-card`, `border-border` | Layer 1 surface elevation |
-| Table Header Row | `bg-muted/60`, `text-muted-foreground` | Header differentiation |
-| Table Row Hover | `hover:bg-muted/30` | Subtle interactive hover |
-| Focus Rings | `focus-visible:ring-2 focus-visible:ring-primary` | Accessible focus state |
-| Pending Status Badge | `bg-warning-bg`, `text-warning-text`, `border-warning/30` | Pending admin clearance |
-| Approved Status Badge | `bg-success-bg`, `text-success-text`, `border-success/30` | Approved & verified handover |
-| Discrepancy Badge | `bg-destructive/15`, `text-destructive`, `border-destructive/30` | Shortage or audit alert |
-| Primary Action Buttons | `bg-primary`, `text-on-primary`, `hover:bg-primary/90` | Main interactive actions |
-| Success Action Buttons | `bg-success`, `text-white`, `hover:bg-success/90` | Approve & clear handover |
-| Destructive Action Buttons | `bg-destructive`, `text-white`, `hover:bg-destructive/90` | Flag discrepancy |
-| Skeleton Loaders | `bg-surface-highlight`, `motion-safe:animate-pulse` | Loading layout skeleton |
-
+- Consumes canonical Tailwind v3 semantic tokens from `frontend/tailwind.config.js`:
+  - Surfaces: `bg-page`, `bg-card`, `bg-overlay`, `bg-input`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`.
+  - Borders & focus: `border-border`, `border-border-input`, `border-primary`, `focus-visible:ring-border-focus`, `focus-visible:ring-focus-ring`.
+  - Text: `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`.
+  - Semantic statuses: `bg-success-bg` / `text-success-text`, `bg-warning-bg` / `text-warning-text`, `bg-danger-bg` / `text-danger-text`, `text-info-text`.
+  - Typography: `text-xs`, `text-sm`, `text-base`.
+- Fixed 7 invalid tokens in `error.tsx` and `not-found.tsx` (`CSS_TOKENS: {}` across entire module).
+- Documented exception: 34 hex color lines exist solely inside standalone HTML print summary, handover voucher, and Excel spreadsheet generators where CSS variables are unavailable.
+- Motion: `motion-safe:animate-pulse`, `motion-safe:transition-colors`.

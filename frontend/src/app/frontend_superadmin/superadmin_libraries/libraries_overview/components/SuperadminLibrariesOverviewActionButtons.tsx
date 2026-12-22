@@ -40,7 +40,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 1. View Details */}
       <button
         type="button"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         aria-label={`View ${library.name}`}
         onClick={(e) => { e.stopPropagation(); onView(library); }}
         title="View Library Details"
@@ -52,7 +52,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 2. Edit Settings */}
       <button
         type="button"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         aria-label={`Edit ${library.name}`}
         onClick={(e) => { e.stopPropagation(); onEdit(library); }}
         title="Edit Library Settings"
@@ -64,7 +64,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 3. Status Toggle (Active / Maintenance) */}
       <button
         type="button"
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-xs active:scale-95 cursor-pointer motion-safe:transition-all shrink-0 ${
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-xs motion-safe:active:scale-95 cursor-pointer motion-safe:transition-all shrink-0 ${
           isActive
             ? 'border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger'
             : 'border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary'
@@ -80,7 +80,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 4. WhatsApp Quick Connect */}
       <button
         type="button"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         aria-label={`Send WhatsApp to ${library.owner}`}
         onClick={(e) => {
           e.stopPropagation();
@@ -107,7 +107,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
         <a
           href={`mailto:${library.email}?subject=${encodeURIComponent(`Smart Library SaaS - Notice for ${library.name}`)}`}
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-85 motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-85 motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           aria-label={`Send email to ${library.owner}`}
           title="Send Email"
         >
@@ -120,7 +120,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 7. Manage Branches */}
       <button
         type="button"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:opacity-85 motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:opacity-85 motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         onClick={(e) => { e.stopPropagation(); onManageBranches(library); }}
         title="Manage Branches"
       >
@@ -130,7 +130,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 8. Configure Manager Modules */}
       <button
         type="button"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-85 motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-85 motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         onClick={(e) => { e.stopPropagation(); onConfigureModules(library); }}
         title="Configure Manager Modules"
       >
@@ -140,7 +140,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {/* 9. Admin Panel Master Switch */}
       <button
         type="button"
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0 ${
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0 ${
           isAdminOn
             ? 'border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary'
             : 'border-border bg-warning-bg text-warning-text hover:opacity-85'
@@ -155,7 +155,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {onImpersonate && (
         <button
           type="button"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           onClick={(e) => { e.stopPropagation(); onImpersonate(library); }}
           title="Login as Library Admin (Impersonate)"
         >
@@ -167,7 +167,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {onDuplicate && (
         <button
           type="button"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           onClick={(e) => { e.stopPropagation(); onDuplicate(library); }}
           title="Duplicate Library Configuration"
         >
@@ -179,7 +179,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
       {onDelete && (
         <button
           type="button"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-all shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           aria-label={`Delete ${library.name}`}
           onClick={(e) => { e.stopPropagation(); onDelete(library); }}
           title="Delete Library"

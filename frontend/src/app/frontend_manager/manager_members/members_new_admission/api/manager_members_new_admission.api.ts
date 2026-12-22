@@ -3,6 +3,7 @@ import {
   ManagerMembersNewAdmissionBranchInfoSchema,
   ManagerMembersNewAdmissionCouponValidationSchema,
   ManagerMembersNewAdmissionCreateResponseSchema,
+  ManagerMembersNewAdmissionEnquiryPrefillSchema,
   ManagerMembersNewAdmissionOptionsSchema,
 } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionApiSchema';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -11,6 +12,7 @@ import type { z } from 'zod';
 type BranchInfoPayload = z.infer<typeof ManagerMembersNewAdmissionBranchInfoSchema>;
 type AdmissionOptionsPayload = z.infer<typeof ManagerMembersNewAdmissionOptionsSchema>;
 export type NewAdmissionCouponValidationPayload = z.infer<typeof ManagerMembersNewAdmissionCouponValidationSchema>;
+export type NewAdmissionEnquiryPrefillPayload = z.infer<typeof ManagerMembersNewAdmissionEnquiryPrefillSchema>;
 type CreateAdmissionPayload = z.infer<typeof ManagerMembersNewAdmissionCreateResponseSchema>;
 
 const HTTP_BAD_GATEWAY = 502;
@@ -42,6 +44,16 @@ export async function fetchManagerNewAdmissionOptions(branchId: string): Promise
   return { ...res, data: parsed.data };
 }
 
+export async function fetchManagerNewAdmissionEnquiryPrefill(
+  enquiryId: string,
+): Promise<ApiResponse<NewAdmissionEnquiryPrefillPayload>> {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_NEW_ADMISSION_API.ENQUIRY_PREFILL(enquiryId), { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersNewAdmissionEnquiryPrefillSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<NewAdmissionEnquiryPrefillPayload>(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
 export async function validateManagerNewAdmissionCoupon(params: {
   branchId: string;
   code: string;
@@ -70,4 +82,38 @@ export async function submitManagerNewAdmission(
   const parsed = ManagerMembersNewAdmissionCreateResponseSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<CreateAdmissionPayload>(res.requestId);
   return { ...res, data: parsed.data };
+}
+
+export async function uploadManagerNewAdmissionPhoto(
+  memberId: string,
+  file: File,
+): Promise<ApiResponse<{ memberId: string; storageKey: string; mimeType: string; sizeBytes: number }>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiFetch<{ memberId: string; storageKey: string; mimeType: string; sizeBytes: number }>(
+    MANAGER_MEMBERS_NEW_ADMISSION_API.UPLOAD_PHOTO(memberId),
+    {
+      method: 'POST',
+      body: formData,
+    },
+  );
+}
+
+export async function uploadManagerNewAdmissionDocument(
+  memberId: string,
+  file: File,
+  meta: { id?: string; type?: string; number?: string },
+): Promise<ApiResponse<{ memberId: string; document: Record<string, string | number> }>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (meta.id) formData.append('id', meta.id);
+  if (meta.type) formData.append('type', meta.type);
+  if (meta.number) formData.append('number', meta.number);
+  return apiFetch<{ memberId: string; document: Record<string, string | number> }>(
+    MANAGER_MEMBERS_NEW_ADMISSION_API.UPLOAD_DOCUMENT(memberId),
+    {
+      method: 'POST',
+      body: formData,
+    },
+  );
 }

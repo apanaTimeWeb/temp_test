@@ -1,0 +1,30 @@
+{
+  "SUPERADMIN_DATA_ARCHIVE_RETENTION": {
+    "error_load": "Failed to load retention rules or archive records. Please retry.",
+    "retry": "Retry",
+    "route_error_title": "Error Loading Archive & Retention",
+    "route_error_desc": "An unexpected error occurred while loading retention policies. Please retry.",
+    "route_error_retry": "Retry Operation",
+    "kpi_archived_records": "Archived Records",
+    "kpi_cold_storage": "Cold Storage",
+    "kpi_active_rules": "Active Rules",
+    "kpi_legal_holds": "Active Legal Holds",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "boundary_rules": "Retention rules table could not be displayed.",
+    "boundary_catalog": "Archive catalog could not be displayed.",
+    "empty_title": "No Archived Records Found",
+    "empty_desc": "No archived cold-storage records match your selected entity or tier filter.",
+    "empty_reset": "Reset Filter Criteria",
+    "not_found_title": "Archived Record Not Found",
+    "not_found_desc": "The requested archive record has been permanently purged or does not exist.",
+    "not_found_back": "Return to Archive Catalog",
+    "toast_rule_updated": "Retention rule policy updated in PostgreSQL",
+    "toast_rule_error": "Failed to update retention rule",
+    "toast_unarchive_success": "Record queued for unarchive restoration",
+    "toast_unarchive_error": "Failed to unarchive record",
+    "toast_hold_applied": "Statutory legal hold applied",
+    "toast_hold_released": "Statutory legal hold released",
+    "toast_hold_error": "Failed to toggle legal hold"
+  }
+}

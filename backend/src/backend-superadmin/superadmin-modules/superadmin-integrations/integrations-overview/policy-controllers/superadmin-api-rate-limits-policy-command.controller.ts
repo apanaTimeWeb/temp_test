@@ -2,6 +2,7 @@
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminApiRateLimitsPolicyCommandController
 
 import { Body, Controller, HttpStatus, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -17,11 +18,11 @@ import { SuperadminApiRateLimitsPolicyRateLimitUpdateRequestDto } from '@/backen
 import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-services/superadmin-api-rate-limits-policy.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - api-rate-limits-policy')
 @Controller([...SUPERADMIN_API_RATE_LIMITS_POLICY_ROUTE_PREFIXES])
-@UseInterceptors(SuperadminIdempotencyInterceptor)
 export class SuperadminApiRateLimitsPolicyCommandController {
   constructor(private readonly service: SuperadminApiRateLimitsPolicyService) {}
 

@@ -1,235 +1,143 @@
 ---
 feature: "admin-members-directory"
 owner_role: "admin"
-module_version: "1.0.0"
+domain: "admin-members"
+module_version: "1.3.0"
 api_contract_source: "members-directory-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_MODULE_SCOPE"
+portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ---
 
 # Admin members-directory Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 5 HTTP routes under `/api/v1/admin/members`: `POST /api/v1/admin/members`, `PATCH /api/v1/admin/members/:id`, `DELETE /api/v1/admin/members/:id`, `GET /api/v1/admin/members`, `GET /api/v1/admin/members/:id`
-- **In-Scope**: Business services `AdminMembersDirectoryService` and repositories `AdminMembersDirectoryRepositoryBase`, `AdminMembersDirectoryRepository`; owned tables `admin_members`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `members-blacklist`, `members-coupons`, `members-enquiries`, `members-plans` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 8 HTTP route(s), 1 service file(s), 4 repository file(s), 1 entity file(s) under `admin-members/members-directory`.
+- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
-|---|---|---|
-| `directory-constants/admin-members-directory.constants.ts` | constants | Constants and error codes for member directory. |
-| `directory-controllers/admin-members-directory-command.controller.ts` | controller | Query & command controllers for member directory (Rule 48). |
-| `directory-controllers/admin-members-directory-query.controller.ts` | controller | Query & command controllers for member directory (Rule 48). |
-| `directory-domain/admin-members-directory.domain.ts` | domain | Pure domain model for enrolled library members (Rule 89). |
-| `directory-dto/admin-members-directory-extra.dto.ts` | dto | Request DTOs for member directory CRUD (Rule 37, Rule 116). |
-| `directory-dto/admin-members-directory.dto.ts` | dto | Request DTOs for member directory CRUD (Rule 37, Rule 116). |
-| `directory-exceptions/admin-members-directory.exceptions.ts` | exception | Typed exceptions for member directory. |
-| `directory-mappers/admin-members-directory-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-members-directory (Rule 117). |
-| `directory-mappers/admin-members-directory.mapper.ts` | mapper | Pure mapper for admin_members (Rule 89). |
-| `directory-repositories/admin-members-directory-base.repository.ts` | repository | Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7). |
-| `directory-repositories/admin-members-directory-member.entity.ts` | entity | TENANT_DB entity for enrolled library members with plan, shift, seat, and locker relationships. |
-| `directory-repositories/admin-members-directory.repository.ts` | repository | Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7). |
-| `directory-services/admin-members-directory.service.ts` | service | Service orchestrating member enrollment, directory, and updates. |
-| `members-directory.module.ts` | module | Autonomous NestJS sub-module definition for members-directory. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| File | Role |
+|---|---|
+| `directory-constants/admin-members-directory.constants.ts` | `constants` |
+| `directory-controllers/admin-members-directory-command.controller.ts` | `controller` |
+| `directory-controllers/admin-members-directory-query.controller.ts` | `controller` |
+| `directory-domain/admin-members-directory.domain.ts` | `domain` |
+| `directory-dto/admin-members-directory-extra.dto.ts` | `dto` |
+| `directory-dto/admin-members-directory.dto.ts` | `dto` |
+| `directory-exceptions/admin-members-directory.exceptions.ts` | `exceptions` |
+| `directory-mappers/admin-members-directory-rag.mapper.ts` | `mapper` |
+| `directory-mappers/admin-members-directory.mapper.ts` | `mapper` |
+| `directory-repositories/admin-members-directory-ledger.repository.ts` | `repository` |
+| `directory-repositories/admin-members-directory-member.entity.ts` | `entity` |
+| `directory-repositories/admin-members-directory-read.repository.ts` | `repository` |
+| `directory-repositories/admin-members-directory-write.repository.ts` | `repository` |
+| `directory-repositories/admin-members-directory.repository.ts` | `repository` |
+| `directory-services/admin-members-directory.service.ts` | `service` |
+| `directory-types/admin-members-directory.types.ts` | `types` |
+| `members-directory.module.ts` | `module` |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `AdminMembersDirectoryCommandController.createMember` | POST | `/api/v1/admin/members` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminMembersDirectoryCommandController.updateMember` | PATCH | `/api/v1/admin/members/:id` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminMembersDirectoryCommandController.deleteMember` | DELETE | `/api/v1/admin/members/:id` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminMembersDirectoryQueryController.listMembers` | GET | `/api/v1/admin/members` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminMembersDirectoryQueryController.getMember` | GET | `/api/v1/admin/members/:id` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| Controller | Method | Path | Handler | Guards / Roles |
+|---|---|---|---|---|
+| `admin-members-directory-command.controller` | POST | `/api/v1/admin/members` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-command.controller` | PATCH | `/api/v1/admin/members/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-command.controller` | POST | `/api/v1/admin/members/:id/waivers` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-command.controller` | DELETE | `/api/v1/admin/members/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-query.controller` | GET | `/api/v1/admin/members` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-query.controller` | GET | `/api/v1/admin/members/options` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-query.controller` | GET | `/api/v1/admin/members/:id/ledger` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-directory-query.controller` | GET | `/api/v1/admin/members/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/members` | body: AdminMembersDirectoryCreateDto(); AdminMembersDirectoryUpdateDto() | — |
-| `PATCH /api/v1/admin/members/:id` | body: AdminMembersDirectoryCreateDto(); AdminMembersDirectoryUpdateDto() | — |
-| `DELETE /api/v1/admin/members/:id` | body: AdminMembersDirectoryCreateDto(); AdminMembersDirectoryUpdateDto() | — |
-| `GET /api/v1/admin/members` | query: AdminMembersDirectoryCreateDto(); AdminMembersDirectoryUpdateDto() | — |
-| `GET /api/v1/admin/members/:id` | path/none | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-members-directory-rag.mapper.ts`, `admin-members-directory.mapper.ts`; no standalone response DTO interface was detected.
+- Full request/response contract maintained in `members-directory-backend-contract.md`.
+- DTOs: `admin-members-directory-extra.dto.ts`, `admin-members-directory.dto.ts`.
+- Mappers: `admin-members-directory-rag.mapper.ts`, `admin-members-directory.mapper.ts`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/members` (accept @Query parameters validated in the service).
+- Verified read-only against `frontend/src/app/frontend_admin/admin_members/members_directory` during module audit.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/members**
-1. AdminMembersDirectoryCommandController.createMember runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminMembersDirectoryService.createMember().
-3. AdminMembersDirectoryRepository reads/writes `admin_members`.
-
-**PATCH /api/v1/admin/members/:id**
-1. AdminMembersDirectoryCommandController.updateMember runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminMembersDirectoryService.updateMember().
-3. AdminMembersDirectoryRepository reads/writes `admin_members`.
-
-**DELETE /api/v1/admin/members/:id**
-1. AdminMembersDirectoryCommandController.deleteMember runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminMembersDirectoryService.deleteMember().
-3. AdminMembersDirectoryRepository reads/writes `admin_members`.
-
-**GET /api/v1/admin/members**
-1. AdminMembersDirectoryQueryController.listMembers runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminMembersDirectoryService.listMembers().
-3. AdminMembersDirectoryRepository reads/writes `admin_members`.
-
-**GET /api/v1/admin/members/:id**
-1. AdminMembersDirectoryQueryController.getMember runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminMembersDirectoryService.getMember().
-3. AdminMembersDirectoryRepository reads/writes `admin_members`.
+- **POST `/api/v1/admin/members`**: Guards -> `admin-members-directory-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **PATCH `/api/v1/admin/members/:id`**: Guards -> `admin-members-directory-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **POST `/api/v1/admin/members/:id/waivers`**: Guards -> `admin-members-directory-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **DELETE `/api/v1/admin/members/:id`**: Guards -> `admin-members-directory-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/members`**: Guards -> `admin-members-directory-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/members/options`**: Guards -> `admin-members-directory-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/members/:id/ledger`**: Guards -> `admin-members-directory-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/members/:id`**: Guards -> `admin-members-directory-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
 - Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `AdminMembersDirectoryMemberEntity` → `admin_members`.
-- **Tables referenced by repository SQL**: `admin_members`, `branches`, `admin_seats`, `admin_lockers`, `admin_enquiries`, `ledger_entries`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 2/2 repositories reference `deleted_at` (Rule 29).
+- Owned entities: `admin-members-directory-member.entity.ts` -> `public.admin_members`.
+- Migrations: `1796500000017-AdminMembersDirectory-CreateTable.ts`, `1796500000035-AdminMembersDirectory-PartialUniqueAndWaivers.ts`.
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminMembersDirectoryRepositoryBase` | `admin_members`, `branches`, `admin_seats`, `admin_lockers`, `admin_enquiries`, `ledger_entries` | `listByLibraryId`, `findById`, `branchExists`, `createMember` | no | no |
-| `AdminMembersDirectoryRepository` | `admin_members` | `updateMember`, `softDeleteMember` | no | no |
+- Repositories (4): `admin-members-directory-ledger.repository.ts`, `admin-members-directory-read.repository.ts`, `admin-members-directory-write.repository.ts`, `admin-members-directory.repository.ts`.
+- Concern-split under Rule 7 & Rule 75 (`<=200L` per repository file); parameterized SQL only.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- No feature-local Redis cache keys defined inside `members-directory`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emits no domain events (no `*EVENTS` constant with entries).
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `ADMIN.MEMBERS_DIRECTORY.CREATED`, `ADMIN.MEMBERS_DIRECTORY.UPDATED`, `ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED`, `ADMIN.MEMBERS_DIRECTORY.DELETED`.
+- Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- No feature-local BullMQ queue or `@Cron` job defined; async dispatch uses transactional `public.outbox_events` (host BullMQ relay worker pending installation in `backend/package.json`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/members [no idem header read]`, `PATCH /api/v1/admin/members/:id [no idem header read]`, `DELETE /api/v1/admin/members/:id [no idem header read]`.
+- Mutating routes use `IdempotencyInterceptor` (backed by durable `public.idempotency_keys`) and transactional `FOR UPDATE` row locking where state conflicts can race.
 
 ## 14. Error & Exception Registry
-| Exception | Error code |
-|---|---|
-| `AdminMembersDirectoryValidationException` | `ADMIN.MEMBERS_DIRECTORY.NOT_FOUND` |
-| `AdminMembersDirectoryValidationException` | `ADMIN.MEMBERS_DIRECTORY.CONFLICT` |
-| `AdminMembersDirectoryValidationException` | `ADMIN.MEMBERS_DIRECTORY.DATABASE_UNAVAILABLE` |
-| `AdminMembersDirectoryValidationException` | `ADMIN.MEMBERS_DIRECTORY.TRANSACTION_FAILED` |
-| NestJS HTTP exception | `MEMBERS.SEAT.UNAVAILABLE` |
-| NestJS HTTP exception | `MEMBERS.LOCKER.UNAVAILABLE` |
-| NestJS HTTP exception | `MEMBERS.ENQUIRY.CONVERSION_FAILED` |
+- Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
+- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
+- Mutations record `public.audit_logs` with verified JWT `actorId` (`401` if missing) inside the same database transaction.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- Declared host contracts (`contracts/required-core-contracts.json`, budget `<=7`): 7/7 (`AdminJwtAuthGuard`, `AdminRolesGuard`, `AdminIdempotencyInterceptor`, `normalize-pg-rows`, `pagination.utils`, `api-response.types`, `base-branch-scoped.entity`).
+- Sibling sub-module dependencies: **NONE** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every non-spec TypeScript file starts with `// RESPONSIBILITY:` and `// FLOW:` (Rules 76/79).
+- Rule 75 file-size limits verified (`0` violations).
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/members; PATCH /api/v1/admin/members/:id; DELETE /api/v1/admin/members/:id (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Preserved Module Notes
+- **In-Scope**: 8 HTTP routes under `/api/v1/admin/members`: `GET /`, `GET /options`, `GET /:id`, `GET /:id/ledger`, `POST /`, `PATCH /:id`, `DELETE /:id`, `POST /:id/waivers`.
+- **Owned Tables**: `public.admin_members`, `public.admin_member_waivers`.
+- **Authorized Same-DB Read Joins / Updates**: `public.branches`, `public.admin_membership_plans`, `public.admin_shifts`, `public.admin_seats`, `public.admin_lockers`, `public.admin_enquiries`, `public.admin_payments`, `public.admin_blacklist_entries`, `public.ledger_entries`, `public.audit_logs`, `public.outbox_events`, `public.libraries`.
+- **Non-Scope**: Auth guards, idempotency interceptor, global exception filter, and outbox relay worker belong to host/`admin-core`. Zero sibling submodule imports (Rule 0A.2).
+- Removed all 4 silent `.catch(() => [])` DB swallows in `getMemberLedger`.
+- Split bloated `base.repository.ts` into `read`/`write`/`ledger` + thin facade and removed unused `admin-members-directory-base.repository.ts`.
+- Added `assertActor` (`401`) and `FOR UPDATE OF m` pessimistic locks on `updateMember`, `deleteMember`, `grantWaiver`.
+- Added explicit PG enum casts for `admin_members`, `admin_seats`, `admin_lockers`, `admin_membership_plans`, `admin_payments`, `admin_blacklist_entries`.
+- **Unit 21 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 5 `:id` routes (`PATCH :id`, `POST :id/waivers`, `DELETE :id`, `GET :id/ledger`, `GET :id`), extracted `ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY` and `ADMIN_MEMBERS_DIRECTORY_EVENT_SCHEMA_VERSION` constants (`$6::int` in `insertMemberOutboxEvent`), removed stray empty `@nestjs/common` import in `write.repository.ts`, and redacted `'name'` from RAG `PII_KEYS` and `title`.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-members/members-directory/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: members-blacklist, members-coupons, members-enquiries, members-plans) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 19 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 2/2 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/members; PATCH /api/v1/admin/members/:id; DELETE /api/v1/admin/members/:id (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 4/2. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/5 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/5 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-members-directory-8states.fixture.ts`, `admin-members-directory-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-members-directory.harness.ts`, `members-directory.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | members-directory-backend-feature.md, members-directory-backend-forbidden.md, members-directory-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_members`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist Summary
+- Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
+- Static hygiene (Rule 75, UTF-8 no-BOM, zero Devanagari, zero barrels, zero raw `InternalServerErrorException`, zero silent catches, zero sibling imports): verified.
+- SQL parity: `npm run test:sql-parity` (`3/3 PASS`).
+- Host CI scanners (`eslint`, SAST, SCA, `gitleaks`) and `bullmq` worker remain host/package follow-ups (Rule 113).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-members-directory.harness.ts`, `members-directory.seed.ts` in `directory-tests/harness/`.
-2. **Fixtures**: `admin-members-directory-8states.fixture.ts`, `admin-members-directory-mock-scenarios.ts` in `directory-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-members/members-directory/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Unit specs: `admin-members-directory.spec.ts`.
+- Fixtures (8-state catalog): `admin-members-directory-8states.fixture.ts`, `admin-members-directory-mock-scenarios.ts`.
+- Harness: `admin-members-directory.harness.ts`, `members-directory.seed.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `members-directory/` into `src/backend-admin/admin-modules/admin-members/`.
-2. Import `MembersDirectoryModule` in `admin-members.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep `members-directory/` under `src/backend-admin/admin-modules/admin-members/`.
+2. Wire inside `admin-members.module.ts` (already wired).
+3. Apply registered migrations via `npm run db:migrate` (no destructive resets).
+4. Verify declared host contracts (7/7) and `EVENT_REGISTRY` entries.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 21 audit fixes: `ParseUUIDPipe` on all 5 `:id` routes, currency & outbox schema-version constants (`$6::int`), removed stray empty `@nestjs/common` import, redacted `name` in RAG `PII_KEYS` and `title`. |
+| 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

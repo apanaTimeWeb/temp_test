@@ -6,6 +6,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+import {
+  isValidBranchWeeklyHolidays,
+  isValidBranchWorkingHours,
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-schedule.utils.js';
 
 import type { BranchOperatingStatus } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 
@@ -22,9 +26,33 @@ export const BranchCreateRequestSchema = z
     managerName: z.string().trim().min(2).max(120),
     managerPhone: z.string().trim().min(10).max(24),
     managerEmail: z.string().trim().email().max(254),
-    openingDate: z.string().trim().min(1).max(32),
-    workingHours: z.string().trim().min(1).max(80),
-    weeklyHolidays: z.string().trim().max(80).optional(),
+    openingDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'openingDate must be YYYY-MM-DD')
+      .refine((v) => {
+        if (v.startsWith('0000-')) return false;
+        const d = new Date(`${v}T00:00:00.000Z`);
+        return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
+      }, 'openingDate must be a valid calendar date'),
+    workingHours: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .refine(
+        isValidBranchWorkingHours,
+        'workingHours must be 24x7 or a valid time range (e.g. "06:00 AM - 10:00 PM" or "06:00 - 22:00")',
+      ),
+    weeklyHolidays: z
+      .string()
+      .trim()
+      .max(80)
+      .refine(
+        isValidBranchWeeklyHolidays,
+        'weeklyHolidays must be "None" or 1–6 unique weekday names (e.g. "Sunday" or "Saturday, Sunday")',
+      )
+      .optional(),
     status: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.STATUSES).default('active'),
     allowedModules: z.array(z.string().trim().min(1)).default(['catalog', 'circulation', 'seats', 'fees']),
   })

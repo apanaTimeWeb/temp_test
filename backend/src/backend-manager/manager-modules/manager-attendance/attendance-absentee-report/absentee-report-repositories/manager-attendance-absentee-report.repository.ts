@@ -1,273 +1,136 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager absentee report and parent notification logging.
-// FLOW: ManagerAttendanceAbsenteeReportService -> ManagerAttendanceAbsenteeReportRepository -> PostgreSQL (manager_member_attendances, admin_members, admin_shifts)
+// RESPONSIBILITY: Concern-split transactional write repository for absentee parent notifications and excused leave (Rules 7, 0G, 41, 95).
+// FLOW: ManagerAttendanceAbsenteeReportService -> ManagerAttendanceAbsenteeReportRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  MANAGER_ABSENTEE_REPORT_DEFAULT_LEAVE_DURATION,
+  MANAGER_ABSENTEE_REPORT_DEFAULT_LEAVE_REASON,
+  ManagerAttendanceRecordStatus,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-constants/manager-attendance-absentee-report.constants.js';
 import { ManagerAttendanceAbsenteeReportNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
+import { ManagerAttendanceAbsenteeReportReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
-import type {
-  ManagerAbsenteeReportQueryDto,
-  SetAbsenteeExcusedLeaveDto,
-} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
+import type { SetAbsenteeExcusedLeaveDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
 
-interface AbsenteeRow {
-  member_id: string;
-  branch_id: string;
-  name: string;
-  member_code: string;
-  shift_name: string | null;
-  consecutive_absent_days: number;
-  last_seen: string | null;
-  parent_phone: string | null;
-  parent_email: string | null;
-  parent_notified: boolean;
-  excused: boolean;
-  leave_reason: string | null;
-  leave_duration: string | null;
+function extractReturning<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  return (Array.isArray(raw[0]) ? raw[0] : raw) as T[];
 }
 
 /**
- * [Scope: TENANT_DB] manager-attendance-absentee-report.repository implementation.
+ * [Scope: TENANT_DB] Transactional writes on public.manager_member_attendances (owner: attendance-daily).
  */
 @Injectable()
 export class ManagerAttendanceAbsenteeReportRepository {
-  async listAbsentees(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerAbsenteeReportQueryDto,
-  ): Promise<ManagerAbsenteeReportRowDomain[]> {
-    const minDays = query.minDays ?? 1;
-    const params: unknown[] = [libraryId, minDays];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE' AND COALESCE(m.consecutive_absent_days, 0) >= $2`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND m.branch_id = $${params.length}::uuid`;
-    }
+  constructor(private readonly readRepository: ManagerAttendanceAbsenteeReportReadRepository) {}
 
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        m.id AS member_id,
-        m.branch_id,
-        m.name,
-        m.member_code,
-        sh.name AS shift_name,
-        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
-        (SELECT MAX(a.attendance_date)::text
-           FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE')) AS last_seen,
-        m.parent_phone,
-        m.email AS parent_email,
-        COALESCE((
-          SELECT a.parent_notified
-            FROM public.manager_member_attendances a
-           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-             AND a.status::text IN ('ABSENT', 'EXCUSED')
-           ORDER BY a.attendance_date DESC LIMIT 1
-        ), false) AS parent_notified,
-        COALESCE((
-          SELECT a.excused
-            FROM public.manager_member_attendances a
-           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-             AND a.status::text IN ('ABSENT', 'EXCUSED')
-           ORDER BY a.attendance_date DESC LIMIT 1
-        ), false) AS excused,
-        (SELECT a.leave_reason
-           FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('ABSENT', 'EXCUSED')
-          ORDER BY a.attendance_date DESC LIMIT 1) AS leave_reason,
-        (SELECT a.leave_duration
-           FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('ABSENT', 'EXCUSED')
-          ORDER BY a.attendance_date DESC LIMIT 1) AS leave_duration
-       FROM public.admin_members m
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY m.consecutive_absent_days DESC, m.name ASC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as AbsenteeRow[];
-
-    return rows.map((r) => ({
-      memberId: r.member_id,
-      branchId: r.branch_id,
-      name: r.name,
-      smartId: r.member_code,
-      shift: r.shift_name ?? 'Full Day',
-      daysAbsent: r.consecutive_absent_days,
-      lastSeen: r.last_seen ?? 'N/A',
-      parentPhone: r.parent_phone,
-      parentEmail: r.parent_email,
-      parentNotified: Boolean(r.parent_notified),
-      excused: Boolean(r.excused),
-      leaveReason: r.leave_reason,
-      leaveDuration: r.leave_duration,
-    }));
-  }
-
-  private async findMemberReportRow(
+  private async lockMember(
     manager: EntityManager,
     libraryId: string,
     memberId: string,
-  ): Promise<ManagerAbsenteeReportRowDomain> {
-    const detailRows = (await manager.query(
-      `SELECT
-        m.id AS member_id,
-        m.branch_id,
-        m.name,
-        m.member_code,
-        sh.name AS shift_name,
-        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
-        (SELECT MAX(a.attendance_date)::text
-           FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE')) AS last_seen,
-        m.parent_phone,
-        m.email AS parent_email,
-        COALESCE((
-          SELECT a.parent_notified
-            FROM public.manager_member_attendances a
-           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-             AND a.status::text IN ('ABSENT', 'EXCUSED')
-           ORDER BY a.attendance_date DESC LIMIT 1
-        ), false) AS parent_notified,
-        COALESCE((
-          SELECT a.excused
-            FROM public.manager_member_attendances a
-           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-             AND a.status::text IN ('ABSENT', 'EXCUSED')
-           ORDER BY a.attendance_date DESC LIMIT 1
-        ), false) AS excused,
-        (SELECT a.leave_reason
-           FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('ABSENT', 'EXCUSED')
-          ORDER BY a.attendance_date DESC LIMIT 1) AS leave_reason,
-        (SELECT a.leave_duration
-           FROM public.manager_member_attendances a
-          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('ABSENT', 'EXCUSED')
-          ORDER BY a.attendance_date DESC LIMIT 1) AS leave_duration
-       FROM public.admin_members m
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
-      [libraryId, memberId],
-    )) as AbsenteeRow[];
-    const r = detailRows[0];
-    if (!r) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found');
-
-    return {
-      memberId: r.member_id,
-      branchId: r.branch_id,
-      name: r.name,
-      smartId: r.member_code,
-      shift: r.shift_name ?? 'Full Day',
-      daysAbsent: r.consecutive_absent_days,
-      lastSeen: r.last_seen ?? 'N/A',
-      parentPhone: r.parent_phone,
-      parentEmail: r.parent_email,
-      parentNotified: Boolean(r.parent_notified),
-      excused: Boolean(r.excused),
-      leaveReason: r.leave_reason,
-      leaveDuration: r.leave_duration,
-    };
+    branchId?: string,
+  ): Promise<{ id: string; branch_id: string }> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id
+         FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, memberId, branchId ?? null],
+    )) as Array<{ id: string; branch_id: string }>;
+    if (!rows[0]) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found in tenant/branch scope.');
+    return rows[0];
   }
 
+  /**
+   * Marks the latest ABSENT/EXCUSED attendance row as parent_notified inside tenant/branch scope, or upserts today's business date row.
+   */
   async notifyParent(
     manager: EntityManager,
     libraryId: string,
     memberId: string,
+    businessDate: string,
+    branchId?: string,
   ): Promise<ManagerAbsenteeReportRowDomain> {
-    const memberRows = (await manager.query(
-      `SELECT id, branch_id FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string }>;
+    const member = await this.lockMember(manager, libraryId, memberId, branchId);
 
-    const member = memberRows[0];
-    if (!member) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found');
-
-    const updRaw = await manager.query(
-      `UPDATE public.manager_member_attendances
-          SET parent_notified = true, updated_at = NOW()
-        WHERE library_id = $1::uuid
-          AND id = (
-            SELECT id FROM public.manager_member_attendances
-             WHERE library_id = $1::uuid AND member_id = $2::uuid
-               AND status::text IN ('ABSENT', 'EXCUSED') AND deleted_at IS NULL
-             ORDER BY attendance_date DESC LIMIT 1
-          )
-        RETURNING id`,
-      [libraryId, memberId],
+    const updated = extractReturning<{ id: string }>(
+      await manager.query(
+        `UPDATE public.manager_member_attendances
+            SET parent_notified = true, updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $3::uuid
+            AND id = (
+              SELECT id FROM public.manager_member_attendances
+               WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid
+                 AND status::text IN ('ABSENT', 'EXCUSED') AND deleted_at IS NULL
+               ORDER BY attendance_date DESC, id DESC LIMIT 1
+            )
+          RETURNING id::text AS id`,
+        [libraryId, memberId, member.branch_id],
+      ),
     );
-    const updated = (Array.isArray(updRaw[0]) ? updRaw[0] : updRaw) as Array<{ id: string }>;
     if (!updated[0]) {
       await manager.query(
         `INSERT INTO public.manager_member_attendances (
            id, library_id, branch_id, member_id, attendance_date, status, parent_notified
-         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, CURRENT_DATE, 'ABSENT', true)
+         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, true)
          ON CONFLICT (library_id, member_id, attendance_date)
          DO UPDATE SET parent_notified = true, updated_at = NOW()`,
-        [randomUUID(), libraryId, member.branch_id, memberId],
+        [randomUUID(), libraryId, member.branch_id, memberId, businessDate, ManagerAttendanceRecordStatus.ABSENT],
       );
     }
 
-    return this.findMemberReportRow(manager, libraryId, memberId);
+    const row = await this.readRepository.findMemberReportRow(manager, libraryId, memberId, member.branch_id);
+    if (!row) throw new ManagerAttendanceAbsenteeReportNotFoundException('Updated absentee member could not be reloaded.');
+    return row;
   }
 
+  /**
+   * Persists or revokes excused leave status with explicit PG enum cast inside tenant/branch scope.
+   */
   async setExcusedLeave(
     manager: EntityManager,
     libraryId: string,
     memberId: string,
     dto: SetAbsenteeExcusedLeaveDto,
+    businessDate: string,
+    branchId?: string,
   ): Promise<ManagerAbsenteeReportRowDomain> {
-    const memberRows = (await manager.query(
-      `SELECT id, branch_id FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string }>;
+    const member = await this.lockMember(manager, libraryId, memberId, branchId);
+    const nextStatus = dto.excused ? ManagerAttendanceRecordStatus.EXCUSED : ManagerAttendanceRecordStatus.ABSENT;
+    const nextReason = dto.excused ? (dto.leaveReason?.trim() || MANAGER_ABSENTEE_REPORT_DEFAULT_LEAVE_REASON) : null;
+    const nextDuration = dto.excused ? (dto.leaveDuration?.trim() || MANAGER_ABSENTEE_REPORT_DEFAULT_LEAVE_DURATION) : null;
 
-    const member = memberRows[0];
-    if (!member) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found');
-
-    const nextStatus = dto.excused ? 'EXCUSED' : 'ABSENT';
-    const nextReason = dto.excused ? (dto.leaveReason?.trim() || 'Authorized Leave') : null;
-    const nextDuration = dto.excused ? (dto.leaveDuration?.trim() || '10 Days') : null;
-
-    const updRaw = await manager.query(
-      `UPDATE public.manager_member_attendances
-          SET excused = $3,
-              leave_reason = $4,
-              leave_duration = $5,
-              status = $6,
-              updated_at = NOW()
-        WHERE library_id = $1::uuid
-          AND id = (
-            SELECT id FROM public.manager_member_attendances
-             WHERE library_id = $1::uuid AND member_id = $2::uuid
-               AND status::text IN ('ABSENT', 'EXCUSED') AND deleted_at IS NULL
-             ORDER BY attendance_date DESC LIMIT 1
-          )
-        RETURNING id`,
-      [libraryId, memberId, dto.excused, nextReason, nextDuration, nextStatus],
+    const updated = extractReturning<{ id: string }>(
+      await manager.query(
+        `UPDATE public.manager_member_attendances
+            SET excused = $3::boolean,
+                leave_reason = $4,
+                leave_duration = $5,
+                status = $6::public.manager_member_attendances_status_enum,
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $7::uuid
+            AND id = (
+              SELECT id FROM public.manager_member_attendances
+               WHERE library_id = $1::uuid AND branch_id = $7::uuid AND member_id = $2::uuid
+                 AND status::text IN ('ABSENT', 'EXCUSED') AND deleted_at IS NULL
+               ORDER BY attendance_date DESC, id DESC LIMIT 1
+            )
+          RETURNING id::text AS id`,
+        [libraryId, memberId, dto.excused, nextReason, nextDuration, nextStatus, member.branch_id],
+      ),
     );
-    const updated = (Array.isArray(updRaw[0]) ? updRaw[0] : updRaw) as Array<{ id: string }>;
     if (!updated[0]) {
       await manager.query(
         `INSERT INTO public.manager_member_attendances (
            id, library_id, branch_id, member_id, attendance_date, status, excused, leave_reason, leave_duration
-         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, CURRENT_DATE, $5, $6, $7, $8)
+         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, $7::boolean, $8, $9)
          ON CONFLICT (library_id, member_id, attendance_date)
          DO UPDATE SET
            status = EXCLUDED.status,
@@ -275,10 +138,12 @@ export class ManagerAttendanceAbsenteeReportRepository {
            leave_reason = EXCLUDED.leave_reason,
            leave_duration = EXCLUDED.leave_duration,
            updated_at = NOW()`,
-        [randomUUID(), libraryId, member.branch_id, memberId, nextStatus, dto.excused, nextReason, nextDuration],
+        [randomUUID(), libraryId, member.branch_id, memberId, businessDate, nextStatus, dto.excused, nextReason, nextDuration],
       );
     }
 
-    return this.findMemberReportRow(manager, libraryId, memberId);
+    const row = await this.readRepository.findMemberReportRow(manager, libraryId, memberId, member.branch_id);
+    if (!row) throw new ManagerAttendanceAbsenteeReportNotFoundException('Updated absentee member could not be reloaded.');
+    return row;
   }
 }

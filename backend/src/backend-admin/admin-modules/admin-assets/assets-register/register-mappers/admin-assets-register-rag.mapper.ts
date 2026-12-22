@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-assets-register (Rule 117).
-// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterQueryController -> admin-assets-register-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with strict PII redaction for admin-assets-register (Rule 117).
+// FLOW: AdminAssetsRegisterQueryController -> admin-assets-register-rag.mapper.ts -> RAG output
 
 export interface AdminAssetsRegisterRagDocument {
   readonly id: string;
@@ -10,7 +10,22 @@ export interface AdminAssetsRegisterRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'vendorContact',
+  'amcVendorContact',
+  'serialNumber',
+  'vendor_contact',
+  'amc_vendor_contact',
+  'serial_number',
 ]);
 
 export function mapAdminAssetsRegisterToRag(item: unknown, index = 0): AdminAssetsRegisterRagDocument {
@@ -19,17 +34,17 @@ export function mapAdminAssetsRegisterToRag(item: unknown, index = 0): AdminAsse
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-assets-register-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `admin-assets-register-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
+    (typeof rec.assetCode === 'string' && rec.assetCode) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
     source: 'admin-assets-register',
     title,
-    summary: 'admin-assets-register record ' + title,
+    summary: `admin-assets-register record ${title}`,
     metadata,
   };
 }

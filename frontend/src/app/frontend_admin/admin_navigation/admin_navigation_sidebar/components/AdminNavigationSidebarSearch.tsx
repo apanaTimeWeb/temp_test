@@ -1,4 +1,5 @@
 'use client';
+// RESPONSIBILITY: Renders the sidebar module search input and collapsed search toggle button.
 
 import { Search,X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -26,12 +27,12 @@ export function AdminNavigationSidebarSearch({
         <button
           type="button"
           onClick={onCollapsedToggle}
-          className="admin-sidebar-search-collapsed-btn min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="admin-sidebar-search-collapsed-btn min-h-11 min-w-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
           title={t('SEARCH_NAVIGATION') ?? 'Search modules'}
           aria-label={t('SEARCH_NAVIGATION') ?? 'Search modules'}
           data-testid="admin-sidebar-search-collapsed-toggle"
         >
-          <Search size={16} strokeWidth={2} />
+          <Search size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     );
@@ -47,8 +48,9 @@ export function AdminNavigationSidebarSearch({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && searchQuery.length > 0) {
               e.preventDefault();
+              e.stopPropagation();
               setSearchQuery('');
             }
           }}
@@ -64,11 +66,11 @@ export function AdminNavigationSidebarSearch({
               setSearchQuery('');
               searchInputRef.current?.focus();
             }}
-            className="admin-sidebar-search-clear min-h-11 min-w-11"
+            className="admin-sidebar-search-clear min-h-11 min-w-11 cursor-pointer"
             data-testid="admin-sidebar-search-clear"
             aria-label={t('CLEAR_SEARCH') ?? 'Clear search'}
           >
-            <X size={13} strokeWidth={2.5} />
+            <X size={13} strokeWidth={2.5} aria-hidden="true" />
           </button>
         )}
       </div>

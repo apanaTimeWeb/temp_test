@@ -1,17 +1,159 @@
-// RESPONSIBILITY: Canonical sanitized errors from Nest guards and controller dispatch.
-import {Catch,HttpException,Logger,type ArgumentsHost,type ExceptionFilter} from '@nestjs/common';
-import {apiFailure} from '@/core/http/services/core-api-error.service.js';
-import {newRequestId} from '@/core/http/services/core-platform-request.service.js';
+// RESPONSIBILITY: Canonical sanitized errors from Nest guards and controller dispatch while preserving safe errorCode, messageKey, and validationErrors.
+import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
+
+import { apiFailure } from '@/core/http/services/core-api-error.service.js';
+import {
+  ensureRequestId,
+  extractActorContext,
+  extractClientIp,
+  hashClientIp,
+  maskClientIp,
+  sanitizeLogPath,
+  type LoggableRequestLike,
+} from '@/core/observability/logger/core-request-log.utils.js';
+
+const SAFE_ERROR_CODE_REGEX = /^[A-Z][A-Z0-9_]{2,63}(\.[A-Z][A-Z0-9_]{0,63}){0,4}$/;
+const SAFE_MESSAGE_KEY_REGEX = /^[a-z0-9_.-]{1,120}$/i;
+
+function defaultErrorCodeForStatus(status: number): string {
+  if (status === 400) return 'VALIDATION.DTO.FAILED';
+  if (status === 401) return 'AUTH.TOKEN.INVALID';
+  if (status === 403) return 'AUTH.PLATFORM.FORBIDDEN';
+  if (status === 404) return 'PLANS.RESOURCE.NOT_FOUND';
+  if (status === 409) return 'HTTP.RESOURCE.CONFLICT';
+  if (status === 413) return 'HTTP.BODY.TOO_LARGE';
+  if (status === 429) return 'RATE_LIMIT.REQUEST.EXCEEDED';
+  return 'SYSTEM.REQUEST.FAILED';
+}
+
+function extractValidationErrors(raw: unknown): ReadonlyArray<{ field: string; message: string }> | null {
+  if (Array.isArray(raw)) {
+    const items = raw
+      .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
+      .slice(0, 25)
+      .map((entry) => ({
+        field: typeof entry.field === 'string' && entry.field.trim() ? entry.field.trim().slice(0, 80) : 'request',
+        message:
+          typeof entry.message === 'string' && entry.message.trim()
+            ? entry.message.trim().slice(0, 200)
+            : 'Invalid value',
+      }));
+    return items.length > 0 ? Object.freeze(items) : null;
+  }
+  return null;
+}
+
+function extractMessageListErrors(rawMessage: unknown): ReadonlyArray<{ field: string; message: string }> | null {
+  if (!Array.isArray(rawMessage)) return null;
+  const items = rawMessage
+    .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+    .slice(0, 25)
+    .map((msg) => {
+      const trimmed = msg.trim().slice(0, 200);
+      const firstWord = trimmed.split(/\s+/)[0] ?? 'request';
+      const field = /^[a-zA-Z0-9_.\[\]]{1,64}$/.test(firstWord) ? firstWord : 'request';
+      return { field, message: trimmed };
+    });
+  return items.length > 0 ? Object.freeze(items) : null;
+}
+
 @Catch()
 export class CoreApiExceptionFilter implements ExceptionFilter {
- private readonly logger=new Logger('ExceptionFilter');
- catch(exception:unknown,host:ArgumentsHost):void{
-  const response=host.switchToHttp().getResponse<{headersSent:boolean;status(code:number):{json(body:unknown):void};setHeader(name:string,value:string):void}>();
-  if(response.headersSent)return;
-  const requestId=newRequestId();let error=exception;
-  if(exception instanceof HttpException){const status=exception.getStatus();error=new Error(status===400?'VALIDATION.DTO.FAILED':status===401?'AUTH.TOKEN.INVALID':status===403?'AUTH.PLATFORM.FORBIDDEN':status===404?'PLANS.RESOURCE.NOT_FOUND':status===409?'HTTP.RESOURCE.CONFLICT':status===429?'RATE_LIMIT.REQUEST.EXCEEDED':status===413?'HTTP.BODY.TOO_LARGE':'SYSTEM.REQUEST.FAILED');}
-  const body=apiFailure(error,requestId);
-  if(body.statusCode>=500){this.logger.error(`[${requestId}] ${exception instanceof Error?exception.message:String(exception)}`,exception instanceof Error?exception.stack:undefined);}
-  response.setHeader('Cache-Control','no-store');response.setHeader('X-Request-Id',requestId);response.status(body.statusCode).json(body);
- }
+  private readonly logger = new Logger('ExceptionFilter');
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const response = host.switchToHttp().getResponse<{
+      headersSent: boolean;
+      status(code: number): { json(body: unknown): void };
+      setHeader(name: string, value: string): void;
+    }>();
+    if (response.headersSent) return;
+
+    const request = host.switchToHttp().getRequest<LoggableRequestLike>();
+    const requestId = ensureRequestId(request, response);
+    let error: unknown = exception;
+    let overrideErrorCode: string | null = null;
+    let overrideValidationErrors: ReadonlyArray<{ field: string; message: string }> | null = null;
+    let overrideMessageKey: string | null = null;
+
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      error = new Error(defaultErrorCodeForStatus(status));
+      const payload = exception.getResponse();
+      if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        const rec = payload as Record<string, unknown>;
+        if (typeof rec.errorCode === 'string' && SAFE_ERROR_CODE_REGEX.test(rec.errorCode)) {
+          overrideErrorCode = rec.errorCode;
+        } else if (typeof rec.message === 'string' && SAFE_ERROR_CODE_REGEX.test(rec.message)) {
+          overrideErrorCode = rec.message;
+        }
+        if (typeof rec.messageKey === 'string' && SAFE_MESSAGE_KEY_REGEX.test(rec.messageKey)) {
+          overrideMessageKey = rec.messageKey;
+        }
+        overrideValidationErrors =
+          extractValidationErrors(rec.validationErrors) ??
+          (status === 400 ? extractMessageListErrors(rec.message) : null);
+      } else if (typeof payload === 'string' && SAFE_ERROR_CODE_REGEX.test(payload)) {
+        overrideErrorCode = payload;
+      }
+    } else if (exception && typeof exception === 'object') {
+      const rec = exception as Record<string, unknown>;
+      const rawStatus =
+        typeof rec.status === 'number'
+          ? rec.status
+          : typeof rec.statusCode === 'number'
+            ? rec.statusCode
+            : null;
+      if (rec.type === 'entity.too.large' || rawStatus === 413) {
+        error = new Error('HTTP.BODY.TOO_LARGE');
+      } else if (rec.type === 'entity.parse.failed') {
+        error = new Error('VALIDATION.DTO.FAILED');
+      }
+    }
+
+    const baseBody = apiFailure(error, requestId);
+    const body =
+      baseBody.statusCode < 500 && (overrideErrorCode || overrideValidationErrors || overrideMessageKey)
+        ? Object.freeze({
+            ...baseBody,
+            ...(overrideErrorCode ? { errorCode: overrideErrorCode } : {}),
+            ...(overrideMessageKey ? { messageKey: overrideMessageKey } : {}),
+            ...(overrideValidationErrors ? { validationErrors: overrideValidationErrors } : {}),
+          })
+        : baseBody;
+
+    const path = sanitizeLogPath(request.originalUrl ?? request.url);
+    const method = request.method ?? 'GET';
+    const ip = extractClientIp(request);
+    const actor = extractActorContext(request);
+    const logMeta = {
+      requestId,
+      method,
+      path,
+      statusCode: body.statusCode,
+      errorCode: body.errorCode,
+      ip: maskClientIp(ip),
+      ipHash: hashClientIp(ip),
+      ...actor,
+    };
+    if (body.statusCode >= 500) {
+      this.logger.error(
+        {
+          event: 'HTTP.UNHANDLED_ERROR',
+          message: `[${requestId}] ${method} ${path} ${body.statusCode} ${body.errorCode}: ${exception instanceof Error ? exception.message : String(exception)}`,
+          ...logMeta,
+        },
+        exception instanceof Error ? exception.stack : undefined,
+      );
+    } else if (body.statusCode === 401 || body.statusCode === 403 || body.statusCode === 429) {
+      this.logger.warn({
+        event: body.statusCode === 429 ? 'RATE_LIMIT.EXCEEDED' : 'SECURITY.ACCESS_DENIED',
+        message: `[${requestId}] ${method} ${path} ${body.statusCode} ${body.errorCode}`,
+        ...logMeta,
+      });
+    }
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Request-Id', requestId);
+    response.status(body.statusCode).json(body);
+  }
 }

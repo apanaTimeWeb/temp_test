@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-lockers-management (Rule 117).
-// FLOW: ManagerLockersManagementCommandController | ManagerLockersManagementQueryController -> manager-lockers-management-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper stripping PII and preserving envelope (Rule 117).
+// FLOW: QueryController -> manager-lockers-management-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerLockersManagementRagDocument {
   readonly id: string;
@@ -10,26 +10,46 @@ export interface ManagerLockersManagementRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'name',
+  'student',
+  'studentName',
+  'smartId',
+  'libraryId',
+  'library_id',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
 ]);
 
-export function mapManagerLockersManagementToRag(item: unknown, index = 0): ManagerLockersManagementRagDocument {
+export function mapManagerLockersManagementToRag(
+  item: unknown,
+  index = 0,
+): ManagerLockersManagementRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-lockers-management-' + String(index);
+  const id = (typeof rec.uuid === 'string' && rec.uuid.trim()) ||
+    (typeof rec.id === 'string' && rec.id.trim()) ||
+    `manager-lockers-management-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.id === 'string' && rec.id.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-lockers-management',
     title,
-    summary: 'manager-lockers-management record ' + title,
+    summary: `manager-lockers-management record ${title}`,
     metadata,
   };
 }

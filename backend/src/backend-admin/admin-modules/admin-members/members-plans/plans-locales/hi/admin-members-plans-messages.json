@@ -1,1 +1,10 @@
-{}
+{
+  "ADMIN": {
+    "MEMBERS_PLANS_LISTED": "Membership plans successfully mil gaye.",
+    "MEMBERS_PLAN_CREATED": "Membership plan successfully ban gaya.",
+    "MEMBERS_PLAN_UPDATED": "Membership plan successfully update ho gaya.",
+    "MEMBERS_PLAN_DELETED": "Membership plan successfully delete ho gaya.",
+    "MEMBERS_PRICING_RULES_RETRIEVED": "Pricing rules successfully mil gaye.",
+    "MEMBERS_PRICING_RULES_SAVED": "Pricing rules successfully save ho gaye."
+  }
+}

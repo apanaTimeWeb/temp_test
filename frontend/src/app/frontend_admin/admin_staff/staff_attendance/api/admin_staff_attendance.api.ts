@@ -55,7 +55,7 @@ export async function regularizeAdminStaffAttendance(
   },
   idempotencyKey: string,
 ) {
-  return apiFetch(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
+  return apiFetch<Record<string, unknown>>(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(body),
@@ -89,7 +89,7 @@ export async function decideAdminStaffLeave(
   status: 'APPROVED' | 'REJECTED',
   idempotencyKey: string,
 ) {
-  return apiFetch(ADMIN_STAFF_ATTENDANCE_API.LEAVE_DECISION(leaveId), {
+  return apiFetch<Record<string, unknown>>(ADMIN_STAFF_ATTENDANCE_API.LEAVE_DECISION(leaveId), {
     method: 'PATCH',
     idempotencyKey,
     body: JSON.stringify({ status }),

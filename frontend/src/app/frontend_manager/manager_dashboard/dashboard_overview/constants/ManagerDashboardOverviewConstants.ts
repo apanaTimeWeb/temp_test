@@ -1,5 +1,5 @@
 export const SEAT_CLASS: Record<string, string> = {
-  available: 'mgr-seat-available',
-  occupied:  'mgr-seat-occupied',
-  expiring:  'mgr-seat-expiring',
+  available: 'bg-success-bg text-success-text border-border hover:border-success',
+  occupied: 'bg-danger-bg text-danger-text border-border hover:border-danger',
+  expiring: 'bg-warning-bg text-warning-text border-border hover:border-warning',
 };

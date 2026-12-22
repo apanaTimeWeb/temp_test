@@ -1,7 +1,21 @@
+// RESPONSIBILITY: Typed API client adapter for admin_seats_management with ApiResponseError metadata preservation.
+
 import { ADMIN_SEATS_MANAGEMENT_API } from '@/app/frontend_admin/admin_seats/seats_management/config/admin_seats_management.url_config';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 
 export type AdminSeatBackendStatus = 'FREE' | 'OCCUPIED' | 'EXPIRING' | 'MAINTENANCE' | 'BROKEN';
+
+function toApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallbackMessage: string,
+): ApiResponseError {
+  return new ApiResponseError(res.message || fallbackMessage, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}
 
 function extractSeatRows(data: unknown): Array<Record<string, unknown>> {
   if (Array.isArray(data)) return data as Array<Record<string, unknown>>;
@@ -26,7 +40,7 @@ export async function fetchAdminSeats(branchId?: string): Promise<Array<Record<s
       method: 'GET',
     });
     if (!res.success) {
-      throw new Error(res.message || 'Failed to load seats');
+      throw toApiError(res, 'Failed to load seats');
     }
     allRows.push(...extractSeatRows(res.data));
     const metaTotalPages =
@@ -55,7 +69,7 @@ export async function createAdminSeat(
     body: JSON.stringify(body),
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to create seat');
+    throw toApiError(res, 'Failed to create seat');
   }
   return res.data;
 }
@@ -77,7 +91,7 @@ export async function updateAdminSeatStatus(
     body: JSON.stringify(body),
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to update seat status');
+    throw toApiError(res, 'Failed to update seat status');
   }
   return res.data;
 }
@@ -88,7 +102,7 @@ export async function deleteAdminSeat(seatId: string, idempotencyKey: string): P
     idempotencyKey,
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to delete seat');
+    throw toApiError(res, 'Failed to delete seat');
   }
   return res.data;
 }

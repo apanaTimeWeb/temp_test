@@ -2,17 +2,17 @@
 // Formatters and client-side export utilities for Usage Reports
 
 import type { UsageReportTableRecord, UsageReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
-export { printUsageReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsPrintUtils';
 
-export function formatUsageNumber(val: number): string {
-  return new Intl.NumberFormat('en-IN').format(val);
+export function formatUsageNumber(val: number, locale = 'en-IN'): string {
+  return new Intl.NumberFormat(locale).format(val);
 }
 
 export function formatStorageSize(megabytes: number): string {
-  if (megabytes < 1024) {
-    return `${megabytes} MB`;
+  const safeMb = Number.isFinite(megabytes) ? Math.max(0, megabytes) : 0;
+  if (safeMb < 1024) {
+    return `${safeMb} MB`;
   }
-  const gigabytes = megabytes / 1024;
+  const gigabytes = safeMb / 1024;
   if (gigabytes < 1024) {
     return `${gigabytes.toFixed(1)} GB`;
   }
@@ -57,6 +57,17 @@ function resolveThemeCssColor(varName: string, fallback: string): string {
   return val || fallback;
 }
 
+function escapeExcelCell(v: unknown): string {
+  const s = String(v ?? '');
+  const formulaSafe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return formulaSafe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 export function exportUsageRecordsAsExcel(records: UsageReportTableRecord[], filename = 'usage_report.xls'): void {
   const headers = ['Library Code', 'Library Name', 'Plan', 'Branch', 'Active Members', 'Storage Used (MB)', 'Storage Formatted', 'API Calls'];
   const rows = records.map((r) => [
@@ -76,8 +87,8 @@ export function exportUsageRecordsAsExcel(records: UsageReportTableRecord[], fil
       <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: ${headerBg}; color: ${headerText}; font-weight: bold; padding: 8px; border: 1px solid ${borderCol}; text-align: left; } td { padding: 6px; border: 1px solid ${borderCol}; } tr:nth-child(even) { background-color: ${zebraBg}; }</style>
     </head>
     <body>
-      <table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <table><thead><tr>${headers.map((h) => `<th scope="col">${escapeExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </body>
     </html>
   `.trim();

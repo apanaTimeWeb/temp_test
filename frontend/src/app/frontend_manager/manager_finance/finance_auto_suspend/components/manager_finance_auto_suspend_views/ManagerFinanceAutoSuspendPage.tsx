@@ -48,20 +48,9 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const [sortField, setSortField] = useState<SuspendSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  const handleRestoreStudent = async (student: SuspendedStudent) => {
-    await restoreStudent(student);
-  };
-
-  const handleSuspendStudent = async (student: SuspendedStudent) => {
-    await suspendStudent(student);
-  };
-
   const shiftLabels: Record<string, string> = {
-    Morning: tManagerUi('shift_morning'),
-    Afternoon: tManagerUi('shift_afternoon'),
-    Evening: tManagerUi('shift_evening'),
-    Night: tManagerUi('shift_night'),
-    'Full Day': tManagerUi('shift_full_day'),
+    Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'),
+    Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day'),
   };
 
   const filtered = useMemo(() => {
@@ -103,20 +92,24 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   }
 
   return (
-    <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
-      <p className="fin-input-hint fin-text-warning hidden" role="status">
-        {tManagerUi('configuration_and_suspended_student_records_are_sample_d_1f1c42')}
-      </p>
-
+    <div
+      className="fin-autosuspend-theme space-y-6"
+      data-testid="manager-finance-auto-suspend-page"
+      data-route-view={_routeQuery.view}
+      data-route-id={_routeQuery.id}
+    >
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
+          role="alert"
+        >
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+            className="min-h-11 px-4 py-1.5 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            Retry
+            {tManagerUi('retry')}
           </button>
         </div>
       )}
@@ -130,11 +123,11 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         }}
         onExportCsv={() => {
           exportAutoSuspendCsv(sortedRows);
-          toast.success('Suspended students list exported to CSV successfully', { id: 'autosuspend-export-csv-success' });
+          toast.success(tManagerUi('toast_export_csv_success'), { id: 'autosuspend-export-csv-success' });
         }}
         onPrint={() => {
           if (typeof window !== 'undefined') window.print();
-          toast.success('Suspension policy report sent to printer / PDF', { id: 'autosuspend-print-success' });
+          toast.success(tManagerUi('toast_print_success'), { id: 'autosuspend-print-success' });
         }}
       />
 
@@ -148,10 +141,10 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         }}
       />
 
-      <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-xs">
+      <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
-            <ShieldAlert size={18} className="text-text-primary" />
+            <ShieldAlert size={18} className="text-text-primary" aria-hidden="true" />
             <span>{tManagerUi('policy_configuration')}</span>
           </div>
           <button
@@ -174,16 +167,14 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <Ban size={18} className="text-danger" />
+              <Ban size={18} className="text-danger-text" aria-hidden="true" />
               <h2 className="text-xl font-bold text-text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
-                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
-                {filtered.length} Active Suspensions
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-border">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true" />
+                {tManagerUi('active_suspensions_count', { count: filtered.length })}
               </span>
             </div>
-            <p className="text-xs text-text-secondary mt-1">
-              Active student accounts currently blocked due to overdue fee payment.
-            </p>
+            <p className="text-xs text-text-secondary mt-1">{tManagerUi('suspended_students_subtitle')}</p>
           </div>
         </div>
 
@@ -200,8 +191,17 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
           onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setOverdueFilter('all'); setPage(0); }}
           onBulkWhatsApp={() => {
             if (filtered.length === 0) return;
-            dispatchBulkSuspendedWhatsApp(filtered);
-            toast.success(`Dispatched WhatsApp suspension notices to ${filtered.length} suspended students`, { id: 'autosuspend-bulk-wa-success' });
+            const result = dispatchBulkSuspendedWhatsApp(filtered, (s) =>
+              tManagerUi('wa_notice_body', {
+                name: s.studentName, smartId: s.smartId, seat: s.seat,
+                shift: shiftLabels[s.shift] ?? s.shift, days: s.daysOverdue,
+              }),
+            );
+            if (!result.opened) {
+              toast.error(tManagerUi('toast_wa_no_valid_phone'), { id: 'autosuspend-bulk-wa-error' });
+              return;
+            }
+            toast.success(tManagerUi('toast_bulk_wa_opened', { name: result.studentName ?? '', skipped: result.skippedNoPhone }), { id: 'autosuspend-bulk-wa-success' });
           }}
         />
 
@@ -218,15 +218,29 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             pageCount={pageCount}
             sortField={sortField}
             sortDirection={sortDirection}
-            onToggleSort={(field) => { setPage(0); setSortDirection((prev) => (sortField === field ? (prev === 'asc' ? 'desc' : 'asc') : 'asc')); setSortField(field); }}
-            onPageSizeChange={(sz) => { setPageSize(sz); setPage(0); }}
+            onToggleSort={(field) => {
+              setPage(0);
+              setSortDirection((prev) => (sortField === field ? (prev === 'asc' ? 'desc' : 'asc') : 'asc'));
+              setSortField(field);
+            }}
+            onPageSizeChange={(sz) => {
+              setPageSize(sz);
+              setPage(0);
+            }}
             onPrevPage={() => setPage((c) => Math.max(0, c - 1))}
             onNextPage={() => setPage((c) => Math.min(pageCount - 1, c + 1))}
             onSendReminder={setSelectedWhatsAppStudent}
-            onRestoreStudent={handleRestoreStudent}
-            onSuspendStudent={handleSuspendStudent}
+            onRestoreStudent={async (student) => {
+              await restoreStudent(student);
+            }}
+            onSuspendStudent={async (student) => {
+              await suspendStudent(student);
+            }}
             isMutating={isRestoring || isSuspending}
-            onTestKioskScan={(s) => { setKioskInitialStudent(s); setIsKioskModalOpen(true); }}
+            onTestKioskScan={(s) => {
+              setKioskInitialStudent(s);
+              setIsKioskModalOpen(true);
+            }}
             remindedStudents={remindedStudents}
             shiftLabels={shiftLabels}
             labels={{

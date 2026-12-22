@@ -1,9 +1,28 @@
+import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { validateSync } from 'class-validator';
 
-import { SuperadminSupportTicketsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
+import { SUPERADMIN_SUPPORT_TICKETS_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-constants/superadmin-support-tickets-constants.js';
+import { SuperadminSupportTicketCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-commands.dto.js';
+import { SuperadminSupportTicketListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-query.dto.js';
+import {
+  SuperadminSupportTicketsConflictException,
+  SuperadminSupportTicketsInternalException,
+  SuperadminSupportTicketsNotFoundException,
+  SuperadminSupportTicketsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
+import { buildSupportTicketsRagContext } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-mappers/superadmin-support-tickets-rag.mapper.js';
+import {
+  buildTicketFilterClause,
+  escapeLikePattern,
+  mapSupportTicketsPgError,
+  parseTicketJson,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.helpers.js';
 import { SuperadminSupportTicketsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.repository.js';
 import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
+import { STUB_SUPPORT_TICKETS_ACTOR } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-tests/fixtures/core-contracts.stub.js';
+import { SUPPORT_TICKETS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-tests/fixtures/superadmin-support-tickets-mock-scenarios.js';
 import type {
   SupportTicketRecord,
   SupportTicketsRepositoryPort,
@@ -122,4 +141,57 @@ test('support-tickets: create, filter/paginate, and transition support tickets c
   assert.equal(transitioned.ticket.status, 'Resolved');
   assert.equal(transitioned.ticket.assignedTo, 'ops-lead-1');
   assert.deepEqual(auditOps, ['create:superadmin-1', 'transition:superadmin-1']);
+});
+
+test('support-tickets: enforces safe helpers, Rule 50 events, no soft-delete resurrection, PII-safe RAG, DTO validators, and 8-state catalog', async () => {
+  for (const evt of Object.values(SUPERADMIN_SUPPORT_TICKETS_EVENTS)) {
+    assert.match(evt, /^[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}$/);
+  }
+  assert.equal(parseTicketJson('{corrupt'), undefined);
+  assert.deepEqual(parseTicketJson('{"ok":true}'), { ok: true });
+  assert.equal(escapeLikePattern('50%_\\x'), '50\\%\\_\\\\x');
+
+  const clause = buildTicketFilterClause({ search: '100%_a', status: 'Open' });
+  assert.match(clause.whereClause, /ESCAPE '\\'/);
+  assert.equal(clause.params[1], '%100\\%\\_a%');
+
+  assert.throws(() => mapSupportTicketsPgError({ code: '22P02' }, 'FB'), SuperadminSupportTicketsValidationException);
+  assert.throws(() => mapSupportTicketsPgError({ code: '23505' }, 'FB'), SuperadminSupportTicketsConflictException);
+  assert.throws(
+    () => mapSupportTicketsPgError({ message: 'SECRET SQL' }, 'FB'),
+    (e: unknown) => e instanceof SuperadminSupportTicketsInternalException && e.getResponse() !== 'SECRET SQL',
+  );
+
+  // Create conflict (no resurrection) & transition not-found (no resurrection)
+  const sample: SupportTicketRecord = {
+    id: 'TKT-001', libraryId: 'lib-1', tenantName: 'Nalanda', category: 'Billing', priority: 'High',
+    subject: 'Billing issue', phone: '+919999999999', email: 'secret@nalanda.edu', contact: 'Owner',
+    status: 'Open', assignedTo: 'agent-1', replies: 0, hasAttachment: false, slaBreach: false,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+  };
+  const txMock = {
+    isInitialized: true,
+    async transaction(fn: (tx: { query: (sql: string) => Promise<unknown[]> }) => Promise<void>) {
+      await fn({ async query(sql: string) { assert.match(sql, /DO NOTHING RETURNING id|deleted_at IS NULL RETURNING id/); return []; } });
+    },
+  };
+  const repo = new SuperadminSupportTicketsSearchRepository(txMock as never);
+  await assert.rejects(() => repo.saveAsync(sample, 'create', STUB_SUPPORT_TICKETS_ACTOR), SuperadminSupportTicketsConflictException);
+  await assert.rejects(() => repo.saveAsync(sample, 'transition', STUB_SUPPORT_TICKETS_ACTOR), SuperadminSupportTicketsNotFoundException);
+
+  const rag = buildSupportTicketsRagContext([sample], 1);
+  assert.doesNotMatch(rag.text, /\+919999999999/);
+  assert.doesNotMatch(rag.text, /secret@nalanda\.edu/);
+  assert.match(rag.text, /Nalanda/);
+
+  const qDto = new SuperadminSupportTicketListQueryDto();
+  qDto.page = 10001;
+  assert.ok(validateSync(qDto).length > 0);
+  const cDto = new SuperadminSupportTicketCreateDto();
+  cDto.libraryId = 'lib-1';
+  cDto.tenantName = 'Nalanda';
+  cDto.subject = 'Valid ticket subject';
+  assert.equal(validateSync(cDto).length, 0);
+
+  assert.equal(Object.keys(SUPPORT_TICKETS_MOCK_SCENARIOS).length, 8);
 });

@@ -9,9 +9,15 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "COMMUNICATION.NOTICE.CREATED",
+    "COMMUNICATION.NOTICE.UPDATED",
+    "COMMUNICATION.NOTICE.BROADCAST",
+    "COMMUNICATION.NOTICE.DELETED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

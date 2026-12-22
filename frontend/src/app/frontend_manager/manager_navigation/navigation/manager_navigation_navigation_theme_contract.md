@@ -65,8 +65,9 @@ This inventory is generated from every `theme(...)` token reference in `componen
 
 ## V2.11 Theme Consumption Audit
 
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
+- `ManagerNavigationNavigationManager_navigation.css` converted from Tailwind v4 (`278` `theme(--...)`, `16` `color-mix()`, `z-index: 1000/1050/999999`) to valid Tailwind v3 `var(--color-*)` tokens and Elevation Law z-index (`30` modal, `40` popover, `50` critical overlay).
+- Preserved all `ShellPrintBoundary` semantic CSS variables (`--mgr-success`, `--mgr-warning`, `--mgr-danger`, `--mgr-info-bg`, `var(--color-purple-text)`).
+- Legacy `mgr-dynamic-width-*` classes retained in the shell stylesheet only for backward compatibility with existing sibling CSS references.
 - Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
 
 

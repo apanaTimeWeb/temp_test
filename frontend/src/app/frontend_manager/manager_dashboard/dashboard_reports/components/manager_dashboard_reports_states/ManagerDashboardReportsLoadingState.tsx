@@ -31,8 +31,8 @@ export function ManagerDashboardReportsLoadingState() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-border bg-card p-6 min-h-64 bg-skeleton-base motion-safe:animate-pulse" />
-        <div className="rounded-xl border border-border bg-card p-6 min-h-64 bg-skeleton-base motion-safe:animate-pulse" />
+        <div className="rounded-xl border border-border p-6 min-h-64 bg-skeleton-base motion-safe:animate-pulse" />
+        <div className="rounded-xl border border-border p-6 min-h-64 bg-skeleton-base motion-safe:animate-pulse" />
       </div>
     </div>
   );

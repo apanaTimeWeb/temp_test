@@ -1,1 +1,5 @@
-{}
+{
+  "SUPPORT.TICKETS.LIST_LOADED": "Support tickets loaded successfully.",
+  "SUPPORT.TICKETS.CREATED": "Support ticket created successfully.",
+  "SUPPORT.TICKETS.TRANSITIONED": "Support ticket transitioned successfully."
+}

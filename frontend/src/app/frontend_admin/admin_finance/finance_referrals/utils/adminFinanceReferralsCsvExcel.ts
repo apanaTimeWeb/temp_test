@@ -1,5 +1,12 @@
 import type { AdminFinanceDemoReferrer } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+function formatLocalReferralsExportDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 function escapeReferralsCsvCell(value: unknown): string {
   const text = String(value ?? '');
@@ -27,7 +34,7 @@ export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoR
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-finance-referral-leaderboard-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `admin-finance-referral-leaderboard-${formatLocalReferralsExportDate()}.csv`;
   link.hidden = true;
   document.body.append(link);
   link.click();
@@ -36,11 +43,16 @@ export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoR
   toast.success(`Exported ${filteredReferrers.length} referral records to CSV`, { id: 'admin-finance-referrals-export-csv' });
 }
 
-function escapeExcelHtml(value: unknown): string {
-  return String(value ?? '')
+export function escapeReferralsExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return safeText
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDemoReferrer[], fallbackBranchName: string) {
@@ -67,15 +79,15 @@ export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDem
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${escapeExcelHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeReferralsExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeReferralsExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-finance-referral-leaderboard-${new Date().toISOString().slice(0, 10)}.xls`;
+  link.download = `admin-finance-referral-leaderboard-${formatLocalReferralsExportDate()}.xls`;
   link.hidden = true;
   document.body.append(link);
   link.click();

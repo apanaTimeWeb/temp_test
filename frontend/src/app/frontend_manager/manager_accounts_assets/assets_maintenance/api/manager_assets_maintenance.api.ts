@@ -1,73 +1,93 @@
+// RESPONSIBILITY: API client for manager assets_maintenance with Zod validation and normalized errors.
 import { MANAGER_ASSETS_MAINTENANCE_API } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/config/manager_assets_maintenance.url_config';
-import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
 import {
+  MANAGER_MAINTENANCE_ERROR_CODES,
+  MANAGER_MAINTENANCE_HTTP_STATUS,
+  MANAGER_MAINTENANCE_LIMITS,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/constants/ManagerAssetsMaintenanceConstants';
+import {
+  ManagerAssetsMaintenanceDeleteSchema,
   ManagerAssetsMaintenanceExportCsvSchema,
   ManagerAssetsMaintenanceItemSchema,
   ManagerAssetsMaintenanceListSchema,
   ManagerMaintenanceAssetsOptionsSchema,
+  type ManagerAssetsMaintenanceDeleteResult,
   type ManagerAssetsMaintenanceExportCsvResult,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceApiSchema';
-import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
+import type {
+  CreateMaintenanceOrderPayload,
+  MaintenanceAssetOption,
+  MaintenanceLogItem,
+  MaintenanceQueryParams,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
+import { ApiResponseError, apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-const HTTP_BAD_GATEWAY = 502;
-
-function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
-  const failure: ApiFailure = {
-    success: false,
-    data: null,
-    message: 'Unexpected response format from assets maintenance service.',
-    errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
-    requestId,
-  };
+function buildFailure<T>(errorCode: string, statusCode: number, requestId: string, message = ''): ApiResponse<T> {
+  const failure: ApiFailure = { success: false, data: null, message, errorCode, statusCode, requestId };
   return failure;
 }
 
-export async function fetchManagerAssetsMaintenance(): Promise<ApiResponse<MaintenanceLogItem[]>> {
-  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.LIST, { method: 'GET' });
-  if (!res.success) return res;
-  const parsed = ManagerAssetsMaintenanceListSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<MaintenanceLogItem[]>(res.requestId);
+function normalizeThrownError<T>(error: unknown): ApiResponse<T> {
+  if (error instanceof ApiResponseError) {
+    return buildFailure<T>(error.errorCode ?? MANAGER_MAINTENANCE_ERROR_CODES.REQUEST_FAILED, error.statusCode ?? 0, error.requestId ?? '');
   }
-  return { ...res, data: parsed.data };
+  const isAbort = error instanceof Error && error.name === 'AbortError';
+  return buildFailure<T>(isAbort ? MANAGER_MAINTENANCE_ERROR_CODES.TIMEOUT : MANAGER_MAINTENANCE_ERROR_CODES.NETWORK_ERROR, 0, '');
 }
 
-export async function fetchManagerMaintenanceAssets(): Promise<
-  ApiResponse<Array<{ id?: string; name: string; category: string; location: string; status: string }>>
-> {
-  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.ASSETS_LIST, { method: 'GET' });
-  if (!res.success) return res;
-  const parsed = ManagerMaintenanceAssetsOptionsSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<Array<{ id?: string; name: string; category: string; location: string; status: string }>>(
-      res.requestId,
-    );
+function buildQuery(params?: MaintenanceQueryParams): string {
+  const search = new URLSearchParams();
+  if (params?.limit) {
+    search.set('limit', String(Math.min(MANAGER_MAINTENANCE_LIMITS.MAX_QUERY_LIMIT, Math.max(1, params.limit))));
   }
-  return { ...res, data: parsed.data };
+  if (params?.page && params.page > 0) search.set('page', String(params.page));
+  if (params?.branchId) search.set('branchId', params.branchId);
+  if (params?.status) search.set('status', params.status);
+  const qs = search.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export async function fetchManagerAssetsMaintenance(params?: MaintenanceQueryParams): Promise<ApiResponse<MaintenanceLogItem[]>> {
+  try {
+    const res = await apiFetch<unknown>(`${MANAGER_ASSETS_MAINTENANCE_API.LIST}${buildQuery(params)}`, { method: 'GET' });
+    if (!res.success) return res;
+    const parsed = ManagerAssetsMaintenanceListSchema.safeParse(res.data);
+    if (!parsed.success) return buildFailure<MaintenanceLogItem[]>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<MaintenanceLogItem[]>(error);
+  }
+}
+
+export async function fetchManagerMaintenanceAssets(params?: MaintenanceQueryParams): Promise<ApiResponse<MaintenanceAssetOption[]>> {
+  try {
+    const res = await apiFetch<unknown>(`${MANAGER_ASSETS_MAINTENANCE_API.ASSETS_LIST}${buildQuery(params)}`, { method: 'GET' });
+    if (!res.success) return res;
+    const parsed = ManagerMaintenanceAssetsOptionsSchema.safeParse(res.data);
+    if (!parsed.success) return buildFailure<MaintenanceAssetOption[]>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<MaintenanceAssetOption[]>(error);
+  }
 }
 
 export async function createManagerAssetsMaintenanceOrder(
-  body: {
-    assetId: string;
-    issue: string;
-    scheduledDate?: string;
-    vendorName?: string;
-    costMinor: number;
-  },
+  body: CreateMaintenanceOrderPayload,
   idempotencyKey: string,
 ): Promise<ApiResponse<MaintenanceLogItem>> {
-  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.CREATE, {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
-  if (!res.success) return res;
-  const parsed = ManagerAssetsMaintenanceItemSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<MaintenanceLogItem>(res.requestId);
+  try {
+    const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.CREATE, {
+      method: 'POST',
+      idempotencyKey,
+      body: JSON.stringify(body),
+    });
+    if (!res.success) return res;
+    const parsed = ManagerAssetsMaintenanceItemSchema.safeParse(res.data);
+    if (!parsed.success) return buildFailure<MaintenanceLogItem>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<MaintenanceLogItem>(error);
   }
-  return { ...res, data: parsed.data };
 }
 
 export async function updateManagerAssetsMaintenanceStatus(
@@ -75,39 +95,49 @@ export async function updateManagerAssetsMaintenanceStatus(
   status: string,
   idempotencyKey: string,
 ): Promise<ApiResponse<MaintenanceLogItem>> {
-  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.UPDATE_STATUS(id), {
-    method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify({ status }),
-  });
-  if (!res.success) return res;
-  const parsed = ManagerAssetsMaintenanceItemSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<MaintenanceLogItem>(res.requestId);
+  try {
+    const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.UPDATE_STATUS(id), {
+      method: 'PATCH',
+      idempotencyKey,
+      body: JSON.stringify({ status }),
+    });
+    if (!res.success) return res;
+    const parsed = ManagerAssetsMaintenanceItemSchema.safeParse(res.data);
+    if (!parsed.success) return buildFailure<MaintenanceLogItem>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<MaintenanceLogItem>(error);
   }
-  return { ...res, data: parsed.data };
 }
 
 export async function deleteManagerAssetsMaintenanceOrder(
   id: string,
   idempotencyKey: string,
-): Promise<ApiResponse<{ id?: string; deleted?: boolean }>> {
-  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.DELETE(id), {
-    method: 'DELETE',
-    idempotencyKey,
-  });
-  if (!res.success) return res;
-  return { ...res, data: (res.data ?? { deleted: true }) as { id?: string; deleted?: boolean } };
+): Promise<ApiResponse<ManagerAssetsMaintenanceDeleteResult>> {
+  try {
+    const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.DELETE(id), {
+      method: 'DELETE',
+      idempotencyKey,
+    });
+    if (!res.success) return res;
+    const parsed = ManagerAssetsMaintenanceDeleteSchema.safeParse(res.data ?? { deleted: true });
+    if (!parsed.success) return buildFailure<ManagerAssetsMaintenanceDeleteResult>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<ManagerAssetsMaintenanceDeleteResult>(error);
+  }
 }
 
-export async function exportManagerAssetsMaintenanceReport(): Promise<
-  ApiResponse<ManagerAssetsMaintenanceExportCsvResult>
-> {
-  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.EXPORT_CSV, { method: 'GET' });
-  if (!res.success) return res;
-  const parsed = ManagerAssetsMaintenanceExportCsvSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerAssetsMaintenanceExportCsvResult>(res.requestId);
+export async function exportManagerAssetsMaintenanceReport(
+  params?: MaintenanceQueryParams,
+): Promise<ApiResponse<ManagerAssetsMaintenanceExportCsvResult>> {
+  try {
+    const res = await apiFetch<unknown>(`${MANAGER_ASSETS_MAINTENANCE_API.EXPORT_CSV}${buildQuery(params)}`, { method: 'GET' });
+    if (!res.success) return res;
+    const parsed = ManagerAssetsMaintenanceExportCsvSchema.safeParse(res.data);
+    if (!parsed.success) return buildFailure<ManagerAssetsMaintenanceExportCsvResult>(MANAGER_MAINTENANCE_ERROR_CODES.INVALID_RESPONSE_SCHEMA, MANAGER_MAINTENANCE_HTTP_STATUS.BAD_GATEWAY, res.requestId);
+    return { ...res, data: parsed.data };
+  } catch (error) {
+    return normalizeThrownError<ManagerAssetsMaintenanceExportCsvResult>(error);
   }
-  return { ...res, data: parsed.data };
 }

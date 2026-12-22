@@ -1,1 +1,8 @@
-{}
+{
+  "messages.policy_retrieved": "MFA policy mil gayi.",
+  "messages.policy_updated": "MFA policy update ho gayi.",
+  "messages.recovery_codes_retrieved": "Emergency recovery codes mil gaye.",
+  "messages.recovery_codes_regenerated": "Naye emergency recovery codes generate ho gaye.",
+  "messages.enrollments_listed": "MFA enrollment records list ho gaye.",
+  "messages.test_auth_dispatched": "MFA verification test-auth challenge record ho gaya."
+}

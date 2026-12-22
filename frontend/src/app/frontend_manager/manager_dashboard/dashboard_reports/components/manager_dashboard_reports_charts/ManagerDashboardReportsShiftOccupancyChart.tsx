@@ -56,7 +56,7 @@ export function ManagerDashboardReportsShiftOccupancyChart({ data }: { data: Man
     <div className="mgr-chart-card">
       <h3 className="mgr-chart-title">{tManagerUi('shift_wise_occupancy')}</h3>
       {data.length === 0 ? (
-        <p className="p-6 text-sm text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
+        <p className="p-6 text-sm text-text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
       ) : (
         <>
           <Chart type="donut" height={260} options={options} series={data.map((item) => item.value)} />

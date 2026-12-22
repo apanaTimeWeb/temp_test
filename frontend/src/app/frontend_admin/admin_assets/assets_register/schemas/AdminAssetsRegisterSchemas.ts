@@ -1,9 +1,9 @@
 // schemas/AdminAssetsRegisterSchemas.ts
 import {
-ADMIN_ASSET_AMC_STATUSES,
-ADMIN_ASSET_CATEGORIES,
-ADMIN_ASSET_STATUSES,
-} from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
+  ADMIN_ASSET_AMC_STATUSES,
+  ADMIN_ASSET_CATEGORIES,
+  ADMIN_ASSET_STATUSES,
+} from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 import { z } from 'zod';
 
 export const AdminAssetCategorySchema = z.enum(ADMIN_ASSET_CATEGORIES);

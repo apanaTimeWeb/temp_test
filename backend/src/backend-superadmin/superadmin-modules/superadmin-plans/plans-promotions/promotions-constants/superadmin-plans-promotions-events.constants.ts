@@ -11,6 +11,7 @@
 export const SUPERADMIN_PLANS_PROMOTIONS_EVENTS = Object.freeze({
   PROMOTION_CREATED: 'PLANS.PROMOTION.CREATED',
   PROMOTION_UPDATED: 'PLANS.PROMOTION.UPDATED',
+  // Reserved future lifecycle events (not currently emitted or registered in core event-registry.constants.ts).
   PROMOTION_REDEEMED: 'PLANS.PROMOTION.REDEEMED',
   PROMOTION_EXPIRED: 'PLANS.PROMOTION.EXPIRED',
 } as const);

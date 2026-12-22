@@ -4,3 +4,4 @@ set -e
 cd "$(dirname "$0")/.."
 npm run typecheck
 npx tsc --noEmit -p tsconfig.json
+npm run test:sql-parity

@@ -3,9 +3,12 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsUUID } from 'class-validator';
 
-import { ADMIN_DASHBOARD_REPORT_RANGES } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
+import {
+  ADMIN_DASHBOARD_REPORT_RANGES,
+  ADMIN_DASHBOARD_REPORTS_FORMAT_VALUES,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
 
 import type { AdminDashboardReportRange } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-domain/admin-dashboard-reports.domain.js';
 
@@ -20,9 +23,8 @@ export class AdminDashboardReportsQueryDto {
   @IsIn(ADMIN_DASHBOARD_REPORT_RANGES)
   range?: AdminDashboardReportRange;
 
-  @ApiPropertyOptional({ example: 'rag' })
+  @ApiPropertyOptional({ enum: ADMIN_DASHBOARD_REPORTS_FORMAT_VALUES, example: 'rag' })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  format?: string;
+  @IsIn(ADMIN_DASHBOARD_REPORTS_FORMAT_VALUES)
+  format?: (typeof ADMIN_DASHBOARD_REPORTS_FORMAT_VALUES)[number];
 }

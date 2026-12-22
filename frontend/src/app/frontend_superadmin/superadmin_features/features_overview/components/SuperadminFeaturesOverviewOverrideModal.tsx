@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Modal dialog for managing Level 3 Account & Branch custom overrides.
 import React, { useState, useEffect } from 'react';
-import { X, KeyRound, AlertTriangle, Trash2, Calendar, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { X, KeyRound, AlertTriangle } from 'lucide-react';
+import SuperadminFeaturesOverviewExistingOverrides from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewExistingOverrides';
 import type {
   ModuleDefinition,
   TenantModuleOverride,
@@ -84,7 +85,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -226,7 +227,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
               aria-describedby={invalidField === 'reason' ? 'override-reason-error' : undefined}
               placeholder="e.g., Granted 30-day trial for marketing campaign or compliance block..."
               rows={2}
-              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger focus:ring-danger' : 'border-border focus:ring-focus-ring'}`}
+              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:ring-focus-ring'}`}
             />
             {invalidField === 'reason' && errorMessage && (
               <p id="override-reason-error" role="alert" className="text-danger-text text-xs mt-1">
@@ -248,40 +249,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             />
           </div>
 
-          {/* Existing Overrides for this module */}
-          {moduleOverrides.length > 0 && (
-            <div className="pt-3 border-t border-border">
-              <h4 className="text-xs font-bold text-text-primary mb-2">
-                Active Exceptions for this Module ({moduleOverrides.length})
-              </h4>
-              <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
-                {moduleOverrides.map((ovr) => (
-                  <div
-                    key={ovr.id}
-                    className="p-3 rounded-xl border border-border bg-surface flex items-center justify-between gap-2 text-xs"
-                  >
-                    <div>
-                      <div className="font-bold text-text-primary">
-                        {ovr.tenantName} {ovr.branchName ? `(${ovr.branchName})` : ''}
-                      </div>
-                      <div className="text-xs text-text-secondary mt-0.5">
-                        Status: <span className="text-warning-text font-bold">{ovr.overrideStatus}</span> • {ovr.reason}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(ovr.id)}
-                      aria-label="Remove Override"
-                      className="p-1.5 rounded-lg text-text-secondary hover:text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
-                      title="Remove Override"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <SuperadminFeaturesOverviewExistingOverrides overrides={moduleOverrides} onDelete={onDelete} />
 
           {/* Action buttons */}
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-border">

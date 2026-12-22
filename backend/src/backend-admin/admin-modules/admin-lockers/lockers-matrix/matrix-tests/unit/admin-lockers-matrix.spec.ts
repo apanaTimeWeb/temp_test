@@ -1,4 +1,5 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-lockers-matrix (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor auth, qualified SQL, row locking, bulk skip, policy, audit, outbox, and RAG redaction.
+// FLOW: node --test -> admin-lockers-matrix.spec.ts -> service/repo/mapper assertions
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,234 +7,163 @@ import assert from 'node:assert/strict';
 import { ADMINLOCKERSMATRIX_8_STATES } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-tests/fixtures/admin-lockers-matrix-8states.fixture.js';
 import { createAdminLockersMatrixHarness } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-tests/harness/admin-lockers-matrix.harness.js';
 import { mapAdminLockersMatrixListToRag } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix-rag.mapper.js';
-import { AdminLockersMatrixMapper } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
+import { escapeLockerLikePattern, formatLockerDateOnly, isValidLockerCalendarDate } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
 import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix.repository.js';
 import { AdminLockersMatrixBulkWriteRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-bulk-write.repository.js';
 import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 import {
   AdminLockersMatrixConflictException,
+  AdminLockersMatrixNotFoundException,
+  AdminLockersMatrixTransactionFailedException,
+  AdminLockersMatrixUnauthorizedException,
   AdminLockersMatrixValidationException,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const LOCKER_ID = '33333333-3333-4333-8333-333333333333';
+const MEMBER_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
+const POLICY_ID = '66666666-6666-4666-8666-666666666666';
+
+function sampleLocker(overrides: Record<string, unknown> = {}) {
+  return {
+    id: LOCKER_ID, library_id: LIB_ID, branch_id: BRANCH_ID, branch_name: 'Central Library',
+    locker_code: 'L-05', status: 'FREE', allotted_by_staff_id: null, allotted_by_manager: null,
+    allotted_member_id: null, student_name: null, smart_id: null, student_phone: null,
+    allotted_date: null, expiry_date: null, key_number: null, seat_number: null,
+    lost_key_reported: false, lost_key_fine_minor: '0',
+    ...overrides,
+  };
+}
+
+function makeDs(queryFn: (sql: string, params?: unknown[]) => Promise<unknown>): DataSource {
+  const manager = { query: queryFn } as unknown as EntityManager;
+  return { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+}
+
 describe('AdminLockersMatrix unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides 8 canonical states, pagination harness, local date formatting, calendar check, and LIKE escaping', () => {
     assert.equal(Object.keys(ADMINLOCKERSMATRIX_8_STATES).length, 8);
-    assert.equal(ADMINLOCKERSMATRIX_8_STATES.empty.total, 0);
+    assert.equal(createAdminLockersMatrixHarness().buildMeta(50, 2, 25).totalPages, 2);
+    assert.equal(formatLockerDateOnly(new Date(2026, 11, 16, 0, 0, 0)), '2026-12-16');
+    assert.equal(isValidLockerCalendarDate('2026-02-28'), true);
+    assert.equal(isValidLockerCalendarDate('2026-02-29'), false);
+    assert.equal(escapeLockerLikePattern('L-1%_\\'), 'L-1\\%\\_\\\\');
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminLockersMatrixHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
-  });
-
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminLockersMatrixListToRag(ADMINLOCKERSMATRIX_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+  it('strips PII keys including studentName, studentPhone, smartId, allottedByManager, and allottedByStaffId in RAG', () => {
+    const rag = mapAdminLockersMatrixListToRag([
+      { id: LOCKER_ID, lockerCode: 'L-05', studentName: 'Ananya Roy', studentPhone: '999', smartId: 'SL-1', allottedByManager: 'Desk', allottedByStaffId: ACTOR_ID, email: 'a@b.c' },
+    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-lockers-matrix');
-    assert.equal('email' in rag[0].metadata, false);
+    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'allottedByManager', 'allottedByStaffId']) {
+      assert.equal(k in rag[0].metadata, false);
+    }
   });
 
-  it('fails closed on missing libraryId, returns paginated meta, and prevents duplicate active locker assignment', async () => {
-    const mockManager = {
-      query: async (sql: string) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '5' }];
-        if (sql.includes('allotted_member_id = $3::uuid')) return [{ id: '99999999-9999-4999-8999-999999999999' }];
-        return [];
-      },
-    } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
-    } as unknown as DataSource;
-    const repo = new AdminLockersMatrixRepository(new AdminLockersMatrixMapper());
-    const service = new AdminLockersMatrixService(mockDs, repo);
-
+  it('lists with ESCAPE backslash and deterministic id tiebreaker', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+      return [sampleLocker({ student_name: 'Ananya Roy', smart_id: 'SL-505', student_phone: '9876543210' })];
+    });
+    const service = new AdminLockersMatrixService(ds, new AdminLockersMatrixRepository());
     await assert.rejects(() => service.listLockers(undefined), AdminLockersMatrixValidationException);
 
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const lockerId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '33333333-3333-4333-8333-333333333333';
-    const res = await service.listLockers(libraryId, undefined, 'FREE', 2, 10, 'L-');
-    assert.equal(res.meta?.total, 5);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-
-    await assert.rejects(
-      () => service.updateLocker(libraryId, lockerId, { status: 'OCCUPIED', allottedMemberId: memberId }),
-      AdminLockersMatrixConflictException,
-    );
+    const res = await service.listLockers(LIB_ID, BRANCH_ID, 'FREE', 1, 50, '50%_key');
+    assert.equal(res.meta?.total, 1);
+    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY l.locker_code ASC, l.id ASC')), true);
+    assert.equal(calls.some((c) => c.params.includes('%50\\%\\_key%')), true);
   });
 
-  it('hydrates student/branch details, strips studentPhone in RAG, clears key metadata on FREE vacate, and persists policy to DB', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const lockerId = '33333333-3333-4333-8333-333333333333';
-    const memberId = '44444444-4444-4444-8444-444444444444';
-    const updates: Array<{ sql: string; params: unknown[] }> = [];
-
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        if (sql.includes('FROM public.admin_lockers l')) {
-          return [{
-            id: lockerId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Central Library',
-            locker_code: 'L-05',
-            status: 'OCCUPIED',
-            allotted_by_staff_id: null,
-            allotted_by_manager: 'Desk Admin',
-            allotted_member_id: memberId,
-            student_name: 'Ananya Roy',
-            smart_id: 'SL-505',
-            student_phone: '9876543210',
-            allotted_date: '2026-04-01',
-            expiry_date: '2026-05-01',
-            key_number: 'KEY-05',
-            seat_number: 'A-10',
-            lost_key_reported: false,
-            lost_key_fine_minor: '0',
-          }];
-        }
-        if (sql.includes('FROM public.branches WHERE')) return [{ id: branchId }];
-        if (sql.includes('UPDATE public.admin_lockers')) {
-          updates.push({ sql, params });
-          return [[{
-            id: lockerId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Central Library',
-            locker_code: 'L-05',
-            status: 'FREE',
-            allotted_by_staff_id: null,
-            allotted_by_manager: null,
-            allotted_member_id: null,
-            student_name: null,
-            smart_id: null,
-            student_phone: null,
-            allotted_date: null,
-            expiry_date: null,
-            key_number: null,
-            seat_number: null,
-            lost_key_reported: false,
-            lost_key_fine_minor: '0',
-          }], 1];
-        }
-        if (sql.includes('UPDATE public.admin_locker_policies')) {
-          return [[], 0];
-        }
-        if (sql.includes('INSERT INTO public.admin_locker_policies')) {
-          return [{
-            id: '55555555-5555-4555-8555-555555555555',
-            library_id: libraryId,
-            branch_id: branchId,
-            monthly_rent_minor: String(params[3]),
-            security_deposit_minor: String(params[4]),
-            lost_key_fee_minor: String(params[5]),
-            late_fee_per_day_minor: String(params[6]),
-            currency: String(params[7]),
-            updated_at: new Date('2026-04-10T10:00:00Z'),
-          }];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
-
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
-    } as unknown as DataSource;
-    const repo = new AdminLockersMatrixRepository(new AdminLockersMatrixMapper());
-    const service = new AdminLockersMatrixService(mockDs, repo);
-
-    const listRes = await service.listLockers(libraryId, branchId, undefined, 1, 100, 'Ananya');
-    assert.equal(listRes.data[0].studentName, 'Ananya Roy');
-    assert.equal(listRes.data[0].branchName, 'Central Library');
-    assert.equal(listRes.data[0].keyNumber, 'KEY-05');
-
-    const rag = mapAdminLockersMatrixListToRag(listRes.data) as Array<{ metadata: Record<string, unknown> }>;
-    assert.equal('studentPhone' in rag[0].metadata, false);
-
-    const vacated = await service.updateLocker(libraryId, lockerId, { status: 'FREE' }, branchId);
-    assert.equal(vacated.data.status, 'FREE');
-    assert.equal(vacated.data.keyNumber, null);
-    assert.equal(updates[0].params[8], true);
-
-    const savedPolicy = await service.upsertPolicy(libraryId, {
-      branchId,
-      monthlyRentMinor: 35000,
-      securityDepositMinor: 75000,
-      lostKeyFeeMinor: 20000,
-      lateFeePerDayMinor: 3000,
-      currency: 'INR',
+  it('enforces 401 actor auth, checks branch, writes qualified RETURNING, audit, and outbox on create', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FROM public.branches WHERE')) return [{ id: BRANCH_ID }];
+      if (sql.includes('INSERT INTO public.admin_lockers')) return [[sampleLocker({ locker_code: 'L-99' })], 1];
+      return [];
     });
-    assert.equal(savedPolicy.data.monthlyRentMinor, '35000');
-    assert.equal(savedPolicy.data.securityDepositMinor, '75000');
+    const service = new AdminLockersMatrixService(ds, new AdminLockersMatrixRepository());
+    await assert.rejects(() => service.createLocker(LIB_ID, { branchId: BRANCH_ID, lockerCode: 'L-99' }), AdminLockersMatrixUnauthorizedException);
+
+    const created = await service.createLocker(LIB_ID, { branchId: BRANCH_ID, lockerCode: 'l-99' }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
+    assert.equal(created.statusCode, 201);
+    assert.equal(calls.some((c) => c.sql.includes('public.admin_lockers.library_id')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.LOCKERS_MATRIX.CREATED') && c.params[5] === 1), true);
   });
 
-  it('bulk generates lockers from X to Y while skipping existing codes and enforcing range bounds', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const mapper = new AdminLockersMatrixMapper();
-    const repo = new AdminLockersMatrixRepository(mapper);
-    const bulkRepo = new AdminLockersMatrixBulkWriteRepository(mapper);
+  it('locks row FOR UPDATE, prevents duplicate active locker (409), validates date order, stamps staffId, and clears on FREE', async () => {
+    let scenario: 'missing' | 'occupied' | 'free' | 'dupMember' = 'missing';
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FOR UPDATE OF l')) {
+        if (scenario === 'missing') return [];
+        if (scenario === 'occupied') return [sampleLocker({ status: 'OCCUPIED' })];
+        return [sampleLocker({ status: 'FREE' })];
+      }
+      if (sql.includes('FROM public.admin_members') && !sql.includes('UPDATE public.admin_lockers')) return [{ id: MEMBER_ID }];
+      if (sql.includes('allotted_member_id = $3::uuid')) return scenario === 'dupMember' ? [{ id: '99999999-9999-4999-8999-999999999999' }] : [];
+      if (sql.includes('UPDATE public.admin_lockers')) return [[sampleLocker({ status: String(params[2]), allotted_by_staff_id: params[13], allotted_member_id: params[3] })], 1];
+      return [];
+    });
+    const service = new AdminLockersMatrixService(ds, new AdminLockersMatrixRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
-    const insertedCodes: string[] = [];
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('locker_code = ANY')) return [{ locker_code: 'L-02' }];
-        if (sql.includes('INSERT INTO public.admin_lockers')) {
-          const rows = [];
-          for (let i = 3; i < params.length; i += 2) {
-            insertedCodes.push(String(params[i]));
-            rows.push({
-              id: String(params[i - 1]),
-              library_id: libraryId,
-              branch_id: branchId,
-              branch_name: 'Main Branch',
-              locker_code: String(params[i]),
-              status: 'FREE',
-              allotted_by_staff_id: null,
-              allotted_by_manager: null,
-              allotted_member_id: null,
-              allotted_date: null,
-              expiry_date: null,
-              key_number: null,
-              seat_number: null,
-              lost_key_reported: false,
-              lost_key_fine_minor: '0',
-            });
-          }
-          return rows;
-        }
-        if (sql.includes('FROM public.branches')) return [{ id: branchId }];
-        return [];
-      },
-    } as unknown as EntityManager;
+    await assert.rejects(() => service.updateLocker(LIB_ID, LOCKER_ID, { status: 'FREE' }, BRANCH_ID, undefined), AdminLockersMatrixUnauthorizedException);
+    await assert.rejects(() => service.updateLocker(LIB_ID, LOCKER_ID, { status: 'OCCUPIED', allottedDate: '2026-05-10', expiryDate: '2026-05-01' }, BRANCH_ID, actor), AdminLockersMatrixValidationException);
+    await assert.rejects(() => service.updateLocker(LIB_ID, LOCKER_ID, { status: 'FREE' }, BRANCH_ID, actor), AdminLockersMatrixNotFoundException);
+    scenario = 'occupied';
+    await assert.rejects(() => service.updateLocker(LIB_ID, LOCKER_ID, { status: 'OCCUPIED', allottedMemberId: MEMBER_ID }, BRANCH_ID, actor), AdminLockersMatrixConflictException);
+    scenario = 'dupMember';
+    await assert.rejects(() => service.updateLocker(LIB_ID, LOCKER_ID, { status: 'OCCUPIED', allottedMemberId: MEMBER_ID }, BRANCH_ID, actor), AdminLockersMatrixConflictException);
 
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
-    } as unknown as DataSource;
+    scenario = 'free';
+    const allotted = await service.updateLocker(LIB_ID, LOCKER_ID, { status: 'OCCUPIED', allottedMemberId: MEMBER_ID }, BRANCH_ID, actor);
+    assert.equal(allotted.data.allottedByStaffId, ACTOR_ID);
+    const vacated = await service.updateLocker(LIB_ID, LOCKER_ID, { status: 'FREE' }, BRANCH_ID, actor);
+    assert.equal(vacated.data.status, 'FREE');
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.LOCKERS_MATRIX.UPDATED')), true);
+  });
 
-    const service = new AdminLockersMatrixService(mockDs, repo, bulkRepo);
-    await assert.rejects(
-      () => service.bulkCreateLockers(libraryId, { branchId, prefix: 'L-', startNumber: 10, endNumber: 5 }),
-      AdminLockersMatrixValidationException,
-    );
+  it('bulk generates lockers skipping existing codes, upserts policy with audit/outbox, and maps PG error codes', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FROM public.branches') && !sql.includes('INSERT INTO public.admin_lockers')) return [{ id: BRANCH_ID }];
+      if (sql.includes('locker_code = ANY')) return [{ locker_code: 'L-02' }];
+      if (sql.includes('INSERT INTO public.admin_lockers')) {
+        const rows = [];
+        for (let i = 2; i < params.length; i += 2) rows.push(sampleLocker({ id: String(params[i]), locker_code: String(params[i + 1]) }));
+        return [rows, rows.length];
+      }
+      if (sql.includes('UPDATE public.admin_locker_policies')) return [[], 0];
+      if (sql.includes('INSERT INTO public.admin_locker_policies')) {
+        return [[{ id: POLICY_ID, library_id: LIB_ID, branch_id: BRANCH_ID, monthly_rent_minor: '35000', security_deposit_minor: '75000', lost_key_fee_minor: '20000', late_fee_per_day_minor: '3000', currency: 'INR', updated_at: new Date('2026-04-10T10:00:00Z') }], 1];
+      }
+      return [];
+    });
+    const service = new AdminLockersMatrixService(ds, new AdminLockersMatrixRepository(), new AdminLockersMatrixBulkWriteRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
-    const bulkRes = await service.bulkCreateLockers(libraryId, { branchId, prefix: 'L-', startNumber: 1, endNumber: 3 });
-    assert.equal(bulkRes.data.totalCreated, 2);
-    assert.deepEqual(bulkRes.data.skippedCodes, ['L-02']);
-    assert.deepEqual(insertedCodes, ['L-01', 'L-03']);
+    await assert.rejects(() => service.bulkCreateLockers(LIB_ID, { branchId: BRANCH_ID, prefix: 'L-', startNumber: 10, endNumber: 5 }, actor), AdminLockersMatrixValidationException);
+    const bulk = await service.bulkCreateLockers(LIB_ID, { branchId: BRANCH_ID, prefix: 'L-', startNumber: 1, endNumber: 3 }, actor);
+    assert.equal(bulk.data.totalCreated, 2);
+    assert.deepEqual(bulk.data.skippedCodes, ['L-02']);
+
+    const policy = await service.upsertPolicy(LIB_ID, { branchId: BRANCH_ID, monthlyRentMinor: 35000, securityDepositMinor: 75000, lostKeyFeeMinor: 20000, lateFeePerDayMinor: 3000, currency: 'INR' }, BRANCH_ID, actor);
+    assert.equal(policy.data.monthlyRentMinor, '35000');
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.LOCKERS_MATRIX.POLICY_UPDATED')), true);
+
+    const repo = new AdminLockersMatrixRepository();
+    await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw { code: '23505' }; }), repo).listLockers(LIB_ID), AdminLockersMatrixConflictException);
+    await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw { code: '22P02' }; }), repo).listLockers(LIB_ID), AdminLockersMatrixValidationException);
+    await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw new Error('boom'); }), repo).listLockers(LIB_ID), AdminLockersMatrixTransactionFailedException);
   });
 });

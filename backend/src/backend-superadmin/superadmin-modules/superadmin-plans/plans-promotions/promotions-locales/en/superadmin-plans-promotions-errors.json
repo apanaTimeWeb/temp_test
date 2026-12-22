@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "notFound": "Promotion was not found.",
+    "conflict": "Promotion was modified concurrently; refresh revision and retry.",
+    "validationFailed": "Request payload or query parameters failed validation.",
+    "transportInvalid": "Promotion wire payload or If-Match header is invalid.",
+    "unauthorized": "Authentication token is missing or invalid.",
+    "forbidden": "You do not have permission to access promotion campaigns.",
+    "idempotencyConflict": "Idempotency key was reused with a different request payload.",
+    "policyDenied": "Promotion change was denied by dependency or currency policy."
+  }
+}

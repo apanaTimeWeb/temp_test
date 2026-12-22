@@ -1,0 +1,134 @@
+// RESPONSIBILITY: Parameterized write SQL queries for admin_lockers, audit_logs, and outbox_events.
+// FLOW: AdminLockersMatrixRepository -> write.repository.ts -> PostgreSQL
+
+import { randomUUID } from 'node:crypto';
+
+import { ADMIN_LOCKERS_MATRIX_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
+import { AdminLockersMatrixTransactionFailedException } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import { mapLockerRow } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type {
+  LockerAuditLogInput,
+  LockerOutboxEventInput,
+  LockerSqlRow,
+  LockerUpdatePatch,
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-types/admin-lockers-matrix.types.js';
+
+export const RETURNING_LOCKER_COLS = `
+  id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+  (SELECT b.name FROM public.branches b WHERE b.id = public.admin_lockers.branch_id AND b.library_id = public.admin_lockers.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
+  locker_code, status::text AS status,
+  allotted_by_staff_id::text AS allotted_by_staff_id, allotted_by_manager,
+  allotted_member_id::text AS allotted_member_id,
+  (SELECT m.name FROM public.admin_members m WHERE m.id = public.admin_lockers.allotted_member_id AND m.library_id = public.admin_lockers.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_name,
+  (SELECT m.member_code FROM public.admin_members m WHERE m.id = public.admin_lockers.allotted_member_id AND m.library_id = public.admin_lockers.library_id AND m.deleted_at IS NULL LIMIT 1) AS smart_id,
+  (SELECT m.phone FROM public.admin_members m WHERE m.id = public.admin_lockers.allotted_member_id AND m.library_id = public.admin_lockers.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_phone,
+  allotted_date, expiry_date, key_number, seat_number, lost_key_reported,
+  lost_key_fine_minor::text AS lost_key_fine_minor`;
+
+export async function insertLockerRecord(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  lockerCode: string,
+): Promise<AdminLockersMatrixDomain> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `INSERT INTO public.admin_lockers (id, library_id, branch_id, locker_code, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, 'FREE'::public.admin_lockers_status_enum, 0)
+       RETURNING ${RETURNING_LOCKER_COLS}`,
+      [randomUUID(), libraryId, branchId, lockerCode],
+    ),
+  ) as LockerSqlRow[];
+  if (!rows[0]) throw new AdminLockersMatrixTransactionFailedException();
+  return mapLockerRow(rows[0]);
+}
+
+export async function hasActiveMemberLocker(
+  manager: EntityManager,
+  libraryId: string,
+  excludeLockerId: string,
+  memberId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_lockers
+      WHERE library_id = $1::uuid AND id <> $2::uuid AND allotted_member_id = $3::uuid
+        AND status::text = 'OCCUPIED' AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, excludeLockerId, memberId],
+  )) as Array<{ id: string }>;
+  return rows.length > 0;
+}
+
+export async function updateLockerRecord(
+  manager: EntityManager,
+  libraryId: string,
+  lockerId: string,
+  patch: LockerUpdatePatch,
+  branchId?: string,
+): Promise<AdminLockersMatrixDomain | null> {
+  const clearAllotment = patch.status === 'FREE';
+  const occupyGuard = patch.status === 'OCCUPIED' ? ` AND status::text <> 'OCCUPIED'` : '';
+  const rows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_lockers
+          SET status = COALESCE($3::public.admin_lockers_status_enum, status),
+              allotted_member_id = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($4::uuid, allotted_member_id) END,
+              allotted_by_staff_id = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($14::uuid, allotted_by_staff_id) END,
+              allotted_by_manager = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($5, allotted_by_manager) END,
+              allotted_date = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($6::date, allotted_date) END,
+              expiry_date = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($7::date, expiry_date) END,
+              key_number = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($10, key_number) END,
+              seat_number = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($11, seat_number) END,
+              lost_key_reported = CASE WHEN $9::boolean THEN false ELSE COALESCE($12::boolean, lost_key_reported) END,
+              lost_key_fine_minor = CASE WHEN $9::boolean THEN 0 ELSE COALESCE($13::bigint, lost_key_fine_minor) END,
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($8::uuid IS NULL OR branch_id = $8::uuid) AND deleted_at IS NULL${occupyGuard}
+        RETURNING ${RETURNING_LOCKER_COLS}`,
+      [
+        libraryId,
+        lockerId,
+        patch.status ?? null,
+        patch.allottedMemberId ?? null,
+        patch.allottedByManager ?? null,
+        patch.allottedDate ?? null,
+        patch.expiryDate ?? null,
+        branchId ?? null,
+        clearAllotment,
+        patch.keyNumber ?? null,
+        patch.seatNumber ?? null,
+        patch.lostKeyReported ?? null,
+        patch.lostKeyFineMinor !== undefined ? String(patch.lostKeyFineMinor) : null,
+        patch.allottedByStaffId ?? null,
+      ],
+    ),
+  ) as LockerSqlRow[];
+  return rows[0] ? mapLockerRow(rows[0]) : null;
+}
+
+export async function insertLockerAuditLog(manager: EntityManager, input: LockerAuditLogInput): Promise<void> {
+  await manager.query(
+    `INSERT INTO public.audit_logs (
+       id, library_id, actor_id, actor_role, operation, occurred_at, outcome,
+       resource_type, resource_id, request_id, old_value, new_value
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', $6, $7, $8::uuid, $9::jsonb, $10::jsonb)`,
+    [randomUUID(), input.libraryId, input.actorId, input.actorRole, input.operation, input.resourceType, input.resourceId, input.requestId, input.oldValue ? JSON.stringify(input.oldValue) : null, input.newValue ? JSON.stringify(input.newValue) : null],
+  );
+}
+
+export async function insertLockerOutboxEvent(manager: EntityManager, input: LockerOutboxEventInput): Promise<void> {
+  const eventId = randomUUID();
+  await manager.query(
+    `INSERT INTO public.outbox_events (
+       id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_LOCKERS_MATRIX_EVENT_SCHEMA_VERSION],
+  );
+}

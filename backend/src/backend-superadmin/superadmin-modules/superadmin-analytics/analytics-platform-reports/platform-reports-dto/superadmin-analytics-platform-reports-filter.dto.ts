@@ -6,14 +6,26 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsISO8601, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 
+import {
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_DATE_RANGES,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_OUTPUT_FORMATS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_PAYMENT_STATUS_FILTERS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_SORT_FIELDS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_SORT_ORDERS,
+  SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_STATUS_FILTERS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-constants/superadmin-analytics-platform-reports-constants.js';
+
+import type {
+  PlatformDateRange,
+  PlatformSortOrder,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-types/superadmin-analytics-platform-reports.types.js';
+
 const UUID_OR_ALL_REGEX = /^(ALL|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
 
 /**
  * Filter DTO for superadmin platform analytics report queries.
- * Intent: Validate optional libraryId, dateRange/ISO-8601 date range, table pagination/sorting, and RAG projection format.
- * Edge Cases: Rejects unknown properties via SuperadminValidationPipe (forbidNonWhitelisted); accepts 'ALL' sentinel for UI dropdowns.
- * Side Effects: None.
- * AI Notes: Local WET DTO for analytics-platform-reports.
+ * AI Notes: Local WET DTO; enforces allowlists and bounds matching frontend filter controls.
  */
 export class SuperadminAnalyticsPlatformReportsFilterDto {
   @ApiPropertyOptional({ description: 'Optional UUIDv4 library tenant filter or ALL' })
@@ -22,76 +34,69 @@ export class SuperadminAnalyticsPlatformReportsFilterDto {
   @Matches(UUID_OR_ALL_REGEX, { message: 'libraryId must be a valid UUIDv4 or ALL' })
   libraryId?: string;
 
-  @ApiPropertyOptional({ description: 'Optional branch filter or ALL' })
+  @ApiPropertyOptional({ description: 'Optional city/branch filter or ALL' })
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.MAX_BRANCH_TEXT_LENGTH)
   branchId?: string;
 
   @ApiPropertyOptional({ description: 'Optional plan name filter or ALL' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.MAX_FILTER_TEXT_LENGTH)
   plan?: string;
 
-  @ApiPropertyOptional({ description: 'Optional account status filter', enum: ['ALL', 'ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED', 'TRIAL', 'DRAFT', 'MAINTENANCE'] })
+  @ApiPropertyOptional({ description: 'Optional account status filter', enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_STATUS_FILTERS })
   @IsOptional()
-  @IsIn(['ALL', 'ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED', 'TRIAL', 'DRAFT', 'MAINTENANCE'])
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_STATUS_FILTERS)
   status?: string;
 
   @ApiPropertyOptional({ description: 'Optional admin filter or ALL' })
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.MAX_BRANCH_TEXT_LENGTH)
   adminId?: string;
 
-  @ApiPropertyOptional({ description: 'Optional payment status filter', enum: ['ALL', 'PAID', 'PENDING', 'FAILED', 'OVERDUE'] })
+  @ApiPropertyOptional({ description: 'Optional payment status filter', enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_PAYMENT_STATUS_FILTERS })
   @IsOptional()
-  @IsIn(['ALL', 'PAID', 'PENDING', 'FAILED', 'OVERDUE'])
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_PAYMENT_STATUS_FILTERS)
   paymentStatus?: string;
 
-  @ApiPropertyOptional({
-    description: 'Preset date range selector',
-    enum: ['today', 'last_7_days', 'last_30_days', 'last_90_days', 'this_year', 'all_time'],
-  })
+  @ApiPropertyOptional({ description: 'Preset date range selector', enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_DATE_RANGES })
   @IsOptional()
-  @IsIn(['today', 'last_7_days', 'last_30_days', 'last_90_days', 'this_year', 'all_time'])
-  dateRange?: 'today' | 'last_7_days' | 'last_30_days' | 'last_90_days' | 'this_year' | 'all_time';
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_DATE_RANGES)
+  dateRange?: PlatformDateRange;
 
-  @ApiPropertyOptional({ description: 'Search query by library name, code, city, or owner email' })
+  @ApiPropertyOptional({ description: 'Search query by library name, code, city, or contact email' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.MAX_SEARCH_LENGTH)
   searchQuery?: string;
 
-  @ApiPropertyOptional({ description: '1-based page number', default: 1 })
+  @ApiPropertyOptional({ description: '1-based page number', default: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.DEFAULT_PAGE })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number = 1;
+  page?: number = SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.DEFAULT_PAGE;
 
-  @ApiPropertyOptional({ description: 'Page size (1..100)', default: 10 })
+  @ApiPropertyOptional({ description: 'Page size (1..100)', default: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.DEFAULT_LIMIT })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
-  limit?: number = 10;
+  @Max(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.MAX_LIMIT)
+  limit?: number = SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_LIMITS.DEFAULT_LIMIT;
 
-  @ApiPropertyOptional({
-    description: 'Sort column',
-    enum: ['createdDate', 'libraryName', 'libraryCode', 'status', 'lastActiveDate'],
-    default: 'createdDate',
-  })
+  @ApiPropertyOptional({ description: 'Sort column', enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_SORT_FIELDS, default: 'createdDate' })
   @IsOptional()
-  @IsIn(['createdDate', 'libraryName', 'libraryCode', 'status', 'lastActiveDate'])
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_SORT_FIELDS)
   sortBy?: string = 'createdDate';
 
-  @ApiPropertyOptional({ description: 'Sort direction', enum: ['asc', 'desc'], default: 'desc' })
+  @ApiPropertyOptional({ description: 'Sort direction', enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_SORT_ORDERS, default: 'desc' })
   @IsOptional()
-  @IsIn(['asc', 'desc'])
-  sortOrder?: 'asc' | 'desc' = 'desc';
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_SORT_ORDERS)
+  sortOrder?: PlatformSortOrder = 'desc';
 
   @ApiPropertyOptional({ description: 'Inclusive ISO-8601 start timestamp filter', format: 'date-time' })
   @IsOptional()
@@ -103,8 +108,8 @@ export class SuperadminAnalyticsPlatformReportsFilterDto {
   @IsISO8601()
   endDate?: string;
 
-  @ApiPropertyOptional({ description: 'Output format projection', enum: ['json', 'rag'], default: 'json' })
+  @ApiPropertyOptional({ description: 'Output format projection', enum: SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_OUTPUT_FORMATS, default: 'json' })
   @IsOptional()
-  @IsIn(['json', 'rag'])
+  @IsIn(SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_OUTPUT_FORMATS)
   format?: 'json' | 'rag' = 'json';
 }

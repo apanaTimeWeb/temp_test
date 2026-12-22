@@ -222,7 +222,10 @@
     "KPI_CONVERSIONS": "{range} conversions",
     "KPI_EARNED_DESC": "Earned by advocates",
     "KPI_ADVOCATES": "Advocates",
-    "KPI_PROMOTERS": "Enrolled promoters"
+    "KPI_PROMOTERS": "Enrolled promoters",
+    "LOADING_REFERRALS": "Loading referral rewards ledger...",
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   },
   "ADMIN_FINANCE_LATE_FEES": {
     "LIVE_UNAVAILABLE": "Live late-fee policy and overdue records are not connected. Sample data is hidden; policy changes are disabled.",

@@ -1,14 +1,16 @@
 'use client';
 // DATA FLOW: AdminFinanceRefundsPage -> useAdminFinanceRefundMutations -> admin_finance_refunds_api -> backend.
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 import { ADMIN_FINANCE_REFUNDS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds.query_keys';
 import { updateAdminFinanceRefundStatus } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
 import type { RefundDisbursementPayload } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundDisburseModal';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
+import { resolveAdminFinanceRefundsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/resolveAdminFinanceRefundsErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
+import { toast } from '@/lib/toast';
 
 interface UpdateRefundVars {
   idStr: string;
@@ -17,6 +19,7 @@ interface UpdateRefundVars {
 }
 
 export function useAdminFinanceRefundMutations() {
+  const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   const queryClient = useQueryClient();
   const [statusOverrides, setStatusOverrides] = useState<Record<string, AdminFinanceRefund['status']>>({});
   const [refundDetailsOverrides, setRefundDetailsOverrides] = useState<Record<string, Partial<AdminFinanceRefund>>>({});
@@ -29,6 +32,13 @@ export function useAdminFinanceRefundMutations() {
     return intentKeyRef.current.key;
   };
 
+  const resolveError = (err: unknown, fallback: string) =>
+    resolveAdminFinanceRefundsErrorMessage(err, {
+      network: t('REFUND_ERROR_NETWORK'),
+      timeout: t('REFUND_ERROR_TIMEOUT'),
+      generic: fallback,
+    });
+
   const statusMutation = useMutation({
     mutationFn: ({ idStr, payload, idempotencyKey }: UpdateRefundVars) =>
       updateAdminFinanceRefundStatus(idStr, payload, idempotencyKey),
@@ -39,6 +49,7 @@ export function useAdminFinanceRefundMutations() {
   });
 
   const handleApproveRefund = (refund: AdminFinanceRefund) => {
+    if (statusMutation.isPending) return;
     const idStr = String(refund.id);
     const idempotencyKey = getIntentKey(`APPROVE:${idStr}`);
     statusMutation.mutate(
@@ -46,16 +57,17 @@ export function useAdminFinanceRefundMutations() {
       {
         onSuccess: () => {
           setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
-          toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
+          toast.success(t('REFUND_APPROVE_SUCCESS', { name: refund.studentName }), { id: 'refund-approve-success' });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to approve refund', { id: 'refund-approve-error' });
+          toast.error(resolveError(err, t('REFUND_APPROVE_ERROR')), { id: 'refund-approve-error' });
         },
       },
     );
   };
 
   const handleRejectRefund = (refund: AdminFinanceRefund) => {
+    if (statusMutation.isPending) return;
     const idStr = String(refund.id);
     const idempotencyKey = getIntentKey(`REJECT:${idStr}`);
     statusMutation.mutate(
@@ -63,10 +75,10 @@ export function useAdminFinanceRefundMutations() {
       {
         onSuccess: () => {
           setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
-          toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
+          toast.info(t('REFUND_REJECT_SUCCESS', { name: refund.studentName }), { id: 'refund-reject-info' });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to reject refund', { id: 'refund-reject-error' });
+          toast.error(resolveError(err, t('REFUND_REJECT_ERROR')), { id: 'refund-reject-error' });
         },
       },
     );
@@ -77,8 +89,16 @@ export function useAdminFinanceRefundMutations() {
     payload: RefundDisbursementPayload,
     onConfirmed?: () => void,
   ) => {
+    if (statusMutation.isPending) return;
     const idStr = String(refundId);
-    const idempotencyKey = getIntentKey(`DISBURSE:${idStr}:${payload.transactionUtr ?? ''}`);
+    const idempotencyKey = getIntentKey(
+      JSON.stringify({
+        op: 'DISBURSE',
+        idStr,
+        paymentMethod: payload.paymentMethod,
+        transactionUtr: payload.transactionUtr ?? '',
+      }),
+    );
     const applyDisbursed = () => {
       setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
       setRefundDetailsOverrides((prev) => ({
@@ -99,14 +119,21 @@ export function useAdminFinanceRefundMutations() {
       {
         onSuccess: () => {
           applyDisbursed();
-          toast.success('Refund disbursement recorded.', { id: 'refund-disburse-success' });
+          toast.success(t('REFUND_DISBURSE_SUCCESS'), { id: 'refund-disburse-success' });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to disburse refund', { id: 'refund-disburse-error' });
+          toast.error(resolveError(err, t('REFUND_DISBURSE_ERROR')), { id: 'refund-disburse-error' });
         },
       },
     );
   };
 
-  return { statusOverrides, refundDetailsOverrides, handleApproveRefund, handleRejectRefund, handleConfirmDisburse };
+  return {
+    statusOverrides,
+    refundDetailsOverrides,
+    isMutating: statusMutation.isPending,
+    handleApproveRefund,
+    handleRejectRefund,
+    handleConfirmDisburse,
+  };
 }

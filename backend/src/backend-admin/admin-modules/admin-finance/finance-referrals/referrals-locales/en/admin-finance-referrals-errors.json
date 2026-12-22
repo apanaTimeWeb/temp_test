@@ -1,1 +1,8 @@
-{}
+{
+  "errors.admin_finance_referrals.unauthorized": "Authentication is required to create referrals or issue payout vouchers.",
+  "errors.admin_finance_referrals.validationFailed": "Please check the referral details and date range, then try again.",
+  "errors.admin_finance_referrals.notFound": "Referral account or member was not found.",
+  "errors.admin_finance_referrals.conflict": "Insufficient referral balance or duplicate conflict.",
+  "errors.admin_finance_referrals.databaseUnavailable": "Referrals service is temporarily unavailable.",
+  "errors.admin_finance_referrals.transactionFailed": "Could not complete the referral request. Please try again."
+}

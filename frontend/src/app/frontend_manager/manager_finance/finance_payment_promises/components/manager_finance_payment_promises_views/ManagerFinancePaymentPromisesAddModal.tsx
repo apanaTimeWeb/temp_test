@@ -3,9 +3,11 @@
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
-import React,{ useEffect,useMemo,useRef,useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 export interface ManagerFinancePaymentPromisesAddModalProps {
   isOpen: boolean;
@@ -25,14 +27,23 @@ export function ManagerFinancePaymentPromisesAddModal({
   studentCandidates = [],
 }: ManagerFinancePaymentPromisesAddModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const studentLabelId = useId();
+  const studentSelectId = useId();
+  const studentErrId = useId();
+  const amountId = useId();
+  const amountErrId = useId();
+  const dateId = useId();
+  const dateErrId = useId();
+  const remarksId = useId();
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
-  const [amount, setAmount] = useState('1500');
+  const [amount, setAmount] = useState('');
   const [expectedDate, setExpectedDate] = useState(() => {
     const nextWeek = new Date();
     nextWeek.setDate(nextWeek.getDate() + 7);
-    return nextWeek.toISOString().slice(0, 10);
+    return formatPaymentPromisesLocalIsoDate(nextWeek);
   });
   const [remarks, setRemarks] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ student?: string; amount?: string; date?: string }>({});
@@ -97,9 +108,13 @@ export function ManagerFinancePaymentPromisesAddModal({
       return;
     }
 
-    const sanitizedRupees = Math.max(1, Math.round(Number(amount)) || 1000);
+    const sanitizedRupees = Math.round(Number(amount));
+    if (!Number.isFinite(sanitizedRupees) || sanitizedRupees <= 0) {
+      toast.error('Please enter a valid promised amount greater than 0.', { id: 'payment-promise-bad-amount' });
+      return;
+    }
     const sanitizedAmountMinor = sanitizedRupees * 100;
-    const normalizedExpectedDate = expectedDate || new Date().toISOString().slice(0, 10);
+    const normalizedExpectedDate = expectedDate || formatPaymentPromisesLocalIsoDate();
     const trimmedRemarks = remarks.trim() || undefined;
 
     if (onCreatePromise && selectedStudentId) {
@@ -138,10 +153,10 @@ export function ManagerFinancePaymentPromisesAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="add-promise-modal-title"
+      aria-labelledby={titleId}
     >
       <div
         ref={dialogRef}
@@ -150,17 +165,17 @@ export function ManagerFinancePaymentPromisesAddModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center">
               <Plus size={18} />
             </div>
-            <h2 id="add-promise-modal-title" className="text-base font-bold text-text-primary">
+            <h2 id={titleId} className="text-base font-bold text-text-primary">
               Record Payment Commitment
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -169,11 +184,11 @@ export function ManagerFinancePaymentPromisesAddModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label id="select-student-label" className="text-xs font-semibold text-text-primary block mb-1">
+            <label id={studentLabelId} className="text-xs font-semibold text-text-primary block mb-1">
               Select Student *
             </label>
             <SearchableCombobox
-              id="promise-student-select"
+              id={studentSelectId}
               options={studentOptions}
               value={selectedStudentId}
               onChange={handleSelectStudent}
@@ -181,10 +196,10 @@ export function ManagerFinancePaymentPromisesAddModal({
               searchPlaceholder="Type name or LIB-ID..."
               aria-label="Select student for payment promise"
               aria-invalid={Boolean(fieldErrors.student)}
-              aria-describedby={fieldErrors.student ? 'add-student-error' : undefined}
+              aria-describedby={fieldErrors.student ? studentErrId : undefined}
             />
             {fieldErrors.student && (
-              <p id="add-student-error" role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
+              <p id={studentErrId} role="alert" className="text-xs text-danger-text mt-1 flex items-center gap-1">
                 <AlertCircle size={11} /> {fieldErrors.student}
               </p>
             )}
@@ -192,19 +207,19 @@ export function ManagerFinancePaymentPromisesAddModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="add-promised-amount" className="text-xs font-semibold text-text-primary block mb-1">
+              <label htmlFor={amountId} className="text-xs font-semibold text-text-primary block mb-1">
                 Promised Amount (INR) *
               </label>
               <div className="relative">
                 <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
-                  id="add-promised-amount"
+                  id={amountId}
                   name="promisedAmount"
                   type="number"
                   required
                   min="1"
                   aria-invalid={Boolean(fieldErrors.amount)}
-                  aria-describedby={fieldErrors.amount ? 'add-amount-error' : undefined}
+                  aria-describedby={fieldErrors.amount ? amountErrId : undefined}
                   className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                   value={amount}
                   onChange={(e) => {
@@ -214,22 +229,22 @@ export function ManagerFinancePaymentPromisesAddModal({
                 />
               </div>
               {fieldErrors.amount && (
-                <p id="add-amount-error" role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
+                <p id={amountErrId} role="alert" className="text-xs text-danger-text mt-1 flex items-center gap-1">
                   <AlertCircle size={11} /> {fieldErrors.amount}
                 </p>
               )}
             </div>
             <div>
-              <label htmlFor="add-expected-date" className="text-xs font-semibold text-text-primary block mb-1">
+              <label htmlFor={dateId} className="text-xs font-semibold text-text-primary block mb-1">
                 Expected Date *
               </label>
               <input
-                id="add-expected-date"
+                id={dateId}
                 name="expectedDate"
                 type="date"
                 required
                 aria-invalid={Boolean(fieldErrors.date)}
-                aria-describedby={fieldErrors.date ? 'add-date-error' : undefined}
+                aria-describedby={fieldErrors.date ? dateErrId : undefined}
                 className="mgr-input text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                 value={expectedDate}
                 onChange={(e) => {
@@ -238,7 +253,7 @@ export function ManagerFinancePaymentPromisesAddModal({
                 }}
               />
               {fieldErrors.date && (
-                <p id="add-date-error" role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
+                <p id={dateErrId} role="alert" className="text-xs text-danger-text mt-1 flex items-center gap-1">
                   <AlertCircle size={11} /> {fieldErrors.date}
                 </p>
               )}
@@ -246,11 +261,11 @@ export function ManagerFinancePaymentPromisesAddModal({
           </div>
 
           <div>
-            <label htmlFor="add-remarks" className="text-xs font-semibold text-text-primary block mb-1">
+            <label htmlFor={remarksId} className="text-xs font-semibold text-text-primary block mb-1">
               Reason / Remarks <span className="font-normal text-xs text-text-secondary">(Optional)</span>
             </label>
             <textarea maxLength={1000}
-              id="add-remarks"
+              id={remarksId}
               name="remarks"
               rows={2}
               className="mgr-input text-xs resize-none w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -264,14 +279,14 @@ export function ManagerFinancePaymentPromisesAddModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !studentName.trim() || !amount.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <CheckCircle size={14} /> {isSubmitting ? 'Saving...' : 'Record Commitment'}
             </button>

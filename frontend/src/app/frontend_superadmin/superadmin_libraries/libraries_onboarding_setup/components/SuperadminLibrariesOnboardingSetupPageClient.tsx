@@ -31,7 +31,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
 
   return (
     <div className="sa-wizard-shell w-full max-w-full min-w-0 space-y-6 pb-12">
-      <p className="sr-only" role="status">{tCopy("COPY.SETUP_WIZARD_IS_PREVIEW_ONLY_UNTIL_A_VERIFIED_SETUP_PERSISTENCE_API_IS_SUPPLIED")}</p>
+      <p className="sr-only" role="status">Onboarding setup wizard connected to backend persistence.</p>
 
       {/* Skip confirmation modal */}
       {showSkipModal && (

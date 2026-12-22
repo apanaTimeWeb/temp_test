@@ -1,186 +1,81 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager finance auto-suspend queue, suspend, and reinstate actions.
-// FLOW: ManagerFinanceAutoSuspendService -> ManagerFinanceAutoSuspendRepository -> PostgreSQL (admin_members, admin_seats, admin_auto_suspend_rules, manager_seat_allocation_history)
+// RESPONSIBILITY: Parameterized SQL write repository for member suspension & reinstatement with locks, live PG enums, audit logs, and registered outbox events.
+// FLOW: service -> ManagerFinanceAutoSuspendRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerFinanceAutoSuspendNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+import { MANAGER_AUTO_SUSPEND_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
+import {
+  ManagerFinanceAutoSuspendForbiddenException,
+  ManagerFinanceAutoSuspendNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
+import { recordAutoSuspendAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-audit.helper.js';
+import { ManagerFinanceAutoSuspendReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
+import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 import type {
-  ManagerFinanceAutoSuspendConfigDomain,
-  ManagerFinanceAutoSuspendItemDomain,
-} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
-import type { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
+  ManagerAutoSuspendActorContext,
+  ManagerAutoSuspendLockedMemberRow,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-types/manager-finance-auto-suspend.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-finance-auto-suspend.repository implementation.
+ * [Scope: TENANT_DB] manager-finance-auto-suspend write repository.
  */
 @Injectable()
 export class ManagerFinanceAutoSuspendRepository {
-  async listQueue(
+  constructor(private readonly readRepo: ManagerFinanceAutoSuspendReadRepository) {}
+
+  private async lockOwnedMember(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerAutoSuspendQueryDto,
-  ): Promise<ManagerFinanceAutoSuspendItemDomain[]> {
-    const params: unknown[] = [libraryId];
-    let branchFilter = '';
-    if (query.branchId) {
-      params.push(query.branchId);
-      branchFilter = ` AND m.branch_id = $${params.length}::uuid`;
-    }
-
-    let statusFilter = ` AND (m.status = 'SUSPENDED' OR m.fee_status = 'DUE' OR COALESCE(m.consecutive_absent_days, 0) >= 3 OR (m.expiry_date IS NOT NULL AND m.expiry_date < CURRENT_DATE))`;
-    if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      statusFilter = ` AND m.status = $${params.length}`;
-    }
-    let searchFilter = '';
-    if (query.search?.trim()) {
-      params.push(`%${query.search.trim()}%`);
-      searchFilter = ` AND (LOWER(m.name) LIKE LOWER($${params.length}) OR LOWER(m.member_code) LIKE LOWER($${params.length}) OR m.phone LIKE $${params.length})`;
-    }
-
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
+    memberId: string,
+    actor: ManagerAutoSuspendActorContext,
+  ): Promise<ManagerAutoSuspendLockedMemberRow> {
     const rows = (await manager.query(
-      `SELECT
-        m.id, m.branch_id AS "branchId", m.member_code AS "smartId",
-        m.name AS "studentName", m.phone, s.seat_code AS "seatCode",
-        COALESCE(sh.name, 'Full Day') AS shift,
-        (SELECT MAX(p.payment_date)::text
-           FROM public.admin_payments p
-          WHERE p.library_id = m.library_id AND p.member_id = m.id AND p.deleted_at IS NULL
-            AND p.status::text IN ('PAID', 'COMPLETED')) AS "lastPaymentDate",
-        CASE
-          WHEN m.expiry_date IS NOT NULL AND m.expiry_date < CURRENT_DATE THEN GREATEST(0, CURRENT_DATE - m.expiry_date)::int
-          ELSE COALESCE(m.consecutive_absent_days, 0)::int
-        END AS "daysOverdue",
-        COALESCE(m.expiry_date::text, m.updated_at::date::text) AS "suspendedSince",
-        m.status, m.fee_status AS "feeStatus",
-        COALESCE(m.due_fee_minor, 0)::double precision AS "dueFeeMinor",
-        COALESCE(m.consecutive_absent_days, 0)::int AS "consecutiveAbsentDays",
-        m.expiry_date::text AS "expiryDate",
-        CASE
-          WHEN m.status = 'SUSPENDED' THEN 'Suspended'
-          WHEN COALESCE(m.due_fee_minor, 0) > 0 THEN 'Overdue Fee'
-          WHEN COALESCE(m.consecutive_absent_days, 0) >= 3 THEN 'Consecutive Absences'
-          ELSE 'Membership Expired'
-        END AS reason
-       FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchFilter}${statusFilter}${searchFilter}
-      ORDER BY m.due_fee_minor DESC, m.consecutive_absent_days DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ManagerFinanceAutoSuspendItemDomain[];
-
-    return rows;
-  }
-
-  async getSummaryConfig(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerFinanceAutoSuspendConfigDomain> {
-    const params: unknown[] = [libraryId];
-    let branchFilter = '';
-    if (branchId) {
-      params.push(branchId);
-      branchFilter = ` AND branch_id = $${params.length}::uuid`;
-    }
-    const [ruleRows, statRows] = await Promise.all([
-      manager.query(
-        `SELECT overdue_grace_days::int AS days_before_suspend
-           FROM public.admin_auto_suspend_rules
-          WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}
-          ORDER BY enabled DESC, updated_at DESC
-          LIMIT 1`,
-        params,
-      ) as Promise<Array<{ days_before_suspend: number }>>,
-      manager.query(
-        `SELECT
-          COUNT(*) FILTER (WHERE status = 'SUSPENDED')::int AS currently_suspended,
-          COUNT(*) FILTER (WHERE status = 'ACTIVE' AND updated_at >= date_trunc('month', CURRENT_DATE))::int AS restored_month
+      `SELECT id, branch_id, seat_id, status::text AS status, fee_status::text AS fee_status,
+              COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text,
+              COALESCE(consecutive_absent_days, 0)::int AS consecutive_absent_days,
+              revision
          FROM public.admin_members
-        WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
-        params,
-      ) as Promise<Array<{ currently_suspended: number; restored_month: number }>>,
-    ]);
-    return {
-      daysBeforeSuspend: ruleRows[0]?.days_before_suspend ?? 7,
-      currentlySuspended: statRows[0]?.currently_suspended ?? 0,
-      autoRestoredThisMonth: statRows[0]?.restored_month ?? 0,
-      manualRestores: statRows[0]?.restored_month ?? 0,
-    };
-  }
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, memberId],
+    )) as ManagerAutoSuspendLockedMemberRow[];
 
-  private async getMemberItem(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-  ): Promise<ManagerFinanceAutoSuspendItemDomain> {
-    const rows = (await manager.query(
-      `SELECT
-        m.id, m.branch_id AS "branchId", m.member_code AS "smartId",
-        m.name AS "studentName", m.phone, s.seat_code AS "seatCode",
-        COALESCE(sh.name, 'Full Day') AS shift,
-        (SELECT MAX(p.payment_date)::text
-           FROM public.admin_payments p
-          WHERE p.library_id = m.library_id AND p.member_id = m.id AND p.deleted_at IS NULL
-            AND p.status::text IN ('PAID', 'COMPLETED')) AS "lastPaymentDate",
-        CASE
-          WHEN m.expiry_date IS NOT NULL AND m.expiry_date < CURRENT_DATE THEN GREATEST(0, CURRENT_DATE - m.expiry_date)::int
-          ELSE COALESCE(m.consecutive_absent_days, 0)::int
-        END AS "daysOverdue",
-        COALESCE(m.expiry_date::text, m.updated_at::date::text) AS "suspendedSince",
-        m.status, m.fee_status AS "feeStatus",
-        COALESCE(m.due_fee_minor, 0)::double precision AS "dueFeeMinor",
-        COALESCE(m.consecutive_absent_days, 0)::int AS "consecutiveAbsentDays",
-        m.expiry_date::text AS "expiryDate",
-        CASE WHEN m.status = 'SUSPENDED' THEN 'Suspended' ELSE 'Active' END AS reason
-       FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
-      [libraryId, id],
-    )) as ManagerFinanceAutoSuspendItemDomain[];
-
-    if (!rows[0]) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
-    return rows[0];
+    const member = rows[0];
+    if (!member) {
+      throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
+    }
+    if (actor.actorBranchId && member.branch_id.toLowerCase() !== actor.actorBranchId.toLowerCase()) {
+      throw new ManagerFinanceAutoSuspendForbiddenException('Cross-branch member action denied');
+    }
+    return member;
   }
 
   async suspendMember(
     manager: EntityManager,
     libraryId: string,
     memberId: string,
+    businessDate: string,
+    reason: string | undefined,
+    actor: ManagerAutoSuspendActorContext,
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
-    const memberRows = (await manager.query(
-      `SELECT id, branch_id, seat_id FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; seat_id: string | null }>;
-
-    const member = memberRows[0];
-    if (!member) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
+    const member = await this.lockOwnedMember(manager, libraryId, memberId, actor);
 
     const ruleRows = (await manager.query(
       `SELECT release_seat_on_suspend FROM public.admin_auto_suspend_rules
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        ORDER BY enabled DESC, updated_at DESC, id DESC
         LIMIT 1`,
       [libraryId, member.branch_id],
     )) as Array<{ release_seat_on_suspend: boolean }>;
-
-    const shouldReleaseSeat = ruleRows[0]?.release_seat_on_suspend ?? false;
+    const shouldReleaseSeat = Boolean(ruleRows[0]?.release_seat_on_suspend);
 
     await manager.query(
       `UPDATE public.admin_members
-          SET status = 'SUSPENDED',
+          SET status = 'SUSPENDED'::public.admin_members_status_enum,
               seat_id = CASE WHEN $3 THEN NULL ELSE seat_id END,
+              revision = revision + 1,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, memberId, shouldReleaseSeat],
@@ -188,40 +83,108 @@ export class ManagerFinanceAutoSuspendRepository {
 
     if (shouldReleaseSeat && member.seat_id) {
       await manager.query(
-        `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
+        `UPDATE public.admin_seats
+            SET status = 'FREE'::public.admin_seats_status_enum,
+                revision = revision + 1,
+                updated_at = NOW()
           WHERE library_id = $1::uuid AND branch_id = $3::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [libraryId, member.seat_id, member.branch_id],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
-            SET status = 'RELEASED', occupied_till = CURRENT_DATE, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-        [libraryId, memberId, member.branch_id],
+            SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+                occupied_till = $4::date,
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid
+            AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum
+            AND deleted_at IS NULL`,
+        [libraryId, memberId, member.branch_id, businessDate],
       );
     }
 
-    return this.getMemberItem(manager, libraryId, memberId);
+    await recordAutoSuspendAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      memberId,
+      operation: 'MEMBER_SUSPENDED',
+      eventType: MANAGER_AUTO_SUSPEND_EVENTS.EXECUTED,
+      detail: reason ? `Suspended member: ${reason}` : 'Suspended member via auto-suspend action',
+      oldValue: {
+        status: member.status,
+        seatId: member.seat_id,
+        dueFeeMinorText: member.due_fee_minor_text,
+        revision: Number(member.revision),
+      },
+      newValue: {
+        status: 'SUSPENDED',
+        seatReleased: shouldReleaseSeat && Boolean(member.seat_id),
+        reason: reason ?? null,
+        revision: Number(member.revision) + 1,
+      },
+      payload: {
+        memberId,
+        branchId: member.branch_id,
+        seatReleased: shouldReleaseSeat && Boolean(member.seat_id),
+        reason: reason ?? null,
+      },
+    });
+
+    return this.readRepo.getMemberItem(manager, libraryId, memberId, businessDate);
   }
 
   async reinstateMember(
     manager: EntityManager,
     libraryId: string,
     memberId: string,
+    businessDate: string,
+    reason: string | undefined,
+    actor: ManagerAutoSuspendActorContext,
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
-    const updatedRaw = await manager.query(
+    const member = await this.lockOwnedMember(manager, libraryId, memberId, actor);
+
+    // Preserves existing live contract; previous due_fee_minor is recorded in audit_logs for traceability (ADR-001).
+    await manager.query(
       `UPDATE public.admin_members
-          SET status = 'ACTIVE',
-              fee_status = 'PAID',
+          SET status = 'ACTIVE'::public.admin_members_status_enum,
+              fee_status = 'PAID'::public.admin_members_fee_status_enum,
               due_fee_minor = 0,
               consecutive_absent_days = 0,
+              revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, memberId],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
-    if (!updated[0]) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
-    return this.getMemberItem(manager, libraryId, memberId);
+    await recordAutoSuspendAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      memberId,
+      operation: 'MEMBER_REINSTATED',
+      eventType: MANAGER_AUTO_SUSPEND_EVENTS.MEMBER_RESTORED,
+      detail: reason ? `Reinstated member: ${reason}` : 'Reinstated member via auto-suspend action',
+      oldValue: {
+        status: member.status,
+        feeStatus: member.fee_status,
+        dueFeeMinorText: member.due_fee_minor_text,
+        consecutiveAbsentDays: Number(member.consecutive_absent_days),
+        revision: Number(member.revision),
+      },
+      newValue: {
+        status: 'ACTIVE',
+        feeStatus: 'PAID',
+        dueFeeMinorText: '0',
+        consecutiveAbsentDays: 0,
+        reason: reason ?? null,
+        revision: Number(member.revision) + 1,
+      },
+      payload: {
+        memberId,
+        branchId: member.branch_id,
+        previousDueFeeMinorText: member.due_fee_minor_text,
+        reason: reason ?? null,
+      },
+    });
+
+    return this.readRepo.getMemberItem(manager, libraryId, memberId, businessDate);
   }
 }

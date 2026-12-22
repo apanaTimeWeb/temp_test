@@ -3,8 +3,9 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
@@ -15,9 +16,13 @@ import {
   type SystemHealthActionType,
 } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.query_keys';
+import { readSystemHealthScope } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/utils/SuperadminSystemHealthOverviewScope';
 
 export function useSuperadminSystemHealthOverview() {
+  const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
   const queryClient = useQueryClient();
+  const scope = useMemo(() => readSystemHealthScope(), []);
+  const overviewKey = useMemo(() => SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.scopedList(scope, { scope: 'overview' }), [scope]);
   const [autoRefreshInterval, setAutoRefreshInterval] = useState<number>(15);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [lastUpdated, setLastUpdated] = useState<Date>(() => new Date());
@@ -39,7 +44,7 @@ export function useSuperadminSystemHealthOverview() {
   }, []);
 
   const healthQuery = useQuery({
-    queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.list({ scope: 'overview' }),
+    queryKey: overviewKey,
     queryFn: async () => {
       const data = await fetchSystemHealthOverview();
       setLastUpdated(new Date());
@@ -51,13 +56,9 @@ export function useSuperadminSystemHealthOverview() {
   useEffect(() => {
     if (healthQuery.error) {
       logger.error('SystemHealthOverviewFetchError', healthQuery.error);
-      const message =
-        healthQuery.error instanceof Error
-          ? healthQuery.error.message
-          : 'Failed to load system health overview';
-      toast.error(message, { id: 'superadmin:system_health:load-error' });
+      toast.error(t('COPY.HEALTH_LOAD_ERROR'), { id: 'superadmin:system_health:load-error' });
     }
-  }, [healthQuery.error]);
+  }, [healthQuery.error, t]);
 
   const handleRefresh = useCallback(() => {
     setLastUpdated(new Date());
@@ -89,20 +90,16 @@ export function useSuperadminSystemHealthOverview() {
     onSuccess: async ({ data, actionKey }) => {
       clearIdempotencyKey(actionKey);
       if (data.health) {
-        queryClient.setQueryData(
-          SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.list({ scope: 'overview' }),
-          data.health,
-        );
+        queryClient.setQueryData(overviewKey, data.health);
         setLastUpdated(new Date());
       } else {
         await queryClient.invalidateQueries({
-          queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.lists(),
+          queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.scopedLists(scope),
         });
       }
     },
-    onError: (err, payload) => {
-      const msg = err instanceof Error ? err.message : 'Operational action failed';
-      toast.error(msg, { id: `superadmin:system_health:action-error:${payload.actionType}` });
+    onError: (_err, payload) => {
+      toast.error(t('COPY.HEALTH_ACTION_ERROR'), { id: `superadmin:system_health:action-error:${payload.actionType}` });
     },
   });
 
@@ -118,12 +115,7 @@ export function useSuperadminSystemHealthOverview() {
     [actionMutation],
   );
 
-  const error =
-    healthQuery.error instanceof Error
-      ? healthQuery.error.message
-      : healthQuery.error
-        ? 'Failed to load system health overview'
-        : null;
+  const error = healthQuery.error ? 'HEALTH_LOAD_ERROR' : null;
 
   return {
     autoRefreshInterval,

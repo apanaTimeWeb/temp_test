@@ -139,7 +139,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
                 <Phone size={8} />
                 <span className="mgr-idcard-2xs font-extrabold uppercase tracking-wider text-text-primary">Emergency Desk</span>
               </div>
-              <div className="flex items-center justify-between text-micro text-text-secondary">
+              <div className="flex items-center justify-between text-xs text-text-secondary">
                 <span>Desk: <strong className="text-text-primary">{helpdeskPhone}</strong></span>
                 <span>Emg: <strong className="text-danger">{emergencyPhone}</strong></span>
               </div>
@@ -161,7 +161,7 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
             </div>
 
             <div className="leading-tight">
-              <div className="text-micro font-bold text-info tracking-wide">Scan to Connect</div>
+              <div className="text-xs font-bold text-info tracking-wide">Scan to Connect</div>
               <div className="mgr-idcard-micro text-text-secondary">High-Speed Student 5G</div>
             </div>
 
@@ -174,18 +174,18 @@ export function ManagerMembersIdCardGeneratorStudentIdCardBack({
         {/* Section 3: Official Seal & Authorized Signatory */}
         <div className="pt-1 border-t border-border flex items-center justify-between gap-2 text-text-secondary">
           <div className="flex items-center gap-1.5">
-            <div className="w-5 h-5 rounded-full border border-success-border bg-success-bg flex items-center justify-center text-success shrink-0 shadow-sm">
+            <div className="w-5 h-5 rounded-full border border-success bg-success-bg flex items-center justify-center text-success shrink-0 shadow-sm">
               <ShieldCheck size={11} />
             </div>
             <div className="leading-tight">
-              <div className="text-micro font-extrabold uppercase text-success">Official Seal</div>
+              <div className="text-xs font-extrabold uppercase text-success">Official Seal</div>
               <div className="mgr-idcard-micro text-text-secondary">Study Lib OS Verified</div>
             </div>
           </div>
 
           <div className="text-right leading-tight">
             <div className="w-16 border-b border-dashed border-border mb-0.5 ml-auto" />
-            <div className="text-micro font-bold uppercase text-text-secondary tracking-wider">Authorized Signatory</div>
+            <div className="text-xs font-bold uppercase text-text-secondary tracking-wider">Authorized Signatory</div>
             <div className="mgr-idcard-micro text-text-secondary font-mono">#{data.smartId} · Seat {data.seat}</div>
           </div>
         </div>

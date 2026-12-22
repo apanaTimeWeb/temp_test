@@ -1,19 +1,21 @@
-// RESPONSIBILITY: Orchestrates identity-bound atomic OTP verification, password reset, and session revocation.
-// FLOW: PublicAuthPasswordResetCommandController -> Service -> Read/Write Repositories -> Outbox
+// RESPONSIBILITY: Orchestrates identity-bound atomic OTP verification, async password reset, locks, and session revocation (Rule 8, 41, 52, 103).
+// FLOW: PublicAuthPasswordResetCommandController -> Service -> Read/Write Repositories -> Outbox + AuthCache
 
-import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scrypt as scryptCallback } from 'node:crypto';
+import { promisify } from 'node:util';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-
-import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+
 import {
   PUBLIC_AUTH_PASSWORD_RESET_AUDIT_ACTION,
   PUBLIC_AUTH_PASSWORD_RESET_DEFAULT_ACTOR_ROLE,
+  PUBLIC_AUTH_PASSWORD_RESET_TX_TIMEOUT_MS,
 } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset.constants.js';
 import { PUBLIC_AUTH_PASSWORD_RESET_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset-events.constants.js';
 import { PublicAuthPasswordResetRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-request.dto.js';
@@ -33,13 +35,23 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-response.dto.js';
 
+const scryptAsync = promisify(scryptCallback);
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/** Options for correlating reset responses and signaling idempotency replays. */
+export interface ResetPasswordOptions {
+  readonly requestId?: string;
+  readonly onReplay?: () => void;
+}
+
 /**
- * public-auth-password-reset.service implementation.
+ * Verifies a 6-digit OTP digest atomically, rotates the user's scrypt password hash,
+ * revokes all active sessions, emits outbox events, and invalidates auth caches post-commit.
  */
 @Injectable()
 export class PublicAuthPasswordResetService {
+  private readonly logger = new Logger(PublicAuthPasswordResetService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -55,19 +67,22 @@ export class PublicAuthPasswordResetService {
     private readonly authContext?: CoreAuthorizationContextService,
   ) {}
 
-  private static hashPassword(password: string): string {
+  private static async hashPassword(password: string): Promise<string> {
     const salt = randomBytes(16).toString('hex');
-    const derived = scryptSync(password, salt, 64).toString('hex');
-    return `${salt}:${derived}`;
+    const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+    return `${salt}:${derived.toString('hex')}`;
   }
 
-  private validateInput(rawInput: unknown, idempotencyKey?: string): PublicAuthPasswordResetRequestDto {
-    if (idempotencyKey !== undefined && idempotencyKey.trim() !== '' && !UUID_V4_RE.test(idempotencyKey.trim())) {
+  private validateInput(rawInput: unknown, idempotencyKey?: string): {
+    dto: PublicAuthPasswordResetRequestDto;
+    suppliedKey: string | null;
+  } {
+    const suppliedKey = idempotencyKey === undefined ? null : idempotencyKey.trim();
+    if (suppliedKey !== null && !UUID_V4_RE.test(suppliedKey)) {
       throw new PublicAuthPasswordResetValidationException('Idempotency-Key must be a valid UUIDv4', {
         idempotencyKey: ['Idempotency-Key must be a valid UUIDv4'],
       });
     }
-
     if (!rawInput || typeof rawInput !== 'object') {
       throw new PublicAuthPasswordResetValidationException('Invalid reset payload');
     }
@@ -76,95 +91,96 @@ export class PublicAuthPasswordResetService {
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length > 0) {
       const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) {
-        fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      }
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
       throw new PublicAuthPasswordResetValidationException(
         errors.map((e) => Object.values(e.constraints ?? {}).join(', ')).join('; '),
         fieldErrors,
       );
     }
-
-    return dto;
+    if (dto.identity !== undefined && dto.identity.trim().length === 0) {
+      throw new PublicAuthPasswordResetValidationException('Identity must not be blank', {
+        identity: ['Identity must not be blank'],
+      });
+    }
+    return { dto, suppliedKey };
   }
 
   /**
-   * @description Executes resetPassword operation.
-   * @returns Promise resolving to the operation result.
+   * Verifies OTP, resets password hash, revokes sessions, and emits outbox events in one MASTER_DB transaction.
    */
-  async resetPassword(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthPasswordResetResponseDto>> {
-    const dto = this.validateInput(rawInput, idempotencyKey);
-
+  async resetPassword(
+    rawInput: unknown,
+    idempotencyKey?: string,
+    options?: ResetPasswordOptions,
+  ): Promise<ApiSuccess<PublicAuthPasswordResetResponseDto>> {
+    const { dto, suppliedKey } = this.validateInput(rawInput, idempotencyKey);
     if (!this.dataSource || !this.dataSource.isInitialized) {
       throw new PublicAuthPasswordResetDatabaseUnavailableException();
     }
 
+    const requestId = options?.requestId && UUID_V4_RE.test(options.requestId) ? options.requestId : randomUUID();
     const digest = createHash('sha256').update(dto.otp).digest('hex');
     const rawIdentity = dto.identity?.trim();
-    const normalizedEmail = rawIdentity ? rawIdentity.toLowerCase() : null;
-    const normalizedPhone = rawIdentity ? rawIdentity.replace(/\s+/g, '') : null;
-    const suppliedKey = idempotencyKey?.trim() || null;
+    const isEmail = Boolean(rawIdentity && rawIdentity.includes('@'));
+    const normalizedEmail = rawIdentity && isEmail ? rawIdentity.toLowerCase() : '';
+    const normalizedPhone = rawIdentity && !isEmail ? rawIdentity.replace(/\s+/g, '') : '';
+    const canonicalIdentity = rawIdentity ? (isEmail ? normalizedEmail : normalizedPhone) : null;
+    const passwordDigest = createHash('sha256').update(dto.newPassword).digest('hex');
     const requestFingerprint = createHash('sha256')
-      .update(JSON.stringify({ identity: normalizedEmail ?? null, otpDigest: digest }))
+      .update(JSON.stringify({ identity: canonicalIdentity, otpDigest: digest, passwordDigest }))
       .digest('hex');
 
     let failedUserIdForAttemptIncrement: string | null = null;
     let deferredAuthError: HttpException | null = null;
-
+    let replayed = false;
     let result: ApiSuccess<PublicAuthPasswordResetResponseDto>;
+
     try {
       result = await this.dataSource.transaction(async (manager) => {
+        await this.writeRepository.setTransactionStatementTimeout(manager, PUBLIC_AUTH_PASSWORD_RESET_TX_TIMEOUT_MS);
         if (suppliedKey) {
+          await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:reset:key:${suppliedKey}`]);
           const existing = await this.readRepository.findIdempotencyRecord(manager, suppliedKey);
           if (existing) {
             if (existing.requestFingerprint !== requestFingerprint) {
               throw new PublicAuthPasswordResetIdempotencyConflictException();
             }
             if (existing.responsePayload && typeof existing.responsePayload === 'object') {
-              return existing.responsePayload as ApiSuccess<PublicAuthPasswordResetResponseDto>;
+              replayed = true;
+              options?.onReplay?.();
+              return { ...(existing.responsePayload as ApiSuccess<PublicAuthPasswordResetResponseDto>), requestId };
             }
           }
         }
 
         let boundUserId: string | undefined;
-        if (normalizedEmail && normalizedPhone) {
+        if (rawIdentity) {
           const matchedUserId = await this.readRepository.findUserIdByIdentity(manager, normalizedEmail, normalizedPhone);
-          if (!matchedUserId) {
-            throw new PublicAuthPasswordResetOtpInvalidException();
-          }
+          if (!matchedUserId) throw new PublicAuthPasswordResetOtpInvalidException();
           boundUserId = matchedUserId;
-          await this.writeRepository.acquireUserLock(manager, matchedUserId);
+          await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${matchedUserId}`]);
         }
 
         const record = await this.readRepository.findActiveOtpByDigest(manager, digest, boundUserId);
         if (!record) {
-          if (boundUserId) {
-            failedUserIdForAttemptIncrement = boundUserId;
-          }
+          if (boundUserId) failedUserIdForAttemptIncrement = boundUserId;
           deferredAuthError = new PublicAuthPasswordResetOtpInvalidException();
           return null as unknown as ApiSuccess<PublicAuthPasswordResetResponseDto>;
         }
-
         if (record.attemptCount >= record.maxAttempts) {
           throw new PublicAuthPasswordResetOtpAttemptsExceededException();
         }
+        await this.writeRepository.acquireAdvisoryLocks(manager, [`auth:user_cred:${record.userId}`]);
 
-        await this.writeRepository.acquireUserLock(manager, record.userId);
-
-        const consumed = await this.writeRepository.consumeOtp(manager, record.id);
-        if (!consumed) {
+        if (!(await this.writeRepository.consumeOtp(manager, record.id))) {
           throw new PublicAuthPasswordResetOtpInvalidException();
         }
-
-        // Derive scrypt hash only after OTP eligibility & consumption succeed (ISSUE-102).
-        const newPasswordHash = PublicAuthPasswordResetService.hashPassword(dto.newPassword);
-        const userUpdated = await this.writeRepository.updateUserPassword(manager, record.userId, newPasswordHash);
-        if (!userUpdated) {
+        // Derive scrypt hash only after OTP eligibility & atomic consumption succeed.
+        const newPasswordHash = await PublicAuthPasswordResetService.hashPassword(dto.newPassword);
+        if (!(await this.writeRepository.updateUserPassword(manager, record.userId, newPasswordHash))) {
           throw new PublicAuthPasswordResetOtpInvalidException();
         }
-
         await this.writeRepository.revokeAllActiveSessions(manager, record.userId);
-
         await this.writeRepository.insertOutboxEvent(manager, {
           eventType: PUBLIC_AUTH_PASSWORD_RESET_EVENTS.COMPLETED,
           aggregateId: record.userId,
@@ -181,6 +197,7 @@ export class PublicAuthPasswordResetService {
           operation: PUBLIC_AUTH_PASSWORD_RESET_AUDIT_ACTION,
           resourceType: 'user_credential',
           resourceId: record.userId,
+          requestId,
           detail: 'Password updated and active sessions revoked',
           newValue: { sessionsRevoked: true, otpId: record.id },
         });
@@ -188,15 +205,10 @@ export class PublicAuthPasswordResetService {
         const response: ApiSuccess<PublicAuthPasswordResetResponseDto> = {
           success: true,
           message: 'AUTH.PASSWORD_RESET_SUCCESS',
-          data: this.mapper.toResponseDto({
-            userId: record.userId,
-            sessionsRevoked: true,
-            idempotencyKey: suppliedKey,
-          }),
-          requestId: randomUUID(),
+          data: this.mapper.toResponseDto({ userId: record.userId, sessionsRevoked: true, idempotencyKey: suppliedKey }),
+          requestId,
           statusCode: HttpStatus.OK,
         };
-
         if (suppliedKey) {
           await this.writeRepository.saveIdempotencyRecord(manager, {
             idempotencyKey: suppliedKey,
@@ -206,18 +218,16 @@ export class PublicAuthPasswordResetService {
             responsePayload: response,
           });
         }
-
+        this.logger.log(`[${requestId}] Password reset completed for user ${record.userId}`);
         return response;
       });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       const pgErr = err as { code?: string; constraint?: string; detail?: string } | null;
-      if (pgErr?.code === '23505') {
-        const meta = `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase();
-        if (meta.includes('idempotency')) {
-          throw new PublicAuthPasswordResetIdempotencyConflictException();
-        }
+      if (pgErr?.code === '23505' && `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase().includes('idempotency')) {
+        throw new PublicAuthPasswordResetIdempotencyConflictException();
       }
+      this.logger.error(`[${requestId}] Password reset transaction failed`, err instanceof Error ? err.stack : undefined);
       throw new PublicAuthPasswordResetTransactionFailedException();
     }
 
@@ -226,16 +236,19 @@ export class PublicAuthPasswordResetService {
         try {
           await this.writeRepository.incrementFailedOtpAttempts(this.dataSource.manager, failedUserIdForAttemptIncrement);
         } catch {
-          // Preserve primary auth error.
+          this.logger.warn(`[${requestId}] Failed to increment OTP attempt counter`);
         }
       }
       throw deferredAuthError;
     }
 
-    if (result?.data?.userId) {
-      await this.authContext?.invalidateUser(result.data.userId);
+    if (!replayed && result?.data?.userId) {
+      try {
+        await this.authContext?.invalidateUser(result.data.userId);
+      } catch {
+        this.logger.warn(`[${requestId}] Post-commit auth cache invalidation failed`);
+      }
     }
-
     return result;
   }
 }

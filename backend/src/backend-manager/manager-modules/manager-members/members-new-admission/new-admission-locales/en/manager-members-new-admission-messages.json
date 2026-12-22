@@ -1,5 +1,6 @@
 {
-  "messages": {
-    "manager_members_new_admission": {}
-  }
+  "MANAGER.NEW_ADMISSION.BRANCH_CONTEXT": "Branch context loaded successfully.",
+  "MANAGER.NEW_ADMISSION.OPTIONS_LOADED": "Admission options loaded successfully.",
+  "MANAGER.NEW_ADMISSION.COUPON_VALID": "Coupon validated successfully.",
+  "MANAGER.NEW_ADMISSION.ADMITTED": "New member admitted successfully."
 }

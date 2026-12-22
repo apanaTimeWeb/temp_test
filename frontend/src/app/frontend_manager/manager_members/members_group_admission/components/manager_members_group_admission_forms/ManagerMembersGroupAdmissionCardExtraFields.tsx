@@ -19,7 +19,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
           <input
             maxLength={100}
             type="date"
-            max={new Date().toISOString().split('T')[0]}
+            max={new Intl.DateTimeFormat('en-CA').format(new Date())}
             min="1950-01-01"
             className="mgr-input mgr-input-with-icon text-xs"
             value={row.dob || ''}
@@ -100,13 +100,13 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
           />
         </div>
         {row.guardianPhone.length > 0 && !/^[6-9]/.test(row.guardianPhone) && (
-          <p className="text-micro text-danger mt-1">Must start with 6, 7, 8, or 9</p>
+          <p className="text-xs text-danger-text mt-1">Must start with 6, 7, 8, or 9</p>
         )}
         {row.guardianPhone.length > 0 && /^[6-9]/.test(row.guardianPhone) && row.guardianPhone.length < 10 && (
-          <p className="text-micro text-danger mt-1">{10 - row.guardianPhone.length} more digit(s) needed</p>
+          <p className="text-xs text-danger-text mt-1">{10 - row.guardianPhone.length} more digit(s) needed</p>
         )}
         {row.guardianPhone.length === 10 && row.phone.length === 10 && row.guardianPhone === row.phone && (
-          <p className="text-micro text-danger mt-1">Guardian number cannot be same as student mobile</p>
+          <p className="text-xs text-danger-text mt-1">Guardian number cannot be same as student mobile</p>
         )}
       </div>
 

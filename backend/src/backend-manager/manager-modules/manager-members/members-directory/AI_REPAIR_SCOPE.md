@@ -1,13 +1,9 @@
-# AI Repair Scope & Boundary Contract: members-directory
+# AI Repair Scope — members-directory
 
-## 1. Allowed Writable Scope
-- This sub-module directory ONLY: `backend/src/backend-manager/manager-modules/manager-members/members-directory/**`
-- Strictly prohibited from creating or modifying files outside this folder.
-
-## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
-
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `directory-tests/fixtures/manager-members-directory-mock-scenarios.ts`
+- **Module Path:** `backend/src/backend-manager/manager-modules/manager-members/members-directory`
+- **Role / Domain:** `manager` / `manager-members`
+- **Cross-Role Write Tables:** `public.admin_members`, `public.admin_seats`, `public.admin_lockers`, `public.admin_security_deposits`, `public.manager_alumni_records`, `public.manager_seat_allocation_history`
+- **Same-DB Reads:** `public.admin_membership_plans`, `public.admin_shifts`, `public.branches`, `public.libraries`
+- **Owned Audit/Outbox:** `public.audit_logs`, `public.outbox_events`
+- **Writable Scope:** Only files inside `members-directory/`. Never edit sibling submodules, `manager-core/`, `src/core/`, or `frontend/`.
+- **External Dependency Budget:** `7/7` core contracts (`contracts/required-core-contracts.json`).

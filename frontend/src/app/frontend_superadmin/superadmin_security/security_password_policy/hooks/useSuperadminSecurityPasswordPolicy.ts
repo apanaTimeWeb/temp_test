@@ -1,6 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+// RESPONSIBILITY: TanStack Query server-state hook for password policy (RHF + Zod, unsaved-changes guard, payload-scoped idempotent PUT).
+// FLOW: superadmin_security_password_policy.api.ts -> useSuperadminSecurityPasswordPolicy -> PageClient & PolicyPanels
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -10,9 +14,11 @@ import {
   fetchPasswordPolicy,
   updatePasswordPolicy,
 } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/api/superadmin_security_password_policy.api';
+import { SUPERADMIN_SECURITY_PASSWORD_POLICY_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/api/superadmin_security_password_policy.query_keys';
+import { useSuperadminSecurityPasswordPolicyUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/hooks/useSuperadminSecurityPasswordPolicyUnsavedChangesGuard';
 import { SUPERADMIN_SECURITY_PASSWORD_SCHEMA } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/schemas/SuperadminSecurityPasswordPolicyPolicySchema';
 import type { SuperadminSecurityPasswordPolicy } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/types/SuperadminSecurityPasswordPolicyTypes';
-import { useSuperadminSecurityPasswordPolicyUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/hooks/useSuperadminSecurityPasswordPolicyUnsavedChangesGuard';
+import { readPasswordPolicyCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/utils/SuperadminSecurityPasswordPolicyScope';
 
 const INITIAL_PASSWORD_POLICY: SuperadminSecurityPasswordPolicy = {
   upper: true,
@@ -25,17 +31,29 @@ const INITIAL_PASSWORD_POLICY: SuperadminSecurityPasswordPolicy = {
   hashingAlgorithm: 'Argon2id',
 };
 
-/**
- * Owns live password policy loading across all 8 complexity/hashing controls,
- * Zod-validated RHF state, unsaved-changes guarding, refresh, and idempotent PUT updates.
- */
+function toPolicyValues(data: SuperadminSecurityPasswordPolicy): SuperadminSecurityPasswordPolicy {
+  return {
+    upper: data.upper,
+    symbol: data.symbol,
+    length: data.length,
+    expiry: data.expiry,
+    requireNumbers: data.requireNumbers,
+    requireLowercase: data.requireLowercase,
+    preventHistoryCount: data.preventHistoryCount,
+    hashingAlgorithm: data.hashingAlgorithm,
+  };
+}
+
 export function useSuperadminSecurityPasswordPolicy() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const [loading, setLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const queryClient = useQueryClient();
+  const cacheScope = useMemo(() => readPasswordPolicyCacheScope(), []);
+  const policyKey = useMemo(
+    () => SUPERADMIN_SECURITY_PASSWORD_POLICY_QUERY_KEYS.scopedPolicy(cacheScope),
+    [cacheScope],
+  );
   const [saving, setSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const saveKeyRef = useRef<string | null>(null);
+  const saveIntentRef = useRef<{ sig: string; key: string } | null>(null);
 
   const passwordForm = useForm<SuperadminSecurityPasswordPolicy>({
     resolver: zodResolver(SUPERADMIN_SECURITY_PASSWORD_SCHEMA),
@@ -48,94 +66,55 @@ export function useSuperadminSecurityPasswordPolicy() {
     tCopy('COPY.UNSAVED_CHANGES_WARNING'),
   );
 
-  const loadPolicy = useCallback(
-    async (background = false, signal?: { active: boolean }) => {
-      if (background) {
-        setIsRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setErrorMessage(null);
-      try {
-        const data = await fetchPasswordPolicy();
-        if (!signal || signal.active) {
-          passwordForm.reset({
-            upper: data.upper,
-            symbol: data.symbol,
-            length: data.length,
-            expiry: data.expiry,
-            requireNumbers: data.requireNumbers,
-            requireLowercase: data.requireLowercase,
-            preventHistoryCount: data.preventHistoryCount,
-            hashingAlgorithm: data.hashingAlgorithm,
-          });
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Failed to load password policy';
-        if (!signal || signal.active) setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:security_password_policy:load-error' });
-      } finally {
-        if (!signal || signal.active) {
-          setLoading(false);
-          setIsRefreshing(false);
-        }
-      }
-    },
-    [passwordForm],
-  );
+  const policyQuery = useQuery({
+    queryKey: policyKey,
+    queryFn: fetchPasswordPolicy,
+  });
 
   useEffect(() => {
-    const signal = { active: true };
-    void loadPolicy(false, signal);
-    return () => {
-      signal.active = false;
-    };
-  }, [loadPolicy]);
+    if (policyQuery.data && !passwordForm.formState.isDirty) {
+      passwordForm.reset(toPolicyValues(policyQuery.data));
+    }
+  }, [policyQuery.data, passwordForm]);
 
   const refetch = useCallback(() => {
-    void loadPolicy(true);
-  }, [loadPolicy]);
+    void policyQuery.refetch();
+  }, [policyQuery]);
 
   const handleSave = useCallback(() => {
     void passwordForm.handleSubmit(async (data) => {
+      const sig = JSON.stringify(data);
+      if (!saveIntentRef.current || saveIntentRef.current.sig !== sig) {
+        saveIntentRef.current = { sig, key: createIdempotencyKey() };
+      }
       setSaving(true);
-      const key = saveKeyRef.current ?? createIdempotencyKey();
-      saveKeyRef.current = key;
       try {
-        const saved = await updatePasswordPolicy(data, key);
-        saveKeyRef.current = null;
-        passwordForm.reset({
-          upper: saved.upper,
-          symbol: saved.symbol,
-          length: saved.length,
-          expiry: saved.expiry,
-          requireNumbers: saved.requireNumbers,
-          requireLowercase: saved.requireLowercase,
-          preventHistoryCount: saved.preventHistoryCount,
-          hashingAlgorithm: saved.hashingAlgorithm,
-        });
-        toast.success('Password policy saved to PostgreSQL.', {
+        const saved = await updatePasswordPolicy(data, saveIntentRef.current.key);
+        saveIntentRef.current = null;
+        passwordForm.reset(toPolicyValues(saved));
+        queryClient.setQueryData(policyKey, saved);
+        toast.success(tCopy('COPY.PW_POLICY_SAVE_SUCCESS'), {
           id: 'superadmin:security_password_policy:update-success',
         });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Operation failed', {
+      } catch {
+        toast.error(tCopy('COPY.PW_POLICY_SAVE_ERROR'), {
           id: 'superadmin:security_password_policy:update-error',
         });
       } finally {
         setSaving(false);
       }
     })();
-  }, [passwordForm]);
+  }, [passwordForm, policyKey, queryClient, tCopy]);
 
-  const watchedValues = passwordForm.watch();
+  const errorMessage = policyQuery.error ? 'PW_POLICY_LOAD_ERROR' : null;
 
   return {
-    loading,
-    isRefreshing,
+    loading: policyQuery.isLoading,
+    isRefreshing: policyQuery.isFetching && !policyQuery.isLoading,
     saving,
     errorMessage,
     passwordForm,
-    watchedValues,
+    watchedValues: passwordForm.watch(),
     handleSave,
     refetch,
   };

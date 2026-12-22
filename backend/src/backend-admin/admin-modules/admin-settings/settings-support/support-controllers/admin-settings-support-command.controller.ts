@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> AdminSettingsSupportCommandController -> AdminSettingsSupportService -> response envelope
 
 import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -17,6 +17,15 @@ import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 
+interface AuthenticatedSupportRequest {
+  readonly user?: {
+    readonly actorId?: string;
+    readonly sub?: string;
+    readonly role?: string;
+    readonly roles?: string[];
+  };
+}
+
 @ApiTags('Admin Settings - Support')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
@@ -30,16 +39,23 @@ export class AdminSettingsSupportCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Create a support ticket for HQ escalation' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Support ticket created successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid support ticket payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch not found for tenant' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Ticket code or idempotency conflict' })
   createTicket(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminSettingsSupportCreateTicketDto,
-    @Req() req?: { user?: { actorId?: string; sub?: string } },
+    @Req() req?: AuthenticatedSupportRequest,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    const actorId = req?.user?.actorId ?? req?.user?.sub;
-    return this.service.createTicket(libraryId, scopedBody, actorId);
+    return this.service.createTicket(libraryId, scopedBody, {
+      actorId: req?.user?.actorId ?? req?.user?.sub,
+      actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
+    });
   }
 }

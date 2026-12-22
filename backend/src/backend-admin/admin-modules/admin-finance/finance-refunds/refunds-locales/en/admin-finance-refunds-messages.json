@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "admin_finance_refunds": {
+      "listed": "Refunds loaded successfully.",
+      "created": "Refund request created successfully.",
+      "updated": "Refund status updated successfully."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Nest CQRS command routes for libraries-onboarding-setup (Rule 48 & Rule 103).
 // FLOW: HTTP request -> SuperadminLibrariesOnboardingSetupCommandController -> SuperadminLibrariesOnboardingSetupOnboardingSaveService -> response envelope
 
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Headers, HttpStatus, Post, Req, UseGuards, UseFilters, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -9,10 +9,12 @@ import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SuperadminLibrariesOnboardingSetupOnboardingSaveService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-save.service.js';
+import { SuperadminLibrariesOnboardingSetupOnboardingSaveRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-save-request.dto.js';
 
 import type { OnboardingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
 import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-command-response.dto.js';
@@ -23,16 +25,19 @@ import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/bac
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
-@UseInterceptors(SuperadminIdempotencyInterceptor)
+@UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesOnboardingSetupCommandController {
   constructor(private readonly saveService: SuperadminLibrariesOnboardingSetupOnboardingSaveService) {}
 
   @ApiOperation({ summary: 'POST libraries-onboarding-setup (save)' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for safe retries.' })
+  @ApiBody({ type: SuperadminLibrariesOnboardingSetupOnboardingSaveRequestDto })
   @ApiResponse({ status: HttpStatus.OK, description: 'Library onboarding step saved successfully.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid onboarding payload or idempotency key.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Onboarding draft state or idempotency conflict.' })
   @Post('save')
   async saveStep(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -41,11 +46,11 @@ export class SuperadminLibrariesOnboardingSetupCommandController {
   ): Promise<SuperadminLibrariesOnboardingSetupCommandResponseDto> {
     const actor = resolveVerifiedSuperadminActor(req);
     const expiresAtMs =
-      typeof req.user?.expiresAtMs === 'number'
+      typeof req.user?.expiresAtMs === 'number' && Number.isFinite(req.user.expiresAtMs)
         ? req.user.expiresAtMs
-        : typeof req.user?.exp === 'number'
+        : typeof req.user?.exp === 'number' && Number.isFinite(req.user.exp)
           ? req.user.exp * 1000
-          : Date.now() + 60_000;
+          : 0;
     const ctx: OnboardingActorContext = {
       actorId: actor.actorId,
       sessionId: actor.sessionId,

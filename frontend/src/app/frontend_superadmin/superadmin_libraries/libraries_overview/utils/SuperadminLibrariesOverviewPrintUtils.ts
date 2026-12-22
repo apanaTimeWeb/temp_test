@@ -5,7 +5,7 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 /**
  * Opens a print-formatted window to print the libraries roster.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function printSuperadminLibrariesRoster(
   libraries: SuperadminLibrariesLibrary[],
@@ -83,15 +83,15 @@ export function printSuperadminLibrariesRoster(
       <table>
         <thead>
           <tr>
-            <th style="width: 17%;">Library Name</th>
-            <th style="width: 13%;">Location</th>
-            <th style="width: 7%; text-align: center;">Branches</th>
-            <th style="width: 8%; text-align: right;">Students</th>
-            <th style="width: 8%; text-align: center;">Plan</th>
-            <th style="width: 8%; text-align: center;">Status</th>
-            <th style="width: 11%; text-align: right;">LTV Revenue</th>
-            <th style="width: 12%;">Owner</th>
-            <th style="width: 16%;">Contact Details</th>
+            <th scope="col" style="width: 17%;">Library Name</th>
+            <th scope="col" style="width: 13%;">Location</th>
+            <th scope="col" style="width: 7%; text-align: center;">Branches</th>
+            <th scope="col" style="width: 8%; text-align: right;">Students</th>
+            <th scope="col" style="width: 8%; text-align: center;">Plan</th>
+            <th scope="col" style="width: 8%; text-align: center;">Status</th>
+            <th scope="col" style="width: 11%; text-align: right;">LTV Revenue</th>
+            <th scope="col" style="width: 12%;">Owner</th>
+            <th scope="col" style="width: 16%;">Contact Details</th>
           </tr>
         </thead>
         <tbody>

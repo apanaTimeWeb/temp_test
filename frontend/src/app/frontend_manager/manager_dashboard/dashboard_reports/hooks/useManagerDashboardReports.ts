@@ -11,7 +11,7 @@ import type {
   ManagerDashboardReportsQueryParams,
   ManagerDashboardReportsTenantScope,
 } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 export { ManagerDashboardReportsContractBlockedError };
@@ -20,9 +20,8 @@ const REPORTS_STALE_TIME_MS = 30_000;
 const MAX_RETRY_COUNT = 3;
 
 /**
- * @description Owns manager reports server state via TanStack Query v5 with tenant-scoped cache keys and date range propagation.
- * @dependencies Requires QueryClientProvider and @/lib/api.
- * @edge-case Skips retries when ManagerDashboardReportsContractBlockedError is thrown; keeps previous data during range switch.
+ * Owns manager reports server state via TanStack Query v5 with tenant-scoped cache keys.
+ * Deliberately omits previous-data retention so branch/period switches never leak stale cross-scope data.
  */
 export function useManagerReports(
   dateRangeOrParams: ManagerDashboardReportsDateRange | ManagerDashboardReportsQueryParams,
@@ -45,7 +44,6 @@ export function useManagerReports(
   return useQuery({
     queryKey: MANAGER_DASHBOARD_REPORTS_QUERY_KEYS.report(tenantScope, params),
     queryFn: () => fetchManagerReports(params),
-    placeholderData: keepPreviousData,
     staleTime: REPORTS_STALE_TIME_MS,
     retry: (failureCount, error) =>
       !(error instanceof ManagerDashboardReportsContractBlockedError) && failureCount < MAX_RETRY_COUNT,

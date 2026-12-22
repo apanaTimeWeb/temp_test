@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "platform_reports": {
+      "overviewLoaded": "Platform analytics overview retrieved successfully.",
+      "exported": "Exported {exportedCount} platform records as {format}",
+      "exportedCapped": "Exported {exportedCount} of {totalCount} platform records as {format} (capped at {limit} per request)"
+    }
+  }
+}

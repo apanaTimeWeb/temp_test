@@ -1,5 +1,5 @@
-import type { AdminPlansStatus } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
-import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import type { AdminPlansStatus } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
+import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import type { AdminPlansPlanAmountUnit } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 import { z } from 'zod';
 

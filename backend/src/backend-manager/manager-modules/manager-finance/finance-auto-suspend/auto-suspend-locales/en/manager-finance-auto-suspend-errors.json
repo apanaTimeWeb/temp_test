@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_auto_suspend": {}
+    "manager_finance_auto_suspend": {
+      "VALIDATION_FAILED": "Auto-suspend request validation failed.",
+      "FORBIDDEN": "Cross-branch or unauthorized auto-suspend access denied.",
+      "NOT_FOUND": "Member record was not found.",
+      "CONFLICT": "Member state conflict detected. Please retry.",
+      "DATABASE_UNAVAILABLE": "Database connection is currently unavailable.",
+      "TRANSACTION_FAILED": "Unable to complete auto-suspend operation."
+    }
   }
 }

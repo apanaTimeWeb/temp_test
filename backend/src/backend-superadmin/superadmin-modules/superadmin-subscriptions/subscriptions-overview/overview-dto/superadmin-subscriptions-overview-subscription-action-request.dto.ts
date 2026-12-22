@@ -1,8 +1,20 @@
 // RESPONSIBILITY: Request/response contract for subscriptions-overview (subscription action request); validated at the HTTP/service boundary and local to this sub-module (WET).
-// FLOW: SuperadminSubscriptionsOverviewSubscriptionActionService -> SuperadminSubscriptionsOverviewSubscriptionActionRequestDto
+// FLOW: CommandController -> ActionService -> SuperadminSubscriptionsOverviewActionRequestSchema / DTO
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 import { z } from 'zod';
 
 import {
@@ -13,7 +25,7 @@ import {
 export const SuperadminSubscriptionsOverviewActionRequestSchema = z
   .object({
     subscriptionId: z.string().trim().min(1),
-    plan: z.string().trim().min(1).max(80),
+    plan: z.string().trim().min(1).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH),
     cycle: z.enum(['Monthly', 'Yearly']),
     mrr: z.coerce.number().min(0),
     status: z.enum(SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES),
@@ -28,7 +40,8 @@ export const SuperadminSubscriptionsOverviewActionRequestSchema = z
       .min(0)
       .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT)
       .optional(),
-    reason: z.string().trim().max(500).optional(),
+    reason: z.string().trim().max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_REASON_LENGTH).optional(),
+    expectedRevision: z.coerce.number().int().min(0).optional(),
   })
   .strict();
 
@@ -37,31 +50,60 @@ export type SuperadminSubscriptionsOverviewActionRequestInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsOverviewSubscriptionActionRequestDto {
-  /** Authoritative subscription identifier. */
   @ApiProperty()
+  @IsString()
+  @MinLength(1)
   declare subscriptionId: string;
-  /** Target plan name. */
-  @ApiProperty()
+
+  @ApiProperty({ maxLength: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH)
   declare plan: string;
-  /** Target billing cycle (`Monthly` | `Yearly`). */
-  @ApiProperty()
+
+  @ApiProperty({ enum: ['Monthly', 'Yearly'] })
+  @IsIn(['Monthly', 'Yearly'])
   declare cycle: 'Monthly' | 'Yearly';
-  /** Target MRR amount (>= 0). */
-  @ApiProperty()
+
+  @ApiProperty({ minimum: 0 })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
   declare mrr: number;
-  /** Target lifecycle display status. */
-  @ApiProperty()
+
+  @ApiProperty({ enum: SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES })
+  @IsIn(SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES)
   declare status: (typeof SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES)[number];
-  /** Grace period days (0..60). */
-  @ApiProperty()
+
+  @ApiProperty({ minimum: 0, maximum: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS)
   declare gracePeriodDays: number;
-  /** Auto renewal flag. */
+
   @ApiProperty()
+  @IsBoolean()
   declare autoRenewal: boolean;
-  /** Optional discount percentage (0..100). */
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ minimum: 0, maximum: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT)
   discountPercent?: number;
-  /** Optional audit reason for status/plan transition. */
-  @ApiPropertyOptional()
+
+  @ApiPropertyOptional({ maxLength: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_REASON_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_REASON_LENGTH)
   reason?: string;
+
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  expectedRevision?: number;
 }

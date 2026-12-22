@@ -63,7 +63,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                   Official Payout Voucher
                 </span>
@@ -79,7 +79,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -91,12 +91,12 @@ export function AdminFinanceReferralPayoutVoucherModal({
           <div className="rounded-xl border border-success bg-success-bg p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <span className="text-micro text-text-secondary uppercase tracking-wider block">Student Beneficiary</span>
+                <span className="text-xs text-text-secondary uppercase tracking-wider block">Student Beneficiary</span>
                 <h3 className="text-base font-bold text-text-primary">{voucher.studentName}</h3>
                 <span className="text-xs font-mono text-text-secondary">{voucher.smartId}</span>
               </div>
               <div className="text-right">
-                <span className="text-micro text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
+                <span className="text-xs text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
                 <span className="text-xl font-extrabold text-success-text font-mono">{formatAdminFinanceReferralsInr(amountRupees, 0, ccy)}</span>
               </div>
             </div>
@@ -121,7 +121,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
               {voucher.utrReference && (
                 <div>
                   <span className="text-text-secondary block">Transaction UTR</span>
-                  <span className="font-mono font-bold text-primary">{voucher.utrReference}</span>
+                  <span className="font-mono font-bold text-primary-text">{voucher.utrReference}</span>
                 </div>
               )}
             </div>
@@ -158,7 +158,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
               type="button"
               onClick={handlePrint}
               data-testid="admin-print-referral-voucher-btn"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Print Voucher</span>

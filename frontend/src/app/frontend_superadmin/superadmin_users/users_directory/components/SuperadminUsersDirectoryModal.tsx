@@ -148,14 +148,14 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
 
   return (
     <div
-      className="sa-wizard-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
+      className="sa-wizard-modal-overlay fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestCloseRef.current();
       }}
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-dialog backdrop-blur-md"
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-overlay p-6 shadow-dialog backdrop-blur-md"
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-user-modal-title"
@@ -252,7 +252,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
               disabled={isSubmitting}
               data-testid="superadmin-users-users-saving-preview-9"
             >

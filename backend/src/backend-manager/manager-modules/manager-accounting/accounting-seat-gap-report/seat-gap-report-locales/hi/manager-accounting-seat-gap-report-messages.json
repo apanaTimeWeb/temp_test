@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_accounting_seat_gap_report": {}
+    "manager_accounting_seat_gap_report": {
+      "reportLoaded": "Seat gap revenue report safalta se load ho gayi.",
+      "leadsLoaded": "Matching waitlist leads safalta se load ho gayi.",
+      "exported": "Seat gap report CSV safalta se export ho gaya.",
+      "statusUpdated": "Seat gap status safalta se update ho gaya."
+    }
   }
 }

@@ -1,23 +1,16 @@
-// RESPONSIBILITY: Pure mapper transforming admin_whatsapp_templates rows to domain model.
-// FLOW: AdminCommunicationWhatsappTemplatesRepository -> admin-communication-whatsapp-templates.mapper.ts -> mapped output
+// RESPONSIBILITY: Pure mapper transforming admin_whatsapp_templates rows to domain model and escaping LIKE wildcards.
+// FLOW: repositories -> admin-communication-whatsapp-templates.mapper.ts -> domain model
 
 import type {
   AdminCommunicationWhatsappTemplateDomain,
   AdminWhatsappDispatchModeType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+import type { AdminWhatsappTemplateSqlRow } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-types/admin-communication-whatsapp-templates.types.js';
 
-export interface AdminWhatsappTemplateSqlRow {
-  id: string;
-  library_id: string;
-  template_key: string;
-  title: string;
-  category: string | null;
-  icon: string | null;
-  body: string;
-  trigger_event: string | null;
-  dispatch_mode: string;
-  created_at: Date | string;
-  updated_at: Date | string;
+export type { AdminWhatsappTemplateSqlRow };
+
+export function escapeWhatsappTemplateLikePattern(input: string): string {
+  return input.replace(/[\\%_]/g, '\\$&');
 }
 
 export function mapAdminWhatsappTemplateRow(row: AdminWhatsappTemplateSqlRow): AdminCommunicationWhatsappTemplateDomain {

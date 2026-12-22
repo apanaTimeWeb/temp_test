@@ -95,3 +95,23 @@ export async function createManagerHelpSupportTicket(
 
   return { ...res, data: parsed.data };
 }
+
+export async function uploadManagerHelpSupportAttachment(
+  ticketId: string,
+  file: File,
+  idempotencyKey: string,
+): Promise<ApiResponse<Record<string, unknown>>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await apiFetch<unknown>(MANAGER_SETTINGS_HELP_SUPPORT_API.UPLOAD_ATTACHMENT(ticketId), {
+    method: 'POST',
+    idempotencyKey,
+    body: formData,
+  });
+  if (!res.success) return res;
+
+  const parsed = ManagerSettingsHelpSupportTicketCreateResponseSchema.safeParse(res.data ?? {});
+  if (!parsed.success) return invalidContractResponse<Record<string, unknown>>(res.requestId);
+
+  return { ...res, data: parsed.data };
+}

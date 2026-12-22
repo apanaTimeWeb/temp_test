@@ -65,10 +65,15 @@ test('applyLateFee persists penalty, audit_logs, and outbox_events transactional
   assert.match(auditQ.sql, /operation,\s*occurred_at,\s*outcome,\s*resource_type,\s*resource_id,\s*request_id/);
   assert.doesNotMatch(auditQ.sql, /\baction\b|\btarget_type\b|\btarget_id\b/);
 
+  const updateQ = queries.find((q) => q.sql.includes('UPDATE public.superadmin_billing_invoices_records'));
+  assert.ok(updateQ?.sql.includes("NOT IN ('PAID', 'REFUNDED')"));
+  assert.ok(updateQ?.sql.includes('revision = COALESCE(revision, 0) + 1'));
+
   const outboxQ = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
   assert.ok(outboxQ);
   assert.match(outboxQ.sql, /event_id,\s*event_type,\s*aggregate_id,\s*payload,\s*schema_version,\s*available_at,\s*attempt_count,\s*status/);
-  assert.match(String(outboxQ.params?.[1] ?? ''), /^[0-9a-f-]{36}$/i);
+  assert.match(String(outboxQ.params?.[0] ?? ''), /^[0-9a-f-]{36}$/i);
+  assert.equal(outboxQ.params?.[1], 'BILLING.LATE_FEE.APPLIED');
 
   await assert.rejects(
     () =>

@@ -9,6 +9,7 @@ import type {
   SemanticColumnDef as ColDef,
   SemanticCellParams as ICellRendererParams,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesSemanticTable';
+import { displayValue } from '@/lib/display_value';
 import { SuperadminBillingDownloadSampleInvoicePdf } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesSamplePdf';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
@@ -16,7 +17,8 @@ interface UseBillingColumnsProps {
   handleOpenDetail: (inv: SuperadminBillingInvoiceSample) => void;
   showToast: (msg: string) => void;
   setCreditNoteInvoice: (inv: SuperadminBillingInvoiceSample) => void;
-  tCopy: (key: string) => string;
+  tCopy: (key: string, values?: Record<string, string | number>) => string;
+  locale?: string;
 }
 
 export function useSuperadminBillingInvoicesColumns({
@@ -24,6 +26,7 @@ export function useSuperadminBillingInvoicesColumns({
   showToast,
   setCreditNoteInvoice,
   tCopy,
+  locale = 'en-IN',
 }: UseBillingColumnsProps): ColDef<SuperadminBillingInvoiceSample>[] {
   return useMemo<ColDef<SuperadminBillingInvoiceSample>[]>(() => [
     { headerName: tCopy('COPY.TABLE_COLUMN_INVOICE_ID'), field: 'id', flex: 1.1, cellClass: () => 'sa-cell-primary-bold' },
@@ -33,7 +36,7 @@ export function useSuperadminBillingInvoicesColumns({
       flex: 1.5,
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => (
         <div>
-          <span className="font-semibold text-text-primary">{p.data?.tenant || '—'}</span>
+          <span className="font-semibold text-text-primary">{displayValue(p.data?.tenant)}</span>
           {p.data?.legalName && <div className="text-xs text-text-secondary truncate">{p.data.legalName}</div>}
         </div>
       ),
@@ -44,7 +47,7 @@ export function useSuperadminBillingInvoicesColumns({
       field: 'amount',
       flex: 1,
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => (
-        <span className="text-xs font-bold text-success-text font-mono">₹{Number(p.value ?? 0).toLocaleString('en-IN')}</span>
+        <span className="text-xs font-bold text-success-text font-mono">₹{Number(p.value ?? 0).toLocaleString(locale)}</span>
       ),
     },
     {
@@ -60,7 +63,7 @@ export function useSuperadminBillingInvoicesColumns({
             isPaid ? 'border-border bg-success-bg text-success-text' : isOverdue ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'
           }`}>
             {isPaid ? <CheckCircle size={10} /> : <AlertCircle size={10} />}
-            <span>{val || '—'}</span>
+            <span>{displayValue(val)}</span>
           </span>
         );
       },
@@ -75,10 +78,10 @@ export function useSuperadminBillingInvoicesColumns({
         const inv = params.data;
         return (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onClick={() => handleOpenDetail(inv)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer" title="View Detailed Tax Invoice">
-              <Eye size={12} /> <span>View</span>
+            <button type="button" onClick={() => handleOpenDetail(inv)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer" title={tCopy('INVOICES.ACTION_VIEW_TITLE')}>
+              <Eye size={12} /> <span>{tCopy('INVOICES.ACTION_VIEW')}</span>
             </button>
-            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer" title="Download Official Tax Invoice PDF" aria-label="Download Official Tax Invoice PDF">
+            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_PDF_TITLE')} aria-label={tCopy('INVOICES.ACTION_PDF_TITLE')}>
               <Download size={12} />
             </button>
             <button
@@ -88,18 +91,18 @@ export function useSuperadminBillingInvoicesColumns({
                 let digits = raw.replace(/\D/g, '');
                 if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
                 if (!digits) {
-                  showToast(`No phone number on file for ${inv.tenant}. Update library profile before sharing on WhatsApp.`);
+                  showToast(tCopy('INVOICES.TOAST_MISSING_PHONE', { tenant: inv.tenant }));
                   return;
                 }
                 const phone = digits.length === 10 ? `91${digits}` : digits;
-                const msg = `Hello ${inv.tenant}, your Smart Library tax invoice ${inv.id} for ₹${inv.amount.toLocaleString('en-IN')} (Due: ${inv.dueDate || 'Upon Receipt'}) is ready.`;
+                const msg = `Hello ${inv.tenant}, your Smart Library tax invoice ${inv.id} for ₹${inv.amount.toLocaleString(locale)} (Due: ${inv.dueDate || 'Upon Receipt'}) is ready.`;
                 const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
                 if (popup) popup.opener = null;
-                showToast(`Opened WhatsApp invoice share for ${inv.tenant} (Zero API Cost)`);
+                showToast(tCopy('INVOICES.TOAST_WHATSAPP_OPENED', { tenant: inv.tenant }));
               }}
               className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer"
-              title="Share Invoice on WhatsApp (Free Web)"
-              aria-label="Share Invoice on WhatsApp"
+              title={tCopy('INVOICES.ACTION_WHATSAPP_TITLE')}
+              aria-label={tCopy('INVOICES.ACTION_WHATSAPP_TITLE')}
             >
               <MessageSquare size={12} />
             </button>
@@ -108,26 +111,26 @@ export function useSuperadminBillingInvoicesColumns({
               onClick={() => {
                 const email = (inv.email || '').trim();
                 if (!email) {
-                  showToast(`No billing email on file for ${inv.tenant}. Update library profile before sending email.`);
+                  showToast(tCopy('INVOICES.TOAST_MISSING_EMAIL', { tenant: inv.tenant }));
                   return;
                 }
                 const subject = `Smart Library SaaS Tax Invoice #${inv.id} - ${inv.tenant}`;
-                const body = `Dear ${inv.tenant},\n\nPlease find your official SaaS subscription tax invoice #${inv.id} for ₹${inv.amount.toLocaleString('en-IN')}.\nDue Date: ${inv.dueDate || 'Upon Receipt'}\nStatus: ${inv.status}\n\nThank you for partnering with Smart Library!\nSaaS Finance Team`;
+                const body = `Dear ${inv.tenant},\n\nPlease find your official SaaS subscription tax invoice #${inv.id} for ₹${inv.amount.toLocaleString(locale)}.\nDue Date: ${inv.dueDate || 'Upon Receipt'}\nStatus: ${inv.status}\n\nThank you for partnering with Smart Library!\nSaaS Finance Team`;
                 window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-                showToast(`Opening email client for ${inv.tenant}`);
+                showToast(tCopy('INVOICES.TOAST_EMAIL_OPENED', { tenant: inv.tenant }));
               }}
               className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-info-bg text-info-text hover:opacity-90 cursor-pointer"
-              title="Email Invoice (Free Client)"
-              aria-label="Email Invoice"
+              title={tCopy('INVOICES.ACTION_EMAIL_TITLE')}
+              aria-label={tCopy('INVOICES.ACTION_EMAIL_TITLE')}
             >
               <Mail size={12} />
             </button>
-            <button type="button" onClick={() => setCreditNoteInvoice(inv)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-warning-bg px-2 py-1 text-xs font-semibold text-warning-text hover:opacity-90 cursor-pointer" title="Issue Credit Note / Refund">
-              <RefundIcon size={11} /> <span>Credit Note</span>
+            <button type="button" onClick={() => setCreditNoteInvoice(inv)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-warning-bg px-2 py-1 text-xs font-semibold text-warning-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_CREDIT_NOTE_TITLE')}>
+              <RefundIcon size={11} /> <span>{tCopy('INVOICES.ACTION_CREDIT_NOTE')}</span>
             </button>
           </div>
         );
       },
     },
-  ], [handleOpenDetail, showToast, setCreditNoteInvoice, tCopy]);
+  ], [handleOpenDetail, showToast, setCreditNoteInvoice, tCopy, locale]);
 }

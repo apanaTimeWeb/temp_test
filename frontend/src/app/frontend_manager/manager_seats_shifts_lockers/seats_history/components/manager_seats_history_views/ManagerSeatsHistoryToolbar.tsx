@@ -43,7 +43,7 @@ export function ManagerSeatsHistoryToolbar({
   seatFilter,
   setSeatFilter,
   seatOptions,
-  shiftOptions = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
+  shiftOptions = [],
   reasonOptions = ['Admission', 'Shift Change', 'Seat Change'],
   shiftFilter,
   setShiftFilter,
@@ -74,7 +74,7 @@ export function ManagerSeatsHistoryToolbar({
                 {filteredCount} {filteredCount === 1 ? 'record' : 'records'}
               </span>
               {timeHorizon === '30days' && (
-                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-warning-bg text-warning border border-warning-border">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning-bg text-warning border border-warning">
                   Past 1 Month Active
                 </span>
               )}
@@ -89,7 +89,7 @@ export function ManagerSeatsHistoryToolbar({
           <button
             type="button"
             data-testid="manager-seat-history-audit-modal-btn"
-            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-warning-border bg-warning-bg hover:opacity-90 text-warning motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-warning bg-warning-bg hover:opacity-90 text-warning motion-safe:transition-colors cursor-pointer"
             onClick={onOpenAuditModal}
             title="Audit past 1 month occupants of a seat for damage or theft complaints"
           >
@@ -160,8 +160,8 @@ export function ManagerSeatsHistoryToolbar({
             onClick={() => setTimeHorizon(timeHorizon === '30days' ? 'all' : '30days')}
             className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 h-9 rounded-xl border motion-safe:transition-all cursor-pointer shrink-0 ${
               timeHorizon === '30days'
-                ? 'bg-warning-bg text-warning border-warning-border shadow-xs ring-1 ring-warning'
-                : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-warning-border'
+                ? 'bg-warning-bg text-warning border-warning shadow-sm ring-1 ring-warning'
+                : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-warning'
             }`}
             title="Filter to Past 1 Month Occupants (Audit mode for damage or theft)"
           >
@@ -217,12 +217,12 @@ export function ManagerSeatsHistoryToolbar({
           </select>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">
-            <span className="text-micro font-bold uppercase tracking-wider text-text-secondary">From:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">From:</span>
             <input maxLength={100} aria-label={tManagerUi('date_from')} type="date" className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </div>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">
-            <span className="text-micro font-bold uppercase tracking-wider text-text-secondary">To:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">To:</span>
             <input maxLength={100} aria-label={tManagerUi('date_to')} type="date" className="bg-transparent text-text-primary text-xs focus:outline-none cursor-pointer" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
 
@@ -235,7 +235,7 @@ export function ManagerSeatsHistoryToolbar({
       </div>
 
       {timeHorizon === '30days' && (
-        <div className="flex items-center justify-between p-2.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs motion-safe:animate-in fade-in">
+        <div className="flex items-center justify-between p-2.5 rounded-xl border border-warning bg-warning-bg text-warning text-xs motion-safe:animate-in fade-in">
           <div className="flex items-center gap-2">
             <ShieldAlert size={15} className="text-warning shrink-0" />
             <span>
@@ -244,7 +244,7 @@ export function ManagerSeatsHistoryToolbar({
               . Use this roster to investigate broken seats or theft reports.
             </span>
           </div>
-          <button type="button" onClick={() => setTimeHorizon('all')} className="text-micro font-semibold underline text-warning hover:text-text-primary cursor-pointer shrink-0 ml-2">
+          <button type="button" onClick={() => setTimeHorizon('all')} className="text-xs font-semibold underline text-warning hover:text-text-primary cursor-pointer shrink-0 ml-2">
             Clear 1-Month Horizon
           </button>
         </div>

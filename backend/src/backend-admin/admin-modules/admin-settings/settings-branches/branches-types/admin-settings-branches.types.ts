@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Isolated types for admin branch settings.
-// FLOW: AdminSettingsBranchesWriteRepository -> admin-settings-branches.types.ts
+// RESPONSIBILITY: Isolated types for admin branch settings, audit logs, and outbox events.
+// FLOW: repositories | services | controllers -> admin-settings-branches.types.ts
 
 export interface UpsertBranchSettingInput {
   readonly libraryId: string;
@@ -11,4 +11,26 @@ export interface UpsertBranchSettingInput {
   readonly phone?: string | null;
   readonly email?: string | null;
   readonly address?: string | null;
+}
+
+export interface BranchSettingActorContext {
+  readonly actorId?: string;
+  readonly actorRole?: string;
+}
+
+export interface BranchSettingAuditLogInput {
+  readonly libraryId: string;
+  readonly actorId: string;
+  readonly actorRole: string | null;
+  readonly operation: string;
+  readonly resourceId: string;
+  readonly requestId: string;
+  readonly oldValue: Record<string, unknown> | null;
+  readonly newValue: Record<string, unknown>;
+}
+
+export interface BranchSettingOutboxEventInput {
+  readonly eventType: string;
+  readonly aggregateId: string;
+  readonly payload: Record<string, unknown>;
 }

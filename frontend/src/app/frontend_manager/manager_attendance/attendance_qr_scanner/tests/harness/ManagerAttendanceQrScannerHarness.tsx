@@ -9,10 +9,19 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
-export function ManagerAttendanceQrScannerHarness({ children }: { children: ReactNode }) {
+export function ManagerAttendanceQrScannerHarness({
+  children,
+  locale = 'en',
+}: {
+  children: ReactNode;
+  locale?: 'en' | 'hi';
+}) {
   const [queryClient] = useState(() => createAttendanceQrScannerTestQueryClient());
   return (
-    <NextIntlClientProvider locale="en" messages={MANAGER_ATTENDANCE_QR_SCANNER_TEST_MESSAGES}>
+    <NextIntlClientProvider
+      locale={locale}
+      messages={MANAGER_ATTENDANCE_QR_SCANNER_TEST_MESSAGES[locale]}
+    >
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </NextIntlClientProvider>
   );

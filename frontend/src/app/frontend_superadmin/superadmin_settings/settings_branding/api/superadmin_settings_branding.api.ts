@@ -2,7 +2,7 @@
 // FLOW: Feature caller -> superadmin_settings/settings_branding/api/superadmin_settings_branding.api.ts -> apiFetch -> Zod -> backend controller.
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractBrandingObject } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/utils/SuperadminSettingsBrandingEnvelope';
 import { SUPERADMIN_SETTINGS_BRANDING_API } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/config/superadmin_settings_branding.url_config';
 import {
   SuperadminSettingsBrandingRecordSchema,
@@ -20,15 +20,14 @@ export const SUPERADMINSYSTEMBRANDING_API_CONTRACT_STATUS = {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
 export async function fetchBrandingSettings(): Promise<SuperadminSettingsBrandingRecordDto> {
   const res = await apiFetch<unknown>(SUPERADMIN_SETTINGS_BRANDING_API.GET);
   assertApiOk(res, 'Failed to load branding settings.');
-  const obj = extractSuperadminObject(res);
+  const obj = extractBrandingObject(res);
   const parsed = SuperadminSettingsBrandingRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected branding settings response from server.');
@@ -47,7 +46,7 @@ export async function updateBrandingSettings(
     body: JSON.stringify(validated),
   });
   assertApiOk(res, 'Failed to save branding settings.');
-  const obj = extractSuperadminObject(res);
+  const obj = extractBrandingObject(res);
   const parsed = SuperadminSettingsBrandingRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected branding update response from server.');

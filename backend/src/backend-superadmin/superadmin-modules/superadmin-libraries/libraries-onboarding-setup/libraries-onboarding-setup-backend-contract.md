@@ -35,17 +35,17 @@ Base path: `/api/v1/superadmin/libraries/onboarding` • Guards: `SuperadminJwtA
 ## Emitted Domain Events
 ### `LIBRARIES.ONBOARDING.SAVED`
 - Constant: `ONBOARDING_SAVED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+- Emitting service(s): `SuperadminLibrariesOnboardingSetupStateRepository` (when `step < 4`)
+- Transport: transactional `public.outbox_events` row committed alongside `public.audit_logs`.
 
 ### `LIBRARIES.ONBOARDING.COMPLETED`
 - Constant: `ONBOARDING_COMPLETED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+- Emitting service(s): `SuperadminLibrariesOnboardingSetupStateRepository` (when `step >= 4`)
+- Transport: transactional `public.outbox_events` row committed alongside `public.audit_logs`.
 
 ### `LIBRARIES.ONBOARDING.SKIPPED`
 - Constant: `ONBOARDING_SKIPPED`
-- Emitting service(s): none
+- Emitting service(s): reserved constant (no active skip endpoint yet)
 - Transport: via the outbox port declared in the module contracts.
 
 ## Consumed Events

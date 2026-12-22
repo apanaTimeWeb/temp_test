@@ -44,21 +44,32 @@ vi.mock('next-intl', async (importOriginal) => {
   return {
     ...actual,
     useTranslations: (namespace?: string) => {
+      const fallback = (key: string, values?: Record<string, unknown>) => {
+        if (values?.name) return `${key} ${values.name}`;
+        return key;
+      };
       try {
+        if (namespace) {
+          const messages = actual.useMessages() as Record<string, unknown> | undefined;
+          const segments = namespace.split('.');
+          let current: unknown = messages;
+          for (const segment of segments) {
+            if (!current || typeof current !== 'object' || !(segment in (current as Record<string, unknown>))) {
+              return fallback;
+            }
+            current = (current as Record<string, unknown>)[segment];
+          }
+        }
         const t = actual.useTranslations(namespace);
         return (key: string, values?: Record<string, unknown>) => {
           try {
             return (t as (k: string, v?: unknown) => string)(key, values);
           } catch {
-            if (values?.name) return `${key} ${values.name}`;
-            return key;
+            return fallback(key, values);
           }
         };
       } catch {
-        return (key: string, values?: Record<string, unknown>) => {
-          if (values?.name) return `${key} ${values.name}`;
-          return key;
-        };
+        return fallback;
       }
     },
     useLocale: () => {

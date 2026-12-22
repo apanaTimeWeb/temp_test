@@ -1,11 +1,12 @@
 // RESPONSIBILITY: HTTP boundary of libraries-overview: serves GET /superadmin/libraries/directory/plans, GET /superadmin/libraries/directory/:libraryId/organization, GET /superadmin/libraries/directory; verifies the actor via guards and delegates to LibraryDirectoryQueryService (no business logic or SQL).
 // FLOW: HTTP request -> LibraryDirectoryQueryController -> LibraryDirectoryQueryService -> response envelope
 
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 // Serve a bounded library directory page through the platform authentication and error contracts.
-import { Controller, Get, Header, HttpStatus, Inject, Param, Query, Req, Res, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Header, HttpStatus, Inject, Param, Query, Req, Res, UseFilters, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { newRequestId } from '@/core/http/services/core-platform-request.service.js';
@@ -18,17 +19,25 @@ import type { LibraryOverviewDomainRecord } from '@/backend-superadmin/superadmi
 type DirectoryRequest = { headers: { authorization?: string }; socket: { remoteAddress?: string } };
 type DirectoryResponse = { setHeader(key: string, value: string): void };
 
+function assertValidFormat(format?: string): void {
+  if (format !== undefined && format !== 'json' && format !== 'rag') {
+    throw new BadRequestException('VALIDATION.DTO.FAILED');
+  }
+}
+
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiBearerAuth()
 @ApiTags('Superadmin - libraries-overview')
 @Controller(['api/v1/superadmin/libraries/directory', 'api/v1/superadmin/libraries'])
 @UseGuards(CorePlatformJwtGuard)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @UseFilters(CoreApiExceptionFilter)
 export class LibraryDirectoryQueryController {
   constructor(@Inject(LibraryDirectoryQueryService) private readonly directory: LibraryDirectoryQueryService) {}
 
   @ApiOperation({ summary: 'GET libraries-overview (plans)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Library plans retrieved successfully.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
   @Get('plans')
@@ -39,6 +48,7 @@ export class LibraryDirectoryQueryController {
     @Res({ passthrough: true }) response: DirectoryResponse,
     @Query('format') format?: string,
   ) {
+    assertValidFormat(format);
     const id = newRequestId();
     const result = await this.directory.plans(request.headers.authorization, request.socket.remoteAddress, id, query);
     response.setHeader('X-Request-Id', id);
@@ -49,6 +59,7 @@ export class LibraryDirectoryQueryController {
   }
 
   @ApiOperation({ summary: 'GET libraries-overview (:libraryId/organization)' })
+  @ApiParam({ name: 'libraryId', description: 'Library UUID.' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Library organization retrieved successfully.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Library not found.' })
   @Get(':libraryId/organization')
@@ -61,6 +72,7 @@ export class LibraryDirectoryQueryController {
   }
 
   @ApiOperation({ summary: 'GET libraries-overview (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Library directory retrieved successfully.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid directory filter query.' })
   @Get()
@@ -71,6 +83,7 @@ export class LibraryDirectoryQueryController {
     @Res({ passthrough: true }) response: DirectoryResponse,
     @Query('format') format?: string,
   ) {
+    assertValidFormat(format);
     const requestId = newRequestId();
     const result = await this.directory.list(request.headers.authorization, request.socket.remoteAddress, requestId, query);
     response.setHeader('X-Request-Id', requestId);

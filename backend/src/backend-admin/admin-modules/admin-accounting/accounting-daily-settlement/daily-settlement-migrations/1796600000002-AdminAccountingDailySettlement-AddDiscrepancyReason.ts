@@ -1,3 +1,6 @@
+// RESPONSIBILITY: TENANT_DB additive migration adding discrepancy_reason column to admin_daily_settlements (Rule 24).
+// FLOW: TypeORM migration runner -> public.admin_daily_settlements
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AdminAccountingDailySettlementAddDiscrepancyReason1796600000002 implements MigrationInterface {

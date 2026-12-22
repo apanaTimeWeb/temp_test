@@ -34,6 +34,8 @@ export interface PlatformTokenConfig {
 
 export class CorePlatformAccessTokenService implements VerifiedPlatformIdentityPort {
   private readonly jwtSecret: string | undefined;
+  private readonly issuer: string;
+  private readonly audience: string;
 
   constructor(_jwt: JwtVerifyPort, input: PlatformTokenConfig) {
     if (
@@ -50,6 +52,8 @@ export class CorePlatformAccessTokenService implements VerifiedPlatformIdentityP
       throw Error('AUTH.TOKEN.CONFIG_INVALID');
     }
     this.jwtSecret = input.jwtSecret?.trim() || undefined;
+    this.issuer = input.issuer;
+    this.audience = input.audience;
   }
 
   /**
@@ -88,12 +92,25 @@ export class CorePlatformAccessTokenService implements VerifiedPlatformIdentityP
       claims && typeof claims === 'object' ? Object.getOwnPropertyDescriptor(claims, k)?.value : undefined;
 
     const tokenType = own('tokenType');
-    if (tokenType === 'refresh') {
+    if (tokenType !== undefined && tokenType !== 'access') {
+      throw Error('AUTH.TOKEN.INVALID');
+    }
+    const tokenUse = own('token_use');
+    if (tokenUse !== undefined && tokenUse !== 'access') {
+      throw Error('AUTH.TOKEN.INVALID');
+    }
+    const iss = own('iss');
+    if (iss !== undefined && iss !== this.issuer) {
+      throw Error('AUTH.TOKEN.INVALID');
+    }
+    const aud = own('aud');
+    if (aud !== undefined && aud !== this.audience && !(Array.isArray(aud) && aud.includes(this.audience))) {
       throw Error('AUTH.TOKEN.INVALID');
     }
     const actorId = own('sub') ?? own('actorId');
     const sessionId = own('sid') ?? own('sessionId');
     const iat = own('iat');
+    const nbf = own('nbf');
     const exp = own('exp');
     const now = Math.floor(Date.now() / 1000);
 
@@ -103,6 +120,7 @@ export class CorePlatformAccessTokenService implements VerifiedPlatformIdentityP
       typeof exp !== 'number' ||
       !Number.isSafeInteger(exp) ||
       exp <= now ||
+      (nbf !== undefined && (typeof nbf !== 'number' || !Number.isSafeInteger(nbf) || nbf > now)) ||
       (iat !== undefined && (typeof iat !== 'number' || !Number.isSafeInteger(iat) || iat > now || iat < 0 || exp <= iat))
     ) {
       throw Error('AUTH.TOKEN.INVALID');

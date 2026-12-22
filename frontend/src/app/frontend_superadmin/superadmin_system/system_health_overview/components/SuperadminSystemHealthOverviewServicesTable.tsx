@@ -122,7 +122,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
               type="button"
               onClick={handlePingAll}
               disabled={pingAllActive}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm motion-safe:active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={13} className={pingAllActive ? 'motion-safe:animate-spin' : ''} />
               <span>{pingAllActive ? 'Pinging All Nodes...' : 'Ping All Services'}</span>
@@ -194,13 +194,13 @@ export default function SuperadminSystemHealthOverviewServicesTable({
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-surface text-text-secondary uppercase tracking-wider font-semibold border-b border-border whitespace-nowrap">
               <tr>
-                <th className="px-5 py-3.5">Service Name & Layer</th>
-                <th className="px-5 py-3.5">Cluster Instance</th>
-                <th className="px-5 py-3.5">Ping Latency</th>
-                <th className="px-5 py-3.5">CPU & Memory Load</th>
-                <th className="px-5 py-3.5">Uptime (30D)</th>
-                <th className="px-5 py-3.5">Health Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th scope="col" className="px-5 py-3.5">Service Name & Layer</th>
+                <th scope="col" className="px-5 py-3.5">Cluster Instance</th>
+                <th scope="col" className="px-5 py-3.5">Ping Latency</th>
+                <th scope="col" className="px-5 py-3.5">CPU & Memory Load</th>
+                <th scope="col" className="px-5 py-3.5">Uptime (30D)</th>
+                <th scope="col" className="px-5 py-3.5">Health Status</th>
+                <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-text-primary">

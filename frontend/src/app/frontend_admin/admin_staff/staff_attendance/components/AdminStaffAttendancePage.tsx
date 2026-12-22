@@ -15,7 +15,7 @@ import { format, subDays } from 'date-fns';
 import { Calendar,CalendarCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export function AdminStaffAttendancePage() {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
@@ -48,7 +48,7 @@ export function AdminStaffAttendancePage() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
-                <CalendarCheck className="h-3.5 w-3.5 text-primary" />
+                <CalendarCheck className="h-3.5 w-3.5 text-primary-text" />
                 {t('HERO_BADGE')}
               </span>
             </div>
@@ -67,7 +67,7 @@ export function AdminStaffAttendancePage() {
                 onClick={() => handleDateModeChange('all')}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'all'
-                    ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
+                    ? 'bg-primary text-primary-text-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -78,7 +78,7 @@ export function AdminStaffAttendancePage() {
                 onClick={() => handleDateModeChange('today')}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'today'
-                    ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
+                    ? 'bg-primary text-primary-text-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -89,7 +89,7 @@ export function AdminStaffAttendancePage() {
                 onClick={() => handleDateModeChange('yesterday')}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'yesterday'
-                    ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
+                    ? 'bg-primary text-primary-text-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -100,7 +100,7 @@ export function AdminStaffAttendancePage() {
                 onClick={() => handleDateModeChange('custom')}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'custom'
-                    ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
+                    ? 'bg-primary text-primary-text-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -115,7 +115,7 @@ export function AdminStaffAttendancePage() {
                 value={model.filters.selectedDate}
                 onChange={(e) => handleDateModeChange('custom', e.target.value)}
                 aria-label={t('SELECT_CUSTOM_DATE_ARIA')}
-                className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-primary"
+                className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-border-focus"
               />
             )}
 
@@ -134,7 +134,7 @@ export function AdminStaffAttendancePage() {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <div>
             <p className="font-semibold">{t('ERR_TITLE')}</p>
-            <p className="text-xs">{model.error instanceof Error ? model.error.message : t('ERR_DESC')}</p>
+            <p className="text-xs">{model.errorMessage || t('ERR_DESC')}</p>
           </div>
           {model.reload && (
             <button

@@ -1,11 +1,17 @@
 'use client';
+// RESPONSIBILITY: Render localized month selector, search input, shift filters, and CSV/Print/Server CSV controls.
 
-// RESPONSIBILITY: Render month selector, search input, shift filter, and CSV/Print actions for monthly attendance.
-
-import { MONTH_OPTIONS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
-import { Calendar, Download, Printer, Search, X } from 'lucide-react';
+import {
+  MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS,
+  MANAGER_ATTENDANCE_MONTHLY_HISTORY_SHIFT_FILTERS,
+} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
+import { formatMonthLabel } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryUtilities';
+import { Calendar, CloudDownload, Download, Printer, Search, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface ManagerAttendanceMonthlyHistoryToolbarProps {
+  monthOptions: string[];
+  currentMonthId: string;
   selectedMonth: string;
   onSelectMonth: (monthId: string) => void;
   searchQuery: string;
@@ -13,10 +19,23 @@ interface ManagerAttendanceMonthlyHistoryToolbarProps {
   selectedShift: string;
   onSelectShift: (shift: string) => void;
   onExportCsv: () => void;
+  onExportServerCsv?: () => void;
+  isExportingServerCsv?: boolean;
   onPrint: () => void;
 }
 
+const SHIFT_LABEL_KEYS: Record<string, string> = {
+  All: 'shift_all',
+  Morning: 'shift_morning',
+  Afternoon: 'shift_afternoon',
+  Evening: 'shift_evening',
+  Night: 'shift_night',
+  'Full Day': 'shift_full_day',
+};
+
 export function ManagerAttendanceMonthlyHistoryToolbar({
+  monthOptions,
+  currentMonthId,
   selectedMonth,
   onSelectMonth,
   searchQuery,
@@ -24,94 +43,126 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
   selectedShift,
   onSelectShift,
   onExportCsv,
+  onExportServerCsv,
+  isExportingServerCsv = false,
   onPrint,
 }: ManagerAttendanceMonthlyHistoryToolbarProps) {
+  const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
+  const locale = useLocale();
+
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
-          <Calendar size={16} className="text-primary shrink-0" />
+    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card space-y-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+          <Calendar size={16} className="text-primary shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold uppercase tracking-wider text-text-secondary mr-1 shrink-0">
-            Select Month:
+            {tUi('select_month')}
           </span>
-          {MONTH_OPTIONS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => onSelectMonth(m.id)}
-              className={`px-3 py-1.5 text-xs rounded-xl font-semibold motion-safe:transition-all cursor-pointer whitespace-nowrap ${
-                selectedMonth === m.id
-                  ? 'bg-primary text-on-primary shadow-xs'
-                  : 'bg-surface-highlight text-text-secondary hover:text-primary border border-border'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
+          {monthOptions.map((monthId) => {
+            const label = formatMonthLabel(monthId, locale);
+            const isCurrent = monthId === currentMonthId;
+            const isSelected = selectedMonth === monthId;
+            return (
+              <button
+                key={monthId}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onSelectMonth(monthId)}
+                className={`min-h-11 px-3 py-1.5 text-xs rounded-xl font-semibold motion-safe:transition-colors cursor-pointer whitespace-nowrap ${
+                  isSelected
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-surface-highlight text-text-secondary hover:text-primary border border-border'
+                }`}
+              >
+                {isCurrent ? tUi('month_current', { label }) : label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-auto">
+          {onExportServerCsv && (
+            <button
+              type="button"
+              onClick={onExportServerCsv}
+              disabled={isExportingServerCsv}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer shadow-sm"
+              title={tUi('export_server_csv_title')}
+            >
+              <CloudDownload size={14} aria-hidden="true" />
+              <span>{isExportingServerCsv ? tUi('exporting_server_csv') : tUi('export_server_csv')}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-2xs"
-            title="Export Month-wise CSV"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
+            title={tUi('export_csv_title')}
           >
-            <Download size={13} />
-            <span>Export CSV</span>
+            <Download size={14} aria-hidden="true" />
+            <span>{tUi('export_csv')}</span>
           </button>
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-2xs"
-            title="Print Monthly Register"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
+            title={tUi('print_register_title')}
           >
-            <Printer size={13} />
-            <span>Print Register</span>
+            <Printer size={14} aria-hidden="true" />
+            <span>{tUi('print_register')}</span>
           </button>
         </div>
       </div>
 
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
+            aria-hidden="true"
+          />
           <input
-            maxLength={100}
+            maxLength={MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.SEARCH_MAX}
             type="search"
-            aria-label="Search member name, smart ID, or seat"
-            placeholder="Search member name, smart ID, or seat..."
+            aria-label={tUi('search_aria')}
+            placeholder={tUi('search_placeholder')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 bg-surface-highlight border border-border rounded-xl text-xs text-primary outline-none focus:border-primary focus:bg-card motion-safe:transition-all"
+            className="min-h-11 w-full pl-9 pr-10 py-2 bg-surface-highlight border border-border rounded-xl text-xs text-primary outline-none focus:border-border-focus focus:bg-card motion-safe:transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary cursor-pointer p-0.5"
-              title="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md text-text-secondary hover:text-primary cursor-pointer"
+              aria-label={tUi('clear_search')}
+              title={tUi('clear_search')}
             >
-              <X size={13} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 md:pb-0">
-          <span className="text-xs font-semibold text-text-secondary shrink-0">Shift Filter:</span>
-          {['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'].map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => onSelectShift(s)}
-              className={`px-3 py-1 text-xs rounded-lg font-semibold motion-safe:transition-all cursor-pointer whitespace-nowrap ${
-                selectedShift === s
-                  ? 'bg-primary text-on-primary shadow-xs'
-                  : 'bg-card text-text-secondary hover:text-primary border border-border'
-              }`}
-            >
-              {s}
-            </button>
-          ))}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+          <span className="text-xs font-semibold text-text-secondary shrink-0">{tUi('shift_filter')}</span>
+          {MANAGER_ATTENDANCE_MONTHLY_HISTORY_SHIFT_FILTERS.map((shift) => {
+            const isSelected = selectedShift === shift;
+            return (
+              <button
+                key={shift}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onSelectShift(shift)}
+                className={`min-h-11 px-3 py-1 text-xs rounded-lg font-semibold motion-safe:transition-colors cursor-pointer whitespace-nowrap ${
+                  isSelected
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-card text-text-secondary hover:text-primary border border-border'
+                }`}
+              >
+                {tUi(SHIFT_LABEL_KEYS[shift] ?? 'shift_all')}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

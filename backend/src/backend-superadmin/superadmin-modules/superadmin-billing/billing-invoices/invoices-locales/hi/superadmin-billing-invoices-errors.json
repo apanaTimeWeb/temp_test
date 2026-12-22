@@ -1,1 +1,7 @@
-{}
+{
+  "billingInvoices.errors.forbidden": "Billing invoices ke liye paryapt anumati nahi hai.",
+  "billingInvoices.errors.notFound": "Manga gaya billing invoice nahi mila.",
+  "billingInvoices.errors.validationFailed": "Billing invoice request ke mapdand amanya hain.",
+  "billingInvoices.errors.conflict": "Billing invoice conflict ya revision mismatch hua hai.",
+  "billingInvoices.errors.internalError": "Is samay billing invoice request poori nahi ho saki."
+}

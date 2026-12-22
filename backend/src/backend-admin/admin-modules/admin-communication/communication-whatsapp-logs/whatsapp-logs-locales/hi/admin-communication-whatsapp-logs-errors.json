@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.WA_LOGS.VALIDATION_FAILED": "WhatsApp log details invalid hain. Kripya sabhi fields aur dates sahi format mein bhejein.",
+  "ADMIN.WA_LOGS.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
+  "ADMIN.WA_LOGS.NOT_FOUND": "Requested WhatsApp log ya branch is library mein nahi mila.",
+  "ADMIN.WA_LOGS.CONFLICT": "WhatsApp log request process karte waqt conflict aaya.",
+  "ADMIN.WA_LOGS.DATABASE_UNAVAILABLE": "WhatsApp logs database abhi unavailable hai. Kripya thodi der baad try karein.",
+  "ADMIN.WA_LOGS.TRANSACTION_FAILED": "WhatsApp log operation save nahi ho saka. Kripya dobara koshish karein."
+}

@@ -19,7 +19,7 @@ import { Check, Copy, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminStaffDirectoryResetPasswordDialogProps {
   manager: AdminStaffDirectoryManager | null;
@@ -146,7 +146,7 @@ export function AdminStaffDirectoryResetPasswordDialog({
                   </button>
                 </div>
               </div>
-              <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-micro text-warning-text">
+              <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-xs text-warning-text">
                 {resetResult.mustChangePassword ? t('RESET_PASSWORD_FORCE_NOTE') : t('RESET_PASSWORD_DIRECT_NOTE')}
               </div>
             </div>

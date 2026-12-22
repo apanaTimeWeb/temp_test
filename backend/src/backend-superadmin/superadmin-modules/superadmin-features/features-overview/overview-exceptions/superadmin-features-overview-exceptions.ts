@@ -1,33 +1,40 @@
-// RESPONSIBILITY: Typed exception classes and error codes for features-overview.
-// FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewAuthorizationService | SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewPlatformModuleStateQueryService | +1 more -> SuperadminFeaturesOverviewForbiddenException -> HTTP error mapping
+// RESPONSIBILITY: Typed structured exception classes and error codes for features-overview.
+// FLOW: Services / Repositories -> SuperadminFeaturesOverview*Exception -> NestJS global exception filter
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 
 export class SuperadminFeaturesOverviewForbiddenException extends ForbiddenException {
-  constructor(message = 'FEATURES.OVERVIEW.FORBIDDEN') {
-    super(message);
+  constructor(errorCode = 'FEATURES.OVERVIEW.FORBIDDEN', message = 'Insufficient features overview permissions.', messageKey = errorCode) {
+    super({ errorCode, messageKey, message });
   }
 }
 
 export class SuperadminFeaturesOverviewNotFoundException extends NotFoundException {
-  constructor(moduleId: string) {
-    super(`FEATURES.OVERVIEW.NOT_FOUND:${moduleId}`);
+  constructor(moduleId: string, errorCode = 'FEATURES.OVERVIEW.NOT_FOUND', messageKey = errorCode) {
+    super({ errorCode, messageKey, message: `FEATURES.OVERVIEW.NOT_FOUND:${moduleId}` });
   }
 }
 
 export class SuperadminFeaturesOverviewValidationException extends BadRequestException {
-  constructor(message = 'FEATURES.OVERVIEW.VALIDATION_FAILED') {
-    super(message);
+  constructor(message = 'FEATURES.OVERVIEW.VALIDATION_FAILED', errorCode = 'FEATURES.OVERVIEW.VALIDATION_FAILED', messageKey = errorCode) {
+    super({ errorCode, messageKey, message });
+  }
+}
+
+export class SuperadminFeaturesOverviewConflictException extends ConflictException {
+  constructor(errorCode = 'FEATURES.OVERVIEW.CONFLICT', message = 'Features overview record conflict.', messageKey = errorCode) {
+    super({ errorCode, messageKey, message });
   }
 }
 
 export class SuperadminFeaturesOverviewInternalException extends InternalServerErrorException {
-  constructor(errorCode = 'FEATURES.OVERVIEW.INTERNAL_ERROR', message = 'Features overview persistence failed.') {
-    super({ errorCode, message });
+  constructor(errorCode = 'FEATURES.OVERVIEW.INTERNAL_ERROR', message = 'Features overview persistence failed.', messageKey = errorCode) {
+    super({ errorCode, messageKey, message });
   }
 }

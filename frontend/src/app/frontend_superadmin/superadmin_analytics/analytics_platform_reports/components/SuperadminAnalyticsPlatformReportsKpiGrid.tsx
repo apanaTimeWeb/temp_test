@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { Building2, GitBranch, ShieldCheck, TrendingUp, UserPlus, UserX } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { PlatformReportsKpiData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 import { formatPlatformReportNumber, formatPlatformReportPercent } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFormatters';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_PLATFORM_REPORTS');
   const data = kpis ?? {
     totalLibraries: 0,
     totalBranches: 0,
@@ -24,9 +26,9 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
 
   const cards = [
     {
-      title: 'Total Libraries',
+      title: t('KPI_TOTAL_LIBS'),
       value: formatPlatformReportNumber(data.totalLibraries),
-      subtitle: 'Registered SaaS tenants',
+      subtitle: t('KPI_TOTAL_LIBS_SUB'),
       icon: Building2,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-info-bg border-border text-info-text shadow-card',
@@ -35,9 +37,9 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-info',
     },
     {
-      title: 'Total Branches',
+      title: t('KPI_TOTAL_BRANCHES'),
       value: formatPlatformReportNumber(data.totalBranches),
-      subtitle: 'Active study centers',
+      subtitle: t('KPI_TOTAL_BRANCHES_SUB'),
       icon: GitBranch,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-primary-subtle border-border text-primary-text shadow-card',
@@ -46,9 +48,9 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-primary',
     },
     {
-      title: 'Active Accounts',
+      title: t('KPI_ACTIVE_ACCOUNTS'),
       value: formatPlatformReportNumber(data.activeAccounts),
-      subtitle: `${data.activeAccountsRate}% operational rate`,
+      subtitle: t('KPI_ACTIVE_ACCOUNTS_SUB', { rate: data.activeAccountsRate }),
       icon: ShieldCheck,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-success-bg border-border text-success-text shadow-card',
@@ -57,9 +59,9 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-success motion-safe:animate-pulse',
     },
     {
-      title: 'Platform Growth',
+      title: t('KPI_GROWTH'),
       value: formatPlatformReportPercent(data.growthRate),
-      subtitle: 'MoM expansion velocity',
+      subtitle: t('KPI_GROWTH_SUB'),
       icon: TrendingUp,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-warning-bg border-border text-warning-text shadow-card',
@@ -68,9 +70,9 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-warning',
     },
     {
-      title: 'New Account Creation',
+      title: t('KPI_CREATIONS'),
       value: `+${formatPlatformReportNumber(data.accountCreations)}`,
-      subtitle: 'Onboarded this period',
+      subtitle: t('KPI_CREATIONS_SUB'),
       icon: UserPlus,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-purple-bg border-border text-purple-text shadow-card',
@@ -79,9 +81,9 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-purple-text',
     },
     {
-      title: 'Account Cancellation',
+      title: t('KPI_CANCELLATIONS'),
       value: `${formatPlatformReportNumber(data.accountCancellations)}`,
-      subtitle: `${data.churnRate}% tenant churn`,
+      subtitle: t('KPI_CANCELLATIONS_SUB', { rate: data.churnRate }),
       icon: UserX,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-danger-bg border-border text-danger-text shadow-card',
@@ -109,7 +111,7 @@ export function SuperadminAnalyticsPlatformReportsKpiGrid({ kpis }: Props) {
               </div>
             </div>
             <div className="relative mt-2.5">
-              <p className={`text-2xl font-black tracking-tight ${c.valueColor}`}>{c.value}</p>
+              <p className={`text-2xl font-black tracking-tight tabular-nums ${c.valueColor}`}>{c.value}</p>
               <div className="mt-2 flex items-center gap-1.5 text-xs">
                 <span className={`inline-flex items-center gap-1.5 font-semibold rounded-full px-2 py-0.5 border text-xs ${c.badgeStyle}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${c.dotColor}`} />

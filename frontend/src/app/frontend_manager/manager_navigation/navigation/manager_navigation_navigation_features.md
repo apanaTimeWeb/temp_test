@@ -3,10 +3,10 @@ feature: "manager_navigation_navigation"
 owner_role: "manager"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+last_verified_date: "2026-12-19"
+last_verified_commit: "source-audited-unit-31"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "SOURCE_VERIFIED (live host runtime waived by user)"
 ---
 # manager_navigation_navigation — Feature Contract
 
@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 Source-backed contract: this shell provides navigation chrome and route links; it does not own business workflows or backend persistence.
 
-Terminal owner: `navigation`. Current physical inventory: 27 files total (22 non-Markdown, 5 Markdown). Components: 3; API implementations: 0; query-key registries: 0; hooks: 0; schemas: 0; tests: 1; mock/fixture/scenario files: 1; host stubs: 1.
+Terminal owner: `navigation`. Current physical inventory: 31 files total, 14 counted business files (target 5–20 ✅).
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -46,7 +46,12 @@ Current component inventory (source paths):
 Source-backed contract: this shell provides navigation chrome and route links; it does not own business workflows or backend persistence.
 
 Observed API files and exports:
-- No API client exports detected. No endpoint is inferred.
+- `api/manager_navigation_navigation.api.ts`: `fetchManagerHeaderNotifications`, `markManagerHeaderNotificationRead`, `fetchManagerHeaderProfile`, `markAllManagerHeaderNotificationsRead`
+- Verified backend endpoints (READ-ONLY controller `manager-navigation.controller.ts`, 4 total):
+  1. `GET /api/v1/manager/navigation/notifications` (`NOTIFICATIONS_LIST`)
+  2. `PATCH /api/v1/manager/navigation/notifications/:id/read` (`NOTIFICATION_READ`, mandatory `Idempotency-Key`)
+  3. `POST /api/v1/manager/navigation/notifications/clear-all` (`NOTIFICATIONS_CLEAR_ALL`, mandatory `Idempotency-Key`)
+  4. `GET /api/v1/manager/navigation/profile` (`PROFILE`)
 
 Only API behavior supported by current source artifacts is described. Backend correctness is not inferred.
 
@@ -56,10 +61,9 @@ Only API behavior supported by current source artifacts is described. Backend co
 
 ## 6. Mutation Inventory
 
-- Module-owned API files: 0.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- Module-owned API files: 1 (`api/manager_navigation_navigation.api.ts`).
+- MSW v2 handlers (`mocks/manager_navigation_navigation_handlers/ManagerNavigationNavigationHandlers.ts`): covers all 4 verified backend endpoints (2 GET + 1 PATCH + 1 POST with mandatory `Idempotency-Key`).
+- Backend idempotency, ownership checks and persistence remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
 
 ## 7. Permissions and Role Rules
 
@@ -216,3 +220,4 @@ Source-backed contract: this shell provides navigation chrome and route links; i
 - Documentation trio: complete at submodule root.
 - Portability score: **NOT_VERIFIED** until host package/provider/locale-loader integration is run. Do not claim 8/8 runtime portability from static source checks.
 - Version history: v39 frozen input baseline → v40 source-level repair candidate; host integration remains unverified.
+- **Combined Audit r2 (Unit 31):** Added `--shadow-card` fallback at line 77 of `ManagerNavigationNavigationManager_navigation.css`, added `EMPTY_NOTIFICATIONS` stable ref + `getNavErrorKey()` status mapping (`401/403/404/409/429/5xx`) with 6 symmetric EN/HI error keys (`118/118`), hardened BE `[rows, count]` tuple unwrap guards on `markNotificationRead`/`markAllNotificationsRead`, and expanded BE unit + live PG TX tests (`BEGIN ... ROLLBACK`). Browser/Playwright/Selenium checks remain `DEFERRED_TO_HOST_RUNTIME`.

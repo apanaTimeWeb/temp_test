@@ -45,10 +45,10 @@ def _assert_envelope(res: requests.Response, expected_status: int):
 class TestAdminFinanceReferralsE2E:
     """Enterprise API E2E suite for admin_referrals & admin_referral_payout_vouchers."""
 
-    def test_invalid_referral_400_and_missing_voucher_conflict(self):
+    def test_invalid_referral_400_and_missing_voucher_404(self):
         _require_live()
         _assert_envelope(requests.post(ENDPOINT, json={"branchId": "bad", "bonusEarnedMinor": -1}, headers=_headers(), timeout=10), HTTPStatus.BAD_REQUEST)
-        _assert_envelope(requests.post(f"{ENDPOINT}/{uuid4()}/vouchers", json={"amountMinor": 1000}, headers=_headers(), timeout=10), HTTPStatus.CONFLICT)
+        _assert_envelope(requests.post(f"{ENDPOINT}/{uuid4()}/vouchers", json={"amountMinor": 1000}, headers=_headers(), timeout=10), HTTPStatus.NOT_FOUND)
 
     def test_referral_create_and_voucher_redemption_with_overdraw_409(self):
         _require_live()

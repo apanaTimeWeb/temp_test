@@ -16,12 +16,13 @@ import {
   filterDepositsByTimeHorizon,
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
+import { resolveAdminFinanceSecurityDepositsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/resolveAdminFinanceSecurityDepositsErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AlertCircle, Download, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const isValidStatus = (val: string | null): val is 'all' | SecurityDepositStatus =>
   val === 'all' || val === 'held' || val === 'refunded' || val === 'forfeited';
@@ -47,7 +48,7 @@ export function AdminFinanceSecurityDepositsPage() {
     () => computeSecurityDepositTimeWindowBounds(timeHorizon, customStartDate, customEndDate),
     [timeHorizon, customStartDate, customEndDate],
   );
-  const { depositsList, isLoading, isError, refetch, confirmRefund, confirmDeduction } = useAdminFinanceSecurityDepositsData(
+  const { depositsList, isLoading, isError, error, refetch, confirmRefund, confirmDeduction } = useAdminFinanceSecurityDepositsData(
     selectedBranchId,
     selectedBranch?.name,
     { dateFrom: dateWindow.dateFrom, dateTo: dateWindow.dateTo, limit: 100 },
@@ -123,7 +124,16 @@ export function AdminFinanceSecurityDepositsPage() {
 
       {isError ? (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
-          <div className="flex items-center gap-2.5"><AlertCircle size={18} className="shrink-0" aria-hidden="true" /><span>{t('LOAD_FAILED')}</span></div>
+          <div className="flex items-center gap-2.5">
+            <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+            <span>
+              {resolveAdminFinanceSecurityDepositsErrorMessage(error, {
+                network: t('ERROR_NETWORK'),
+                timeout: t('ERROR_TIMEOUT'),
+                generic: t('LOAD_FAILED'),
+              })}
+            </span>
+          </div>
           <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-bold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0">
             <RefreshCw size={14} aria-hidden="true" /><span>{t('RETRY_BUTTON')}</span>
           </button>

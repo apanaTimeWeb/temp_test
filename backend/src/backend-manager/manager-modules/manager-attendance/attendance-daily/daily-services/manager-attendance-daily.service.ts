@@ -1,16 +1,28 @@
-// RESPONSIBILITY: Service orchestrating daily attendance reads, CSV export, mark, and bulk-mark.
-// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController -> ManagerAttendanceDailyService -> DataSource | ManagerAttendanceDailyRepository
+// RESPONSIBILITY: Service orchestrating daily attendance reads, bounded CSV export, mark, bulk-mark, and audit logs.
+// FLOW: ManagerAttendanceDailyControllers -> ManagerAttendanceDailyService -> Read/Write Repos -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
 import {
+  MANAGER_ATTENDANCE_DAILY_EXPORT_PAGE_SIZE,
+  MANAGER_ATTENDANCE_DAILY_MAX_EXPORT_ROWS,
+  MANAGER_ATTENDANCE_DAILY_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
+import {
+  ManagerAttendanceDailyConflictException,
   ManagerAttendanceDailyDatabaseUnavailableException,
+  ManagerAttendanceDailyForbiddenException,
   ManagerAttendanceDailyTransactionFailedException,
   ManagerAttendanceDailyValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
+import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-mappers/manager-attendance-daily.mapper.js';
+import { recordDailyAttendanceAudit } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily-audit.helper.js';
+import { ManagerAttendanceDailyReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily-read.repository.js';
 import { ManagerAttendanceDailyRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily.repository.js';
 
 import type { DataSource } from 'typeorm';
@@ -21,145 +33,178 @@ import type {
   ManagerAttendanceDailyQueryDto,
   MarkManagerDailyAttendanceDto,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
+import type {
+  ManagerAttendanceDailyActorContext,
+  ManagerAttendanceDailyExportResult,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-types/manager-attendance-daily.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+function extractPgCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
 
 /**
- * manager-attendance-daily.service implementation.
+ * Orchestrates tenant/branch-scoped daily attendance queries, bounded exports, single/bulk marking, and redacted audit logging.
  */
 @Injectable()
 export class ManagerAttendanceDailyService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: ManagerAttendanceDailyReadRepository,
     private readonly repository: ManagerAttendanceDailyRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerAttendanceDailyValidationException(`Valid ${field} UUID is required`);
-    }
+    if (!trimmed || !UUID_RE.test(trimmed)) throw new ManagerAttendanceDailyValidationException(`Valid ${field} UUID is required`);
     return trimmed;
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerAttendanceDailyDatabaseUnavailableException();
+  private assertValidDate(raw: string | undefined, field: string): string | null {
+    if (!raw?.trim()) return null;
+    const match = DATE_PREFIX_RE.exec(raw.trim());
+    if (!match) throw new ManagerAttendanceDailyValidationException(`Valid ${field} date is required`);
+    const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+      throw new ManagerAttendanceDailyValidationException(`Invalid calendar date for ${field}`);
     }
+    return `${match[1]}-${match[2]}-${match[3]}`;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new ManagerAttendanceDailyDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  async listDailyAttendance(
-    libraryId: string | undefined,
-    query: ManagerAttendanceDailyQueryDto,
-  ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+  private resolveBranchId(requested: string | undefined, actor?: ManagerAttendanceDailyActorContext): string | undefined {
+    const reqBranch = requested?.trim() ? this.assertUuid(requested, 'branchId') : undefined;
+    const jwtBranch = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    if (jwtBranch && reqBranch && jwtBranch !== reqBranch) {
+      throw new ManagerAttendanceDailyForbiddenException('Requested branchId is outside JWT branch scope.');
+    }
+    return jwtBranch ?? reqBranch;
+  }
 
+  private mapError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractPgCode(err);
+    if (code === '23505') throw new ManagerAttendanceDailyConflictException('Duplicate daily attendance record conflict.');
+    if (code === '22P02' || code === '22001' || code === '23503') {
+      throw new ManagerAttendanceDailyValidationException('Invalid input or reference format.');
+    }
+    throw new ManagerAttendanceDailyTransactionFailedException();
+  }
+
+  /**
+   * Lists paginated daily attendance records scoped to verified JWT libraryId and branch scope.
+   */
+  async listDailyAttendance(libraryId: string | undefined, query: ManagerAttendanceDailyQueryDto, actor?: ManagerAttendanceDailyActorContext): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const explicitDate = this.assertValidDate(query.date, 'date');
+    const ds = this.assertDb();
     try {
-      const data = await this.repository.listDailyAttendance(ds.manager, validLibraryId, query);
-      return {
-        success: true,
-        message: 'MANAGER.ATTENDANCE_DAILY_LISTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const targetDate = explicitDate ?? (await this.readRepository.resolveTenantBusinessClock(ds.manager, validLibraryId)).businessDate;
+      const result = await this.readRepository.listDailyAttendance(ds.manager, validLibraryId, { branchId: validBranchId, date: targetDate, shiftId: query.shiftId, status: query.status, page: query.page, limit: query.limit });
+      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAttendanceDailyTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async exportCsv(
-    libraryId: string | undefined,
-    query: ManagerAttendanceDailyQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+  /**
+   * Exports filtered daily attendance register as bounded, formula-safe RFC 4180 CSV.
+   */
+  async exportCsv(libraryId: string | undefined, query: ManagerAttendanceDailyQueryDto, actor?: ManagerAttendanceDailyActorContext): Promise<ApiSuccess<ManagerAttendanceDailyExportResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const explicitDate = this.assertValidDate(query.date, 'date');
     const ds = this.assertDb();
-
     try {
-      const rows = await this.repository.listDailyAttendance(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const targetDate = explicitDate ?? (await this.readRepository.resolveTenantBusinessClock(ds.manager, validLibraryId)).businessDate;
+      const rows: ManagerAttendanceDailyRecordDomain[] = [];
+      let page = 1;
+      while (rows.length < MANAGER_ATTENDANCE_DAILY_MAX_EXPORT_ROWS) {
+        const batch = await this.readRepository.listDailyAttendance(ds.manager, validLibraryId, { branchId: validBranchId, date: targetDate, shiftId: query.shiftId, status: query.status, page, limit: MANAGER_ATTENDANCE_DAILY_EXPORT_PAGE_SIZE });
+        rows.push(...batch.items);
+        if (batch.items.length < MANAGER_ATTENDANCE_DAILY_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
+        page += 1;
+      }
+      const bounded = rows.slice(0, MANAGER_ATTENDANCE_DAILY_MAX_EXPORT_ROWS);
       const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Date', 'Status', 'In Time', 'Out Time'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.studentName),
-          escape(r.shift),
-          escape(r.seat),
-          escape(r.attendanceDate),
-          escape(r.status),
-          escape(r.inTime ?? ''),
-          escape(r.outTime ?? ''),
-        ].join(','),
-      );
-      return {
-        success: true,
-        message: 'MANAGER.ATTENDANCE_DAILY_EXPORTED',
-        data: {
-          filename: `manager-attendance-${(query.date ?? new Date().toISOString().slice(0, 10)).slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.studentName), escapeCsvCell(r.shift), escapeCsvCell(r.seat), escapeCsvCell(r.attendanceDate), escapeCsvCell(r.status), escapeCsvCell(r.inTime ?? ''), escapeCsvCell(r.outTime ?? '')].join(','));
+      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.EXPORTED, data: { filename: `manager-attendance-${targetDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAttendanceDailyTransactionFailedException();
+      this.mapError(err);
     }
   }
 
-  async markAttendance(
-    libraryId: string | undefined,
-    dto: MarkManagerDailyAttendanceDto,
-  ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain>> {
+  /**
+   * Atomically marks or updates daily attendance for a single member with redacted audit log.
+   */
+  async markAttendance(libraryId: string | undefined, dto: MarkManagerDailyAttendanceDto, actor?: ManagerAttendanceDailyActorContext): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.assertUuid(actor?.actorId, 'actorId');
+    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const explicitDate = this.assertValidDate(dto.date, 'date');
+    const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const requestId = randomUUID();
     const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.markAttendance(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.ATTENDANCE_MARKED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAttendanceDailyTransactionFailedException();
-    }
-  }
-
-  async bulkMarkAttendance(
-    libraryId: string | undefined,
-    dto: BulkMarkManagerDailyAttendanceDto,
-  ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
     try {
       const data = await ds.transaction(async (em) => {
+        const clock = await this.readRepository.resolveTenantBusinessClock(em, validLibraryId);
+        const targetDate = explicitDate ?? clock.businessDate;
+        const outcome = await this.repository.markAttendance(em, validLibraryId, dto, targetDate, clock, jwtBranchId);
+        await recordDailyAttendanceAudit(em, {
+          libraryId: validLibraryId, actorId: validActorId, actorRole, requestId, operation: 'DAILY_ATTENDANCE_MARKED',
+          resourceId: outcome.record.id, oldValue: outcome.previousStatus ? { status: outcome.previousStatus } : null,
+          newValue: { memberId: outcome.record.memberId, attendanceDate: outcome.record.attendanceDate, status: outcome.record.status },
+          detail: `Daily attendance marked ${outcome.record.status} for ${outcome.record.smartId}`,
+        });
+        return outcome.record;
+      });
+      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.MARKED, data, requestId, statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /**
+   * Atomically bulk-marks daily attendance records (max 200) inside one transaction with redacted audit log.
+   */
+  async bulkMarkAttendance(libraryId: string | undefined, dto: BulkMarkManagerDailyAttendanceDto, actor?: ManagerAttendanceDailyActorContext): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.assertUuid(actor?.actorId, 'actorId');
+    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const requestId = randomUUID();
+    const ds = this.assertDb();
+    try {
+      const data = await ds.transaction(async (em) => {
+        const clock = await this.readRepository.resolveTenantBusinessClock(em, validLibraryId);
         const results: ManagerAttendanceDailyRecordDomain[] = [];
         for (const rec of dto.records) {
-          results.push(await this.repository.markAttendance(em, validLibraryId, rec));
+          const targetDate = this.assertValidDate(rec.date, 'date') ?? clock.businessDate;
+          const outcome = await this.repository.markAttendance(em, validLibraryId, rec, targetDate, clock, jwtBranchId);
+          results.push(outcome.record);
         }
+        await recordDailyAttendanceAudit(em, {
+          libraryId: validLibraryId, actorId: validActorId, actorRole, requestId, operation: 'DAILY_ATTENDANCE_BULK_MARKED',
+          resourceId: requestId, oldValue: null, newValue: { count: results.length },
+          detail: `Bulk daily attendance marked for ${results.length} members`,
+        });
         return results;
       });
-      return {
-        success: true,
-        message: 'MANAGER.ATTENDANCE_BULK_MARKED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.BULK_MARKED, data, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerAttendanceDailyTransactionFailedException();
+      this.mapError(err);
     }
   }
 }

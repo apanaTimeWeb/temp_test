@@ -1,1 +1,9 @@
-{}
+{
+  "SUBSCRIPTIONS.OVERVIEW.LIST_LOADED": "Subscriptions overview list loaded successfully.",
+  "SUBSCRIPTIONS.OVERVIEW.SUMMARY_LOADED": "Subscriptions summary loaded successfully.",
+  "SUBSCRIPTIONS.OVERVIEW.PLANS_LOADED": "Plans retrieved successfully.",
+  "SUBSCRIPTIONS.OVERVIEW.PROMOTION_VALIDATED": "Promotion validated successfully.",
+  "SUBSCRIPTIONS.OVERVIEW.CREATED": "Subscription created successfully.",
+  "SUBSCRIPTIONS.OVERVIEW.UPDATED": "Subscription updated successfully.",
+  "SUBSCRIPTIONS.OVERVIEW.ACTION_APPLIED": "Subscription action applied successfully."
+}

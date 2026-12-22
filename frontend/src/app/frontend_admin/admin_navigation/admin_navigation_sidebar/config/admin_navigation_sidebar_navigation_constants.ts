@@ -1,4 +1,4 @@
-import { ADMIN_NAVIGATION_URLS } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar.url_config';
+import { ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar.url_config';
 import type {
   AdminNavItem,
   AdminNavigationGroup,
@@ -15,17 +15,17 @@ import {
 
 /** One primary sidebar destination per approved business domain; child features navigate in domain secondary navigation. */
 export const ADMIN_SIDEBAR_NAV: AdminNavItem[] = [
-  { href: ADMIN_NAVIGATION_URLS.DASHBOARD, icon: LayoutDashboard, label: 'Dashboard', labelKey: 'DASHBOARD' },
-  { href: ADMIN_NAVIGATION_URLS.MEMBERS, icon: Users, label: 'Members', labelKey: 'MEMBERS' },
-  { href: ADMIN_NAVIGATION_URLS.SEATS, icon: Armchair, label: 'Seats', labelKey: 'SEATS' },
-  { href: ADMIN_NAVIGATION_URLS.SHIFTS, icon: Clock, label: 'Shifts', labelKey: 'SHIFTS' },
-  { href: ADMIN_NAVIGATION_URLS.LOCKERS, icon: LayoutGrid, label: 'Lockers', labelKey: 'LOCKERS' },
-  { href: ADMIN_NAVIGATION_URLS.FINANCE, icon: WalletCards, label: 'Finance', labelKey: 'FINANCE' },
-  { href: ADMIN_NAVIGATION_URLS.ACCOUNTING, icon: Receipt, label: 'Accounting', labelKey: 'ACCOUNTING' },
-  { href: ADMIN_NAVIGATION_URLS.ASSETS, icon: Building2, label: 'Assets', labelKey: 'ASSETS' },
-  { href: ADMIN_NAVIGATION_URLS.COMMUNICATION, icon: MessageSquare, label: 'Communication', labelKey: 'COMMUNICATION' },
-  { href: ADMIN_NAVIGATION_URLS.STAFF, icon: UserCog, label: 'Staff', labelKey: 'STAFF' },
-  { href: ADMIN_NAVIGATION_URLS.SETTINGS, icon: Settings, label: 'Settings', labelKey: 'SETTINGS' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.DASHBOARD, icon: LayoutDashboard, label: 'Dashboard', labelKey: 'DASHBOARD' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.MEMBERS, icon: Users, label: 'Members', labelKey: 'MEMBERS' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.SEATS, icon: Armchair, label: 'Seats', labelKey: 'SEATS' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.SHIFTS, icon: Clock, label: 'Shifts', labelKey: 'SHIFTS' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.LOCKERS, icon: LayoutGrid, label: 'Lockers', labelKey: 'LOCKERS' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.FINANCE, icon: WalletCards, label: 'Finance', labelKey: 'FINANCE' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.ACCOUNTING, icon: Receipt, label: 'Accounting', labelKey: 'ACCOUNTING' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.ASSETS, icon: Building2, label: 'Assets', labelKey: 'ASSETS' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.COMMUNICATION, icon: MessageSquare, label: 'Communication', labelKey: 'COMMUNICATION' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.STAFF, icon: UserCog, label: 'Staff', labelKey: 'STAFF' },
+  { href: ADMIN_ADMIN_NAVIGATION_SIDEBAR_ROUTES.SETTINGS, icon: Settings, label: 'Settings', labelKey: 'SETTINGS' },
 ];
 
 export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [

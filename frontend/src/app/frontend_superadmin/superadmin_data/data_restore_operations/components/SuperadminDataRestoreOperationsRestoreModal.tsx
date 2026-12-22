@@ -34,6 +34,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
   onConfirm,
   isSubmitting,
 }: RestoreModalProps) {
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
   const {
     register,
     handleSubmit,
@@ -64,6 +65,22 @@ export function SuperadminDataRestoreOperationsRestoreModal({
     }
   }, [snapshot, reset]);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
+  }, [isOpen, isSubmitting, onClose]);
+
   if (!isOpen || !snapshot) return null;
 
   const confirmationValue = watch('confirmationText');
@@ -74,14 +91,17 @@ export function SuperadminDataRestoreOperationsRestoreModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="restore-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border bg-danger-bg">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-card text-danger-text border border-border">
-              <AlertOctagon className="w-5 h-5" />
+              <AlertOctagon className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2 id="restore-modal-title" className="text-base font-semibold text-danger-text">
@@ -98,7 +118,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
             aria-label="Close restore modal"
             className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -136,10 +156,10 @@ export function SuperadminDataRestoreOperationsRestoreModal({
           {/* Form */}
           <form onSubmit={handleSubmit(onConfirm)} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-text-primary mb-1">
+              <label htmlFor="restore-reason" className="block text-xs font-medium text-text-primary mb-1">
                 Disaster Recovery Justification / Audit Reason *
               </label>
-              <textarea maxLength={1000}
+              <textarea id="restore-reason" maxLength={1000}
                 {...register('reason')}
                 rows={2}
                 placeholder="Explain the necessity for this restore (e.g. database corruption recovery or audited rollback)..."
@@ -151,10 +171,10 @@ export function SuperadminDataRestoreOperationsRestoreModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-text-primary mb-1">
+              <label htmlFor="restore-confirm-text" className="block text-xs font-medium text-text-primary mb-1">
                 Type <span className="font-mono font-bold text-danger-text">{RESTORE_TYPE_CONFIRM_KEY}</span> to confirm *
               </label>
-              <input maxLength={30}
+              <input id="restore-confirm-text" maxLength={30}
                 type="text"
                 {...register('confirmationText')}
                 placeholder={RESTORE_TYPE_CONFIRM_KEY}
@@ -169,7 +189,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
 
             {/* Tenant Isolation Reassurance */}
             <div className="flex items-center gap-2 p-2.5 rounded-lg bg-success-bg text-success-text text-xs">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-success-text" />
+              <ShieldCheck className="w-4 h-4 shrink-0 text-success-text" aria-hidden="true" />
               <span>Multi-Tenant Quarantine verified: zero collateral impact on sibling tenants.</span>
             </div>
 
@@ -187,7 +207,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
                 disabled={!isMatch || !isValid || isSubmitting}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-danger bg-danger hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-card motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 {isSubmitting ? 'Authorizing Restore...' : 'Authorize & Execute Restore'}
               </button>
             </div>

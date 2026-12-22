@@ -1,5 +1,8 @@
 {
-  "errors": {
-    "manager_members_id_card_generator": {}
-  }
+  "MANAGER.ID_CARD.VALIDATION_FAILED": "ID card request data is invalid.",
+  "MANAGER.ID_CARD.FORBIDDEN": "Cross-branch ID card access is denied.",
+  "MANAGER.ID_CARD.CONFLICT": "Duplicate ID card number already exists.",
+  "MANAGER.ID_CARD.NOT_FOUND": "ID card, member, or branch was not found.",
+  "MANAGER.ID_CARD.DATABASE_UNAVAILABLE": "ID card database connection is unavailable.",
+  "MANAGER.ID_CARD.TRANSACTION_FAILED": "Could not complete the ID card operation."
 }

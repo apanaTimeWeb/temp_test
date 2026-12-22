@@ -1,6 +1,6 @@
 'use client';
 
-import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { CheckCircle, Clock, Layers, Users } from 'lucide-react';
 
@@ -48,9 +48,9 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
       value: plans.reduce((acc, p) => acc + (p.subscribers || 0), 0),
       icon: Users,
       surfaceCls: 'admin-kpi-surface--primary',
-      iconBox: 'bg-purple-bg border-border text-purple',
+      iconBox: 'bg-purple-bg border-border text-purple-text',
       strokeColor: 'var(--chart-primary)',
-      badgeBg: 'border-border bg-purple-bg text-purple',
+      badgeBg: 'border-border bg-purple-bg text-purple-text',
       trend: 'Active Students',
     },
   ];
@@ -79,7 +79,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
             {kpi.value}
           </div>
           <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${kpi.badgeBg}`}>
+            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${kpi.badgeBg}`}>
               {kpi.trend}
             </span>
           </div>

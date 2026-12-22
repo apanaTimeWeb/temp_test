@@ -1,5 +1,7 @@
 {
-  "messages": {
-    "manager_members_group_admission": {}
-  }
+  "MANAGER.GROUP_ADMISSION.LISTED": "Group admission batches ki list safaltapoorvak aa gayi.",
+  "MANAGER.GROUP_ADMISSION.FETCHED": "Group admission batch detail safaltapoorvak mil gayi.",
+  "MANAGER.GROUP_ADMISSION.CREATED": "Group admission batch safaltapoorvak ban gaya.",
+  "MANAGER.GROUP_ADMISSION.BRANCH_CONTEXT": "Branch context safaltapoorvak mil gaya.",
+  "MANAGER.GROUP_ADMISSION.OPTIONS_LOADED": "Group admission options safaltapoorvak mil gaye."
 }

@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.STAFF.VALIDATION_FAILED": "Staff directory ka input sahi nahi hai.",
+  "ADMIN.STAFF.UNAUTHORIZED": "Is action ke liye verified admin login zaroori hai.",
+  "ADMIN.STAFF.NOT_FOUND": "Is library ya branch mein staff profile ya active session nahi mila.",
+  "ADMIN.STAFF.CONFLICT": "Is email ya username se staff profile ya platform user pehle se maujood hai.",
+  "ADMIN.STAFF.DATABASE_UNAVAILABLE": "Staff directory database abhi uplabdh nahi hai.",
+  "ADMIN.STAFF.TRANSACTION_FAILED": "Staff directory operation poora nahi ho saka. Kripya dobara koshish karein."
+}

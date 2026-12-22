@@ -1,1 +1,5 @@
-{}
+{
+  "API_ACCESS.KEYS.LISTED": "API access keys successfully mil gayin.",
+  "API_ACCESS.KEYS.CREATED": "API access key successfully ban gayi.",
+  "API_ACCESS.KEYS.REVOKED": "API access key successfully revoke ho gayi."
+}

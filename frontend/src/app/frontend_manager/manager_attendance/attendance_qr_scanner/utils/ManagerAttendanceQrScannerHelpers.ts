@@ -1,22 +1,11 @@
-export interface EarlyEntryWarningData {
-  studentName: string;
-  smartId: string;
-  shiftName: string;
-  shiftWindow: string;
-  currentTimeStr: string;
-  hoursEarly: number;
-}
+// RESPONSIBILITY: Pure audio feedback, early-shift structured error parsing, and QR response mapping (no fake values).
 
-export interface QrRecentScanLog {
-  id?: string;
-  studentName: string;
-  smartId: string;
-  seat: string;
-  shift: string;
-  action: 'CHECK_IN' | 'CHECK_OUT';
-  time: string;
-  warningNote?: string;
-}
+import type {
+  EarlyEntryWarningData,
+  QrRecentScanLog,
+} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
+
+export type { EarlyEntryWarningData, QrRecentScanLog };
 
 export function playKioskBeep(type: 'success' | 'warning'): void {
   if (typeof window === 'undefined') return;
@@ -44,7 +33,7 @@ export function playKioskBeep(type: 'success' | 'warning'): void {
       osc.stop(ctx.currentTime + 0.38);
     }
   } catch {
-    // Ignore audio policies gracefully
+    // Ignore browser autoplay / audio policy restrictions gracefully
   }
 }
 
@@ -55,30 +44,30 @@ export function parseEarlyShiftError(message: string): EarlyEntryWarningData | n
   const [, studentName, smartId, shiftName, shiftWindow, currentTimeStr, hoursEarlyRaw] = parts;
   const hoursEarly = Number(hoursEarlyRaw);
   return {
-    studentName: studentName || smartId,
-    smartId,
-    shiftName: shiftName || 'Assigned Shift',
-    shiftWindow: shiftWindow || 'Scheduled window',
-    currentTimeStr: currentTimeStr || 'Now',
+    studentName: studentName?.trim() || smartId?.trim() || '',
+    smartId: smartId?.trim() || '',
+    shiftName: shiftName?.trim() || '',
+    shiftWindow: shiftWindow?.trim() || '',
+    currentTimeStr: currentTimeStr?.trim() || '',
     hoursEarly: Number.isFinite(hoursEarly) ? hoursEarly : 0,
   };
 }
 
 export function mapQrScanToRecentLog(row: Record<string, unknown>, fallbackSmartId = ''): QrRecentScanLog {
   const action = row.action === 'CHECK_OUT' || row.status === 'CHECKED_OUT' ? 'CHECK_OUT' : 'CHECK_IN';
-  const timeValue =
+  const rawTime =
     (action === 'CHECK_OUT' ? row.outTime : row.inTime) ??
     row.outTime ??
-    row.inTime ??
-    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    row.inTime;
+  const time = typeof rawTime === 'string' ? rawTime : '';
   return {
     id: typeof row.id === 'string' ? row.id : undefined,
-    studentName: String(row.studentName ?? row.memberName ?? (fallbackSmartId || 'Student')),
+    studentName: String(row.studentName ?? row.memberName ?? fallbackSmartId ?? ''),
     smartId: String(row.smartId ?? row.memberCode ?? fallbackSmartId.toUpperCase()),
-    seat: String(row.seatCode ?? row.seat ?? 'Unassigned'),
-    shift: String(row.shiftName ?? row.shift ?? 'Full Day'),
+    seat: String(row.seatCode ?? row.seat ?? ''),
+    shift: String(row.shiftName ?? row.shift ?? ''),
     action,
-    time: String(timeValue),
-    warningNote: row.overrideApplied ? 'Manager Override: Approved Early Entry' : undefined,
+    time,
+    overrideApplied: Boolean(row.overrideApplied),
   };
 }

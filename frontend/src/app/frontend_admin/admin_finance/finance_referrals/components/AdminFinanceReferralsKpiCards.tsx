@@ -71,7 +71,7 @@ export function AdminFinanceReferralsKpiCards({
       surfaceCls: 'admin-kpi-surface--primary',
       footerCls: 'text-text-secondary',
       valueCls: 'text-text-primary',
-      iconCls: 'border-border-focus bg-primary-subtle text-primary',
+      iconCls: 'border-border-focus bg-primary-subtle text-primary-text',
       stroke: 'var(--chart-primary)',
       path: generateSparkline('advocates'),
       Icon: TrendingUp,

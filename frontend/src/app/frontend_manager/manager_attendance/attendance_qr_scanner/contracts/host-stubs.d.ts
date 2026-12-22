@@ -1,11 +1,28 @@
 // contracts/host-stubs.d.ts
-// Ambient host contracts enabling standalone compilation and mock testing.
-declare module '@/lib/api' {
+// Ambient host contracts enabling standalone compilation and mock testing (<= 7 approved infra contracts).
+
+declare module '@/lib/apiSchema' {
+  import type { z } from 'zod';
+  export interface ValidationErrorItem {
+    field: string;
+    message: string;
+  }
+  export interface PaginationMeta {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  }
+  export type ApiMeta = PaginationMeta;
+  export const ApiResponseEnvelopeSchema: z.ZodTypeAny;
+  export function nonEmptyApiMessage(message: unknown, statusCode?: number, errorCode?: string): string;
   export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
-    meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
+    meta?: PaginationMeta;
     requestId: string;
   }
   export interface ApiFailure {
@@ -16,10 +33,51 @@ declare module '@/lib/api' {
     errorCode: string;
     statusCode: number;
     requestId: string;
-    validationErrors?: Array<{ field: string; message: string }>;
+    validationErrors?: ValidationErrorItem[];
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export class ApiResponseError extends Error {
+    public readonly errorCode?: string;
+    public readonly statusCode?: number;
+    public readonly requestId?: string;
+    public readonly validationErrors?: ValidationErrorItem[];
+    constructor(
+      message: string,
+      options?: {
+        errorCode?: string;
+        statusCode?: number;
+        requestId?: string;
+        validationErrors?: ValidationErrorItem[];
+      },
+    );
+  }
+}
+
+declare module '@/lib/api' {
+  import type { ApiResponse } from '@/lib/apiSchema';
+  export type ApiFetchOptions = RequestInit & { idempotencyKey?: string };
+  export type { ApiResponse };
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function createIdempotencyKey(): string;
+}
+
+declare module '@/lib/auth' {
+  export type AuthRole = 'admin' | 'manager' | 'staff' | 'student' | 'parent' | string;
+  export interface AuthUser {
+    id: string;
+    role: string;
+    tenantId?: string;
+    libraryId?: string;
+    branchId?: string;
+    name?: string;
+    email?: string;
+  }
+  export function getCurrentUser(role?: AuthRole): AuthUser | null;
+  export function getAuthToken(role?: AuthRole): string | null;
+  export function getRefreshToken(role?: AuthRole): string | null;
+  export function inferAuthRoleFromContext(pathOrUrl?: string, explicitRole?: AuthRole): AuthRole;
+  export function isJwtExpiringSoon(token: string, skewSeconds?: number): boolean;
+  export function refreshAuthSession(role?: AuthRole, force?: boolean): Promise<string | null>;
 }
 
 declare module '@/lib/logger' {
@@ -31,24 +89,19 @@ declare module '@/lib/logger' {
   };
 }
 
-declare module '@/lib/socket' {
-  export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
 
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: React.FC<StubComponentProps>;
-  export default Component;
-  export const Button: React.FC<StubComponentProps>;
-  export const Dialog: React.FC<StubComponentProps>;
-  export const Input: React.FC<StubComponentProps>;
-  export const Card: React.FC<StubComponentProps>;
+declare module '@/lib/useModalScrollLock' {
+  export function useModalScrollLock(isOpen?: boolean): void;
+  export default useModalScrollLock;
+}
+
+declare module '@/lib/errorMonitoring' {
+  export interface AdminErrorMonitoringContext {
+    module: string;
+    digest?: string;
+  }
+  export function reportAdminError(error: unknown, context: AdminErrorMonitoringContext): void;
 }

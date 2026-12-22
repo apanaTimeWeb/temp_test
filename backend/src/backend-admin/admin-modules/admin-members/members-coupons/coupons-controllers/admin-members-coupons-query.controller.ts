@@ -1,17 +1,17 @@
-// RESPONSIBILITY: Query & command controllers for member coupons (Rule 48).
+// RESPONSIBILITY: Query controller for listing member discount coupons with RAG projection (Rule 48).
 // FLOW: HTTP request -> AdminMembersCouponsQueryController -> AdminMembersCouponsService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminMembersCouponsListToRag } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons-rag.mapper.js';
 import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 import { AdminMembersCouponsListQueryDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
+import { mapAdminMembersCouponsListToRag } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons-rag.mapper.js';
 import { AdminMembersCouponsService } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-services/admin-members-coupons.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -28,9 +28,12 @@ export class AdminMembersCouponsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'List discount coupons for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Coupons listed' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
   @ApiQuery({ name: 'status', required: false })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'search', required: false })
@@ -39,17 +42,7 @@ export class AdminMembersCouponsQueryController {
     @AdminTenantId() libraryId?: string,
     @Query() query: AdminMembersCouponsListQueryDto = new AdminMembersCouponsListQueryDto(),
   ): Promise<ApiSuccess<AdminMembersCouponDomain[]> | unknown> {
-    const res = await this.service.listCoupons(
-      libraryId,
-      query.status,
-      query.page,
-      query.limit,
-      query.search,
-      query.branchApplicability,
-    );
-    if (query.format === 'rag') {
-      return mapAdminMembersCouponsListToRag(res.data);
-    }
-    return res;
+    const res = await this.service.listCoupons(libraryId, query.status, query.page, query.limit, query.search, query.branchApplicability);
+    return query.format === 'rag' ? mapAdminMembersCouponsListToRag(res) : res;
   }
 }

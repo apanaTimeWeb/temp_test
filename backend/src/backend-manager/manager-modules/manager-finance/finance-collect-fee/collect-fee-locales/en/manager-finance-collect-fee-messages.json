@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_finance_collect_fee": {}
+    "manager_finance_collect_fee": {
+      "MANAGER.COLLECT_FEE.STUDENTS_FOUND": "Students fetched for fee collection.",
+      "MANAGER.COLLECT_FEE.STUDENT_PLAN_LOADED": "Student active plan and due balance loaded.",
+      "MANAGER.COLLECT_FEE.PAYMENT_MODES": "Supported payment modes loaded.",
+      "MANAGER.COLLECT_FEE.COUPON_VALID": "Coupon validated successfully.",
+      "MANAGER.COLLECT_FEE.FEE_COLLECTED": "Fee collected and receipt generated."
+    }
   }
 }

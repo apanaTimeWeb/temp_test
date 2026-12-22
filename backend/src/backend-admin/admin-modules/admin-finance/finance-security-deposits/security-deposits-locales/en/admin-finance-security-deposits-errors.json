@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_finance_deposits": {
+      "validationFailed": "Invalid security deposit request data provided.",
+      "unauthorized": "Authentication is required to manage security deposits.",
+      "notFound": "Security deposit or member record was not found.",
+      "conflict": "Security deposit has already been settled and cannot be modified.",
+      "databaseUnavailable": "Database service is currently unavailable.",
+      "transactionFailed": "Security deposit operation could not be completed."
+    }
+  }
+}

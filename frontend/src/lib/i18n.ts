@@ -1,12 +1,12 @@
-import signInEn from '@/app/public_auth/auth_sign_in/locales/public_auth_en.json';
-import regEn from '@/app/public_auth/auth_account_registration/locales/public_auth_en.json';
-import recoveryEn from '@/app/public_auth/auth_password_recovery/locales/public_auth_en.json';
-import resetEn from '@/app/public_auth/auth_password_reset/locales/public_auth_en.json';
+import signInEn from '@/app/frontend_public_auth/auth_sign_in/locales/public_auth_en.json';
+import regEn from '@/app/frontend_public_auth/auth_account_registration/locales/public_auth_en.json';
+import recoveryEn from '@/app/frontend_public_auth/auth_password_recovery/locales/public_auth_en.json';
+import resetEn from '@/app/frontend_public_auth/auth_password_reset/locales/public_auth_en.json';
 
-import signInHi from '@/app/public_auth/auth_sign_in/locales/public_auth_hi.json';
-import regHi from '@/app/public_auth/auth_account_registration/locales/public_auth_hi.json';
-import recoveryHi from '@/app/public_auth/auth_password_recovery/locales/public_auth_hi.json';
-import resetHi from '@/app/public_auth/auth_password_reset/locales/public_auth_hi.json';
+import signInHi from '@/app/frontend_public_auth/auth_sign_in/locales/public_auth_hi.json';
+import regHi from '@/app/frontend_public_auth/auth_account_registration/locales/public_auth_hi.json';
+import recoveryHi from '@/app/frontend_public_auth/auth_password_recovery/locales/public_auth_hi.json';
+import resetHi from '@/app/frontend_public_auth/auth_password_reset/locales/public_auth_hi.json';
 
 import managerEn from '@/lib/locales/manager_merged_en.json';
 import managerHi from '@/lib/locales/manager_merged_hi.json';

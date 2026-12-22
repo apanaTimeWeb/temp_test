@@ -1,6 +1,5 @@
 'use client';
 // RESPONSIBILITY: Orchestrate the client-side view and local interactions for components. It does not own backend persistence or cross-feature business logic.
-import { ButtonLoader, LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerMembersIdCardGeneratorEmptyState } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_empty_states/ManagerMembersIdCardGeneratorEmptyState';
 import { ManagerMembersIdCardBulkDispatchModal } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardBulkDispatchModal';
 import {
@@ -10,11 +9,11 @@ import {
   type IdCardPlanTheme,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorCardRenderer';
 import type { IdCardData, IdCardSide } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard';
-import { MANAGER_STUDENT_SHIFTS, MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
+import { MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
 import { useManagerIdCardGenerator } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGenerator';
 import { useManagerIdCardGeneratorFormatting } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGeneratorFormatting';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
-import { CheckCircle2, IdCard, MessageSquare, Printer, Search } from 'lucide-react';
+import { CheckCircle2, IdCard, Loader2, MessageSquare, Printer, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
@@ -59,6 +58,11 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
     const timeout = window.setTimeout(() => { setDebouncedSearch(search); setPage(0); }, 300);
     return () => window.clearTimeout(timeout);
   }, [search]);
+
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(students.map((s) => s.shift).filter((sh): sh is string => Boolean(sh && sh.trim())))).sort((a, b) => a.localeCompare(b)),
+    [students],
+  );
 
   const shiftLabels: Record<string, string> = useMemo(() => ({
     Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day'),
@@ -106,17 +110,17 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
     toast.success(`Smart ID card WhatsApp link opened for ${selected.name} (+91 ${clean10})`, { id: 'idcard-share-wa' });
   };
 
-  if (isError) return <div className="mgr-page mgr-students-theme"><div className="mgr-state-card mgr-state-card-error" role="alert"><p className="mgr-state-title">{tManagerUi('unable_to_load_students')}</p><p className="mgr-state-description">{tManagerUi('please_retry_from_the_students_directory')}</p><button type="button" className="mgr-btn-primary mgr-btn-sm mt-3 inline-flex items-center gap-1.5" onClick={() => { void refetch(); }} disabled={isFetching}>{isFetching ? <ButtonLoader icon="id-card" /> : null}<span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button></div></div>;
+  if (isError) return <div className="mgr-page mgr-students-theme"><div className="mgr-state-card mgr-state-card-error" role="alert"><p className="mgr-state-title">{tManagerUi('unable_to_load_students')}</p><p className="mgr-state-description">{tManagerUi('please_retry_from_the_students_directory')}</p><button type="button" className="mgr-btn-primary mgr-btn-sm min-h-11 mt-3 inline-flex items-center gap-1.5" onClick={() => { void refetch(); }} disabled={isFetching}>{isFetching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : null}<span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button></div></div>;
 
   const activeTheme = cardData ? resolveIdCardPlanTheme(cardData.plan) : 'monthly';
-  const themeBadgeClass = activeTheme === 'quarterly' ? 'bg-warning-bg text-warning border border-warning-border' : activeTheme === 'half-yearly' ? 'bg-success-bg text-success border border-success-border' : activeTheme === 'full-year' ? 'bg-surface text-text-primary border border-border shadow-xs' : 'bg-primary-subtle text-primary border border-border';
+  const themeBadgeClass = activeTheme === 'quarterly' ? 'bg-warning-bg text-warning-text border border-warning' : activeTheme === 'half-yearly' ? 'bg-success-bg text-success-text border border-success' : activeTheme === 'full-year' ? 'bg-surface text-text-primary border border-border shadow-card' : 'bg-primary-subtle text-primary-text border border-border';
 
   return (
     <div className="mgr-page mgr-students-theme">
       <div className="mgr-page-header">
         <div>
           <h1 className="mgr-page-title">{tManagerUi('id_card_generator')}</h1>
-          <p className="mgr-page-subtitle">{tManagerUi('search_select_preview_only_until_authoritative_card_contract_is_supplied')}</p>
+          <p className="mgr-page-subtitle">Search, preview, and generate printable student Smart ID cards.</p>
         </div>
       </div>
       <div className="mgr-idcard-page-layout">
@@ -125,7 +129,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <h2 className="mgr-section-title"><IdCard size={18} strokeWidth={2} /> {tManagerUi('select_student')}</h2>
             <div className="flex flex-wrap items-center gap-2">
               {filtered.length > 0 && (
-                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
+                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-card motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
                   <MessageSquare size={13} /><span>Bulk WhatsApp ({filtered.length})</span>
                 </button>
               )}
@@ -142,7 +146,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 mb-3">
               <select aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" value={shiftFilter} onChange={(e) => { setShiftFilter(e.target.value); setPage(0); }} className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary font-medium">
                 <option value="All">{tManagerUi('all_shifts')}</option>
-                {MANAGER_STUDENT_SHIFTS.map((shift) => <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>)}
+                {shiftOptions.map((shift) => <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>)}
               </select>
               <select aria-label="Filter by Status" data-testid="manager-id-card-status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary font-medium">
                 <option value="All">{tManagerUi('all_status')}</option>
@@ -155,7 +159,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             {requestedId && !isPending && !selected && <p className="mgr-input-hint" role="alert" data-testid="manager-student-id-card-request-not-found">{tManagerUi('no_loaded_student_matches_the_requested_smart_id')}{requestedId}{tManagerUi('no_other_student_s_card_has_been_selected')}</p>}
             <div className="mgr-idcard-student-list">
               {isPending ? (
-                <div className="mgr-loading-state flex items-center justify-center p-6" role="status"><LibraryLoader size="sm" icon="id-card" variant="contra" /></div>
+                <div className="mgr-loading-state flex items-center justify-center p-6" role="status"><Loader2 className="w-6 h-6 text-primary-text motion-safe:animate-spin" aria-hidden="true" /></div>
               ) : filtered.length === 0 ? (
                 <ManagerMembersIdCardGeneratorEmptyState className="mgr-empty-state"><div className="mgr-empty-icon"><Search size={36} strokeWidth={2} /></div><p className="mgr-empty-title">{tManagerUi('no_students_found')}</p></ManagerMembersIdCardGeneratorEmptyState>
               ) : paginatedStudents.map((student: ManagerStudent) => {
@@ -198,16 +202,16 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
                   <p className="mgr-page-subtitle mgr-idcard-preview-label mb-0 font-bold">{tManagerUi('preview')} {selected?.name}</p>
-                  <span className={`text-micro font-bold px-2 py-0.5 rounded-full ${themeBadgeClass}`}>{cardData.plan || 'Monthly'}</span>
-                  <span className="text-micro font-mono font-bold text-primary bg-primary-subtle border border-border px-2 py-0.5 rounded-full hidden sm:inline-block">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${themeBadgeClass}`}>{cardData.plan || 'Monthly'}</span>
+                  <span className="text-xs font-mono font-bold text-primary-text bg-primary-subtle border border-border px-2 py-0.5 rounded-full hidden sm:inline-block">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-card border border-border text-micro font-semibold text-text-secondary">
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-card border border-border text-xs font-semibold text-text-secondary">
                     {([{ val: '100', label: '100%', title: '100% 1:1 Physical Print Size' }, { val: '133', label: 'HD', title: '133% HD Studio Size' }, { val: '150', label: '150%', title: '150% Studio Ultra Size' }] as const).map((opt) => (
-                      <button key={opt.val} type="button" onClick={() => setPreviewScale(opt.val)} className={`px-2 py-0.5 rounded motion-safe:transition-colors cursor-pointer ${previewScale === opt.val ? 'bg-primary text-on-primary font-bold shadow-xs' : 'hover:text-text-primary'}`} title={opt.title}>{opt.label}</button>
+                      <button key={opt.val} type="button" onClick={() => setPreviewScale(opt.val)} className={`min-h-11 px-2.5 py-1 rounded motion-safe:transition-colors cursor-pointer ${previewScale === opt.val ? 'bg-primary text-on-primary font-bold shadow-card' : 'hover:text-text-primary'}`} title={opt.title}>{opt.label}</button>
                     ))}
                   </div>
-                  <span className="text-micro font-bold text-text-secondary bg-surface px-2.5 py-1 rounded-full border border-border">PVC CR-80</span>
+                  <span className="text-xs font-bold text-text-secondary bg-surface px-2.5 py-1 rounded-full border border-border">PVC CR-80</span>
                 </div>
               </div>
 
@@ -215,7 +219,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                 <div className="mgr-idcard-workbench">
                   <ManagerMembersIdCardThemedCard theme={activeTheme} data={cardData} side={cardSide} scale={previewScale} onSideChange={setCardSide} forceSide="interactive" />
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-1 text-micro text-text-secondary mt-2 px-1 no-print">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-text-secondary mt-2 px-1 no-print">
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <span>Standard ISO/IEC 7810 ID-1 PVC Format</span><span className="hidden sm:inline">·</span>
                     <span className="font-mono font-medium text-text-primary">85.60 mm × 53.98 mm (8.56 cm × 5.4 cm)</span>
@@ -225,8 +229,8 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
               </div>
 
               <div className="w-full no-print mt-3 flex items-center justify-center sm:justify-end gap-2.5 flex-wrap">
-                <button type="button" onClick={handleShareWhatsApp} data-testid="manager-students-id-card-whatsapp-share" title="Share ID Card via WhatsApp" aria-label="Share ID Card via WhatsApp" className="mgr-btn-compact-wa"><MessageSquare size={13} strokeWidth={2} /><span>Share via WhatsApp</span></button>
-                <button type="button" onClick={() => { if (selected) recordPrintActivity({ memberId: selected.id, cardId: selected.cardId }); window.print(); }} title={tManagerUi('print_id_card')} aria-label={tManagerUi('print_id_card')} className="mgr-btn-compact-print" data-testid="manager-students-id-card-print">
+                <button type="button" onClick={handleShareWhatsApp} data-testid="manager-students-id-card-whatsapp-share" title="Share ID Card via WhatsApp" aria-label="Share ID Card via WhatsApp" className="mgr-btn-compact-wa min-h-11"><MessageSquare size={13} strokeWidth={2} /><span>Share via WhatsApp</span></button>
+                <button type="button" onClick={() => { if (selected) recordPrintActivity({ memberId: selected.id, cardId: selected.cardId }); window.print(); }} title={tManagerUi('print_id_card')} aria-label={tManagerUi('print_id_card')} className="mgr-btn-compact-print min-h-11" data-testid="manager-students-id-card-print">
                   <Printer size={13} strokeWidth={2} /><span>{bulkSelectedIds.length > 1 ? `Print ${bulkSelectedIds.length} Cards` : `${tManagerUi('print_id_card')} (PVC)`}</span>
                 </button>
               </div>

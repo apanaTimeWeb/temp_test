@@ -14,19 +14,10 @@
   "emittedEvents": [
     "USERS.DIRECTORY.USER_CREATED",
     "USERS.DIRECTORY.USER_UPDATED",
+    "IDENTITY.USER.DELETED",
     "USERS.DIRECTORY.WHATSAPP_DISPATCHED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "users-directory",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

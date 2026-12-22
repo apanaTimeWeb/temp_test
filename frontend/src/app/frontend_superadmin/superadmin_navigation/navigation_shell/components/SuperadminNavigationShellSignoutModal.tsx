@@ -31,7 +31,7 @@ export default function SuperadminNavigationShellSignoutModal({
       aria-modal="true"
       aria-labelledby="superadmin-logout-title"
       aria-describedby="superadmin-logout-description"
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4"
       data-testid="superadmin-logout-overlay"
     >
       <div
@@ -40,7 +40,7 @@ export default function SuperadminNavigationShellSignoutModal({
         aria-hidden="true"
       />
       <section
-        className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-text-primary shadow-dialog motion-safe:animate-in zoom-in-95 fade-in motion-safe:duration-200 focus:outline-none"
+        className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog motion-safe:animate-in zoom-in-95 fade-in motion-safe:duration-200 focus:outline-none"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="superadmin-logout-title"
@@ -56,7 +56,7 @@ export default function SuperadminNavigationShellSignoutModal({
       >
         <div className="flex flex-col items-center text-center">
           <div className="w-12 h-12 rounded-xl bg-danger-bg border border-border text-danger-text flex items-center justify-center mb-3">
-            <LogOut size={24} strokeWidth={2.2} />
+            <LogOut size={24} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <h2 id="superadmin-logout-title" className="text-text-primary text-lg font-bold text-center">
             {t('COPY.LOG_OUT_2')}
@@ -67,12 +67,12 @@ export default function SuperadminNavigationShellSignoutModal({
         </div>
 
         <div className="my-4 rounded-xl bg-surface border border-border p-3 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
             <Shield size={20} strokeWidth={2.2} />
           </div>
           <div className="text-left flex-1 min-w-0">
             <p className="text-xs font-semibold text-text-primary truncate">{userName}</p>
-            <p className="text-xs text-text-secondary truncate">{userEmail || 'Authenticated Session'}</p>
+            <p className="text-xs text-text-secondary truncate">{userEmail || t('COPY.AUTHENTICATED_SESSION')}</p>
           </div>
           <span className="text-xs font-bold text-warning-text bg-warning-bg border border-border rounded px-1.5 py-0.5 shrink-0">
             {userRole}
@@ -93,7 +93,7 @@ export default function SuperadminNavigationShellSignoutModal({
             onClick={onConfirm}
             className="bg-danger text-on-danger rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <LogOut size={14} strokeWidth={2} />
+            <LogOut size={14} strokeWidth={2} aria-hidden="true" />
             <span>{t('COPY.LOG_OUT')}</span>
           </button>
         </div>

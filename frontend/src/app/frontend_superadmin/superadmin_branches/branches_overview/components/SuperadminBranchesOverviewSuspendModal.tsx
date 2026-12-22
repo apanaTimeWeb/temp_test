@@ -33,7 +33,7 @@ export default function SuperadminBranchesOverviewSuspendModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="suspend-modal-title"
-      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
     >
       <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog p-6 space-y-4">
         <div className="flex items-center justify-between">
@@ -51,6 +51,7 @@ export default function SuperadminBranchesOverviewSuspendModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close suspend branch dialog"
             className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -63,10 +64,11 @@ export default function SuperadminBranchesOverviewSuspendModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-secondary mb-1.5">
+            <label htmlFor="suspend-branch-reason" className="block text-xs font-semibold text-text-secondary mb-1.5">
               Reason for Suspension *
             </label>
             <textarea
+              id="suspend-branch-reason"
               maxLength={1000}
               required
               rows={3}
@@ -76,9 +78,9 @@ export default function SuperadminBranchesOverviewSuspendModal({
                 setError('');
               }}
               placeholder="e.g. Audit inquiry, unpaid dues, inspection pending..."
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-danger focus:outline-none"
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-danger-border focus:outline-none"
             />
-            {error && <p className="text-xs text-danger mt-1" role="alert">{error}</p>}
+            {error && <p className="text-xs text-danger-text mt-1" role="alert">{error}</p>}
           </div>
 
           <div className="flex justify-end gap-2.5 pt-2">

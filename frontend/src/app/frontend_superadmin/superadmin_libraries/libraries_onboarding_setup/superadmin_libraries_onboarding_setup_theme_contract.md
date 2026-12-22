@@ -1,93 +1,45 @@
 # libraries_onboarding_setup — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Canonical Global Semantic Token Inventory
-
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
-
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts`, `page.tsx` |
-| `bg-danger` | `--danger` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `bg-danger-bg` | `--danger-bg` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx` |
-| `bg-overlay` | `--bg-overlay` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `bg-primary-subtle` | `--primary-subtle` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx` |
-| `bg-surface-hover` | `--surface-hover` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx` |
-| `border-border` | `--border` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts`, `page.tsx` |
-| `ring-primary` | `--focus-ring` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `text-danger` | `--danger-text` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `text-on-danger` | `--text-on-danger` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts` |
-| `text-primary` | `--text-primary` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx`, `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts`, `not-found.tsx` |
-| `text-secondary` | `--text-secondary` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts`, `not-found.tsx`, `page.tsx` |
-| `text-warning` | `--warning-text` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx` |
-
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx` |
-| `border-primary` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:23` |
-| `bg-danger` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:22` |
-| `bg-overlay` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:40`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:46`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:74` |
-| `bg-primary-subtle` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29` |
+| `bg-card` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:23`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:54`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:101`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:128`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:139`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:29` (+3 more) |
+| `bg-danger` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:24`, `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:34`, `components/SuperadminLibrariesOnboardingSetupStep1Form.tsx:14`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:15`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:66`, `components/SuperadminLibrariesOnboardingSetupStep3Form.tsx:13` (+3 more) |
+| `bg-info` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:57`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:80`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:92`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:110`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:34`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:40` (+2 more) |
+| `bg-input` | `components/SuperadminLibrariesOnboardingSetupStep1Form.tsx:15`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:16`, `components/SuperadminLibrariesOnboardingSetupStep3Form.tsx:14`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:16` |
+| `bg-overlay` | `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:45`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:46`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:42`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:48`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:152`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:181`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:78`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:86`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:77`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:80` (+5 more) |
+| `bg-purple-bg` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:113` |
 | `bg-skeleton-base` | `components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx:19`, `components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx:21`, `components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx:23`, `components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx:25` |
-| `bg-surface-hover` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:203` |
-| `border-border` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:22`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:203`, `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:23`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:40`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:46`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:23` |
-| `border-focus` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29` |
-| `ring-primary` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:68`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:73`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:74` |
-| `shadow-dialog` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:40`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:46` |
-| `text-danger` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:22`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:74` |
-| `text-primary` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:78`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:95`, `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:40`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:49`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:68`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:99`, `not-found.tsx:15` |
-| `text-secondary` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:62`, `not-found.tsx:17`, `page.tsx:23` |
-| `text-warning` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:203`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:214` |
+| `bg-success` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:98`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:107`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:111`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:121` |
+| `bg-surface` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:78`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:124`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:135`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:168`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:51`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:60` (+9 more) |
+| `bg-warning` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:117`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:146`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:48`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:157` |
+| `border-border` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:23`, `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:24`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:54`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:55`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:57`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:78` (+46 more) |
+| `border-danger` | `components/SuperadminLibrariesOnboardingSetupStep1Form.tsx:14`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:15`, `components/SuperadminLibrariesOnboardingSetupStep3Form.tsx:13`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:15` |
+| `ring-focus-ring` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:152`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:181`, `components/SuperadminLibrariesOnboardingSetupStep1Form.tsx:14`, `components/SuperadminLibrariesOnboardingSetupStep1Form.tsx:15`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:15`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:16` (+5 more) |
+| `shadow-card` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:23`, `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:24`, `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:34`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:54`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:78`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:152` (+8 more) |
+| `shadow-dialog` | `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:46`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:42`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:24`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:66`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:69`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:69`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:72` |
+| `text-info-text` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:57`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:80`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:101`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:110`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:111`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:192` (+6 more) |
+| `text-on-danger` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:34`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:152`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:155`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:181`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:86`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:123`, `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:76` (+1 more) |
+| `text-primary-text` | `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:57`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:78`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:77`, `components/SuperadminLibrariesOnboardingSetupStep2Form.tsx:79`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:80`, `components/SuperadminLibrariesOnboardingSetupStep4Form.tsx:82` |
+| `text-purple-text` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:113`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:114`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:140` |
+| `text-secondary` | `hooks/useSuperadminLibrariesOnboardingSetupConfirm.ts:64`, `not-found.tsx:20`, `page.tsx:21` |
+| `text-success-text` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:98`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:107`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:108`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:129`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:121`, `components/SuperadminLibrariesOnboardingSetupStepper.tsx:128` |
+| `text-text-primary` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:28`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:60`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:84`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:95`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:128`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:139` (+14 more) |
+| `text-text-secondary` | `components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx:29`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:63`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:85`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:94`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:125`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:136` (+15 more) |
+| `text-warning-text` | `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:117`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:118`, `components/SuperadminLibrariesOnboardingSetupPageClient.tsx:146`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:48`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:49`, `components/SuperadminLibrariesOnboardingSetupSkipModal.tsx:56` (+2 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-| Observed utility | Exact local source evidence |
-|---|---|
-| `border-b-2` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29` |
-| `border-transparent` | `components/SuperadminLibrariesOnboardingSetupWorkflowNavigation.tsx:29` |
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

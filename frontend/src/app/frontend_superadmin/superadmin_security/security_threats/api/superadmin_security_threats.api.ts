@@ -2,7 +2,10 @@
 // FLOW: Hook -> superadmin_security_threats.api.ts -> apiFetch -> Zod validation -> backend controller
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractSecurityThreatsArray,
+  extractSecurityThreatsObject,
+} from '@/app/frontend_superadmin/superadmin_security/security_threats/utils/SuperadminSecurityThreatsEnvelope';
 import { SUPERADMIN_SECURITY_THREATS_API } from '@/app/frontend_superadmin/superadmin_security/security_threats/config/superadmin_security_threats.url_config';
 import {
   SecurityThreatCreateSchema,
@@ -32,8 +35,7 @@ export interface FetchSecurityThreatsQuery {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
@@ -55,19 +57,28 @@ export async function fetchSecurityThreats(
   const response = await apiFetch<unknown>(url);
   assertApiOk(response, 'Failed to load security threats.');
 
-  const obj = extractSuperadminObject(response);
+  const obj = extractSecurityThreatsObject(response);
   if (obj && Array.isArray(obj.items)) {
     const parsed = SecurityThreatsListPayloadSchema.safeParse(obj);
-    if (parsed.success) {
-      return parsed.data;
+    if (!parsed.success) {
+      throw new Error('Malformed security threats list payload received from server.');
     }
+    return parsed.data;
   }
 
-  const fallbackItems = extractSuperadminArray<unknown>(response) ?? [];
-  const parsedItems = fallbackItems
-    .map((row) => SecurityThreatRecordSchema.safeParse(row))
-    .filter((entry): entry is { success: true; data: SecurityThreatRecordDto } => entry.success)
-    .map((entry) => entry.data);
+  const fallbackItems = extractSecurityThreatsArray(response);
+  if (!fallbackItems) {
+    throw new Error('Unexpected security threats list response format.');
+  }
+
+  const parsedItems: SecurityThreatRecordDto[] = [];
+  for (const row of fallbackItems) {
+    const entry = SecurityThreatRecordSchema.safeParse(row);
+    if (!entry.success) {
+      throw new Error('Malformed security threat record received from server.');
+    }
+    parsedItems.push(entry.data);
+  }
 
   return {
     items: parsedItems,
@@ -98,7 +109,7 @@ export async function createSecurityThreatRule(
   });
   assertApiOk(response, 'Failed to report security threat.');
 
-  const obj = extractSuperadminObject(response);
+  const obj = extractSecurityThreatsObject(response);
   const parsed = SecurityThreatRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected response while creating security threat incident.');
@@ -116,7 +127,7 @@ export async function mitigateSecurityThreat(
   });
   assertApiOk(response, 'Failed to mitigate security threat.');
 
-  const obj = extractSuperadminObject(response);
+  const obj = extractSecurityThreatsObject(response);
   const parsed = SecurityThreatRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected response while mitigating security threat incident.');

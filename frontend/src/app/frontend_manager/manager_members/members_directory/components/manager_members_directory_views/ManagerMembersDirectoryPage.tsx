@@ -25,21 +25,9 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const tErrors = useTranslations('manager.manager_member_directory.errors');
   const {
-    activeTab,
-    setActiveTab,
-    searchQuery,
-    setSearchQuery,
-    debouncedSearchQuery,
-    profileSearch,
-    setProfileSearch,
-    members,
-    profileMember,
-    updateMember,
-    updateMemberStatus,
-    graduateMember,
-    isLoading,
-    isError,
-    refetch,
+    activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
+    profileSearch, setProfileSearch, members, profileMember,
+    updateMember, updateMemberStatus, graduateMember, isLoading, isError, refetch,
   } = useManagerMemberDirectoryPageState(_routeQuery);
   const editIntent = _routeQuery.view === 'edit';
   const livePlanFilterOptions = useMemo(
@@ -176,15 +164,20 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         status: activeTab === 'Active Members' ? 'ACTIVE' : activeTab === 'Expired Members' ? 'EXPIRED' : activeTab === 'Suspended Members' ? 'SUSPENDED' : undefined,
       });
       if (!res.success) {
-        toast.error(res.message || tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
+        toast.error(tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
         return;
       }
+      const csvContent = res.data.csv.startsWith('\uFEFF') ? res.data.csv : `\uFEFF${res.data.csv}`;
+      const url = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
       const anchor = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(new Blob([res.data.csv], { type: 'text/csv;charset=utf-8' })),
+        href: url,
         download: res.data.filename,
+        hidden: true,
       });
+      document.body.appendChild(anchor);
       anchor.click();
-      URL.revokeObjectURL(anchor.href);
+      document.body.removeChild(anchor);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success(tManagerUi('export_success'), { id: 'members-directory-export-success' });
     } catch {
       toast.error(tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
@@ -199,7 +192,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     return (
       <section className="rounded-2xl border border-border bg-card p-6 text-center shadow-card space-y-3" role="alert">
         <h2 className="text-lg font-semibold text-text-primary">{tErrors('GENERIC_TITLE')}</h2>
-        <p className="text-sm text-text-text-secondary">{tErrors('LOAD_FAILED')}</p>
+        <p className="text-sm text-text-secondary">{tErrors('LOAD_FAILED')}</p>
         <button
           type="button"
           onClick={() => void refetch()}

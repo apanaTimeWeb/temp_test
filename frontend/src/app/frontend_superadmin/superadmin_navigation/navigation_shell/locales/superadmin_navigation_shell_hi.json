@@ -1,0 +1,18 @@
+{
+  "SUPERADMIN_SHELL": {
+    "COPY": {
+      "PLATFORM_ALERTS": "प्लेटफ़ॉर्म अलर्ट",
+      "ALL_CAUGHT_UP": "सब अद्यतित है",
+      "REFRESH_NOTIFICATIONS": "सूचनाएं रीफ़्रेश करें",
+      "LOADING_PLATFORM_NOTIFICATIONS": "प्लेटफ़ॉर्म सूचनाएं लोड हो रही हैं...",
+      "NO_ACTIVE_NOTIFICATIONS": "कोई सक्रिय सूचना नहीं",
+      "NEW_COUNT_SUFFIX": "नए",
+      "AUTHENTICATED_SESSION": "प्रमाणित सत्र",
+      "ROLE_LABEL": "भूमिका:",
+      "STATUS_LABEL": "स्थिति:",
+      "TABLE_DENSITY_LABEL": "तालिका घनत्व:",
+      "DENSITY_COMPACT": "संक्षिप्त",
+      "DENSITY_COMFORTABLE": "आरामदायक"
+    }
+  }
+}

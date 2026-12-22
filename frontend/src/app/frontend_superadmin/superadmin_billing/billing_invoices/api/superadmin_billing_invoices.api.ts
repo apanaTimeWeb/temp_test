@@ -11,15 +11,10 @@ export const SUPERADMIN_BILLING_INVOICES_API_CONTRACT_STATUS = {
 } as const;
 
 function toApiEnvelope<T>(res: unknown): ApiResponse<T> {
-  if (res && typeof res === 'object' && 'success' in res) {
+  if (res && typeof res === 'object' && 'success' in res && typeof (res as { success?: unknown }).success === 'boolean') {
     return res as ApiResponse<T>;
   }
-  return {
-    success: true,
-    data: res as T,
-    message: 'OK',
-    requestId: '',
-  } as ApiResponse<T>;
+  throw new Error('Unexpected response envelope from billing invoices endpoint');
 }
 
 export async function fetchBillingInvoices(

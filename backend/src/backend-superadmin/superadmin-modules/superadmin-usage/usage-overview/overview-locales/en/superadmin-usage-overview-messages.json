@@ -1,1 +1,6 @@
-{}
+{
+  "USAGE.OVERVIEW.LIST_LOADED": "Usage overview list loaded successfully.",
+  "USAGE.OVERVIEW.SUMMARY_LOADED": "System usage summary loaded successfully.",
+  "USAGE.OVERVIEW.DETAIL_LOADED": "Library usage detail loaded successfully.",
+  "USAGE.OVERVIEW.RAG_LOADED": "Usage overview RAG document generated successfully."
+}

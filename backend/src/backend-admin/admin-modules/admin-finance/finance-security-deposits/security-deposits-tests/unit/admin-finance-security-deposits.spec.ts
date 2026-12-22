@@ -1,4 +1,5 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-security-deposits (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor enforcement, qualified SQL, row locking, ledger splits, audit, outbox, and RAG redaction.
+// FLOW: node --test -> admin-finance-security-deposits.spec.ts -> service/repo/mapper assertions
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,162 +7,187 @@ import assert from 'node:assert/strict';
 import { ADMINFINANCESECURITYDEPOSITS_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-tests/fixtures/admin-finance-security-deposits-8states.fixture.js';
 import { createAdminFinanceSecurityDepositsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-tests/harness/admin-finance-security-deposits.harness.js';
 import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits-rag.mapper.js';
-import { AdminFinanceSecurityDepositsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
+import {
+  escapeDepositLikePattern,
+  formatDepositDateOnly,
+  isValidDepositCalendarDate,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
 import { AdminFinanceSecurityDepositsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits.repository.js';
 import { AdminFinanceSecurityDepositsService } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-services/admin-finance-security-deposits.service.js';
-import { AdminFinanceDepositsValidationException } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
+import {
+  AdminFinanceDepositsConflictException,
+  AdminFinanceDepositsNotFoundException,
+  AdminFinanceDepositsTransactionFailedException,
+  AdminFinanceDepositsUnauthorizedException,
+  AdminFinanceDepositsValidationException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const DEPOSIT_ID = '33333333-3333-4333-8333-333333333333';
+const MEMBER_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
+
+function sampleRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: DEPOSIT_ID,
+    library_id: LIB_ID,
+    branch_id: BRANCH_ID,
+    branch_name: 'Central Library',
+    member_id: MEMBER_ID,
+    student_name: 'Neha Gupta',
+    smart_id: 'SL-202',
+    student_phone: '9876543210',
+    deposit_amount_minor: '200000',
+    deduction_amount_minor: '0',
+    currency: 'INR',
+    deduction_reason: null,
+    collected_by: ACTOR_ID,
+    collected_date: '2026-04-01',
+    refunded_date: null,
+    seat_code: 'B-09',
+    status: 'HELD',
+    created_at: new Date('2026-04-01T10:00:00Z'),
+    ...overrides,
+  };
+}
+
+function makeDs(queryFn: (sql: string, params?: unknown[]) => Promise<unknown>): DataSource {
+  const manager = { query: queryFn } as unknown as EntityManager;
+  return {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager),
+  } as unknown as DataSource;
+}
+
 describe('AdminFinanceSecurityDeposits unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination harness', () => {
     assert.equal(Object.keys(ADMINFINANCESECURITYDEPOSITS_8_STATES).length, 8);
     assert.equal(ADMINFINANCESECURITYDEPOSITS_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminFinanceSecurityDepositsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createAdminFinanceSecurityDepositsHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminFinanceSecurityDepositsListToRag(ADMINFINANCESECURITYDEPOSITS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'admin-finance-security-deposits');
-    assert.equal('email' in rag[0].metadata, false);
+  it('formats Date-only values with local getters and validates calendar dates & LIKE escaping', () => {
+    assert.equal(formatDepositDateOnly(new Date(2026, 11, 16, 0, 0, 0)), '2026-12-16');
+    assert.equal(formatDepositDateOnly('2026-04-12'), '2026-04-12');
+    assert.equal(formatDepositDateOnly(null), null);
+    assert.equal(isValidDepositCalendarDate('2026-02-28'), true);
+    assert.equal(isValidDepositCalendarDate('2026-02-29'), false);
+    assert.equal(escapeDepositLikePattern('A-10%_\\'), 'A-10\\%\\_\\\\');
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
-    const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        queries.push({ sql, params });
-        if (sql.includes('COUNT(*)')) return [{ total: '2' }];
-        return [];
-      },
-    } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminFinanceSecurityDepositsRepository(new AdminFinanceSecurityDepositsMapper());
-    const service = new AdminFinanceSecurityDepositsService(mockDs, repo);
+  it('strips PII keys including studentName, studentPhone, smartId, and collectedBy in RAG output', () => {
+    const rag = mapAdminFinanceSecurityDepositsListToRag([
+      { id: DEPOSIT_ID, studentName: 'Neha Gupta', smartId: 'SL-202', studentPhone: '999', collectedBy: ACTOR_ID, email: 'a@b.c' },
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
+    assert.equal(rag[0].source, 'admin-finance-security-deposits');
+    assert.equal(rag[0].title, DEPOSIT_ID);
+    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'collectedBy']) {
+      assert.equal(k in rag[0].metadata, false);
+    }
+  });
+
+  it('validates libraryId, calendar dates, and date range order; lists with ESCAPE and id tiebreaker', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+      return [sampleRow()];
+    });
+    const service = new AdminFinanceSecurityDepositsService(ds, new AdminFinanceSecurityDepositsRepository());
 
     await assert.rejects(() => service.listDeposits(undefined), AdminFinanceDepositsValidationException);
+    await assert.rejects(() => service.listDeposits(LIB_ID, undefined, undefined, 1, 10, undefined, '2026-02-30'), AdminFinanceDepositsValidationException);
+    await assert.rejects(() => service.listDeposits(LIB_ID, undefined, undefined, 1, 10, undefined, '2026-05-01', '2026-04-01'), AdminFinanceDepositsValidationException);
 
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listDeposits(libraryId, undefined, 'HELD', 2, 10, 'A-12');
-    assert.equal(res.meta?.total, 2);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
+    const res = await service.listDeposits(LIB_ID, BRANCH_ID, 'HELD', 2, 10, '50%_seat', '2026-04-01', '2026-04-30');
+    assert.equal(res.meta?.total, 1);
+    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY sd.created_at DESC, sd.id DESC')), true);
+    assert.equal(calls.some((c) => c.params.includes('%50\\%\\_seat%')), true);
   });
 
-  it('hydrates joined member/branch fields, strips studentPhone in RAG, supports partial HELD deduction, and splits REFUNDED ledger entries accurately', async () => {
-    const ledgerInserts: Array<{ sql: string; params: unknown[] }> = [];
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const depositId = '33333333-3333-4333-8333-333333333333';
-    const memberId = '44444444-4444-4444-8444-444444444444';
+  it('enforces 401 actor auth, ignores spoofed collectedBy, uses qualified RETURNING, and writes ledger/audit/outbox', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FROM public.admin_members m')) return [{ id: MEMBER_ID }];
+      if (sql.includes('INSERT INTO public.admin_security_deposits')) return [[sampleRow()], 1];
+      return [];
+    });
+    const service = new AdminFinanceSecurityDepositsService(ds, new AdminFinanceSecurityDepositsRepository());
 
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        if (sql.includes('FROM public.admin_security_deposits sd')) {
-          return [{
-            id: depositId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Central Library',
-            member_id: memberId,
-            student_name: 'Neha Gupta',
-            smart_id: 'SL-202',
-            student_phone: '9876543210',
-            deposit_amount_minor: '200000',
-            deduction_amount_minor: '0',
-            currency: 'INR',
-            deduction_reason: null,
-            collected_by: 'Admin',
-            collected_date: '2026-04-01',
-            refunded_date: null,
-            seat_code: 'B-09',
-            status: 'HELD',
-            created_at: new Date('2026-04-01T10:00:00Z'),
-          }];
-        }
-        if (sql.includes('UPDATE public.admin_security_deposits')) {
-          const nextStatus = String(params[2]);
-          const nextDeduction = String(params[3]);
-          return [[{
-            id: depositId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Central Library',
-            member_id: memberId,
-            student_name: 'Neha Gupta',
-            smart_id: 'SL-202',
-            student_phone: '9876543210',
-            deposit_amount_minor: '200000',
-            deduction_amount_minor: nextDeduction,
-            currency: 'INR',
-            deduction_reason: params[4],
-            collected_by: 'Admin',
-            collected_date: '2026-04-01',
-            refunded_date: nextStatus === 'HELD' ? null : '2026-04-12',
-            seat_code: 'B-09',
-            status: nextStatus,
-            created_at: new Date('2026-04-01T10:00:00Z'),
-          }], 1];
-        }
-        if (sql.includes('INSERT INTO public.ledger_entries')) {
-          ledgerInserts.push({ sql, params });
-          return [];
-        }
+    await assert.rejects(
+      () => service.createDeposit(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 200000, collectedDate: '2026-04-01' }),
+      AdminFinanceDepositsUnauthorizedException,
+    );
+
+    const created = await service.createDeposit(
+      LIB_ID,
+      { branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 200000, collectedBy: 'spoofed', collectedDate: '2026-04-01' },
+      { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+    );
+    assert.equal(created.statusCode, 201);
+    const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
+    assert.equal(insertCall?.params[6], ACTOR_ID);
+    assert.equal(insertCall?.sql.includes('public.admin_security_deposits.library_id'), true);
+    assert.equal(calls.some((c) => c.sql.includes('SECURITY_DEPOSIT_LIABILITY')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.CREATED') && c.params[5] === 1), true);
+  });
+
+  it('distinguishes 404/409/400 under FOR UPDATE and splits REFUNDED ledger entries cleanly', async () => {
+    let scenario: 'missing' | 'settled' | 'held' = 'missing';
+    const ledger: Array<{ sql: string; params: unknown[] }> = [];
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FOR UPDATE OF sd')) {
+        if (scenario === 'missing') return [];
+        if (scenario === 'settled') return [sampleRow({ status: 'REFUNDED' })];
+        return [sampleRow({ status: 'HELD' })];
+      }
+      if (sql.includes('UPDATE public.admin_security_deposits')) {
+        return [[sampleRow({ status: String(params[2]), deduction_amount_minor: String(params[3]), refunded_date: params[2] === 'HELD' ? null : '2026-04-12' })], 1];
+      }
+      if (sql.includes('INSERT INTO public.ledger_entries')) {
+        ledger.push({ sql, params });
         return [];
-      },
-    } as unknown as EntityManager;
-
-    const mockDs = {
-      isInitialized: true,
-      manager: mockManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
-    } as unknown as DataSource;
-    const repo = new AdminFinanceSecurityDepositsRepository(new AdminFinanceSecurityDepositsMapper());
-    const service = new AdminFinanceSecurityDepositsService(mockDs, repo);
-
-    const listed = await service.listDeposits(libraryId, branchId, undefined, 1, 50, 'Neha', '2026-04-01', '2026-04-30');
-    assert.equal(listed.data[0].studentName, 'Neha Gupta');
-    assert.equal(listed.data[0].smartId, 'SL-202');
-    assert.equal(listed.data[0].branchName, 'Central Library');
-
-    const rag = mapAdminFinanceSecurityDepositsListToRag(listed.data) as Array<{ metadata: Record<string, unknown> }>;
-    assert.equal('studentPhone' in rag[0].metadata, false);
-
-    // Partial deduction while HELD: stays HELD and writes 0 settlement ledger entries
-    const deducted = await service.settleDeposit(libraryId, depositId, {
-      status: 'HELD',
-      deductionAmountMinor: 50000,
-      deductionReason: 'Locker Key Lost',
+      }
+      return [];
     });
-    assert.equal(deducted.data.status, 'HELD');
-    assert.equal(deducted.data.deductionAmountMinor, '50000');
-    assert.equal(ledgerInserts.length, 0);
+    const service = new AdminFinanceSecurityDepositsService(ds, new AdminFinanceSecurityDepositsRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
-    // Final settlement REFUNDED: splits 200000 liability -> 150000 CASH_RECEIPTS + 50000 DEPOSIT_FORFEIT_INCOME
-    const refunded = await service.settleDeposit(libraryId, depositId, {
-      status: 'REFUNDED',
-      deductionAmountMinor: 50000,
-      deductionReason: 'Locker Key Lost',
-      refundedDate: '2026-04-12',
-    });
+    await assert.rejects(() => service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED' }, BRANCH_ID, undefined), AdminFinanceDepositsUnauthorizedException);
+    await assert.rejects(() => service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED' }, BRANCH_ID, actor), AdminFinanceDepositsNotFoundException);
+    scenario = 'settled';
+    await assert.rejects(() => service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'FORFEITED' }, BRANCH_ID, actor), AdminFinanceDepositsConflictException);
+    scenario = 'held';
+    await assert.rejects(() => service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED', deductionAmountMinor: 250000 }, BRANCH_ID, actor), AdminFinanceDepositsValidationException);
+
+    const partial = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'HELD', deductionAmountMinor: 50000 }, BRANCH_ID, actor);
+    assert.equal(partial.data.status, 'HELD');
+    assert.equal(ledger.length, 0);
+
+    const refunded = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED', deductionAmountMinor: 50000, refundedDate: '2026-04-12' }, BRANCH_ID, actor);
     assert.equal(refunded.data.status, 'REFUNDED');
-    assert.equal(ledgerInserts.length, 3);
-    assert.ok(ledgerInserts[0].sql.includes('SECURITY_DEPOSIT_LIABILITY'));
-    assert.equal(ledgerInserts[0].params[3], '200000');
-    assert.ok(ledgerInserts[1].sql.includes('CASH_RECEIPTS'));
-    assert.equal(ledgerInserts[1].params[3], '150000');
-    assert.ok(ledgerInserts[2].sql.includes('DEPOSIT_FORFEIT_INCOME'));
-    assert.equal(ledgerInserts[2].params[3], '50000');
+    assert.equal(ledger.length, 3);
+    assert.equal(ledger[0].params[3], '200000');
+    assert.equal(ledger[1].params[3], '150000');
+    assert.equal(ledger[2].params[3], '50000');
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.SETTLED')), true);
+  });
+
+  it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and unknown -> 500', async () => {
+    const repo = new AdminFinanceSecurityDepositsRepository();
+    await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw { code: '23505' }; }), repo).listDeposits(LIB_ID), AdminFinanceDepositsConflictException);
+    await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw { code: '22P02' }; }), repo).listDeposits(LIB_ID), AdminFinanceDepositsValidationException);
+    await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw new Error('boom'); }), repo).listDeposits(LIB_ID), AdminFinanceDepositsTransactionFailedException);
   });
 });

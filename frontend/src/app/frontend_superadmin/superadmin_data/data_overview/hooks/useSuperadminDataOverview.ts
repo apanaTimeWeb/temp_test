@@ -1,7 +1,9 @@
 // hooks/useSuperadminDataOverview.ts
-// Custom hook isolating queries, mutations and business flow for Superadmin Data Overview
+// Custom hook isolating queries, mutations, idempotency, and business flow for Superadmin Data Overview
 
+import { useMemo, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_data/data_overview/api/superadmin_data_overview.query_keys';
@@ -15,128 +17,108 @@ import {
 } from '@/app/frontend_superadmin/superadmin_data/data_overview/api/superadmin_data_overview.api';
 import { useSuperadminDataOverviewStore } from '@/app/frontend_superadmin/superadmin_data/data_overview/state/useSuperadminDataOverviewStore';
 import type { SuperadminDataQuickBackupPayload } from '@/app/frontend_superadmin/superadmin_data/data_overview/schemas/superadmin_data_overview.schemas';
+import { readDataOverviewCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewScope';
 
-function unwrapDataPayload<T>(res: { success?: boolean; message?: string; data?: T | null }): T | undefined {
+function unwrapDataPayload<T>(res: { success?: boolean; data?: T | null }): T | undefined {
   if (res && typeof res === 'object' && 'success' in res && !res.success) {
-    throw new Error(res.message || 'Failed to load data overview');
+    throw new Error('Failed to load data overview');
   }
   return res.data ?? undefined;
 }
 
 export function useSuperadminDataOverview() {
+  const t = useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY');
   const queryClient = useQueryClient();
+  const cacheScope = useMemo(() => readDataOverviewCacheScope(), []);
+  const quickBackupIntentRef = useRef<{ sig: string; key: string } | null>(null);
+  const restoreDrillKeyRef = useRef<string | null>(null);
   const {
-    isQuickBackupModalOpen,
-    isSimulatingDrill,
-    activityFilter,
-    selectedCategory,
-    openQuickBackupModal,
-    closeQuickBackupModal,
-    setActivityFilter,
-    setSelectedCategory,
-    setIsSimulatingDrill,
+    isQuickBackupModalOpen, isSimulatingDrill, activityFilter, selectedCategory,
+    openQuickBackupModal, closeQuickBackupModal, setActivityFilter, setSelectedCategory, setIsSimulatingDrill,
   } = useSuperadminDataOverviewStore();
 
   const metricsQuery = useQuery({
-    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.metrics(),
+    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedMetrics(cacheScope),
     queryFn: async () => unwrapDataPayload(await fetchSuperadminDataOverviewMetrics()),
     staleTime: 30000,
   });
-
   const rpoRtoQuery = useQuery({
-    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.rpoRto(),
+    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedRpoRto(cacheScope),
     queryFn: async () => unwrapDataPayload(await fetchSuperadminDataOverviewRpoRto()),
     staleTime: 30000,
   });
-
   const activityQuery = useQuery({
-    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.activity(),
+    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedActivity(cacheScope),
     queryFn: async () => unwrapDataPayload(await fetchSuperadminDataOverviewActivity()),
     staleTime: 30000,
   });
-
   const storageQuery = useQuery({
-    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.storage(),
+    queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedStorage(cacheScope),
     queryFn: async () => unwrapDataPayload(await fetchSuperadminDataOverviewStorage()),
     staleTime: 60000,
   });
 
   const quickBackupMutation = useMutation({
     mutationFn: async (payload: SuperadminDataQuickBackupPayload) => {
-      const idempotencyKey = createIdempotencyKey();
-      const res = await triggerSuperadminQuickBackup(payload, idempotencyKey);
-      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
+      const sig = JSON.stringify(payload);
+      if (quickBackupIntentRef.current?.sig !== sig) {
+        quickBackupIntentRef.current = { sig, key: createIdempotencyKey() };
+      }
+      const res = await triggerSuperadminQuickBackup(payload, quickBackupIntentRef.current.key);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error('Failed to initiate quick backup');
       return res;
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.all });
-      toast.success(data.message || 'Quick Backup Snapshot initiated successfully!', {
-        id: 'quick-backup-success',
-      });
+    onSuccess: () => {
+      quickBackupIntentRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedAll(cacheScope) });
+      toast.success(t('TOAST_QUICK_BACKUP_OK'), { id: 'quick-backup-success' });
       closeQuickBackupModal();
     },
-    onError: (err: Error) => {
-      toast.error(err.message || 'Failed to initiate quick backup', {
-        id: 'quick-backup-error',
-      });
+    onError: () => {
+      toast.error(t('TOAST_QUICK_BACKUP_ERR'), { id: 'quick-backup-error' });
     },
   });
 
-  const filteredActivity = (activityQuery.data || []).filter((item) => {
-    if (activityFilter === 'ALL') return true;
-    return item.type === activityFilter;
-  });
+  const filteredActivity = (activityQuery.data || []).filter(
+    (item) => activityFilter === 'ALL' || item.type === activityFilter,
+  );
 
   const restoreDrillMutation = useMutation({
     mutationFn: async () => {
       setIsSimulatingDrill(true);
-      const res = await runSuperadminRestoreDrill(createIdempotencyKey());
+      if (!restoreDrillKeyRef.current) restoreDrillKeyRef.current = createIdempotencyKey();
+      const res = await runSuperadminRestoreDrill(restoreDrillKeyRef.current);
       return unwrapDataPayload(res);
     },
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.all });
-      const tables = data?.tablesVerified ?? 0;
-      const ms = data?.durationMs ?? 0;
-      toast.success(`Restore Drill Passed! Verified ${tables} database relations in ${ms}ms.`, {
-        id: 'drill-success',
-      });
+      restoreDrillKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedAll(cacheScope) });
+      toast.success(
+        t('TOAST_DRILL_OK', { tables: data?.tablesVerified ?? 0, ms: data?.durationMs ?? 0 }),
+        { id: 'drill-success' },
+      );
     },
-    onError: (err: Error) => {
-      toast.error(err.message || 'Restore drill failed', { id: 'drill-error' });
+    onError: () => {
+      toast.error(t('TOAST_DRILL_ERR'), { id: 'drill-error' });
     },
-    onSettled: () => {
-      setIsSimulatingDrill(false);
-    },
+    onSettled: () => setIsSimulatingDrill(false),
   });
 
-  const handleSimulateSandboxDrill = () => {
-    restoreDrillMutation.mutate();
-  };
-
   return {
-    metrics: metricsQuery.data,
-    rpoRto: rpoRtoQuery.data,
-    activities: filteredActivity,
-    storage: storageQuery.data,
+    metrics: metricsQuery.data, rpoRto: rpoRtoQuery.data, activities: filteredActivity, storage: storageQuery.data,
     isLoading: metricsQuery.isPending || rpoRtoQuery.isPending,
     isError: metricsQuery.isError || rpoRtoQuery.isError,
-    errorMessage: metricsQuery.error?.message || rpoRtoQuery.error?.message,
+    errorMessage: metricsQuery.isError || rpoRtoQuery.isError ? t('ERR_BODY') : undefined,
     refetch: () => {
-      metricsQuery.refetch();
-      rpoRtoQuery.refetch();
-      activityQuery.refetch();
-      storageQuery.refetch();
+      void metricsQuery.refetch();
+      void rpoRtoQuery.refetch();
+      void activityQuery.refetch();
+      void storageQuery.refetch();
     },
-    isQuickBackupModalOpen,
-    isSimulatingDrill,
-    activityFilter,
-    selectedCategory,
-    openQuickBackupModal,
-    closeQuickBackupModal,
-    setActivityFilter,
-    setSelectedCategory,
+    isQuickBackupModalOpen, isSimulatingDrill, activityFilter, selectedCategory,
+    openQuickBackupModal, closeQuickBackupModal, setActivityFilter, setSelectedCategory,
     triggerQuickBackup: quickBackupMutation.mutate,
     isSubmittingQuickBackup: quickBackupMutation.isPending,
-    handleSimulateSandboxDrill,
+    handleSimulateSandboxDrill: () => restoreDrillMutation.mutate(),
   };
 }

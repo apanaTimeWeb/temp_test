@@ -35,3 +35,53 @@ export function formatDateTime(dateStr: string, locale: string): string {
   const date = new Date(dateStr);
   return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date);
 }
+
+export function formatPaymentPromisesLocalIsoDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export type PromiseErrorMessageKey =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'SERVER_ERROR'
+  | 'LOAD_FAILED'
+  | 'CREATE_FAILED'
+  | 'UPDATE_FAILED'
+  | 'MARK_PAID_FAILED';
+
+const PTP_ERROR_CODE_MAP: Readonly<Record<string, PromiseErrorMessageKey>> = {
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  RATE_LIMITED: 'RATE_LIMITED',
+  SERVER_ERROR: 'SERVER_ERROR',
+  'MANAGER.PTP.FORBIDDEN': 'FORBIDDEN',
+  'MANAGER.PTP.CONFLICT': 'CONFLICT',
+  'MANAGER.PTP.NOT_FOUND': 'NOT_FOUND',
+  'MANAGER.PTP.DATABASE_UNAVAILABLE': 'SERVER_ERROR',
+  'MANAGER.PTP.TRANSACTION_FAILED': 'SERVER_ERROR',
+};
+
+export function resolvePaymentPromisesErrorKey(
+  statusCode: number | undefined,
+  errorCode: string | undefined,
+  fallback: 'LOAD_FAILED' | 'CREATE_FAILED' | 'UPDATE_FAILED' | 'MARK_PAID_FAILED',
+): PromiseErrorMessageKey {
+  if (errorCode && Object.hasOwn(PTP_ERROR_CODE_MAP, errorCode)) {
+    return PTP_ERROR_CODE_MAP[errorCode] as PromiseErrorMessageKey;
+  }
+  if (statusCode === 401) return 'UNAUTHORIZED';
+  if (statusCode === 403) return 'FORBIDDEN';
+  if (statusCode === 404) return 'NOT_FOUND';
+  if (statusCode === 409) return 'CONFLICT';
+  if (statusCode === 429) return 'RATE_LIMITED';
+  if (typeof statusCode === 'number' && statusCode >= 500) return 'SERVER_ERROR';
+  return fallback;
+}

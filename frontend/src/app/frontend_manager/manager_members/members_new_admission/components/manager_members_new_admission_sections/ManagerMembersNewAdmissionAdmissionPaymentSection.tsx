@@ -59,7 +59,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
         <div>
           <h2 id="manager-students-admission-payment" className="mgr-section-title">{tManagerUi('fee_payment')}</h2>
           {effectiveMonthlyRate > 0 && (
-            <p className="text-xs text-primary font-medium flex items-center gap-1 mt-0.5">
+            <p className="text-xs text-primary-text font-medium flex items-center gap-1 mt-0.5">
               <IndianRupee size={13} />
               <span>Dynamic Plan Rates calculated from Shift Base: <strong>{`${formatAdmissionInr(effectiveMonthlyRate)} / mo`}</strong></span>
             </p>
@@ -88,7 +88,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               <label className="mgr-label !mb-0" htmlFor="admission-reg-fee">
                 Registration Fee <span className="text-text-secondary font-normal text-xs">(One-Time)</span>
               </label>
-              <div className="flex items-center gap-1.5 text-micro">
+              <div className="flex items-center gap-1.5 text-xs">
                 <button type="button" onClick={() => setValue?.('registrationFee', '200', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                   {`${formatAdmissionInr(200)} Standard`}
                 </button>
@@ -129,7 +129,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                   type="button"
                   onClick={() => onApplyCoupon?.()}
                   disabled={!onApplyCoupon || couponStatus === 'applying' || !(watchedCouponCode ?? '').trim()}
-                  className="px-3 py-2 rounded-lg text-xs font-semibold border border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
+                  className="min-h-11 px-3 py-2 rounded-lg text-xs font-semibold border border-primary bg-primary-subtle text-primary-text hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
                 >
                   {couponStatus === 'applying' ? 'Checking...' : appliedCouponCode ? 'Re-apply' : 'Apply'}
                 </button>
@@ -137,7 +137,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                   <button
                     type="button"
                     onClick={onClearCoupon}
-                    className="px-3 py-2 rounded-lg text-xs font-semibold border border-border bg-surface text-text-secondary hover:text-danger hover:border-danger/40 motion-safe:transition-colors cursor-pointer"
+                    className="min-h-11 px-3 py-2 rounded-lg text-xs font-semibold border border-border bg-surface text-text-secondary hover:text-danger-text hover:border-danger motion-safe:transition-colors cursor-pointer"
                   >
                     Remove
                   </button>
@@ -147,7 +147,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             {couponMessage && (
               <p
                 role="status"
-                className={`text-xs mt-1.5 font-medium ${couponStatus === 'applied' ? 'text-success' : couponStatus === 'invalid' ? 'text-danger' : 'text-text-secondary'}`}
+                className={`text-xs mt-1.5 font-medium ${couponStatus === 'applied' ? 'text-success-text' : couponStatus === 'invalid' ? 'text-danger-text' : 'text-text-secondary'}`}
               >
                 {couponMessage}
               </p>
@@ -190,7 +190,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                 {watchedPaymentType === 'partial' ? 'Token / Amount Paid Today' : tManagerUi('amount_paid_now')}
               </label>
               {watchedPaymentType === 'partial' && (
-                <div className="flex items-center gap-1 text-micro">
+                <div className="flex items-center gap-1 text-xs">
                   <button type="button" onClick={() => setValue?.('amountPaid', '500', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                     {formatAdmissionInr(500)}
                   </button>

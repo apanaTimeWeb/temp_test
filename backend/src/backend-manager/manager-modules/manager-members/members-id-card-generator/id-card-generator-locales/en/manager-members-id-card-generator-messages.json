@@ -1,5 +1,7 @@
 {
-  "messages": {
-    "manager_members_id_card_generator": {}
-  }
+  "MANAGER.ID_CARD.LISTED": "Issued ID cards listed successfully.",
+  "MANAGER.ID_CARD.CANDIDATES_LISTED": "ID card candidates listed successfully.",
+  "MANAGER.ID_CARD.CANDIDATE_LOADED": "ID card candidate loaded successfully.",
+  "MANAGER.ID_CARD.GENERATED": "Member ID card generated successfully.",
+  "MANAGER.ID_CARD.PRINTED": "ID card print count updated successfully."
 }

@@ -39,21 +39,21 @@ export default function SuperadminUserSecurityAuditModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog text-text-primary my-8 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog text-text-primary my-8 max-h-[90vh] flex flex-col">
         <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary cursor-pointer">
           <X size={18} />
         </button>
 
         {/* Profile Card Header */}
         <div className="flex items-center gap-3.5 pb-4 border-b border-border shrink-0">
-          <div className={`p-3 rounded-xl border ${user.isLocked ? 'border-danger bg-danger-bg text-danger-text' : 'border-border bg-primary-subtle text-primary-text'}`}>
+          <div className={`p-3 rounded-xl border ${user.isLocked ? 'border-danger-border bg-danger-bg text-danger-text' : 'border-border bg-primary-subtle text-primary-text'}`}>
             {user.isLocked ? <Lock size={22} /> : <KeyRound size={22} />}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-lg font-bold text-text-primary">{user.name}</h2>
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-danger-bg text-danger-text border border-danger' : 'bg-success-bg text-success-text border border-success'}`}>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-danger-bg text-danger-text border border-danger-border' : 'bg-success-bg text-success-text border border-success-border'}`}>
                 {user.isLocked ? 'ACCOUNT LOCKED' : 'ACTIVE'}
               </span>
             </div>
@@ -62,7 +62,7 @@ export default function SuperadminUserSecurityAuditModal({
         </div>
 
         {feedbackMsg && (
-          <div role="status" className="my-3 p-2.5 rounded-xl border border-success bg-success-bg text-xs text-success flex items-center gap-2">
+          <div role="status" className="my-3 p-2.5 rounded-xl border border-success-border bg-success-bg text-xs text-success-text flex items-center gap-2">
             <CheckCircle2 size={14} className="shrink-0" />
             <span>{feedbackMsg}</span>
           </div>
@@ -128,10 +128,10 @@ export default function SuperadminUserSecurityAuditModal({
                 <div key={session.sessionId} className="p-3 rounded-xl border border-border bg-surface flex items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold text-text-primary flex items-center gap-2 flex-wrap">
-                      <Monitor size={14} className="text-primary" />
+                      <Monitor size={14} className="text-primary-text" />
                       {session.device} • {session.ip}
                       {session.isCurrent && (
-                        <span className="text-xs bg-success-bg text-success px-1.5 py-0.5 rounded border border-success">
+                        <span className="text-xs bg-success-bg text-success-text px-1.5 py-0.5 rounded border border-success-border">
                           Current Device
                         </span>
                       )}
@@ -144,7 +144,7 @@ export default function SuperadminUserSecurityAuditModal({
                       onRevokeSession(user.id, session.sessionId);
                       showFeedback(`Session on ${session.device} terminated.`);
                     }}
-                    className="p-1.5 rounded-lg border border-danger text-danger-text hover:bg-danger-bg cursor-pointer"
+                    className="p-1.5 rounded-lg border border-danger-border text-danger-text hover:bg-danger-bg cursor-pointer"
                     title="Terminate Session"
                   >
                     <Trash2 size={13} />

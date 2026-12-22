@@ -1,5 +1,7 @@
-/** Module-local component props and UI/state types extracted from component files. */
+// RESPONSIBILITY: Module-local component props, scope, error key, and WhatsApp template types.
+
 import type { ManagerCommunicationWhatsappTemplatesSearchParams } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesMainTypes';
+import type { ReactNode } from 'react';
 
 export type TemplateDispatchChannel = 'auto_api_single' | 'manual_free_web';
 
@@ -10,6 +12,16 @@ export interface Template {
   icon: string;
   body: string;
   dispatchChannel?: TemplateDispatchChannel;
+}
+
+export interface TemplateMeta {
+  icon: ReactNode;
+  conditionTag: string;
+  conditionDesc: string;
+  badge: string;
+  iconBox: string;
+  accentBorder: string;
+  ring: string;
 }
 
 export interface StudentSampleProfile {
@@ -33,8 +45,6 @@ export interface VariableDiagnostics {
   isAllValid: boolean;
 }
 
-// RESPONSIBILITY: Render the ManagerCommunicationWhatsappTemplates feature view and preserve route query context.
-// DATA FLOW: Next.js searchParams -> route page -> Main props -> feature view.
 export type ManagerCommunicationWhatsappTemplatesRouteQueryProps = {
   view?: string;
   id?: string;
@@ -46,3 +56,26 @@ export type ManagerCommunicationWhatsappTemplatesRouteQueryProps = {
 export type ManagerCommunicationWhatsappTemplatesPageProps = {
   searchParams?: Promise<ManagerCommunicationWhatsappTemplatesSearchParams>;
 };
+
+export interface ManagerWhatsappTemplatesTenantScope {
+  tenantId?: string;
+  branchId?: string;
+  userId?: string;
+}
+
+export interface ManagerWhatsappTemplatesKeyFilters {
+  category?: string;
+  search?: string;
+}
+
+export type ManagerWhatsappTemplatesErrorKey =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'SERVER_ERROR'
+  | 'LOAD_FAILED'
+  | 'SAVE_FAILED'
+  | 'TEST_FAILED'
+  | 'INVALID_RESPONSE_SCHEMA';

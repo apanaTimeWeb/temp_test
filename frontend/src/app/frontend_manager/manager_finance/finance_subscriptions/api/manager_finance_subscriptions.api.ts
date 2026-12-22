@@ -118,3 +118,23 @@ export async function cancelManagerSubscription(
   if (!parsed.success) return invalidContractResponse<SubscriptionListRecord>(res.requestId);
   return { ...res, data: normalizeSubscriptionRow(parsed.data, new Date().setHours(0, 0, 0, 0)) };
 }
+
+export interface ManagerSubscriptionsBulkNotifyResult {
+  channel: 'SMS' | 'EMAIL';
+  queuedCount: number;
+  skippedCount: number;
+  skipped: Array<{ subscriptionId: string; name: string; reason: string }>;
+  deliveryMode: 'queued_outbox' | 'provider_configured_queued';
+  notificationIds: string[];
+}
+
+export async function dispatchManagerSubscriptionsBulkNotify(
+  body: { channel: 'SMS' | 'EMAIL'; subscriptionIds: string[]; subject?: string; message?: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerSubscriptionsBulkNotifyResult>> {
+  return apiFetch<ManagerSubscriptionsBulkNotifyResult>(MANAGER_FINANCE_SUBSCRIPTIONS_API.BULK_NOTIFY, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}

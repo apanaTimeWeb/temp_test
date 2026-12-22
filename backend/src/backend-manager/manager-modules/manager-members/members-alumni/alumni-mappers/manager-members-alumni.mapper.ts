@@ -1,19 +1,51 @@
-// RESPONSIBILITY: Pure domain-persistence mapper for manager-members-alumni (Rule 89).
-// FLOW: services -> ManagerMembersAlumniMapper -> mapped output
+// RESPONSIBILITY: Pure BigInt minor-unit helpers and domain mapper for members alumni (Rule 89).
+// FLOW: repositories -> manager-members-alumni.mapper.ts -> ManagerMembersAlumniDomain
 
-export interface ManagerMembersAlumniRecord {
-  readonly id?: string;
-  readonly libraryId?: string;
-  readonly library_id?: string;
-  readonly [key: string]: unknown;
+import { ManagerMembersAlumniValidationException } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
+
+import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
+import type { ManagerAlumniSqlRow } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-types/manager-members-alumni.types.js';
+
+export function parseSafeAlumniMinor(raw: string | number | null | undefined, field: string): bigint {
+  const str = String(raw ?? '0').trim();
+  if (!/^-?\d+$/.test(str)) {
+    throw new ManagerMembersAlumniValidationException(`Invalid minor-unit integer for ${field}`);
+  }
+  return BigInt(str);
+}
+
+export function alumniMinorToSafeNumber(value: bigint, field: string): number {
+  if (value < 0n) return 0;
+  if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new ManagerMembersAlumniValidationException(`${field} exceeds safe integer precision`);
+  }
+  return Number(value);
+}
+
+export function minorToMajorRoundedBigInt(minorText: string | null | undefined): number {
+  const big = parseSafeAlumniMinor(minorText, 'heldDepositMinor');
+  if (big <= 0n) return 0;
+  return alumniMinorToSafeNumber((big + 50n) / 100n, 'securityDeposit');
 }
 
 export class ManagerMembersAlumniMapper {
-  static toDomain<T extends Record<string, unknown>>(entity: T): T {
-    return { ...entity };
-  }
-
-  static toEntity<T extends Record<string, unknown>>(domain: T): T {
-    return { ...domain };
+  static toDomain(row: ManagerAlumniSqlRow): ManagerMembersAlumniDomain {
+    const depBig = parseSafeAlumniMinor(row.deposit_amount_minor_text, 'depositAmountMinor');
+    return {
+      id: row.id,
+      branchId: row.branch_id,
+      memberId: row.member_id,
+      name: row.name,
+      phone: row.phone ?? '',
+      leftDate: row.left_date,
+      duration: row.duration_label ?? '',
+      exam: row.exam_name ?? '',
+      currentStatus: row.current_status,
+      ...(row.designation ? { designation: row.designation } : {}),
+      ...(row.testimonial ? { testimonial: row.testimonial } : {}),
+      depositSettlementStatus: row.deposit_settlement_status,
+      depositAmountMinor: alumniMinorToSafeNumber(depBig, 'depositAmountMinor'),
+      currency: row.currency || 'INR',
+    };
   }
 }

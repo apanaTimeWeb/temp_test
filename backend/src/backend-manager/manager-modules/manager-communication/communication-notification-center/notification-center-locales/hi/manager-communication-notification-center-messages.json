@@ -1,5 +1,13 @@
 {
   "messages": {
-    "manager_communication_notification_center": {}
+    "manager_communication_notification_center": {
+      "LISTED": "Notifications safaltapoorvak load hue.",
+      "SENT": "Notification safaltapoorvak save hua.",
+      "MARKED_READ": "Notification read mark kiya gaya.",
+      "CLEARED": "Saare unread notifications read mark kiye gaye.",
+      "DISMISSED": "Notification hata diya gaya.",
+      "MEMBER_OPTIONS_LISTED": "Member options safaltapoorvak load hue.",
+      "QUICK_TEMPLATES_LISTED": "Quick templates safaltapoorvak load hue."
+    }
   }
 }

@@ -26,10 +26,10 @@ export default function SuperadminLibrariesOverviewStatsCards({
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-6" aria-label="Libraries Statistics">
       {/* Card 1: Total Registered Libraries */}
-      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-border-focus">
+      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:border-border-focus">
         <div className="flex items-start justify-between relative z-10 gap-3">
           <p className="text-xs sm:text-sm font-semibold text-text-secondary uppercase tracking-wider">Total Libraries</p>
-          <div className="p-2.5 rounded-xl border border-border bg-primary-subtle shrink-0 motion-safe:transition-transform group-hover:scale-110">
+          <div className="p-2.5 rounded-xl border border-border bg-primary-subtle shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110">
             <Building2 size={20} className="text-primary-text" aria-hidden="true" />
           </div>
         </div>
@@ -51,10 +51,10 @@ export default function SuperadminLibrariesOverviewStatsCards({
       </div>
 
       {/* Card 2: Active Tenants */}
-      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-border-focus">
+      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:border-border-focus">
         <div className="flex items-start justify-between relative z-10 gap-3">
           <p className="text-xs sm:text-sm font-semibold text-text-secondary uppercase tracking-wider">Active Tenants</p>
-          <div className="p-2.5 rounded-xl border border-border bg-success-bg shrink-0 motion-safe:transition-transform group-hover:scale-110">
+          <div className="p-2.5 rounded-xl border border-border bg-success-bg shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110">
             <Store size={20} className="text-success-text" aria-hidden="true" />
           </div>
         </div>
@@ -76,10 +76,10 @@ export default function SuperadminLibrariesOverviewStatsCards({
       </div>
 
       {/* Card 3: Enrolled Students */}
-      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-border-focus">
+      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:border-border-focus">
         <div className="flex items-start justify-between relative z-10 gap-3">
           <p className="text-xs sm:text-sm font-semibold text-text-secondary uppercase tracking-wider">Enrolled Students</p>
-          <div className="p-2.5 rounded-xl border border-border bg-info-bg shrink-0 motion-safe:transition-transform group-hover:scale-110">
+          <div className="p-2.5 rounded-xl border border-border bg-info-bg shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110">
             <Users size={20} className="text-info-text" aria-hidden="true" />
           </div>
         </div>
@@ -101,10 +101,10 @@ export default function SuperadminLibrariesOverviewStatsCards({
       </div>
 
       {/* Card 4: LTV Revenue */}
-      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-border-focus">
+      <div className="sa-kpi-card group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:border-border-focus">
         <div className="flex items-start justify-between relative z-10 gap-3">
           <p className="text-xs sm:text-sm font-semibold text-text-secondary uppercase tracking-wider">LTV Revenue</p>
-          <div className="p-2.5 rounded-xl border border-border bg-warning-bg shrink-0 motion-safe:transition-transform group-hover:scale-110">
+          <div className="p-2.5 rounded-xl border border-border bg-warning-bg shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110">
             <IndianRupee size={20} className="text-warning-text" aria-hidden="true" />
           </div>
         </div>

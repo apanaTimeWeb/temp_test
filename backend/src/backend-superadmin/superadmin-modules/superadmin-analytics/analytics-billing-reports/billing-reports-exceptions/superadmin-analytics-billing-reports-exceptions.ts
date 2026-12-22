@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Typed HTTP exception classes with structured error codes for analytics-billing-reports (Rule 6, Rule 64).
+// RESPONSIBILITY: Typed HTTP exception classes with structured error codes for analytics-billing-reports (Rule 6, Rule 64, Rule 107).
 // FLOW: analytics-billing-reports services/repositories -> SuperadminAnalyticsBillingReports*Exception -> Global Exception Filter
 
 import {
@@ -7,7 +7,10 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 
-import { SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
+import {
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
 
 /**
  * Thrown when an actor lacks required superadmin billing analytics permissions.
@@ -18,13 +21,16 @@ import { SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS } from '@/backend-superadmi
  */
 export class SuperadminAnalyticsBillingReportsForbiddenException extends ForbiddenException {
   readonly errorCode: string;
+  readonly messageKey: string;
 
   constructor(
     errorCode: string = SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.FORBIDDEN,
-    message = 'Insufficient permissions for billing analytics reports.',
+    message: string = SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.FORBIDDEN,
+    messageKey = 'errors.billing_reports.forbidden',
   ) {
-    super({ message, errorCode });
+    super({ message, errorCode, messageKey });
     this.errorCode = errorCode;
+    this.messageKey = messageKey;
     this.message = `${errorCode}: ${message}`;
   }
 }
@@ -32,39 +38,45 @@ export class SuperadminAnalyticsBillingReportsForbiddenException extends Forbidd
 /**
  * Thrown when filter or export parameters fail validation (e.g., invalid date range or UUID).
  * Intent: Fail fast on malformed query or export payloads.
- * Edge Cases: startDate > endDate or non-UUID libraryId.
+ * Edge Cases: startDate > endDate, invalid ISO timestamp, or non-UUID libraryId.
  * Side Effects: None.
  * AI Notes: Maps to HTTP 400 Bad Request.
  */
 export class SuperadminAnalyticsBillingReportsValidationException extends BadRequestException {
   readonly errorCode: string;
+  readonly messageKey: string;
 
   constructor(
     errorCode: string = SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.VALIDATION_FAILED,
-    message = 'Invalid billing analytics report parameters.',
+    message: string = SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.INVALID_PARAMS,
+    messageKey = 'errors.billing_reports.validationFailed',
   ) {
-    super({ message, errorCode });
+    super({ message, errorCode, messageKey });
     this.errorCode = errorCode;
+    this.messageKey = messageKey;
     this.message = `${errorCode}: ${message}`;
   }
 }
 
 /**
- * Thrown when PostgreSQL aggregation fails for billing analytics.
- * Intent: Surface database query errors explicitly without concealing failures behind zeroed metrics.
- * Edge Cases: Missing table/column or database connection failure.
+ * Thrown when PostgreSQL aggregation or audit persistence fails for billing analytics.
+ * Intent: Surface database query errors explicitly with sanitized public messages only.
+ * Edge Cases: Missing table/column, uninitialized DataSource, or connection failure.
  * Side Effects: None.
- * AI Notes: Maps to HTTP 500 Internal Server Error.
+ * AI Notes: Maps to HTTP 500 Internal Server Error; never embed raw err.message or SQL here.
  */
 export class SuperadminAnalyticsBillingReportsInternalException extends InternalServerErrorException {
   readonly errorCode: string;
+  readonly messageKey: string;
 
   constructor(
     errorCode: string = SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.QUERY_FAILED,
-    message = 'Failed to compute billing analytics report from PostgreSQL.',
+    message: string = SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.OVERVIEW_QUERY_FAILED,
+    messageKey = 'errors.billing_reports.queryFailed',
   ) {
-    super({ message, errorCode });
+    super({ message, errorCode, messageKey });
     this.errorCode = errorCode;
+    this.messageKey = messageKey;
     this.message = `${errorCode}: ${message}`;
   }
 }

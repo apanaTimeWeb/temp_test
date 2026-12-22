@@ -1,1 +1,6 @@
-{}
+{
+  "errors.admin_accounting_seat_gap_report.validationFailed": "Seat gap report query validation failed.",
+  "errors.admin_accounting_seat_gap_report.invalidDateRange": "startDate must be on or before endDate.",
+  "errors.admin_accounting_seat_gap_report.databaseUnavailable": "Database service is temporarily unavailable.",
+  "errors.admin_accounting_seat_gap_report.transactionFailed": "Unable to generate seat gap report. Please try again."
+}

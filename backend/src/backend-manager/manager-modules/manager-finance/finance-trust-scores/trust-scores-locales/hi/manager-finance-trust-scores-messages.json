@@ -1,5 +1,9 @@
 {
   "messages": {
-    "manager_finance_trust_scores": {}
+    "manager_finance_trust_scores": {
+      "MANAGER.TRUST_SCORES.LISTED": "Trust scores safaltapoorvak load ho gaye.",
+      "MANAGER.TRUST_SCORES.EXPORTED": "Trust scores CSV safaltapoorvak export ho gayi.",
+      "MANAGER.TRUST_SCORES.LOADED": "Member ka trust score load ho gaya."
+    }
   }
 }

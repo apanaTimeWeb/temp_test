@@ -130,7 +130,13 @@
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "LOAD_FAILED": "Unable to load members directory. Please try again.",
         "UPDATE_FAILED": "Unable to update member record. Please try again.",
-        "EXPORT_FAILED": "Unable to export members directory CSV. Please try again."
+        "EXPORT_FAILED": "Unable to export members directory CSV. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to access members for this branch.",
+        "NOT_FOUND": "The requested member record was not found.",
+        "CONFLICT": "The target seat is already occupied or conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing members directory. Please try again."
       }
     }
   }

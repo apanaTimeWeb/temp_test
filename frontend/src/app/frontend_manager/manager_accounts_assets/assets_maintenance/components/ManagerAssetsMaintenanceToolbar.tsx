@@ -1,9 +1,10 @@
 'use client';
+// RESPONSIBILITY: Status tabs, debounced search input, priority/type selects, and reset control.
+import { MANAGER_MAINTENANCE_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/constants/ManagerAssetsMaintenanceConstants';
+import { CheckCircle2, Clock, ListFilter, RotateCcw, Search, Wrench, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
-import { CheckCircle2,Clock,ListFilter,RotateCcw,Search,Wrench,X } from 'lucide-react';
-
-interface ManagerAssetsMaintenanceToolbarProps {
+interface Props {
   statusFilter: string;
   onStatusChange: (status: string) => void;
   searchQuery: string;
@@ -12,45 +13,28 @@ interface ManagerAssetsMaintenanceToolbarProps {
   onPriorityChange: (priority: string) => void;
   typeFilter: string;
   onTypeChange: (type: string) => void;
-  counts: {
-    all: number;
-    pending: number;
-    inProgress: number;
-    completed: number;
-  };
+  counts: { all: number; pending: number; inProgress: number; completed: number };
   onResetFilters: () => void;
 }
 
 export function ManagerAssetsMaintenanceToolbar({
-  statusFilter,
-  onStatusChange,
-  searchQuery,
-  onSearchChange,
-  priorityFilter,
-  onPriorityChange,
-  typeFilter,
-  onTypeChange,
-  counts,
-  onResetFilters,
-}: ManagerAssetsMaintenanceToolbarProps) {
-  const isFiltered =
-    statusFilter !== 'all' ||
-    searchQuery.trim() !== '' ||
-    priorityFilter !== 'all' ||
-    typeFilter !== 'all';
+  statusFilter, onStatusChange, searchQuery, onSearchChange, priorityFilter, onPriorityChange,
+  typeFilter, onTypeChange, counts, onResetFilters,
+}: Props) {
+  const tUi = useTranslations('manager.manager_assets_maintenance.ui');
+  const isFiltered = statusFilter !== 'all' || searchQuery.trim() !== '' || priorityFilter !== 'all' || typeFilter !== 'all';
 
   const statusTabs = [
-    { id: 'all', label: 'All Tickets', count: counts.all, icon: ListFilter, activeClass: 'mm-pill-indigo-active' },
-    { id: 'pending', label: 'Pending', count: counts.pending, icon: Clock, activeClass: 'mm-pill-urgent-active' },
-    { id: 'in-progress', label: 'In Progress', count: counts.inProgress, icon: Wrench, activeClass: 'mm-pill-preventive-active' },
-    { id: 'completed', label: 'Completed', count: counts.completed, icon: CheckCircle2, activeClass: 'mm-pill-routine-active' },
+    { id: 'all', label: tUi('all_tickets'), count: counts.all, icon: ListFilter, activeClass: 'bg-primary border-primary text-on-primary' },
+    { id: 'pending', label: tUi('pending'), count: counts.pending, icon: Clock, activeClass: 'bg-warning border-warning text-on-warning' },
+    { id: 'in-progress', label: tUi('in_progress'), count: counts.inProgress, icon: Wrench, activeClass: 'bg-info border-info text-on-info' },
+    { id: 'completed', label: tUi('completed'), count: counts.completed, icon: CheckCircle2, activeClass: 'bg-success border-success text-on-success' },
   ];
 
   return (
-    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
-      {/* Top Row: Segmented Status Pills with Glowing Color Halo */}
+    <div className="flex flex-col gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" role="group" aria-label={tUi('status')}>
           {statusTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = statusFilter === tab.id;
@@ -58,24 +42,15 @@ export function ManagerAssetsMaintenanceToolbar({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onStatusChange(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
-                  isActive
-                    ? `${tab.activeClass} border shadow-sm`
-                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
+                className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  isActive ? `${tab.activeClass} border font-bold` : 'bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                 }`}
               >
-                <Icon size={14} className="shrink-0" />
+                <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
-                <span
-                  className={`text-micro px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
-                    isActive
-                      ? 'bg-card text-text-primary'
-                      : 'bg-surface text-text-secondary'
-                  }`}
-                >
-                  {tab.count}
-                </span>
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-card text-text-primary border border-border">{tab.count}</span>
               </button>
             );
           })}
@@ -85,67 +60,51 @@ export function ManagerAssetsMaintenanceToolbar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="self-end sm:self-auto inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer"
-            title="Reset all active filters"
+            className="self-start sm:self-auto inline-flex min-h-11 items-center gap-1.5 text-xs text-text-secondary hover:text-danger-text hover:bg-danger-bg px-3 py-2 rounded-lg cursor-pointer"
           >
-            <RotateCcw size={12} />
-            <span>Reset Filters</span>
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tUi('reset_filters')}</span>
           </button>
         )}
       </div>
 
-      {/* Bottom Row: Search and Secondary Filters */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        {/* Search Input with non-overlapping padding and clear button */}
         <div className="relative flex-1 flex items-center">
-          <input maxLength={100}
+          <Search size={18} strokeWidth={2} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" aria-hidden="true" />
+          <input
+            maxLength={MANAGER_MAINTENANCE_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by asset name, issue, or vendor..."
-            className="w-full text-xs rounded-xl bg-card border border-border py-2 !pl-10 !pr-9 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary motion-safe:transition-all"
-          />
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+            aria-label={tUi('search_placeholder')}
+            placeholder={tUi('search_placeholder')}
+            className="w-full min-h-11 text-xs rounded-xl bg-input border border-border py-2 pl-11 pr-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors z-10"
-              title="Clear search"
+              aria-label={tUi('clear_search')}
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-hover z-10"
             >
-              <X size={14} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Priority & Type Filters */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
-          <select
-            value={priorityFilter}
-            onChange={(e) => onPriorityChange(e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary cursor-pointer w-full sm:w-auto"
-            aria-label="Filter by priority"
-          >
-            <option value="all">All Priorities</option>
-            <option value="routine">Routine</option>
-            <option value="urgent">Urgent</option>
-            <option value="emergency">Emergency</option>
+          <select value={priorityFilter} onChange={(e) => onPriorityChange(e.target.value)} aria-label={tUi('filter_by_priority_aria')} className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto">
+            <option value="all">{tUi('all_priorities')}</option>
+            <option value="routine">{tUi('priority_routine')}</option>
+            <option value="urgent">{tUi('priority_urgent')}</option>
+            <option value="emergency">{tUi('priority_emergency')}</option>
           </select>
 
-          {/* Type Filter */}
-          <select
-            value={typeFilter}
-            onChange={(e) => onTypeChange(e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary cursor-pointer w-full sm:w-auto"
-            aria-label="Filter by maintenance type"
-          >
-            <option value="all">All Service Types</option>
-            <option value="preventive">Preventive</option>
-            <option value="breakdown">Breakdown</option>
-            <option value="inspection">Inspection</option>
+          <select value={typeFilter} onChange={(e) => onTypeChange(e.target.value)} aria-label={tUi('filter_by_type_aria')} className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto">
+            <option value="all">{tUi('all_service_types')}</option>
+            <option value="preventive">{tUi('type_preventive')}</option>
+            <option value="breakdown">{tUi('type_breakdown')}</option>
+            <option value="inspection">{tUi('type_inspection')}</option>
           </select>
         </div>
       </div>

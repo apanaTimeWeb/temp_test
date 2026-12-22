@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.DASH_REPORTS.VALIDATION_FAILED": "Kripya report filter parameters check karke dobara try karein.",
+  "ADMIN.DASH_REPORTS.DATABASE_UNAVAILABLE": "Dashboard reports service abhi uplabdh nahi hai.",
+  "ADMIN.DASH_REPORTS.TRANSACTION_FAILED": "Dashboard reports abhi generate nahi ho sake. Kripya dobara try karein."
+}

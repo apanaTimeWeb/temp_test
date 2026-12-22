@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { existsSync,readFileSync } from 'node:fs';

@@ -1,12 +1,10 @@
-# admin_finance_auto_suspend — Theme Contract
+# Finance Auto-Suspend — Theme & Token Contract
 
-## Source-derived semantic tokens
-`bg-card`, `bg-overlay`, `bg-surface-highlight`, `bg-surface-hover`, `bg-primary`, `bg-primary-subtle`, `bg-danger-bg`, `bg-success-bg`, `bg-warning-bg`, `text-primary`, `text-on-primary`, `text-text-primary`, `text-text-secondary`, `text-danger-text`, `text-success-text`, `text-warning-text`, `border-border`, `shadow-card`, `shadow-dialog`.
-
-## Responsive contract
-- Maintain horizontal table scroll container (`overflow-x-auto`) inside cards so mobile viewports never overflow horizontally.
-- Grace period inputs, search controls, and export buttons wrap gracefully at `sm:` and `md:` breakpoints.
-
-## Accessibility contract
-- Pair every status color with readable badge text (`Overdue`, `Active`, etc.) — color is never the sole status indicator.
-- Maintain `motion-safe:` prefixes on all hover transitions and modal entry animations.
+- Consumes canonical Tailwind v3 semantic tokens from `frontend/tailwind.config.js`:
+  - Surfaces: `bg-page`, `bg-card`, `bg-overlay`, `bg-input`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`.
+  - Borders & focus: `border-border`, `border-border-focus`, `focus:ring-border-focus`, `focus-visible:ring-border-focus`, `focus-visible:ring-focus-ring`.
+  - Text: `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`.
+  - Semantic statuses: `bg-danger-bg` / `text-danger-text`, `bg-warning-bg` / `text-warning-text`, `bg-success-bg` / `text-success-text`, `bg-info-bg` / `text-info-text`.
+  - Typography: `text-xs`, `text-sm`, `text-base`, `text-2xl`, `text-3xl`.
+- Replaced all 28 invalid tokens across components and boundary files (`error.tsx`, `layout.tsx`, `not-found.tsx`). Zero hex color hits and zero `document.write` calls.
+- Motion: `motion-safe:animate-pulse`, `motion-safe:transition-colors`.

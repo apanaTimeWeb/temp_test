@@ -1,39 +1,15 @@
-/** Canonical module routes/API endpoints and cohesive module-owned configuration constants. */
-
-
-/** Canonical UI route and explicit backend-contract status for members_plans. */
-export const ADMIN_PLANS_ROOT = '/admin/admin_members/members_plans' as const;
-
-/** No dedicated browser detail route is implemented; records open inside the owning page. */
-export const ADMIN_PLANS_DETAIL: ((id: string) => string) | null = null;
-
-export const ADMIN_PLANS_API_LIST = '/api/v1/admin/members/plans' as const;
-
-export const ADMIN_PLANS_API_DETAIL = (id: string): string =>
-  `/api/v1/admin/members/plans/${encodeURIComponent(id)}`;
-
-export const ADMIN_PLANS_URLS = {
-  ROOT: ADMIN_PLANS_ROOT,
-  DETAIL: ADMIN_PLANS_DETAIL,
-  LIST: ADMIN_PLANS_API_LIST,
-  API_DETAIL: ADMIN_PLANS_API_DETAIL,
+/**
+ * Canonical browser route and backend API contracts for admin_members/members_plans.
+ * Verified 1:1 against admin-members-plans-{query,command}.controller.ts.
+ * Rule 11: exports strictly ADMIN_MEMBERS_PLANS_ROUTES and ADMIN_MEMBERS_PLANS_API only.
+ */
+export const ADMIN_MEMBERS_PLANS_ROUTES = {
+  ROOT: '/admin/admin_members/members_plans',
+  DETAIL: null as ((id: string) => string) | null,
 } as const;
 
-/** Canonical typed route contract owned by this autonomous submodule. */
-export const ADMIN_MEMBERS_PLANS_ROUTES = { ROOT: ADMIN_PLANS_ROOT, DETAIL: ADMIN_PLANS_DETAIL } as const;
-
-/** Canonical API contract. Null values remain unavailable when no endpoint is verified. */
 export const ADMIN_MEMBERS_PLANS_API = {
-  LIST: ADMIN_PLANS_API_LIST,
-  DETAIL: ADMIN_PLANS_API_DETAIL,
+  LIST: '/api/v1/admin/members/plans',
+  DETAIL: (id: string): string => `/api/v1/admin/members/plans/${encodeURIComponent(id)}`,
   PRICING_RULES: '/api/v1/admin/members/plans/pricing-rules',
 } as const;
-
-/** Compatibility constant retained for existing route consumers; its value is unchanged. */
-export const ADMIN_MEMBERS_PLANS_CANONICAL_ROUTE = '/admin/admin_members/members_plans' as const;
-
-export const ADMIN_PLANS_STATUS_VALUES = ['Active', 'Inactive', 'Unknown'] as const;
-
-export type AdminPlansStatus = (typeof ADMIN_PLANS_STATUS_VALUES)[number];
-
-export const ADMIN_PLANS_MESSAGES={loadError:'Unable to load membership plans. Please retry.',mutationBlocked:'Plan mutations require a verified API mutation contract; no local success was fabricated.'} as const;

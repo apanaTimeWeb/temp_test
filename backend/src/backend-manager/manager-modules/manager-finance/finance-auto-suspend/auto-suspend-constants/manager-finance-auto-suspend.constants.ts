@@ -1,35 +1,71 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager finance auto-suspend.
-// FLOW: ManagerFinanceAutoSuspendCommandController | ManagerFinanceAutoSuspendQueryController | ManagerFinanceAutoSuspendValidationException -> manager-finance-auto-suspend.constants.ts
+// RESPONSIBILITY: Constants, status allowlists, registered events, limits, and error/message keys for finance auto-suspend.
+// FLOW: controllers | services | repositories | exceptions -> manager-finance-auto-suspend.constants.ts
 
-export const MANAGER_AUTO_SUSPEND_RATE_TIERS = {
+export const MANAGER_AUTO_SUSPEND_RATE_TIERS = Object.freeze({
   READ: 'MANAGER_FINANCE_READ',
   WRITE: 'MANAGER_FINANCE_WRITE',
-} as const;
+});
 
-export const MANAGER_AUTO_SUSPEND_EVENTS = {
-  SUSPENDED: 'manager.finance.auto_suspend.suspended',
-  REINSTATED: 'manager.finance.auto_suspend.reinstated',
-} as const;
+export const MANAGER_AUTO_SUSPEND_MEMBER_STATUSES = [
+  'ACTIVE',
+  'EXPIRED',
+  'SUSPENDED',
+  'BLOCKED',
+  'PENDING',
+] as const;
+export type ManagerAutoSuspendMemberStatus = (typeof MANAGER_AUTO_SUSPEND_MEMBER_STATUSES)[number];
 
-export const MANAGER_AUTO_SUSPEND_ERRORS = {
+export const MANAGER_AUTO_SUSPEND_LIMITS = Object.freeze({
+  LIST_LIMIT_MAX: 100,
+  CSV_MAX_ROWS: 1000,
+  CSV_PAGE_SIZE: 100,
+  SEARCH_MAX: 100,
+  REASON_MAX: 500,
+  DEFAULT_GRACE_DAYS: 7,
+  DEFAULT_ABSENT_THRESHOLD: 3,
+});
+
+export const MANAGER_AUTO_SUSPEND_EVENTS = Object.freeze({
+  EXECUTED: 'FINANCE.AUTO_SUSPEND.EXECUTED',
+  MEMBER_RESTORED: 'FINANCE.AUTO_SUSPEND.MEMBER_RESTORED',
+});
+
+export const MANAGER_AUTO_SUSPEND_MESSAGES = Object.freeze({
+  LISTED: 'MANAGER.AUTO_SUSPEND.LISTED',
+  EXPORTED: 'MANAGER.AUTO_SUSPEND.EXPORTED',
+  SUSPENDED: 'MANAGER.AUTO_SUSPEND.SUSPENDED',
+  REINSTATED: 'MANAGER.AUTO_SUSPEND.REINSTATED',
+});
+
+export const MANAGER_AUTO_SUSPEND_ERRORS = Object.freeze({
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_AUTO_SUSPEND_VALIDATION_FAILED',
+    errorCode: 'MANAGER.AUTO_SUSPEND.VALIDATION_FAILED',
     messageKey: 'MANAGER.AUTO_SUSPEND.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.AUTO_SUSPEND.FORBIDDEN',
+    messageKey: 'MANAGER.AUTO_SUSPEND.FORBIDDEN',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_AUTO_SUSPEND_NOT_FOUND',
+    errorCode: 'MANAGER.AUTO_SUSPEND.NOT_FOUND',
     messageKey: 'MANAGER.AUTO_SUSPEND.NOT_FOUND',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'MANAGER.AUTO_SUSPEND.CONFLICT',
+    messageKey: 'MANAGER.AUTO_SUSPEND.CONFLICT',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_AUTO_SUSPEND_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.AUTO_SUSPEND.DATABASE_UNAVAILABLE',
     messageKey: 'MANAGER.AUTO_SUSPEND.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_AUTO_SUSPEND_TX_FAILED',
+    errorCode: 'MANAGER.AUTO_SUSPEND.TRANSACTION_FAILED',
     messageKey: 'MANAGER.AUTO_SUSPEND.TRANSACTION_FAILED',
   },
-} as const;
+});

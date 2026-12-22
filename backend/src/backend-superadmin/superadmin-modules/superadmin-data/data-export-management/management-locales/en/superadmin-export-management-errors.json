@@ -1,1 +1,9 @@
-{}
+{
+  "errors": {
+    "forbidden": "You do not have permission to view, create, or cancel export jobs.",
+    "validationFailed": "The provided export request, filter, or identifier is invalid.",
+    "notFound": "The requested export job or branch was not found.",
+    "conflict": "The export job cannot perform this action in its current state.",
+    "internalError": "An internal error occurred while processing export management data."
+  }
+}

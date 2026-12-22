@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_accounting_daily_settlement": {}
+    "manager_accounting_daily_settlement": {
+      "listed": "Daily settlements safalta se load ho gaye.",
+      "kpisLoaded": "Daily settlement KPIs safalta se load ho gaye.",
+      "exported": "Daily settlements CSV safalta se export ho gaya.",
+      "settled": "Shift ka daily settlement safalta se submit ho gaya."
+    }
   }
 }

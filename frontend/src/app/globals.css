@@ -24,7 +24,9 @@ html.dark,
   --color-overlay-backdrop: rgba(0, 0, 0, 0.6);
   --color-focus-ring: #FACC15;
   --color-border: #27272A;
+  --color-border-input: #71717A;
   --color-border-focus: #FACC15;
+  --color-social-whatsapp: #25D366;
   --color-text-primary: #FFFFFF;
   --color-text-secondary: #A1A1AA;
   --color-text-disabled: #52525B;
@@ -61,6 +63,9 @@ html.dark,
   --color-on-danger: #FFFFFF;
   --color-purple-bg: #3B0764;
   --color-purple-text: #C084FC;
+  --color-female-bg: #500724;
+  --color-female-border: #EC4899;
+  --color-female-text: #F9A8D4;
 
   /* Chart Semantic Tokens (WEB_FRONTEND_UI_UX_DESIGN.md Section 10) */
   --chart-primary: #FACC15;
@@ -105,7 +110,9 @@ html:not(.dark) {
   --color-overlay-backdrop: rgba(0, 0, 0, 0.4);
   --color-focus-ring: #A16207;
   --color-border: #E4E4E7;
+  --color-border-input: #71717A;
   --color-border-focus: #A16207;
+  --color-social-whatsapp: #16A34A;
   --color-text-primary: #000000;
   --color-text-secondary: #52525B;
   --color-text-disabled: #A1A1AA;
@@ -142,6 +149,9 @@ html:not(.dark) {
   --color-on-danger: #FFFFFF;
   --color-purple-bg: #EDE9FE;
   --color-purple-text: #7E22CE;
+  --color-female-bg: #FCE7F3;
+  --color-female-border: #DB2777;
+  --color-female-text: #9D174D;
 
   /* Chart Semantic Tokens (WEB_FRONTEND_UI_UX_DESIGN.md Section 10) */
   --chart-primary: #EAB308;

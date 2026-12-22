@@ -7,6 +7,8 @@
 
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_data/data_import_migration/locales/superadmin_data_import_migration_en.json';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import {
@@ -50,9 +52,11 @@ describe('SuperadminDataImportMigration Integration Tests', () => {
 
   it('renders Overview metrics and Migration Ingestion Wizard (Feature 9)', async () => {
     render(
-      <SuperadminDataImportMigrationHarness>
-        <SuperadminDataImportMigrationMain />
-      </SuperadminDataImportMigrationHarness>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataImportMigrationHarness>
+          <SuperadminDataImportMigrationMain />
+        </SuperadminDataImportMigrationHarness>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {
@@ -68,9 +72,11 @@ describe('SuperadminDataImportMigration Integration Tests', () => {
 
   it('renders Migration Batches table, filters, and authenticated Error CSV / Rollback actions (Feature 11)', async () => {
     render(
-      <SuperadminDataImportMigrationHarness>
-        <SuperadminDataImportMigrationMain />
-      </SuperadminDataImportMigrationHarness>,
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataImportMigrationHarness>
+          <SuperadminDataImportMigrationMain />
+        </SuperadminDataImportMigrationHarness>
+      </NextIntlClientProvider>,
     );
 
     await waitFor(() => {
@@ -91,7 +97,10 @@ describe('SuperadminDataImportMigration Integration Tests', () => {
     const rollbackButtons = screen.getAllByRole('button', { name: /Rollback/i });
     fireEvent.click(rollbackButtons[0]);
     await waitFor(() => {
-      expect(mockRollback).toHaveBeenCalledWith('batch-001');
+      expect(mockRollback).toHaveBeenCalledWith(
+        'batch-001',
+        expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),
+      );
     });
   });
 

@@ -11,6 +11,7 @@ import { useManagerLockersManagementData } from '@/app/frontend_manager/manager_
 import { managerSeatsLockerDraftSchema } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/schemas/ManagerLockersManagementDraftSchemas';
 import { sanitizeManagerLockersCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCsv';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
+import { formatLockerLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -20,7 +21,7 @@ import { toast } from 'sonner';
 
 export function ManagerLockersManagementClient() {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const { lockers, assignableStudents, isError, refetch, assignLocker, reportLostKey, vacateLocker, createLocker } = useManagerLockersManagementData();
+  const { lockers, assignableStudents, policy, isError, refetch, assignLocker, reportLostKey, vacateLocker, createLocker } = useManagerLockersManagementData();
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedLockerStudent, setSelectedLockerStudent] = useState<Locker | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -32,7 +33,17 @@ export function ManagerLockersManagementClient() {
   const [remarks, setRemarks] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const activeDialog = showAddModal ? 'add-locker' : showAssign ? 'assign-locker' : freeTarget ? 'free-locker' : false;
+  const activeDialog = showAddModal
+    ? 'add-locker'
+    : showAssign
+      ? 'assign-locker'
+      : freeTarget
+        ? 'free-locker'
+        : selectedLockerStudent
+          ? 'student-locker'
+          : lostKeyTarget
+            ? 'lost-key-locker'
+            : false;
 
   useManagerLockersDialogFocus(
     dialogRef,
@@ -43,7 +54,7 @@ export function ManagerLockersManagementClient() {
       setSelectedLockerStudent(null);
       setLostKeyTarget(null);
     },
-    activeDialog || Boolean(selectedLockerStudent) || Boolean(lostKeyTarget)
+    activeDialog
   );
 
   const { watch, setValue, reset, clearErrors, formState } = useForm({
@@ -71,9 +82,11 @@ export function ManagerLockersManagementClient() {
   const handleConfirmLostKey = async (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => {
     const ok = await reportLostKey(lockerId, fineAmount, vacateNow, deductFromDeposit);
     if (!ok) return;
+    const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+    const refundSuffix = depositAmount !== null && deductFromDeposit ? ` (Net refund: ${formatManagerLockerInr(Math.max(0, depositAmount - fineAmount))})` : '';
     toast.success(
       vacateNow
-        ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed (Net refund: ${formatManagerLockerInr(500 - fineAmount)}).`
+        ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed${refundSuffix}.`
         : `Lost key penalty of ${formatManagerLockerInr(fineAmount)} recorded on Locker #${lockerId}.`,
       { id: `locker-lost-key-${lockerId}` }
     );
@@ -82,15 +95,20 @@ export function ManagerLockersManagementClient() {
 
   const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
+    const configuredFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
+    const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
     const ok =
       keyStatus === 'lost'
-        ? await reportLostKey(freeTarget.lockerId, 150, true, true)
+        ? await reportLostKey(freeTarget.lockerId, configuredFine, true, depositAmount !== null)
         : await vacateLocker(freeTarget.lockerId);
     if (!ok) return;
-    const netRefund = keyStatus === 'lost' ? 350 : 500;
-    toast.success(tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund }), {
-      id: `locker-vacate-${freeTarget.lockerId}`,
-    });
+    const netRefund = depositAmount !== null ? Math.max(0, depositAmount - (keyStatus === 'lost' ? configuredFine : 0)) : 0;
+    toast.success(
+      depositAmount !== null
+        ? tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund })
+        : `Locker #${freeTarget.lockerId} vacated successfully.`,
+      { id: `locker-vacate-${freeTarget.lockerId}` },
+    );
     setFreeTarget(null);
     setKeyStatus('returned');
     setRemarks('');
@@ -123,7 +141,7 @@ export function ManagerLockersManagementClient() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `lockers_export_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `lockers_export_${formatLockerLocalIsoDate()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -161,7 +179,7 @@ export function ManagerLockersManagementClient() {
   return (
     <>
       <div className="ss-page !p-0 space-y-4 w-full min-w-0">
-        <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
@@ -170,14 +188,11 @@ export function ManagerLockersManagementClient() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-lg font-bold text-text-primary">Lockers Management</h1>
-                  <span className="text-micro font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary">
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary">
                     {filtered.length} {filtered.length === 1 ? 'Locker' : 'Lockers'}
                   </span>
                 </div>
                 <p className="text-xs text-text-secondary mt-0.5">Manage locker allocations, key handovers, security deposits, and real-time availability</p>
-                <p className="sr-only" role="status" data-testid="manager-seats-contract-warning">
-                  {tManagerUi('sample_data_only_writes_are_disabled_until_the_verified_8ca5b6')}
-                </p>
               </div>
             </div>
 
@@ -203,7 +218,7 @@ export function ManagerLockersManagementClient() {
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {isError && (
-            <div role="alert" className="p-3 rounded-xl border border-danger-border bg-danger-bg text-danger text-xs flex items-center justify-between gap-2.5">
+            <div role="alert" className="p-3 rounded-xl border border-danger bg-danger-bg text-danger text-xs flex items-center justify-between gap-2.5">
               <span>Failed to load live lockers from server.</span>
               <button type="button" onClick={() => void refetch()} className="px-3 py-1 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer">
                 Retry
@@ -212,12 +227,12 @@ export function ManagerLockersManagementClient() {
           )}
 
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
-            <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
+            <div className="p-3.5 rounded-xl border border-warning bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-warning shrink-0" />
                 <span><strong>{expiredLockersCount} Locker(s) with Expired Seat Plans:</strong> Student library tenures have ended, but physical keys are unreturned.</span>
               </div>
-              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-warning-border bg-warning-bg text-warning hover:opacity-80 motion-safe:transition-colors cursor-pointer shrink-0">
+              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-warning bg-warning-bg text-warning hover:opacity-80 motion-safe:transition-colors cursor-pointer shrink-0">
                 View Expired Lockers
               </button>
             </div>
@@ -238,7 +253,7 @@ export function ManagerLockersManagementClient() {
         ) : viewMode === 'grid' ? (
           <ManagerLockersManagementGridView lockers={filtered} onSelectLocker={(l) => setSelectedLockerStudent(l)} onShowAssign={(l) => setShowAssign(l)} />
         ) : (
-          <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 shadow-xs overflow-hidden">
+          <div className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 shadow-card overflow-hidden">
             <div className="overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
               <ManagerLockersManagementNativeTable rows={filtered} columns={colDefs} label={tManagerUi('lockers')} getRowKey={(row) => String(row.lockerId)} />
             </div>
@@ -247,7 +262,8 @@ export function ManagerLockersManagementClient() {
       </div>
 
       <ManagerLockersManagementModals
-        dialogRef={dialogRef} assignableStudents={assignableStudents} showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
+        dialogRef={dialogRef} assignableStudents={assignableStudents} policy={policy}
+        showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
         onLockerIdChange={(val) => setValue('lockerId', val, { shouldDirty: true, shouldValidate: true })}
         onCloseAdd={() => setShowAddModal(false)} onSubmitAdd={handleAddLocker}
         showAssign={showAssign} onCloseAssign={() => setShowAssign(null)} onAssignLocker={handleAssignLocker}

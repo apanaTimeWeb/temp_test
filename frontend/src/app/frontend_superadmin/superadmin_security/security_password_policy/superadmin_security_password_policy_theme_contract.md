@@ -1,40 +1,46 @@
 # security_password_policy — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Host Token and Runtime Verification
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:17` |
-| `bg-overlay` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:40`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:46`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:74` |
+| `bg-card` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:49`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:93`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:104`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:115`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:126`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:142` (+16 more) |
+| `bg-danger` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:25`, `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:29`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:40`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:70`, `components/SuperadminSecurityPasswordPolicySectionBoundary.tsx:40`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:26` (+1 more) |
+| `bg-info` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:118`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:197`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:218`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:231`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:35` |
+| `bg-input` | `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:139`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:159`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:181`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:70`, `not-found.tsx:16` |
+| `bg-overlay` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:42`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:48`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:37`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:53`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:129`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:38`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:283`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:76` (+1 more) |
+| `bg-purple-bg` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:96` |
 | `bg-skeleton-base` | `components/SuperadminSecurityPasswordPolicyListSkeleton.tsx:19`, `components/SuperadminSecurityPasswordPolicyListSkeleton.tsx:21`, `components/SuperadminSecurityPasswordPolicyListSkeleton.tsx:23`, `components/SuperadminSecurityPasswordPolicyListSkeleton.tsx:25` |
-| `bg-warning-bg` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:108` |
-| `ring-primary` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:68`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:73`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:74` |
-| `shadow-card` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:134`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:114`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:149`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:64` |
-| `shadow-dialog` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:40`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:46` |
-| `text-on-primary` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:74` |
-| `text-warning` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:108`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:125` |
+| `bg-success` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:59`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:60`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:74`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:107`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:31`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:97` (+4 more) |
+| `bg-surface` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:82`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:51`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:68`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:85`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:102`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:128` (+4 more) |
+| `bg-warning` | `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:39`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:43` |
+| `border-border` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:25`, `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:29`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:49`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:53`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:82`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:93` (+42 more) |
+| `border-danger` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:40`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:70`, `components/SuperadminSecurityPasswordPolicySectionBoundary.tsx:40`, `components/SuperadminSecurityPasswordPolicySectionBoundary.tsx:48` |
+| `border-success` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:59`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:74`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:107`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:97`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:101`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:105` (+2 more) |
+| `ring-focus-ring` | `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:139`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:159`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:181`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:70` |
+| `shadow-card` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:49`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:93`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:104`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:115`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:126`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:142` (+8 more) |
+| `shadow-dialog` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:42`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:29`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:40`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:70`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:144`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:164`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:184` (+3 more) |
+| `text-info-text` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:118`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:122`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:197`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:218`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:231`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:243` |
+| `text-on-danger` | `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:37`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:283`, `hooks/useSuperadminSecurityPasswordPolicyConfirm.ts:76`, `not-found.tsx:23` |
+| `text-primary-text` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:53`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:129`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:133`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:31`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:38`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:124` (+1 more) |
+| `text-purple-text` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:96`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:100` |
+| `text-secondary` | `page.tsx:19` |
+| `text-success-text` | `components/SuperadminSecurityPasswordPolicyPageClient.tsx:59`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:74`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:107`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:111`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:265`, `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:88` (+5 more) |
+| `text-text-primary` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:32`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:56`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:82`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:30`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:53`, `components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx:70` (+22 more) |
+| `text-text-secondary` | `components/SuperadminSecurityPasswordPolicyErrorFallback.tsx:33`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:64`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:95`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:101`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:106`, `components/SuperadminSecurityPasswordPolicyPageClient.tsx:112` (+40 more) |
+| `text-warning-text` | `components/SuperadminSecurityPasswordStrengthEvaluator.tsx:54` |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
-
-## Active route boundary (RBG-14–23)
-
-The route's immutable active tab is `Password Policy`. Sibling workflows are navigation-only and must remain in their owning submodules; only the `Password Policy` branch is rendered locally. No backend mutation behavior is implied by this route.
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

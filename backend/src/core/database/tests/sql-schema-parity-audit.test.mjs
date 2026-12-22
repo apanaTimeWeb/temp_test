@@ -129,11 +129,57 @@ function extractStringLiterals(src) {
   return merged;
 }
 
+function extractBalancedBraces(str, openIdx) {
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inBacktick = false;
+  for (let i = openIdx; i < str.length; i++) {
+    const ch = str[i];
+    const prev = str[i - 1];
+    if (inSingle) {
+      if (ch === "'" && prev !== '\\') inSingle = false;
+      continue;
+    }
+    if (inDouble) {
+      if (ch === '"' && prev !== '\\') inDouble = false;
+      continue;
+    }
+    if (inBacktick) {
+      if (ch === '`' && prev !== '\\') inBacktick = false;
+      continue;
+    }
+    if (ch === "'") inSingle = true;
+    else if (ch === '"') inDouble = true;
+    else if (ch === '`') inBacktick = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return { body: str.slice(openIdx + 1, i), endIdx: i };
+    }
+  }
+  return null;
+}
+
+function extractUpMethodBody(src) {
+  const m = src.match(/\bpublic\s+async\s+up\s*\([^)]*\)\s*(?::\s*Promise\s*<[^>]+>\s*)?\{|\basync\s+up\s*\([^)]*\)\s*(?::\s*Promise\s*<[^>]+>\s*)?\{/);
+  if (!m) return src;
+  const openIdx = src.indexOf('{', m.index + m[0].length - 1);
+  if (openIdx < 0) return src;
+  const bal = extractBalancedBraces(src, openIdx);
+  return bal ? bal.body : src;
+}
+
 function buildMigrationSchema() {
   const migrationFiles = walk(
     SRC_ROOT,
     (p) => p.endsWith('.ts') && p.includes('migration') && !p.endsWith('.test.ts') && !p.endsWith('.spec.ts'),
-  );
+  ).sort((a, b) => {
+    const ta = (path.basename(a).match(/^(\d{13})-/) || [])[1] || '0';
+    const tb = (path.basename(b).match(/^(\d{13})-/) || [])[1] || '0';
+    if (ta !== tb) return ta.localeCompare(tb);
+    return a.localeCompare(b);
+  });
   const schema = new Map();
   const ensureTable = (tbl) => {
     const name = tbl.replace(/^public\./i, '').replace(/["`]/g, '').toLowerCase();
@@ -142,7 +188,8 @@ function buildMigrationSchema() {
   };
 
   for (const file of migrationFiles) {
-    const src = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
+    const raw = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
+    const src = extractUpMethodBody(raw);
     for (const { value: sqlText } of extractStringLiterals(src)) {
       if (!/\b(CREATE\s+TABLE|ALTER\s+TABLE)\b/i.test(sqlText)) continue;
       const createHeadRe = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?("?[a-zA-Z0-9_]+"?)\s*\(/gi;
@@ -162,9 +209,22 @@ function buildMigrationSchema() {
         const ah = stmt.match(/ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:public\.)?("?[a-zA-Z0-9_]+"?)\s+([\s\S]*)/i);
         if (!ah) continue;
         const cols = ensureTable(ah[1]);
-        for (const am of ah[2].matchAll(/\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?("?[a-zA-Z_][a-zA-Z0-9_]*"?)\s+([a-zA-Z_][a-zA-Z0-9_]*)/gi)) {
+        const body = ah[2];
+        for (const am of body.matchAll(/\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?("?[a-zA-Z_][a-zA-Z0-9_]*"?)\s+([a-zA-Z_][a-zA-Z0-9_]*)/gi)) {
           const col = am[1].replace(/"/g, '').toLowerCase();
           if (!['constraint', 'primary', 'unique', 'foreign', 'check'].includes(col)) cols.add(col);
+        }
+        for (const rm of body.matchAll(/\bRENAME\s+(?:COLUMN\s+)?("?[a-zA-Z_][a-zA-Z0-9_]*"?)\s+TO\s+("?[a-zA-Z_][a-zA-Z0-9_]*"?)/gi)) {
+          const oldCol = rm[1].replace(/"/g, '').toLowerCase();
+          const newCol = rm[2].replace(/"/g, '').toLowerCase();
+          if (oldCol !== 'to' && !['constraint', 'index'].includes(oldCol)) {
+            cols.delete(oldCol);
+            cols.add(newCol);
+          }
+        }
+        for (const dm of body.matchAll(/\bDROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?("?[a-zA-Z_][a-zA-Z0-9_]*"?)/gi)) {
+          const col = dm[1].replace(/"/g, '').toLowerCase();
+          cols.delete(col);
         }
       }
     }
@@ -208,7 +268,7 @@ test('all runtime public.* SQL tables and INSERT/UPDATE/alias/single-table WHERE
     const rel = path.relative(SRC_ROOT, file).replace(/\\/g, '/');
     const src = fs.readFileSync(file, 'utf8');
 
-    // 1. Validate TypeORM @Entity and @Column names against migrations.
+    // 1. Validate TypeORM @Entity and @Column names (explicit unquoted, JSON-quoted, or implicit property name) against up()-replayed migrations.
     const entityMatch = src.match(
       /@Entity\(\s*(?:['"]([a-zA-Z0-9_.]+)['"]|\{[^}]*name\s*:\s*['"]([a-zA-Z0-9_.]+)['"])/,
     );
@@ -218,12 +278,21 @@ test('all runtime public.* SQL tables and INSERT/UPDATE/alias/single-table WHERE
         violations.push(`${rel}: unknown @Entity('${tbl}') not created by any migration`);
       } else {
         const cols = schema.get(tbl);
-        for (const cm of src.matchAll(
-          /@(?:Column|PrimaryColumn|PrimaryGeneratedColumn|CreateDateColumn|UpdateDateColumn|DeleteDateColumn)\(([^)]*)\)/g,
-        )) {
-          const nm = cm[1].match(/name\s*:\s*['"]([a-zA-Z0-9_]+)['"]/);
-          if (nm && !cols.has(nm[1].toLowerCase())) {
-            violations.push(`${rel}: @Column('${nm[1]}') missing on ${tbl}`);
+        const colDecRe = /@(?:Column|PrimaryColumn|PrimaryGeneratedColumn|CreateDateColumn|UpdateDateColumn|DeleteDateColumn)\s*\(/g;
+        let cm;
+        while ((cm = colDecRe.exec(src)) !== null) {
+          const openIdx = cm.index + cm[0].length - 1;
+          const bal = extractBalancedParens(src, openIdx);
+          if (!bal) continue;
+          const nm = bal.body.match(/["']?name["']?\s*:\s*["']([a-zA-Z0-9_]+)["']/);
+          let colName = nm ? nm[1] : null;
+          if (!colName) {
+            const after = src.slice(bal.endIdx + 1, bal.endIdx + 160).trimStart();
+            const pm = after.match(/^(?:public\s+|readonly\s+)?(?:declare\s+)?([a-zA-Z_][a-zA-Z0-9_]*)[?!]?\s*:/);
+            if (pm) colName = pm[1];
+          }
+          if (colName && !cols.has(colName.toLowerCase())) {
+            violations.push(`${rel}: @Column('${colName}') missing on ${tbl}`);
           }
         }
       }

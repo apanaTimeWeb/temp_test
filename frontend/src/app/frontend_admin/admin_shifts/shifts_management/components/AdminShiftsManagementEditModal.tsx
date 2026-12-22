@@ -9,7 +9,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Clock, IndianRupee, Moon, Power, Save, Sun, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminShiftsManagementEditModalProps {
@@ -60,8 +60,8 @@ export function AdminShiftsManagementEditModal({
 
   const durationHours = useMemo(() => {
     if (!startTime || !endTime) return 0;
-    const [sH, sM] = startTime.split(':').map(Number);
-    const [eH, eM] = endTime.split(':').map(Number);
+    const [sH = 0, sM = 0] = startTime.split(':').map(Number);
+    const [eH = 0, eM = 0] = endTime.split(':').map(Number);
     let diff = (eH * 60 + eM) - (sH * 60 + sM);
     if (diff <= 0) diff += 24 * 60;
     return Math.round((diff / 60) * 10) / 10;
@@ -69,8 +69,8 @@ export function AdminShiftsManagementEditModal({
 
   const isOvernight = useMemo(() => {
     if (!startTime || !endTime) return false;
-    const [sH, sM] = startTime.split(':').map(Number);
-    const [eH, eM] = endTime.split(':').map(Number);
+    const [sH = 0, sM = 0] = startTime.split(':').map(Number);
+    const [eH = 0, eM = 0] = endTime.split(':').map(Number);
     return (eH * 60 + eM) <= (sH * 60 + sM);
   }, [startTime, endTime]);
 
@@ -105,7 +105,7 @@ export function AdminShiftsManagementEditModal({
       <DialogContent className="relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <Clock size={20} aria-hidden="true" />
             </div>
             <div>
@@ -133,13 +133,13 @@ export function AdminShiftsManagementEditModal({
             </label>
             <input
               id="edit-shift-name"
-              maxLength={100}
+              maxLength={80}
               type="text"
               value={name}
               aria-invalid={name.trim().length < 2}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Morning Shift (6 AM - 2 PM)"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus"
               required
             />
           </div>
@@ -155,13 +155,13 @@ export function AdminShiftsManagementEditModal({
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-end" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Moon size={13} className="text-primary" aria-hidden="true" />
+                <Moon size={13} className="text-primary-text" aria-hidden="true" />
                 <span>End Time</span>
               </label>
               <input
@@ -169,7 +169,7 @@ export function AdminShiftsManagementEditModal({
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
             </div>
@@ -177,13 +177,13 @@ export function AdminShiftsManagementEditModal({
 
           <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3 text-xs">
             <div className="flex items-center gap-2">
-              <Clock size={14} className="text-primary" aria-hidden="true" />
+              <Clock size={14} className="text-primary-text" aria-hidden="true" />
               <span className="text-text-secondary font-medium">
                 Slot Duration: <strong className="text-text-primary">{durationHours} Hours</strong>
               </span>
             </div>
             {isOvernight && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-purple-text bg-purple-bg px-2 py-0.5 text-micro font-semibold text-purple-text">
+              <span className="inline-flex items-center gap-1 rounded-full border border-purple-text bg-purple-bg px-2 py-0.5 text-xs font-semibold text-purple-text">
                 <Moon size={10} aria-hidden="true" /> Crosses Midnight
               </span>
             )}
@@ -202,7 +202,7 @@ export function AdminShiftsManagementEditModal({
                 max={50000}
                 value={monthlyPrice}
                 onChange={(e) => setMonthlyPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
             </div>
@@ -217,7 +217,7 @@ export function AdminShiftsManagementEditModal({
                 max={5000}
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
             </div>
@@ -226,7 +226,7 @@ export function AdminShiftsManagementEditModal({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-branch" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Building2 size={13} className="text-primary" aria-hidden="true" />
+                <Building2 size={13} className="text-primary-text" aria-hidden="true" />
                 <span>Applicable Branch</span>
               </label>
               <SearchableCombobox
@@ -250,7 +250,7 @@ export function AdminShiftsManagementEditModal({
                 id="edit-shift-status"
                 value={active ? 'true' : 'false'}
                 onChange={(e) => setActive(e.target.value === 'true')}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
               >
                 <option value="true">Active (Accepting Bookings)</option>
                 <option value="false">Inactive (Suspended)</option>

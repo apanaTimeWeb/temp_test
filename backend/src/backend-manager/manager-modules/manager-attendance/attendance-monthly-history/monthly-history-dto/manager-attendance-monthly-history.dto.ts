@@ -1,24 +1,31 @@
-// RESPONSIBILITY: Validated query DTO for manager monthly attendance history.
-// FLOW: ManagerAttendanceMonthlyHistoryQueryController | ManagerAttendanceMonthlyHistoryRepository | ManagerAttendanceMonthlyHistoryService -> ManagerAttendanceMonthlyHistoryQueryDto
+// RESPONSIBILITY: Validated and sanitized query DTO for manager monthly attendance history (Rules 3, 37, 46).
+// FLOW: HTTP query -> ManagerAttendanceMonthlyHistoryQueryDto -> Controller -> Service
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
 export class ManagerAttendanceMonthlyHistoryQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional member UUID filter' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   memberId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(64)

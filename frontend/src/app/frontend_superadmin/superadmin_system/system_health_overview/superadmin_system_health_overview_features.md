@@ -268,7 +268,7 @@ This leaf has 43 total files, including 38 source files. The count includes the 
 
 
 - Module tests: `system_health_overview_tests/`.
-- Harness files: `superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewHarness.tsx`, `superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewRouteBoundaries.test.tsx`.
+- Harness files: `superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewHarness.tsx`, `superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewRouteBoundaries.test.tsx`, `tests/SuperadminSystemHealthOverviewAuditRegressions.test.ts`.
 - Fixtures: `system_health_overview_mocks/fixtures/`; handlers: `system_health_overview_mocks/handlers/`; scenarios: `system_health_overview_mocks/scenarios/`.
 - No run command is invented because this role archive does not include a package manifest or test-runner config.
 

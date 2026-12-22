@@ -2,7 +2,7 @@
 // FLOW: Hooks -> api/superadmin_communication_notification_center.api.ts -> @/lib/api -> ApiResponse<T>.
 
 import { apiFetch } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractNotificationCenterArray } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/utils/SuperadminCommunicationNotificationCenterEnvelope';
 import type { ApiResponse } from '@/lib/api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/config/superadmin_communication_notification_center.url_config';
 import type {
@@ -27,6 +27,12 @@ export const SUPERADMINCOMMUNICATIONNOTIFICATIONCENTER_API_CONTRACT_STATUS = {
   networkCallsEnabled: true,
   endpoints: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API,
 } as const;
+
+const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
+function safeApiError(res: unknown, fallback: string): string {
+  const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
+  return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
 
 function unwrapNotificationPayload(res: unknown): Record<string, unknown> | null {
   if (!res || typeof res !== 'object') return null;
@@ -82,7 +88,7 @@ export async function fetchSuperadminNotifications(
   const qs = query.toString();
   const endpoint = qs ? `${SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.list}?${qs}` : SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.list;
   const res = await apiFetch<unknown>(endpoint, { method: 'GET' });
-  const items = extractSuperadminArray(res);
+  const items = extractNotificationCenterArray(res);
   if (items) {
     return {
       ...(res as ApiResponse<unknown>),
@@ -91,7 +97,7 @@ export async function fetchSuperadminNotifications(
     };
   }
   if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationRecord[]>;
-  throw new Error((res as { message?: string })?.message || 'Failed to load notifications');
+  throw new Error(safeApiError(res, 'Failed to load notifications'));
 }
 
 /** Dispatch a new global or account-specific notification with Idempotency-Key */
@@ -133,7 +139,7 @@ export async function dispatchSuperadminNotification(
       data: normalizeNotificationRecord(unwrapped),
     };
   }
-  throw new Error((res as { message?: string })?.message || 'Failed to dispatch notification');
+  throw new Error(safeApiError(res, 'Failed to dispatch notification'));
 }
 
 /** Retry a failed notification transmission with Idempotency-Key */
@@ -156,14 +162,5 @@ export async function retrySuperadminNotification(
       data: normalizeNotificationRecord(unwrapped),
     };
   }
-  throw new Error((res as { message?: string })?.message || 'Failed to retry notification');
+  throw new Error(safeApiError(res, 'Failed to retry notification'));
 }
-
-export {
-  fetchSuperadminNotificationTemplates,
-  updateSuperadminNotificationTemplate,
-  fetchSuperadminNotificationUsage,
-  fetchSuperadminTargetAccounts,
-  fetchSuperadminTenantWallets,
-  topUpSuperadminTenantWallet,
-} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center_templates.api';

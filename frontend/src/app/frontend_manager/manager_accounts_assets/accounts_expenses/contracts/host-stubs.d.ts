@@ -1,11 +1,23 @@
 // contracts/host-stubs.d.ts
-// Ambient host contracts enabling standalone compilation and mock testing.
+// Ambient host contracts matching approved host signatures for standalone compilation and mock testing.
 declare module '@/lib/api' {
+  export interface ValidationErrorItem {
+    field: string;
+    message: string;
+  }
+  export interface PaginationMeta {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  }
   export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
-    meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
+    meta?: PaginationMeta;
     requestId: string;
   }
   export interface ApiFailure {
@@ -16,10 +28,53 @@ declare module '@/lib/api' {
     errorCode: string;
     statusCode: number;
     requestId: string;
-    validationErrors?: Array<{ field: string; message: string }>;
+    validationErrors?: ValidationErrorItem[];
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export interface ApiFetchOptions extends RequestInit {
+    idempotencyKey?: string;
+    locale?: string;
+  }
+  export class ApiResponseError extends Error {
+    readonly errorCode?: string;
+    readonly statusCode?: number;
+    readonly requestId?: string;
+    readonly validationErrors?: ValidationErrorItem[];
+    constructor(
+      message: string,
+      options?: {
+        errorCode?: string;
+        statusCode?: number;
+        requestId?: string;
+        validationErrors?: ValidationErrorItem[];
+      },
+    );
+  }
+  export function createIdempotencyKey(): string;
+  export function apiFetch<T>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+}
+
+declare module '@/lib/auth' {
+  export type AuthRole = 'superadmin' | 'admin' | 'manager';
+  export interface CurrentUserPayload {
+    id?: string;
+    userId?: string;
+    email?: string;
+    displayName?: string;
+    name?: string;
+    role?: string;
+    libraryId?: string;
+    tenantId?: string;
+    branchId?: string | null;
+    permissions?: string[];
+    [key: string]: unknown;
+  }
+  export function getCurrentUser(role?: AuthRole): CurrentUserPayload | null;
+  export function getAuthToken(role?: AuthRole): string | null;
+  export function getRefreshToken(role?: AuthRole): string | null;
+  export function inferAuthRoleFromContext(pathOrUrl?: string, explicitRole?: AuthRole): AuthRole | null;
+  export function isJwtExpiringSoon(token: string, skewSeconds?: number): boolean;
+  export function refreshAuthSession(role?: AuthRole, force?: boolean): Promise<string | null>;
 }
 
 declare module '@/lib/logger' {
@@ -42,13 +97,10 @@ declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
 
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: React.FC<StubComponentProps>;
-  export default Component;
-  export const Button: React.FC<StubComponentProps>;
-  export const Dialog: React.FC<StubComponentProps>;
-  export const Input: React.FC<StubComponentProps>;
-  export const Card: React.FC<StubComponentProps>;
+declare module '@/lib/useModalScrollLock' {
+  export function useModalScrollLock(isLocked: boolean): void;
+}
+
+declare module '@/lib/errorMonitoring' {
+  export function reportAdminError(error: unknown, context?: Record<string, unknown>): void;
 }

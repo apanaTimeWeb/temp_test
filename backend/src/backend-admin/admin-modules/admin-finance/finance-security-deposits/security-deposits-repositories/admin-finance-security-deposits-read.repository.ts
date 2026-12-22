@@ -1,0 +1,120 @@
+// RESPONSIBILITY: Parameterized read, ownership check, and row-lock SQL queries for admin_security_deposits.
+// FLOW: AdminFinanceSecurityDepositsRepository -> read.repository.ts -> PostgreSQL
+
+import {
+  escapeDepositLikePattern,
+  mapDepositRow,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+import type {
+  DepositListFilter,
+  DepositSqlRow,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-types/admin-finance-security-deposits.types.js';
+
+const DEPOSIT_SELECT_COLS = `
+  sd.id::text AS id, sd.library_id::text AS library_id, sd.branch_id::text AS branch_id,
+  b.name AS branch_name, sd.member_id::text AS member_id,
+  m.name AS student_name, m.member_code AS smart_id, m.phone AS student_phone,
+  sd.deposit_amount_minor::text AS deposit_amount_minor,
+  sd.deduction_amount_minor::text AS deduction_amount_minor,
+  sd.currency, sd.deduction_reason, sd.collected_by, sd.collected_date,
+  sd.refunded_date, sd.seat_code, sd.status::text AS status, sd.created_at`;
+
+const DEPOSIT_FROM_JOINS = `
+  FROM public.admin_security_deposits sd
+  LEFT JOIN public.admin_members m
+    ON m.id = sd.member_id AND m.library_id = sd.library_id AND m.deleted_at IS NULL
+  LEFT JOIN public.branches b
+    ON b.id = sd.branch_id AND b.library_id = sd.library_id AND b.deleted_at IS NULL`;
+
+export async function queryDepositsList(
+  manager: EntityManager,
+  filter: DepositListFilter,
+): Promise<{ items: AdminFinanceSecurityDepositDomain[]; total: number }> {
+  const params: unknown[] = [filter.libraryId];
+  let whereSql = ` WHERE sd.library_id = $1::uuid AND sd.deleted_at IS NULL`;
+  if (filter.branchId) {
+    params.push(filter.branchId);
+    whereSql += ` AND sd.branch_id = $${params.length}::uuid`;
+  }
+  if (filter.status) {
+    params.push(filter.status);
+    whereSql += ` AND sd.status = $${params.length}::public.admin_security_deposits_status_enum`;
+  }
+  if (filter.dateFrom) {
+    params.push(filter.dateFrom);
+    whereSql += ` AND sd.collected_date >= $${params.length}::date`;
+  }
+  if (filter.dateTo) {
+    params.push(filter.dateTo);
+    whereSql += ` AND sd.collected_date <= $${params.length}::date`;
+  }
+  if (filter.search) {
+    params.push(`%${escapeDepositLikePattern(filter.search)}%`);
+    const idx = params.length;
+    whereSql += ` AND (COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.phone, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE $${idx} ESCAPE '\\' OR sd.collected_by ILIKE $${idx} ESCAPE '\\' OR COALESCE(sd.seat_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(sd.deduction_reason, '') ILIKE $${idx} ESCAPE '\\')`;
+  }
+
+  const countRows = (await manager.query(
+    `SELECT COUNT(*)::text AS total ${DEPOSIT_FROM_JOINS}${whereSql}`,
+    params,
+  )) as Array<{ total: string }>;
+  const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+  const safeLimit = Math.min(Math.max(1, Math.trunc(filter.limit)), 100);
+  const offset = (Math.max(1, Math.trunc(filter.page)) - 1) * safeLimit;
+  const dataParams = [...params, safeLimit, offset];
+  const limitIdx = dataParams.length - 1;
+  const offsetIdx = dataParams.length;
+
+  const rows = (await manager.query(
+    `SELECT ${DEPOSIT_SELECT_COLS} ${DEPOSIT_FROM_JOINS}${whereSql}
+     ORDER BY sd.created_at DESC, sd.id DESC
+     LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+    dataParams,
+  )) as DepositSqlRow[];
+  return { items: rows.map(mapDepositRow), total };
+}
+
+export async function checkMemberInBranch(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT m.id::text AS id
+       FROM public.admin_members m
+       JOIN public.branches b
+         ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, branchId, memberId],
+  )) as Array<{ id: string }>;
+  return Boolean(rows[0]);
+}
+
+export async function lockDepositForUpdate(
+  manager: EntityManager,
+  libraryId: string,
+  depositId: string,
+  branchId?: string,
+): Promise<DepositSqlRow | null> {
+  const rows = (await manager.query(
+    `SELECT sd.id::text AS id, sd.library_id::text AS library_id, sd.branch_id::text AS branch_id,
+            sd.member_id::text AS member_id, sd.deposit_amount_minor::text AS deposit_amount_minor,
+            sd.deduction_amount_minor::text AS deduction_amount_minor, sd.currency,
+            sd.deduction_reason, sd.collected_by, sd.collected_date, sd.refunded_date,
+            sd.seat_code, sd.status::text AS status, sd.created_at
+       FROM public.admin_security_deposits sd
+      WHERE sd.library_id = $1::uuid
+        AND sd.id = $2::uuid
+        AND ($3::uuid IS NULL OR sd.branch_id = $3::uuid)
+        AND sd.deleted_at IS NULL
+      FOR UPDATE OF sd`,
+    [libraryId, depositId, branchId ?? null],
+  )) as DepositSqlRow[];
+  return rows[0] ?? null;
+}

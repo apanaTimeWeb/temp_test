@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Domain-typed HTTP exceptions for superadmin-restore-operations.
+// RESPONSIBILITY: Domain-typed structured HTTP exceptions for superadmin-restore-operations.
 // FLOW: services/repositories -> superadmin-restore-operations-exceptions.ts -> NestJS global exception filter
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -12,8 +13,9 @@ export class SuperadminRestoreOperationsForbiddenException extends ForbiddenExce
   constructor(
     errorCode = 'RESTORE.OPERATIONS.FORBIDDEN',
     message = 'Insufficient restore operations permissions.',
+    messageKey = errorCode,
   ) {
-    super({ errorCode, message });
+    super({ errorCode, messageKey, message });
   }
 }
 
@@ -21,8 +23,9 @@ export class SuperadminRestoreOperationsValidationException extends BadRequestEx
   constructor(
     errorCode = 'RESTORE.OPERATIONS.VALIDATION_FAILED',
     message = 'Invalid restore operation request.',
+    messageKey = errorCode,
   ) {
-    super({ errorCode, message });
+    super({ errorCode, messageKey, message });
   }
 }
 
@@ -30,8 +33,19 @@ export class SuperadminRestoreOperationsNotFoundException extends NotFoundExcept
   constructor(
     errorCode = 'RESTORE.OPERATIONS.NOT_FOUND',
     message = 'Restore snapshot or operation record was not found.',
+    messageKey = errorCode,
   ) {
-    super({ errorCode, message });
+    super({ errorCode, messageKey, message });
+  }
+}
+
+export class SuperadminRestoreOperationsConflictException extends ConflictException {
+  constructor(
+    errorCode = 'RESTORE.OPERATIONS.CONFLICT',
+    message = 'Restore operation conflict.',
+    messageKey = errorCode,
+  ) {
+    super({ errorCode, messageKey, message });
   }
 }
 
@@ -39,7 +53,8 @@ export class SuperadminRestoreOperationsInternalException extends InternalServer
   constructor(
     errorCode = 'RESTORE.OPERATIONS.INTERNAL_ERROR',
     message = 'Restore operations persistence query failed.',
+    messageKey = errorCode,
   ) {
-    super({ errorCode, message });
+    super({ errorCode, messageKey, message });
   }
 }

@@ -10,7 +10,7 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Building, DownloadCloud, T
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** The tab content shares the active-tab lifecycle and demo-only mutation contract. */
 export default function AdminMembersDirectorySecondaryViews({ model }: AdminMembersDirectorySecondaryViewsProps) {
@@ -88,13 +88,13 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
       <section className="admin-card admin-shared-card-padding" aria-labelledby="admin-members-categories-title">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <h2 id="admin-members-categories-title" className="admin-shared-card-heading flex items-center gap-2">
-            <Tags size={20} className="text-purple" aria-hidden="true" />
+            <Tags size={20} className="text-purple-text" aria-hidden="true" />
             <span>{t('CATEGORY_TITLE')}</span>
           </h2>
           <button
             type="button"
             data-testid="admin_members-AdminMembersCategoriesView-control-001"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-purple-bg px-4 py-2 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity shadow-card"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-purple-bg px-4 py-2 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
             aria-expanded={categoryCreating}
             aria-controls="admin-members-category-create"
             onClick={() => { setCategoryCreating((current) => !current); setCategoryError(null); }}
@@ -118,7 +118,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
             const colorClass = category.color === 'primary'
               ? 'bg-info-bg text-info-text border border-info'
               : category.color === 'purple'
-                ? 'bg-purple-bg text-purple border border-border'
+                ? 'bg-purple-bg text-purple-text border border-border'
                 : 'bg-warning-bg text-warning-text border border-warning';
             return (
               <li key={category.name} className="flex items-center gap-4 rounded-xl border border-border bg-surface-highlight p-4 shadow-card hover:border-border-focus motion-safe:transition-colors">
@@ -153,12 +153,12 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
       const isActive = deptSortField === field;
       return (
         <th scope="col" aria-sort={isActive ? (deptSortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="p-3">
-          <button type="button" onClick={() => toggleDeptSort(field)} className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1" aria-label={`${label}, sort ${isActive ? (deptSortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
+          <button type="button" onClick={() => toggleDeptSort(field)} className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1" aria-label={`${label}, sort ${isActive ? (deptSortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
             <span>{label}</span>
             {isActive ? (
-              deptSortDirection === 'asc' ? <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              deptSortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowUpDown className="text-text-secondary opacity-60 group-hover:opacity-100 group-hover:text-primary motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
+              <ArrowUpDown className="text-text-secondary opacity-60 group-hover:opacity-100 group-hover:text-primary-text motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
             )}
           </button>
         </th>
@@ -223,7 +223,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
   if (model.activeTab === 'import') {
     return (
       <section className="admin-card p-10 text-center" aria-labelledby="admin-members-import-title">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary-subtle text-primary" aria-hidden="true"><UploadCloud size={22} /></div>
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary-subtle text-primary-text" aria-hidden="true"><UploadCloud size={22} /></div>
         <h2 id="admin-members-import-title" className="mb-3 text-2xl font-bold text-text-primary">{t('IMPORT_TITLE')}</h2>
         <p className="mt-2 text-text-secondary">{t('IMPORT_DESCRIPTION')}</p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">

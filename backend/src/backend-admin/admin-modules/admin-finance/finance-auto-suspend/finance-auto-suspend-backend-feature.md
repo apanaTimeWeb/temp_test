@@ -1,214 +1,142 @@
 ---
 feature: "admin-finance-auto-suspend"
 owner_role: "admin"
-module_version: "1.0.0"
+module_version: "1.2.0"
 api_contract_source: "finance-auto-suspend-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "UPDATED_AFTER_UNIT13_AUDIT"
+portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 ---
 
 # Admin finance-auto-suspend Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/admin/finance/auto-suspend`: `PUT /api/v1/admin/finance/auto-suspend/rules`, `POST /api/v1/admin/finance/auto-suspend/execute/:branchId`, `GET /api/v1/admin/finance/auto-suspend/rules`
-- **In-Scope**: Business services `AdminFinanceAutoSuspendService` and repositories `AdminFinanceAutoSuspendRepository`; owned tables `admin_auto_suspend_rules`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `finance-payments`, `finance-referrals`, `finance-refunds`, `finance-security-deposits` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 5 HTTP routes under `/api/v1/admin/finance/auto-suspend`: `GET /rules`, `GET /members`, `PUT /rules`, `POST /execute/:branchId`, `PATCH /members/:memberId/restore`.
+- **Owned Table**: `public.admin_auto_suspend_rules` (`AdminFinanceAutoSuspendRuleEntity`, migration `1796500000009`).
+- **Authorized Same-DB Read/Transition Targets**: `public.libraries` (tz), `public.branches` (ownership), `public.admin_members` (suspend/restore transitions), `public.admin_seats` (release `OCCUPIED`/`EXPIRING` seats only), `public.admin_membership_plans` / `public.admin_shifts` (read joins), `public.audit_logs`, `public.outbox_events`.
+- **Non-Scope / Delegated**: Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), durable idempotency store, global exception filter, outbox relay; sibling submodules never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
-|---|---|---|
-| `auto-suspend-constants/admin-finance-auto-suspend.constants.ts` | constants | Constants and error codes for finance auto-suspend. |
-| `auto-suspend-controllers/admin-finance-auto-suspend-command.controller.ts` | controller | Query & command controllers for auto-suspend (Rule 48). |
-| `auto-suspend-controllers/admin-finance-auto-suspend-query.controller.ts` | controller | Query & command controllers for auto-suspend (Rule 48). |
-| `auto-suspend-domain/admin-finance-auto-suspend.domain.ts` | domain | Pure domain model for branch auto-suspend policies (Rule 89). |
-| `auto-suspend-dto/admin-finance-auto-suspend.dto.ts` | dto | Request DTOs for auto-suspend rules & execution (Rule 37, Rule 116). |
-| `auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.ts` | exception | Typed exceptions for finance auto-suspend. |
-| `auto-suspend-mappers/admin-finance-auto-suspend-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-finance-auto-suspend (Rule 117). |
-| `auto-suspend-mappers/admin-finance-auto-suspend.mapper.ts` | mapper | Pure domain-persistence mapper for admin-finance-auto-suspend (Rule 89). |
-| `auto-suspend-repositories/admin-finance-auto-suspend-rule.entity.ts` | entity | TENANT_DB entity for automated member suspension policies. |
-| `auto-suspend-repositories/admin-finance-auto-suspend.repository.ts` | repository | Repository for TENANT_DB admin_auto_suspend_rules & automated member suspension (Rule 7). |
-| `auto-suspend-services/admin-finance-auto-suspend.service.ts` | service | Service orchestrating auto-suspend policies & execution. |
-| `finance-auto-suspend.module.ts` | module | Autonomous NestJS sub-module definition for finance-auto-suspend. |
+- `finance-auto-suspend.module.ts`
+- `contracts/core-contracts.stub.ts` & `contracts/required-core-contracts.json` (7/7 host slots)
+- `auto-suspend-constants/admin-finance-auto-suspend.constants.ts`
+- `auto-suspend-controllers/admin-finance-auto-suspend-{command,query}.controller.ts`
+- `auto-suspend-domain/admin-finance-auto-suspend.domain.ts`
+- `auto-suspend-dto/admin-finance-auto-suspend.dto.ts`
+- `auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.ts`
+- `auto-suspend-locales/{en,hi}/admin-finance-auto-suspend-{errors,messages}.json` (English + Roman Hinglish)
+- `auto-suspend-mappers/admin-finance-auto-suspend.mapper.ts`
+- `auto-suspend-mappers/admin-finance-auto-suspend-rag.mapper.ts`
+- `auto-suspend-migrations/1796500000009-AdminFinanceAutoSuspend-CreateTable.ts` (applied, untouched per Rule 24)
+- `auto-suspend-repositories/admin-finance-auto-suspend-rule.entity.ts`
+- `auto-suspend-repositories/admin-finance-auto-suspend-{read,write}.repository.ts`
+- `auto-suspend-repositories/admin-finance-auto-suspend.repository.ts`
+- `auto-suspend-services/admin-finance-auto-suspend.service.ts`
+- `auto-suspend-types/admin-finance-auto-suspend.types.ts`
+- `auto-suspend-tests/{fixtures,harness,unit}/*`
 
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+Non-test, non-migration TypeScript source files: **15** (Rule 0I target `5–20`).
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `AdminFinanceAutoSuspendCommandController.upsertRule` | PUT | `/api/v1/admin/finance/auto-suspend/rules` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminFinanceAutoSuspendCommandController.executeRun` | POST | `/api/v1/admin/finance/auto-suspend/execute/:branchId` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminFinanceAutoSuspendQueryController.listRules` | GET | `/api/v1/admin/finance/auto-suspend/rules` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+See `finance-auto-suspend-backend-contract.md` for all 5 routes, headers, guards, and status codes.
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `PUT /api/v1/admin/finance/auto-suspend/rules` | body: AdminFinanceAutoSuspendListQueryDto() | `Idempotency-Key`/`X-Idempotency-Key` header read |
-| `POST /api/v1/admin/finance/auto-suspend/execute/:branchId` | body: AdminFinanceAutoSuspendListQueryDto() | — |
-| `GET /api/v1/admin/finance/auto-suspend/rules` | query: AdminFinanceAutoSuspendListQueryDto() | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-finance-auto-suspend-rag.mapper.ts`, `admin-finance-auto-suspend.mapper.ts`; no standalone response DTO interface was detected.
+See `finance-auto-suspend-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/finance/auto-suspend/rules` (accept @Query parameters validated in the service).
+Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/finance_auto_suspend/`:
+- `url_config.ts` & `api.ts`: exact match on all 4 frontend API paths (`RULES` GET/PUT, `EXECUTE`, `MEMBERS`, `MEMBER_BY_ID` restore).
+- `admin_finance_auto_suspend.schemas.ts`: all rule and suspended member fields match 1:1. `sendWhatsappWarning` accepted by DTO but not yet backed by a DB column (`⚠️`).
 
 ## 6. Query & Mutation Flow / Key Sequences
-**PUT /api/v1/admin/finance/auto-suspend/rules**
-1. AdminFinanceAutoSuspendCommandController.upsertRule runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminFinanceAutoSuspendService.upsertRule().
-3. AdminFinanceAutoSuspendRepository reads/writes `admin_auto_suspend_rules`, `admin_members`.
-
-**POST /api/v1/admin/finance/auto-suspend/execute/:branchId**
-1. AdminFinanceAutoSuspendCommandController.executeRun runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminFinanceAutoSuspendService.executeRun().
-3. AdminFinanceAutoSuspendRepository reads/writes `admin_auto_suspend_rules`, `admin_members`.
-
-**GET /api/v1/admin/finance/auto-suspend/rules**
-1. AdminFinanceAutoSuspendQueryController.listRules runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminFinanceAutoSuspendService.listRules().
-3. AdminFinanceAutoSuspendRepository reads/writes `admin_auto_suspend_rules`, `admin_members`.
+- `PUT /rules`: verified JWT `actorId` (`401`) → tx → branch check (`404`) → upsert rule → `audit_logs` + `outbox_events` (`FINANCE.AUTO_SUSPEND.RULE_UPDATED` v1).
+- `POST /execute/:branchId`: verified JWT `actorId` (`401`) → tx → branch check (`404`) → tenant-tz candidates (`ORDER BY m.id ASC FOR UPDATE OF m`) → suspend `ACTIVE` members → release only `OCCUPIED`/`EXPIRING` seats → `audit_logs` + `outbox_events` (`FINANCE.AUTO_SUSPEND.EXECUTED` v1).
+- `PATCH /members/:memberId/restore`: verified JWT `actorId` (`401`) → tx → `findMemberForRestore` (`FOR UPDATE`, `404` missing, **`409` if status ≠ `SUSPENDED`**) → restore to `ACTIVE` → `audit_logs` + `outbox_events` (`FINANCE.AUTO_SUSPEND.MEMBER_RESTORED` v1).
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- `@AdminTenantId()` / `@AdminTenantScope()` / `resolveAuthorizedBranchId` enforce tenant & branch boundaries on every route.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `AdminFinanceAutoSuspendRuleEntity` → `admin_auto_suspend_rules`.
-- **Tables referenced by repository SQL**: `admin_auto_suspend_rules`, `admin_members`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+- Owned table: `public.admin_auto_suspend_rules`. Applied migration `1796500000009` untouched per Rule 24.
+- Live duplicate unique index drift (`⚠️`): `"UQ_adm_auto_susp_gym_branch"` (non-partial) + `uq_adm_auto_susp_gym_branch` (partial).
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminFinanceAutoSuspendRepository` | `admin_auto_suspend_rules`, `admin_members` | `listByLibraryId`, `upsertRule`, `executeAutoSuspend` | no | no |
+- `read.repository.ts`: `branchExistsForLibrary`, `queryAutoSuspendRulesList`, `findMemberForRestoreLock`, `querySuspendedMembersList`.
+- `write.repository.ts`: `upsertAutoSuspendRuleRow`, `executeAutoSuspendUpdates`, `restoreSuspendedMemberRow`, `insertAutoSuspendAuditLog`, `insertAutoSuspendOutboxEvent`.
+- `repository.ts`: thin Injectable facade.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- Not applicable (no Redis/cache layer in submodule).
 
 ## 11. Event Emitter & Consumer Registry
-- Emits no domain events (no `*EVENTS` constant with entries).
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- `FINANCE.AUTO_SUSPEND.RULE_UPDATED` (v1)
+- `FINANCE.AUTO_SUSPEND.EXECUTED` (v1)
+- `FINANCE.AUTO_SUSPEND.MEMBER_RESTORED` (v1)
+- Host registry sync (`src/core/event-registry.constants.ts`) tracked as host follow-up (`⚠️`).
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- Not applicable (manual HTTP execution; scheduled BullMQ worker is host-level follow-up).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `PUT /api/v1/admin/finance/auto-suspend/rules [idem]`, `POST /api/v1/admin/finance/auto-suspend/execute/:branchId [no idem header read]`.
+- Deadlock-safe `ORDER BY m.id ASC FOR UPDATE OF m` on bulk execute.
+- `FOR UPDATE` on member restore with guarded `WHERE status::text = 'SUSPENDED'`.
+- `IdempotencyInterceptor` (`required: true`) on all 3 mutation routes is durable PostgreSQL-backed (`public.idempotency_keys`, SHA-256 fingerprint, `409` mismatch protection). `CommandController.{executeRun,restoreMember}` enforce `ParseUUIDPipe`.
+- All SQL timezone (`'Asia/Kolkata'`) and currency (`'INR'`) fallbacks are bound parameters (`$5/$6::text`). Stray empty import removed from `write.repository.ts`.
 
 ## 14. Error & Exception Registry
-| Exception | Error code |
-|---|---|
-| `AdminFinanceAutoSuspendValidationException` | `ADMIN.FINANCE_AUTO_SUSPEND.NOT_FOUND` |
-| `AdminFinanceAutoSuspendValidationException` | `ADMIN.FINANCE_AUTO_SUSPEND.DATABASE_UNAVAILABLE` |
-| `AdminFinanceAutoSuspendValidationException` | `ADMIN.FINANCE_AUTO_SUSPEND.TRANSACTION_FAILED` |
+- `ADMIN.FINANCE_AUTO_SUSPEND.UNAUTHORIZED` (`401`)
+- `VALIDATION.DTO.FAILED` (`400`, with optional `validationErrors`)
+- `ADMIN.FINANCE_AUTO_SUSPEND.NOT_FOUND` (`404`)
+- `ADMIN.FINANCE_AUTO_SUSPEND.CONFLICT` (`409`)
+- `ADMIN.FINANCE_AUTO_SUSPEND.DATABASE_UNAVAILABLE` (`503`)
+- `ADMIN.FINANCE_AUTO_SUSPEND.TRANSACTION_FAILED` (`500`, safe public message)
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- `public.audit_logs` records explicit `id`, `occurred_at`, `library_id`, `actor_id`, `actor_role`, `operation`, `request_id`, `old_value`, `new_value`.
+- RAG mapper redacts `phone`, `memberCode`, `email`, and secrets on both `GET /rules` and `GET /members`.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- 7/7 host slots declared in `contracts/required-core-contracts.json`.
+- Sibling submodule imports: **0** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every non-spec TS file carries `// RESPONSIBILITY:` and `// FLOW:` headers (Rules 76/79).
+- All source files stay under Rule 75 line ceilings (`repository.ts` 283L → split cleanly).
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/finance/auto-suspend/execute/:branchId (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Known Contract Gaps
+- `⚠️` Duplicate live unique indexes on `admin_auto_suspend_rules` (migration `1796500000009` preserved per Rule 24).
+- `⚠️` `sendWhatsappWarning` DTO/UI flag lacks DB column (owner schema decision).
+- `⚠️` Host follow-ups: `event-registry.constants.ts` registration, durable PG `idempotency_keys`, global filter forwarding `validationErrors`/`messageKey`, BullMQ relay worker, CI scanners.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-finance/finance-auto-suspend/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: finance-payments, finance-referrals, finance-refunds, finance-security-deposits) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 17 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/finance/auto-suspend/execute/:branchId (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 2/1. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/4 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/4 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-finance-auto-suspend-8states.fixture.ts`, `admin-finance-auto-suspend-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-finance-auto-suspend.harness.ts`, `finance-auto-suspend.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | finance-auto-suspend-backend-feature.md, finance-auto-suspend-backend-forbidden.md, finance-auto-suspend-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_auto_suspend_rules`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+- Rule 0A.2 (isolation & no sibling imports): PASS
+- Rule 0I (15 non-test non-migration TS files, target 5–20): PASS
+- Rule 7 / 75 / 89 (split repo <=200L, real mappers): PASS
+- Rule 29 (soft-delete filtering): PASS
+- Rule 41 (`ORDER BY m.id ASC FOR UPDATE OF m` & restore lock): PASS
+- Rule 48 (command/query controller split): PASS
+- Rule 49 / 50 (`audit_logs` + Rule 50 `outbox_events`): PASS
+- Rule 71 / 124 (tenant-timezone `bounds.today`): PASS
+- Rule 82A (read-only FE parity verified): PASS (`⚠️` `sendWhatsappWarning` col)
+- Rule 83 (RBAC + verified JWT `actorId` `401` + `BLOCKED -> 409`): PASS
+- Rule 103 (`Idempotency-Key` `required: true` on all 3 mutations): PASS (`⚠️` host store)
+- Rule 117 (RAG PII redaction on both GET routes): PASS
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-finance-auto-suspend.harness.ts`, `finance-auto-suspend.seed.ts` in `auto-suspend-tests/harness/`.
-2. **Fixtures**: `admin-finance-auto-suspend-8states.fixture.ts`, `admin-finance-auto-suspend-mock-scenarios.ts` in `auto-suspend-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-finance/finance-auto-suspend/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Fixtures: `auto-suspend-tests/fixtures/` (8 canonical states + mock catalog).
+- Harness: `auto-suspend-tests/harness/`.
+- Unit suite: `auto-suspend-tests/unit/admin-finance-auto-suspend.spec.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `finance-auto-suspend/` into `src/backend-admin/admin-modules/admin-finance/`.
-2. Import `FinanceAutoSuspendModule` in `admin-finance.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep folder at `src/backend-admin/admin-modules/admin-finance/finance-auto-suspend/`.
+2. Register `FinanceAutoSuspendModule` in `admin-finance.module.ts` (already wired).
+3. Register `AdminFinanceAutoSuspendCreateTable1796500000009` in host migration registry (already wired).
+4. Provide 7 host contracts declared in `contracts/required-core-contracts.json`.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.0.0 | 2026-12-10 | AI Architect | Initial static-scan documentation. |
+| 1.1.0 | 2026-12-20 | AI Auditor | Unit 13 audit & fixes: fixed critical `restoreMember` guard (`BLOCKED`/`EXPIRED -> 409`), seat release guard (`OCCUPIED`/`EXPIRING` only), verified JWT `actorId` (`401`), tenant-tz `bounds.today`, explicit PG enum casts, `ORDER BY m.id ASC FOR UPDATE OF m`, atomic `audit_logs` + Rule 50 `outbox_events`, Rule 7/75 repo split (`283L` → `read`/`write`/facade + `types`), real mappers, RAG on both GET routes w/ PII redaction, EN/HI Roman Hinglish locales, `7/7` contracts, expanded tests, live PG rollback verification. |

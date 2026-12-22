@@ -1,54 +1,37 @@
 # settings_library_configuration — Theme Contract
 
-This contract is derived from the current module source, not from a new palette. Existing semantic tokens must be preserved.
-
-## Observed Consumed Tokens / Classes
-
-
-Source-path references are not duplicated here; use the machine-auditable `## Module Semantic Token Inventory` below as the canonical token-to-source evidence. The inventory is reconciled to current leaf source. Host `globals.css` / Tailwind `@theme inline` mappings remain `NOT_VERIFIED` because the host theme is outside the supplied ZIP scope.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
-- Do not introduce arbitrary hex/RGB colors, new palette entries, or unapproved CSS variables.
-- Preserve semantic foreground/background pairing, focus-visible states, reduced-motion behavior, responsive layouts, and contrast.
-- Reuse only design-system tokens already present in the supplied web design contract.
-- Static token inventory is not a visual accessibility pass; browser verification remains deferred until host runtime is available.
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:123`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:162`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:169`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:223`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:24`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:68`, `not-found.tsx:10`, `page.tsx:15` |
-| `bg-danger` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationErrorFallback.tsx:13`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:63` |
+| `bg-card` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:43`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:26`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:40`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:80`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:87`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:30` (+4 more) |
+| `bg-danger` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationErrorFallback.tsx:15`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:73`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:79`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:22`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:60` |
 | `bg-floating` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23` |
-| `bg-overlay` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:40`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:46`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:74` |
-| `bg-primary-subtle` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23` |
-| `bg-skeleton-base` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:14`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:15`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:18`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:21`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:22`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:27`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:32` |
-| `bg-surface-hover` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:26`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:62` |
-| `border-border` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationErrorFallback.tsx:13`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:102`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:123`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:162`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:169`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:201`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:223`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:62`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:63`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:80`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:95`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:18`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:21`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:22`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:24`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:26`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:40`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:46`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:68`, `not-found.tsx:10`, `page.tsx:15` |
-| `border-focus` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23` |
-| `ring-primary` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:68`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:73`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:74` |
-| `shadow-dialog` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:40`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:46` |
-| `text-danger` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationErrorFallback.tsx:13`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:63`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:74` |
-| `text-primary` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:20`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:125`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:164`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:171`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:225`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:82`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:40`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:49`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:68`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:99`, `not-found.tsx:10` |
-| `text-secondary` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:19`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:21`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:30`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:126`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:135`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:141`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:165`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:172`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:180`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:202`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:203`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:82`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:83`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:84`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:62`, `not-found.tsx:12`, `page.tsx:15` |
-| `text-warning` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:40`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:62` |
+| `bg-input` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:67` |
+| `bg-overlay` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:27`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:33`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:85` |
+| `bg-primary` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:61` |
+| `bg-skeleton-base` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:16`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:17`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:20`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:23`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:24`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:29` (+1 more) |
+| `bg-surface` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:28`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:30`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:55` |
+| `bg-warning` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:78` |
+| `border-border` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationErrorFallback.tsx:15`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:43`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:67`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:78`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:79`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton.tsx:20` (+17 more) |
+| `border-danger` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:73`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:22`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:30` |
+| `shadow-dialog` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:27`, `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:33` |
+| `text-danger-text` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationErrorFallback.tsx:15`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:73`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:79`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:22`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:27`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:30` (+1 more) |
+| `text-on-danger` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:60` |
+| `text-on-primary` | `hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts:61` |
+| `text-primary-text` | `components/SuperadminSettingsLibraryConfigBrandingPanel.tsx:47` |
+| `text-text-primary` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:67`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:61`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:42`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:82`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:89`, `components/SuperadminSettingsLibraryConfigSectionBoundary.tsx:26` (+1 more) |
+| `text-text-secondary` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:21`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation.tsx:23`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel.tsx:48`, `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:62`, `components/SuperadminSettingsLibraryConfigBrandingPanel.tsx:47`, `components/SuperadminSettingsLibraryConfigRulesPanel.tsx:43` (+9 more) |
+| `text-warning-text` | `components/SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient.tsx:78` |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

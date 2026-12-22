@@ -7,7 +7,6 @@ import { ManagerMembersDirectoryTablePagination } from '@/app/frontend_manager/m
 import { ManagerMembersDirectoryTableRow } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryTableRow';
 import { ManagerMembersDirectoryEmptyState } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_states/ManagerMembersDirectoryEmptyState';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -93,23 +92,6 @@ export function ManagerMembersDirectoryTable({
 
   const handleQuickCollectFee = (e: React.MouseEvent, m: ManagerMembersDirectoryRecord) => {
     e.stopPropagation();
-    const prefillData = {
-      memberId: m.id,
-      memberName: m.name,
-      phone: m.phone,
-      seat: m.seat || '',
-      shift: m.shift || '',
-      plan: m.type || '',
-      expiryDate: m.expiryDate || '',
-    };
-    try {
-      const payload = JSON.stringify(prefillData);
-      writeBrowserSessionStorageItem('manager_pending_fee_collection', payload);
-      writeBrowserSessionStorageItem('enquiry_conversion_prefill', payload);
-      writeBrowserStorageItem('manager_pending_fee_collection', payload);
-    } catch {
-      // storage unavailable
-    }
     const params = new URLSearchParams({
       studentId: m.id,
       name: m.name,

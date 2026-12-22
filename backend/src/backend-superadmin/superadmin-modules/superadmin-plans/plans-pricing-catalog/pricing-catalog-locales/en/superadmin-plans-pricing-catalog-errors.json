@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "notFound": "Pricing plan was not found.",
+    "conflict": "Pricing plan was modified concurrently; refresh revision and retry.",
+    "validationFailed": "Request payload or query parameters failed validation.",
+    "transportInvalid": "Pricing plan wire payload or If-Match header is invalid.",
+    "unauthorized": "Authentication token is missing or invalid.",
+    "forbidden": "You do not have permission to access pricing catalog plans.",
+    "idempotencyConflict": "Idempotency key was reused with a different request payload.",
+    "policyDenied": "Plan change was denied by dependency or currency policy."
+  }
+}

@@ -1,32 +1,35 @@
-// RESPONSIBILITY: Pure mapper for admin_payments (Rule 89).
-// FLOW: AdminFinancePaymentsRepository -> AdminFinancePaymentsMapper -> mapped output
+// RESPONSIBILITY: Pure mapper, LIKE wildcard escaper, and local-safe ISO date helpers for admin_payments (Rule 89).
+// FLOW: repositories | service -> AdminFinancePaymentsMapper -> domain output
 
 import { Injectable } from '@nestjs/common';
 
-import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
+import { ADMIN_FINANCE_PAYMENTS_ISO_DATE_REGEX } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
 
-export interface AdminPaymentDbRow {
-  readonly id: string;
-  readonly library_id: string;
-  readonly branch_id: string;
-  readonly receipt_number: string;
-  readonly member_id: string;
-  readonly student_name?: string | null;
-  readonly smart_id?: string | null;
-  readonly student_phone?: string | null;
-  readonly student_email?: string | null;
-  readonly branch_name?: string | null;
-  readonly coupon_id: string | null;
-  readonly payment_date: string;
-  readonly amount_minor: string;
-  readonly late_fee_minor: string;
-  readonly currency: string;
-  readonly mode: string;
-  readonly txn_id: string | null;
-  readonly received_by: string | null;
-  readonly status: string;
-  readonly remark: string | null;
-  readonly created_at: Date | string;
+import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
+import type { AdminPaymentDbRow } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-types/admin-finance-payments.types.js';
+
+export type { AdminPaymentDbRow };
+
+export function escapePaymentsLikePattern(input: string): string {
+  return input.replace(/[\\%_]/g, '\\$&');
+}
+
+export function isValidPaymentCalendarDate(value: string): boolean {
+  if (!ADMIN_FINANCE_PAYMENTS_ISO_DATE_REGEX.test(value)) return false;
+  const [y, m, d] = value.split('-').map((p) => Number.parseInt(p, 10));
+  if (!y || !m || !d) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function formatPaymentDateOnly(val: Date | string): string {
+  if (val instanceof Date) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return String(val).slice(0, 10);
 }
 
 @Injectable()
@@ -44,7 +47,7 @@ export class AdminFinancePaymentsMapper {
       ...(row.student_email !== undefined ? { studentEmail: row.student_email } : {}),
       ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
       couponId: row.coupon_id,
-      paymentDate: row.payment_date,
+      paymentDate: formatPaymentDateOnly(row.payment_date),
       amountMinor: String(row.amount_minor),
       lateFeeMinor: String(row.late_fee_minor),
       currency: row.currency,

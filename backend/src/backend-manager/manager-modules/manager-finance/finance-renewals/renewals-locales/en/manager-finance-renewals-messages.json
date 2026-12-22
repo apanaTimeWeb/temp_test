@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_finance_renewals": {}
+    "manager_finance_renewals": {
+      "MANAGER.RENEWALS.LISTED": "Renewals list fetched.",
+      "MANAGER.RENEWALS.EXPORTED": "Renewals CSV report exported successfully.",
+      "MANAGER.RENEWALS.MEMBER_RENEWED": "Member subscription renewed and receipt issued.",
+      "MANAGER.RENEWALS.REMINDER_SENT": "Renewal reminder queued successfully.",
+      "MANAGER.RENEWALS.SEAT_RELEASED": "Overdue member seat released.",
+      "MANAGER.RENEWALS.SEATS_AUTO_RELEASED": "Overdue seats auto-released past grace period."
+    }
   }
 }

@@ -450,15 +450,44 @@
         "enter_valid_amount": "कृपया मान्य राशि दर्ज करें।",
         "transaction_reference_required": "लेन-देन संदर्भ आवश्यक है।",
         "validation_field_required": "यह फ़ील्ड आवश्यक है।",
-        "confirm_leave_with_unsaved_changes": "تغييرات تحصيل الرسوم غير محفوظة. هل تريد مغادرة الصفحة والتخلص منها؟",
-        "no_records_found": "कोई रिकॉर्ड उपलब्ध नहीं है।"
+        "confirm_leave_with_unsaved_changes": "आपके शुल्क संग्रह में सहेजे न गए परिवर्तन हैं। क्या आप यह पृष्ठ छोड़कर उन्हें हटाना चाहते हैं?",
+        "no_records_found": "कोई रिकॉर्ड उपलब्ध नहीं है।",
+        "loading_trust_scores_label": "विश्वसनीयता स्कोर लीडरबोर्ड लोड हो रहा है",
+        "active_reliability_desk": "सक्रिय विश्वसनीयता डेस्क",
+        "export_csv_label": "CSV निर्यात करें",
+        "export_csv_title": "विश्वसनीयता रैंकिंग CSV स्प्रेडशीट में निर्यात करें",
+        "exported_csv_notice": "विश्वसनीयता स्कोर CSV सफलतापूर्वक निर्यात की गई।",
+        "print_pdf_label": "प्रिंट / PDF",
+        "print_pdf_title": "प्रिंट करें या PDF के रूप में सहेजें",
+        "clear_search_label": "खोज साफ़ करें",
+        "reset_filters_label": "फ़िल्टर रीसेट करें",
+        "trust_scores_loaded_status": "{count} विश्वसनीयता स्कोर रिकॉर्ड दिखाए जा रहे हैं।",
+        "empty_search_results": "आपकी खोज से मेल खाने वाला कोई छात्र नहीं मिला।",
+        "pagination_showing": "{total} में से {start}-{end} परिणाम दिखाए जा रहे हैं",
+        "rows_per_page_label": "प्रति पृष्ठ पंक्तियाँ:",
+        "previous_label": "पिछला",
+        "next_label": "अगला",
+        "pagination_page_of": "पृष्ठ {current} / {total}",
+        "kpi_total_ranked_badge": "कुल रैंक किए गए",
+        "kpi_total_ranked_caption": "विश्वसनीयता ट्रैकिंग वाले छात्र प्रोफ़ाइल",
+        "kpi_high_risk_badge": "उच्च जोखिम",
+        "kpi_high_risk_caption": "अग्रिम जमा की आवश्यकता वाले कम विश्वसनीय प्रोफ़ाइल",
+        "kpi_campus_standing_badge": "परिसर स्तर",
+        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
         "GENERIC_BODY": "अप्रत्याशित त्रुटि आई। कृपया फिर से प्रयास करें।",
         "RETRY": "पुनः प्रयास करें",
         "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।",
-        "MODULE_ERROR_TITLE": "वित्त मॉड्यूल में त्रुटि"
+        "MODULE_ERROR_TITLE": "वित्त मॉड्यूल में त्रुटि",
+        "LOAD_FAILED": "सर्वर से विश्वसनीयता स्कोर लोड नहीं किए जा सके। कृपया पुनः प्रयास करें।",
+        "UNAUTHORIZED": "आपका सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।",
+        "FORBIDDEN": "आपको इस शाखा के विश्वसनीयता स्कोर देखने की अनुमति नहीं है।",
+        "NOT_FOUND": "अनुरोधित विश्वसनीयता स्कोर रिकॉर्ड नहीं मिला।",
+        "CONFLICT": "यह अनुरोध नवीनतम विश्वसनीयता स्कोर डेटा से टकरा रहा है। कृपया रीफ़्रेश करें।",
+        "RATE_LIMITED": "बहुत अधिक अनुरोध भेजे गए हैं। कृपया थोड़ी देर प्रतीक्षा करें।",
+        "SERVER_ERROR": "विश्वसनीयता स्कोर लोड करते समय सर्वर में त्रुटि आई। कृपया पुनः प्रयास करें।"
       }
     }
   }

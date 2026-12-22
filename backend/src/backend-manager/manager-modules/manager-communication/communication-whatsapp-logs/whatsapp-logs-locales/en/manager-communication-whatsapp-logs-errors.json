@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_communication_whatsapp_logs": {}
+    "manager_communication_whatsapp_logs": {
+      "VALIDATION_FAILED": "WhatsApp logs request validation failed.",
+      "FORBIDDEN": "Cross-branch or unauthorized WhatsApp log access denied.",
+      "NOT_FOUND": "WhatsApp log entry was not found.",
+      "CONFLICT": "WhatsApp log state conflict detected. Please retry.",
+      "DATABASE_UNAVAILABLE": "Database connection is currently unavailable.",
+      "TRANSACTION_FAILED": "Unable to complete WhatsApp log operation."
+    }
   }
 }

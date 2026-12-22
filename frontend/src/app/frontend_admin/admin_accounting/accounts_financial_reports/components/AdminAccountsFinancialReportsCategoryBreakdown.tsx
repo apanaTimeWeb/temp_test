@@ -31,11 +31,15 @@ export function AdminAccountsFinancialReportsCategoryBreakdown({
   const sourceCategories = categories ?? [];
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-6" aria-labelledby="accounting-category-breakdown-title">
-      <h2 id="accounting-category-breakdown-title" className="text-badge font-semibold uppercase tracking-[0.08em] text-text-secondary mb-4">
+      <h2 id="accounting-category-breakdown-title" className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary mb-4">
         {t('CATEGORY_BREAKDOWN')}
       </h2>
       <div className="space-y-4">
-        {sourceCategories.map((category) => {
+        {sourceCategories.length === 0 ? (
+          <p role="status" className="text-sm text-text-secondary py-4 text-center">
+            {t('CHART_NO_DATA')}
+          </p>
+        ) : sourceCategories.map((category) => {
           const pct = Math.min(100, Math.max(0, Math.round(category.pct)));
           const barColor = CATEGORY_BAR_COLORS[category.category] ?? 'bg-primary';
           const label = CATEGORY_TRANSLATION_KEY[category.category] ? t(CATEGORY_TRANSLATION_KEY[category.category]) : category.category;

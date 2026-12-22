@@ -2,10 +2,8 @@
 // FLOW: SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryUserCreateRequestDto
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
+import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import { z } from 'zod';
-
-import { SUPERADMIN_USERS_ROLE_VALUES } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 
 export const SuperadminUsersDirectoryUserCreateSchema = z
   .object({
@@ -34,21 +32,54 @@ export const SuperadminUsersDirectoryUserCreateSchema = z
 
 export class SuperadminUsersDirectoryUserCreateRequestDto {
   @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
   declare name: string;
+
   @ApiProperty()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(64)
+  @Matches(/^[A-Za-z0-9._-]+$/)
   declare username: string;
+
   @ApiProperty()
+  @IsEmail()
+  @MaxLength(254)
   declare email: string;
+
   @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
   phone?: string;
+
   @ApiProperty({ enum: ['Admin'] })
+  @IsIn(['Admin'])
   declare role: 'Admin';
+
   @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
   libraryId?: string;
+
   @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
   declare branch: string;
+
   @ApiProperty()
+  @IsBoolean()
   declare twoFactor: boolean;
+
   @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  @Matches(/[A-Z]/)
+  @Matches(/[0-9]/)
   password?: string;
 }

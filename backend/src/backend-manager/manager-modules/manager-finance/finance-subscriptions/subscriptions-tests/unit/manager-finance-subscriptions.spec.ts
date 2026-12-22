@@ -1,98 +1,161 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-finance-subscriptions (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for manager-finance-subscriptions (enums, BigInt, UTC months, RBAC, audit, errors).
+// FLOW: npx tsx --test -> service / readRepo / writeRepo / mappers / guards / exceptions
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERFINANCESUBSCRIPTIONS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-tests/fixtures/manager-finance-subscriptions-8states.fixture.js';
-import { createManagerFinanceSubscriptionsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-tests/harness/manager-finance-subscriptions.harness.js';
-import { mapManagerFinanceSubscriptionsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions-rag.mapper.js';
+import type { DataSource, EntityManager } from 'typeorm';
+
 import {
+  MANAGER_SUBSCRIPTION_STATUSES,
+  MANAGER_SUBSCRIPTIONS_EVENTS,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
+import {
+  ManagerFinanceSubscriptionsConflictException,
   ManagerFinanceSubscriptionsDatabaseUnavailableException,
+  ManagerFinanceSubscriptionsForbiddenException,
   ManagerFinanceSubscriptionsNotFoundException,
   ManagerFinanceSubscriptionsTransactionFailedException,
   ManagerFinanceSubscriptionsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
+import { mapManagerFinanceSubscriptionsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions-rag.mapper.js';
+import {
+  addCalendarMonthsUtc,
+  ManagerFinanceSubscriptionsMapper,
+  parseSafeSubMinor,
+  subMinorToSafeNumber,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions.mapper.js';
+import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
+import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions.repository.js';
+import {
+  escapeSubCsvCell,
+  normalizeSubPaymentMode,
+  normalizeSubStatusFilter,
+  sanitizeSubText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions-guard.helper.js';
+import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
+import { MANAGERFINANCESUBSCRIPTIONS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-tests/fixtures/manager-finance-subscriptions-8states.fixture.js';
+import { createManagerFinanceSubscriptionsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-tests/harness/manager-finance-subscriptions.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BR_A = '22222222-2222-4222-8222-222222222222';
+const BR_B = '33333333-3333-4333-8333-333333333333';
+const SUB_ID = '44444444-4444-4444-8444-444444444444';
+const MEM_ID = '55555555-5555-4555-8555-555555555555';
+const PLAN_ID = '66666666-6666-4666-8666-666666666666';
+const SHIFT_ID = '77777777-7777-4777-8777-777777777777';
+const ACTOR_ID = '88888888-8888-4888-8888-888888888888';
 
-describe('ManagerFinanceSubscriptions unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+function sampleSqlRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: SUB_ID, branchId: BR_A, memberId: MEM_ID, smartId: 'SM-101', studentName: 'Riya',
+    planId: PLAN_ID, planName: 'Gold', shiftName: 'Morning', startDate: '2026-12-01', endDate: '2026-12-31',
+    baseAmountMinorText: '120000', discountMinorText: '20000', totalAmountMinorText: '100000',
+    paidAmountMinorText: '100000', dueAmountMinorText: '0', currency: 'INR', status: 'ACTIVE', ...overrides,
+  };
+}
+
+function makeDs(handler: (sql: string, params?: unknown[]) => unknown) {
+  const manager = { query: async (sql: string, params?: unknown[]) => handler(sql, params) } as unknown as EntityManager;
+  return { isInitialized: true, manager, transaction: async <T>(fn: (em: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+}
+
+describe('ManagerFinanceSubscriptions behavioral suite', () => {
+  it('enforces 8 states, live PG enums, modes, text sanitize, formula CSV, and dotted exceptions', () => {
     assert.equal(Object.keys(MANAGERFINANCESUBSCRIPTIONS_8_STATES).length, 8);
-    assert.equal(MANAGERFINANCESUBSCRIPTIONS_8_STATES.empty.total, 0);
+    assert.deepEqual([...MANAGER_SUBSCRIPTION_STATUSES], ['ACTIVE', 'EXPIRED', 'SUSPENDED', 'CANCELLED']);
+    assert.equal(normalizeSubStatusFilter('active'), 'ACTIVE');
+    assert.equal(normalizeSubStatusFilter('ALL'), undefined);
+    assert.throws(() => normalizeSubStatusFilter('PENDING'), ManagerFinanceSubscriptionsValidationException);
+    assert.equal(normalizeSubPaymentMode('BANK_TRANSFER'), 'BANK');
+    assert.throws(() => normalizeSubPaymentMode('CHEQUE'), ManagerFinanceSubscriptionsValidationException);
+    assert.equal(sanitizeSubText('<script>Hi\u0000</script>', 20), 'Hi');
+    assert.equal(escapeSubCsvCell('@SUM(1)'), `"'@SUM(1)"`);
+    assert.equal(escapeSubCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeSubCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
+    assert.equal(new ManagerFinanceSubscriptionsValidationException().errorCode, 'MANAGER.SUBSCRIPTIONS.VALIDATION_FAILED');
+    assert.equal(new ManagerFinanceSubscriptionsForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerFinanceSubscriptionsConflictException().getStatus(), 409);
+    assert.equal(new ManagerFinanceSubscriptionsNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerFinanceSubscriptionsDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerFinanceSubscriptionsTransactionFailedException().getStatus(), 500);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerFinanceSubscriptionsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('handles BigInt minor units, clamps UTC month-end dates, and strips PII in envelope RAG', () => {
+    assert.equal(ManagerFinanceSubscriptionsMapper.toDomain(sampleSqlRow()).totalAmountMinor, 100000);
+    assert.throws(() => parseSafeSubMinor('10.2', 'base'), ManagerFinanceSubscriptionsValidationException);
+    assert.throws(() => subMinorToSafeNumber(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 'base'), ManagerFinanceSubscriptionsValidationException);
+    assert.equal(addCalendarMonthsUtc('2026-01-31', 1), '2026-02-28');
+    assert.equal(addCalendarMonthsUtc('2024-01-31', 1), '2024-02-29');
+
+    const rag = mapManagerFinanceSubscriptionsListToRag({
+      success: true,
+      data: [{ ...ManagerFinanceSubscriptionsMapper.toDomain(sampleSqlRow()), email: 'a@b.com', phone: '999', libraryId: LIB_ID, token: 'sec' }],
+      meta: createManagerFinanceSubscriptionsHarness().buildMeta(1, 1, 25),
+    }) as { format: string; meta: { totalPages: number }; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.totalPages, 1);
+    for (const k of ['email', 'phone', 'name', 'studentName', 'smartId', 'libraryId', 'token']) assert.equal(k in rag.data[0].metadata, false);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerFinanceSubscriptionsListToRag(MANAGERFINANCESUBSCRIPTIONS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-finance-subscriptions');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
+  it('lists with totalPages=0, blocks cross-branch 403, exports tenant CSV, and propagates 503/500', async () => {
+    const readRepo = new ManagerFinanceSubscriptionsReadRepository();
+    const repo = new ManagerFinanceSubscriptionsRepository(readRepo);
+    const dsEmpty = makeDs((sql) => (sql.includes('FROM public.branches') ? [{ ok: 1 }] : sql.includes('COUNT(*)') ? [{ total: 0 }] : []));
+    const svcEmpty = new ManagerFinanceSubscriptionsService(dsEmpty, readRepo, repo);
+    const res = await svcEmpty.listSubscriptions(LIB_ID, { page: 1, limit: 25, branchId: BR_A }, { actorBranchId: BR_A });
+    assert.equal(res.meta?.totalPages, 0);
+    await assert.rejects(() => svcEmpty.listSubscriptions(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerFinanceSubscriptionsForbiddenException);
+
+    const dsCsv = makeDs((sql) => (sql.includes('FROM public.libraries') ? [{ businessDate: '2026-12-21' }] : sql.includes('COUNT(*)') ? [{ total: 1 }] : [sampleSqlRow({ studentName: '+CMD()' })]));
+    const csv = await new ManagerFinanceSubscriptionsService(dsCsv, readRepo, repo).exportCsv(LIB_ID, {}, {});
+    assert.equal(csv.data.filename, 'manager-subscriptions-2026-12-21.csv');
+    assert.match(csv.data.csv, /"'\+CMD\(\)"/);
+
+    await assert.rejects(() => new ManagerFinanceSubscriptionsService(undefined, readRepo, repo).listSubscriptions(LIB_ID, {}), ManagerFinanceSubscriptionsDatabaseUnavailableException);
+    await assert.rejects(() => new ManagerFinanceSubscriptionsService(makeDs(() => { throw new Error('db fail'); }), readRepo, repo).listSubscriptions(LIB_ID, {}), ManagerFinanceSubscriptionsTransactionFailedException);
   });
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerFinanceSubscriptionsValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_SUBSCRIPTIONS_VALIDATION_FAILED');
+  it('cancels with reason/audit/event, blocks repeat 409 & cross-branch 403, and avoids missing revision column', async () => {
+    const readRepo = new ManagerFinanceSubscriptionsReadRepository();
+    const repo = new ManagerFinanceSubscriptionsRepository(readRepo);
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const locked = (status: string, branch = BR_A) => ({ id: SUB_ID, branch_id: branch, member_id: MEM_ID, plan_id: PLAN_ID, shift_id: SHIFT_ID, end_date: '2026-12-31', currency: 'INR', status });
 
-    const notFoundErr = new ManagerFinanceSubscriptionsNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_SUBSCRIPTIONS_NOT_FOUND');
-
-    const dbErr = new ManagerFinanceSubscriptionsDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_SUBSCRIPTIONS_DB_UNAVAILABLE');
-
-    const txErr = new ManagerFinanceSubscriptionsTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_SUBSCRIPTIONS_TX_FAILED');
+    const ds = makeDs((sql, params) => { queries.push({ sql, params }); return sql.includes('FOR UPDATE') ? [locked('ACTIVE')] : [sampleSqlRow({ status: 'CANCELLED' })]; });
+    const out = await repo.cancelSubscription(ds.manager, LIB_ID, SUB_ID, { reason: 'Moved city' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.equal(out.status, 'CANCELLED');
+    const subUpdate = queries.find((q) => q.sql.includes('UPDATE public.manager_member_subscriptions'));
+    assert.ok(subUpdate && !subUpdate.sql.includes('revision'));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_SUBSCRIPTIONS_EVENTS.CANCELLED));
+    await assert.rejects(() => repo.cancelSubscription(makeDs(() => [locked('CANCELLED')]).manager, LIB_ID, SUB_ID, { reason: 'Dup' }, { actorBranchId: BR_A }), ManagerFinanceSubscriptionsConflictException);
+    await assert.rejects(() => repo.cancelSubscription(makeDs(() => [locked('ACTIVE', BR_B)]).manager, LIB_ID, SUB_ID, { reason: 'Bad' }, { actorBranchId: BR_A }), ManagerFinanceSubscriptionsForbiddenException);
   });
 
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'subscriptions-controllers/manager-finance-subscriptions-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'subscriptions-controllers/manager-finance-subscriptions-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'subscriptions-dto/manager-finance-subscriptions.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'subscriptions-repositories/manager-finance-subscriptions.repository.ts'),
-      'utf8',
-    );
+  it('renews and upgrades with branch-scoped shift, member revision+1, JWT received_by, and registered events', async () => {
+    const readRepo = new ManagerFinanceSubscriptionsReadRepository();
+    const repo = new ManagerFinanceSubscriptionsRepository(readRepo);
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const locked = { id: SUB_ID, branch_id: BR_A, member_id: MEM_ID, plan_id: PLAN_ID, shift_id: SHIFT_ID, end_date: '2026-01-31', currency: 'INR', status: 'ACTIVE' };
 
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.match(queryCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
+    const dsRenew = makeDs((sql, params) => { queries.push({ sql, params }); return sql.includes('FOR UPDATE') ? [locked] : [sampleSqlRow({ startDate: '2026-01-31', endDate: '2026-02-28' })]; });
+    await repo.renewSubscription(dsRenew.manager, LIB_ID, SUB_ID, { months: 1, amountPaidMinor: 100000, discountMinor: 20000, paymentMode: 'BANK', referenceNo: 'TXN-1', businessDate: '2026-01-10' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    const renewPay = queries.find((q) => q.sql.includes('INSERT INTO public.admin_payments'));
+    assert.ok(renewPay && renewPay.params?.[8] === 'BANK' && renewPay.params?.[10] === ACTOR_ID);
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
+    assert.deepEqual(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]), [MANAGER_SUBSCRIPTIONS_EVENTS.RENEWED, MANAGER_SUBSCRIPTIONS_EVENTS.PAYMENT_CREATED]);
 
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@MaxLength\(32\)/);
-    assert.match(dtoSrc, /@MaxLength\(255\)/);
-
-    assert.match(repoSrc, /m\.library_id = sub\.library_id/);
-    assert.match(repoSrc, /p\.library_id = sub\.library_id/);
-    assert.match(repoSrc, /sh\.library_id = sub\.library_id/);
-    assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
-    assert.match(repoSrc, /FOR UPDATE/);
+    queries.length = 0;
+    const dsUpg = makeDs((sql, params) => {
+      queries.push({ sql, params });
+      if (sql.includes('FOR UPDATE')) return [locked];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID }];
+      return [sampleSqlRow()];
+    });
+    await repo.upgradeSubscription(dsUpg.manager, LIB_ID, SUB_ID, { newPlanName: 'Platinum', newShiftName: 'Full Day', netPayableMinor: 0, paymentMode: 'UPI', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    assert.ok(queries.some((q) => q.sql.includes('FROM public.admin_shifts') && q.sql.includes('branch_id = $2::uuid')));
+    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_payments')), false);
+    assert.deepEqual(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]), [MANAGER_SUBSCRIPTIONS_EVENTS.UPDATED]);
   });
 });

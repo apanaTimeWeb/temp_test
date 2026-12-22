@@ -2,7 +2,7 @@
   "info": {
     "name": "Manager - manager-finance",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "MANAGER_JWT",
+      "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
       "value": ""
     }
   ],
@@ -28,18 +32,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/auto-suspend/:id/suspend",
               "host": [
@@ -55,6 +59,10 @@
                 "suspend"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
             }
           }
         },
@@ -68,14 +76,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/auto-suspend/:id/reinstate",
               "host": [
@@ -91,6 +103,10 @@
                 "reinstate"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
             }
           }
         },
@@ -102,6 +118,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -137,6 +157,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -180,14 +204,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"q\": \"\",\n  \"branchId\": \"\",\n  \"lateFeeMinor\": \"\",\n  \"couponId\": \"\",\n  \"txnId\": \"\",\n  \"receivedBy\": \"\",\n  \"remark\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/collect-fee",
               "host": [
@@ -201,6 +229,10 @@
                 "collect-fee"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lateFeeMinor\": \"\",\n  \"couponId\": \"\",\n  \"couponCode\": \"\",\n  \"txnId\": \"\",\n  \"receivedBy\": \"\",\n  \"remark\": \"\"\n}"
             }
           }
         },
@@ -212,6 +244,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -248,6 +284,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -277,6 +317,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -295,6 +339,47 @@
               "query": []
             }
           }
+        },
+        {
+          "name": "GET /api/v1/manager/finance/collect-fee/coupons/validate",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/finance/collect-fee/coupons/validate?page=1&limit=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "finance",
+                "collect-fee",
+                "coupons",
+                "validate"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -311,18 +396,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/fines-payments/:id/waive",
               "host": [
@@ -338,6 +423,10 @@
                 "waive"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"waiveAmountMinor\": \"\"\n}"
             }
           }
         },
@@ -351,14 +440,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/fines-payments/:id/collect",
               "host": [
@@ -374,6 +467,10 @@
                 "collect"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amountPaidMinor\": \"\",\n  \"txnId\": \"\",\n  \"receivedBy\": \"\",\n  \"remark\": \"\"\n}"
             }
           }
         },
@@ -385,6 +482,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -420,6 +521,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -463,14 +568,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"notes\": \"\",\n  \"expectedDate\": \"\",\n  \"promisedAmountMinor\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises",
               "host": [
@@ -484,6 +593,10 @@
                 "payment-promises"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"\"\n}"
             }
           }
         },
@@ -497,18 +610,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"notes\": \"\",\n  \"expectedDate\": \"\",\n  \"promisedAmountMinor\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises/:id",
               "host": [
@@ -523,6 +636,10 @@
                 ":id"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedDate\": \"\",\n  \"promisedAmountMinor\": \"\",\n  \"notes\": \"\"\n}"
             }
           }
         },
@@ -536,14 +653,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\",\n  \"notes\": \"\",\n  \"expectedDate\": \"\",\n  \"promisedAmountMinor\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises/:id/mark-paid",
               "host": [
@@ -559,6 +680,10 @@
                 "mark-paid"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -570,6 +695,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -598,6 +727,37 @@
           }
         },
         {
+          "name": "GET /api/v1/manager/finance/payment-promises/members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/finance/payment-promises/members",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "finance",
+                "payment-promises",
+                "members"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "GET /api/v1/manager/finance/payment-promises/export-csv",
           "request": {
             "method": "GET",
@@ -605,6 +765,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -648,18 +812,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"daysAhead\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/renewals/:id/renew",
               "host": [
@@ -675,6 +839,98 @@
                 "renew"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"\",\n  \"discountMinor\": \"\",\n  \"remark\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/finance/renewals/release-seats/auto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/finance/renewals/release-seats/auto",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "finance",
+                "renewals",
+                "release-seats",
+                "auto"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/finance/renewals/:id/release-seat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/finance/renewals/:id/release-seat",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "finance",
+                "renewals",
+                ":id",
+                "release-seat"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -688,14 +944,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"daysAhead\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/renewals/:id/reminder",
               "host": [
@@ -711,6 +971,10 @@
                 "reminder"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -722,6 +986,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -757,6 +1025,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -800,18 +1072,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
-                "key": "Content-Type",
-                "value": "application/json"
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               },
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/security-deposits/:id/deduct",
               "host": [
@@ -827,6 +1099,10 @@
                 "deduct"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
             }
           }
         },
@@ -840,14 +1116,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/security-deposits/:id/refund",
               "host": [
@@ -863,6 +1143,10 @@
                 "refund"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"\",\n  \"reason\": \"\"\n}"
             }
           }
         },
@@ -874,6 +1158,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -909,6 +1197,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -952,14 +1244,18 @@
                 "value": "Bearer {{MANAGER_JWT}}"
               },
               {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"memberId\": \"\",\n  \"status\": \"\"\n}"
-            },
             "url": {
               "raw": "{{BASE_URL}}/api/v1/manager/finance/subscriptions/:id/cancel",
               "host": [
@@ -975,6 +1271,98 @@
                 "cancel"
               ],
               "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/finance/subscriptions/:id/renew",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/finance/subscriptions/:id/renew",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "finance",
+                "subscriptions",
+                ":id",
+                "renew"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discountMinor\": \"\",\n  \"referenceNo\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/manager/finance/subscriptions/:id/upgrade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/manager/finance/subscriptions/:id/upgrade",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "finance",
+                "subscriptions",
+                ":id",
+                "upgrade"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMode\": \"\"\n}"
             }
           }
         },
@@ -986,6 +1374,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -1021,6 +1413,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -1057,6 +1453,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -1089,6 +1489,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -1124,6 +1528,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
@@ -1160,6 +1568,10 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {

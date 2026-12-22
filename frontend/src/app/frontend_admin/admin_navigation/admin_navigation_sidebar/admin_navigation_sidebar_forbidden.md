@@ -1,14 +1,8 @@
-# admin_navigation_sidebar — Forbidden Patterns
+# Admin Navigation — Sidebar (`admin_navigation_sidebar`) Forbidden Rules
 
-## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
-- Sibling submodules must not be imported or runtime-coupled.
-
-## Prohibitions
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
+1. **No Business Logic or Backend API Calls**: This submodule is navigation-only; do not add API fetches, business stores, or sibling business imports.
+2. **No Removed Domains or Submodules**: Keep all 11 canonical domains and all 34 unique business submodule entries intact.
+3. **No Undefined Tailwind v3 Tokens or Raw Hex Colors**: Never use `focus-visible:ring-primary`, `focus-visible:ring-focus-ring`, or `text-micro`; use `focus-visible:ring-border-focus` and `text-xs`.
+4. **No Unsafe Unchecked Indexing**: Guard `split()` results under `noUncheckedIndexedAccess: true` in `AdminNavigationSidebarPathUtils.ts`.
+5. **No Detached Focus Restoration**: Guard `previouslyFocusedRef.current?.focus()` with `.isConnected`.
+6. **No Test Weakening or Backend Edits**: Keep all existing route/locale/component tests intact and `backend/` read-only.

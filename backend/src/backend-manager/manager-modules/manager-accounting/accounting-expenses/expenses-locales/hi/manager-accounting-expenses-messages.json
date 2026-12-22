@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_accounting_expenses": {}
+    "manager_accounting_expenses": {
+      "listed": "Branch expenses safalta se load ho gaye.",
+      "exported": "Branch expenses CSV safalta se export ho gaya.",
+      "created": "Branch expense safalta se submit ho gaya.",
+      "deleted": "Branch expense safalta se delete ho gaya.",
+      "branchContext": "Active branch context safalta se load ho gaya."
+    }
   }
 }

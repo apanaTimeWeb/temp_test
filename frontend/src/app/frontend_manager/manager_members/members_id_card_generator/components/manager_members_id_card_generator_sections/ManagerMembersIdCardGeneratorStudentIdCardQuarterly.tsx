@@ -214,7 +214,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
             <div className="side-label no-print">
               <span className="dot dot--amber" />
               <span>Front Side</span>
-              <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>{renderFront()}</div>
           </div>
@@ -222,7 +222,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
             <div className="side-label no-print">
               <span className="dot dot--emerald" />
               <span>Back Side</span>
-              <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>
               <ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack data={data} />

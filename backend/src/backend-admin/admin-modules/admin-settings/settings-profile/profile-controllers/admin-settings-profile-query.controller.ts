@@ -33,16 +33,18 @@ export class AdminSettingsProfileQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Get admin library profile and SaaS subscription metadata' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid library UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getProfile(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsProfileQueryDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto> | unknown> {
     const res = await this.service.getProfile(libraryId);
     if (query?.format === 'rag') {
-      return mapAdminSettingsProfileListToRag([res.data]);
+      return mapAdminSettingsProfileListToRag(res);
     }
     return res;
   }
@@ -51,6 +53,8 @@ export class AdminSettingsProfileQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'List active sessions for the authenticated admin account' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active sessions listed successfully' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
   listSessions(
     @Req() req?: { user?: { actorId?: string; sub?: string; sessionId?: unknown; sid?: unknown } },
   ): Promise<ApiSuccess<AdminSettingsProfileSessionDomain[]>> {
@@ -64,6 +68,8 @@ export class AdminSettingsProfileQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'List login history for the authenticated admin account' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Login history listed successfully' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
   listLoginHistory(
     @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminSettingsProfileLoginHistoryDomain[]>> {
@@ -75,7 +81,10 @@ export class AdminSettingsProfileQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Get active SaaS subscription and real tenant quota usage' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Subscription summary retrieved successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid library UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
   getSubscription(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileSubscriptionDomain>> {
     return this.service.getSubscription(libraryId);
   }

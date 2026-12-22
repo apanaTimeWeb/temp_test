@@ -94,18 +94,22 @@ Base path: `/api/v1/superadmin/billing/invoices` • Guards: `SuperadminJwtAuthG
   ```
 - **Query formats**: —
 
-### 7. `GET /api/v1/superadmin/billing/invoices/:invoiceId`
-- **Handler**: `SuperadminBillingInvoicesQueryController.detail` → `SuperadminBillingInvoicesInvoiceDetailQueryService.execute()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
+### 7. `GET /api/v1/superadmin/billing/invoices/libraries`
+- **Handler**: `SuperadminBillingInvoicesQueryController.listLibraries` -> `SuperadminBillingInvoicesInvoiceListQueryService.listLibraries()`
+- **Request Headers**: `Authorization: Bearer <jwt>` (Required)
+- **Permission**: `superadmin.billing.invoices.view`
+- **Response Body**: `{ success: true, data: [...], message: "OK" }` (passed through cleanly by `SuperadminResponseInterceptor`).
+
+### 8. `GET /api/v1/superadmin/billing/invoices/:invoiceId`
+- **Handler**: `SuperadminBillingInvoicesQueryController.detail` -> `SuperadminBillingInvoicesInvoiceDetailQueryService.execute()`
+- **Request Headers**: `Authorization: Bearer <jwt>` (Required)
 - **Permission**: `superadmin.billing.invoices.detail`
-- **Validated input schemas**:
-  - `SuperadminBillingInvoicesInvoiceDetailResponseDto` (superadmin-billing-invoices-invoice-detail-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+
+### 9. Co-Located Ledger Route — `GET /api/v1/superadmin/accounting/financial-ledger/journals`
+- **Handler**: `SuperadminAccountingFinancialLedgerQueryController.listJournals` -> `SuperadminAccountingFinancialLedgerQueryService.listJournals()`
+- **Permission**: `superadmin.accounting.ledger.view`
+- **Query Formats**: `?format=rag` supported (`Content-Type: text/markdown; charset=utf-8`).
+- **Rule 0I Note**: Split into its own sibling module requires updating `superadmin-billing.module.ts`, `master-runtime-migrations.registry.ts`, and `master-superadmin-schema.registry.ts`.
 
 ## Emitted Domain Events
 ### `BILLING.INVOICE.CREATED`
@@ -130,3 +134,12 @@ Base path: `/api/v1/superadmin/billing/invoices` • Guards: `SuperadminJwtAuthG
 
 ## Consumed Events
 None declared.
+
+## Hardening & Known Contract Gaps (2026-12-20)
+- **Atomic writes**: `create`, `update`, `credit-note`, and `failure-policy` now persist mutation + `audit_logs` + `outbox_events` in one `READ COMMITTED` PostgreSQL TX when live `DataSource` is initialized.
+- **Optimistic locking**: `update` and `credit-note` enforce `WHERE id = $1 AND deleted_at IS NULL AND revision = $12` (returning `409 Conflict` on concurrent overwrite).
+- **Exact minor-unit math**: `computeGstSplit`, `computeBillingInvoicesKpiSummary`, `update`, and `credit-note` use integer paise (`BigInt`) arithmetic.
+- **Credit note balance guard**: rejects `creditAmount > balanceDue` (`BILLING.INVOICES.CREDIT_EXCEEDS_BALANCE_DUE`).
+- **No fake GSTIN**: removed hardcoded `'27AABCU9603R1ZM'` fallback (now `input.gst ?? ''`).
+- **Idempotency mismatch**: same `Idempotency-Key` with different payload fingerprint throws `409 Conflict` (`BILLING.INVOICES.IDEMPOTENCY_PAYLOAD_MISMATCH`).
+- **Open product/contract decisions**: `libraryId` remains optional in create schema (`CONTRACT_MISSING` — currently falls back to `randomUUID()`); issuing a full credit note on an unpaid (`paidAmount === 0`) invoice sets status `'Refunded'` (preserved for existing `use-cases.test.ts` contract); `Rule 0I` split of co-located `AccountingFinancialLedgerModule` requires owner approval to edit 3 external registry files.

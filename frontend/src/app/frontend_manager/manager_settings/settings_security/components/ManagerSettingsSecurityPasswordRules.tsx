@@ -21,7 +21,7 @@ const PASSWORD_RULE_ITEMS: Array<{ key: keyof PasswordChecks; label: string }> =
 /** Real-time password strength requirements checklist badges. */
 export function ManagerSettingsSecurityPasswordRules({ checks }: { checks: PasswordChecks }) {
   return (
-    <div className="flex flex-wrap gap-1.5 mt-2 text-micro">
+    <div className="flex flex-wrap gap-1.5 mt-2 text-xs">
       {PASSWORD_RULE_ITEMS.map(({ key, label }) => {
         const passed = checks[key];
         return (

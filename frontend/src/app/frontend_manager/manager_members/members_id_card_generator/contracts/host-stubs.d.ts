@@ -19,7 +19,11 @@ declare module '@/lib/api' {
     validationErrors?: Array<{ field: string; message: string }>;
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export interface ApiFetchOptions extends RequestInit {
+    idempotencyKey?: string;
+  }
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function createIdempotencyKey(): string;
 }
 
 declare module '@/lib/logger' {
@@ -31,24 +35,6 @@ declare module '@/lib/logger' {
   };
 }
 
-declare module '@/lib/socket' {
-  export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
-}
-
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: React.FC<StubComponentProps>;
-  export default Component;
-  export const Button: React.FC<StubComponentProps>;
-  export const Dialog: React.FC<StubComponentProps>;
-  export const Input: React.FC<StubComponentProps>;
-  export const Card: React.FC<StubComponentProps>;
 }

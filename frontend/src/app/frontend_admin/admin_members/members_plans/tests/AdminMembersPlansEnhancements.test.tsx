@@ -1,0 +1,85 @@
+import {
+  ADMIN_PLANS_QUERY_KEYS,
+  buildPlansScopeKey,
+} from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
+import * as urlConfig from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
+import enMessages from '@/app/frontend_admin/admin_members/members_plans/locales/admin_members_plans_en.json';
+import hiMessages from '@/app/frontend_admin/admin_members/members_plans/locales/admin_members_plans_hi.json';
+import { escapePlanHtml } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
+import { resolveAdminMembersPlansErrorMessage } from '@/app/frontend_admin/admin_members/members_plans/utils/resolveAdminMembersPlansErrorMessage';
+import { ApiResponseError } from '@/lib/apiSchema';
+import { describe, expect, it } from 'vitest';
+
+const tEn = (key: string) => {
+  const value = (enMessages.ADMIN_PLANS as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : key;
+};
+
+describe('Unit 6 — members_plans enhancements & regressions', () => {
+  it('exports strictly _ROUTES and _API from url_config (Rule 11)', () => {
+    expect(Object.keys(urlConfig).sort()).toEqual([
+      'ADMIN_MEMBERS_PLANS_API',
+      'ADMIN_MEMBERS_PLANS_ROUTES',
+    ]);
+  });
+
+  it('escapes all 5 HTML entities in escapePlanHtml', () => {
+    expect(escapePlanHtml(`& < > " '`)).toBe('&amp; &lt; &gt; &quot; &#39;');
+  });
+
+  it('masks raw network, timeout, 5xx, and internal backend error codes', () => {
+    expect(resolveAdminMembersPlansErrorMessage(new Error('Failed to fetch'), tEn)).toBe(
+      enMessages.ADMIN_PLANS.ERRORS_NETWORK,
+    );
+    const abortErr = new Error('timed out');
+    abortErr.name = 'AbortError';
+    expect(resolveAdminMembersPlansErrorMessage(abortErr, tEn)).toBe(
+      enMessages.ADMIN_PLANS.ERRORS_TIMEOUT,
+    );
+    expect(
+      resolveAdminMembersPlansErrorMessage(
+        new ApiResponseError('DB_PLAN_CRASH: stack', { statusCode: 500 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_PLANS.LOAD_FAILED);
+    expect(
+      resolveAdminMembersPlansErrorMessage(
+        new ApiResponseError('PLAN_SCOPE_DENIED', { statusCode: 403 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_PLANS.LOAD_FAILED);
+    expect(
+      resolveAdminMembersPlansErrorMessage(
+        new ApiResponseError('Plan name already exists.', { statusCode: 409 }),
+        tEn,
+      ),
+    ).toBe('Plan name already exists.');
+  });
+
+  it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {
+    expect(ADMIN_PLANS_QUERY_KEYS.list({ branchId: 'br-1' })).toEqual([
+      'admin_plans',
+      'list',
+      { libraryId: null, branchId: 'br-1' },
+      {},
+    ]);
+    expect(
+      buildPlansScopeKey({ libraryId: 'lib-1', branchId: 'br-1', userId: 'u1', role: 'admin' }),
+    ).not.toBe(
+      buildPlansScopeKey({ libraryId: 'lib-1', branchId: 'br-1', userId: 'u2', role: 'library_owner' }),
+    );
+    expect(
+      ADMIN_PLANS_QUERY_KEYS.pricingRules({ libraryId: 'lib-1', branchId: 'br-1', userId: 'u1', role: 'admin' }),
+    ).toEqual([
+      'admin_plans',
+      'pricing-rules',
+      { libraryId: 'lib-1', branchId: 'br-1', userId: 'u1', role: 'admin' },
+    ]);
+  });
+
+  it('keeps EN and HI ADMIN_PLANS locale key sets in 1:1 parity', () => {
+    expect(Object.keys(hiMessages.ADMIN_PLANS).sort()).toEqual(
+      Object.keys(enMessages.ADMIN_PLANS).sort(),
+    );
+  });
+});

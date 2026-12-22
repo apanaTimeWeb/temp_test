@@ -2,8 +2,8 @@
 feature: "superadmin_libraries_profile_configuration"
 owner_role: "superadmin"
 module_version: 2
-api_contract_source: "supplied-scope"
-last_verified_date: "2026-10-29"
+api_contract_source: "BACKEND_SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION"
+last_verified_date: "2026-12-19"
 last_verified_commit: "commit-sha-or-host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -33,8 +33,12 @@ portability_score: "NOT_VERIFIED"
 ## API Contract
 
 - Module API boundary: `superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api.ts`.
-- Status: `BLOCKED_BY_SUPPLIED_SCOPE` while the authoritative request/write contract is outside the supplied scope.
-- This module intentionally makes no new network request and invents no endpoint, request/response field, permission, or persistence behavior.
+- Status: `VERIFIED` — 1:1 paired with backend `SuperadminLibrariesProfileConfigurationQueryController` & `CommandController` (`api/v1/superadmin/libraries/profile`).
+- Verified endpoints:
+  - `GET /api/v1/superadmin/libraries/profile` (profile hydration + MFA + active session telemetry)
+  - `PATCH /api/v1/superadmin/libraries/profile` (strict `{ fullName, email, phone }` update, `Idempotency-Key` UUIDv4 required)
+  - `POST /api/v1/superadmin/libraries/profile/password` (`{ currentPassword, newPassword }` min 8 / max 128, distinct from current, `Idempotency-Key` UUIDv4 required)
+- All transport calls use `apiFetch<unknown>` (no double-wrapped `ApiResponse<ApiResponse<T>>`) and leaf-local `extractProfileObject` envelope unwrapping.
 
 ### UI Data Requirements
 
@@ -55,13 +59,13 @@ Screen/component evidence:
 ## Query Key Registry
 
 - Registry: `superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.query_keys.ts`.
-- Resource identity: `superadmin_libraries_profile_configuration`; existing domain resource keys are retained locally where required to preserve cache identity.
+- Resource identity: `superadmin_libraries_profile_configuration` with session-scoped helpers `scopedAll(scope)` and `scopedDetail(scope, id)`.
 - Query keys must remain resource-specific; sibling modules must not import this registry.
 
 ## Mutation Inventory
 
-- No verified write method is declared in this module API boundary.
-- Write controls must remain disabled/read-only or explicitly preview/unavailable; local state changes must not be presented as durable server success.
+- `updateLibraryProfile` — `PATCH /api/v1/superadmin/libraries/profile` (payload-aware retry-safe `Idempotency-Key` UUIDv4; strict DTO `{ fullName, email, phone }`).
+- `changeLibraryProfilePassword` — `POST /api/v1/superadmin/libraries/profile/password` (payload-aware retry-safe `Idempotency-Key` UUIDv4; min 8 / max 128, must differ from current).
 
 ## Permissions and Role Rules
 
@@ -70,8 +74,9 @@ Screen/component evidence:
 
 ## State Ownership
 
-- Local hooks: `superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard.ts`, `superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationValidationMessage.ts`.
-- State, query keys, mocks, and helpers remain owned by this leaf; do not import sibling business code.
+- Local hooks: `useSuperadminLibrariesProfileConfigurationForm.ts`, `useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard.ts`, `useSuperadminLibrariesProfileConfigurationValidationMessage.ts`, `useSuperadminLibrariesProfileConfigurationConfirm.ts`.
+- Pure helpers: `utils/SuperadminLibrariesProfileConfigurationEnvelope.ts`, `utils/SuperadminLibrariesProfileConfigurationMappers.ts`.
+- State, query keys, mocks, and helpers remain owned by this leaf; zero sibling/shared business imports.
 
 ## Offline and Reconnect Behavior
 
@@ -134,8 +139,8 @@ This leaf has 56 total files, including 51 source files. The count includes the 
 
 ## Known Contract Gaps
 
-- No verified backend request/response/write contract was supplied for this feature.
-- Host `package.json`, lockfile, `tsconfig`, lint/test configuration, and CI are absent from this role archive.
+- Avatar file selection currently performs local client-side preview only; no verified backend avatar upload endpoint exists on `api/v1/superadmin/libraries/profile`.
+- Live browser E2E verification (401/403 redirect, Playwright axe-core, 7-viewport visual QA, 200% zoom, cookie/CSRF transport) remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## Rule Compliance Checklist
 

@@ -3,11 +3,33 @@
   "role": "admin",
   "domain": "admin-seats",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "emittedEvents": [],
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "AdminJwtAuthGuard",
+    "AdminRolesGuard",
+    "AdminIdempotencyInterceptor",
+    "normalize-pg-rows",
+    "pagination.utils",
+    "api-response.types",
+    "base-branch-scoped.entity"
+  ],
+  "emittedEvents": [
+    "ADMIN.SEATS_MATRIX.SEAT_CREATED",
+    "ADMIN.SEATS_MATRIX.STATUS_UPDATED",
+    "ADMIN.SEATS_MATRIX.SEAT_ALLOCATED",
+    "ADMIN.SEATS_MATRIX.SEAT_VACATED",
+    "ADMIN.SEATS_MATRIX.SHIFT_UPDATED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "maxContracts": 7,
-  "contracts": []
+  "offlineTestable": true,
+  "contracts": [
+    { "name": "AdminJwtAuthGuard", "source": "@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js" },
+    { "name": "AdminRolesGuard", "source": "@/backend-admin/admin-core/admin-guards/admin-roles.guard.js" },
+    { "name": "AdminIdempotencyInterceptor", "source": "@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js" },
+    { "name": "normalize-pg-rows", "source": "@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js" },
+    { "name": "pagination.utils", "source": "@/core/utils/pagination.utils.js" },
+    { "name": "api-response.types", "source": "@/core/types/api-response.types.js" },
+    { "name": "base-branch-scoped.entity", "source": "@/core/entities/base-branch-scoped.entity.js" }
+  ]
 }

@@ -1,31 +1,11 @@
-# Manager finance-security-deposits Forbidden Invariants & Anti-Patterns
+# Forbidden Rules: finance-security-deposits
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (finance-auto-suspend, finance-collect-fee, finance-fines-payments, finance-payment-promises, finance-renewals, finance-subscriptions, finance-trust-scores) from finance-security-deposits.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: finance-security-deposits can no longer be compiled/repaired in isolation and a change in a sibling silently alters finance-security-deposits behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-finance/common/`, `manager-finance/shared/` or loose business files at the manager-finance root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerFinanceSecurityDepositsRepository (tables admin_security_deposits, admin_members, admin_refunds) from controllers such as ManagerFinanceSecurityDepositsCommandController; only services of finance-security-deposits may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside finance-security-deposits's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never drop the Idempotency-Key handling on POST /api/v1/manager/finance/security-deposits/:id/deduct.**
-   Consequence: Client/network retries will create duplicate invoices/records/side effects.
-   Rule: 103
-
-7. **Never emit event names as inline strings; use the constants (`manager.finance.security_deposits.refunded`, `manager.finance.security_deposits.deducted`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+- Never query or write `'PARTIAL_DEDUCTED'` against `public.admin_security_deposits.status` (does NOT exist in live PG `public.admin_security_deposits_status_enum`).
+- Never import sibling finance submodules.
+- Never cast `deposit_amount_minor` or `deduction_amount_minor` to `::int`; always use `::bigint::text` and `BigInt`.
+- Never use UTC `new Date()` for `refunded_date`, `processed_date`, or CSV filenames; always resolve tenant timezone business date from `public.libraries`.
+- Never emit unregistered event strings (`manager.finance.security_deposits.*`); only emit registered `FINANCE.SECURITY_DEPOSIT.SETTLED` and `FINANCE.REFUND.CREATED`.
+- Never skip `revision = revision + 1` on `admin_security_deposits` updates.
+- Never trust client strings for `admin_refunds.processed_by`; use verified JWT `actorId`.
+- Never leak PII (`email`, `phone`, `mobile`, `name`, `studentName`, `smartId`, `libraryId`, `library_id`) in `?format=rag`.
+- Never skip formula escaping (`=`, `+`, `-`, `@`, `\t`, `\r`) in CSV export.

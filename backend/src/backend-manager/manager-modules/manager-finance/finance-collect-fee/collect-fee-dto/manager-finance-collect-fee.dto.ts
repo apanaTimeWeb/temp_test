@@ -1,25 +1,45 @@
-// RESPONSIBILITY: Validated DTOs for manager fee collection.
-// FLOW: ManagerFinanceCollectFeeCommandController | ManagerFinanceCollectFeeQueryController | ManagerFinanceCollectFeeRepository | ManagerFinanceCollectFeeService -> ManagerCollectFeeLookupQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG column widths and mode enum.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
+import {
+  MANAGER_COLLECT_FEE_LIMITS,
+  MANAGER_COLLECT_FEE_MODE_ALIASES,
+  MANAGER_COLLECT_FEE_PAYMENT_MODES,
+  type ManagerCollectFeePaymentMode,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizePaymentMode(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const key = value.trim().toUpperCase();
+  return MANAGER_COLLECT_FEE_MODE_ALIASES[key] ?? key;
+}
 
 export class ManagerCollectFeeLookupQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_COLLECT_FEE_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_COLLECT_FEE_LIMITS.SEARCH_MAX)
   q?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -30,81 +50,92 @@ export class ManagerCollectFeeLookupQueryDto extends PaginationQueryDto {
 }
 
 export class ManagerCollectFeeValidateCouponQueryDto {
-  @ApiProperty({ example: 'DIS-100', minLength: 1, maxLength: 40 })
+  @ApiProperty({ example: 'DIS-100', minLength: 1, maxLength: MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsString()
   @MinLength(1)
-  @MaxLength(40)
+  @MaxLength(MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX)
   code!: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   memberId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR)
   amountMinor?: number;
 }
 
 export class CreateManagerCollectFeeDto {
-  @ApiProperty()
-  @IsUUID('4')
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
   memberId!: string;
 
-  @ApiProperty({ minimum: 1, maximum: 1000000000 })
+  @ApiProperty({ minimum: 1, maximum: MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(1000000000)
+  @Max(MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR)
   amountMinor!: number;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR)
   lateFeeMinor?: number;
 
-  @ApiProperty({ enum: MANAGER_COLLECT_FEE_PAYMENT_MODES })
+  @ApiProperty({ enum: [...MANAGER_COLLECT_FEE_PAYMENT_MODES, 'BANK_TRANSFER'] })
+  @Transform(({ value }) => normalizePaymentMode(value))
   @IsIn(MANAGER_COLLECT_FEE_PAYMENT_MODES)
-  mode!: (typeof MANAGER_COLLECT_FEE_PAYMENT_MODES)[number];
+  mode!: ManagerCollectFeePaymentMode;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   couponId?: string;
 
-  @ApiPropertyOptional({ maxLength: 40 })
+  @ApiPropertyOptional({ format: 'uuid', description: 'Optional payment promise UUID fulfilled by this collection' })
+  @IsOptional()
+  @IsUUID()
+  promiseId?: string;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(40)
+  @MaxLength(MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX)
   couponCode?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_COLLECT_FEE_LIMITS.TXN_ID_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(128)
+  @MaxLength(MANAGER_COLLECT_FEE_LIMITS.TXN_ID_MAX)
   txnId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX)
   receivedBy?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_COLLECT_FEE_LIMITS.REMARK_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(MANAGER_COLLECT_FEE_LIMITS.REMARK_MAX)
   remark?: string;
 }

@@ -1,98 +1,169 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-finance-renewals (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for renewals (no ghost RELEASED enum, modes, BigInt, dates, RBAC, CSV, RAG, audit+outbox).
+// FLOW: tsx --test -> manager-finance-renewals.spec.ts -> service | repositories | mappers | guards
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERFINANCERENEWALS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-tests/fixtures/manager-finance-renewals-8states.fixture.js';
-import { createManagerFinanceRenewalsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-tests/harness/manager-finance-renewals.harness.js';
-import { mapManagerFinanceRenewalsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals-rag.mapper.js';
+import {
+  MANAGER_RENEWALS_EVENTS,
+  MANAGER_RENEWALS_PAYMENT_MODES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import {
   ManagerFinanceRenewalsDatabaseUnavailableException,
-  ManagerFinanceRenewalsNotFoundException,
+  ManagerFinanceRenewalsForbiddenException,
   ManagerFinanceRenewalsTransactionFailedException,
   ManagerFinanceRenewalsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+import { mapManagerFinanceRenewalsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals-rag.mapper.js';
+import {
+  addUtcDaysToIsoDate,
+  parseSafeRenewalMinor,
+  renewalMinorToSafeNumber,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
+import { ManagerFinanceRenewalsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-read.repository.js';
+import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
+import {
+  escapeRenewalsCsvCell,
+  normalizeRenewalFilter,
+  normalizeRenewalPaymentMode,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals-guard.helper.js';
+import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
+import { MANAGERFINANCERENEWALS_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-tests/fixtures/manager-finance-renewals-8states.fixture.js';
+import { createManagerFinanceRenewalsHarness } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-tests/harness/manager-finance-renewals.harness.js';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const OTHER_BRANCH_ID = '55555555-5555-4555-8555-555555555555';
+const MEMBER_ID = '33333333-3333-4333-8333-333333333333';
+const PLAN_ID = '44444444-4444-4444-8444-444444444444';
+const SEAT_ID = '88888888-8888-4888-8888-888888888888';
+const ACTOR_ID = '66666666-6666-4666-8666-666666666666';
+const REQ_ID = '77777777-7777-4777-8777-777777777777';
 
 describe('ManagerFinanceRenewals unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('validates live PG modes, filters, BigInt precision, and UTC date math', () => {
     assert.equal(Object.keys(MANAGERFINANCERENEWALS_8_STATES).length, 8);
-    assert.equal(MANAGERFINANCERENEWALS_8_STATES.empty.total, 0);
+    assert.deepEqual([...MANAGER_RENEWALS_PAYMENT_MODES], ['CASH', 'UPI', 'CARD', 'BANK']);
+    assert.equal(normalizeRenewalPaymentMode('bank_transfer'), 'BANK');
+    assert.throws(() => normalizeRenewalPaymentMode('CHEQUE'), ManagerFinanceRenewalsValidationException);
+    assert.equal(normalizeRenewalFilter('expiring_7'), 'expiring_7');
+    assert.throws(() => normalizeRenewalFilter('invalid'), ManagerFinanceRenewalsValidationException);
+    assert.equal(addUtcDaysToIsoDate('2026-12-21', 30), '2027-01-20');
+    assert.equal(parseSafeRenewalMinor('120000', 'price'), 120000n);
+    assert.throws(() => renewalMinorToSafeNumber(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 'price'), ManagerFinanceRenewalsValidationException);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerFinanceRenewalsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('escapes formula CSV cells and strips PII while preserving RAG envelope', () => {
+    assert.equal(escapeRenewalsCsvCell('=1+2'), `"'=1+2"`);
+    assert.equal(escapeRenewalsCsvCell('  =CMD()'), `"'  =CMD()"`);
+    assert.equal(escapeRenewalsCsvCell('\uFEFF+1'), `"'\uFEFF+1"`);
+    const meta = createManagerFinanceRenewalsHarness().buildMeta(0, 1, 25);
+    assert.equal(meta.totalPages, 0);
+    const rag = mapManagerFinanceRenewalsListToRag({
+      success: true, meta,
+      data: [{ id: MEMBER_ID, name: 'Aarav', smartId: 'SM-1', phone: '999', libraryId: LIB_ID, planName: 'Gold', dueFeeMinor: 50000 }],
+    }) as { format: string; meta: { totalPages: number }; data: Array<{ source: string; metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.totalPages, 0);
+    for (const key of ['name', 'smartId', 'phone', 'libraryId']) assert.equal(key in rag.data[0].metadata, false);
+    assert.equal(rag.data[0].metadata.dueFeeMinor, 50000);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerFinanceRenewalsListToRag(MANAGERFINANCERENEWALS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-finance-renewals');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
+  it('renews member atomically with BigInt math, enum casts, revision bump, audit_logs, and registered outbox events', async () => {
+    const readRepo = new ManagerFinanceRenewalsReadRepository();
+    const repo = new ManagerFinanceRenewalsRepository();
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, shift_id: null, plan_id: PLAN_ID, seat_id: SEAT_ID, expiry_date: '2026-12-25', currency: 'INR' }];
+        }
+        if (sql.includes('FROM public.admin_membership_plans')) {
+          return [{ id: PLAN_ID, price_minor_text: '120000', duration_days: 30, currency: 'INR' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em, transaction: async <T>(fn: (tx: EntityManager) => Promise<T>) => fn(em) } as unknown as DataSource;
+    const service = new ManagerFinanceRenewalsService(ds, readRepo, repo);
+
+    const res = await service.renewMember(LIB_ID, MEMBER_ID, { amountPaidMinor: 100000, discountMinor: 10000, paymentMode: 'BANK_TRANSFER' as 'BANK' }, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID });
+    assert.equal(res.data.newExpiryDate, '2027-01-24');
+    assert.equal(res.data.dueFeeMinor, 10000);
+    assert.match(res.data.receiptNumber, /^RCP-REN-20261221-[0-9A-F]{6}$/);
+
+    const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
+    assert.equal(payInsert?.params?.[8], 'BANK');
+    assert.equal(payInsert?.params?.[9], ACTOR_ID);
+
+    const outboxEvents = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params?.[2]);
+    assert.deepEqual(outboxEvents, [MANAGER_RENEWALS_EVENTS.SUBSCRIPTION_RENEWED, MANAGER_RENEWALS_EVENTS.PAYMENT_CREATED]);
+    assert.equal(calls.some((c) => c.sql.includes('CURRENT_DATE')), false);
+
+    await assert.rejects(() => service.renewMember(LIB_ID, MEMBER_ID, { amountPaidMinor: 1000, paymentMode: 'UPI' }, { actorBranchId: OTHER_BRANCH_ID }), ManagerFinanceRenewalsForbiddenException);
   });
 
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerFinanceRenewalsValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_RENEWALS_VALIDATION_FAILED');
+  it('releases seats using EXPIRED/FREE (never ghost RELEASED), truncates reminder title<=160, and emits NOTIFICATION_CREATED', async () => {
+    const readRepo = new ManagerFinanceRenewalsReadRepository();
+    const repo = new ManagerFinanceRenewalsRepository();
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const longName = 'A'.repeat(200);
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, seat_id: SEAT_ID, shift_id: null, plan_id: PLAN_ID, expiry_date: '2026-12-10', currency: 'INR' }];
+        }
+        if (sql.includes('FROM public.admin_members')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, name: longName, expiry_date: '2026-12-10' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em, transaction: async <T>(fn: (tx: EntityManager) => Promise<T>) => fn(em) } as unknown as DataSource;
+    const service = new ManagerFinanceRenewalsService(ds, readRepo, repo);
 
-    const notFoundErr = new ManagerFinanceRenewalsNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_RENEWALS_NOT_FOUND');
+    await service.releaseSeat(LIB_ID, MEMBER_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID });
+    assert.equal(calls.some((c) => c.sql.includes("'RELEASED'")), false);
+    assert.ok(calls.some((c) => c.sql.includes("'EXPIRED'::public.admin_members_status_enum")));
+    assert.ok(calls.some((c) => c.sql.includes("'FREE'::public.admin_seats_status_enum")));
 
-    const dbErr = new ManagerFinanceRenewalsDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_RENEWALS_DB_UNAVAILABLE');
+    await service.sendReminder(LIB_ID, MEMBER_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID });
+    const notifInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_notifications'));
+    assert.equal(String(notifInsert?.params?.[3]).length, 160);
+    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params?.[2] === MANAGER_RENEWALS_EVENTS.NOTIFICATION_CREATED));
 
-    const txErr = new ManagerFinanceRenewalsTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_RENEWALS_TX_FAILED');
+    const autoRes = await service.autoReleaseSeats(LIB_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID });
+    assert.equal(autoRes.data.releasedCount, 1);
+    assert.ok(calls.some((c) => c.sql.includes('AND branch_id = $4::uuid') && c.params?.[3] === BRANCH_ID));
   });
 
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'renewals-controllers/manager-finance-renewals-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'renewals-controllers/manager-finance-renewals-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'renewals-dto/manager-finance-renewals.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'renewals-repositories/manager-finance-renewals.repository.ts'),
-      'utf8',
-    );
+  it('returns totalPages=0 PaginationMeta, formula-safe CSV, and typed DB errors', async () => {
+    const readRepo = new ManagerFinanceRenewalsReadRepository();
+    const repo = new ManagerFinanceRenewalsRepository();
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('COUNT(*)::int')) return [{ total: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em } as unknown as DataSource;
+    const service = new ManagerFinanceRenewalsService(ds, readRepo, repo);
 
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
+    const list = await service.listRenewals(LIB_ID, { page: 1, limit: 25, branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
+    assert.equal(list.meta?.totalPages, 0);
+    const csv = await service.exportCsv(LIB_ID, { page: 1, limit: 25, branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
+    assert.equal(csv.data.filename, 'manager-renewals-2026-12-21.csv');
 
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
-    assert.match(dtoSrc, /@Max\(1000000000\)/);
-    assert.match(dtoSrc, /@MaxLength\(255\)/);
-
-    assert.match(repoSrc, /p\.library_id = m\.library_id/);
-    assert.match(repoSrc, /sh\.library_id = m\.library_id/);
-    assert.match(repoSrc, /s\.library_id = m\.library_id/);
-    assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
-    assert.match(repoSrc, /FOR UPDATE/);
-    assert.doesNotMatch(repoSrc, /Math\.random/);
+    await assert.rejects(() => new ManagerFinanceRenewalsService(undefined, readRepo, repo).listRenewals(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceRenewalsDatabaseUnavailableException);
+    const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;
+    await assert.rejects(() => new ManagerFinanceRenewalsService(errDs, readRepo, repo).listRenewals(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceRenewalsTransactionFailedException);
   });
 });

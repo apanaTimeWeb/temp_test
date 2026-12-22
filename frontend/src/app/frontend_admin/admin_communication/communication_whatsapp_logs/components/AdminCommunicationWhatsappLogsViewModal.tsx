@@ -1,6 +1,6 @@
 'use client';
 
-import { ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/config/admin_communication_whatsapp_logs.url_config';
+import { ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/constants/admin_communication_whatsapp_logs.constants';
 import type { AdminCommunicationWhatsappLog } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/types/AdminCommunicationWhatsappLogsTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -25,10 +25,12 @@ const WHATSAPP_TYPE_ICONS: Record<string, string> = {
 };
 
 function getInitials(name: string): string {
-  if (!name) return 'W';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return 'W';
+  const last = parts[parts.length - 1];
+  if (parts.length === 1 || !last) return first.slice(0, 2).toUpperCase();
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }
 
 export function AdminCommunicationWhatsappLogsViewModal({
@@ -45,20 +47,20 @@ export function AdminCommunicationWhatsappLogsViewModal({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="relative w-full max-w-[560px] overflow-hidden rounded-3xl border border-border bg-overlay p-0 shadow-dialog text-text-primary">
-        <div className="bg-success px-5 py-4 text-on-primary flex items-center justify-between shadow-md">
+      <DialogContent className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-border bg-overlay p-0 shadow-dialog text-text-primary">
+        <div className="bg-success px-5 py-4 text-on-success flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-card border border-border text-text-primary font-bold text-sm shadow-inner shrink-0">
               {getInitials(viewLog.student)}
             </div>
             <div>
-              <DialogTitle className="text-base font-bold text-on-primary tracking-tight flex items-center gap-1.5 leading-none">
+              <DialogTitle className="text-base font-bold text-on-success tracking-tight flex items-center gap-1.5 leading-none">
                 <span>{viewLog.student}</span>
-                <ShieldCheck size={14} className="shrink-0" />
+                <ShieldCheck size={14} className="shrink-0" aria-hidden="true" />
               </DialogTitle>
               <DialogDescription className="sr-only">{t('WHATSAPP_LOG_DETAILS_DESCRIPTION')}</DialogDescription>
-              <div className="mt-1 flex items-center gap-2 text-xs text-on-primary font-mono">
-                <span>+91 {viewLog.phone}</span>
+              <div className="mt-1 flex items-center gap-2 text-xs text-on-success font-mono">
+                <span>{viewLog.phone}</span>
                 {viewLog.branch && (
                   <span className="rounded-full bg-card px-2 py-0.5 font-sans text-xs text-text-primary border border-border">
                     {viewLog.branch}
@@ -72,13 +74,13 @@ export function AdminCommunicationWhatsappLogsViewModal({
             aria-label={t('WHATSAPP_CLOSE_DETAILS_ARIA')}
             data-testid="admin_communication-page-control-004"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-on-primary hover:opacity-80 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-on-success hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} strokeWidth={2.2} />
           </button>
         </div>
 
-        <div className="relative min-h-[220px] max-h-[340px] overflow-y-auto bg-surface p-5 space-y-4">
+        <div className="relative min-h-56 max-h-80 overflow-y-auto bg-surface p-5 space-y-4">
           <div className="relative flex justify-center">
             <span className="rounded-full bg-card px-3.5 py-1 text-xs font-medium text-text-secondary shadow-sm border border-border flex items-center gap-1.5">
               <Calendar size={12} className="text-text-secondary" />
@@ -86,7 +88,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
             </span>
           </div>
 
-          <div className="relative ml-auto max-w-[88%] rounded-2xl rounded-tr-xs bg-success-bg border border-success p-4 text-text-primary shadow-lg space-y-2">
+          <div className="relative ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-success-bg border border-success p-4 text-text-primary shadow-lg space-y-2">
             <div className="whitespace-pre-wrap text-xs leading-relaxed text-text-primary font-sans select-text">
               {viewLog.message}
             </div>
@@ -161,9 +163,9 @@ export function AdminCommunicationWhatsappLogsViewModal({
               <button
                 type="button"
                 onClick={() => onCopy(viewLog.message)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
               >
-                <Copy size={13} />
+                <Copy size={13} aria-hidden="true" />
                 <span>Copy Message Text</span>
               </button>
               {viewLog.status === 'Failed' && (
@@ -171,9 +173,9 @@ export function AdminCommunicationWhatsappLogsViewModal({
                   type="button"
                   data-testid={`admin_communication-modal-retry-${viewLog.id}`}
                   onClick={() => onRetry(viewLog.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
                 >
-                  <RotateCcw size={13} />
+                  <RotateCcw size={13} aria-hidden="true" />
                   <span>Retry Dispatch</span>
                 </button>
               )}
@@ -183,7 +185,7 @@ export function AdminCommunicationWhatsappLogsViewModal({
               data-testid="admin_communication-page-control-008"
               type="button"
               onClick={onClose}
-              className="rounded-xl bg-surface border border-border px-4 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 rounded-xl bg-surface border border-border px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
             >
               {t('BUTTON_CLOSE')}
             </button>

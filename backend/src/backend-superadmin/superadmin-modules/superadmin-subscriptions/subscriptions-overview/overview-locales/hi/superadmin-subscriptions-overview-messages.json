@@ -1,1 +1,9 @@
-{}
+{
+  "SUBSCRIPTIONS.OVERVIEW.LIST_LOADED": "Subscriptions overview list safalta se load hui.",
+  "SUBSCRIPTIONS.OVERVIEW.SUMMARY_LOADED": "Subscriptions summary load ho gayi.",
+  "SUBSCRIPTIONS.OVERVIEW.PLANS_LOADED": "Plans catalog safalta se load hua.",
+  "SUBSCRIPTIONS.OVERVIEW.PROMOTION_VALIDATED": "Promo code safalta se verify hua.",
+  "SUBSCRIPTIONS.OVERVIEW.CREATED": "Subscription safalta se ban gayi.",
+  "SUBSCRIPTIONS.OVERVIEW.UPDATED": "Subscription update ho gayi.",
+  "SUBSCRIPTIONS.OVERVIEW.ACTION_APPLIED": "Subscription action apply ho gaya."
+}

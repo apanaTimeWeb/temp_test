@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.STAFF.VALIDATION_FAILED": "Invalid staff directory input provided.",
+  "ADMIN.STAFF.UNAUTHORIZED": "Authenticated admin actor is required for this action.",
+  "ADMIN.STAFF.NOT_FOUND": "Staff profile or active session not found for this library or branch.",
+  "ADMIN.STAFF.CONFLICT": "A staff profile or platform user with this email or username already exists.",
+  "ADMIN.STAFF.DATABASE_UNAVAILABLE": "Staff directory database connection is currently unavailable.",
+  "ADMIN.STAFF.TRANSACTION_FAILED": "Unable to complete the staff directory operation. Please try again."
+}

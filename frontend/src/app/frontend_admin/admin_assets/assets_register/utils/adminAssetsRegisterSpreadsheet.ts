@@ -1,5 +1,15 @@
 import type { AdminAssetRecord } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+const FORMULA_PREFIX = /^[\u0000-\u0020]*[=+\-@\t\r]/;
+const PLAIN_SIGNED_NUMBER = /^-?\d+(?:\.\d+)?$/;
+
+function neutralizeFormula(value: unknown): string {
+  const text = String(value ?? '');
+  if (typeof value === 'number' && Number.isFinite(value)) return text;
+  if (PLAIN_SIGNED_NUMBER.test(text.trim())) return text;
+  return FORMULA_PREFIX.test(text) ? `'${text}` : text;
+}
 
 export function escapeAssetHtml(value: unknown): string {
   return String(value ?? '')
@@ -8,6 +18,21 @@ export function escapeAssetHtml(value: unknown): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+export function escapeAssetsExcelCell(value: unknown): string {
+  return escapeAssetHtml(neutralizeFormula(value));
+}
+
+export function escapeAssetsCsvCell(value: unknown): string {
+  return `"${neutralizeFormula(value).replaceAll('"', '""')}"`;
+}
+
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function triggerAssetDownload(blob: Blob, filename: string): void {
@@ -27,13 +52,6 @@ const ASSET_HEADERS = [
   'Purchase Cost (INR)', 'Book Value (INR)', 'Status', 'Warranty Expiry',
   'AMC Status', 'AMC Vendor', 'AMC Expiry', 'Serial Number',
 ];
-
-function escapeAssetsCsvCell(value: unknown): string {
-  const text = String(value ?? '');
-  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
-  return `"${safeText.replaceAll('"', '""')}"`;
-}
 
 export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[]): void {
   const rows = filteredRecords.map((r) => [
@@ -55,7 +73,7 @@ export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[]): void 
   const csv = [ASSET_HEADERS.map(escapeAssetsCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerAssetDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-asset-register-audit-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-asset-register-audit-${toLocalCalendarIsoDate()}.csv`,
   );
   toast.success(`Exported ${filteredRecords.length} asset records to CSV`, { id: 'admin-assets-csv-export' });
 }
@@ -78,13 +96,13 @@ export function exportAdminAssetsExcel(filteredRecords: AdminAssetRecord[]): voi
       </style>
     </head>
     <body><table>
-      <thead><tr>${ASSET_HEADERS.map((h) => `<th>${escapeAssetHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeAssetHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${ASSET_HEADERS.map((h) => `<th>${escapeAssetsExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeAssetsExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   triggerAssetDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-asset-register-audit-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-asset-register-audit-${toLocalCalendarIsoDate()}.xls`,
   );
   toast.success(`Exported ${filteredRecords.length} asset records to Excel (.xls)`, { id: 'admin-assets-excel-export' });
 }

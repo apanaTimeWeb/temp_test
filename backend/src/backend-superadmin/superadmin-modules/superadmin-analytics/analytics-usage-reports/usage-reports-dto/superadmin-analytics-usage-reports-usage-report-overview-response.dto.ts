@@ -1,48 +1,46 @@
-// RESPONSIBILITY: OpenAPI response DTO for superadmin usage analytics overview metrics.
+// RESPONSIBILITY: OpenAPI response DTO for superadmin usage analytics overview metrics (Rule 12, Rule 82A, Rule 116).
 // FLOW: SuperadminAnalyticsUsageReportsService -> SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto
 
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
+
+import {
+  UsageReportFilterOptionsDto,
+  UsageReportsKpisDto,
+  UsageReportTableRecordDto,
+  UsageTrendPointDto,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-dto/superadmin-analytics-usage-reports-overview-nested.dto.js';
 
 /**
- * Overview metrics returned for superadmin usage analytics reports.
+ * Overview metrics returned for superadmin usage analytics reports (matches frontend Zod schema 1:1).
  */
 export class SuperadminAnalyticsUsageReportsUsageReportOverviewResponseDto {
-  @ApiProperty({
-    description: 'Total audit/API events recorded in the queried window (default last 30 days).',
-    example: 14250,
-  })
-  totalApiCalls30d!: number;
+  @ApiProperty({ description: 'Total audit/API events recorded in the queried window (default last 30 days).', example: 137 })
+  declare totalApiCalls30d: number;
 
-  @ApiProperty({
-    description: 'Current PostgreSQL database size in gigabytes (rounded to 3 decimal places).',
-    example: 1.425,
-  })
-  totalStorageUsedGb!: number;
+  @ApiProperty({ description: 'Current PostgreSQL database size in GiB (rounded to 3 decimal places).', example: 0.022 })
+  declare totalStorageUsedGb: number;
 
-  @ApiProperty({
-    description: 'ISO-8601 UTC timestamp when the report was generated.',
-    example: '2026-12-13T10:00:00.000Z',
-  })
-  generatedAt!: string;
+  @ApiProperty({ description: 'ISO-8601 UTC timestamp when the report was generated.', format: 'date-time' })
+  declare generatedAt: string;
 
-  @ApiPropertyOptional({ description: 'Frontend UI KPI summary object.' })
-  kpis?: Record<string, unknown>;
+  @ApiProperty({ type: UsageReportsKpisDto })
+  declare kpis: UsageReportsKpisDto;
 
-  @ApiPropertyOptional({ description: 'Time-series usage trends for charts.' })
-  usageTrends?: Array<Record<string, unknown>>;
+  @ApiProperty({ type: [UsageTrendPointDto] })
+  declare usageTrends: UsageTrendPointDto[];
 
-  @ApiPropertyOptional({ description: 'Paginated library usage rows.' })
-  items?: Array<Record<string, unknown>>;
+  @ApiProperty({ type: [UsageReportTableRecordDto] })
+  declare items: UsageReportTableRecordDto[];
 
-  @ApiPropertyOptional({ description: 'Total matching records before pagination.' })
-  totalCount?: number;
+  @ApiProperty({ example: 4 })
+  declare totalCount: number;
 
-  @ApiPropertyOptional({ description: 'Current 1-based page.' })
-  page?: number;
+  @ApiProperty({ example: 1 })
+  declare page: number;
 
-  @ApiPropertyOptional({ description: 'Page size.' })
-  limit?: number;
+  @ApiProperty({ example: 10 })
+  declare limit: number;
 
-  @ApiPropertyOptional({ description: 'Available filter dropdown options.' })
-  filterOptions?: Record<string, unknown>;
+  @ApiProperty({ type: UsageReportFilterOptionsDto })
+  declare filterOptions: UsageReportFilterOptionsDto;
 }

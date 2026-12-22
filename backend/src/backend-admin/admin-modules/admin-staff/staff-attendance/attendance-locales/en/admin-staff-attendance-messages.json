@@ -1,1 +1,10 @@
-{}
+{
+  "ADMIN.STAFF_ATTENDANCE_LISTED": "Staff attendance records fetched successfully.",
+  "ADMIN.STAFF_ATTENDANCE_RECORDED": "Staff attendance recorded successfully.",
+  "ADMIN.STAFF_ATTENDANCE_REGULARIZED": "Staff attendance regularized successfully.",
+  "ADMIN.STAFF_ROSTER_LISTED": "Staff roster slots fetched successfully.",
+  "ADMIN.STAFF_ROSTER_CREATED": "Staff roster slot created successfully.",
+  "ADMIN.STAFF_LEAVES_LISTED": "Staff leave requests fetched successfully.",
+  "ADMIN.STAFF_LEAVE_CREATED": "Staff leave request submitted successfully.",
+  "ADMIN.STAFF_LEAVE_DECIDED": "Staff leave decision saved successfully."
+}

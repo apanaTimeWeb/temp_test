@@ -1,21 +1,52 @@
-// RESPONSIBILITY: Query & Command controllers for manager finance auto-suspend (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceAutoSuspendCommandController -> ManagerFinanceAutoSuspendService -> response envelope
+// RESPONSIBILITY: Thin command controller for member suspension & reinstatement with verified actor context and idempotency (Rule 48, 103).
+// FLOW: HTTP POST -> ManagerFinanceAutoSuspendCommandController -> ManagerFinanceAutoSuspendService -> ApiResponse envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+  SetMetadata,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
 import { MANAGER_AUTO_SUSPEND_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
 import { ManagerAutoSuspendActionDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
+import type { ManagerAutoSuspendActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-types/manager-finance-auto-suspend.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerAutoSuspendActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Auto Suspend')
 @ApiBearerAuth()
@@ -31,12 +62,15 @@ export class ManagerFinanceAutoSuspendCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Suspend a member and apply branch seat-release policy' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Suspended member envelope' })
   suspendMember(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() _dto: ManagerAutoSuspendActionDto,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ManagerAutoSuspendActionDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    return this.service.suspendMember(libraryId, id);
+    return this.service.suspendMember(libraryId, id, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -45,11 +79,14 @@ export class ManagerFinanceAutoSuspendCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Reinstate a suspended member back to ACTIVE status' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Reinstated member envelope' })
   reinstateMember(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() _dto: ManagerAutoSuspendActionDto,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ManagerAutoSuspendActionDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    return this.service.reinstateMember(libraryId, id);
+    return this.service.reinstateMember(libraryId, id, dto, extractVerifiedActor(req));
   }
 }

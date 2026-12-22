@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminSecurityLoginSecurityPagination from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityPagination';
 import { UserX, CheckCircle2, Send } from 'lucide-react';
 import type { LockedAccountRecord } from '@/app/frontend_superadmin/superadmin_security/security_login_security/types/SuperadminSecurityLoginSecurityTypes';
 
@@ -32,11 +32,11 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
   onSendRecoveryLink,
 }: SuperadminSecurityLoginSecurityLockedAccountsTableProps) {
   return (
-    <div className="p-5 sm:p-6 border border-danger bg-surface rounded-2xl shadow-card space-y-4">
+    <div className="p-5 sm:p-6 border border-danger-border bg-surface rounded-2xl shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-xl bg-danger-bg border border-danger text-danger-text shrink-0">
-            <UserX size={18} />
+          <div className="p-2 rounded-xl bg-danger-bg border border-danger-border text-danger-text shrink-0">
+            <UserX size={18} aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-text-primary">
@@ -47,14 +47,14 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-bg border border-danger text-danger-text shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-bg border border-danger-border text-danger-text shrink-0 self-start sm:self-auto">
           {totalItems} Accounts Currently Locked
         </span>
       </div>
 
       {lockedAccounts.length === 0 ? (
         <div className="text-center py-6 text-xs text-text-secondary">
-          <CheckCircle2 size={24} className="mx-auto mb-2 text-success-text" />
+          <CheckCircle2 size={24} className="mx-auto mb-2 text-success-text" aria-hidden="true" />
           No accounts currently locked out. All administrator logins operating normally.
         </div>
       ) : (
@@ -63,13 +63,13 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             <table className="w-full text-left text-xs text-text-primary">
               <thead className="bg-card text-text-secondary font-semibold uppercase tracking-wider border-b border-border whitespace-nowrap">
                 <tr>
-                  <th className="py-2.5 px-3">Locked Account</th>
-                  <th className="py-2.5 px-3">Role</th>
-                  <th className="py-2.5 px-3">Failed Attempts</th>
-                  <th className="py-2.5 px-3">Locked At</th>
-                  <th className="py-2.5 px-3">Trigger IP</th>
-                  <th className="py-2.5 px-3">Reason</th>
-                  <th className="py-2.5 px-3 text-right">Recovery Actions</th>
+                  <th scope="col" className="py-2.5 px-3">Locked Account</th>
+                  <th scope="col" className="py-2.5 px-3">Role</th>
+                  <th scope="col" className="py-2.5 px-3">Failed Attempts</th>
+                  <th scope="col" className="py-2.5 px-3">Locked At</th>
+                  <th scope="col" className="py-2.5 px-3">Trigger IP</th>
+                  <th scope="col" className="py-2.5 px-3">Reason</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Recovery Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border font-mono">
@@ -94,7 +94,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
                             type="button"
                             disabled={isUnlocking || isSending}
                             onClick={() => onUnlockAccount(acc.id, acc.email)}
-                            className="px-3 py-1 rounded-lg border border-success bg-success-bg hover:opacity-90 text-xs font-semibold text-success-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                            className="px-3 py-1 rounded-lg border border-success-border bg-success-bg hover:opacity-90 text-xs font-semibold text-success-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                           >
                             {isUnlocking ? 'Unlocking...' : 'Unlock'}
                           </button>
@@ -102,9 +102,9 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
                             type="button"
                             disabled={isUnlocking || isSending}
                             onClick={() => onSendRecoveryLink(acc.id, acc.email)}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border bg-primary-subtle hover:opacity-90 text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border bg-primary-subtle hover:opacity-90 text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                           >
-                            <Send size={11} />
+                            <Send size={11} aria-hidden="true" />
                             <span>{isSending ? 'Sending...' : 'Send Link'}</span>
                           </button>
                         </div>
@@ -115,7 +115,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
               </tbody>
             </table>
           </div>
-          <SuperadminTablePagination
+          <SuperadminSecurityLoginSecurityPagination
             page={Math.max(0, page - 1)}
             pageSize={pageSize}
             totalItems={totalItems}

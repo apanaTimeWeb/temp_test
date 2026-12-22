@@ -31,6 +31,7 @@ import { CoreIdentityAddUserLockAndSessionIndex1796479600011 } from '@/core/iden
 import { CoreAuditAddQueryIndexes1796479600012 } from '@/core/audit/migrations/master/1796479600012-CoreAudit-AddQueryIndexes.js';
 import { CoreEventInfrastructureAddOutboxPollIndex1796479600013 } from '@/core/event-infrastructure/migrations/master/1796479600013-CoreEventInfrastructure-AddOutboxPollIndex.js';
 import { CoreIdempotencyAddExpiryIndex1796479600014 } from '@/core/idempotency/migrations/master/1796479600014-CoreIdempotency-AddExpiryIndex.js';
+import { CoreIdempotencyAllowAnonymousActor1796600000060 } from '@/core/idempotency/migrations/master/1796600000060-CoreIdempotency-AllowAnonymousActor.js';
 
 export const MASTER_CORE_ENTITIES = [
   CoreUsersEntity,
@@ -66,4 +67,5 @@ export const MASTER_CORE_MIGRATIONS = [
   CoreAuditAddQueryIndexes1796479600012,
   CoreEventInfrastructureAddOutboxPollIndex1796479600013,
   CoreIdempotencyAddExpiryIndex1796479600014,
+  CoreIdempotencyAllowAnonymousActor1796600000060,
 ];

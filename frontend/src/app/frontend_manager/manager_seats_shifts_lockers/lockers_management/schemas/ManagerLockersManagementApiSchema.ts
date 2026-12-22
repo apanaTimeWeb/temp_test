@@ -42,3 +42,16 @@ export const ManagerLockersManagementMemberOptionsSchema = z
       plan: String(r.plan ?? 'Active Plan'),
     }));
   });
+
+export const ManagerLockersManagementPolicySchema = z
+  .object({
+    id: z.string(),
+    branchId: z.string().nullable(),
+    source: z.enum(['branch', 'library']),
+    monthlyRentMinor: z.number(),
+    securityDepositMinor: z.number(),
+    lostKeyFeeMinor: z.number(),
+    lateFeePerDayMinor: z.number(),
+    currency: z.string(),
+  })
+  .nullable();

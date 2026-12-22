@@ -168,7 +168,16 @@ import { ManagerMembersGroupAdmissionCreateTable1796600000026 } from '@/backend-
 import { ManagerMembersIdCardGeneratorCreateTable1796600000027 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-migrations/1796600000027-ManagerMembersIdCardGenerator-CreateTable.js';
 import { ManagerSeatsHistoryCreateTable1796600000028 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-migrations/1796600000028-ManagerSeatsHistory-CreateTable.js';
 import { ManagerCoreIdempotencyCreateTable1796600000029 } from '@/backend-manager/manager-core/manager-migrations/1796600000029-ManagerCoreIdempotency-CreateTable.js';
+import { ManagerCoreReconcileFreshSchemaDrift1796600000050 } from '@/backend-manager/manager-core/manager-migrations/1796600000050-ManagerCore-ReconcileFreshSchemaDrift.js';
+import { CoreIdempotencyAllowAnonymousActor1796600000060 } from '@/core/idempotency/migrations/master/1796600000060-CoreIdempotency-AllowAnonymousActor.js';
+import { PublicAuthPasswordRecoveryEnsureDeletedAt1796600000061 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000061-PublicAuthPasswordRecovery-EnsureDeletedAt.js';
+import { SuperadminCommunicationNoticesAddAudienceColumns1796600000062 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000062-SuperadminCommunicationNotices-AddAudienceColumns.js';
+import { AdminSettingsSupportAddAttachmentColumns1796600000063 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000063-AdminSettingsSupport-AddAttachmentColumns.js';
+import { AdminMembersDirectoryAddPhotoColumns1796600000064 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796600000064-AdminMembersDirectory-AddPhotoColumns.js';
+import { ManagerFinanceFinesPaymentsAddPartialStatusEnum1796600000065 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000065-ManagerFinanceFinesPayments-AddPartialStatusEnum.js';
 import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
+import { AdminCoreDropDuplicateIndexes1796600000040 } from '@/backend-admin/admin-core/admin-migrations/1796600000040-AdminCore-DropDuplicateIndexes.js';
+import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin/admin-core/admin-migrations/1796600000041-AdminCore-SyncEnumAndPartialIndexes.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -339,4 +348,13 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   ManagerSeatsHistoryCreateTable1796600000028,
   ManagerCoreIdempotencyCreateTable1796600000029,
   SuperadminBranchesOverviewEnsureStateColumn1796600000030,
+  AdminCoreDropDuplicateIndexes1796600000040,
+  AdminCoreSyncEnumAndPartialIndexes1796600000041,
+  ManagerCoreReconcileFreshSchemaDrift1796600000050,
+  CoreIdempotencyAllowAnonymousActor1796600000060,
+  PublicAuthPasswordRecoveryEnsureDeletedAt1796600000061,
+  SuperadminCommunicationNoticesAddAudienceColumns1796600000062,
+  AdminSettingsSupportAddAttachmentColumns1796600000063,
+  AdminMembersDirectoryAddPhotoColumns1796600000064,
+  ManagerFinanceFinesPaymentsAddPartialStatusEnum1796600000065,
 ] as const;

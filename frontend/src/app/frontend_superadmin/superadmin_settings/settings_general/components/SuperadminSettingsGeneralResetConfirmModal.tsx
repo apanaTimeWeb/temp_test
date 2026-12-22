@@ -3,7 +3,7 @@
  * Responsibility: Modal dialog confirming destructive reset of all Global Settings to canonical platform defaults.
  * Flow: User clicks Reset -> Modal opens -> Double confirmation -> Calls onConfirm.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, RotateCcw, X } from 'lucide-react';
 
 interface SuperadminSettingsGeneralResetConfirmModalProps {
@@ -13,6 +13,8 @@ interface SuperadminSettingsGeneralResetConfirmModalProps {
   isPending: boolean;
 }
 
+const RESET_CONFIRMATION_WORD = 'RESET';
+
 export function SuperadminSettingsGeneralResetConfirmModal({
   isOpen,
   onClose,
@@ -20,11 +22,14 @@ export function SuperadminSettingsGeneralResetConfirmModal({
   isPending,
 }: SuperadminSettingsGeneralResetConfirmModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
-  const confirmBtnRef = useRef<HTMLButtonElement>(null);
+  const confirmInputRef = useRef<HTMLInputElement>(null);
+  const [confirmText, setConfirmText] = useState('');
+  const isConfirmed = confirmText.trim() === RESET_CONFIRMATION_WORD;
 
   useEffect(() => {
     if (isOpen) {
-      confirmBtnRef.current?.focus();
+      setConfirmText('');
+      confirmInputRef.current?.focus();
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onClose();
       };
@@ -41,15 +46,15 @@ export function SuperadminSettingsGeneralResetConfirmModal({
       aria-modal="true"
       aria-labelledby="reset-modal-title"
       aria-describedby="reset-modal-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
     >
       <div
         ref={modalRef}
-        className="rounded-2xl border border-danger bg-card max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
+        className="rounded-2xl border border-danger-border bg-overlay max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
       >
         <div className="flex items-start justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger-text">
+            <div className="p-2.5 rounded-xl bg-danger-bg border border-danger-border text-danger-text">
               <AlertTriangle size={24} aria-hidden="true" />
             </div>
             <div>
@@ -76,6 +81,24 @@ export function SuperadminSettingsGeneralResetConfirmModal({
           This will revert all global setting categories (including Platform info, Branch defaults, MFA policy, Upload caps, and Retention periods) back to system factory defaults.
         </p>
 
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="reset-confirm-phrase" className="text-xs font-semibold text-text-primary">
+            Type <span className="font-mono text-danger-text">{RESET_CONFIRMATION_WORD}</span> to confirm
+          </label>
+          <input
+            ref={confirmInputRef}
+            id="reset-confirm-phrase"
+            type="text"
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            placeholder={RESET_CONFIRMATION_WORD}
+            disabled={isPending}
+            autoComplete="off"
+            data-testid="settings-reset-modal-input"
+            className="w-full rounded-xl border border-border-input bg-input px-3 py-2 text-body text-text-primary placeholder:text-text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          />
+        </div>
+
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
@@ -86,11 +109,13 @@ export function SuperadminSettingsGeneralResetConfirmModal({
             Cancel
           </button>
           <button
-            ref={confirmBtnRef}
             type="button"
-            onClick={onConfirm}
-            disabled={isPending}
-            className="px-4 py-2 rounded-xl border border-danger bg-danger hover:bg-danger text-xs font-bold text-on-danger shadow-card inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
+            onClick={() => {
+              if (!isConfirmed) return;
+              onConfirm();
+            }}
+            disabled={isPending || !isConfirmed}
+            className="px-4 py-2 rounded-xl border border-danger-border bg-danger hover:bg-danger text-xs font-bold text-on-danger shadow-card inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="settings-reset-modal-confirm-btn"
           >
             <RotateCcw size={14} className={isPending ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />

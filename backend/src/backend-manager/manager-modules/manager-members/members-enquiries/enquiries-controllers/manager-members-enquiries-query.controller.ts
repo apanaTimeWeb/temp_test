@@ -1,21 +1,40 @@
-// RESPONSIBILITY: Query controller for manager CRM enquiries (Rule 48).
-// FLOW: HTTP request -> ManagerMembersEnquiriesQueryController -> ManagerMembersEnquiriesService -> response envelope
+// RESPONSIBILITY: Thin query controller for CRM enquiries with actor scope, Swagger, and envelope RAG.
+// FLOW: HTTP GET -> ManagerMembersEnquiriesQueryController -> ManagerMembersEnquiriesService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerMembersEnquiriesListToRag } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-mappers/manager-members-enquiries-rag.mapper.js';
 import { MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import { ManagerEnquiriesListQueryDto } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
+import { mapManagerMembersEnquiriesListToRag } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-mappers/manager-members-enquiries-rag.mapper.js';
 import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
+import type { ManagerEnquiryActorContext } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-types/manager-members-enquiries.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerEnquiryActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Members - Enquiries')
 @ApiBearerAuth()
@@ -29,13 +48,15 @@ export class ManagerMembersEnquiriesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List CRM enquiries with follow-up history' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated enquiries envelope (or PII-stripped RAG projection)' })
   async listEnquiries(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerEnquiriesListQueryDto,
-  ): Promise<ApiSuccess<ManagerEnquiryDomain[]>> {
-    const result = await this.service.listEnquiries(libraryId, query);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerEnquiryDomain[]> | unknown> {
+    const result = await this.service.listEnquiries(libraryId, query, extractVerifiedActor(req));
     if (query.format === 'rag') {
-      return mapManagerMembersEnquiriesListToRag(result) as ApiSuccess<ManagerEnquiryDomain[]>;
+      return mapManagerMembersEnquiriesListToRag(result);
     }
     return result;
   }
@@ -44,20 +65,25 @@ export class ManagerMembersEnquiriesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get active branch context for CRM enquiry creation' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Scoped branch context envelope' })
   getBranchContext(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ branchId: string | null }>> {
-    return this.service.getBranchContext(libraryId);
+    return this.service.getBranchContext(libraryId, extractVerifiedActor(req));
   }
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get single CRM enquiry detail with follow-ups' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Enquiry detail envelope' })
   getEnquiryById(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    return this.service.getEnquiryById(libraryId, id);
+    return this.service.getEnquiryById(libraryId, id, extractVerifiedActor(req));
   }
 }

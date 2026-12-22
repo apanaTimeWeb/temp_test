@@ -1,1 +1,8 @@
-{}
+{
+  "messages.admin_accounting_expenses.categoriesListed": "Expense categories ki list mil gayi.",
+  "messages.admin_accounting_expenses.listed": "Expenses ki list safaltapoorvak mil gayi.",
+  "messages.admin_accounting_expenses.created": "Expense safaltapoorvak record ho gaya.",
+  "messages.admin_accounting_expenses.retrieved": "Expense record ki detail mil gayi.",
+  "messages.admin_accounting_expenses.updated": "Expense approval status update ho gaya.",
+  "messages.admin_accounting_expenses.deleted": "Expense record delete ho gaya."
+}

@@ -1,3 +1,5 @@
+// RESPONSIBILITY: Domain TypeScript types for manager monthly attendance history.
+
 import type { ManagerAttendanceMonthlyHistorySearchParams } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryMainTypes';
 
 export type Student = {
@@ -18,6 +20,8 @@ export type Student = {
 };
 
 export type AttendanceMonthlyHistoryMonthStatus = 'present' | 'absent' | 'late' | 'holiday';
+
+export type AttendanceMonthlyHistoryStatusFilter = 'all' | 'present' | 'absent' | 'late';
 
 export interface AttendanceMonthlyHistoryDayRecord {
   dayNumber: number;
@@ -49,6 +53,30 @@ export interface StudentMonthlyAttendanceSummary {
   totalStudyHours: number;
   dailyLogs: AttendanceMonthlyHistoryDayRecord[];
 }
+
+export interface ManagerAttendanceMonthlyHistoryQueryParams {
+  month?: string;
+  branchId?: string;
+  memberId?: string;
+  smartId?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ManagerAttendanceMonthlyHistoryCsvExport {
+  filename: string;
+  csv: string;
+  count: number;
+}
+
+export type ManagerAttendanceMonthlyHistoryErrorKey =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'RATE_LIMITED'
+  | 'SERVER_ERROR'
+  | 'EXPORT_FAILED'
+  | 'LOAD_FAILED';
 
 export type ManagerAttendanceMonthlyHistoryPageProps = {
   searchParams?: Promise<ManagerAttendanceMonthlyHistorySearchParams>;

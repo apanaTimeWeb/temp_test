@@ -3,6 +3,7 @@
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { formatAlumniInr, getDepositSettlementFinanceUrl } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { AlertTriangle, Award, Briefcase, Calendar, CheckCircle2, Clock, ExternalLink, GraduationCap, Phone, Quote, ShieldCheck, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export function ManagerMembersAlumniTableRow({
   alumnus,
@@ -11,28 +12,29 @@ export function ManagerMembersAlumniTableRow({
   alumnus: MembersAlumniRow;
   onDeleteAlumni?: (id: string) => void;
 }) {
+  const tManagerUi = useTranslations('manager.manager_alumni.ui');
   const cleanPhone = alumnus.phone.replace(/\D/g, '');
   const formattedPhone = cleanPhone.length === 10 ? `+91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}` : alumnus.phone;
 
   return (
     <tr className="border-b border-border last:border-0 hover:bg-surface-hover motion-safe:transition-colors">
-      <td className="py-3 px-4 font-mono font-bold text-primary text-xs align-middle whitespace-nowrap">{alumnus.id}</td>
-      <td className="py-3 px-4 font-semibold text-primary text-xs align-middle whitespace-nowrap">{alumnus.name}</td>
+      <td className="py-3 px-4 font-mono font-bold text-primary-text text-xs align-middle whitespace-nowrap">{alumnus.id}</td>
+      <td className="py-3 px-4 font-semibold text-text-primary text-xs align-middle whitespace-nowrap">{alumnus.name}</td>
       <td className="py-3 px-4 font-mono text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
-          <Phone size={13} className="text-info shrink-0" />
+          <Phone size={13} className="text-info-text shrink-0" aria-hidden="true" />
           <span>{formattedPhone}</span>
         </span>
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap">
         <div className="flex flex-col gap-0.5">
-          <span className="font-semibold text-success text-xs inline-flex items-center gap-1.5">
-            <Award size={13} className="text-success shrink-0" />
+          <span className="font-semibold text-success-text text-xs inline-flex items-center gap-1.5">
+            <Award size={13} className="text-success-text shrink-0" aria-hidden="true" />
             <span>{alumnus.exam}</span>
           </span>
           {alumnus.designation ? (
-            <span className="text-micro text-text-secondary inline-flex items-center gap-1">
-              <Briefcase size={12} className="text-info shrink-0" />
+            <span className="text-[11px] text-text-secondary inline-flex items-center gap-1">
+              <Briefcase size={12} className="text-info-text shrink-0" aria-hidden="true" />
               <span>{alumnus.designation}</span>
             </span>
           ) : null}
@@ -40,66 +42,66 @@ export function ManagerMembersAlumniTableRow({
       </td>
       <td className="py-3 px-4 text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
-          <Calendar size={13} className="text-primary shrink-0" />
+          <Calendar size={13} className="text-primary-text shrink-0" aria-hidden="true" />
           <span>{alumnus.leftDate}</span>
         </span>
       </td>
       <td className="py-3 px-4 text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
-          <Clock size={13} className="text-warning shrink-0" />
+          <Clock size={13} className="text-warning-text shrink-0" aria-hidden="true" />
           <span>{alumnus.duration}</span>
         </span>
       </td>
       <td className="py-3 px-4 align-middle max-w-[200px] lg:max-w-[260px]">
         {alumnus.testimonial ? (
           <div className="flex items-start gap-1.5 text-xs text-text-secondary italic" title={alumnus.testimonial}>
-            <Quote size={13} className="text-primary shrink-0 mt-0.5" />
+            <Quote size={13} className="text-primary-text shrink-0 mt-0.5" aria-hidden="true" />
             <span className="line-clamp-2 leading-relaxed">{alumnus.testimonial}</span>
           </div>
         ) : (
-          <span className="text-xs text-text-secondary opacity-40">—</span>
+          <span className="text-xs text-text-secondary opacity-60">—</span>
         )}
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap" data-testid={`alumni-deposit-clearance-${alumnus.id}`}>
         {alumnus.depositSettlementStatus === 'Held' ? (
           <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
-              <AlertTriangle size={12} className="shrink-0 text-warning" />
-              <span>{`Held ${formatAlumniInr(alumnus.depositAmount || 500)}`}</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
+              <AlertTriangle size={12} className="shrink-0 text-warning-text" aria-hidden="true" />
+              <span>{alumnus.depositAmount ? tManagerUi('deposit_held_badge', { amount: formatAlumniInr(alumnus.depositAmount) }) : 'Deposit Held'}</span>
             </span>
             <a
               href={getDepositSettlementFinanceUrl(alumnus.name, alumnus.phone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-micro font-semibold text-warning hover:opacity-80 hover:underline px-2 py-0.5 rounded-lg bg-warning-bg border border-warning motion-safe:transition-colors"
-              title={`Settle security deposit for ${alumnus.name} in Finance Security Deposits desk`}
+              className="inline-flex min-h-11 items-center gap-1 text-[11px] font-semibold text-warning-text hover:opacity-80 hover:underline px-2.5 py-1 rounded-lg bg-warning-bg border border-warning motion-safe:transition-colors"
+              title={tManagerUi('settle_deposit_link_title', { name: alumnus.name })}
             >
-              <span>Settle</span>
-              <ExternalLink size={10} />
+              <span>{tManagerUi('settle_label')}</span>
+              <ExternalLink size={11} aria-hidden="true" />
             </a>
           </div>
         ) : alumnus.depositSettlementStatus === 'Refunded' ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
-            <CheckCircle2 size={12} className="shrink-0 text-success" />
-            <span>{`Refunded ${alumnus.depositAmount ? formatAlumniInr(alumnus.depositAmount) : ''}`}</span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+            <CheckCircle2 size={12} className="shrink-0 text-success-text" aria-hidden="true" />
+            <span>{tManagerUi('deposit_refunded_badge', { amount: alumnus.depositAmount ? formatAlumniInr(alumnus.depositAmount) : '' })}</span>
           </span>
         ) : alumnus.depositSettlementStatus === 'Settled' ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
-            <CheckCircle2 size={12} className="shrink-0 text-success" />
-            <span>Settled</span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+            <CheckCircle2 size={12} className="shrink-0 text-success-text" aria-hidden="true" />
+            <span>{tManagerUi('deposit_settled_badge')}</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs text-text-secondary opacity-70">
-            <ShieldCheck size={13} className="shrink-0 text-success" />
-            <span>Cleared</span>
+          <span className="inline-flex items-center gap-1 text-xs text-text-secondary">
+            <ShieldCheck size={13} className="shrink-0 text-success-text" aria-hidden="true" />
+            <span>{tManagerUi('deposit_cleared_badge')}</span>
           </span>
         )}
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${alumnus.currentStatus === 'Cleared Exam' ? 'bg-success-bg text-success' : alumnus.currentStatus === 'Employed' ? 'bg-info-bg text-info' : 'bg-warning-bg text-warning'}`}>
-          {alumnus.currentStatus === 'Cleared Exam' && <CheckCircle2 size={13} className="shrink-0 text-success" />}
-          {alumnus.currentStatus === 'Employed' && <Briefcase size={13} className="shrink-0 text-info" />}
-          {alumnus.currentStatus === 'Higher Studies' && <GraduationCap size={13} className="shrink-0 text-warning" />}
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${alumnus.currentStatus === 'Cleared Exam' ? 'bg-success-bg text-success-text' : alumnus.currentStatus === 'Employed' ? 'bg-info-bg text-info-text' : 'bg-warning-bg text-warning-text'}`}>
+          {alumnus.currentStatus === 'Cleared Exam' && <CheckCircle2 size={13} className="shrink-0 text-success-text" aria-hidden="true" />}
+          {alumnus.currentStatus === 'Employed' && <Briefcase size={13} className="shrink-0 text-info-text" aria-hidden="true" />}
+          {alumnus.currentStatus === 'Higher Studies' && <GraduationCap size={13} className="shrink-0 text-warning-text" aria-hidden="true" />}
           <span>{alumnus.currentStatus}</span>
         </span>
       </td>
@@ -108,11 +110,11 @@ export function ManagerMembersAlumniTableRow({
           <button
             type="button"
             onClick={() => onDeleteAlumni(alumnus.id)}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg border border-border text-danger hover:border-danger hover:bg-danger-bg motion-safe:transition-colors"
-            title={`Remove ${alumnus.name} from directory`}
-            aria-label={`Remove ${alumnus.name}`}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-danger-text hover:border-danger hover:bg-danger-bg motion-safe:transition-colors"
+            title={tManagerUi('remove_alumni_title', { name: alumnus.name })}
+            aria-label={tManagerUi('remove_alumni_title', { name: alumnus.name })}
           >
-            <Trash2 size={15} className="shrink-0 text-danger" />
+            <Trash2 size={15} className="shrink-0 text-danger-text" aria-hidden="true" />
           </button>
         )}
       </td>

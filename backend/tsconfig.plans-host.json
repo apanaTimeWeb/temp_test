@@ -227,6 +227,8 @@
     "src/core/identity/guards/core-platform-jwt.guard.ts",
     "src/app.module.ts",
     "src/core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts",
+    "src/core/event-infrastructure/repositories/core-superadmin-domain-dispatch.repository.ts",
+    "src/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.ts",
     "src/core/host/config/core-plans-host.config.ts",
     "src/core/host/controllers/core-host-health.controller.ts",
     "src/core/host/services/core-host-readiness.service.ts",

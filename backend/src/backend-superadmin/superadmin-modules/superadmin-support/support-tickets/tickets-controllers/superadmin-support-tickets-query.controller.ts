@@ -2,38 +2,51 @@
 // FLOW: HTTP GET -> SuperadminSupportTicketsQueryController -> SuperadminSupportTicketsService -> PostgreSQL
 
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, Query, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpStatus,
+  Query,
+  UseFilters,
+  UseGuards,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
+import { SUPERADMIN_SUPPORT_TICKETS_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-constants/superadmin-support-tickets-constants.js';
 import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminResponseInterceptor)
 @UseFilters(CoreApiExceptionFilter)
 @ApiBearerAuth()
 @ApiTags('Superadmin - support-tickets')
-@Controller(['superadmin/support/tickets', 'api/v1/superadmin/support/tickets'])
+@Controller([SUPERADMIN_SUPPORT_TICKETS_ROUTE_PREFIX, `api/v1/${SUPERADMIN_SUPPORT_TICKETS_ROUTE_PREFIX}`])
 export class SuperadminSupportTicketsQueryController {
   constructor(private readonly service: SuperadminSupportTicketsService) {}
 
   @ApiOperation({ summary: 'List support tickets with filtering and pagination' })
-  @ApiQuery({ name: 'status', required: false })
-  @ApiQuery({ name: 'priority', required: false })
-  @ApiQuery({ name: 'category', required: false })
-  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'priority', required: false, type: String })
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
-  @ApiResponse({ status: 200, description: 'Tickets returned.' })
-  @ApiResponse({ status: 400, description: 'Invalid query parameters.' })
-  @ApiResponse({ status: 401, description: 'Unauthorized.' })
-  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Tickets returned.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Persistence error.' })
   @Get()
   list(
     @Query('status') status?: string,
@@ -50,8 +63,8 @@ export class SuperadminSupportTicketsQueryController {
         priority,
         category,
         search,
-        ...(page ? { page: Number(page) } : {}),
-        ...(limit ? { limit: Number(limit) } : {}),
+        ...(page !== undefined && page.trim() !== '' ? { page: Number(page) } : {}),
+        ...(limit !== undefined && limit.trim() !== '' ? { limit: Number(limit) } : {}),
       },
       format === 'rag' ? 'rag' : 'json',
     );

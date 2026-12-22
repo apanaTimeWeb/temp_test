@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Display usage tracking, quota monitoring, and delivery rate analytics across Email, SMS, and WhatsApp with Cyber-Luxury styling.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> UsageView -> charts & quota meters.
 
+import { useTranslations } from 'next-intl';
 import {
   BarChart3,
   Mail,
@@ -13,18 +14,19 @@ import {
 import { useSuperadminUsageAnalyticsQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
 
 export function SuperadminCommunicationNotificationCenterUsageView() {
+  const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   const { data: usage, isLoading, isError, refetch } = useSuperadminUsageAnalyticsQuery();
 
   if (isError) {
     return (
       <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
-        <p className="text-sm font-semibold text-danger-text">Failed to load usage and quota analytics</p>
+        <p className="text-sm font-semibold text-danger-text">{t('USAGE_LOAD_ERROR')}</p>
         <button
           type="button"
           onClick={() => refetch()}
           className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
-          Retry Fetch
+          {t('LOGS_RETRY_FETCH')}
         </button>
       </div>
     );
@@ -33,8 +35,8 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
   if (isLoading || !usage) {
     return (
       <div className="p-8 rounded-2xl bg-card border border-border flex items-center justify-center text-text-secondary text-sm shadow-card">
-        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" />
-        <span>Loading usage and quota analytics…</span>
+        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" aria-hidden="true" />
+        <span>{t('USAGE_LOADING')}</span>
       </div>
     );
   }
@@ -159,12 +161,12 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-border bg-card text-xs text-text-secondary uppercase tracking-wider font-bold whitespace-nowrap">
               <tr>
-                <th className="px-3.5 py-2.5">Date</th>
-                <th className="px-3.5 py-2.5">Email</th>
-                <th className="px-3.5 py-2.5">SMS</th>
-                <th className="px-3.5 py-2.5">WhatsApp</th>
-                <th className="px-3.5 py-2.5">Daily Total</th>
-                <th className="px-3.5 py-2.5 text-right">Failures</th>
+                <th scope="col" className="px-3.5 py-2.5">{t('USAGE_COL_DATE')}</th>
+                <th scope="col" className="px-3.5 py-2.5">{t('USAGE_COL_EMAIL')}</th>
+                <th scope="col" className="px-3.5 py-2.5">{t('USAGE_COL_SMS')}</th>
+                <th scope="col" className="px-3.5 py-2.5">{t('USAGE_COL_WHATSAPP')}</th>
+                <th scope="col" className="px-3.5 py-2.5">{t('USAGE_COL_TOTAL')}</th>
+                <th scope="col" className="px-3.5 py-2.5 text-right">{t('USAGE_COL_FAILURES')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

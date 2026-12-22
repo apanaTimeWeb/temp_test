@@ -2,12 +2,21 @@
 
 ## 1. Allowed Writable Scope
 - This sub-module directory ONLY: `backend/src/backend-manager/manager-modules/manager-finance/finance-collect-fee/**`
-- Strictly prohibited from creating or modifying files outside this folder.
+- Strictly prohibited from importing sibling sub-modules or modifying unrelated files outside this folder.
 
-## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+## 2. Consumed Core Contracts (Budget = 7 / 7)
+- Declared in `contracts/required-core-contracts.json` (`offlineTestable: true`, `mockCatalogImplemented: true`):
+  1. `JwtAuthGuard`
+  2. `RolesGuard`
+  3. `Roles`
+  4. `ManagerTenantId`
+  5. `IdempotencyInterceptor`
+  6. `PaginationQueryDto`
+  7. `buildPaginationMeta`
+- Registered emitted event: `FINANCE.PAYMENT.CREATED` (`src/core/event-registry.constants.ts:223`).
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `collect-fee-tests/fixtures/manager-finance-collect-fee-mock-scenarios.ts`
+## 3. Verification Commands
+- TypeScript check: `npx tsc -p scratch/tsconfig.unit17.json --noEmit`
+- Unit suite: `npx tsx --test collect-fee-tests/unit/manager-finance-collect-fee.spec.ts`
+- Live read-only PG check: `node --env-file=.env --test collect-fee-tests/unit/manager-finance-collect-fee-live-readonly.integration.test.mjs`
+- SQL parity check: `npm run test:sql-parity`

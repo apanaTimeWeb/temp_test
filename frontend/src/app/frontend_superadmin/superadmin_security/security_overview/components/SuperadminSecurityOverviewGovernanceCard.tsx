@@ -72,13 +72,13 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
     <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-bg text-warning-text border border-warning">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-bg text-warning-text border border-warning-border">
             <Shield size={20} />
           </div>
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
               <span>SuperAdmin Governance &amp; Four-Eyes Safeguards</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning-border font-semibold">
                 Controlled Authority Protocol
               </span>
             </h2>
@@ -87,7 +87,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-warning-bg text-warning-text border border-warning shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-warning-bg text-warning-text border border-warning-border shrink-0 self-start sm:self-auto">
           Zero-Lockout Invariant: Enforced
         </span>
       </div>
@@ -153,7 +153,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
                   <span className="font-mono font-semibold text-text-primary text-xs block truncate">{acc.email}</span>
                   <span className="text-xs text-text-secondary">FP: {acc.keyFingerprint}</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success-border shrink-0">
                   {acc.status}
                 </span>
               </div>
@@ -169,7 +169,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
           </span>
 
           {adminsError && (
-            <div role="alert" className="rounded-lg border border-danger bg-danger-bg px-2.5 py-1.5 text-xs text-danger-text">
+            <div role="alert" className="rounded-lg border border-danger-border bg-danger-bg px-2.5 py-1.5 text-xs text-danger-text">
               {adminsError}
             </div>
           )}
@@ -219,7 +219,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
                 type="checkbox"
                 checked={isReadOnly}
                 onChange={(e) => setIsReadOnly(e.target.checked)}
-                className="rounded border-border text-primary focus:ring-focus-ring"
+                className="rounded border-border text-primary-text focus:ring-focus-ring"
               />
               <span className="font-semibold text-text-primary">Enforce Read-Only Mode (Recommended)</span>
             </label>
@@ -249,9 +249,9 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             <button
               type="submit"
               disabled={isStartingSession || isLoadingAdmins || !impersonateTarget}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs shadow-card motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <Eye size={13} />
+              <Eye size={13} aria-hidden="true" />
               <span>{isStartingSession ? 'Authorizing Session...' : 'Start Impersonation Session'}</span>
             </button>
           </div>

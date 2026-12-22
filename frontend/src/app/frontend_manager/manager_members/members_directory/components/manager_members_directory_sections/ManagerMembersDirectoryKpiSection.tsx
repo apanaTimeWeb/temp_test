@@ -1,4 +1,4 @@
-﻿// RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryKpiSectionProps, ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { UserCheck,UserMinus,Users,UserX } from 'lucide-react';
@@ -124,12 +124,12 @@ export function ManagerMembersDirectoryKpiSection({
                   {kpi.label}
                 </span>
                 {isSelected && (
-                  <span className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>
+                  <span className={`text-xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>
                     Active
                   </span>
                 )}
               </div>
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
                 <kpi.icon size={18} />
               </div>
             </div>
@@ -142,7 +142,7 @@ export function ManagerMembersDirectoryKpiSection({
                 >
                   {kpi.value}
                 </span>
-                <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>
+                <span className={`text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>
                   {kpi.badge}
                 </span>
               </div>

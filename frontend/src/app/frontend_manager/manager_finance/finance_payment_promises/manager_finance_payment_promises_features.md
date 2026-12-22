@@ -1,269 +1,62 @@
 ---
-feature: "manager_finance_payment_promises"
-owner_role: "manager"
-module_version: 1
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
-documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+role: manager
+domain: manager_finance
+submodule: finance_payment_promises
+route: /frontend_manager/manager_finance/finance_payment_promises
+namespace: manager.manager_payment_promises
+api_config: config/manager_finance_payment_promises.url_config.ts
+status: source_verified_live_runtime_waived
 ---
-# manager_finance_payment_promises — Feature Contract
 
-## 1. Scope and Non-Scope
+# Manager Finance — Payment Promises (`finance_payment_promises`)
 
-This module is the autonomous primary sidebar owner for **Payment Promises**. Its canonical route is `/frontend_manager/manager_finance/finance_payment_promises`. The module-root `page.tsx` delegates to `ManagerPaymentPromisesMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
+## 1. Purpose
+Tracks student payment commitments (Promises to Pay), due-today/overdue alerts, revisions, mark-paid fulfillment, CSV export, printing, and direct handoff to Fee Collection.
 
-Terminal owner: `finance_payment_promises`. Current physical inventory: 56 files total (49 non-Markdown, 7 Markdown). Components: 3; API implementations: 1; query-key registries: 1; hooks: 5; schemas: 1; tests: 12; mock/fixture/scenario files: 6; host stubs: 1.
+## 2. Entry Points & Routes
+- Primary route: `/frontend_manager/manager_finance/finance_payment_promises` (`page.tsx` → `ManagerFinancePaymentPromisesMain.tsx` → `ManagerFinancePaymentPromisesPage.tsx`).
+- Handoff route: `/frontend_manager/manager_finance/finance_collect_fee` (`COLLECT_FEE_TARGET`) with pre-filled member, smart ID, amount, promise ID, and optional phone query params.
 
-Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
+## 3. Verified Backend Endpoints (Read-Only 1:1 Contract)
+Controller prefix: `api/v1/manager/finance/payment-promises` (`@Roles(MANAGER, BRANCH_MANAGER, ADMIN)`):
+1. `GET /api/v1/manager/finance/payment-promises` — list promises (`ManagerPaymentPromisesQueryDto`).
+2. `GET /api/v1/manager/finance/payment-promises/members` — list branch member candidates for new promises.
+3. `GET /api/v1/manager/finance/payment-promises/export-csv` — export promises CSV payload.
+4. `POST /api/v1/manager/finance/payment-promises` — create promise (`Idempotency-Key` required).
+5. `PATCH /api/v1/manager/finance/payment-promises/:id` — update promise amount/date/notes (`Idempotency-Key` required, UUIDv4 `:id`).
+6. `POST /api/v1/manager/finance/payment-promises/:id/mark-paid` — mark promise fulfilled (`Idempotency-Key` required, UUIDv4 `:id`).
 
-## 2. Screen Inventory
+## 4. API & Query Architecture
+- Centralized URL config: `config/manager_finance_payment_promises.url_config.ts` exports only `MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES` and `MANAGER_FINANCE_PAYMENT_PROMISES_API`.
+- API client: `api/manager_finance_payment_promises.api.ts` uses `@/lib/api` `apiFetch<T>` with Zod boundary validation (`ManagerFinancePaymentPromisesApiSchema.ts`) and discriminated `ApiResponse<T>` error handling.
+- TanStack Query v5 hook: `hooks/useManagerFinancePaymentPromisesData.ts` scopes cache keys by `libraryId`, avoids `keepPreviousData`, logs failures via `logger.warn`, uses localized error codes (`LOAD_FAILED`, `CREATE_FAILED`, `UPDATE_FAILED`, `MARK_PAID_FAILED`), and preserves UUIDv4 `Idempotency-Key` retry reuse across mutations.
 
-- Primary sidebar destination: **Payment Promises**.
-- Canonical entry: `/frontend_manager/manager_finance/finance_payment_promises`.
-- URL builder: `config/manager_finance_payment_promises.url_config.ts` (`MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.root`).
-- Canonical route: `/frontend_manager/manager_finance/finance_payment_promises`.
-- Compatibility: legacy owner roots are not included as active route owners in this release. The active feature implementation is owned by this canonical leaf; callers must use its canonical route.
-- View contract: this module's Main renders its assigned primary view; the canonical sidebar does not route to sibling destinations through this module.
+## 5. Preserved UI Features
+- Header with live status badge, `Export CSV`, `Print / PDF`, `Record Payment Promise`.
+- Critical due-today/overdue alert banner with honest single-popup WhatsApp launcher and `Filter Due Today`.
+- Time horizon filter bar (`All Time`, `Today`, `This Week`, `This Month`, `Custom Range`) with invalid-range validation.
+- 4 KPI cards (`Total Commitments`, `Pending Promises`, `Broken / Overdue`, `Fulfilled Commitments`).
+- Search input (name/Smart ID), status dropdown, Reset button, sortable/paginated table.
+- Row actions: `Collect`, `Mark Paid` (accessible `alertdialog`), `Edit`, `View`.
+- Modals: `AddModal` (searchable member combobox + Zod validation), `EditModal` (`edit` & `details` views + Zod validation).
 
-Current component inventory (source paths):
-- `components/ManagerFinancePaymentPromisesMain.tsx`
-- `components/manager_finance_payment_promises_empty_states/ManagerFinancePaymentPromisesEmptyState.tsx`
-- `components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesPage.tsx`
+## 6. Security, Privacy & Data Integrity
+- No fake phone fallback (`9876543210` removed); WhatsApp launchers validate 10–15 digit numbers and handle blocked popups honestly.
+- No fake multi-popup `setTimeout` bulk WhatsApp loop; opens only the first valid recipient and reports counts honestly.
+- CSV export includes UTF-8 BOM (`\uFEFF`), `manager_payment_promises_` prefix, and formula-injection neutralization (`=+\-@\t\r` prefixed with `'` inside quotes).
+- No raw backend `res.message` or `err.message` leaked to UI.
+- Error boundary logs via `logger.error`.
 
+## 7. Accessibility & Responsive Standards
+- All modals use `z-30`, `bg-page/80`, focus trap + Escape close (`useManagerPaymentPromisesDialogFocus`), `useId()` control bindings, and `min-h-11` action controls.
+- High-contrast semantic foreground tokens (`text-danger-text`, `text-success-text`, `text-warning-text`, `text-primary-text`) across light and dark modes.
+- Mobile-first table horizontal scroll (`overflow-x-auto`) and responsive stacking across filters, banners, KPIs, and modal footers.
 
-## 3. Navigation Contract
+## 8. Localization (EN/HI Parity)
+- Namespace: `manager.manager_payment_promises` in `locales/manager_finance_payment_promises_domain_{en,hi}.json` synced to `src/lib/locales/manager_merged_{en,hi}.json`.
+- Fixed leaked Arabic string in `confirm_leave_with_unsaved_changes` (`hi`).
 
-- **Owning leaf:** `frontend_manager/manager_finance/finance_payment_promises/`.
-- **Canonical route:** `/frontend_manager/manager_finance/finance_payment_promises`.
-- **Canonical URL config:** `frontend_manager/manager_finance/finance_payment_promises/config/manager_finance_payment_promises.url_config.ts`.
-- The role shell is owned by `frontend_manager/manager_navigation/navigation/`; this leaf imports no sibling feature implementation.
-- Cross-feature navigation targets the frozen canonical route for the destination feature. Domain-root pages are redirect-only and do not own feature views.
-- Legacy `/manager/manager_*` paths and aggregate query-view roots are not shipped as active route owners.
-
-## 4. API Contract
-
-- **Canonical service file:** `api/manager_finance_payment_promises.api.ts`.
-- **Observed contract status:** `MANAGER_PAYMENT_PROMISES_API_CONTRACT_STATUS = 'CONTRACT_NOT_FOUND_IN_WEB_ZIP'`.
-- **Exports verified from source:** `MANAGER_PAYMENT_PROMISES_API_CONTRACT_STATUS`, `fetchManagerPaymentPromisesPayments`, `fetchManagerPaymentPromisesRefunds`.
-- **External endpoint contract:** `CONTRACT_MISSING`. The supplied frontend archive does not define an authoritative endpoint/method/payload/response/auth/tenant/persistence contract for this feature's payment/refund mapping.
-- **Network behavior:** source API methods throw the explicit contract-gap error before a network request. Do not replace this with guessed endpoint paths or treat local fixtures as persisted business data.
-- **Canonical URL config:** `config/manager_finance_payment_promises.url_config.ts` exports only `MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES` and `MANAGER_FINANCE_PAYMENT_PROMISES_API`; API config is empty while the external contract is missing.
-
-No undocumented endpoint, response field, authorization rule, tenant behavior, or persistence behavior is inferred.
-
-## 5. Query Key Registry
-
-- **Canonical registry:** `api/manager_finance_payment_promises.query_keys.ts`.
-- **Export verified from source:** `MANAGER_FINANCE_QUERY_KEYS`.
-- API-owned server data remains outside a module-local UI store; contract-missing data must not be fabricated to satisfy a query key.
-
-## 6. Mutation Inventory
-
-- Module-owned API files: 1.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
-
-## 7. Permissions and Role Rules
-
-- Treat all write-like actions as unavailable unless an authoritative write API contract exists in `api/`.
-- Keep resource identifiers aligned between URL, component state, query key, request and rendered result.
-- Validate user-entered draft data using the module schema where present.
-- Render user-provided text as text; do not use unsafe HTML rendering.
-- Any role-specific permission rule absent from the supplied source is not inferred here and must be confirmed by the product contract.
-
-Frontend permission-denied UX does not prove backend authorization. No backend source/tests were supplied.
-
-## 8. State Ownership
-
-- **Canonical rendered page entry:** `page.tsx` (framework route owner).
-- **Primary rendered component import:** `Not resolved from the supplied page.tsx imports; see route source directly.`.
-- **Module-owned query-key registry:** `api/manager_finance_payment_promises.query_keys.ts`.
-- **Hooks physically present (5):** `hooks/ManagerFinancePaymentPromisesDemoRepository.ts`, `hooks/ManagerFinancePaymentPromisesDialogFocus.ts`, `hooks/ManagerFinancePaymentPromisesFormattingHook.ts`, `hooks/useManagerFinancePaymentPromisesPayments.ts`, `hooks/useManagerFinancePaymentPromisesUrlFilters.ts`.
-- **Types physically present (3):** `types/ManagerFinancePaymentPromisesComponentTypes.ts`, `types/ManagerFinancePaymentPromisesMainTypes.ts`, `types/ManagerFinancePaymentPromisesTypes.ts`.
-- **Schemas physically present (1):** `schemas/ManagerFinancePaymentPromisesSchema.ts`.
-- **Zustand store inventory:** No module-owned `*Store.ts` implementation was found in the supplied module inventory..
-- This section describes physical source evidence only. API contracts, persistence and backend behavior are not inferred from local sample state.
-
-- UI data property candidates extracted from component source:
-
-| Field candidate | Evidence | Contract qualification |
-|---|---|---|
-| `amount` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `createElement` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `currency` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `date` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `label` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `lateFee` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `mode` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `receiptNumber` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `receivedBy` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `smartId` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `status` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `studentName` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `txnId` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-| `value` | Source expressions in module TSX | Display/filter/identity behavior is conditional on the owning component using this field; confirm against the source type before adding to an API contract. |
-
-## 9. Offline and Reconnect Behavior
-
-- Sample fixture files are listed in `mocks/` and can support a local/demo display only where the source explicitly imports them.
-- Offline persistence, service workers, background sync and durable local storage are not claimed unless implemented by an identified source file.
-- If the network/API is unavailable, the UI must show an explicit error/empty state rather than presenting sample rows as saved backend data.
-
-No runtime offline/reconnect behavior was executed during this source-only audit.
-
-## 10. Security and PII Rules
-
-- Preserve the documented role/permission and PII requirements above.
-- Use module-owned display masking where the source exposes personal phone data.
-- Do not expose raw API errors or present synthetic data as live persistence.
-- API-contract status: fail-closed gap documented.
-- Backend enforcement: `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
-
-## 11. Accessibility Requirements
-
-- Empty-state components, where wired, use `role="status"`, `aria-live="polite"` and a module-owned `data-testid`.
-- Preserve accessible names, keyboard operation, focus restoration and meaningful status feedback.
-- Full browser/screen-reader verification remains `DEFERRED_TO_HOST_RUNTIME`.
-
-## 12. Background Tasks
-
-- No scheduled job, worker, polling loop, or background task is declared by this module documentation.
-- If a future implementation adds one, document its trigger, cancellation, visibility, retry and cleanup behavior here before claiming it is active.
-
-Source scan found 0 timer/worker/service-worker-like references. No background task is claimed without source evidence.
-
-## 13. Feature Flags
-
-No feature-flag implementation was identified in this module source scan. This is a source observation, not a claim that the host has no flags.
-
-## 14. Cache Invalidation
-
-No explicit query-cache invalidation/update reference was identified in this module source scan. Host cache behavior is not inferred.
-- **Component type isolation:** component props and UI/state type declarations are centralized in `types/ManagerFinancePaymentPromisesComponentTypes.ts`. Component files import needed types from the module-owned type contract and re-export previously public type names for compatibility.
-
-## 15. Migration and Rollback
-
-- **Immutable baseline:** `frontend-manager-v37-fix(1).zip`; SHA-256 `08368565c582d1e9149bbc9fc84489a5f5cb1d26c94104ef336f6f2bf037f5e5`.
-- **Current owner path:** `frontend_manager/manager_finance/finance_payment_promises/`.
-- **Canonical route:** `/frontend_manager/manager_finance/finance_payment_promises`.
-- The eight domain roots contain only their domain layout, redirect page, documentation trio and canonical child leaves. Feature loading/error state is leaf-owned.
-- Legacy manager roots were migrated into the frozen leaf owners and are absent from the release application tree; no legacy route root is preserved as a second active owner.
-- **Rollback:** reconstruct from the immutable v37 archive and the release change manifest; do not overwrite the baseline archive.
-- **Host-dependent gates:** semantic typecheck, lint/test runner, production build, live route resolution, browser E2E, backend persistence/auth/tenant checks remain `DEFERRED_TO_HOST_RUNTIME` because the supplied archive does not include the complete host package/runtime setup.
-
-## 16. Test Coverage Map
-
-Module tests (physical source inventory):
-- `tests/ManagerFinancePaymentPromisesApiFixtures.test.ts`
-- `tests/ManagerFinancePaymentPromisesApiMapping.test.ts`
-- `tests/ManagerFinancePaymentPromisesContractClosure.test.ts`
-- `tests/ManagerFinancePaymentPromisesContractGap.test.ts`
-- `tests/ManagerFinancePaymentPromisesCsv.test.ts`
-- `tests/ManagerFinancePaymentPromisesDemoRepository.test.ts`
-- `tests/ManagerFinancePaymentPromisesDisplayValue.test.ts`
-- `tests/ManagerFinancePaymentPromisesFormatting.test.ts`
-- `tests/ManagerFinancePaymentPromisesLoadingAndTheme.test.ts`
-- `tests/ManagerFinancePaymentPromisesQueryKeys.test.ts`
-- `tests/ManagerFinancePaymentPromisesSampleFixtureOwnership.test.ts`
-- `tests/ManagerFinancePaymentPromisesStatusNormalization.test.ts`
-
-Module mocks and fixtures (physical source inventory):
-- `mocks/ManagerFinancePaymentPromisesContractGapMock.ts`
-- `mocks/manager_finance_payment_promises_fixtures/ManagerFinancePaymentPromisesApiFixtures.ts`
-- `mocks/manager_finance_payment_promises_fixtures/ManagerFinancePaymentPromisesComponentSampleFixtures.ts`
-- `mocks/manager_finance_payment_promises_fixtures/ManagerFinancePaymentPromisesOperationalSampleFixtures.ts`
-- `mocks/manager_finance_payment_promises_fixtures/ManagerFinancePaymentPromisesPaymentPromiseSampleFixtures.ts`
-- `mocks/scenarios/manager_finance_payment_promises.scenarios.ts`
-
-Relevant Playwright E2E files:
-- No module-specific Playwright filename matched this module; role-wide Playwright sources remain under `playwright_E2E/`.
-
-Test execution status: `DEFERRED_TO_HOST_RUNTIME` because the supplied archive has no root package manifest or installed test runner. File presence does not establish passing behavior.
-
-## 17. Architecture Exceptions
-
-No `// architecture-exception:` marker was identified in this module source scan.
-
-## 18. Known Contract Gaps
-
-- Host package/TypeScript/Next config and installed dependencies are not included in the role archive, so semantic typecheck, production build and browser E2E execution require the host project.
-- Product-specific write contracts not present in `api/` remain unavailable; preserve fail-closed UI behavior until supplied.
-- Runtime route, keyboard, responsive and accessibility verification remains a host-runtime task.
-
-
-- **CONTRACT_NOT_FOUND_IN_WEB_ZIP:** API response mapping is not authoritative; client and mock fail closed.
-- Host runtime unavailable: semantic typecheck, lint, unit-test execution, production build, browser E2E and live API verification are deferred.
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-
-- **1. Domain-root quarantine — PASS.** Domain implementation folders are nested under the terminal submodule; root retains route/framework boundaries and master docs.
-- **2. Terminal submodule name — PASS.** `manager_finance_payment_promises` is the owning terminal submodule.
-- **3. Global file prefixes — PASS.** Static architecture audit validates submodule-owned filename prefixes.
-- **4. Nested folder prefixes — PASS.** Static architecture audit validates internal folder prefixes and canonical categories.
-- **5. No sub-submodules — PASS.** No nested child directory is treated as an autonomous submodule.
-- **6. Documentation trio — PASS.** `manager_finance_payment_promises_features.md`, `manager_finance_payment_promises_forbidden.md`, `manager_finance_payment_promises_theme_contract.md` exist.
-- **7. 22 canonical feature sections — PASS.** All 22 V2.11 feature-document sections are generated below from source evidence and explicit verification status.
-- **8. URL configuration — PASS.** URL config: `config/manager_finance_payment_promises.url_config.ts`; exports: `MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES` and `MANAGER_FINANCE_PAYMENT_PROMISES_API`.
-- **9. Existing route preservation — PASS.** Current root route: `/frontend_manager/manager_finance/finance_payment_promises`; query contract retained unless documented otherwise.
-- **10. API method/URL ownership — PARTIAL.** 1 API/URL files detected; no backend implementation was supplied.
-- **11. Unsupported domain API mapping — PARTIAL.** Fail-closed contract gap explicitly documented for affected domains.
-- **12. Query Key Registry — PASS.** 1 query-key registry file(s) identified.
-- **13. Mutation inventory — PASS.** No module-owned MSW write handler found.
-- **14. React Hook Form / Zod schemas — PASS.** 4 schema files identified; form-level semantic verification is runtime-deferred.
-- **15. Module-owned mocks — PASS.** 7 mock/fixture files identified.
-- **16. Co-located tests — PASS.** 15 test files identified.
-- **17. Standalone test harness — PASS.** Module-local harness documentation exists; host test execution is deferred.
-- **18. Loading states — NOT_VERIFIED.** Source-only review; full browser loading behavior not executed.
-- **19. Empty states — PASS.** 2 module-owned empty-state variant(s) physically present; only the role-wide audited list candidates are asserted as wired by the dedicated static gate.
-- **20. Error/retry states — NOT_VERIFIED.** Browser/API retry flows require host runtime.
-- **21. Permissions / role rules — NOT_VERIFIED.** Frontend-only permission UX can be inspected; backend enforcement cannot be verified.
-- **22. PII display masking — NOT_VERIFIED.** No claim beyond source scan.
-- **23. Accessibility labels / status — PASS.** Dedicated empty states expose role=status, aria-live=polite and test IDs where present; full keyboard/screen-reader checks require host browser.
-- **24. Keyboard/focus behavior — NOT_VERIFIED.** Static code cannot establish complete browser focus behavior.
-- **25. State ownership — NOT_VERIFIED.** 0 state files identified.
-- **26. Offline/reconnect — NOT_VERIFIED.** No runtime offline/reconnect test executed; documented source behavior is quoted below.
-- **27. Background tasks — PASS.** 0 timer/worker/service-worker references found.
-- **28. Feature flags — PASS.** 0 feature-flag-like references found.
-- **29. Cache invalidation — NOT_VERIFIED.** 0 query-cache invalidation/update references found.
-- **30. CSV/export formula safety — NOT_VERIFIED.** Not applicable or not verified for this module.
-- **31. Stable list keys — PASS.** Targeted static source regression audit reports zero violations.
-- **32. No barrel files — PASS.** Targeted static source regression audit reports zero violations.
-- **33. No direct fetch/Axios — PASS.** Targeted static source regression audit reports zero violations outside approved tests/mocks.
-- **34. Exact-case import resolution — PASS.** Current role-wide static resolver checked 2,201 relative/role-local internal import edges with zero unresolved paths; see `audit_evidence/MGR_V41_FINAL_SOURCE_AUDIT_RECHECK.json`.
-- **35. Locale catalog parity — PASS.** Role-wide locale validator passes source catalogs after submodule prefix normalization.
-- **36. Semantic typecheck — DEFERRED_TO_HOST_RUNTIME.** No host package.json/tsconfig/package lock supplied.
-- **37. Lint — DEFERRED_TO_HOST_RUNTIME.** No host package manifest or lint script supplied.
-- **38. Unit/component test execution — DEFERRED_TO_HOST_RUNTIME.** Test files exist, but Vitest/RTL execution requires host dependencies.
-- **39. Production build — DEFERRED_TO_HOST_RUNTIME.** No host Next.js package manifest/build configuration supplied.
-- **40. Playwright browser E2E — DEFERRED_TO_HOST_RUNTIME.** Playwright source syntax passes; browser execution not run.
-- **41. Backend authorization/data isolation — BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND.** Backend source/tests are not supplied.
-- **42. Architecture sizing — PASS_SOURCE_CHECKED (5-gate + Anti-Bloat review).** 64 current physical files. The canonical prompt sets 5–20 files as the target and prohibits a >25-file mega-submodule when multiple distinct operational workflows are combined; it explicitly protects a cohesive workflow with complete tests/types/mocks from count-only penalties. This leaf has one page entry and one URL config; modals, drawers, table views and wizard steps remain internal components. Physical count is recorded for ongoing review, not treated as a stand-alone failure.
-- **43. Human architectural decisions — NOT_APPLICABLE.** No unresolved legacy owner decision identified for this module.
-
-## 20. Standalone Run, Mock & Test Harness
-
-- `mocks/`: 6 module-owned TS/TSX/JSON fixture/handler files physically present.
-- `tests/`: 12 module-owned test/spec source files physically present (harness support files inventoried separately).
-- `tests/harness/`: canonical `bootstrap.ts` exists: yes; harness docs: 2 Markdown files.ts` exists: yes; harness docs: 2 Markdown files.ts` exists: yes; harness docs: 2 Markdown files.
-- Host commands after integration: `npx vitest run <module-owned test path>` and `npx playwright test <relevant E2E path>`.
-- Current execution status: `DEFERRED_TO_HOST_RUNTIME`; no unit or browser test execution is claimed.
-
-## 21. Module Portability & Host Integration Guide
-
-- Terminal import prefix: `@/app/frontend_manager/manager_finance/finance_payment_promises/`.
-- Canonical category directories: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`, `locales/`, `constants/` where applicable.
-- Domain compatibility locale catalogs are named `manager_finance_payment_promises_domain_en.json` and `manager_finance_payment_promises_domain_hi.json` while retaining the `manager.manager_payment_promises` translation namespace.
-- If module-specific namespace catalogs exist, they are named `manager_finance_payment_promises_en.json` and `manager_finance_payment_promises_hi.json`.
-- Host providers, locked dependency versions and alias resolution must be verified in the integrating application; no host manifest was supplied.
-
-## 22. Deliverables & Version History (Portability score pending host verification)
-
-- **Release:** v38 canonical Manager Library module rebuild, dated 2026-10-26.
-- **Structural portability:** source-level folder, route, import/export and documentation gates are recorded in `RE_AUDIT_CHECKLIST_RESULT.md`.
-- **Portability score:** `NOT VERIFIED` until the host dependencies, semantic typecheck, build, test runner and browser checks run in the actual host repository. Do not infer a full 8/8 score from syntax checks alone.
-- **Baseline integrity:** original v37 ZIP SHA-256 remains unchanged.
-- **API contract policy:** no backend endpoint or mutation behavior is invented where the source archive lacks an authoritative contract.
-
+## 9. Testing & Verification Boundary
+- Unit/contract/MSW suite: `tests/` (12 files including `ManagerFinancePaymentPromisesHandlers.test.ts`).
+- Live backend/browser runtime verification: waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- **Combined Audit r2 (2026-12-21):** Added `formatPaymentPromisesLocalIsoDate()` replacing 3 UTC `toISOString().slice(0,10)` calls (`AddModal` ×2, `Page` ×1); cleared hardcoded `'1500'` create-form default; added `resolvePaymentPromisesErrorKey()` mapping `MANAGER.PTP.*` + HTTP status codes with symmetric EN/HI error keys; switched hook to TanStack Query v5 `query.isPending` with stable `EMPTY_*` constants; upgraded clear-search button to `min-h-11 min-w-11`; added fallback to `var(--shadow-card, ...)`.

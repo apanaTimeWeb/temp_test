@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/api/superadmin_usage_overview.query_keys';
+import { readUsageOverviewScope } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewScope';
 import {
   fetchSystemUsageSummary,
   fetchUsageOverviewList,
@@ -32,15 +33,17 @@ export function useSuperadminUsageOverviewList() {
     [debouncedSearch, planTier, severity, page, pageSize],
   );
 
+  const scope = useMemo(() => readUsageOverviewScope(), []);
+
   const listQuery = useQuery({
-    queryKey: SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS.list(queryFilters),
+    queryKey: SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS.scopedList(scope, queryFilters),
     queryFn: () => fetchUsageOverviewList(queryFilters),
     placeholderData: keepPreviousData,
     staleTime: 30000,
   });
 
   const summaryQuery = useQuery({
-    queryKey: SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS.summary(),
+    queryKey: SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS.scopedSummary(scope),
     queryFn: () => fetchSystemUsageSummary(),
     staleTime: 60000,
   });

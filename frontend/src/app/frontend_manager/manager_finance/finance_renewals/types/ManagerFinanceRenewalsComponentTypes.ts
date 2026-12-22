@@ -25,6 +25,7 @@ export type ManagerFinanceRenewalsRouteQueryProps = {
   name?: string;
   phone?: string;
   smartId?: string;
+  fineId?: string;
 };
 
 export type ManagerFinanceRenewalsPageProps = {

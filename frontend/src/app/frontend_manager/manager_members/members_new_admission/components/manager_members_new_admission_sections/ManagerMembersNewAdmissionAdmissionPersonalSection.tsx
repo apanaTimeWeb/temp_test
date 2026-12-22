@@ -5,7 +5,11 @@ import type { ManagerMembersNewAdmissionAdmissionPersonalSectionProps } from '@/
 import { Camera, Mail, Phone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+
+const ALLOWED_PHOTO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 export type { ManagerMembersNewAdmissionAdmissionPersonalSectionProps };
 
@@ -16,6 +20,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
   watch,
   branchName,
   referrerOptions,
+  onPhotoFileChange,
 }: ManagerMembersNewAdmissionAdmissionPersonalSectionProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -24,16 +29,53 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
   const watchedPrep = watch ? watch('preparationFor') : '';
   const watchedBloodGroup = watch ? watch('bloodGroup') : '';
 
+  useEffect(() => {
+    return () => {
+      if (photoPreview && photoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
+
+  const hasValidPhotoSignature = (bytes: Uint8Array, mime: string): boolean => {
+    if (mime === 'image/png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    if (mime === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/webp') return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    return false;
+  };
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (!ALLOWED_PHOTO_TYPES.has(file.type)) {
+      toast.error('Only JPG, PNG, and WEBP photos are allowed (SVG not permitted).', { id: 'admission-photo-type-err' });
+      return;
+    }
+    if (file.size === 0) {
+      toast.error('Selected photo file is empty (0 bytes).', { id: 'admission-photo-size-err' });
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      toast.error('Photo exceeds maximum size of 2 MB.', { id: 'admission-photo-size-err' });
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = (event) => {
-      const res = event.target?.result as string;
-      setPhotoPreview(res);
-      setValue?.('photoUrl', res, { shouldDirty: true, shouldValidate: true });
+    reader.onload = () => {
+      const bytes = reader.result instanceof ArrayBuffer ? new Uint8Array(reader.result) : new Uint8Array();
+      if (!hasValidPhotoSignature(bytes, file.type)) {
+        toast.error('Photo contents do not match a valid JPG, PNG, or WEBP image.', { id: 'admission-photo-type-err' });
+        return;
+      }
+      const nextUrl = URL.createObjectURL(file);
+      setPhotoPreview((prev) => {
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return nextUrl;
+      });
+      onPhotoFileChange?.(file);
+      setValue?.('photoUrl', file.name, { shouldDirty: true, shouldValidate: false });
     };
-    reader.readAsDataURL(file);
+    reader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   return (
@@ -58,7 +100,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             <label className="mgr-btn-ghost mgr-btn-sm inline-flex items-center gap-2 cursor-pointer">
               <Camera size={14} />
               <span>{photoPreview ? 'Change Photo' : 'Upload Photo'}</span>
-              <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoUpload} />
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={handlePhotoUpload} />
             </label>
           </div>
         </div>

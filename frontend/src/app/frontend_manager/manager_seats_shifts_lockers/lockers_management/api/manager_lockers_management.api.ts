@@ -3,8 +3,12 @@ import {
   ManagerLockersManagementItemSchema,
   ManagerLockersManagementListSchema,
   ManagerLockersManagementMemberOptionsSchema,
+  ManagerLockersManagementPolicySchema,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/schemas/ManagerLockersManagementApiSchema';
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import type {
+  ManagerLockerPolicy,
+  ManagerLockersManagementSampleLocker as Locker,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import type { LockerAssignableStudent } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentDropdown';
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/apiSchema';
@@ -109,6 +113,16 @@ export async function releaseManagerLocker(
 
   const parsed = ManagerLockersManagementItemSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<Locker>(res.requestId);
+
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerLockerPolicy(): Promise<ApiResponse<ManagerLockerPolicy | null>> {
+  const res = await apiFetch<unknown>(MANAGER_LOCKERS_MANAGEMENT_API.POLICY, { method: 'GET' });
+  if (!res.success) return res;
+
+  const parsed = ManagerLockersManagementPolicySchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<ManagerLockerPolicy | null>(res.requestId);
 
   return { ...res, data: parsed.data };
 }

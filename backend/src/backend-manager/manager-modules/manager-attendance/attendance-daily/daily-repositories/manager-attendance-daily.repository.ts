@@ -1,158 +1,70 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager daily attendance (manager_member_attendances).
-// FLOW: ManagerAttendanceDailyService -> ManagerAttendanceDailyRepository -> PostgreSQL (manager_member_attendances, admin_members, admin_shifts, admin_seats)
+// RESPONSIBILITY: Concern-split transactional write repository for manager daily attendance (Rules 7, 0G, 41, 95).
+// FLOW: ManagerAttendanceDailyService -> ManagerAttendanceDailyRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  MANAGER_ATTENDANCE_METHOD_TO_DB,
+  MANAGER_ATTENDANCE_STATUS_TO_DB,
+  ManagerAttendanceDbCheckInMethod,
+  ManagerAttendanceDbStatus,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
 import { ManagerAttendanceDailyNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
+import { ManagerAttendanceDailyReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
+import type { MarkManagerDailyAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
 import type {
-  ManagerAttendanceDailyQueryDto,
-  MarkManagerDailyAttendanceDto,
-} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
-
-interface AttendanceRow {
-  id: string;
-  branch_id: string;
-  member_id: string;
-  member_code: string;
-  student_name: string;
-  shift_name: string | null;
-  shift_end: string | null;
-  seat_code: string | null;
-  attendance_date: string;
-  status: string;
-  in_time: string | null;
-  out_time: string | null;
-  check_in_method: string | null;
-  is_overstay: boolean;
-  overstay_minutes: number;
-  excused: boolean;
-  leave_reason: string | null;
-  phone: string | null;
-  consecutive_absent_days: number;
-}
+  ManagerAttendanceDailyBusinessClock,
+  ManagerAttendanceDailyMarkOutcome,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-types/manager-attendance-daily.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-attendance-daily.repository implementation.
+ * [Scope: TENANT_DB] Transactional writes on manager_member_attendances and admin_members.consecutive_absent_days.
  */
 @Injectable()
 export class ManagerAttendanceDailyRepository {
-  private mapRow(row: AttendanceRow): ManagerAttendanceDailyRecordDomain {
-    return {
-      id: row.id,
-      branchId: row.branch_id,
-      memberId: row.member_id,
-      smartId: row.member_code,
-      studentName: row.student_name,
-      shift: row.shift_name ?? 'Full Day',
-      shiftEnd: row.shift_end,
-      seat: row.seat_code ?? 'Unassigned',
-      attendanceDate: row.attendance_date,
-      status: row.status,
-      inTime: row.in_time,
-      outTime: row.out_time,
-      checkInMethod: row.check_in_method,
-      isOverstay: Boolean(row.is_overstay),
-      overstayMinutes: row.overstay_minutes ?? 0,
-      excused: Boolean(row.excused),
-      leaveReason: row.leave_reason,
-      phone: row.phone,
-      consecutiveAbsentDays: row.consecutive_absent_days ?? 0,
-    };
-  }
+  constructor(private readonly readRepository: ManagerAttendanceDailyReadRepository) {}
 
-  async listDailyAttendance(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerAttendanceDailyQueryDto,
-  ): Promise<ManagerAttendanceDailyRecordDomain[]> {
-    const targetDate = query.date ? query.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const params: unknown[] = [libraryId, targetDate];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'`;
-
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND m.branch_id = $${params.length}::uuid`;
-    }
-    if (query.shiftId) {
-      params.push(query.shiftId);
-      where += ` AND COALESCE(a.shift_id, m.shift_id) = $${params.length}::uuid`;
-    }
-    if (query.status) {
-      params.push(query.status);
-      where += ` AND COALESCE(a.status::text, 'NOT_MARKED') = $${params.length}`;
-    }
-
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        COALESCE(a.id, m.id) AS id,
-        m.branch_id,
-        m.id AS member_id,
-        m.member_code,
-        m.name AS student_name,
-        sh.name AS shift_name,
-        sh.end_time AS shift_end,
-        s.seat_code,
-        COALESCE(a.attendance_date::text, $2::text) AS attendance_date,
-        COALESCE(a.status::text, 'NOT_MARKED') AS status,
-        a.in_time,
-        a.out_time,
-        a.check_in_method,
-        COALESCE(a.is_overstay, false) AS is_overstay,
-        COALESCE(a.overstay_minutes, 0) AS overstay_minutes,
-        COALESCE(a.excused, false) AS excused,
-        a.leave_reason,
-        m.phone,
-        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days
-       FROM public.admin_members m
-       LEFT JOIN public.manager_member_attendances a
-         ON a.library_id = m.library_id
-        AND a.member_id = m.id
-        AND a.attendance_date = $2::date
-        AND a.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.library_id = m.library_id AND s.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY m.name ASC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as AttendanceRow[];
-
-    return rows.map((r) => this.mapRow(r));
-  }
-
+  /**
+   * Upserts a daily attendance row with explicit PG enum casts, branch isolation, and idempotent absent-day streak logic.
+   */
   async markAttendance(
     manager: EntityManager,
     libraryId: string,
     dto: MarkManagerDailyAttendanceDto,
-  ): Promise<ManagerAttendanceDailyRecordDomain> {
+    targetDate: string,
+    clock: ManagerAttendanceDailyBusinessClock,
+    branchId?: string,
+  ): Promise<ManagerAttendanceDailyMarkOutcome> {
     const memberRows = (await manager.query(
-      `SELECT id, branch_id, shift_id, seat_id
+      `SELECT id::text AS id, branch_id::text AS branch_id, shift_id::text AS shift_id, seat_id::text AS seat_id
          FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.memberId],
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, dto.memberId, branchId ?? null],
     )) as Array<{ id: string; branch_id: string; shift_id: string | null; seat_id: string | null }>;
 
     const member = memberRows[0];
-    if (!member) throw new ManagerAttendanceDailyNotFoundException('Member not found');
+    if (!member) throw new ManagerAttendanceDailyNotFoundException('Member not found in tenant/branch scope.');
 
-    const targetDate = dto.date ? dto.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const existing = (await manager.query(
-      `SELECT id FROM public.manager_member_attendances
-        WHERE library_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL
+    const existingRows = (await manager.query(
+      `SELECT id::text AS id, status::text AS status, excused
+         FROM public.manager_member_attendances
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND attendance_date = $4::date AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, dto.memberId, targetDate],
-    )) as Array<{ id: string }>;
+      [libraryId, member.branch_id, member.id, targetDate],
+    )) as Array<{ id: string; status: string; excused: boolean }>;
 
+    const existing = existingRows[0];
+    const dbStatus = MANAGER_ATTENDANCE_STATUS_TO_DB[dto.status];
+    const dbMethod = dto.checkInMethod ? MANAGER_ATTENDANCE_METHOD_TO_DB[dto.checkInMethod] : ManagerAttendanceDbCheckInMethod.MANUAL;
+    const resolvedExcused = dto.excused ?? (dto.status === 'ON_LEAVE' || dto.status === 'EXCUSED' ? true : existing?.excused ?? false);
     const resolvedOverstay =
       dto.isOverstay !== undefined
         ? dto.isOverstay
@@ -161,109 +73,100 @@ export class ManagerAttendanceDailyRepository {
           : dto.status === 'CHECKED_OUT'
             ? false
             : null;
+    const sanitizedReason = dto.leaveReason?.trim() ? dto.leaveReason.trim().slice(0, 255) : null;
 
     let recordId: string;
-    if (existing[0]) {
-      recordId = existing[0].id;
+    if (existing) {
+      recordId = existing.id;
       await manager.query(
         `UPDATE public.manager_member_attendances
-            SET status = $3,
+            SET status = $3::public.manager_member_attendances_status_enum,
                 in_time = COALESCE($4, in_time),
                 out_time = CASE WHEN $5::varchar IS NOT NULL THEN NULLIF($5::varchar, '') ELSE out_time END,
-                check_in_method = COALESCE($6, check_in_method),
-                excused = COALESCE($7, excused),
+                check_in_method = $6::public.manager_member_attendances_check_in_method_enum,
+                excused = $7::boolean,
                 leave_reason = COALESCE($8, leave_reason),
-                is_overstay = COALESCE($9, is_overstay),
-                overstay_minutes = CASE WHEN $9 = false THEN 0 ELSE overstay_minutes END,
+                is_overstay = COALESCE($9::boolean, is_overstay),
+                overstay_minutes = CASE WHEN $9::boolean = false THEN 0 ELSE overstay_minutes END,
                 updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [
-          libraryId,
-          recordId,
-          dto.status,
-          dto.inTime ?? null,
-          dto.outTime ?? null,
-          dto.checkInMethod ?? 'MANUAL',
-          dto.excused ?? null,
-          dto.leaveReason ?? null,
-          resolvedOverstay,
-        ],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $10::uuid AND deleted_at IS NULL`,
+        [libraryId, recordId, dbStatus, dto.inTime ?? null, dto.outTime ?? null, dbMethod, resolvedExcused, sanitizedReason, resolvedOverstay, member.branch_id],
       );
     } else {
       recordId = randomUUID();
-      await manager.query(
+      const defaultInTime = dbStatus === ManagerAttendanceDbStatus.ABSENT ? null : clock.businessTime;
+      const insertedRaw = await manager.query(
         `INSERT INTO public.manager_member_attendances (
           id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date,
           status, in_time, out_time, check_in_method, is_overstay, overstay_minutes, excused, leave_reason
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date,
-          $8, $9, NULLIF($10::varchar, ''), $11, $12, 0, $13, $14
-        )`,
-        [
-          recordId,
-          libraryId,
-          member.branch_id,
-          member.id,
-          member.shift_id,
-          member.seat_id,
-          targetDate,
-          dto.status,
-          dto.inTime ?? (dto.status === 'ABSENT' ? null : new Date().toTimeString().slice(0, 5)),
-          dto.outTime ?? null,
-          dto.checkInMethod ?? 'MANUAL',
-          resolvedOverstay ?? false,
-          dto.excused ?? false,
-          dto.leaveReason ?? null,
-        ],
+          $8::public.manager_member_attendances_status_enum, $9, NULLIF($10::varchar, ''),
+          $11::public.manager_member_attendances_check_in_method_enum, $12::boolean, 0, $13::boolean, $14
+        )
+        ON CONFLICT (library_id, member_id, attendance_date)
+        DO UPDATE SET
+          status = EXCLUDED.status,
+          in_time = COALESCE(EXCLUDED.in_time, public.manager_member_attendances.in_time),
+          out_time = CASE WHEN $10::varchar IS NOT NULL THEN NULLIF($10::varchar, '') ELSE public.manager_member_attendances.out_time END,
+          check_in_method = EXCLUDED.check_in_method,
+          excused = EXCLUDED.excused,
+          leave_reason = COALESCE(EXCLUDED.leave_reason, public.manager_member_attendances.leave_reason),
+          is_overstay = COALESCE($15::boolean, public.manager_member_attendances.is_overstay),
+          overstay_minutes = CASE WHEN $15::boolean = false THEN 0 ELSE public.manager_member_attendances.overstay_minutes END,
+          deleted_at = NULL,
+          updated_at = NOW()
+        RETURNING id::text AS id`,
+        [recordId, libraryId, member.branch_id, member.id, member.shift_id, member.seat_id, targetDate, dbStatus, dto.inTime ?? defaultInTime, dto.outTime ?? null, dbMethod, resolvedOverstay ?? false, resolvedExcused, sanitizedReason, resolvedOverstay],
       );
+      const insertedRows = Array.isArray(insertedRaw) ? ((Array.isArray(insertedRaw[0]) ? insertedRaw[0] : insertedRaw) as Array<{ id?: string }>) : [];
+      if (insertedRows[0]?.id) recordId = insertedRows[0].id;
     }
 
-    if (dto.status === 'ABSENT' && !dto.excused) {
+    const wasUnexcusedAbsent = existing?.status === ManagerAttendanceDbStatus.ABSENT && !existing.excused;
+    const isNowUnexcusedAbsent = dbStatus === ManagerAttendanceDbStatus.ABSENT && !resolvedExcused;
+    if (isNowUnexcusedAbsent && !wasUnexcusedAbsent) {
       await manager.query(
         `UPDATE public.admin_members
             SET consecutive_absent_days = COALESCE(consecutive_absent_days, 0) + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, dto.memberId],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, member.id, member.branch_id],
       );
-    } else if (dto.status === 'PRESENT' || dto.status === 'CHECKED_IN' || dto.status === 'LATE') {
+    } else if (dbStatus === ManagerAttendanceDbStatus.PRESENT || dbStatus === ManagerAttendanceDbStatus.LATE) {
       await manager.query(
         `UPDATE public.admin_members
             SET consecutive_absent_days = 0, updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, dto.memberId],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, member.id, member.branch_id],
       );
     }
 
-    const detailRows = (await manager.query(
-      `SELECT
-        a.id,
-        m.branch_id,
-        m.id AS member_id,
-        m.member_code,
-        m.name AS student_name,
-        sh.name AS shift_name,
-        sh.end_time AS shift_end,
-        s.seat_code,
-        a.attendance_date::text AS attendance_date,
-        a.status::text AS status,
-        a.in_time,
-        a.out_time,
-        a.check_in_method,
-        COALESCE(a.is_overstay, false) AS is_overstay,
-        COALESCE(a.overstay_minutes, 0) AS overstay_minutes,
-        COALESCE(a.excused, false) AS excused,
-        a.leave_reason,
-        m.phone,
-        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days
-       FROM public.manager_member_attendances a
-       JOIN public.admin_members m ON m.id = a.member_id AND m.library_id = a.library_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.library_id = a.library_id AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.library_id = a.library_id AND s.deleted_at IS NULL
-      WHERE a.library_id = $1::uuid AND a.id = $2::uuid AND a.deleted_at IS NULL`,
-      [libraryId, recordId],
-    )) as AttendanceRow[];
-    const found = detailRows[0];
-    if (!found) throw new ManagerAttendanceDailyNotFoundException('Marked attendance record not found');
-    return this.mapRow(found);
+    if ((dto.status === 'OVERSTAY' || dto.isOverstay === true) && dto.overstayFineMinor && dto.overstayFineMinor > 0) {
+      const existingFine = (await manager.query(
+        `SELECT 1 FROM public.manager_fines
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+            AND fine_type = 'LATE_FEE'::public.manager_fines_fine_type_enum
+            AND due_date = $4::date AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, member.branch_id, member.id, targetDate],
+      )) as Array<{ '?column?': number }>;
+      if (!existingFine[0]) {
+        await manager.query(
+          `INSERT INTO public.manager_fines (
+             id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor,
+             currency, days_overdue, due_date, status
+           ) VALUES (
+             $1::uuid, $2::uuid, $3::uuid, $4::uuid,
+             'LATE_FEE'::public.manager_fines_fine_type_enum, $5::bigint, 0,
+             'INR', 0, $6::date, 'PENDING'::public.manager_fines_status_enum
+           )`,
+          [randomUUID(), libraryId, member.branch_id, member.id, String(dto.overstayFineMinor), targetDate],
+        );
+      }
+    }
+
+    const saved = await this.readRepository.findById(manager, libraryId, recordId, member.branch_id);
+    if (!saved) throw new ManagerAttendanceDailyNotFoundException('Marked attendance record could not be reloaded.');
+    return { record: saved, previousStatus: existing?.status ?? null };
   }
 }

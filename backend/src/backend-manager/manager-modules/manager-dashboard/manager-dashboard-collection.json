@@ -2,7 +2,7 @@
   "info": {
     "name": "Manager - manager-dashboard",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generated from controller source on 2026-12-10. Request bodies list DTO field names with empty values."
+    "description": "Synced from live controller and DTO source on 2026-12-21. Mutating requests include Idempotency-Key ({{$guid}}) header."
   },
   "variable": [
     {
@@ -12,6 +12,10 @@
     {
       "key": "MANAGER_JWT",
       "value": ""
+    },
+    {
+      "key": "LIBRARY_ID",
+      "value": ""
     }
   ],
   "item": [
@@ -19,27 +23,25 @@
       "name": "dashboard-overview",
       "item": [
         {
-          "name": "GET /api/v1/manager/dashboard/overview",
+          "name": "GET /",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/dashboard/overview?page=1&limit=20",
+              "raw": "{{BASE_URL}}/?page=1&limit=20",
               "host": [
                 "{{BASE_URL}}"
               ],
-              "path": [
-                "api",
-                "v1",
-                "manager",
-                "dashboard",
-                "overview"
-              ],
+              "path": [],
               "query": [
                 {
                   "key": "page",
@@ -54,26 +56,25 @@
           }
         },
         {
-          "name": "GET /api/v1/manager/dashboard/overview/kpis",
+          "name": "GET /kpis",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/dashboard/overview/kpis?page=1&limit=20",
+              "raw": "{{BASE_URL}}/kpis?page=1&limit=20",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
-                "api",
-                "v1",
-                "manager",
-                "dashboard",
-                "overview",
                 "kpis"
               ],
               "query": [
@@ -90,26 +91,25 @@
           }
         },
         {
-          "name": "GET /api/v1/manager/dashboard/overview/recent-activity",
+          "name": "GET /recent-activity",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/dashboard/overview/recent-activity?page=1&limit=20",
+              "raw": "{{BASE_URL}}/recent-activity?page=1&limit=20",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
-                "api",
-                "v1",
-                "manager",
-                "dashboard",
-                "overview",
                 "recent-activity"
               ],
               "query": [
@@ -126,26 +126,25 @@
           }
         },
         {
-          "name": "GET /api/v1/manager/dashboard/overview/occupancy-summary",
+          "name": "GET /occupancy-summary",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/dashboard/overview/occupancy-summary?page=1&limit=20",
+              "raw": "{{BASE_URL}}/occupancy-summary?page=1&limit=20",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
-                "api",
-                "v1",
-                "manager",
-                "dashboard",
-                "overview",
                 "occupancy-summary"
               ],
               "query": [
@@ -162,26 +161,25 @@
           }
         },
         {
-          "name": "GET /api/v1/manager/dashboard/overview/quick-stats",
+          "name": "GET /quick-stats",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/dashboard/overview/quick-stats?page=1&limit=20",
+              "raw": "{{BASE_URL}}/quick-stats?page=1&limit=20",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
-                "api",
-                "v1",
-                "manager",
-                "dashboard",
-                "overview",
                 "quick-stats"
               ],
               "query": [
@@ -203,26 +201,25 @@
       "name": "dashboard-reports",
       "item": [
         {
-          "name": "GET /api/v1/manager/reports",
+          "name": "GET /",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{MANAGER_JWT}}"
+              },
+              {
+                "key": "x-library-id",
+                "value": "{{LIBRARY_ID}}"
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/manager/reports?page=1&limit=20",
+              "raw": "{{BASE_URL}}/?page=1&limit=20",
               "host": [
                 "{{BASE_URL}}"
               ],
-              "path": [
-                "api",
-                "v1",
-                "manager",
-                "reports"
-              ],
+              "path": [],
               "query": [
                 {
                   "key": "page",

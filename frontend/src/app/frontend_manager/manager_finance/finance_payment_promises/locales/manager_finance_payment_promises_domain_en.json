@@ -449,14 +449,43 @@
         "transaction_reference_required": "Transaction reference required.",
         "validation_field_required": "This field is required.",
         "confirm_leave_with_unsaved_changes": "You have unsaved fee-collection changes. Leave this page and discard them?",
-        "no_records_found": "No records available."
+        "no_records_found": "No records available.",
+        "confirm_fulfillment_note": "This will mark the financial commitment as fulfilled in the database.",
+        "confirm_mark_paid": "Confirm Mark Paid",
+        "mark_paid_failed_notice": "Failed to mark promise paid.",
+        "whatsapp_opened_for_student": "WhatsApp reminder opened for {name}",
+        "whatsapp_invalid_phone": "No valid phone number recorded for {name}.",
+        "whatsapp_popup_blocked": "Browser blocked the WhatsApp popup. Please allow popups and retry.",
+        "whatsapp_no_valid_due_phones": "No valid phone numbers found among students due today.",
+        "whatsapp_due_opened_single": "Opened WhatsApp for {name} (1 of {validCount} valid; {skippedCount} skipped without valid phone).",
+        "retry_label": "Retry",
+        "active_promises_desk": "Active Promises Desk",
+        "exported_promises_csv": "Exported {count} payment promises to CSV.",
+        "export_csv_label": "Export CSV",
+        "print_promises_notice": "Payment promises summary report sent to printer / PDF.",
+        "print_pdf_label": "Print / PDF",
+        "record_payment_promise": "Record Payment Promise",
+        "promises_loaded_status": "{count} payment promises loaded.",
+        "clear_search_label": "Clear search",
+        "reset_filters_label": "Reset",
+        "no_phone_recorded": "No phone number recorded for {name}."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage payment promises.",
+        "NOT_FOUND": "The requested payment promise or member was not found.",
+        "CONFLICT": "This payment promise is already closed or updated. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing payment promises.",
+        "LOAD_FAILED": "Unable to load payment promises. Please try again.",
+        "CREATE_FAILED": "Unable to create payment promise. Please try again.",
+        "UPDATE_FAILED": "Unable to update payment promise. Please try again.",
+        "MARK_PAID_FAILED": "Unable to mark payment promise as paid. Please try again."
       }
     }
   }

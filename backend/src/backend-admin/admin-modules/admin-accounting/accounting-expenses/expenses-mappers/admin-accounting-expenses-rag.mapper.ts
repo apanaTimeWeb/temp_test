@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for admin-accounting-expenses (Rule 117).
-// FLOW: AdminAccountingExpensesCommandController | AdminAccountingExpensesQueryController -> admin-accounting-expenses-rag.mapper.ts -> mapped output
+// FLOW: AdminAccountingExpensesQueryController -> admin-accounting-expenses-rag.mapper.ts -> sanitized output
 
 export interface AdminAccountingExpensesRagDocument {
   readonly id: string;
@@ -10,9 +10,23 @@ export interface AdminAccountingExpensesRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'password',
+  'passwordHash',
+  'token',
+  'accessToken',
+  'refreshToken',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'bankAccountNumber',
+  'ifscCode',
 ]);
 
+/** Projects a single expense or category record into a sanitized RAG document excluding PII and secrets. */
 export function mapAdminAccountingExpensesToRag(item: unknown, index = 0): AdminAccountingExpensesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
@@ -21,9 +35,10 @@ export function mapAdminAccountingExpensesToRag(item: unknown, index = 0): Admin
   }
   const id = typeof rec.id === 'string' ? rec.id : 'admin-accounting-expenses-' + String(index);
   const title =
+    (typeof rec.voucherNo === 'string' && rec.voucherNo) ||
+    (typeof rec.description === 'string' && rec.description) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
@@ -34,6 +49,7 @@ export function mapAdminAccountingExpensesToRag(item: unknown, index = 0): Admin
   };
 }
 
+/** Projects a list, single item, or envelope payload into RAG format while stripping sensitive fields. */
 export function mapAdminAccountingExpensesListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapAdminAccountingExpensesToRag(item, idx));

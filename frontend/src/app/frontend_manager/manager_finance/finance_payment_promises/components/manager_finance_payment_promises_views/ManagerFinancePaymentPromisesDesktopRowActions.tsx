@@ -31,7 +31,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
             type="button"
             data-testid={`collect-amount-btn-${p.id}`}
             onClick={() => onCollectAmount(p)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-xs motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-sm motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(getPromiseMajorUnits(p.promisedAmount))}`}
           >
             <IndianRupee size={11} /> Collect
@@ -40,7 +40,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         <button
           type="button"
           onClick={() => onMarkPaid(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="Mark payment promise as cleared"
         >
           <CheckCircle size={11} /> Mark Paid
@@ -67,7 +67,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
 
   return (
     <div className="flex items-center justify-end gap-2">
-      <span className="fin-cell-subtext text-success font-medium">
+      <span className="fin-cell-subtext text-success-text font-medium">
         ✓ {paidOnLabel} {p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'}
       </span>
       <button

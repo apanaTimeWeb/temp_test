@@ -1,225 +1,165 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager member complaints (admin_complaints).
-// FLOW: ManagerCommunicationComplaintsService -> ManagerCommunicationComplaintsRepository -> PostgreSQL (admin_complaints, admin_members)
+// RESPONSIBILITY: Concern-split transactional write repository for manager member complaints (Rules 7, 0G, 41, 95).
+// FLOW: ManagerCommunicationComplaintsService -> ManagerCommunicationComplaintsRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
 import {
+  MANAGER_COMPLAINTS_DEFAULT_CATEGORY,
+  MANAGER_COMPLAINT_PRIORITY_TO_DB,
+  ManagerComplaintDbPriority,
+  ManagerComplaintDbStatus,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+import {
+  ManagerCommunicationComplaintsForbiddenException,
   ManagerCommunicationComplaintsNotFoundException,
   ManagerCommunicationComplaintsValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
+import { ManagerCommunicationComplaintsReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-repositories/manager-communication-complaints-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import type {
   CreateManagerComplaintDto,
-  ManagerComplaintsQueryDto,
   ResolveManagerComplaintDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
+import type { ManagerComplaintResolveOutcome } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-types/manager-communication-complaints.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-communication-complaints.repository implementation.
+ * [Scope: TENANT_DB] Transactional writes on public.admin_complaints (owner: backend-admin).
  */
 @Injectable()
 export class ManagerCommunicationComplaintsRepository {
-  async listComplaints(
+  constructor(private readonly readRepository: ManagerCommunicationComplaintsReadRepository) {}
+
+  private async resolveBranchAndMember(
     manager: EntityManager,
     libraryId: string,
-    query: ManagerComplaintsQueryDto,
-  ): Promise<ManagerCommunicationComplaintDomain[]> {
-    const params: unknown[] = [libraryId];
-    let where = `c.library_id = $1::uuid AND c.deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND c.branch_id = $${params.length}::uuid`;
-    }
-    if (query.status) {
-      params.push(query.status);
-      where += ` AND c.status = $${params.length}`;
-    }
-
-    const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
-    const offset = (page - 1) * limit;
-    params.push(limit, offset);
-
-    const rows = (await manager.query(
-      `SELECT
-        c.id, c.branch_id AS "branchId", c.member_id AS "memberId",
-        CASE WHEN c.anonymous THEN 'Anonymous' ELSE m.name END AS "studentName",
-        CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
-        c.anonymous, c.subject, c.description, c.status, c.priority, c.category,
-        c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
-        CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
-        c.resolved_by AS "resolvedBy",
-        c.resolved_date::text AS "resolvedDate", c.resolved_note AS "resolvedNote",
-        c.created_at::text AS "createdAt"
-       FROM public.admin_complaints c
-       LEFT JOIN public.admin_members m ON m.id = c.member_id AND m.library_id = c.library_id AND m.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY c.created_at DESC
-      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
-      params,
-    )) as ManagerCommunicationComplaintDomain[];
-
-    return rows;
-  }
-
-  private async findComplaintById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-  ): Promise<ManagerCommunicationComplaintDomain> {
-    const rows = (await manager.query(
-      `SELECT
-        c.id, c.branch_id AS "branchId", c.member_id AS "memberId",
-        CASE WHEN c.anonymous THEN 'Anonymous' ELSE m.name END AS "studentName",
-        CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
-        c.anonymous, c.subject, c.description, c.status, c.priority, c.category,
-        c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
-        CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
-        c.resolved_by AS "resolvedBy",
-        c.resolved_date::text AS "resolvedDate", c.resolved_note AS "resolvedNote",
-        c.created_at::text AS "createdAt"
-       FROM public.admin_complaints c
-       LEFT JOIN public.admin_members m ON m.id = c.member_id AND m.library_id = c.library_id AND m.deleted_at IS NULL
-      WHERE c.library_id = $1::uuid AND c.id = $2::uuid AND c.deleted_at IS NULL`,
-      [libraryId, id],
-    )) as ManagerCommunicationComplaintDomain[];
-    const row = rows[0];
-    if (!row) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
-    return row;
-  }
-
-  private async resolveComplaintBranchAndMember(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
+    requestedBranchId?: string,
     memberId?: string,
-  ): Promise<{ branchId: string; memberPhone: string | null; seatCode: string | null }> {
+  ): Promise<{ branchId: string; memberPhone: string | null; memberName: string | null; seatCode: string | null }> {
     let memberBranchId: string | null = null;
     let memberPhone: string | null = null;
+    let memberName: string | null = null;
     let seatCode: string | null = null;
 
     if (memberId) {
       const mRows = (await manager.query(
-        `SELECT m.branch_id, m.phone, s.seat_code
+        `SELECT m.branch_id::text AS branch_id, m.phone, m.name, s.seat_code
            FROM public.admin_members m
-           LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+           LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
           WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL
           LIMIT 1`,
         [libraryId, memberId],
-      )) as Array<{ branch_id: string; phone: string | null; seat_code: string | null }>;
+      )) as Array<{ branch_id: string; phone: string | null; name: string | null; seat_code: string | null }>;
       const m = mRows[0];
-      if (!m) {
-        throw new ManagerCommunicationComplaintsValidationException('Selected member does not exist in this library');
+      if (!m) throw new ManagerCommunicationComplaintsValidationException('Selected member does not exist in this library');
+      if (requestedBranchId && m.branch_id !== requestedBranchId) {
+        throw new ManagerCommunicationComplaintsForbiddenException('Selected member belongs to a different branch.');
       }
       memberBranchId = m.branch_id;
       memberPhone = m.phone;
+      memberName = m.name;
       seatCode = m.seat_code;
     }
 
-    if (branchId) {
-      return { branchId, memberPhone, seatCode };
+    if (requestedBranchId) {
+      const owns = await this.readRepository.branchBelongsToLibrary(manager, libraryId, requestedBranchId);
+      if (!owns) throw new ManagerCommunicationComplaintsNotFoundException('Branch not found in tenant scope.');
+      return { branchId: requestedBranchId, memberPhone, memberName, seatCode };
     }
-    if (memberBranchId) {
-      return { branchId: memberBranchId, memberPhone, seatCode };
-    }
+    if (memberBranchId) return { branchId: memberBranchId, memberPhone, memberName, seatCode };
 
     const bRows = (await manager.query(
-      `SELECT id FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
       [libraryId],
     )) as Array<{ id: string }>;
-    const defaultBranchId = bRows[0]?.id;
-    if (!defaultBranchId) {
-      throw new ManagerCommunicationComplaintsValidationException('Valid branchId UUID is required');
-    }
-    return { branchId: defaultBranchId, memberPhone, seatCode };
+    if (!bRows[0]?.id) throw new ManagerCommunicationComplaintsValidationException('Valid branchId UUID is required');
+    return { branchId: bRows[0].id, memberPhone, memberName, seatCode };
   }
 
+  /**
+   * Creates a complaint inside tenant/branch scope with live PG enum casts and anonymous privacy masking.
+   */
   async createComplaint(
     manager: EntityManager,
     libraryId: string,
     dto: CreateManagerComplaintDto,
+    scopedBranchId?: string,
   ): Promise<ManagerCommunicationComplaintDomain> {
-    const resolved = await this.resolveComplaintBranchAndMember(manager, libraryId, dto.branchId, dto.memberId);
+    const resolved = await this.resolveBranchAndMember(manager, libraryId, scopedBranchId, dto.memberId);
     const id = randomUUID();
-    const resolvedPhone = dto.anonymous ? null : (dto.studentPhone?.trim() || resolved.memberPhone || null);
+    const isAnon = Boolean(dto.anonymous);
+    const dbPriority = dto.priority ? MANAGER_COMPLAINT_PRIORITY_TO_DB[dto.priority] : ManagerComplaintDbPriority.MEDIUM;
+    const resolvedPhone = isAnon ? null : (dto.studentPhone?.trim() || resolved.memberPhone || null);
+    const resolvedName = isAnon ? null : resolved.memberName;
     const resolvedSeat = dto.seatNumber?.trim() || resolved.seatCode || null;
+
     await manager.query(
       `INSERT INTO public.admin_complaints (
-        id, library_id, branch_id, member_id, anonymous, subject, description,
-        status, priority, category, is_escalated_to_hq, seat_number, student_phone
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, 'OPEN', $8, $9, false, $10, $11)`,
+        id, library_id, branch_id, member_id, anonymous, student_name, subject, description,
+        status, priority, category, is_escalated_to_hq, seat_number, student_phone, revision
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::boolean, $6, $7, $8,
+        'OPEN'::public.admin_complaints_status_enum, $9::public.admin_complaints_priority_enum,
+        $10, false, $11, $12, 0
+      )`,
       [
-        id,
-        libraryId,
-        resolved.branchId,
-        dto.memberId ?? null,
-        dto.anonymous ?? false,
-        dto.subject.trim(),
-        dto.description.trim(),
-        dto.priority?.trim().toUpperCase() || 'NORMAL',
-        dto.category?.trim() || 'General',
-        resolvedSeat,
-        resolvedPhone,
+        id, libraryId, resolved.branchId, dto.memberId ?? null, isAnon, resolvedName,
+        dto.subject.trim().slice(0, 160), dto.description.trim(), dbPriority,
+        dto.category?.trim() || MANAGER_COMPLAINTS_DEFAULT_CATEGORY, resolvedSeat, resolvedPhone,
       ],
     );
 
-    return this.findComplaintById(manager, libraryId, id);
+    const saved = await this.readRepository.findById(manager, libraryId, id, resolved.branchId);
+    if (!saved) throw new ManagerCommunicationComplaintsNotFoundException('Created complaint could not be reloaded.');
+    return saved;
   }
 
+  /**
+   * Resolves, updates, or escalates a complaint with FOR UPDATE lock, explicit PG enum cast, verified actorId, and revision bump.
+   */
   async resolveComplaint(
     manager: EntityManager,
     libraryId: string,
     id: string,
     dto: ResolveManagerComplaintDto,
-  ): Promise<ManagerCommunicationComplaintDomain> {
-    const today = new Date().toISOString().slice(0, 10);
-    const updatedRaw = await manager.query(
+    actorId: string,
+    businessDate: string,
+    scopedBranchId?: string,
+  ): Promise<ManagerComplaintResolveOutcome> {
+    const existingRows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id, status::text AS status, anonymous
+         FROM public.admin_complaints
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id, scopedBranchId ?? null],
+    )) as Array<{ id: string; branch_id: string; status: string; anonymous: boolean }>;
+
+    const existing = existingRows[0];
+    if (!existing) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found in tenant/branch scope.');
+
+    const dbStatus = dto.status === 'ESCALATED' ? ManagerComplaintDbStatus.IN_PROGRESS : dto.status;
+    const escalate = dto.status === 'ESCALATED' ? true : (dto.escalateToHq ?? null);
+
+    await manager.query(
       `UPDATE public.admin_complaints
-          SET status = $3,
+          SET status = $3::public.admin_complaints_status_enum,
               resolved_note = COALESCE($4, resolved_note),
-              resolved_by = CASE WHEN $3 = 'RESOLVED' THEN 'Manager' ELSE resolved_by END,
-              resolved_date = CASE WHEN $3 = 'RESOLVED' THEN $5::date ELSE resolved_date END,
-              is_escalated_to_hq = COALESCE($6, is_escalated_to_hq),
+              resolved_by = CASE WHEN $3::text = 'RESOLVED' THEN $7 ELSE resolved_by END,
+              resolved_date = CASE WHEN $3::text = 'RESOLVED' THEN $5::date ELSE resolved_date END,
+              is_escalated_to_hq = COALESCE($6::boolean, is_escalated_to_hq),
+              revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING branch_id`,
-      [libraryId, id, dto.status, dto.resolvedNote?.trim() ?? null, today, dto.escalateToHq ?? null],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $8::uuid AND deleted_at IS NULL`,
+      [libraryId, id, dbStatus, dto.resolvedNote?.trim() ?? null, businessDate, escalate, actorId.slice(0, 120), existing.branch_id],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
-    if (!updated[0]) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
-    return this.findComplaintById(manager, libraryId, id);
-  }
-
-  async listMemberOptions(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; shiftName: string | null; status: string }>> {
-    const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
-      where += ` AND m.branch_id = $${params.length}::uuid`;
-    }
-    return (await manager.query(
-      `SELECT
-        m.id, m.member_code AS "memberCode", m.name, m.phone,
-        s.seat_code AS "seatCode", sh.name AS "shiftName", m.status
-       FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY m.name ASC
-      LIMIT 200`,
-      params,
-    )) as Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; shiftName: string | null; status: string }>;
+    const updated = await this.readRepository.findById(manager, libraryId, id, existing.branch_id);
+    if (!updated) throw new ManagerCommunicationComplaintsNotFoundException('Updated complaint could not be reloaded.');
+    return { complaint: updated, previousStatus: existing.status };
   }
 }

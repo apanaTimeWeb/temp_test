@@ -46,7 +46,7 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
     <section className="admin-card">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('ACTIVITY_TITLE')}</h2>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             maxLength={100}
@@ -57,7 +57,7 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
               setActivityPage(0);
             }}
             placeholder={t('SEARCH_ACTIVITY_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>

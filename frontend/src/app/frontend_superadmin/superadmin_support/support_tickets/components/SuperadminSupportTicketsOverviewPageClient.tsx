@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 /** Data-Flow: canonical route -> SuperadminSupportTicketsOverviewPageClient -> useSuperadminSupportTicketsOverview -> live backend API. */
 import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewSemanticTable';
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import { SuperadminSupportTicketsPagination } from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsPagination';
+import { SuperadminSupportTicketsSectionErrorBoundary } from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsSectionErrorBoundary';
 import { useSuperadminSupportTicketsOverview } from '@/app/frontend_superadmin/superadmin_support/support_tickets/hooks/useSuperadminSupportTicketsOverview';
 import SuperadminSupportTicketsListSkeleton from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsListSkeleton';
 import type { SuperadminSupportTicket, SuperadminSupportTicketsFilter } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
@@ -148,11 +149,11 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-4 pb-8">
       {error && (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
-          <span>{error}</span>
+          <span>{t('COPY.SUPPORT_TICKETS_LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={reload}
-            className="shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="shrink-0 min-h-11 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             {t('COPY.RETRY')}
           </button>
@@ -204,34 +205,38 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
         printTicketsRoster={printTicketsRoster}
       />
 
-      <SuperadminSupportTicketsOverviewKpiCards
-        openCount={openCount}
-        slaBreachCount={slaBreachCount}
-        avgResponse={summary.total > 0 ? `${Math.round(((summary.total - slaBreachCount) / summary.total) * 100)}% SLA` : '—'}
-        totalCount={summary.total}
-        resolvedCount={summary.resolvedCount}
-      />
+      <SuperadminSupportTicketsSectionErrorBoundary sectionName="Support Tickets KPIs">
+        <SuperadminSupportTicketsOverviewKpiCards
+          openCount={openCount}
+          slaBreachCount={slaBreachCount}
+          avgResponse={summary.total > 0 ? `${Math.round(((summary.total - slaBreachCount) / summary.total) * 100)}% SLA` : '—'}
+          totalCount={summary.total}
+          resolvedCount={summary.resolvedCount}
+        />
+      </SuperadminSupportTicketsSectionErrorBoundary>
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
-        <SuperadminSupportTicketsOverviewSemanticTable
-          rowData={filtered}
-          columnDefs={colDefs}
-          pagination={false}
-          hideFilter
-          onRowClick={setSelected}
-        />
-        <SuperadminTablePagination
-          page={Math.max(0, page - 1)}
-          pageSize={limit}
-          totalItems={total}
-          onPageChange={(nextPage) => setPage(nextPage + 1)}
-          onPageSizeChange={(nextLimit) => {
-            setLimit(nextLimit);
-            setPage(1);
-          }}
-          itemLabel="support tickets"
-        />
-      </div>
+      <SuperadminSupportTicketsSectionErrorBoundary sectionName="Support Tickets Table">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
+          <SuperadminSupportTicketsOverviewSemanticTable
+            rowData={filtered}
+            columnDefs={colDefs}
+            pagination={false}
+            hideFilter
+            onRowClick={setSelected}
+          />
+          <SuperadminSupportTicketsPagination
+            page={Math.max(0, page - 1)}
+            pageSize={limit}
+            totalItems={total}
+            onPageChange={(nextPage) => setPage(nextPage + 1)}
+            onPageSizeChange={(nextLimit) => {
+              setLimit(nextLimit);
+              setPage(1);
+            }}
+            itemLabel="support tickets"
+          />
+        </div>
+      </SuperadminSupportTicketsSectionErrorBoundary>
     </div>
   );
 }

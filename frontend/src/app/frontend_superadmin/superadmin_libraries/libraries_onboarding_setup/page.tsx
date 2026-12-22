@@ -18,7 +18,7 @@ export default async function LibrariesOnboardingSetupRoutePage({ searchParams }
   const id = firstValue(query.id);
   const view = firstValue(query.view);
   const tCopy = await getTranslations('SUPERADMIN_SETUP_WIZARD');
-  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
+  const fallback = <div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>;
   if (view === "student_bulk_import") {
     const legacyQuery = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {

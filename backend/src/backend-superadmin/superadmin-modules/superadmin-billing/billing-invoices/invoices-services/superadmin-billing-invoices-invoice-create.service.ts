@@ -58,7 +58,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
 
     const input = parsed.data;
     const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 16);
-    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${input.invoiceId}:${randomUUID()}`;
+    const key = idempotencyKey?.trim() || `${input.invoiceId}:${randomUUID()}`;
     const runner: BillingInvoicesIdempotencyPort =
       this.idempotency ??
       (this.repository.hasInitializedDataSource()
@@ -105,7 +105,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         status: initialStatus,
         method: input.method,
         gateway: input.gateway ?? 'Razorpay',
-        gst: input.gst ?? '27AABCU9603R1ZM',
+        gst: input.gst ?? '',
         phone: input.phone,
         email: input.email,
         billingCycle: input.billingCycle,
@@ -126,15 +126,13 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         updatedAt: now,
       });
 
-      await this.repository.saveAsync(record);
-
-      const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
+        record,
         actorId: actor.actorId,
         actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
         entityType: 'billing_invoice',
-        resourceId: id,
-        payload: { invoiceNumber: record.invoiceNumber, amount: record.amount },
+        payload: { invoiceNumber: record.invoiceNumber, amount: record.amount, libraryId: record.libraryId },
       });
       if (!persistedDurably) {
         await (this.audit ?? this.stubs.audit).record({
@@ -156,6 +154,6 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         idempotencyKey: key,
         eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
       });
-    });
+    }, payloadHash);
   }
 }

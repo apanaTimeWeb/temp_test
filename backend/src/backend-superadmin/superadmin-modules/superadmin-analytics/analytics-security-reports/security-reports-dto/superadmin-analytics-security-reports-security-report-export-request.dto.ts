@@ -6,15 +6,22 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsISO8601, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
 
-import { SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-constants/superadmin-analytics-security-reports-constants.js';
+import {
+  SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS,
+  SUPERADMIN_ANALYTICS_SECURITY_REPORTS_UI_EXPORT_FORMATS,
+  UUID_OR_ALL_REGEX,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-constants/superadmin-analytics-security-reports-constants.js';
 import { SuperadminAnalyticsSecurityReportsFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-dto/superadmin-analytics-security-reports-filter.dto.js';
 
-const UUID_OR_ALL_REGEX = /^(ALL|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+import type {
+  SecurityAnalyticsExportFormat,
+  SecurityAnalyticsUiExportFormat,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-types/superadmin-analytics-security-reports-types.js';
 
 /**
  * Request DTO for exporting security analytics reports.
  * Intent: Validate export format and optional date/tenant filters (supports both direct and UI-nested filter shapes).
- * Edge Cases: Defaults exportFormat to CSV when omitted.
+ * Edge Cases: Leaves exportFormat optional so UI `format` ('json' | 'download') is not shadowed by a premature DTO default.
  * Side Effects: None.
  * AI Notes: Local WET DTO for analytics-security-reports.
  */
@@ -36,29 +43,31 @@ export class SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto {
   endDate?: string;
 
   @ApiPropertyOptional({
-    description: 'Export output format',
-    enum: SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS,
-    default: 'CSV',
+    description: 'Canonical export output format (defaults to CSV when neither exportFormat nor format is supplied)',
+    enum: [...SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS],
   })
   @IsOptional()
-  @IsIn(SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS)
-  exportFormat?: (typeof SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS)[number] = 'CSV';
+  @IsIn([...SUPERADMIN_ANALYTICS_SECURITY_REPORTS_EXPORT_FORMATS])
+  exportFormat?: SecurityAnalyticsExportFormat;
 
   @ApiPropertyOptional({
     description: 'Frontend export format alias',
-    enum: ['excel', 'pdf', 'csv', 'print', 'download', 'json'],
+    enum: [...SUPERADMIN_ANALYTICS_SECURITY_REPORTS_UI_EXPORT_FORMATS],
   })
   @IsOptional()
-  @IsIn(['excel', 'pdf', 'csv', 'print', 'download', 'json'])
-  format?: 'excel' | 'pdf' | 'csv' | 'print' | 'download' | 'json';
+  @IsIn([...SUPERADMIN_ANALYTICS_SECURITY_REPORTS_UI_EXPORT_FORMATS])
+  format?: SecurityAnalyticsUiExportFormat;
 
-  @ApiPropertyOptional({ description: 'Optional nested filter payload from UI', type: SuperadminAnalyticsSecurityReportsFilterDto })
+  @ApiPropertyOptional({
+    description: 'Optional nested filter payload from UI',
+    type: SuperadminAnalyticsSecurityReportsFilterDto,
+  })
   @IsOptional()
   @ValidateNested()
   @Type(() => SuperadminAnalyticsSecurityReportsFilterDto)
   filters?: SuperadminAnalyticsSecurityReportsFilterDto;
 
-  @ApiPropertyOptional({ description: 'Optional idempotency key echoed in body' })
+  @ApiPropertyOptional({ description: 'Optional idempotency key echoed in body for frontend contract parity' })
   @IsOptional()
   @IsString()
   @MaxLength(128)

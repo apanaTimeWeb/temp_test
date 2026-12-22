@@ -1,13 +1,16 @@
 'use client';
+// RESPONSIBILITY: Layout-matching CLS-safe loading skeleton for notification center.
 
-/** Layout-matching skeleton for the manager communication notification center page. */
+import { useTranslations } from 'next-intl';
+
 export function ManagerCommunicationNotificationCenterLoadingState() {
+  const tUi = useTranslations('manager.manager_notification_center.ui');
   return (
     <div
       className="space-y-6 p-4 md:p-6 motion-safe:animate-pulse"
       role="status"
       aria-busy="true"
-      aria-label="Loading notification center"
+      aria-label={tUi('loading_this_section')}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">

@@ -49,7 +49,7 @@ describe('manager_seats_matrix.api contract', () => {
     expect(rows[0].status).toBe('occupied');
   });
 
-  it('fetchManagerSeatsMatrix throws on failure envelope', async () => {
+  it('fetchManagerSeatsMatrix throws safe fallback without leaking internal backend message', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: false,
       requestId: 'req_seat_err',
@@ -57,7 +57,7 @@ describe('manager_seats_matrix.api contract', () => {
       message: 'Seat matrix service unavailable',
     });
 
-    await expect(fetchManagerSeatsMatrix()).rejects.toThrow('Seat matrix service unavailable');
+    await expect(fetchManagerSeatsMatrix()).rejects.toThrow('Unable to load seats/shifts/lockers data.');
   });
 
   it('allocateManagerMatrixSeat forwards idempotencyKey', async () => {
@@ -115,7 +115,7 @@ describe('manager_seats_matrix.api contract', () => {
           id: 'mem-uuid-1',
           name: 'Priya Sharma',
           smartId: 'LIB-102',
-          phone: '9876543210',
+          phone: '9000000001',
           gender: 'Female',
           exam: 'UPSC',
           preferredShift: 'Evening (04:00 PM - 08:00 PM)',

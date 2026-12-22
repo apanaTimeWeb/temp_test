@@ -2,7 +2,7 @@
 // FLOW: SuperadminUsersDirectoryBulkWhatsappDispatchService -> SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto
 
 import { ApiProperty } from '@nestjs/swagger';
-
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsString, MaxLength, MinLength } from 'class-validator';
 import { z } from 'zod';
 
 export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z
@@ -13,8 +13,17 @@ export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z
   .strict();
 
 export class SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto {
-  @ApiProperty()
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  @MinLength(1, { each: true })
   declare userIds: string[];
-  @ApiProperty()
+
+  @ApiProperty({ maxLength: 1000 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(1000)
   declare message: string;
 }

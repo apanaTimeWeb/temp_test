@@ -1,20 +1,23 @@
-# admin_staff_access_staff_directory — Theme Contract
+# admin_staff_directory — Theme Contract
 
-## Source-derived tokens
-bg-card, bg-danger-bg, bg-success-bg, bg-surface-highlight, bg-surface-hover, bg-warning-bg, border-b, border-border, border-danger-text, border-dashed, border-t, border-warning-bg, outline-none, ring-2, ring-primary, text-center, text-danger, text-disabled, text-left, text-lg, text-primary, text-right, text-secondary, text-sm, text-success, text-warning, text-xs
+## Verified Tailwind v3.4 semantic tokens (`frontend/tailwind.config.js`)
+- Surfaces & cards: `bg-card`, `bg-surface`, `bg-surface-hover`, `bg-input`, `bg-overlay`, `bg-skeleton-base`
+- Borders & focus: `border-border`, `border-primary`, `border-danger-text`, `ring-border-focus`
+- Text: `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`, `text-success-text`, `text-warning-text`, `text-danger-text`
+- Status backgrounds: `bg-primary`, `bg-info-bg`, `bg-success-bg`, `bg-warning-bg`, `bg-danger-bg`
+- Typography scale: `text-xs`, `text-sm`, `text-base`, `text-xl`
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
+## Removed invalid token aliases (fixed)
+- `focus-visible:ring-primary` / `focus:ring-primary` -> `focus-visible:ring-border-focus` / `focus:ring-border-focus`
+- `text-primary` (used as text) -> `text-primary-text`
+- `text-micro` -> `text-xs`
+- `text-body` -> `text-sm`
+- `text-section-title` -> `text-base`
 
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
+## Documented print/export exceptions
+- Standalone appointment-letter, Excel, and print-roster HTML templates in `utils/adminStaffDirectoryExports.ts` contain 15 inline CSS hex color lines (no runtime UI styling impact).
 
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
-
-## V42 Additional Semantic Tokens (RBG16–20)
-
-Current leaf source references: `bg-card`, `bg-danger-bg`, `bg-floating`, `bg-primary`, `bg-success-bg`, `bg-surface-highlight`, `bg-warning-bg`, `border-border`, `border-danger-text`, `text-danger`, `text-disabled`, `text-on-primary`, `text-primary`, `text-secondary`, `text-success`, `text-warning`. These names are consumed as semantic Tailwind classes and resolve through the canonical global theme mapping; the list records usage and does not redefine token values. No feature-owned CSS rule is required for these utilities.
+## Responsive & Accessibility contract
+- Desktop manager/audit tables paired with responsive mobile card stacks (`article` roles).
+- Interactive controls preserve `min-h-11` touch targets and `focus-visible:ring-2 focus-visible:ring-border-focus`.
+- Animations and transitions are gated with `motion-safe:`.

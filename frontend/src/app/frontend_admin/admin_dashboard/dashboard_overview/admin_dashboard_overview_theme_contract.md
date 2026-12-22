@@ -1,17 +1,33 @@
 # admin_dashboard_dashboard_overview — Theme Contract
 
-## Source-derived tokens
+## Source-derived semantic tokens (Tailwind v3 `tailwind.config.js` verified)
 
-The current page uses the semantic classes `text-primary`, `text-secondary`, `border-border`, `bg-card`, `bg-surface-highlight`, `bg-primary-subtle`, `text-info-text`, `bg-info-bg`, `text-success-text`, `bg-success-bg`, `text-warning-text`, `bg-warning-bg`, `text-danger-text`, `bg-danger-bg`, `bg-purple-bg`, `text-purple`, and the approved focus-ring utility `focus-visible:ring-primary`. Remaining Tailwind utilities describe layout, spacing and typography (`mx-auto`, `w-full`, `max-w-7xl`, `space-y-*`, `p-*`, `sm:*`, `lg:*`, `grid`, `gap-*`, `rounded-xl`, `text-xs`, `text-sm`, `text-lg`, `text-2xl`, `font-semibold`, and `leading-6`). The page contains no raw hex color or inline style declaration.
+- **Surfaces & Borders:** `bg-card`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `border-border`, `border-border-focus`, `admin-kpi-surface--{primary,success,warning,info,danger}`
+- **Text & Brand:** `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`
+- **Status & Badges:** `bg-success-bg`, `text-success-text`, `border-success`, `bg-warning-bg`, `text-warning-text`, `border-warning`, `bg-danger-bg`, `text-danger-text`, `border-danger`, `bg-info-bg`, `text-info-text`, `border-info`, `bg-purple-bg`, `text-purple-text`
+- **Skeletons:** `bg-skeleton-base`, `motion-safe:animate-pulse`
+- **Progress Accents:** `accent-success`, `accent-warning`, `accent-danger` (on native `<progress>`)
+- **Shadows & Focus:** `shadow-card`, `shadow-popover`, `focus-visible:ring-focus-ring`
+- **Charts (decorative SVG sparklines):** `var(--chart-primary)`, `var(--chart-success)`, `var(--chart-warning)`, `var(--chart-info)`, `var(--chart-danger)`
+- **Z-index:** `z-10` sticky table header (`<thead>`)
+- **Motion:** `motion-safe:transition-colors`, `motion-safe:transition-all`, `motion-safe:transition-transform`, `motion-safe:transition-opacity`, `motion-safe:duration-fast`, `motion-safe:duration-base`, `motion-safe:duration-xslow`, `motion-safe:animate-spin`, `motion-reduce:hidden`
+
+## Removed broken / nonexistent classes
+- `admin-dynamic-width-*` → replaced with native accessible `<progress max={100} value={clampedOccupancy}>`
+- `text-purple` → replaced with `text-purple-text`
+- `text-micro` → replaced with `text-xs`
+- `text-section-title`, `text-body` (in `error.tsx`/`not-found.tsx`) → replaced with `text-base`, `text-sm`
+- `min-w-[160px]` → replaced with `min-w-40`
 
 ## Responsive contract
-
-Retain the responsive card grid at small/tablet/desktop breakpoints (`sm:grid-cols-2`, `lg:grid-cols-3`) and responsive padding. Destination descriptions must be allowed to wrap without fixed-width overflow. No table or data-grid is present in this leaf.
+- KPI cards: `grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`
+- Operations pulse cards: `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`
+- Leaderboard: mobile card-stack (`md:hidden`) and sticky-header horizontal-scroll desktop table (`hidden md:block overflow-x-auto`) with virtualization beyond 50 rows.
+- Logical RTL spacing/alignment utilities (`ms-auto`, `me-1`, `text-start`, `text-end`, `end-0`) and `break-words` / `line-clamp-2` for 2× translated text length.
 
 ## Accessibility contract
-
-Retain semantic landmarks and headings, translated accessible section labels, hidden decorative icons, visible text links with a minimum 44px height, focus-visible rings, and the pending-metrics status panel. This is source evidence, not a browser-based WCAG pass.
-
-## Host theme boundary
-
-Use the shared semantic token utilities already consumed by this source. Do not invent tokens, raw hex/RGB values, inline styles, or alternate visual palettes. Dark/light values are controlled by the host global design system.
+- Minimum `44px` touch target (`min-h-11`) on all buttons, links, date inputs, and sortable column headers.
+- Explicit `focus-visible:ring-2 focus-visible:ring-focus-ring` on all interactive controls.
+- Decorative icons use `aria-hidden="true"`, `size={18}`, `strokeWidth={2}`.
+- Native `<progress>` meter with localized `aria-label`.
+- Browser-based WCAG & visual verification across all 7 viewports remains `DEFERRED_TO_HOST_RUNTIME`.

@@ -1,0 +1,8 @@
+{
+  "messages.context_loaded": "Navigation shell context load ho gaya.",
+  "messages.alerts_loaded": "Navigation alerts load ho gaye.",
+  "messages.preferences_updated": "Navigation shell preferences update ho gayi.",
+  "messages.alert_marked_read": "Alert read mark ho gaya.",
+  "messages.all_alerts_marked_read": "Sabhi notifications read mark ho gayi.",
+  "messages.signed_out": "Superadmin session sign-out ho gaya."
+}

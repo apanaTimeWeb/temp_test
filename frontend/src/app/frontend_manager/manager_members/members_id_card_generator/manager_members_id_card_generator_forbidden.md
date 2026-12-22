@@ -10,7 +10,10 @@
 
 ## Contract and data traps specific to this module
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
+- Do not shadow `@/components/ui/*` in `contracts/host-stubs.d.ts` (keep only `@/lib/api`, `@/lib/logger`, `@/lib/display_value`).
+- Do not break printable CR-80 physical dimensions (`85.60mm × 53.98mm`, `3.18mm` corner radius), duplex front/back rendering, or A4 print sheets verified by `ManagerMembersIdCardGeneratorLayoutAndBackSide.test.tsx`.
+- Verified backend endpoints (5 total): `GET /id-cards`, `GET /id-cards/candidates`, `GET /id-cards/:id`, `POST /id-cards` (`Idempotency-Key`), `PATCH /id-cards/:id/print` (`Idempotency-Key`).
+- `countedBusinessFiles: 28` (>25 soft note) is cohesive to one printable ID-card generator workflow.
 - Do not describe mock/sample data as persisted backend data.
 - Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
 - Do not add schema fields that are not supported by the current module types, form fields or approved API contract.

@@ -1,6 +1,7 @@
 import { ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import type { AdminEnquiriesEnquiryDetail, Enquiry, EnquirySource, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 
 function mapBackendStatusToUi(status: unknown): EnquiryStatus {
@@ -30,6 +31,11 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
   return [];
 }
 
+function toLocalCalendarIsoDate(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
 function resolveSlaFlags(
   followUpDate: unknown,
   uiStatus: EnquiryStatus,
@@ -41,7 +47,7 @@ function resolveSlaFlags(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     return { isOverdue: false, isToday: false, isUpcoming: false };
   }
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = toLocalCalendarIsoDate();
   if (dateStr < todayStr) return { isOverdue: true, isToday: false, isUpcoming: false };
   if (dateStr === todayStr) return { isOverdue: false, isToday: true, isUpcoming: false };
   return { isOverdue: false, isToday: false, isUpcoming: true };
@@ -85,34 +91,31 @@ function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
   };
 }
 
+function toApiError(res: { success: boolean; message: string; errorCode?: string; statusCode?: number; requestId?: string }): ApiResponseError {
+  return new ApiResponseError(res.message, {
+    errorCode: !res.success ? res.errorCode : undefined,
+    statusCode: !res.success ? res.statusCode : undefined,
+    requestId: res.requestId,
+  });
+}
+
 export async function fetchAdminEnquiries(
   branchId?: string,
   options?: { page?: number; limit?: number },
 ): Promise<Enquiry[]> {
   const params = new URLSearchParams();
-  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
-    params.set('branchId', branchId);
-  }
-  if (options?.page && Number.isInteger(options.page) && options.page > 0) {
-    params.set('page', String(options.page));
-  }
-  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
-    params.set('limit', String(options.limit));
-  }
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') params.set('branchId', branchId);
+  if (options?.page && Number.isInteger(options.page) && options.page > 0) params.set('page', String(options.page));
+  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) params.set('limit', String(options.limit));
   const query = params.toString();
-  const qs = query.length > 0 ? `?${query}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load enquiries');
-  }
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${query ? `?${query}` : ''}`, { method: 'GET' });
+  if (!res.success) throw toApiError(res);
   return extractArray(res.data).map(mapRowToEnquiry);
 }
 
 export async function fetchAdminEnquiryById(id: string): Promise<AdminEnquiriesEnquiryDetail | null> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id), { method: 'GET' });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load enquiry details');
-  }
+  if (!res.success) throw toApiError(res);
   if (!res.data) return null;
   const base = mapRowToEnquiry(res.data);
   return {
@@ -139,16 +142,14 @@ export async function createAdminEnquiry(
     notes?: string;
     enquiryDate?: string;
   },
-  idempotencyKey: string
+  idempotencyKey: string,
 ): Promise<Enquiry> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
-  if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to create enquiry');
-  }
+  if (!res.success || !res.data) throw toApiError(res);
   return mapRowToEnquiry(res.data);
 }
 
@@ -158,72 +159,19 @@ export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus
     idempotencyKey,
     body: JSON.stringify({ status: mapUiStatusToBackend(status) }),
   });
-  if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to update enquiry status');
-  }
+  if (!res.success || !res.data) throw toApiError(res);
   return mapRowToEnquiry(res.data);
 }
 
 export async function addAdminEnquiryFollowUp(
   id: string,
   payload: { followUpDate: string; remark: string; byStaff: string },
-  idempotencyKey: string
+  idempotencyKey: string,
 ): Promise<void> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.FOLLOW_UPS(id), {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(payload),
   });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to add follow-up');
-  }
-}
-
-export async function fetchAdminEnquiryStaffOptions(branchId?: string): Promise<Array<{ id: string; name: string }>> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS}${qs}`, { method: 'GET' });
-  if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to load staff options');
-  }
-  const rows = Array.isArray(res.data)
-    ? res.data
-    : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-      ? ((res.data as { items: unknown[] }).items)
-      : [];
-  return rows
-    .map((raw) => {
-      const r = raw as Record<string, unknown>;
-      const name = String(r.name ?? r.fullName ?? '').trim();
-      return name ? { id: String(r.id ?? name), name } : null;
-    })
-    .filter((item): item is { id: string; name: string } => item !== null);
-}
-
-export async function fetchAdminEnquiryShiftOptions(
-  branchId?: string,
-): Promise<Array<{ id: string; name: string; startTime: string; endTime: string }>> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.SHIFTS}${qs}`, { method: 'GET' });
-  if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to load shift options');
-  }
-  const rows = Array.isArray(res.data)
-    ? res.data
-    : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-      ? ((res.data as { items: unknown[] }).items)
-      : [];
-  return rows
-    .map((raw) => {
-      const r = raw as Record<string, unknown>;
-      const name = String(r.name ?? '').trim();
-      return name
-        ? {
-            id: String(r.id ?? name),
-            name,
-            startTime: String(r.startTime ?? ''),
-            endTime: String(r.endTime ?? ''),
-          }
-        : null;
-    })
-    .filter((item): item is { id: string; name: string; startTime: string; endTime: string } => item !== null);
+  if (!res.success) throw toApiError(res);
 }

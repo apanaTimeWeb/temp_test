@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Validated DTOs for manager security settings.
-// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController | ManagerSettingsSecurityRepository | ManagerSettingsSecurityService -> ManagerSettingsSecurityQueryDto
+// RESPONSIBILITY: Validated DTOs with non-v4 UUIDs for manager security settings.
+// FLOW: HTTP controllers -> ValidationPipe -> manager-settings-security.dto.ts -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -11,7 +11,7 @@ import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 export class ManagerSettingsSecurityQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -33,7 +33,7 @@ export class UpdateManagerSecurityPolicyDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ minimum: 5, maximum: 1440 })

@@ -6,6 +6,7 @@ export interface ManagerFinanceRenewalsSearchParams {
   name?: ManagerFinanceRenewalsQueryValue;
   phone?: ManagerFinanceRenewalsQueryValue;
   smartId?: ManagerFinanceRenewalsQueryValue;
+  fineId?: ManagerFinanceRenewalsQueryValue;
 }
 
 export interface ManagerFinanceRenewalsMainProps {
@@ -14,4 +15,5 @@ export interface ManagerFinanceRenewalsMainProps {
   name?: string;
   phone?: string;
   smartId?: string;
+  fineId?: string;
 }

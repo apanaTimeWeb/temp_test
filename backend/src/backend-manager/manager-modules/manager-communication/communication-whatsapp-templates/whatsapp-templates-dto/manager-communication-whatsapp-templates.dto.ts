@@ -1,23 +1,50 @@
-// RESPONSIBILITY: Validated query DTOs for manager WhatsApp templates.
-// FLOW: ManagerCommunicationWhatsappTemplatesQueryController | ManagerCommunicationWhatsappTemplatesRepository | ManagerCommunicationWhatsappTemplatesService -> ManagerWhatsappTemplatesQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs for manager WhatsApp templates.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
+import {
+  MANAGER_WHATSAPP_TEMPLATES_LIMITS,
+  MANAGER_WHATSAPP_TEMPLATE_DISPATCH_MODES,
+  type ManagerWhatsappTemplateDispatchMode,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+}
+
+function sanitizeOptionalText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = sanitizeText(value) as string;
+  return clean.length > 0 ? clean : undefined;
+}
+
 export class ManagerWhatsappTemplatesQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.CATEGORY_MAX })
+  @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.CATEGORY_MAX)
   category?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.SEARCH_MAX)
   search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -28,54 +55,71 @@ export class ManagerWhatsappTemplatesQueryDto extends PaginationQueryDto {
 }
 
 export class ManagerWhatsappTemplatePreviewQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.STUDENT_NAME_MAX })
+  @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.STUDENT_NAME_MAX)
   studentName?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.AMOUNT_MAX })
+  @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.AMOUNT_MAX)
   amount?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class UpdateManagerWhatsappTemplateDto {
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(1024)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX)
   body!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX })
+  @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX)
   title?: string;
 
-  @ApiPropertyOptional({ enum: ['AUTO_API_SINGLE', 'MANUAL_FREE_WEB'] })
+  @ApiPropertyOptional({ enum: MANAGER_WHATSAPP_TEMPLATE_DISPATCH_MODES })
   @IsOptional()
   @IsString()
-  @IsIn(['AUTO_API_SINGLE', 'MANUAL_FREE_WEB'])
-  dispatchMode?: 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB';
+  @IsIn(MANAGER_WHATSAPP_TEMPLATE_DISPATCH_MODES)
+  dispatchMode?: ManagerWhatsappTemplateDispatchMode;
 }
 
 export class SendTestManagerWhatsappTemplateDto {
-  @ApiProperty()
+  @ApiProperty({ example: '9876543210' })
+  @Transform(({ value }) => sanitizeText(value))
   @IsString()
   @IsNotEmpty()
   @Matches(/^[6-9]\d{9}$/, { message: 'Valid 10-digit Indian mobile number is required' })
   phone!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.RENDERED_MAX })
+  @Transform(({ value }) => sanitizeOptionalText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(1024)
+  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.RENDERED_MAX)
   renderedMessage?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 }

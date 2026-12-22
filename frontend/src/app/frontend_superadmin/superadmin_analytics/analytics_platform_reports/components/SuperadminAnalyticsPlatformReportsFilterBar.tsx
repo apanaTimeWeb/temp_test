@@ -3,8 +3,13 @@
 
 import React from 'react';
 import { Search, X, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { SuperadminAnalyticsPlatformReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
-import { PLATFORM_REPORTS_DATE_RANGES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
+import {
+  PLATFORM_ACCOUNT_STATUSES,
+  PLATFORM_PAYMENT_STATUSES,
+  PLATFORM_REPORTS_DATE_RANGES,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface Props {
@@ -30,14 +35,14 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
   onSearchChange,
   onFilterChange,
   onResetFilters,
-  onOpenExport,
   filterOptions,
 }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_PLATFORM_REPORTS');
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
   const plans = filterOptions?.plans ?? [];
-  const statuses = filterOptions?.statuses ?? ['ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED'];
-  const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'FAILED', 'OVERDUE'];
+  const statuses = filterOptions?.statuses ?? [...PLATFORM_ACCOUNT_STATUSES];
+  const paymentStatuses = filterOptions?.paymentStatuses ?? [...PLATFORM_PAYMENT_STATUSES];
   const admins = filterOptions?.admins ?? [];
 
   return (
@@ -45,23 +50,23 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1 min-w-0 max-w-lg">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
           <input maxLength={100}
             type="text"
-            placeholder="Search by library name, code, admin, city..."
+            placeholder={t('FILTER_SEARCH_PLACEHOLDER')}
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-border bg-input text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus"
-            aria-label="Search platform records"
+            aria-label={t('FILTER_SEARCH_ARIA')}
           />
           {searchInput && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
-              aria-label="Clear search input"
+              aria-label={t('FILTER_CLEAR_ARIA')}
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -72,10 +77,10 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
             type="button"
             onClick={onResetFilters}
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-border bg-input text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 shadow-card"
-            aria-label="Reset all filters"
+            aria-label={t('FILTER_RESET_ARIA')}
           >
-            <RotateCcw size={13} />
-            <span>Reset Filters</span>
+            <RotateCcw size={13} aria-hidden="true" />
+            <span>{t('FILTER_RESET')}</span>
           </button>
         </div>
       </div>
@@ -84,7 +89,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
       <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 pt-3 border-t border-border">
         {/* 1. Date Range */}
         <label className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Date Range</span>
+          <span>{t('FILTER_DATE_RANGE')}</span>
           <select
             value={filters.dateRange}
             onChange={(e) => onFilterChange('dateRange', e.target.value)}
@@ -92,7 +97,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
           >
             {PLATFORM_REPORTS_DATE_RANGES.map((d) => (
               <option key={d.value} value={d.value} className="bg-popover text-text-primary">
-                {d.value.replace(/_/g, ' ').toUpperCase()}
+                {t(d.labelKey)}
               </option>
             ))}
           </select>
@@ -100,47 +105,47 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
 
         {/* 2. Library */}
         <div className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Library</span>
+          <span>{t('FILTER_LIBRARY')}</span>
           <SearchableCombobox
             options={[
-              { value: 'ALL', label: 'All Libraries' },
+              { value: 'ALL', label: t('FILTER_ALL_LIBRARIES') },
               ...libraries.map((lib): ComboboxOption => ({ value: lib.id, label: lib.name })),
             ]}
             value={filters.libraryId}
             onChange={(val) => onFilterChange('libraryId', val)}
-            placeholder="All Libraries"
-            searchPlaceholder="Search library..."
+            placeholder={t('FILTER_ALL_LIBRARIES')}
+            searchPlaceholder={t('FILTER_SEARCH_LIBRARY')}
             clearable={false}
-            countLabel="libraries"
+            countLabel={t('FILTER_COUNT_LIBRARIES')}
           />
         </div>
 
         {/* 3. Branch */}
         <div className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Branch</span>
+          <span>{t('FILTER_BRANCH')}</span>
           <SearchableCombobox
             options={[
-              { value: 'ALL', label: 'All Branches' },
+              { value: 'ALL', label: t('FILTER_ALL_BRANCHES') },
               ...branches.map((b): ComboboxOption => ({ value: b.id, label: b.name })),
             ]}
             value={filters.branchId}
             onChange={(val) => onFilterChange('branchId', val)}
-            placeholder="All Branches"
-            searchPlaceholder="Search branch..."
+            placeholder={t('FILTER_ALL_BRANCHES')}
+            searchPlaceholder={t('FILTER_SEARCH_BRANCH')}
             clearable={false}
-            countLabel="branches"
+            countLabel={t('FILTER_COUNT_BRANCHES')}
           />
         </div>
 
         {/* 4. Plan */}
         <label className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Plan</span>
+          <span>{t('FILTER_PLAN')}</span>
           <select
             value={filters.plan}
             onChange={(e) => onFilterChange('plan', e.target.value)}
             className="py-1.5 px-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
           >
-            <option value="ALL" className="bg-popover text-text-primary">All Plans</option>
+            <option value="ALL" className="bg-popover text-text-primary">{t('FILTER_ALL_PLANS')}</option>
             {plans.map((p) => (
               <option key={p} value={p} className="bg-popover text-text-primary">
                 {p}
@@ -151,13 +156,13 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
 
         {/* 5. Status */}
         <label className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Status</span>
+          <span>{t('FILTER_STATUS')}</span>
           <select
             value={filters.status}
             onChange={(e) => onFilterChange('status', e.target.value)}
             className="py-1.5 px-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
           >
-            <option value="ALL" className="bg-popover text-text-primary">All Statuses</option>
+            <option value="ALL" className="bg-popover text-text-primary">{t('FILTER_ALL_STATUSES')}</option>
             {statuses.map((s) => (
               <option key={s} value={s} className="bg-popover text-text-primary">
                 {s}
@@ -168,30 +173,30 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
 
         {/* 6. Admin */}
         <div className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Admin</span>
+          <span>{t('FILTER_ADMIN')}</span>
           <SearchableCombobox
             options={[
-              { value: 'ALL', label: 'All Admins' },
+              { value: 'ALL', label: t('FILTER_ALL_ADMINS') },
               ...admins.map((a): ComboboxOption => ({ value: a.id, label: a.name })),
             ]}
             value={filters.adminId}
             onChange={(val) => onFilterChange('adminId', val)}
-            placeholder="All Admins"
-            searchPlaceholder="Search admin..."
+            placeholder={t('FILTER_ALL_ADMINS')}
+            searchPlaceholder={t('FILTER_SEARCH_ADMIN')}
             clearable={false}
-            countLabel="admins"
+            countLabel={t('FILTER_COUNT_ADMINS')}
           />
         </div>
 
         {/* 7. Payment Status */}
         <label className="flex flex-col gap-1 text-xs font-semibold text-text-secondary">
-          <span>Payment Status</span>
+          <span>{t('FILTER_PAYMENT')}</span>
           <select
             value={filters.paymentStatus}
             onChange={(e) => onFilterChange('paymentStatus', e.target.value)}
             className="py-1.5 px-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
           >
-            <option value="ALL" className="bg-popover text-text-primary">All Payments</option>
+            <option value="ALL" className="bg-popover text-text-primary">{t('FILTER_ALL_PAYMENTS')}</option>
             {paymentStatuses.map((ps) => (
               <option key={ps} value={ps} className="bg-popover text-text-primary">
                 {ps}

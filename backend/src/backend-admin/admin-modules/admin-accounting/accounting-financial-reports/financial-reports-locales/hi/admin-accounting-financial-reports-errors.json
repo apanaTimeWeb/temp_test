@@ -1,1 +1,6 @@
-{}
+{
+  "errors.admin_accounting_financial_reports.validationFailed": "Financial report query mein validation galti hai.",
+  "errors.admin_accounting_financial_reports.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
+  "errors.admin_accounting_financial_reports.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+  "errors.admin_accounting_financial_reports.transactionFailed": "Financial report tayyar nahi ho saki. Kripya dobara koshish karein."
+}

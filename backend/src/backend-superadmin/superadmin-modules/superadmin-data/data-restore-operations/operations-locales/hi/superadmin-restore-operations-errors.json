@@ -1,1 +1,23 @@
-{}
+{
+  "RESTORE.OPERATIONS.FORBIDDEN": "Aapke paas restore operations access karne ki permission nahi hai.",
+  "RESTORE.OPERATIONS.VALIDATION_FAILED": "Restore operation request payload invalid hai.",
+  "RESTORE.OPERATIONS.CONFIRMATION_REQUIRED": "confirmationText CONFIRM-RESTORE ke barabar hona chahiye.",
+  "RESTORE.OPERATIONS.TENANT_REQUIRED": "SPECIFIC_TENANT restore ke liye targetTenantId zaroori hai.",
+  "RESTORE.OPERATIONS.INVALID_SNAPSHOT_ID": "snapshotId ek valid UUID hona chahiye.",
+  "RESTORE.OPERATIONS.INVALID_TENANT_ID": "tenantId ek valid UUID ya ALL hona chahiye.",
+  "RESTORE.OPERATIONS.INVALID_FORMAT": "Unsupported format query parameter; sirf json ya rag chalega.",
+  "RESTORE.OPERATIONS.INVALID_INPUT_SYNTAX": "Restore operations query ke liye identifier ya value syntax invalid hai.",
+  "RESTORE.OPERATIONS.NOT_FOUND": "Requested restore snapshot ya operation record nahi mila.",
+  "RESTORE.OPERATIONS.SNAPSHOT_NOT_FOUND": "Snapshot restore operations ya backup records mein nahi mila.",
+  "RESTORE.OPERATIONS.LIBRARY_NOT_FOUND": "Target library nahi mili ya delete ho chuki hai.",
+  "RESTORE.OPERATIONS.CONFLICT": "Restore operation mein conflict aaya hai.",
+  "RESTORE.OPERATIONS.DUPLICATE_KEY": "Same ID wala restore operation record pehle se maujood hai.",
+  "RESTORE.OPERATIONS.INTERNAL_ERROR": "Restore operations persistence mein unexpected error aaya.",
+  "RESTORE.OPERATIONS.DATASOURCE_UNAVAILABLE": "Restore operations ke liye PostgreSQL DataSource initialized nahi hai.",
+  "RESTORE.OPERATIONS.QUERY_FAILED": "PostgreSQL se restore operations list karne mein error aaya.",
+  "RESTORE.OPERATIONS.PERSIST_FAILED": "PostgreSQL mein restore operation record save karne mein error aaya.",
+  "RESTORE.OPERATIONS.CHECKSUM_FAILED": "PostgreSQL mein snapshot checksum verify karne mein error aaya.",
+  "RESTORE.OPERATIONS.OVERVIEW_QUERY_FAILED": "PostgreSQL se restore operations overview load karne mein error aaya.",
+  "RESTORE.OPERATIONS.SNAPSHOTS_QUERY_FAILED": "PostgreSQL se backup snapshots list karne mein error aaya.",
+  "RESTORE.OPERATIONS.LIBRARY_QUERY_FAILED": "PostgreSQL mein target library verify karne mein error aaya."
+}

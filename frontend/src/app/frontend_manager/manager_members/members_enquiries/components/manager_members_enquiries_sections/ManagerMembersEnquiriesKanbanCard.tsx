@@ -32,7 +32,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
       case 'Evening':
         return <Sunset size={10} className="text-warning" />;
       case 'Night':
-        return <Moon size={10} className="text-accent" />;
+        return <Moon size={10} className="text-primary-text" />;
       default:
         return <Clock size={10} className="text-info" />;
     }
@@ -70,31 +70,31 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
       </div>
 
       <div className="crm-card-badges flex flex-wrap gap-1.5 mb-2.5">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary border border-primary">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary">
           {renderShiftIcon(enq.shift)}
           {shiftLabels[enq.shift] ?? enq.shift}
         </span>
         {enq.isOverdue ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-danger-bg text-danger border border-danger">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
             <Clock size={10} className="text-danger" /> {tManagerUi('overdue')}
           </span>
         ) : enq.isToday ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-warning-bg text-warning border border-warning">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
             <Clock size={10} className="text-warning" /> {tManagerUi('today')}
           </span>
         ) : enq.isUpcoming ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
             <Clock size={10} className="text-success" /> {tManagerUi('upcoming')}
           </span>
         ) : null}
         {enq.status === 'Lost' && enq.lostReason && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-danger-bg text-danger border border-danger truncate max-w-[180px]" title={enq.lostReason}>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger truncate max-w-[180px]" title={enq.lostReason}>
             {enq.lostReason.split('/')[0].trim()}
           </span>
         )}
       </div>
 
-      <div className="crm-card-footer flex items-center justify-between text-micro text-text-secondary pt-2 border-t border-border">
+      <div className="crm-card-footer flex items-center justify-between text-xs text-text-secondary pt-2 border-t border-border">
         <span className="crm-card-footer-item inline-flex items-center gap-1 text-text-secondary">
           <CalendarDays size={11} className="text-text-secondary" />
           {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}

@@ -7,7 +7,7 @@ import {
   getDaysUntilExpiry,
   isExpiringSoon,
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
-import { buildAssetDetailPrintHtml } from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterExports';
+import { buildAssetDetailPrintHtml } from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterPrintCard';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -80,13 +80,13 @@ export function AdminAssetsRegisterDetailModal({
       <DialogContent className="relative w-full max-w-2xl rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-surface-highlight px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <Cpu className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <DialogTitle className="text-base font-bold text-text-primary">Asset Specification Card</DialogTitle>
-                <span className="rounded bg-primary-subtle border border-border-focus px-2 py-0.5 text-xs font-mono font-bold text-primary">
+                <span className="rounded bg-primary-subtle border border-border-focus px-2 py-0.5 text-xs font-mono font-bold text-primary-text">
                   {asset.assetCode}
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function AdminAssetsRegisterDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close asset details dialog"
-            className="rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -108,7 +108,7 @@ export function AdminAssetsRegisterDetailModal({
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-semibold text-text-secondary mb-1.5">
-                  <Tag className="h-3 w-3 text-primary" aria-hidden="true" />
+                  <Tag className="h-3 w-3 text-primary-text" aria-hidden="true" />
                   {asset.category}
                 </span>
                 <h2 className="text-lg font-bold text-text-primary">{asset.name}</h2>
@@ -168,7 +168,7 @@ export function AdminAssetsRegisterDetailModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
-                <Building2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <Building2 className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
                 Branch &amp; Location Placement
               </div>
               <div className="space-y-1.5 text-xs">
@@ -247,7 +247,7 @@ export function AdminAssetsRegisterDetailModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               Print Spec Card
@@ -255,7 +255,7 @@ export function AdminAssetsRegisterDetailModal({
             <button
               type="button"
               onClick={handleShareWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
               WhatsApp
@@ -267,7 +267,7 @@ export function AdminAssetsRegisterDetailModal({
               <button
                 type="button"
                 onClick={() => { onClose(); onManageAmc(asset); }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors shadow-card"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
               >
                 <Wrench className="h-4 w-4" aria-hidden="true" />
                 Manage AMC Contract
@@ -276,7 +276,7 @@ export function AdminAssetsRegisterDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
             >
               Close
             </button>

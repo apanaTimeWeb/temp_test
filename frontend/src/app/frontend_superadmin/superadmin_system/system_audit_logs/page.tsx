@@ -21,7 +21,7 @@ export default async function SuperadminAuditLogsOverviewRoutePage({ searchParam
   const tCopy = await getTranslations("SUPERADMIN_AUDIT_LOGS");
   return (
     <div className="min-w-0" data-feature-module="superadmin_system" data-feature-route="system_audit_logs">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminAuditLogsOverviewScreen id={id} />
       </Suspense>
     </div>

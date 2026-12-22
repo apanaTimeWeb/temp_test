@@ -4,34 +4,47 @@ import {
   fetchAdminAssets,
   fetchAdminAssetsKpis,
 } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api';
-import { adminAssetsRegisterQueryKeys } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.query_keys';
-import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
+import {
+  adminAssetsRegisterQueryKeys,
+  buildAssetsRegisterScopeKey,
+} from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.query_keys';
+import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 import type { AdminAssetRecord, AdminAssetsRegisterFilterParams } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { isExpiringSoon } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
+import { resolveAdminAssetsRegisterErrorMessage } from '@/app/frontend_admin/admin_assets/assets_register/utils/resolveAdminAssetsRegisterErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export type AssetTabFilter = 'ALL' | 'WARRANTY_ALERT' | 'ACTIVE_AMC' | 'NEEDS_SERVICE';
 const VALID_TABS = new Set<AssetTabFilter>(['ALL', 'WARRANTY_ALERT', 'ACTIVE_AMC', 'NEEDS_SERVICE']);
-
 type AssetCategoryFilter = NonNullable<AdminAssetsRegisterFilterParams['category']>;
 const VALID_CATEGORIES = new Set<string>(ADMIN_ASSET_CATEGORIES);
 
-export function useAdminAssetsRegisterState(
-  initialRecords?: AdminAssetRecord[]
-) {
+export function useAdminAssetsRegisterState(initialRecords?: AdminAssetRecord[]) {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-
+  const currentUser = getCurrentUser('admin');
   const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
-  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null;
+  const userId = currentUser?.userId ?? null;
+  const role = currentUser?.role ?? 'admin';
+  const scope = useMemo(() => ({ role, libraryId, branchId: branchId ?? null, userId }), [role, libraryId, branchId, userId]);
+  const scopeKey = buildAssetsRegisterScopeKey(scope);
+  const prevListScopeRef = useRef(scopeKey);
+  const prevKpisScopeRef = useRef(scopeKey);
+  const listScopeChanged = prevListScopeRef.current !== scopeKey;
+  const kpisScopeChanged = prevKpisScopeRef.current !== scopeKey;
+  useEffect(() => {
+    prevListScopeRef.current = scopeKey;
+    prevKpisScopeRef.current = scopeKey;
+  }, [scopeKey]);
 
   const rawTab = searchParams.get('tab') as AssetTabFilter | null;
   const rawCat = searchParams.get('category');
@@ -54,39 +67,33 @@ export function useAdminAssetsRegisterState(
     if (categoryFilter !== 'ALL') next.set('category', categoryFilter); else next.delete('category');
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
     const nextStr = next.toString();
-    const curStr = searchParams.toString();
-    if (nextStr !== curStr) {
+    if (nextStr !== searchParams.toString()) {
       router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
     }
   }, [tabFilter, categoryFilter, debouncedSearch, pathname, router, searchParams]);
 
-  const query = useQuery({
-    queryKey: adminAssetsRegisterQueryKeys.list(scope, {
-      tab: tabFilter,
-      category: categoryFilter,
-      search: debouncedSearch,
+  const listQuery = useQuery({
+    queryKey: adminAssetsRegisterQueryKeys.list(scope, { tab: tabFilter, category: categoryFilter, search: debouncedSearch }),
+    queryFn: () => fetchAdminAssets({
+      branchId,
+      category: VALID_CATEGORIES.has(categoryFilter) ? (categoryFilter as AssetCategoryFilter) : undefined,
+      amcStatus: tabFilter === 'ACTIVE_AMC' ? 'ACTIVE_AMC' : undefined,
+      search: debouncedSearch.trim() || undefined,
+      limit: 100,
     }),
-    queryFn: () =>
-      fetchAdminAssets({
-        branchId,
-        category: VALID_CATEGORIES.has(categoryFilter) ? (categoryFilter as AssetCategoryFilter) : undefined,
-        amcStatus: tabFilter === 'ACTIVE_AMC' ? 'ACTIVE_AMC' : undefined,
-        search: debouncedSearch.trim() || undefined,
-        limit: 100,
-      }),
     initialData: initialRecords,
     enabled: initialRecords === undefined,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (listScopeChanged ? undefined : previousData),
   });
 
   const kpisQuery = useQuery({
     queryKey: adminAssetsRegisterQueryKeys.kpis(scope),
-    queryFn: () => fetchAdminAssetsKpis(),
+    queryFn: () => fetchAdminAssetsKpis(branchId),
     enabled: initialRecords === undefined,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (kpisScopeChanged ? undefined : previousData),
   });
 
-  const records = useMemo(() => query.data ?? initialRecords ?? [], [query.data, initialRecords]);
+  const records = useMemo(() => listQuery.data ?? initialRecords ?? [], [listQuery.data, initialRecords]);
 
   const availableBranches = useMemo(() => {
     const map = new Map<string, string>();
@@ -94,54 +101,30 @@ export function useAdminAssetsRegisterState(
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
   }, [records]);
 
-  const filteredRecords = useMemo(() => {
-    return records.filter((r) => {
-      if (tabFilter === 'WARRANTY_ALERT' && !isExpiringSoon(r.warrantyExpiryDate)) return false;
-      if (tabFilter === 'ACTIVE_AMC' && r.amcStatus !== 'ACTIVE_AMC') return false;
-      if (tabFilter === 'NEEDS_SERVICE' && r.status !== 'MAINTENANCE_REQUIRED' && r.status !== 'UNDER_REPAIR') return false;
+  const filteredRecords = useMemo(() => records.filter((r) => {
+    if (tabFilter === 'WARRANTY_ALERT' && !isExpiringSoon(r.warrantyExpiryDate)) return false;
+    if (tabFilter === 'ACTIVE_AMC' && r.amcStatus !== 'ACTIVE_AMC') return false;
+    if (tabFilter === 'NEEDS_SERVICE' && r.status !== 'MAINTENANCE_REQUIRED' && r.status !== 'UNDER_REPAIR') return false;
+    if (branchFilter !== 'ALL' && r.branchId.toLowerCase() !== branchFilter.toLowerCase() && !r.branchName.toLowerCase().includes(branchFilter.toLowerCase())) return false;
+    if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
+    if (debouncedSearch.trim()) {
+      const q = debouncedSearch.toLowerCase().trim();
+      if (!r.name.toLowerCase().includes(q) && !r.assetCode.toLowerCase().includes(q) && !r.vendorName.toLowerCase().includes(q) && !(r.serialNumber?.toLowerCase().includes(q) ?? false)) return false;
+    }
+    return true;
+  }), [records, tabFilter, branchFilter, categoryFilter, debouncedSearch]);
 
-      if (
-        branchFilter !== 'ALL' &&
-        r.branchId.toLowerCase() !== branchFilter.toLowerCase() &&
-        !r.branchName.toLowerCase().includes(branchFilter.toLowerCase())
-      ) return false;
-
-      if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
-
-      if (debouncedSearch.trim()) {
-        const q = debouncedSearch.toLowerCase().trim();
-        const matchesName = r.name.toLowerCase().includes(q);
-        const matchesCode = r.assetCode.toLowerCase().includes(q);
-        const matchesVendor = r.vendorName.toLowerCase().includes(q);
-        const matchesSerial = r.serialNumber?.toLowerCase().includes(q) ?? false;
-        if (!matchesName && !matchesCode && !matchesVendor && !matchesSerial) return false;
-      }
-
-      return true;
-    });
-  }, [records, tabFilter, branchFilter, categoryFilter, debouncedSearch]);
+  const errorMessage = listQuery.isError
+    ? resolveAdminAssetsRegisterErrorMessage(listQuery.error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_FAILED') })
+    : '';
 
   return {
-    records,
-    kpis: initialRecords === undefined ? kpisQuery.data ?? null : null,
-    isLoading: initialRecords === undefined ? query.isLoading : false,
-    isFetching: query.isFetching,
-    isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : t('LOAD_FAILED'),
-    refetch: () => query.refetch(),
-    filteredRecords,
-    tabFilter,
-    setTabFilter,
-    branchFilter,
-    setBranchFilter,
-    categoryFilter,
-    setCategoryFilter,
-    searchQuery,
-    setSearchQuery,
-    availableBranches,
-    isAddModalOpen,
-    setIsAddModalOpen,
-    activeAmcAsset,
-    setActiveAmcAsset,
+    records, kpis: initialRecords === undefined ? kpisQuery.data ?? null : null,
+    isLoading: initialRecords === undefined ? listQuery.isLoading : false,
+    isFetching: listQuery.isFetching, isError: listQuery.isError, errorMessage,
+    refetch: () => listQuery.refetch(), filteredRecords,
+    tabFilter, setTabFilter, branchFilter, setBranchFilter, categoryFilter, setCategoryFilter,
+    searchQuery, setSearchQuery, availableBranches,
+    isAddModalOpen, setIsAddModalOpen, activeAmcAsset, setActiveAmcAsset,
   };
 }

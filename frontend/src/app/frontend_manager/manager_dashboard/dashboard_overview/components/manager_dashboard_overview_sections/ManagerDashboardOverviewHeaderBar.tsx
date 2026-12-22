@@ -5,7 +5,7 @@ import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manage
 import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
 import type { ManagerDashboardOverviewHeaderBarProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
 import { displayValue } from '@/lib/display_value';
-import { CalendarRange, Clock, IndianRupee, Loader2, Plus, QrCode, RotateCw, TrendingUp, UserPlus, Users } from 'lucide-react';
+import { CalendarCheck, CalendarRange, Clock, IndianRupee, Loader2, Plus, QrCode, RotateCw, TrendingUp, UserPlus, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
@@ -112,6 +112,14 @@ export function ManagerDashboardOverviewHeaderBar({
             <span>{tManagerUi('collect_fee')}</span>
           </Link>
           <Link
+            href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_ATTENDANCE}
+            data-testid="manager_dashboard_overview-quick-attendance"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-warning-bg text-warning-text border border-border hover:bg-surface-hover text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <CalendarCheck size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tManagerUi('daily_attendance_quick')}</span>
+          </Link>
+          <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_QR_SCANNER}
             className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-purple-bg text-purple-text border border-border hover:bg-surface-hover text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
@@ -126,7 +134,11 @@ export function ManagerDashboardOverviewHeaderBar({
           <span className="text-caption font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
             <Clock size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
           </span>
-          <div className="inline-flex flex-wrap items-center rounded-md bg-surface-highlight border border-border p-1 gap-1">
+          <div
+            role="group"
+            aria-label={tManagerUi('filter_time_range')}
+            className="inline-flex flex-wrap items-center rounded-md bg-surface-highlight border border-border p-1 gap-1"
+          >
             {(
               [
                 ['today', tManagerUi('period_today')],
@@ -138,8 +150,9 @@ export function ManagerDashboardOverviewHeaderBar({
               <button
                 key={rangeKey}
                 type="button"
+                aria-pressed={timeRange === rangeKey}
                 onClick={() => onTimeRangeChange(rangeKey)}
-                className={`inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-sm text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                className={`inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-sm text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   timeRange === rangeKey
                     ? 'bg-primary text-on-primary shadow-card font-bold'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -156,17 +169,17 @@ export function ManagerDashboardOverviewHeaderBar({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
             <input
               type="date"
-              aria-label="Start date"
+              aria-label={tManagerUi('filter_start_date')}
               value={customStartDate}
               onChange={(e) => onCustomStartDateChange(e.target.value)}
-              className="rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <input
               type="date"
-              aria-label="End date"
+              aria-label={tManagerUi('filter_end_date')}
               value={customEndDate}
               onChange={(e) => onCustomEndDateChange(e.target.value)}
-              className="rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         )}

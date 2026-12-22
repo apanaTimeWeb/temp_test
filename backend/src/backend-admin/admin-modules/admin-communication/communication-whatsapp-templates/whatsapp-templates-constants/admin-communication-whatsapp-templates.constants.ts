@@ -1,17 +1,33 @@
-// RESPONSIBILITY: Constants, enums, events, and error codes for WhatsApp templates.
-// FLOW: AdminCommunicationWhatsappTemplateCreateDto | AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController | AdminWhatsappTemplatesValidationException -> admin-communication-whatsapp-templates.constants.ts
+// RESPONSIBILITY: Constants, enums, Rule 50 events, messages, and error codes for WhatsApp templates.
+// FLOW: dto | controllers | exceptions | service | repositories -> admin-communication-whatsapp-templates.constants.ts
 
 export const ADMIN_WA_TEMPLATES_RATE_TIER = 'ADMIN_COMM_STANDARD' as const;
 
 export const ADMIN_WA_DISPATCH_MODE_VALUES = ['AUTO_API_SINGLE', 'MANUAL_FREE_WEB'] as const;
 
+export const ADMIN_WA_TEMPLATES_FORMAT_VALUES = ['json', 'rag'] as const;
+
+export const ADMIN_WA_TEMPLATES_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const ADMIN_WA_TEMPLATES_DEFAULT_DISPATCH_MODE = 'AUTO_API_SINGLE' as const;
+
 export const ADMIN_WA_TEMPLATES_EVENTS = {
-  CREATED: 'admin.communication.whatsapp_template.created',
-  UPDATED: 'admin.communication.whatsapp_template.updated',
-  DELETED: 'admin.communication.whatsapp_template.deleted',
+  CREATED: 'COMMUNICATION.WHATSAPP_TEMPLATE.CREATED',
+  UPDATED: 'COMMUNICATION.WHATSAPP_TEMPLATE.UPDATED',
+  DELETED: 'COMMUNICATION.WHATSAPP_TEMPLATE.DELETED',
+} as const;
+
+export const ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION = 1 as const;
+
+export const ADMIN_WA_TEMPLATES_MESSAGES = {
+  LISTED: 'ADMIN.WA_TEMPLATES_LISTED',
+  CREATED: 'ADMIN.WA_TEMPLATE_CREATED',
+  UPDATED: 'ADMIN.WA_TEMPLATE_UPDATED',
+  DELETED: 'ADMIN.WA_TEMPLATE_DELETED',
 } as const;
 
 export const ADMIN_WA_TEMPLATES_ERRORS = {
+  UNAUTHORIZED: { error: 'UNAUTHORIZED', errorCode: 'ADMIN_WA_TPL_UNAUTHORIZED', messageKey: 'ADMIN.WA_TPL.UNAUTHORIZED' },
   VALIDATION_FAILED: { error: 'BAD_REQUEST', errorCode: 'ADMIN_WA_TPL_VALIDATION_FAILED', messageKey: 'ADMIN.WA_TPL.VALIDATION_FAILED' },
   NOT_FOUND: { error: 'NOT_FOUND', errorCode: 'ADMIN_WA_TPL_NOT_FOUND', messageKey: 'ADMIN.WA_TPL.NOT_FOUND' },
   CONFLICT: { error: 'CONFLICT', errorCode: 'ADMIN_WA_TPL_CONFLICT', messageKey: 'ADMIN.WA_TPL.CONFLICT' },

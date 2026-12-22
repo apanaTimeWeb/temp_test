@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "admin_members_coupons": {
+      "validationFailed": "Invalid coupon request data provided.",
+      "unauthorized": "Authentication is required to manage coupons.",
+      "notFound": "Coupon record was not found.",
+      "conflict": "Coupon code already exists for this library.",
+      "databaseUnavailable": "Database service is currently unavailable.",
+      "transactionFailed": "Coupon operation could not be completed."
+    }
+  }
+}

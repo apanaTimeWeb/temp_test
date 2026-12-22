@@ -4,7 +4,13 @@ ManagerMembersIdCardGeneratorListResponseSchema,
 ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/schemas/ManagerMembersIdCardGeneratorSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
-import { apiFetch,type ApiResponse } from '@/lib/api';
+import {
+  formatIdCardLocalIsoDate,
+  IdCardRequestError,
+} from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
+import { apiFetch, type ApiResponse } from '@/lib/api';
+
+const HTTP_BAD_GATEWAY = 502;
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -29,8 +35,8 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
           ? 'Blocked'
           : 'Active';
   const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
-  const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? new Date().toISOString().slice(0, 10);
-  const phoneVal = optStr(r.phone) ?? '0000000';
+  const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? formatIdCardLocalIsoDate();
+  const phoneVal = optStr(r.phone) ?? 'Not set';
   return {
     ...r,
     id: String(r.id ?? ''),
@@ -71,7 +77,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
         : [];
     return ManagerMembersIdCardGeneratorListResponseSchema.parse(rawList.map(normalizeCandidateRow));
   }
-  throw new Error('Unable to load student records.');
+  throw new IdCardRequestError('Unable to load student records.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerStudentById(id: string): Promise<ManagerStudent> {
@@ -82,7 +88,7 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     }
     return ManagerStudentDetailResponseSchema.parse(normalizeCandidateRow(response.data));
   }
-  throw new Error('Unable to load the selected student.');
+  throw new IdCardRequestError('Unable to load the selected student.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function generateManagerIdCard(

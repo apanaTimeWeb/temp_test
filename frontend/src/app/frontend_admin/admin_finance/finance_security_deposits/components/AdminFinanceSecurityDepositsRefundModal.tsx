@@ -96,7 +96,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
             <div className="flex justify-between items-center">
               <div>
                 <p className="font-bold text-text-primary">{refundTarget.studentName}</p>
-                <p className="font-mono text-text-secondary text-micro">{refundTarget.smartId}</p>
+                <p className="font-mono text-text-secondary text-xs">{refundTarget.smartId}</p>
               </div>
               <span className="inline-flex items-center gap-1 font-mono px-2 py-0.5 rounded bg-card border border-border text-text-primary font-bold">
                 <Armchair size={11} aria-hidden="true" />
@@ -142,59 +142,59 @@ export function AdminFinanceSecurityDepositsRefundModal({
               <button
                 type="button"
                 onClick={handleVerifyAll}
-                className="text-micro font-semibold text-primary hover:underline cursor-pointer"
+                className="text-xs font-semibold text-primary-text hover:underline cursor-pointer"
               >
                 Check All
               </button>
             </div>
 
             <div className="space-y-2 text-xs text-text-primary">
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.lockerKeyReturned}
                   onChange={() => toggleCheck('lockerKeyReturned')}
-                  className="rounded border-border text-primary focus:ring-primary w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
                 />
                 <span>Locker key returned intact</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.idCardReturned}
                   onChange={() => toggleCheck('idCardReturned')}
-                  className="rounded border-border text-primary focus:ring-primary w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
                 />
                 <span>Smart RFID Member ID card surrendered</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.assetsReturned}
                   onChange={() => toggleCheck('assetsReturned')}
-                  className="rounded border-border text-primary focus:ring-primary w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
                 />
                 <span>Borrowed books / chargers / property returned</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.deskInspected}
                   onChange={() => toggleCheck('deskInspected')}
-                  className="rounded border-border text-primary focus:ring-primary w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
                 />
                 <span>Study desk inspected without damage</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary">
+              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.duesCleared}
                   onChange={() => toggleCheck('duesCleared')}
-                  className="rounded border-border text-primary focus:ring-primary w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
                 />
                 <span>All subscription fees & late penalties settled</span>
               </label>
@@ -234,7 +234,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               value={refundRef}
               onChange={(e) => onRefundRefChange(e.target.value)}
               placeholder="e.g. UPI Ref 4029192482 / Cash voucher signed"
-              className="w-full p-2.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full p-2.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
             />
           </div>
 
@@ -251,7 +251,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               disabled={!allCleared}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold motion-safe:transition-all ${
                 allCleared
-                  ? 'bg-success text-on-primary hover:opacity-90 cursor-pointer shadow-card motion-safe:active:scale-95'
+                  ? 'bg-success text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-card motion-safe:active:scale-95'
                   : 'bg-surface-highlight text-text-secondary opacity-60 border border-border cursor-not-allowed'
               }`}
             >

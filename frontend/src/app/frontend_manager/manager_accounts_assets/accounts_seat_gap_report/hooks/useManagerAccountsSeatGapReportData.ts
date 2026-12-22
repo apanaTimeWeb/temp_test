@@ -1,116 +1,145 @@
 'use client';
-// DATA FLOW: Tenant scope -> TanStack Query v5 seat gap report & enquiries -> accounts_seat_gap_report.api -> backend.
-
+// DATA FLOW: Verified session scope -> TanStack Query v5 seat gap report & enquiries -> backend.
 import {
+  exportManagerSeatGapReport,
   fetchManagerSeatGapEnquiries,
   fetchManagerSeatGapReport,
   updateManagerSeatGapStatus,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
-import { MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.query_keys';
+import {
+  MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS,
+  type ManagerAccountsSeatGapQueryTenantScope,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.query_keys';
 import type {
   GapRow,
+  ManagerSeatGapStatus,
   MatchingLead,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
+import { downloadServerSeatGapCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportCsv';
+import {
+  SeatGapDomainError,
+  resolveSeatGapErrorMessage,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportErrorHelpers';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
+import { getCurrentUser } from '@/lib/auth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
+
+function useSeatGapSessionScope(libraryId?: string): ManagerAccountsSeatGapQueryTenantScope {
+  return useMemo(() => {
+    const user = getCurrentUser('manager');
+    return {
+      tenantId: user?.tenantId ?? user?.libraryId ?? libraryId,
+      branchId: user?.branchId ?? undefined,
+      userId: user?.id ?? user?.userId,
+    };
+  }, [libraryId]);
+}
 
 export function useManagerSeatGapReportData(libraryId?: string) {
   const queryClient = useQueryClient();
-  const listKey = MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.list(libraryId);
-  const statusKeyRef = useRef<{ targetId: string; status: 'vacant' | 'maintenance'; key: string } | null>(null);
+  const tUi = useTranslations('manager.manager_seat_gap_report.ui');
+  const tErrors = useTranslations('manager.manager_seat_gap_report.errors');
+  const sessionScope = useSeatGapSessionScope(libraryId);
+  const statusKeyRef = useRef<{ targetId: string; status: ManagerSeatGapStatus; key: string } | null>(null);
 
   const query = useQuery({
-    queryKey: listKey,
-    placeholderData: keepPreviousData,
+    queryKey: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.scopedList(sessionScope),
     staleTime: 30_000,
     queryFn: async (): Promise<GapRow[]> => {
-      const res = await fetchManagerSeatGapReport();
-      if (!res.success) {
-        const msg = res.message || 'Failed to load seat gap report.';
-        toast.error(msg, { id: 'manager-seat-gap-fetch-error' });
-        throw new Error(msg);
-      }
+      const res = await fetchManagerSeatGapReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
       return res.data;
     },
   });
 
   const statusMutation = useMutation({
-    mutationFn: async (vars: { targetId: string; seatNo: string; nextStatus: 'vacant' | 'maintenance' }) => {
-      if (
-        !statusKeyRef.current ||
-        statusKeyRef.current.targetId !== vars.targetId ||
-        statusKeyRef.current.status !== vars.nextStatus
-      ) {
-        statusKeyRef.current = {
-          targetId: vars.targetId,
-          status: vars.nextStatus,
-          key: createIdempotencyKey(),
-        };
+    mutationFn: async (vars: { targetId: string; seatNo: string; nextStatus: ManagerSeatGapStatus }) => {
+      if (!statusKeyRef.current || statusKeyRef.current.targetId !== vars.targetId || statusKeyRef.current.status !== vars.nextStatus) {
+        statusKeyRef.current = { targetId: vars.targetId, status: vars.nextStatus, key: createIdempotencyKey() };
       }
       const res = await updateManagerSeatGapStatus(vars.targetId, vars.nextStatus, statusKeyRef.current.key);
-      if (!res.success) throw new Error(res.message || 'Failed to update seat gap status');
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
       return vars;
     },
     onSuccess: async ({ seatNo, nextStatus }) => {
       statusKeyRef.current = null;
-      toast.success(
-        `Seat ${seatNo} status updated to ${nextStatus === 'maintenance' ? 'UNDER MAINTENANCE' : 'VACANT & READY'}.`,
-        { id: `manager-seat-gap-toggle-${seatNo}` },
-      );
-      await queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.all });
+      const statusLabel = nextStatus === 'maintenance' ? tUi('status_under_maintenance_label') : tUi('status_vacant_ready_label');
+      toast.success(tUi('toast_status_updated', { seatNo, status: statusLabel }), { id: `manager-seat-gap-toggle-${seatNo}` });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.scopedAll(sessionScope) });
+    },
+  });
+
+  const exportCsvMutation = useMutation({
+    mutationFn: async () => {
+      const res = await exportManagerSeatGapReport(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
+      downloadServerSeatGapCsv(res.data.filename, res.data.csv);
+      return res.data;
+    },
+    onSuccess: (exported) => {
+      toast.success(tUi('toast_server_csv_exported', { count: exported.count }), { id: 'manager-seat-gap-export-server-csv' });
+    },
+    onError: (err) => {
+      toast.error(resolveSeatGapErrorMessage(err, tErrors), { id: 'manager-seat-gap-export-server-csv-error' });
     },
   });
 
   const updateSeatStatus = useCallback(
-    async (seat: GapRow, nextStatus: 'vacant' | 'maintenance'): Promise<boolean> => {
-      const targetId = seat.id;
-      if (!targetId) {
-        toast.error('Cannot persist status update: missing record identifier.', {
-          id: 'manager-seat-gap-status-missing-id',
-        });
+    async (seat: GapRow, nextStatus: ManagerSeatGapStatus): Promise<boolean> => {
+      if (!seat.id) {
+        toast.error(tUi('toast_missing_record_id'), { id: 'manager-seat-gap-status-missing-id' });
         return false;
       }
       try {
-        await statusMutation.mutateAsync({ targetId, seatNo: seat.seatNo, nextStatus });
+        await statusMutation.mutateAsync({ targetId: seat.id, seatNo: seat.seatNo, nextStatus });
         return true;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update seat gap status', {
-          id: 'manager-seat-gap-status-error',
-        });
+        toast.error(resolveSeatGapErrorMessage(err, tErrors), { id: 'manager-seat-gap-status-error' });
         return false;
       }
     },
-    [statusMutation],
+    [statusMutation, tUi, tErrors],
   );
+
+  const exportServerCsv = useCallback(async (): Promise<boolean> => {
+    try { await exportCsvMutation.mutateAsync(); return true; } catch { return false; }
+  }, [exportCsvMutation]);
 
   return {
     gapList: query.data ?? [],
     updateSeatStatus,
+    exportServerCsv,
     refetchReport: query.refetch,
-    isLoading: query.isLoading,
+    isPending: query.isPending,
+    isLoading: query.isPending,
     isFetching: query.isFetching,
     isUpdatingStatus: statusMutation.isPending,
-    error: query.error instanceof Error ? query.error.message : null,
+    isExportingCsv: exportCsvMutation.isPending,
+    error: query.isError ? resolveSeatGapErrorMessage(query.error, tErrors) : null,
   };
 }
 
 export function useManagerSeatGapRetargetLeads(isOpen: boolean, libraryId?: string) {
+  const tErrors = useTranslations('manager.manager_seat_gap_report.errors');
+  const sessionScope = useSeatGapSessionScope(libraryId);
   const query = useQuery({
-    queryKey: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.enquiries(libraryId),
+    queryKey: MANAGER_ACCOUNTS_SEAT_GAP_REPORT_QUERY_KEYS.scopedEnquiries(sessionScope),
     enabled: isOpen,
     staleTime: 60_000,
     queryFn: async (): Promise<MatchingLead[]> => {
-      const res = await fetchManagerSeatGapEnquiries();
-      if (!res.success) {
-        const msg = res.message || 'Failed to load matching enquiries.';
-        toast.error(msg, { id: 'manager-seat-gap-leads-error' });
-        throw new Error(msg);
-      }
+      const res = await fetchManagerSeatGapEnquiries(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
+      if (!res.success) throw new SeatGapDomainError(res.errorCode, res.statusCode);
       return res.data;
     },
   });
-
-  return query.data ?? [];
+  return {
+    leads: query.data ?? [],
+    isPending: query.isPending,
+    isError: query.isError,
+    error: query.isError ? resolveSeatGapErrorMessage(query.error, tErrors) : null,
+    refetch: query.refetch,
+  };
 }

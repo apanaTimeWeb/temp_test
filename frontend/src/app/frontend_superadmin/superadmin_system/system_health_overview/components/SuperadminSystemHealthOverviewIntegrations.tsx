@@ -157,7 +157,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                         type="button"
                         onClick={() => void handleTestIntegration(api.id, api.label ?? t(api.nameKey))}
                         disabled={isTesting || !onExecuteAction}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
                       >
                         <RefreshCw size={11} className={isTesting ? 'motion-safe:animate-spin' : ''} />
                         <span>{isTesting ? 'Testing...' : t('COPY.TEST_CONNECTION')}</span>
@@ -217,7 +217,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                         type="button"
                         onClick={() => void handleRunCron(job.id, job.label ?? t(job.nameKey))}
                         disabled={isRunning || !onExecuteAction}
-                        className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
                       >
                         <Play size={10} className={isRunning ? 'motion-safe:animate-spin' : ''} />
                         <span>{isRunning ? 'Running...' : t('COPY.RUN_NOW')}</span>

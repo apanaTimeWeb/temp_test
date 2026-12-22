@@ -45,13 +45,13 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
       {/* Search Filter Toolbar */}
       <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-surface">
         <label className="relative flex items-center text-sm text-text-secondary">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" aria-hidden="true" />
           <span className="sr-only">{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
           <input maxLength={100}
             type="search"
             value={filterText}
             onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); }}
-            placeholder="Search records..."
+            placeholder={tCopy('COPY.TABLE_SEARCH_PLACEHOLDER')}
             className="w-full sm:min-w-56 pl-9 pr-8 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none motion-safe:transition-all"
             data-testid="superadmin-dashboard-dashboard-semantic-table-field-1"
           />
@@ -60,10 +60,10 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
               type="button"
               onClick={() => { setFilterText(''); setPage(0); }}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
-              title="Clear search"
-              aria-label="Clear search"
+              title={tCopy('COPY.TABLE_CLEAR_SEARCH')}
+              aria-label={tCopy('COPY.TABLE_CLEAR_SEARCH')}
             >
-              <X size={12} />
+              <X size={12} aria-hidden="true" />
             </button>
           )}
         </label>
@@ -114,7 +114,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
         <tbody>
           {visibleRows.length === 0 ? (
             <tr>
-              <td colSpan={Math.max(1, columns.length)} className="px-4 py-10 text-center text-secondary">
+              <td colSpan={Math.max(1, columns.length)} className="px-4 py-10 text-center text-text-secondary">
                 {(rowData?.length ?? 0) === 0 ? <SuperadminDashboardOverviewEmptyState /> : <SuperadminDashboardOverviewEmptyState filtered />}
               </td>
             </tr>

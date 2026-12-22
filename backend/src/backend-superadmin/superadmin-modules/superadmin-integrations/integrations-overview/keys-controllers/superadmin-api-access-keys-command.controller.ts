@@ -14,6 +14,7 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -29,6 +30,7 @@ import { SuperadminApiAccessKeysCommandResponseDto } from '@/backend-superadmin/
 import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-services/superadmin-api-access-keys.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @ApiTags('Superadmin - api-access-keys')
@@ -36,7 +38,6 @@ import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-
 export class SuperadminApiAccessKeysCommandController {
   constructor(private readonly service: SuperadminApiAccessKeysService) {}
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST api-access-keys (root)' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -53,7 +54,6 @@ export class SuperadminApiAccessKeysCommandController {
     return this.service.issue(resolveVerifiedSuperadminActor(req), body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'DELETE api-access-keys (:keyId)' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -71,7 +71,6 @@ export class SuperadminApiAccessKeysCommandController {
     return this.service.revoke(resolveVerifiedSuperadminActor(req), keyId);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST api-access-keys (:keyId/rotate)' })
   @ApiResponse({
     status: HttpStatus.OK,

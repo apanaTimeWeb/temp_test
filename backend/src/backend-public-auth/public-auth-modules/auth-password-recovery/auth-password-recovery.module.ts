@@ -3,7 +3,7 @@
 
 import { Module } from '@nestjs/common';
 
-import { AuthPasswordRecoveryModule } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/auth-password-recovery.module.js';
+import { AuthPasswordRecoveryModule } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/password-recovery.module.js';
 
 @Module({
   imports: [AuthPasswordRecoveryModule],

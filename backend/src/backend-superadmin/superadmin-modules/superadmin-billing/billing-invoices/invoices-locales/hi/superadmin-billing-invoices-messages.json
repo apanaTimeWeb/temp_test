@@ -1,1 +1,6 @@
-{}
+{
+  "billingInvoices.messages.created": "Billing invoice safaltapoorvak ban gaya.",
+  "billingInvoices.messages.updated": "Billing invoice safaltapoorvak update ho gaya.",
+  "billingInvoices.messages.creditNoteIssued": "Credit note safaltapoorvak jaari ho gaya.",
+  "billingInvoices.messages.failurePolicyUpdated": "Payment failure policy safaltapoorvak update ho gayi."
+}

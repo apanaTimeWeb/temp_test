@@ -2,45 +2,68 @@
 // DATA FLOW: staff_payroll hook -> this data hook -> staff_payroll.api -> backend; normalizes live records and reconciles financial disbursals authoritatively via TanStack Query.
 
 import { disburseAdminStaffPayroll, fetchAdminStaffPayroll } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
-import { ADMIN_STAFF_PAYROLL_QUERY_KEYS } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.query_keys';
+import {
+  ADMIN_STAFF_PAYROLL_QUERY_KEYS,
+  buildStaffPayrollScopeKey,
+} from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.query_keys';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
+import { resolveAdminStaffPayrollErrorMessage, toPayrollApiError } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef } from 'react';
-import { toast } from 'sonner';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { toast } from '@/lib/toast';
 
 export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const queryClient = useQueryClient();
-  const singleKeyRef = useRef<string | null>(null);
+  const singleKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const bulkKeyMapRef = useRef<Map<string, string>>(new Map());
+  const currentUser = getCurrentUser?.('admin') ?? null;
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
+  const scope = useMemo(
+    () => ({ role: currentUser?.role ?? 'admin', libraryId: currentUserTenantId, branchId: effectiveBranchId, userId: currentUserId }),
+    [currentUser?.role, currentUserTenantId, currentUserId, effectiveBranchId],
+  );
+  const scopeKey = buildStaffPayrollScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
+  useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
+  const fmtErr = useCallback(
+    (err: unknown, key: string) =>
+      resolveAdminStaffPayrollErrorMessage(err, { network: t('PAYROLL_ERROR_NETWORK'), timeout: t('PAYROLL_ERROR_TIMEOUT'), generic: t(key) }),
+    [t],
+  );
 
   const payrollQuery = useQuery<StaffSalaryRecord[], Error>({
-    queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.list({ branchId: effectiveBranchId }),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.list(scope),
+    placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
     queryFn: async () => {
       const res = await fetchAdminStaffPayroll(effectiveBranchId);
-      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || t('TOAST_LOAD_ERROR'));
+      if (!res.success || !Array.isArray(res.data)) throw toPayrollApiError(res, t('TOAST_LOAD_ERROR'));
       return normalizePayrollRecords(res.data);
     },
   });
 
   useEffect(() => {
     if (payrollQuery.isError && payrollQuery.error) {
-      toast.error(payrollQuery.error.message || t('TOAST_LOAD_ERROR'), { id: 'admin-staff-payroll-fetch-error' });
+      toast.error(fmtErr(payrollQuery.error, 'TOAST_LOAD_ERROR'), { id: 'admin-staff-payroll-fetch-error' });
     }
-  }, [payrollQuery.isError, payrollQuery.error, t]);
+  }, [fmtErr, payrollQuery.isError, payrollQuery.error]);
 
   const records = payrollQuery.data ?? [];
 
   const disburseSingleMutation = useMutation({
     mutationFn: async (input: DisburseSalaryInput) => {
-      const key = singleKeyRef.current ?? createIdempotencyKey();
-      singleKeyRef.current = key;
+      const sig = JSON.stringify({ payrollId: input.payrollId, paymentMethod: input.paymentMethod, transactionRef: input.transactionRef ?? '' });
+      const key =
+        singleKeyRef.current && singleKeyRef.current.sig === sig
+          ? singleKeyRef.current.key
+          : (singleKeyRef.current = { sig, key: createIdempotencyKey() }).key;
       const res = await disburseAdminStaffPayroll(input, key);
-      if (!res.success) throw new Error(res.message || t('TOAST_DISBURSE_ERROR'));
+      if (!res.success) throw toPayrollApiError(res, t('TOAST_DISBURSE_ERROR'));
       return res;
     },
     onSuccess: async (_data, input) => {
@@ -50,7 +73,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
     },
     onError: (err: Error) => {
-      toast.error(err.message || t('TOAST_DISBURSE_ERROR'), { id: 'admin-staff-payroll-disburse-error' });
+      toast.error(fmtErr(err, 'TOAST_DISBURSE_ERROR'), { id: 'admin-staff-payroll-disburse-error' });
     },
   });
 
@@ -74,31 +97,31 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       return { empty: false, succeededIds, totalDisbursedSum };
     },
     onSuccess: async (result) => {
-      if (result.empty) {
-        toast.info(t('TOAST_BULK_NONE'), { id: 'admin-staff-payroll-bulk-none' });
-        return;
-      }
+      if (result.empty) { toast.info(t('TOAST_BULK_NONE'), { id: 'admin-staff-payroll-bulk-none' }); return; }
       await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
       toast.success(t('TOAST_BULK_SUCCESS', { amount: result.totalDisbursedSum.toLocaleString('en-IN'), count: result.succeededIds.length }), { id: 'admin-staff-payroll-bulk-success' });
     },
     onError: (err: Error) => {
-      toast.error(err.message || t('TOAST_BULK_ERROR'), { id: 'admin-staff-payroll-bulk-error' });
+      toast.error(fmtErr(err, 'TOAST_BULK_ERROR'), { id: 'admin-staff-payroll-bulk-error' });
     },
   });
 
+  const isDisbursing = disburseSingleMutation.isPending || disburseBulkMutation.isPending;
   const disburseSingle = useCallback(async (input: DisburseSalaryInput) => {
+    if (isDisbursing) return false;
     try { await disburseSingleMutation.mutateAsync(input); return true; } catch { return false; }
-  }, [disburseSingleMutation]);
+  }, [disburseSingleMutation, isDisbursing]);
 
   const disburseBulk = useCallback(async (selectedMonth: string) => {
+    if (isDisbursing) return;
     try { await disburseBulkMutation.mutateAsync(selectedMonth); } catch { /* Error toast handled in onError */ }
-  }, [disburseBulkMutation]);
+  }, [disburseBulkMutation, isDisbursing]);
 
   const refetch = useCallback(() => { void payrollQuery.refetch(); }, [payrollQuery]);
+  const errorMessage = payrollQuery.isError ? fmtErr(payrollQuery.error, 'TOAST_LOAD_ERROR') : null;
 
   return {
     records, isLoading: payrollQuery.isLoading, isFetching: payrollQuery.isFetching, isError: payrollQuery.isError,
-    errorMessage: payrollQuery.error?.message ?? null, refetch,
-    isDisbursing: disburseSingleMutation.isPending || disburseBulkMutation.isPending, disburseSingle, disburseBulk,
+    errorMessage, refetch, isDisbursing, disburseSingle, disburseBulk,
   };
 }

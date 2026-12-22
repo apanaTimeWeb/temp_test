@@ -33,7 +33,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
     <>
       {deleteItem && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isMutating) onCloseDelete(); }}>
-          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-[400px]">
+          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-sm">
             <DialogTitle className="text-lg mb-2 font-bold text-text-primary">{t('NOTICE_DELETE_DIALOG_TITLE')}</DialogTitle>
             <DialogDescription className="mb-5 text-sm text-text-secondary">
               Delete notice &ldquo;{deleteItem.title}&rdquo;? This action removes it from member notice boards.
@@ -44,7 +44,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
                 disabled={isMutating}
                 data-testid="admin_communication-page-control-008"
                 onClick={onCloseDelete}
-                className="min-h-11 px-4 py-2 border border-border text-primary rounded hover:bg-surface-hover motion-safe:transition-colors"
+                className="min-h-11 px-4 py-2 border border-border text-primary-text rounded hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
               >
                 {t('NOTICE_CANCEL')}
               </button>
@@ -53,7 +53,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
                 disabled={isMutating}
                 data-testid="admin_communication-page-control-009"
                 onClick={onConfirmDelete}
-                className="inline-flex min-h-11 items-center gap-2 px-4 py-2 bg-danger-bg text-danger-text border border-danger rounded motion-safe:transition-colors disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 px-4 py-2 bg-danger-bg text-danger-text border border-danger rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50"
               >
                 {isMutating && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
                 <span>Delete Notice</span>
@@ -65,7 +65,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
 
       {broadcastItem && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isMutating) onCloseBroadcast(); }}>
-          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-[420px]">
+          <DialogContent className="relative w-full overflow-y-auto rounded-xl border border-border bg-overlay p-6 shadow-dialog max-w-md">
             <DialogTitle className="text-lg mb-2 font-bold text-text-primary">{t('NOTICE_BROADCAST_DIALOG_TITLE')}</DialogTitle>
             <DialogDescription className="mb-5 text-sm text-text-secondary">
               Dispatch notice &ldquo;{broadcastItem.title}&rdquo; immediately to active library members?
@@ -76,7 +76,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
                 disabled={isMutating}
                 data-testid="admin_communication-page-control-010"
                 onClick={onCloseBroadcast}
-                className="min-h-11 px-4 py-2 border border-border text-primary rounded hover:bg-surface-hover motion-safe:transition-colors"
+                className="min-h-11 px-4 py-2 border border-border text-primary-text rounded hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
               >
                 {t('NOTICE_CANCEL')}
               </button>
@@ -85,7 +85,7 @@ export function AdminCommunicationNoticesConfirmDialogs({
                 disabled={isMutating}
                 data-testid="admin_communication-page-control-011"
                 onClick={onConfirmBroadcast}
-                className="inline-flex min-h-11 items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50"
               >
                 {isMutating && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
                 <span>Broadcast Now</span>

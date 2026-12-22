@@ -1,0 +1,101 @@
+{
+  "AUTH": {
+    "BRAND": "Library OS",
+    "COMMON": {
+      "backToLogin": "Back to login",
+      "optional": "optional",
+      "required": "required"
+    },
+    "VALIDATION": {
+      "emailRequired": "Email address is required.",
+      "emailMax": "Email address must be at most 255 characters.",
+      "passwordRequired": "Password is required.",
+      "passwordMax": "Password must be at most 255 characters."
+    },
+    "LOGIN": {
+      "eyebrow": "Multi-Branch Study Library Management System",
+      "heading": "One Platform. Every Branch.",
+      "headingHighlight": "Complete Control.",
+      "description": "Manage your entire study library operation from one centralized platform. Oversee multiple branches, manage student admissions and memberships, organize seats and shifts, track attendance, assign smart lockers, and monitor fees, finance and daily operations — all in one place.",
+      "heroBadge": "Designed for Modern Study Libraries & Reading Rooms.",
+      "footerPlatform": "Multi-Branch Platform",
+      "copyrightNotice": "LibraryOS. All rights reserved.",
+      "registeredSuccess": "Your library account is created. Sign in below to continue setup.",
+      "formTitle": "Sign In",
+      "intro": "Select your role to access your workspace",
+      "roleLabel": "Sign in as",
+      "portalSuffix": "Portal",
+      "destinationPrefix": "Destination:",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "Enter your email",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign In",
+      "submitting": "Signing in…",
+      "needAccess": "Need access or have an enquiry?",
+      "whatsappLabel": "Enquire on WhatsApp",
+      "whatsappCta": "WhatsApp Enquiry",
+      "noAccount": "New to Library OS?",
+      "createAccount": "Create an account"
+    },
+    "ROLES": {
+      "superadmin": {
+        "label": "Super Admin",
+        "description": "Multi-Branch & Platform Administration"
+      },
+      "admin": {
+        "label": "Admin",
+        "description": "Branch Dashboard, Seats, Shifts & Lockers"
+      },
+      "manager": {
+        "label": "Manager",
+        "description": "Daily Operations, Attendance & Admissions"
+      }
+    },
+    "PASSWORD": {
+      "show": "Show password",
+      "hide": "Hide password",
+      "strength": {
+        "label": "Password strength",
+        "prefix": "Strength:",
+        "empty": "Not entered",
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Strong"
+      }
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "configuration": "Authentication is not configured for this application. Contact support.",
+      "connection": "Could not reach the authentication service. Check your connection and try again.",
+      "requestFailed": "The request could not be completed. Please try again.",
+      "invalidCredentials": "Incorrect email or password. Please check your credentials and try again.",
+      "accountLocked": "Account temporarily locked after repeated failed attempts. Try again later or reset your password.",
+      "accountInactive": "This account is inactive. Contact your administrator for assistance.",
+      "roleNotAssigned": "You do not have permission to sign in with the selected workspace role.",
+      "idempotencyConflict": "This sign-in request conflicted with an earlier attempt. Refresh and try again.",
+      "databaseUnavailable": "Authentication service is temporarily unavailable. Please try again shortly.",
+      "rateLimited": "Too many sign-in attempts. Please wait a moment before trying again.",
+      "boundary": {
+        "title": "Authentication is temporarily unavailable",
+        "description": "Something went wrong while opening this page. Please try again.",
+        "retry": "Retry"
+      },
+      "viewNotFound": {
+        "title": "Authentication page not found",
+        "description": "The requested authentication page is not available.",
+        "backToLogin": "Return to sign in"
+      }
+    },
+    "loading": {
+      "label": "Loading authentication page"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested authentication page is unavailable. Return to sign in to continue.",
+      "backToLogin": "Back to sign in"
+    }
+  }
+}

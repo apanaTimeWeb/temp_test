@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "forbidden": "Insufficient IP firewall management permissions.",
+    "validationFailed": "Invalid IP firewall rule payload.",
+    "invalidQuery": "Invalid IP firewall query parameters.",
+    "invalidRuleId": "Rule id must be a non-empty string up to 128 characters.",
+    "invalidFormat": "Query parameter format must be either \"json\" or \"rag\".",
+    "notFound": "IP firewall rule was not found.",
+    "conflict": "IP firewall rule already exists.",
+    "queryFailed": "IP firewall persistence query failed."
+  }
+}

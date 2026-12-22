@@ -1,30 +1,25 @@
 'use client';
 
-import {
-  fetchManagerSecuritySettings,
-  revokeManagerSecuritySession,
-  revokeOtherManagerSecuritySessions,
-  updateManagerSecuritySettings,
-} from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
+import { fetchManagerSecuritySettings } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
 import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
+import { useManagerSettingsSecurityMutations } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityMutations';
+import { SecurityApiError, resolveSecurityErrorKey } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo, ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
-import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { logger } from '@/lib/logger';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 /** DATA FLOW: ManagerSettingsSecurityMain -> useManagerSettingsSecurityData (TanStack Query v5) -> settings_security API. */
 export function useManagerSettingsSecurityData(libraryId?: string) {
-  const queryClient = useQueryClient();
+  const tErr = useTranslations('manager.manager_settings_security.errors');
   const [profile, setProfile] = useState<ManagerProfileInfo>(EMPTY_MANAGER_PROFILE);
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(EMPTY_TWO_FACTOR_CONFIG);
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
   const [loginHistory, setLoginHistory] = useState<ManagerLoginHistoryEntry[]>([]);
-  const mfaKeyRef = useRef<string | null>(null);
-  const revokeKeyRef = useRef<string | null>(null);
-  const logoutAllKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -57,10 +52,12 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.detail(libraryId),
     queryFn: async () => {
       const res = await fetchManagerSecuritySettings();
-      if (!res.success) throw new Error(res.message || 'Failed to load security settings');
+      if (!res.success) {
+        logger.warn('Security settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new SecurityApiError('Failed to load security settings', res.statusCode, res.errorCode);
+      }
       return res.data;
     },
-    placeholderData: keepPreviousData,
   });
 
   useEffect(() => {
@@ -68,33 +65,20 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, [query.data, applySecurityData]);
 
   useEffect(() => {
-    if (query.isError && query.error) {
-      toast.error(query.error instanceof Error ? query.error.message : 'Failed to load security settings', { id: 'manager-security-fetch-error' });
+    if (query.isError) {
+      toast.error(tErr(resolveSecurityErrorKey(query.error)), { id: 'manager-security-fetch-error' });
     }
-  }, [query.isError, query.error]);
+  }, [query.isError, query.error, tErr]);
 
-  const mfaMutation = useMutation({
-    mutationFn: async (enabled: boolean) => {
-      const key = mfaKeyRef.current ?? createIdempotencyKey();
-      mfaKeyRef.current = key;
-      const res = await updateManagerSecuritySettings({ mfaRequired: enabled }, key);
-      if (!res.success) throw new Error(res.message || 'Failed to update security policy');
-      return res.data;
-    },
-    onSuccess: () => {
-      mfaKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
-      toast.success('Security policy updated.', { id: 'manager-security-policy-updated' });
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update security policy', { id: 'manager-security-policy-error' });
-    },
-  });
+  const { mfaMutation, revokeSessionMutation, logoutAllMutation } = useManagerSettingsSecurityMutations(
+    useCallback((sessionId: string) => setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId)), []),
+    useCallback(() => setActiveSessions((prev) => prev.filter((s) => s.isCurrent)), []),
+  );
 
   const updateTwoFactor = useCallback(async (next: ManagerTwoFactorConfig): Promise<boolean> => {
     if (next.enabled !== twoFactor.enabled) {
+      if (mfaMutation.isPending) return false;
       try {
-        mfaKeyRef.current = createIdempotencyKey();
         await mfaMutation.mutateAsync(next.enabled);
       } catch {
         return false;
@@ -104,49 +88,9 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     return true;
   }, [twoFactor.enabled, mfaMutation]);
 
-  const revokeSessionMutation = useMutation({
-    mutationFn: async (sessionId: string) => {
-      const key = revokeKeyRef.current ?? createIdempotencyKey();
-      revokeKeyRef.current = key;
-      const res = await revokeManagerSecuritySession(sessionId, key);
-      if (!res.success) throw new Error(res.message || 'Failed to revoke session');
-      return res.data;
-    },
-    onSuccess: (_data, sessionId) => {
-      revokeKeyRef.current = null;
-      setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke session', {
-        id: 'manager-security-revoke-session-error',
-      });
-    },
-  });
-
-  const logoutAllMutation = useMutation({
-    mutationFn: async () => {
-      const key = logoutAllKeyRef.current ?? createIdempotencyKey();
-      logoutAllKeyRef.current = key;
-      const res = await revokeOtherManagerSecuritySessions(key);
-      if (!res.success) throw new Error(res.message || 'Failed to terminate other sessions');
-      return res.data;
-    },
-    onSuccess: () => {
-      logoutAllKeyRef.current = null;
-      setActiveSessions((prev) => prev.filter((s) => s.isCurrent));
-      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to terminate other sessions', {
-        id: 'manager-security-logout-all-error',
-      });
-    },
-  });
-
   const revokeSession = useCallback(async (sessionId: string): Promise<boolean> => {
+    if (revokeSessionMutation.isPending) return false;
     try {
-      revokeKeyRef.current = createIdempotencyKey();
       await revokeSessionMutation.mutateAsync(sessionId);
       return true;
     } catch {
@@ -155,8 +99,8 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, [revokeSessionMutation]);
 
   const logoutAllOtherSessions = useCallback(async (): Promise<boolean> => {
+    if (logoutAllMutation.isPending) return false;
     try {
-      logoutAllKeyRef.current = createIdempotencyKey();
       await logoutAllMutation.mutateAsync();
       return true;
     } catch {

@@ -20,10 +20,10 @@ export default function SuperadminDashboardOverviewErrorFallback({ reset }: Supe
         </div>
         <h2 className="text-lg font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
       </div>
-      <p className="mt-2 text-xs sm:text-sm text-secondary">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
+      <p className="mt-2 text-xs sm:text-sm text-text-secondary">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button
         type="button"
-        className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl bg-danger text-on-danger text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer mt-4"
+        className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-danger text-on-danger text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer mt-4"
         onClick={reset}
         data-testid="superadmin_dashboard_overview-dashboard_overview-error-retry"
       >

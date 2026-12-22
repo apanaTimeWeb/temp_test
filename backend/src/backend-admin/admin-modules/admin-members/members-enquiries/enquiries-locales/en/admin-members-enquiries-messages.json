@@ -1,1 +1,11 @@
-{}
+{
+  "ADMIN": {
+    "ENQUIRIES_LISTED": "Enquiries list retrieved successfully.",
+    "ENQUIRY_RETRIEVED": "Enquiry details retrieved successfully.",
+    "ENQUIRY_CREATED": "Enquiry created successfully.",
+    "ENQUIRY_STATUS_UPDATED": "Enquiry status updated successfully.",
+    "ENQUIRY_FOLLOWUP_ADDED": "Enquiry follow-up added successfully.",
+    "ENQUIRY_STAFF_LISTED": "CRM staff options retrieved successfully.",
+    "ENQUIRY_SHIFTS_LISTED": "CRM shift options retrieved successfully."
+  }
+}

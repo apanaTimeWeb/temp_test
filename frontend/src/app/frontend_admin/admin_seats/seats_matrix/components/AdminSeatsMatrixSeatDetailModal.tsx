@@ -10,8 +10,6 @@ import { addDays, format } from 'date-fns';
 import { Armchair, Building2, CheckCircle2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const DEFAULT_SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
-
 export interface SeatAllocationInput {
   student: string;
   smartId: string;
@@ -42,16 +40,14 @@ export function AdminSeatsMatrixSeatDetailModal({
   onQuickShiftChange,
 }: AdminSeatsMatrixSeatDetailModalProps) {
   const optionsQuery = useAdminSeatMatrixOptions(selectedSeat?.branchId);
-  const shiftChoices = (optionsQuery.data?.shifts ?? []).length > 0
-    ? optionsQuery.data!.shifts.map((s) => s.name)
-    : [...DEFAULT_SHIFT_OPTIONS];
+  const shiftChoices = (optionsQuery.data?.shifts ?? []).map((s) => s.name);
   const planChoices = (optionsQuery.data?.plans ?? []).map((p) => p.name);
   const lockerChoices = (optionsQuery.data?.lockers ?? []).map((l) => l.lockerCode);
 
   const [assignStudent, setAssignStudent] = useState('');
   const [assignSmartId, setAssignSmartId] = useState('');
   const [assignPhone, setAssignPhone] = useState('');
-  const [assignShift, setAssignShift] = useState<string>(DEFAULT_SHIFT_OPTIONS[4]);
+  const [assignShift, setAssignShift] = useState<string>('');
   const [assignPlan, setAssignPlan] = useState('');
   const [assignLocker, setAssignLocker] = useState('');
   const [assignExpiry, setAssignExpiry] = useState(() => format(addDays(new Date(), 30), 'yyyy-MM-dd'));
@@ -61,7 +57,7 @@ export function AdminSeatsMatrixSeatDetailModal({
       setAssignStudent('');
       setAssignSmartId('');
       setAssignPhone('');
-      setAssignShift(shiftChoices[0] ?? 'Full Day');
+      setAssignShift(shiftChoices[0] ?? '');
       setAssignPlan(planChoices[0] ?? '');
       setAssignLocker('');
       setAssignExpiry(format(addDays(new Date(), 30), 'yyyy-MM-dd'));
@@ -98,13 +94,13 @@ export function AdminSeatsMatrixSeatDetailModal({
       <DialogContent className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3.5 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary-subtle border border-border-focus text-primary">
+            <div className="p-2 rounded-xl bg-primary-subtle border border-border-focus text-primary-text">
               <Armchair size={20} aria-hidden="true" />
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-text-primary">Desk S-{selectedSeat.id}</DialogTitle>
               <p className="text-xs text-text-secondary flex items-center gap-1 mt-0.5">
-                <Building2 size={12} className="text-primary" aria-hidden="true" />
+                <Building2 size={12} className="text-primary-text" aria-hidden="true" />
                 {selectedSeat.branchName || '—'}
               </p>
             </div>

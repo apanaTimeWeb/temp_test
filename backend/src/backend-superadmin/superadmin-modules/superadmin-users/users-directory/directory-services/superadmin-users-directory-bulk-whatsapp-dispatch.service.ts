@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for users-directory bulk WhatsApp dispatch with SQL recipient lookup and audited dispatch logs.
+// RESPONSIBILITY: Application service for users-directory bulk WhatsApp dispatch with deduplicated SQL recipient lookup and audited dispatch logs.
 // FLOW: CommandController -> SuperadminUsersDirectoryBulkWhatsappDispatchService -> UsersDirectoryRepositoryPort
 
 import { Injectable } from '@nestjs/common';
@@ -12,6 +12,11 @@ import type {
   UsersDirectoryActorContext,
   UsersDirectoryRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
+
+function formatZodIssueFields(issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
+  const fields = issues.map((i) => (i.path.length > 0 ? i.path.join('.') : 'payload'));
+  return Array.from(new Set(fields)).join(',') || 'payload';
+}
 
 @Injectable()
 export class SuperadminUsersDirectoryBulkWhatsappDispatchService {
@@ -27,15 +32,16 @@ export class SuperadminUsersDirectoryBulkWhatsappDispatchService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.WHATSAPP_DISPATCH);
     const parsed = SuperadminUsersDirectoryBulkWhatsappDispatchSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
+      throw new SuperadminUsersDirectoryValidationException(
+        `USERS.DIRECTORY.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
 
-    const candidates = await this.repository.findByIdsAsync(parsed.data.userIds);
-    const eligible = candidates.filter(
-      (u) => typeof u.phone === 'string' && u.phone.trim().length > 0,
-    );
-    const eligibleUserIds = eligible.map((u) => u.id);
-    const skippedCount = parsed.data.userIds.length - eligible.length;
+    const uniqueUserIds = Array.from(new Set(parsed.data.userIds));
+    const candidates = await this.repository.findByIdsAsync(uniqueUserIds);
+    const eligible = candidates.filter((u) => typeof u.phone === 'string' && u.phone.trim().length > 0);
+    const eligibleUserIds = Array.from(new Set(eligible.map((u) => u.id)));
+    const skippedCount = Math.max(0, uniqueUserIds.length - eligibleUserIds.length);
 
     await this.repository.recordWhatsappDispatchAsync({
       actor,
@@ -45,7 +51,7 @@ export class SuperadminUsersDirectoryBulkWhatsappDispatchService {
     });
 
     return {
-      dispatchedCount: eligible.length,
+      dispatchedCount: eligibleUserIds.length,
       skippedCount,
       eligibleUserIds,
     };

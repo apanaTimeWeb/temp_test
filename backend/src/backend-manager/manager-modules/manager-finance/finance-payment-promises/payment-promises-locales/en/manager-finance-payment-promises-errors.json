@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_payment_promises": {}
+    "manager_finance_payment_promises": {
+      "MANAGER.PTP.VALIDATION_FAILED": "Payment promise request validation failed.",
+      "MANAGER.PTP.FORBIDDEN": "Cross-branch access is not allowed.",
+      "MANAGER.PTP.CONFLICT": "Payment promise is already fulfilled or closed.",
+      "MANAGER.PTP.NOT_FOUND": "Requested payment promise, member, or branch was not found.",
+      "MANAGER.PTP.DATABASE_UNAVAILABLE": "Database service is currently unavailable.",
+      "MANAGER.PTP.TRANSACTION_FAILED": "Unable to complete payment promise operation."
+    }
   }
 }

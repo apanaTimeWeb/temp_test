@@ -4,12 +4,17 @@ import {
   fetchAdminWhatsappLogs,
   retryAdminWhatsappLog,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.api';
-import { adminCommunicationWhatsappLogsQueryKeys } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.query_keys';
+import {
+  adminCommunicationWhatsappLogsQueryKeys,
+  buildWhatsappLogsScopeKey,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.query_keys';
+import { resolveAdminCommunicationWhatsappLogsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/resolveAdminCommunicationWhatsappLogsErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getCurrentUser } from '@/lib/auth';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 export function useAdminCommunicationWhatsappLogsData(
   showToast: (msg: string) => void,
@@ -19,9 +24,22 @@ export function useAdminCommunicationWhatsappLogsData(
   const t = useTranslations('ADMIN_COMMUNICATION');
   const queryClient = useQueryClient();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const currentUser = getCurrentUser('admin');
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
   const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
-  const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUserTenantId ?? null;
+  const scope = useMemo(
+    () => ({
+      role: currentUser?.role ?? 'admin',
+      libraryId,
+      branchId: branchId ?? null,
+      userId: currentUserId,
+    }),
+    [currentUser?.role, currentUserId, libraryId, branchId],
+  );
+  const scopeKey = buildWhatsappLogsScopeKey(scope);
+  const prevScopeRef = useRef<string>(scopeKey);
 
   const keysRef = useRef<Record<string, string>>({});
   const getKey = useCallback((intent: string) => (keysRef.current[intent] ??= createIdempotencyKey()), []);
@@ -39,8 +57,12 @@ export function useAdminCommunicationWhatsappLogsData(
         dateTo: filters?.dateTo,
         search: filters?.search,
       }),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
   });
+
+  useEffect(() => {
+    prevScopeRef.current = scopeKey;
+  }, [scopeKey]);
 
   const retryMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
@@ -54,6 +76,7 @@ export function useAdminCommunicationWhatsappLogsData(
 
   const handleRetry = useCallback(
     (id: string) => {
+      if (retryMutation.isPending) return;
       const intent = `retry:${id}`;
       void retryMutation
         .mutateAsync({ id, idempotencyKey: getKey(intent) })
@@ -63,18 +86,33 @@ export function useAdminCommunicationWhatsappLogsData(
           showToast(t('WHATSAPP_RETRY_QUEUED', { id }));
         })
         .catch((err) => {
-          showToast(err instanceof Error ? err.message : t('WHATSAPP_RETRY_FAILED'));
+          showToast(
+            resolveAdminCommunicationWhatsappLogsErrorMessage(err, {
+              network: t('WHATSAPP_LOG_ERROR_NETWORK'),
+              timeout: t('WHATSAPP_LOG_ERROR_TIMEOUT'),
+              generic: t('WHATSAPP_RETRY_FAILED'),
+            }),
+          );
         });
     },
     [clearKey, getKey, onRetrySuccess, retryMutation, showToast, t],
   );
+
+  const errorMessage = query.isError
+    ? resolveAdminCommunicationWhatsappLogsErrorMessage(query.error, {
+        network: t('WHATSAPP_LOG_ERROR_NETWORK'),
+        timeout: t('WHATSAPP_LOG_ERROR_TIMEOUT'),
+        generic: t('WHATSAPP_LOAD_FAILED'),
+      })
+    : '';
 
   return {
     logs,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : t('WHATSAPP_LOAD_FAILED'),
+    isRetrying: retryMutation.isPending,
+    errorMessage,
     refetch: () => query.refetch(),
     selectedBranch,
     isAllBranches,

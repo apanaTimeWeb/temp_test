@@ -3,6 +3,11 @@
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY,
+  ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
+
 import type {
   AdminSettingsProfileDomain,
   AdminSettingsProfileLoginHistoryDomain,
@@ -59,8 +64,8 @@ export class AdminSettingsProfileMapper {
       initials: row.initials,
       contactEmail: row.contact_email,
       contactPhone: row.contact_phone,
-      businessTimezone: row.business_timezone ?? 'Asia/Kolkata',
-      currencyCode: row.currency_code ?? 'INR',
+      businessTimezone: row.business_timezone ?? ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE,
+      currencyCode: row.currency_code ?? ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY,
       logoUrl: row.logo_url,
       bio: row.bio,
       licenseKey: row.license_key,

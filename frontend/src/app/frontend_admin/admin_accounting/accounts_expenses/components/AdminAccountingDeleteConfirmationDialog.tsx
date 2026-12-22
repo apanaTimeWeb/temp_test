@@ -32,14 +32,14 @@ export function AdminAccountingDeleteConfirmationDialog({
         <DialogFooter className="mt-4 flex justify-end gap-2">
           <button
             type="button"
-            className="inline-flex items-center rounded-md border border-border px-3 py-2 text-sm font-medium bg-card text-text-secondary cursor-pointer hover:bg-surface-hover motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center rounded-md border border-border px-3 py-2 text-sm font-medium bg-card text-text-secondary cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             onClick={onCancel}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
-            className="inline-flex items-center rounded-md border border-danger px-3 py-2 text-sm font-medium bg-danger-bg text-danger-text cursor-pointer hover:opacity-90 motion-safe:transition-opacity"
+            className="inline-flex min-h-11 items-center rounded-md border border-danger px-3 py-2 text-sm font-medium bg-danger-bg text-danger-text cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             onClick={onConfirm}
           >
             {confirmLabel}

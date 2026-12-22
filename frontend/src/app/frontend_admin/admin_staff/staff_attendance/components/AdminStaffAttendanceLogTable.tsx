@@ -1,6 +1,6 @@
 'use client';
 
-import { ATTENDANCE_STATUS_VARIANTS } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
+import { ATTENDANCE_STATUS_VARIANTS } from '@/app/frontend_admin/admin_staff/staff_attendance/constants/admin_staff_attendance.constants';
 import type { StaffAttendanceRecord } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import {
@@ -72,15 +72,15 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -135,7 +135,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                   </td>
                   <td className="px-4 py-3 text-text-secondary">
                     <span className="inline-flex items-center gap-1 text-xs">
-                      <Building2 size={13} className="text-primary" />
+                      <Building2 size={13} className="text-primary-text" />
                       {r.branchName}
                     </span>
                   </td>
@@ -174,7 +174,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                         onClick={() => onInspect(r)}
                         title={t('ACTION_INSPECT')}
                         aria-label={t('ACTION_INSPECT')}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all"
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all"
                       >
                         <Eye size={16} />
                       </button>
@@ -183,7 +183,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                         onClick={() => onRegularize(r)}
                         title={t('ACTION_REGULARIZE')}
                         aria-label={t('ACTION_REGULARIZE')}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:opacity-90 motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all"
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:opacity-90 motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all"
                       >
                         <Edit3 size={16} />
                       </button>

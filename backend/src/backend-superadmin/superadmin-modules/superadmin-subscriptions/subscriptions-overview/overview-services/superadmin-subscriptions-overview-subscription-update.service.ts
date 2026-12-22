@@ -18,6 +18,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.helpers.js';
 
 import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-command-response.dto.js';
 import type {
@@ -56,7 +57,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
 
     const parsed = SuperadminSubscriptionsOverviewUpdateRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminSubscriptionsOverviewValidationException(parsed.error.message);
+      throw new SuperadminSubscriptionsOverviewValidationException(
+        formatSafeValidationCode('SUBSCRIPTIONS.OVERVIEW.INVALID_UPDATE', parsed.error.issues),
+      );
     }
 
     const input = parsed.data;
@@ -121,6 +124,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
           operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
           eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
           auditPayload,
+          expectedRevision: existing.revision,
         });
       } else {
         await this.repository.save(updated);

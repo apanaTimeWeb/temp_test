@@ -1,11 +1,23 @@
 // contracts/host-stubs.d.ts
 // Ambient host contracts enabling standalone compilation and mock testing.
-declare module '@/lib/api' {
+declare module '@/lib/apiSchema' {
+  export interface PaginationMeta {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  }
+  export interface ValidationErrorItem {
+    field: string;
+    message: string;
+  }
   export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
-    meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
+    meta?: PaginationMeta;
     requestId: string;
   }
   export interface ApiFailure {
@@ -16,10 +28,31 @@ declare module '@/lib/api' {
     errorCode: string;
     statusCode: number;
     requestId: string;
-    validationErrors?: Array<{ field: string; message: string }>;
+    validationErrors?: ValidationErrorItem[];
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export const ApiResponseEnvelopeSchema: {
+    parse: (value: unknown) => ApiResponse<unknown>;
+    safeParse: (value: unknown) => { success: true; data: ApiResponse<unknown> } | { success: false; error: unknown };
+  };
+  export class ApiResponseError extends Error {
+    readonly errorCode?: string;
+    readonly statusCode?: number;
+    readonly requestId?: string;
+    readonly validationErrors?: ValidationErrorItem[];
+    constructor(message: string, options?: { errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: ValidationErrorItem[] });
+  }
+  export function nonEmptyApiMessage(message: unknown, statusCode?: number, errorCode?: string): string;
+}
+
+declare module '@/lib/api' {
+  import type { ApiResponse } from '@/lib/apiSchema';
+  export type { ApiResponse };
+  export interface ApiFetchOptions extends RequestInit {
+    idempotencyKey?: string;
+  }
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function createIdempotencyKey(): string;
 }
 
 declare module '@/lib/logger' {
@@ -31,24 +64,6 @@ declare module '@/lib/logger' {
   };
 }
 
-declare module '@/lib/socket' {
-  export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
-}
-
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: React.FC<StubComponentProps>;
-  export default Component;
-  export const Button: React.FC<StubComponentProps>;
-  export const Dialog: React.FC<StubComponentProps>;
-  export const Input: React.FC<StubComponentProps>;
-  export const Card: React.FC<StubComponentProps>;
 }

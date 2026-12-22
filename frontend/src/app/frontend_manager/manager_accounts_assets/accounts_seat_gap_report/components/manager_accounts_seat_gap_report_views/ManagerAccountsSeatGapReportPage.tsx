@@ -1,40 +1,36 @@
 'use client';
-
+// RESPONSIBILITY: Main view composing time horizon, KPIs, toolbar, table, and modals for accounts_seat_gap_report.
 import { ManagerAccountsSeatGapReportLoadingState } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/ManagerAccountsSeatGapReportLoadingState';
 import { ManagerAccountsSeatGapReportDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportDetailsModal';
+import { ManagerAccountsSeatGapReportHeader } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportHeader';
 import { ManagerAccountsSeatGapReportKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportKpis';
 import { ManagerAccountsSeatGapReportRetargetModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetModal';
-import {
-  ManagerAccountsSeatGapReportTable,
-  type GapSortField,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTable';
-import ManagerAccountsSeatGapReportTimeHorizonBar, {
-  type ManagerSeatGapTimeHorizon,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTimeHorizonBar';
+import { ManagerAccountsSeatGapReportSectionErrorBoundary } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportSectionErrorBoundary';
+import { ManagerAccountsSeatGapReportTable } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTable';
+import { ManagerAccountsSeatGapReportTimeHorizonBar } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTimeHorizonBar';
 import { ManagerAccountsSeatGapReportToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportToolbar';
-import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
-import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
 import { useManagerSeatGapReportCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportFormattingHook';
+import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
+import { useManagerAccountsSeatGapReportFilters } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportFilters';
+import type { GapRow, GapSortField } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
 import { exportSeatGapReportCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportCsv';
-import { filterGapRowsByTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
-import { Download, Printer } from 'lucide-react';
+import {
+  filterGapRowsByTimeHorizon,
+  matchesShiftBucket,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAccountsSeatGapReportMainProps) {
-  const tManagerUi = useTranslations('manager.manager_seat_gap_report.ui');
+  const tUi = useTranslations('manager.manager_seat_gap_report.ui');
+  const tErrors = useTranslations('manager.manager_seat_gap_report.errors');
   const locale = useLocale();
-  const formatManagerSeatGapReportCurrency = useManagerSeatGapReportCurrencyFormatter();
-  const { gapList, updateSeatStatus, refetchReport, isLoading, error } = useManagerSeatGapReportData();
-  const [timeHorizon, setTimeHorizon] = useState<ManagerSeatGapTimeHorizon>('all');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
-  const [shiftFilter, setShiftFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [floorFilter, setFloorFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const formatCurrency = useManagerSeatGapReportCurrencyFormatter();
+  const data = useManagerSeatGapReportData();
+  const filters = useManagerAccountsSeatGapReportFilters();
+
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [sortField, setSortField] = useState<GapSortField | null>(null);
@@ -42,52 +38,43 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const [selectedSeat, setSelectedSeat] = useState<GapRow | null>(null);
   const [retargetSeat, setRetargetSeat] = useState<GapRow | null>(null);
 
-  const floors = useMemo(() => [...new Set(gapList.map((r) => r.floor))], [gapList]);
+  const floors = useMemo(() => [...new Set(data.gapList.map((r) => r.floor).filter(Boolean))], [data.gapList]);
 
   const handleToggleSeatStatus = async (seat: GapRow) => {
     const nextStatus = seat.status === 'vacant' ? 'maintenance' : 'vacant';
-    const ok = await updateSeatStatus(seat, nextStatus);
-    if (ok && selectedSeat && selectedSeat.seatNo === seat.seatNo) {
+    const ok = await data.updateSeatStatus(seat, nextStatus);
+    const sameSeat = (a: GapRow, b: GapRow) => (a.id && b.id ? a.id === b.id : a.seatNo === b.seatNo);
+    if (ok && selectedSeat && sameSeat(selectedSeat, seat)) {
       setSelectedSeat({ ...selectedSeat, status: nextStatus });
     }
   };
 
   const handleResetFilters = () => {
-    setTimeHorizon('all');
-    setCustomStartDate('');
-    setCustomEndDate('');
-    setShiftFilter('all');
-    setStatusFilter('all');
-    setFloorFilter('all');
-    setSearchQuery('');
+    filters.resetFilters();
     setPage(0);
-    toast.info('Seat gap filters reset to default.', { id: 'manager-seat-gap-reset-filters' });
+    toast.info(tUi('toast_filters_reset'), { id: 'manager-seat-gap-reset-filters' });
   };
 
   const timeFiltered = useMemo(
-    () => filterGapRowsByTimeHorizon(gapList, timeHorizon, customStartDate, customEndDate),
-    [gapList, timeHorizon, customStartDate, customEndDate]
+    () => filterGapRowsByTimeHorizon(data.gapList, filters.timeHorizon, filters.customStartDate, filters.customEndDate),
+    [data.gapList, filters.timeHorizon, filters.customStartDate, filters.customEndDate],
   );
 
   const visible = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = filters.debouncedSearchQuery.trim().toLowerCase();
     return timeFiltered.filter((r) => {
-      const matchShift = shiftFilter === 'all' || r.shift === shiftFilter;
-      const matchStatus = statusFilter === 'all' || r.status === statusFilter;
-      const matchFloor = floorFilter === 'all' || r.floor === floorFilter;
+      const matchShift = matchesShiftBucket(r.shift, filters.shiftFilter);
+      const matchStatus = filters.statusFilter === 'all' || r.status === filters.statusFilter;
+      const matchFloor = filters.floorFilter === 'all' || r.floor === filters.floorFilter;
       const matchQ = !q || r.seatNo.toLowerCase().includes(q) || r.floor.toLowerCase().includes(q) || r.shift.toLowerCase().includes(q);
       return matchShift && matchStatus && matchFloor && matchQ;
     });
-  }, [timeFiltered, shiftFilter, statusFilter, floorFilter, searchQuery]);
+  }, [timeFiltered, filters.shiftFilter, filters.statusFilter, filters.floorFilter, filters.debouncedSearchQuery]);
 
   const toggleSort = (field: GapSortField) => {
     setPage(0);
-    if (sortField === field) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
+    if (sortField === field) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    else { setSortField(field); setSortDirection('asc'); }
   };
 
   const sortedRows = useMemo(() => {
@@ -95,10 +82,9 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
     return [...visible].sort((a, b) => {
       const aVal = a[sortField];
       const bVal = b[sortField];
-      const cmp =
-        typeof aVal === 'number' && typeof bVal === 'number'
-          ? aVal - bVal
-          : String(aVal ?? '').localeCompare(String(bVal ?? ''), undefined, { numeric: true, sensitivity: 'base' });
+      const cmp = typeof aVal === 'number' && typeof bVal === 'number'
+        ? aVal - bVal
+        : String(aVal ?? '').localeCompare(String(bVal ?? ''), undefined, { numeric: true, sensitivity: 'base' });
       return sortDirection === 'asc' ? cmp : -cmp;
     });
   }, [visible, sortField, sortDirection]);
@@ -112,143 +98,130 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
 
   const handleExportCsv = () => {
     exportSeatGapReportCsv(sortedRows);
-    toast.success('Seat gap report exported to CSV successfully.', { id: 'manager-seat-gap-export-csv' });
+    toast.success(tUi('toast_csv_exported'), { id: 'manager-seat-gap-export-csv' });
   };
 
   const totalLoss = visible.reduce((s, r) => s + r.revenueLoss, 0);
   const avgGapDays = visible.length ? Math.round(visible.reduce((s, r) => s + r.gapDays, 0) / visible.length) : 0;
   const maintenanceCount = visible.filter((r) => r.status === 'maintenance').length;
 
-  if (isLoading && gapList.length === 0) {
+  if (data.isPending && data.gapList.length === 0) {
     return <ManagerAccountsSeatGapReportLoadingState />;
   }
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {error && gapList.length === 0 && (
-        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-danger">{error}</span>
+      {data.error && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger-text">{data.error}</span>
           <button
             type="button"
-            onClick={() => void refetchReport()}
-            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger hover:bg-surface-hover cursor-pointer"
+            onClick={() => void data.refetchReport()}
+            className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
-            Retry
+            {tErrors('RETRY')}
           </button>
         </div>
       )}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('seat_gap_report')}</h1>
-          <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            Analyze vacant seat duration, vacancy revenue losses, and shift-wise gap distribution.
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
-            title="Print Seat Gap Report"
-          >
-            <Printer size={14} />
-            <span>Print Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
-            title="Export Seat Gap Report as CSV"
-          >
-            <Download size={14} />
-            <span>Export CSV</span>
-          </button>
-        </div>
-      </div>
-
-      <ManagerAccountsSeatGapReportTimeHorizonBar
-        timeHorizon={timeHorizon}
-        onChangeTimeHorizon={(newHorizon) => {
-          setTimeHorizon(newHorizon);
-          setPage(0);
-        }}
-        customStartDate={customStartDate}
-        onCustomStartDateChange={setCustomStartDate}
-        customEndDate={customEndDate}
-        onCustomEndDateChange={setCustomEndDate}
-        activeCount={visible.length}
+      <ManagerAccountsSeatGapReportHeader
+        isRefreshing={data.isFetching}
+        isExportingCsv={data.isExportingCsv}
+        onPrint={() => window.print()}
+        onExportCsv={handleExportCsv}
+        onExportServerCsv={() => void data.exportServerCsv()}
+        onRefresh={() => void data.refetchReport()}
       />
 
-      <ManagerAccountsSeatGapReportKpis
-        visibleCount={visible.length}
-        totalLossFormatted={formatManagerSeatGapReportCurrency(totalLoss)}
-        avgGapDays={avgGapDays}
-        maintenanceCount={maintenanceCount}
-        labels={{
-          totalGapSeats: tManagerUi('total_gap_seats'),
-          revenueLoss: tManagerUi('revenue_loss'),
-          avgGapDays: tManagerUi('avg_gap_days'),
-          underMaintenance: tManagerUi('under_maintenance'),
-        }}
-      />
+      <ManagerAccountsSeatGapReportSectionErrorBoundary sectionName="time_horizon" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsSeatGapReportTimeHorizonBar
+          timeHorizon={filters.timeHorizon}
+          onChangeTimeHorizon={(h) => { filters.setTimeHorizon(h); setPage(0); }}
+          customStartDate={filters.customStartDate}
+          onCustomStartDateChange={filters.setCustomStartDate}
+          customEndDate={filters.customEndDate}
+          onCustomEndDateChange={filters.setCustomEndDate}
+          activeCount={visible.length}
+        />
+      </ManagerAccountsSeatGapReportSectionErrorBoundary>
 
-      <ManagerAccountsSeatGapReportToolbar
-        shiftFilter={shiftFilter}
-        onShiftChange={(newShift) => { setShiftFilter(newShift); setPage(0); }}
-        statusFilter={statusFilter}
-        onStatusChange={(newStatus) => { setStatusFilter(newStatus); setPage(0); }}
-        floorFilter={floorFilter}
-        onFloorChange={(newFloor) => { setFloorFilter(newFloor); setPage(0); }}
-        searchQuery={searchQuery}
-        onSearchChange={(newQuery) => { setSearchQuery(newQuery); setPage(0); }}
-        floors={floors}
-        counts={{
-          all: gapList.length,
-          morning: gapList.filter((r) => r.shift === 'Morning').length,
-          afternoon: gapList.filter((r) => r.shift === 'Afternoon').length,
-          night: gapList.filter((r) => r.shift === 'Night').length,
-        }}
-        onResetFilters={handleResetFilters}
-      />
+      <ManagerAccountsSeatGapReportSectionErrorBoundary sectionName="kpis" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsSeatGapReportKpis
+          visibleCount={visible.length}
+          totalLossFormatted={formatCurrency(totalLoss)}
+          avgGapDays={avgGapDays}
+          maintenanceCount={maintenanceCount}
+          labels={{
+            totalGapSeats: tUi('total_gap_seats'),
+            revenueLoss: tUi('revenue_loss'),
+            avgGapDays: tUi('avg_gap_days'),
+            underMaintenance: tUi('under_maintenance'),
+          }}
+        />
+      </ManagerAccountsSeatGapReportSectionErrorBoundary>
 
-      <ManagerAccountsSeatGapReportTable
-        paginated={paginated}
-        visibleCount={visible.length}
-        totalRows={totalRows}
-        startItem={startItem}
-        endItem={endItem}
-        effectivePage={effectivePage}
-        pageCount={pageCount}
-        pageSize={pageSize}
-        setPage={setPage}
-        setPageSize={setPageSize}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        onToggleSort={toggleSort}
-        searchQuery={searchQuery}
-        locale={locale}
-        formatCurrency={formatManagerSeatGapReportCurrency}
-        onViewSeat={setSelectedSeat}
-        onRetargetSeat={setRetargetSeat}
-        onToggleSeatStatus={handleToggleSeatStatus}
-        tManagerUi={tManagerUi}
-      />
+      <ManagerAccountsSeatGapReportSectionErrorBoundary sectionName="toolbar" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsSeatGapReportToolbar
+          shiftFilter={filters.shiftFilter}
+          onShiftChange={(s) => { filters.setShiftFilter(s); setPage(0); }}
+          statusFilter={filters.statusFilter}
+          onStatusChange={(s) => { filters.setStatusFilter(s); setPage(0); }}
+          floorFilter={filters.floorFilter}
+          onFloorChange={(f) => { filters.setFloorFilter(f); setPage(0); }}
+          searchQuery={filters.searchQuery}
+          onSearchChange={(q) => { filters.setSearchQuery(q); setPage(0); }}
+          floors={floors}
+          counts={{
+            all: data.gapList.length,
+            morning: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length,
+            afternoon: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length,
+            night: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length,
+          }}
+          onResetFilters={handleResetFilters}
+        />
+      </ManagerAccountsSeatGapReportSectionErrorBoundary>
+
+      <ManagerAccountsSeatGapReportSectionErrorBoundary sectionName="table" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <ManagerAccountsSeatGapReportTable
+          paginated={paginated}
+          visibleCount={visible.length}
+          totalRows={totalRows}
+          startItem={startItem}
+          endItem={endItem}
+          effectivePage={effectivePage}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          setPage={setPage}
+          setPageSize={setPageSize}
+          sortField={sortField}
+          sortDirection={sortDirection}
+          onToggleSort={toggleSort}
+          searchQuery={filters.searchQuery}
+          locale={locale}
+          formatCurrency={formatCurrency}
+          onViewSeat={setSelectedSeat}
+          onRetargetSeat={setRetargetSeat}
+          onToggleSeatStatus={(s) => void handleToggleSeatStatus(s)}
+          isUpdatingStatus={data.isUpdatingStatus}
+          onResetFilters={handleResetFilters}
+        />
+      </ManagerAccountsSeatGapReportSectionErrorBoundary>
 
       <ManagerAccountsSeatGapReportDetailsModal
         isOpen={Boolean(selectedSeat)}
         seat={selectedSeat}
-        formatCurrency={formatManagerSeatGapReportCurrency}
+        formatCurrency={formatCurrency}
         onClose={() => setSelectedSeat(null)}
-        onToggleStatus={handleToggleSeatStatus}
-        onRetargetLeads={(s) => {
-          setSelectedSeat(null);
-          setRetargetSeat(s);
-        }}
+        onToggleStatus={(s) => void handleToggleSeatStatus(s)}
+        onRetargetLeads={(s) => { setSelectedSeat(null); setRetargetSeat(s); }}
+        isUpdatingStatus={data.isUpdatingStatus}
       />
 
-      <ManagerAccountsSeatGapReportRetargetModal isOpen={Boolean(retargetSeat)} seat={retargetSeat} onClose={() => setRetargetSeat(null)} />
+      <ManagerAccountsSeatGapReportRetargetModal
+        isOpen={Boolean(retargetSeat)}
+        seat={retargetSeat}
+        onClose={() => setRetargetSeat(null)}
+      />
     </div>
   );
 }

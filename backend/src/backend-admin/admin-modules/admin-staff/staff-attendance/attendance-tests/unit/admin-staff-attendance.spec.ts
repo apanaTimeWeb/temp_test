@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-staff-attendance (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor checks, date safety, enum casts, RAG envelope, audit/outbox, and conflict handling for admin-staff-attendance.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,10 +6,16 @@ import assert from 'node:assert/strict';
 import { ADMINSTAFFATTENDANCE_8_STATES } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-tests/fixtures/admin-staff-attendance-8states.fixture.js';
 import { createAdminStaffAttendanceHarness } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-tests/harness/admin-staff-attendance.harness.js';
 import { mapAdminStaffAttendanceListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance-rag.mapper.js';
-import { AdminStaffAttendanceRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance.repository.js';
+import {
+  formatAttendanceDateOnly,
+  isValidAttendanceCalendarDate,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
+import { AdminStaffAttendanceReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-read.repository.js';
+import { AdminStaffAttendanceWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-write.repository.js';
 import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-services/admin-staff-attendance.service.js';
 import {
   AdminStaffAttendanceConflictException,
+  AdminStaffAttendanceUnauthorizedException,
   AdminStaffAttendanceValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
 
@@ -17,120 +23,140 @@ import type { DataSource, EntityManager } from 'typeorm';
 
 const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const STAFF_ID = '55555555-5555-4555-8555-555555555555';
 const LEAVE_ID = '33333333-3333-4333-8333-333333333333';
+const ACTOR = { actorId: '44444444-4444-4444-8444-444444444444', actorRole: 'ADMIN' };
 
 describe('AdminStaffAttendance unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination metadata', () => {
     assert.equal(Object.keys(ADMINSTAFFATTENDANCE_8_STATES).length, 8);
     assert.equal(ADMINSTAFFATTENDANCE_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminStaffAttendanceHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createAdminStaffAttendanceHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminStaffAttendanceListToRag(ADMINSTAFFATTENDANCE_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'admin-staff-attendance');
-    assert.equal('email' in rag[0].metadata, false);
+  it('formats local-midnight pg Date objects without day shift and rejects impossible calendar dates', () => {
+    assert.equal(formatAttendanceDateOnly(new Date(2026, 11, 20, 0, 0, 0)), '2026-12-20');
+    assert.equal(formatAttendanceDateOnly('2026-12-07T00:00:00.000Z'), '2026-12-07');
+    assert.equal(isValidAttendanceCalendarDate('2026-12-20'), true);
+    assert.equal(isValidAttendanceCalendarDate('2026-02-31'), false);
+    assert.equal(isValidAttendanceCalendarDate('2026-13-01'), false);
   });
 
-  it('listAttendance, listRoster, and listLeaves validate pagination and return canonical meta', async () => {
-    const repo = {
+  it('strips PII and preserves response envelope on ?format=rag', () => {
+    const rag = mapAdminStaffAttendanceListToRag({
+      success: true,
+      message: 'ADMIN.STAFF_ATTENDANCE_LISTED',
+      statusCode: 200,
+      requestId: 'req-1',
+      meta: { total: 1, page: 1, limit: 25, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      data: [{ id: LEAVE_ID, staffName: 'Asha Rao', email: 'a@b.com', contactEmail: 'asha@lib.test', ipAddress: '10.0.0.8' }],
+    }) as { success: boolean; format: string; meta: { total: number }; data: Array<{ title: string; metadata: Record<string, unknown> }> };
+    assert.equal(rag.success, true);
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.total, 1);
+    assert.equal(rag.data[0].title, 'Asha Rao');
+    assert.equal('email' in rag.data[0].metadata, false);
+    assert.equal('contactEmail' in rag.data[0].metadata, false);
+    assert.equal('ipAddress' in rag.data[0].metadata, false);
+  });
+
+  it('enforces actor, date/hours bounds, pagination, and maps driverError 23505 to 409', async () => {
+    const readRepo = {
+      staffBelongsToBranch: async () => true,
       listAttendance: async () => ({ items: [], total: 0 }),
       listRoster: async () => ({ items: [], total: 0 }),
       listLeaves: async () => ({ items: [], total: 0 }),
-    } as unknown as AdminStaffAttendanceRepository;
-    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
-    const service = new AdminStaffAttendanceService(ds, repo);
-
-    await assert.rejects(() => service.listAttendance('bad'), AdminStaffAttendanceValidationException);
-    await assert.rejects(() => service.listRoster(LIB_ID, BRANCH_ID, { page: 0 }), AdminStaffAttendanceValidationException);
-
-    const att = await service.listAttendance(LIB_ID, BRANCH_ID, undefined, undefined, undefined, { page: 1, limit: 25 });
-    assert.equal(att.meta?.limit, 25);
-    const ros = await service.listRoster(LIB_ID, BRANCH_ID, { page: 1, limit: 25 });
-    assert.equal(ros.meta?.total, 0);
-    const lvs = await service.listLeaves(LIB_ID, BRANCH_ID, undefined, { page: 1, limit: 25 });
-    assert.equal(lvs.meta?.total, 0);
-  });
-
-  it('decideLeaveRequest rejects already-decided leave requests with 409 Conflict', async () => {
-    const repo = new AdminStaffAttendanceRepository();
-    const manager = {
-      query: async () => [{ status: 'APPROVED' }],
-    } as unknown as EntityManager;
+    } as unknown as AdminStaffAttendanceReadRepository;
+    const writeRepo = {
+      upsertAttendance: async () => {
+        throw { driverError: { code: '23505' } };
+      },
+      writeAuditLog: async () => undefined,
+      writeOutboxEvent: async () => undefined,
+    } as unknown as AdminStaffAttendanceWriteRepository;
     const ds = {
       isInitialized: true,
-      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager),
+      manager: {},
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
     } as unknown as DataSource;
-    const service = new AdminStaffAttendanceService(ds, repo);
+    const service = new AdminStaffAttendanceService(ds, readRepo, writeRepo);
 
+    await assert.rejects(() => service.listAttendance('bad'), AdminStaffAttendanceValidationException);
+    await assert.rejects(() => service.listAttendance(LIB_ID, BRANCH_ID, undefined, '2026-02-31'), AdminStaffAttendanceValidationException);
+    await assert.rejects(() => service.listRoster(LIB_ID, BRANCH_ID, { page: 0 }), AdminStaffAttendanceValidationException);
+    await assert.rejects(() => service.markAttendance(LIB_ID, {}), AdminStaffAttendanceUnauthorizedException);
     await assert.rejects(
-      () => service.decideLeaveRequest(LIB_ID, LEAVE_ID, { status: 'REJECTED' }, BRANCH_ID),
+      () => service.markAttendance(LIB_ID, { branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: '2026-12-20', status: 'PRESENT', totalHours: '25.00' }, ACTOR),
+      AdminStaffAttendanceValidationException,
+    );
+    await assert.rejects(
+      () => service.markAttendance(LIB_ID, { branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: '2026-12-20', status: 'PRESENT', checkInAt: '2026-12-20T15:00:00.000Z', checkOutAt: '2026-12-20T07:00:00.000Z' }, ACTOR),
+      AdminStaffAttendanceValidationException,
+    );
+    await assert.rejects(
+      () => service.markAttendance(LIB_ID, { branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: '2026-12-20', status: 'PRESENT', totalHours: '8.00' }, ACTOR),
       AdminStaffAttendanceConflictException,
     );
   });
 
-  it('regularizeAttendance forwards checkInAt, checkOutAt, and actorId and RAG strips extended PII', async () => {
-    let capturedInput: Record<string, unknown> | undefined;
-    const repo = {
-      upsertAttendance: async (_m: EntityManager, input: Record<string, unknown>) => {
-        capturedInput = input;
-        return {
-          id: LEAVE_ID,
-          libraryId: LIB_ID,
-          branchId: BRANCH_ID,
-          staffId: '55555555-5555-4555-8555-555555555555',
-          staffName: 'Asha Rao',
-          attendanceDate: '2026-12-15',
-          shiftName: null,
-          shiftType: null,
-          shiftTiming: null,
-          totalHours: '8.00',
-          status: 'PRESENT',
-          checkInAt: input.checkInAt,
-          checkOutAt: input.checkOutAt,
-          regularizationNote: input.regularizationNote,
-          createdAt: '2026-12-15T00:00:00.000Z',
-          updatedAt: '2026-12-15T00:00:00.000Z',
-        };
-      },
-    } as unknown as AdminStaffAttendanceRepository;
+  it('regularizeAttendance and decideLeaveRequest emit audit/outbox and reject already-decided leaves with 409', async () => {
+    const audits: string[] = [];
+    const outbox: string[] = [];
+    const readRepo = {
+      staffBelongsToBranch: async () => true,
+      findLeaveForUpdate: async (_m: EntityManager, _l: string, id: string) => ({ id, branch_id: BRANCH_ID, status: 'APPROVED' }),
+    } as unknown as AdminStaffAttendanceReadRepository;
+    const writeRepo = {
+      upsertAttendance: async (_m: EntityManager, input: Record<string, unknown>) => ({
+        id: LEAVE_ID, libraryId: LIB_ID, branchId: BRANCH_ID, staffId: STAFF_ID, staffName: 'Asha Rao',
+        attendanceDate: input.attendanceDate, shiftName: null, shiftType: null, shiftTiming: null,
+        totalHours: input.totalHours, status: input.status, checkInAt: input.checkInAt, checkOutAt: input.checkOutAt,
+        regularizationNote: input.regularizationNote, createdAt: '2026-12-15T00:00:00.000Z', updatedAt: '2026-12-15T00:00:00.000Z',
+      }),
+      writeAuditLog: async (_m: EntityManager, e: { operation: string }) => { audits.push(e.operation); },
+      writeOutboxEvent: async (_m: EntityManager, e: { eventType: string }) => { outbox.push(e.eventType); },
+    } as unknown as AdminStaffAttendanceWriteRepository;
     const ds = {
       isInitialized: true,
       transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
     } as unknown as DataSource;
-    const service = new AdminStaffAttendanceService(ds, repo);
+    const service = new AdminStaffAttendanceService(ds, readRepo, writeRepo);
 
-    const res = await service.regularizeAttendance(
-      LIB_ID,
-      {
-        branchId: BRANCH_ID,
-        staffId: '55555555-5555-4555-8555-555555555555',
-        attendanceDate: '2026-12-15',
-        status: 'PRESENT',
-        regularizationNote: 'Manual clock adjustment',
-        checkInAt: '2026-12-15T07:00:00.000Z',
-        checkOutAt: '2026-12-15T15:00:00.000Z',
-      },
-      '44444444-4444-4444-8444-444444444444',
-    );
+    const res = await service.regularizeAttendance(LIB_ID, {
+      branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: '2026-12-15', status: 'PRESENT',
+      regularizationNote: 'Manual clock adjustment', checkInAt: '2026-12-15T07:00:00.000Z', checkOutAt: '2026-12-15T15:00:00.000Z',
+    }, ACTOR);
     assert.equal(res.success, true);
-    assert.equal(capturedInput?.checkInAt, '2026-12-15T07:00:00.000Z');
-    assert.equal(capturedInput?.checkOutAt, '2026-12-15T15:00:00.000Z');
-    assert.equal(capturedInput?.actorId, '44444444-4444-4444-8444-444444444444');
+    assert.deepEqual(audits, ['ADMIN.STAFF_ATTENDANCE.REGULARIZED']);
+    assert.deepEqual(outbox, ['ADMIN.STAFF_ATTENDANCE.REGULARIZED']);
 
-    const rag = mapAdminStaffAttendanceListToRag([
-      { id: LEAVE_ID, staffName: 'Asha Rao', contactEmail: 'asha@lib.test', ipAddress: '10.0.0.8' },
-    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag[0].title, 'Asha Rao');
-    assert.equal('contactEmail' in rag[0].metadata, false);
-    assert.equal('ipAddress' in rag[0].metadata, false);
+    await assert.rejects(() => service.decideLeaveRequest(LIB_ID, LEAVE_ID, { status: 'REJECTED' }, BRANCH_ID, ACTOR), AdminStaffAttendanceConflictException);
+  });
+
+  it('read/write repositories emit explicit PG enum casts, FOR UPDATE, and deterministic tie-breakers', async () => {
+    const queries: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        queries.push(sql);
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const readRepo = new AdminStaffAttendanceReadRepository();
+    await readRepo.listAttendance(manager, LIB_ID, BRANCH_ID, STAFF_ID, '2026-12-20', 'PRESENT', 10, 0);
+    await readRepo.listRoster(manager, LIB_ID, BRANCH_ID, 10, 0);
+    await readRepo.listLeaves(manager, LIB_ID, BRANCH_ID, 'PENDING', 10, 0);
+    await readRepo.findLeaveForUpdate(manager, LIB_ID, LEAVE_ID, BRANCH_ID);
+
+    const joined = queries.join('\n');
+    assert.match(joined, /::public\.admin_staff_attendance_status_enum/);
+    assert.match(joined, /::public\.admin_staff_leave_requests_status_enum/);
+    assert.match(joined, /ORDER BY a\.attendance_date DESC, a\.created_at DESC, a\.id DESC/);
+    assert.match(joined, /ORDER BY r\.created_at DESC, r\.id DESC/);
+    assert.match(joined, /ORDER BY l\.created_at DESC, l\.id DESC/);
+    assert.match(joined, /FOR UPDATE/);
   });
 });

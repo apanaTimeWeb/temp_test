@@ -1,17 +1,22 @@
-// RESPONSIBILITY: Validated DTOs for manager absentee report.
-// FLOW: ManagerAttendanceAbsenteeReportCommandController | ManagerAttendanceAbsenteeReportQueryController | ManagerAttendanceAbsenteeReportRepository | ManagerAttendanceAbsenteeReportService -> ManagerAbsenteeReportQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs for manager absentee report (Rules 3, 37, 46, 95).
+// FLOW: HTTP payload/query -> DTOs -> Controller -> Service
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
 export class ManagerAbsenteeReportQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ default: 1, minimum: 1, maximum: 365 })
@@ -30,7 +35,8 @@ export class ManagerAbsenteeReportQueryDto extends PaginationQueryDto {
 }
 
 export class NotifyAbsenteeParentDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 500 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -38,17 +44,19 @@ export class NotifyAbsenteeParentDto {
 }
 
 export class SetAbsenteeExcusedLeaveDto {
-  @ApiPropertyOptional()
+  @ApiProperty({ description: 'Whether the member absence is excused' })
   @IsBoolean()
   excused!: boolean;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(255)
   leaveReason?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(64)

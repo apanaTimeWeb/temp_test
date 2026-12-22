@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating branch shift CRUD & validation.
-// FLOW: AdminShiftsManagementCommandController | AdminShiftsManagementQueryController -> AdminShiftsManagementService -> DataSource | AdminShiftsManagementReadRepository | AdminShiftsManagementWriteRepository
+// RESPONSIBILITY: Service orchestrating branch shift CRUD, row locking, validation, audit logs, and outbox events.
+// FLOW: controllers -> AdminShiftsManagementService -> repositories -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
@@ -9,6 +9,12 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { ADMIN_SHIFTS_MANAGEMENT_EVENTS } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management-events.constants.js';
+import {
+  ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY,
+  ADMIN_SHIFTS_MANAGEMENT_MESSAGES,
+  ADMIN_SHIFTS_MANAGEMENT_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
 import {
   AdminShiftsCreateRequestDto,
   AdminShiftsManagementListQueryDto,
@@ -19,60 +25,92 @@ import {
   AdminShiftsManagementDatabaseUnavailableException,
   AdminShiftsManagementNotFoundException,
   AdminShiftsManagementTransactionFailedException,
+  AdminShiftsManagementUnauthorizedException,
   AdminShiftsManagementValidationException,
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-exceptions/admin-shifts-management.exceptions.js';
+import { extractShiftPgErrorCode } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management.mapper.js';
 import { AdminShiftsManagementReadRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-read.repository.js';
 import { AdminShiftsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
+import type { AdminShiftsManagementActor } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-types/admin-shifts-management.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-shifts-management.service implementation.
- */
 @Injectable()
 export class AdminShiftsManagementService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminShiftsManagementReadRepository,
     private readonly writeRepository: AdminShiftsManagementWriteRepository,
   ) {}
 
   private assertUuid(value: string | undefined, field: string): string {
     const trimmed = value?.trim();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new AdminShiftsManagementValidationException(`Valid ${field} UUID is required`, {
-        [field]: [`Valid ${field} UUID is required`],
-      });
+    if (!trimmed || !ADMIN_SHIFTS_MANAGEMENT_UUID_RE.test(trimmed)) {
+      throw new AdminShiftsManagementValidationException(`Valid ${field} UUID is required`, { [field]: [`Valid ${field} UUID is required`] });
     }
     return trimmed.toLowerCase();
   }
 
+  private assertActor(actor?: AdminShiftsManagementActor): { actorId: string; actorRole: string } {
+    const actorId = actor?.actorId?.trim();
+    if (!actorId || !ADMIN_SHIFTS_MANAGEMENT_UUID_RE.test(actorId)) throw new AdminShiftsManagementUnauthorizedException();
+    return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminShiftsManagementDatabaseUnavailableException();
-    }
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminShiftsManagementDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listShifts operation with bounded pagination.
-   * @returns Promise resolving to the paginated shifts.
-   */
-  async listShifts(
-    libraryId?: string,
-    branchId?: string,
-    query?: AdminShiftsManagementListQueryDto,
-  ): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractShiftPgErrorCode(err);
+    if (code === '23505') throw new AdminShiftsManagementConflictException('A shift with this name already exists in the branch');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+      throw new AdminShiftsManagementValidationException('Invalid database input or constraint violation');
+    }
+    throw new AdminShiftsManagementTransactionFailedException();
+  }
+
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown, fallback: string): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminShiftsManagementValidationException(fallback);
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length === 0) return dto;
+    const validationErrors: Record<string, string[]> = {};
+    for (const err of errors) validationErrors[err.property] = Object.values(err.constraints ?? {});
+    throw new AdminShiftsManagementValidationException('Validation failed', validationErrors);
+  }
+
+  private async recordMutation(
+    manager: EntityManager,
+    p: {
+      libraryId: string;
+      actor: { actorId: string; actorRole: string };
+      eventType: string;
+      resourceId: string;
+      requestId: string;
+      reason: string;
+      oldValue?: Record<string, unknown> | null;
+      newValue?: Record<string, unknown> | null;
+      payload: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    await this.writeRepository.writeAuditLog(manager, {
+      libraryId: p.libraryId, actorId: p.actor.actorId, actorRole: p.actor.actorRole,
+      operation: p.eventType, resourceId: p.resourceId, requestId: p.requestId,
+      reason: p.reason, oldValue: p.oldValue ?? null, newValue: p.newValue ?? null,
+    });
+    await this.writeRepository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists shifts for tenant/branch with bounded pagination. */
+  async listShifts(libraryId?: string, branchId?: string, query?: AdminShiftsManagementListQueryDto): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-
     let page = 1;
     let limit = 100;
     let offset = 0;
@@ -84,156 +122,116 @@ export class AdminShiftsManagementService {
     } catch {
       throw new AdminShiftsManagementValidationException('Invalid pagination parameters');
     }
-
-    const ds = this.assertDb();
     try {
-      const { items, total } = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId, limit, offset);
+      const { items, total } = await this.readRepository.listByLibraryId(this.assertDb().manager, validLibraryId, validBranchId, limit, offset);
       return {
-        success: true,
-        message: 'ADMIN.SHIFTS_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: ADMIN_SHIFTS_MANAGEMENT_MESSAGES.LISTED, data: items,
+        meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminShiftsManagementTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  private normalizeOptionalUuid(value?: string): string | undefined {
-    const trimmed = value?.trim();
-    return trimmed && UUID_RE.test(trimmed) ? trimmed.toLowerCase() : undefined;
-  }
-
-  /**
-   * @description Executes createShift operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createShift(
-    libraryId: string | undefined,
-    rawInput: unknown,
-    actorId?: string,
-  ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
+  /** Creates a branch shift atomically with actor check, branch ownership, audit log, and outbox event. */
+  async createShift(libraryId: string | undefined, rawInput: unknown, actor?: AdminShiftsManagementActor): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = this.normalizeOptionalUuid(actorId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminShiftsManagementValidationException('Invalid shift payload');
+    const dto = this.validateDto(AdminShiftsCreateRequestDto, rawInput, 'Invalid shift payload');
+    if (dto.name.trim().length === 0) throw new AdminShiftsManagementValidationException('Shift name must not be blank');
+    if (dto.startTime === dto.endTime) {
+      throw new AdminShiftsManagementValidationException('Shift startTime and endTime must differ', { endTime: ['endTime must differ from startTime'] });
     }
-    const dto = plainToInstance(AdminShiftsCreateRequestDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminShiftsManagementValidationException('Validation failed', fieldErrors);
-    }
-    if (dto.name.trim().length === 0) {
-      throw new AdminShiftsManagementValidationException('Shift name must not be blank');
-    }
-
-    const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      return await ds.transaction(async (manager) => {
-        const branchOk = await this.readRepository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
+      return await this.assertDb().transaction(async (manager) => {
+        const branchId = dto.branchId.toLowerCase();
+        const branchOk = await this.readRepository.branchExists(manager, validLibraryId, branchId);
         if (!branchOk) throw new AdminShiftsManagementNotFoundException();
         const created = await this.writeRepository.createShift(manager, {
-          libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
-          name: dto.name.trim(),
-          startTime: dto.startTime,
-          endTime: dto.endTime,
-          monthlyFeeMinor: dto.monthlyFeeMinor,
-          currency: dto.currency ?? 'INR',
-          capacity: dto.capacity ?? 60,
-          ...(validActorId ? { actorId: validActorId } : {}),
+          libraryId: validLibraryId, branchId, name: dto.name.trim(), startTime: dto.startTime,
+          endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, currency: dto.currency ?? ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY, capacity: dto.capacity ?? 60,
         });
-        return { success: true, message: 'ADMIN.SHIFT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SHIFTS_MANAGEMENT_EVENTS.CREATED,
+          resourceId: created.id, requestId, reason: `Created shift ${created.name} (${created.startTime}-${created.endTime}, capacity=${created.capacity})`,
+          newValue: { name: created.name, startTime: created.startTime, endTime: created.endTime, capacity: created.capacity, monthlyFeeMinor: created.monthlyFeeMinor },
+          payload: { libraryId: validLibraryId, branchId, shiftId: created.id, actorId: verifiedActor.actorId, requestId },
+        });
+        return { success: true, message: ADMIN_SHIFTS_MANAGEMENT_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '23505') throw new AdminShiftsManagementConflictException();
-      throw new AdminShiftsManagementTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Updates a branch shift atomically with FOR UPDATE lock, audit log, and outbox event. */
   async updateShift(
     libraryId: string | undefined,
     shiftId: string,
     rawInput: unknown,
     branchId?: string,
-    actorId?: string,
+    actor?: AdminShiftsManagementActor,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeOptionalUuid(actorId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminShiftsManagementValidationException('Invalid shift update payload');
-    }
-    const dto = plainToInstance(AdminShiftsUpdateRequestDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminShiftsManagementValidationException('Validation failed', fieldErrors);
-    }
-    if (dto.name !== undefined && dto.name.trim().length === 0) {
-      throw new AdminShiftsManagementValidationException('Shift name must not be blank');
-    }
-
-    const ds = this.assertDb();
+    const dto = this.validateDto(AdminShiftsUpdateRequestDto, rawInput, 'Invalid shift update payload');
+    if (dto.name !== undefined && dto.name.trim().length === 0) throw new AdminShiftsManagementValidationException('Shift name must not be blank');
+    const requestId = randomUUID();
     try {
-      return await ds.transaction(async (manager) => {
+      return await this.assertDb().transaction(async (manager) => {
+        const existing = await this.readRepository.findByIdForUpdate(manager, validLibraryId, validShiftId, validBranchId);
+        if (!existing) throw new AdminShiftsManagementNotFoundException();
+        const nextStart = dto.startTime ?? existing.startTime;
+        const nextEnd = dto.endTime ?? existing.endTime;
+        if (nextStart === nextEnd) throw new AdminShiftsManagementValidationException('Shift startTime and endTime must differ');
         const updated = await this.writeRepository.updateShift(
-          manager,
-          validLibraryId,
-          validShiftId,
-          {
-            name: dto.name?.trim(),
-            startTime: dto.startTime,
-            endTime: dto.endTime,
-            monthlyFeeMinor: dto.monthlyFeeMinor,
-            capacity: dto.capacity,
-            status: dto.status,
-          },
+          manager, validLibraryId, validShiftId,
+          { name: dto.name?.trim(), startTime: dto.startTime, endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, capacity: dto.capacity, status: dto.status },
           validBranchId,
-          validActorId,
         );
         if (!updated) throw new AdminShiftsManagementNotFoundException();
-        return { success: true, message: 'ADMIN.SHIFT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SHIFTS_MANAGEMENT_EVENTS.UPDATED,
+          resourceId: updated.id, requestId, reason: `Updated shift ${updated.name} (status=${updated.status}, capacity=${updated.capacity})`,
+          oldValue: { name: existing.name, startTime: existing.startTime, endTime: existing.endTime, capacity: existing.capacity, status: existing.status },
+          newValue: { name: updated.name, startTime: updated.startTime, endTime: updated.endTime, capacity: updated.capacity, status: updated.status },
+          payload: { libraryId: validLibraryId, branchId: updated.branchId, shiftId: updated.id, actorId: verifiedActor.actorId, requestId },
+        });
+        return { success: true, message: ADMIN_SHIFTS_MANAGEMENT_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '23505') throw new AdminShiftsManagementConflictException();
-      throw new AdminShiftsManagementTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async deleteShift(
-    libraryId: string | undefined,
-    shiftId: string,
-    branchId?: string,
-    actorId?: string,
-  ): Promise<ApiSuccess<{ deleted: boolean }>> {
+  /** Soft-deletes a shift atomically under FOR UPDATE lock after verifying no active members remain. */
+  async deleteShift(libraryId: string | undefined, shiftId: string, branchId?: string, actor?: AdminShiftsManagementActor): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = this.normalizeOptionalUuid(actorId);
-    const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      return await ds.transaction(async (manager) => {
+      return await this.assertDb().transaction(async (manager) => {
+        const existing = await this.readRepository.findByIdForUpdate(manager, validLibraryId, validShiftId, validBranchId);
+        if (!existing) throw new AdminShiftsManagementNotFoundException();
         const hasMembers = await this.readRepository.hasActiveMembers(manager, validLibraryId, validShiftId);
-        if (hasMembers) {
-          throw new AdminShiftsManagementConflictException();
-        }
-        const deleted = await this.writeRepository.softDeleteShift(manager, validLibraryId, validShiftId, validBranchId, validActorId);
+        if (hasMembers) throw new AdminShiftsManagementConflictException('Cannot delete a shift with active assigned members');
+        const deleted = await this.writeRepository.softDeleteShift(manager, validLibraryId, validShiftId, validBranchId);
         if (!deleted) throw new AdminShiftsManagementNotFoundException();
-        return { success: true, message: 'ADMIN.SHIFT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SHIFTS_MANAGEMENT_EVENTS.DELETED,
+          resourceId: validShiftId, requestId, reason: `Soft-deleted shift ${existing.name}`,
+          oldValue: { name: existing.name, status: existing.status }, newValue: { deleted: true },
+          payload: { libraryId: validLibraryId, branchId: existing.branchId, shiftId: validShiftId, actorId: verifiedActor.actorId, requestId },
+        });
+        return { success: true, message: ADMIN_SHIFTS_MANAGEMENT_MESSAGES.DELETED, data: { deleted: true }, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminShiftsManagementTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

@@ -28,7 +28,7 @@ export async function fetchUsageReportsOverview(
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to fetch usage reports overview');
+      throw new Error('Failed to fetch usage reports overview');
     }
     if (res.data !== undefined) {
       const parsed = usageReportsOverviewSchema.safeParse(res.data);
@@ -38,18 +38,6 @@ export async function fetchUsageReportsOverview(
       return { ...res, data: parsed.data };
     }
     return res;
-  }
-  if (res && typeof res === 'object') {
-    const parsed = usageReportsOverviewSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid usage reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return {
-      success: true,
-      message: 'OK',
-      data: parsed.data,
-      requestId: 'req-usage-reports',
-    };
   }
   throw new Error('Unexpected response from analytics endpoint');
 }
@@ -72,7 +60,7 @@ export async function requestUsageReportExport(params: {
   );
   if (res && typeof res.success === 'boolean') {
     if (!res.success) {
-      throw new Error(res.message || 'Failed to export usage report');
+      throw new Error('Failed to export usage report');
     }
     if (res.data !== undefined) {
       const parsed = usageReportExportResponseSchema.safeParse(res.data);
@@ -82,18 +70,6 @@ export async function requestUsageReportExport(params: {
       return { ...res, data: parsed.data };
     }
     return res;
-  }
-  if (res && typeof res === 'object') {
-    const parsed = usageReportExportResponseSchema.safeParse(res);
-    if (!parsed.success) {
-      throw new Error(`Invalid usage report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
-    }
-    return {
-      success: true,
-      message: 'OK',
-      data: parsed.data,
-      requestId: 'req-usage-exp-001',
-    };
   }
   throw new Error('Unexpected response from export endpoint');
 }

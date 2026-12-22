@@ -5,8 +5,9 @@ import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accountin
 import {
   formatPaiseToRupees,
   formatSettlementDate,
+  isSafeSettlementHttpUrl,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
-import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementExports';
+import { printDailySettlementVoucher } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintVoucher';
 import { displayValue } from '@/lib/display_value';
 import { AlertTriangle, Check, Clock, ExternalLink, Printer, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -45,7 +46,7 @@ export function AdminAccountsDailySettlementTableRow({
       <td className="px-4 py-3.5 whitespace-nowrap">
         <p className="font-medium text-text-primary">{displayValue(record.managerName)}</p>
         {record.managerNotes && (
-          <p className="text-xs text-text-secondary truncate max-w-[180px]" title={record.managerNotes}>
+          <p className="text-xs text-text-secondary truncate max-w-44" title={record.managerNotes}>
             {record.managerNotes}
           </p>
         )}
@@ -56,8 +57,8 @@ export function AdminAccountsDailySettlementTableRow({
       </td>
 
       <td className="px-4 py-3.5 text-right whitespace-nowrap">
-        <p className="font-mono font-medium text-text-primary">{formatPaiseToRupees(record.cashCollected)} (Cash)</p>
-        <p className="font-mono text-xs text-text-secondary">{formatPaiseToRupees(record.upiCollected)} (UPI)</p>
+        <p className="font-mono font-medium text-text-primary">{formatPaiseToRupees(record.cashCollected)} ({t('CASH_LABEL')})</p>
+        <p className="font-mono text-xs text-text-secondary">{formatPaiseToRupees(record.upiCollected)} ({t('UPI_LABEL')})</p>
       </td>
 
       <td className="px-4 py-3.5 text-right font-mono text-text-primary whitespace-nowrap">
@@ -107,10 +108,7 @@ export function AdminAccountsDailySettlementTableRow({
             </span>
             {record.resolutionAction && (
               <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wider bg-surface-highlight text-text-primary border border-border shadow-card">
-                {record.resolutionAction === 'DEDUCT_SALARY' && 'Deduct: Salary'}
-                {record.resolutionAction === 'CARRY_FORWARD' && 'Carry Forward'}
-                {record.resolutionAction === 'IMMEDIATE_DEPOSIT' && 'Paid On-Spot'}
-                {record.resolutionAction === 'WRITE_OFF' && 'Waived / Loss'}
+                {t(`RESOLUTION.${record.resolutionAction}`)}
               </span>
             )}
           </div>
@@ -125,7 +123,7 @@ export function AdminAccountsDailySettlementTableRow({
                 type="button"
                 onClick={() => onApprove(record)}
                 title={t('ACTIONS.APPROVE_CLEAR')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-success hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success min-h-[32px] motion-safe:transition-transform motion-safe:hover:scale-[1.02]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-on-success shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-transform motion-safe:hover:scale-[1.02]"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('ACTIONS.APPROVE_CLEAR')}</span>
@@ -134,7 +132,7 @@ export function AdminAccountsDailySettlementTableRow({
                 type="button"
                 onClick={() => onFlag(record)}
                 title={t('ACTIONS.FLAG_DISCREPANCY')}
-                className="inline-flex items-center gap-1 rounded-lg border border-danger bg-danger-bg hover:opacity-90 px-2.5 py-1.5 text-xs font-semibold text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-[32px] motion-safe:transition-opacity"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-danger bg-danger-bg hover:opacity-90 px-2.5 py-1.5 text-xs font-semibold text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
               >
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('ACTIONS.FLAG_DISCREPANCY')}</span>
@@ -161,13 +159,14 @@ export function AdminAccountsDailySettlementTableRow({
             </span>
           )}
 
-          {record.bankDepositSlipUrl && (
+          {isSafeSettlementHttpUrl(record.bankDepositSlipUrl) && record.bankDepositSlipUrl && (
             <a
               href={record.bankDepositSlipUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               title={t('ACTIONS.VIEW_SLIP')}
-              className="inline-flex items-center justify-center p-1.5 rounded-md text-primary hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[32px] min-w-[32px]"
+              aria-label={t('ACTIONS.VIEW_SLIP')}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-md text-primary-text hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
@@ -176,9 +175,9 @@ export function AdminAccountsDailySettlementTableRow({
           <button
             type="button"
             onClick={() => printDailySettlementVoucher(record)}
-            title="Print Cash Handover Voucher"
-            aria-label={`Print settlement voucher for ${displayValue(record.branchName)} on ${record.date}`}
-            className="inline-flex items-center justify-center p-1.5 rounded-md border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover min-h-[32px] min-w-[32px] motion-safe:transition-colors"
+            title={t('PRINT_VOUCHER_TITLE')}
+            aria-label={t('PRINT_VOUCHER_ARIA', { branch: displayValue(record.branchName), date: record.date })}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-md border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminEnquiriesTable component owned by admin_enquiries; responsibility folder: admin_enquiries_table.
 
-import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
+import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE } from '@/app/frontend_admin/admin_members/members_enquiries/constants/admin_members_enquiries.constants';
 import type { Enquiry, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type {
   AdminEnquiriesEnquirySortDirection,
@@ -91,7 +91,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
     const direction = active ? sortDirection : 'none';
     return (
       <th scope="col" aria-sort={direction}>
-        <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('SORT_BY', { label })} onClick={() => toggleSort(field)}>
+        <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('SORT_BY', { label })} onClick={() => toggleSort(field)}>
           {label}
           {active && (sortDirection === 'ascending' ? <ArrowUp aria-hidden="true" size={14} /> : <ArrowDown aria-hidden="true" size={14} />)}
         </button>
@@ -126,7 +126,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
           <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="whitespace-nowrap">
-                <tr className="bg-surface-highlight uppercase text-micro font-semibold text-text-secondary border-b border-border tracking-wider h-12">
+                <tr className="bg-surface-highlight uppercase text-xs font-semibold text-text-secondary border-b border-border tracking-wider h-12">
                   <th scope="col" className="px-3">#</th>
                   {sortHeader(t('NAME'), 'name')}
                   {sortHeader(t('PHONE'), 'phone')}
@@ -143,9 +143,9 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   <tr key={enquiry.id} className="hover:bg-surface-hover motion-safe:transition-colors h-14" data-testid={`admin_enquiries-AdminEnquiriesTable-row-${enquiry.id}`}>
                     <td className="w-12 text-xs font-mono text-text-secondary">{safePage * pageSize + index + 1}</td>
                     <td>
-                      <button type="button" className="min-w-48 min-h-11 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center" onClick={() => onSelectEnquiry(enquiry)} aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })}>
-                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-focus bg-primary-subtle font-bold text-primary text-xs" aria-hidden="true">{enquiry.avatar}</span>
-                        <span className="font-semibold text-text-primary hover:text-primary ml-2.5 motion-safe:transition-colors">{enquiry.name}</span>
+                      <button type="button" className="min-w-48 min-h-11 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center" onClick={() => onSelectEnquiry(enquiry)} aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })}>
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-focus bg-primary-subtle font-bold text-primary-text text-xs" aria-hidden="true">{enquiry.avatar}</span>
+                        <span className="font-semibold text-text-primary hover:text-primary-text ml-2.5 motion-safe:transition-colors">{enquiry.name}</span>
                       </button>
                     </td>
                     <td className="select-none text-xs text-text-secondary font-mono">{maskPhone(enquiry.phone)}</td>
@@ -156,10 +156,10 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                     <td>{renderFollowUpBadge(enquiry)}</td>
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors" aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })} onClick={() => onSelectEnquiry(enquiry)}>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })} onClick={() => onSelectEnquiry(enquiry)}>
                           <Eye aria-hidden="true" size={16} strokeWidth={2} />
                         </button>
-                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-opacity" title="Chat on WhatsApp" aria-label={`Chat with ${enquiry.name} on WhatsApp`} onClick={() => handleWhatsAppClick(enquiry)}>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity" title="Chat on WhatsApp" aria-label={`Chat with ${enquiry.name} on WhatsApp`} onClick={() => handleWhatsAppClick(enquiry)}>
                           <MessageSquare aria-hidden="true" size={16} strokeWidth={2} />
                         </button>
                       </div>
@@ -187,10 +187,10 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   <div><dt className="text-text-secondary">{t('FOLLOW_UP')}</dt><dd>{renderFollowUpBadge(enquiry)}</dd></div>
                 </dl>
                 <div className="mt-3.5 flex gap-2 border-t border-border pt-3">
-                  <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectEnquiry(enquiry)}>
+                  <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectEnquiry(enquiry)}>
                     <Eye aria-hidden="true" size={14} strokeWidth={2} /> {t('VIEW_DETAILS')}
                   </button>
-                  <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => handleWhatsAppClick(enquiry)}>
+                  <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => handleWhatsAppClick(enquiry)}>
                     <MessageSquare aria-hidden="true" size={14} strokeWidth={2} /> WhatsApp
                   </button>
                 </div>
@@ -202,7 +202,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
             <p aria-live="polite">{resultsSummary}</p>
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="admin-crm-enquiry-page-size">{t('ROWS_PER_PAGE')}</label>
-              <select id="admin-crm-enquiry-page-size" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
+              <select id="admin-crm-enquiry-page-size" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
                 <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
               </select>
               <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" disabled={safePage === 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>{t('PREVIOUS')}</button>

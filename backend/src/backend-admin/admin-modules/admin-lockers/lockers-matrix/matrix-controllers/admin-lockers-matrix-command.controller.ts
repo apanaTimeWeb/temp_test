@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for lockers matrix (Rule 48).
+// RESPONSIBILITY: Command controller for locker creation, bulk generation, allotment, and policy (Rule 48).
 // FLOW: HTTP request -> AdminLockersMatrixCommandController -> AdminLockersMatrixService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -12,19 +12,11 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 
 import { ADMIN_LOCKERS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 import { AdminLockersBulkCreateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix-bulk.dto.js';
-import {
-  AdminLockersCreateDto,
-  AdminLockersUpdateDto,
-  AdminLockersUpsertPolicyDto,
-} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
-import { type AdminLockersBulkResultDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-bulk-write.repository.js';
+import { AdminLockersCreateDto, AdminLockersUpdateDto, AdminLockersUpsertPolicyDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminLockerPolicyDomain,
-  AdminLockersMatrixDomain,
-} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type { AdminLockerPolicyDomain, AdminLockersBulkResultDomain, AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 
 @ApiTags('Admin Lockers - Matrix')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -35,11 +27,15 @@ export class AdminLockersMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Locker created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate locker code' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Create a locker in a branch' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   createLocker(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -47,16 +43,20 @@ export class AdminLockersMatrixCommandController {
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createLocker(libraryId, scopedBody);
+    return this.service.createLocker(libraryId, scopedBody, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Lockers bulk created' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid range or payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'All requested codes already exist' })
   @Post('bulk')
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Bulk generate consecutive lockers (From X to Y) in a branch' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   bulkCreateLockers(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
@@ -64,39 +64,47 @@ export class AdminLockersMatrixCommandController {
   ): Promise<ApiSuccess<AdminLockersBulkResultDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.bulkCreateLockers(libraryId, scopedBody);
+    return this.service.bulkCreateLockers(libraryId, scopedBody, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Locker updated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or date range' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Locker or member not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Locker occupied or member already assigned' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Update locker status or allotment' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateLocker(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminLockersUpdateDto,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
-    return this.service.updateLocker(libraryId, id, body, tenantContext?.branchId);
+    return this.service.updateLocker(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Locker policy saved' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid policy payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
   @Put('policy')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Upsert locker pricing and caution deposit policy' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   upsertPolicy(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminLockersUpsertPolicyDto,
   ): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
-    return this.service.upsertPolicy(libraryId, body, authorizedBranchId);
+    return this.service.upsertPolicy(libraryId, body, authorizedBranchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

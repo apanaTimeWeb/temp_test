@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Renders a single notification row with category badge, priority pill, and mark-read action.
 
 import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
+import { isSafeAdminNotificationLink } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import {
   Armchair,
   ArrowUpRight,
@@ -46,7 +47,7 @@ export function AdminCommunicationNotificationCard({
       {!n.read && <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-primary" />}
 
       <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1 pl-1">
-        <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 shadow-xs ${cfg.box}`}>
+        <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 shadow-card ${cfg.box}`}>
           <Icon size={18} strokeWidth={2.2} />
         </div>
 
@@ -83,10 +84,10 @@ export function AdminCommunicationNotificationCard({
           <Clock size={12} className="text-text-secondary" />
           <span className="font-mono text-xs">{n.timeText ?? (n.timeKey ? t(n.timeKey) : '—')}</span>
         </div>
-        {n.link && n.link.startsWith('/admin/') && (
+        {isSafeAdminNotificationLink(n.link) && (
           <Link
             href={n.link}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
             title={t('NOTIFICATION_CENTER_GO_TO_PAGE')}
           >
             <span>{t('NOTIFICATION_OPEN_LINK')}</span>
@@ -97,7 +98,7 @@ export function AdminCommunicationNotificationCard({
           type="button"
           onClick={() => onMarkRead(n.id)}
           disabled={n.read}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:cursor-default ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-card cursor-pointer disabled:cursor-default ${
             !n.read ? 'border-info bg-info-bg text-info-text hover:border-primary' : 'border-border bg-surface text-text-secondary'
           }`}
           title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : t('NOTIFICATION_READ_TITLE')}
@@ -110,7 +111,7 @@ export function AdminCommunicationNotificationCard({
             type="button"
             onClick={() => onDismiss(n.id)}
             data-testid={`admin_communication-notification-dismiss-${n.id}`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
             title={t('NOTIFICATION_DISMISS_TITLE')}
             aria-label={t('NOTIFICATION_DISMISS_TITLE')}
           >

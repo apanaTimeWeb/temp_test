@@ -21,7 +21,7 @@ export default async function SuperadminCommunicationNoticesRoutePage({ searchPa
   const tCopy = await getTranslations("SUPERADMIN_COMMUNICATION");
   return (
     <div className="min-w-0" data-feature-module="superadmin_communication" data-feature-route="communication_notices">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminCommunicationNoticesScreen id={id} />
       </Suspense>
     </div>

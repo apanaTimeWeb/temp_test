@@ -1,0 +1,9 @@
+{
+  "errors.navigation_shell_alert_not_found": "Navigation shell alert was not found.",
+  "errors.navigation_shell_actor_not_persisted": "Actor account is not persisted in PostgreSQL.",
+  "errors.navigation_shell_conflict": "Navigation shell state conflict detected.",
+  "errors.navigation_shell_format_invalid": "Query parameter format must be either json or rag.",
+  "errors.navigation_shell_persistence_failed": "Unable to persist navigation shell state in PostgreSQL.",
+  "errors.validation_dto_failed": "Navigation shell request payload or query failed validation.",
+  "errors.postgresql_data_source_unavailable": "PostgreSQL DataSource is not initialized."
+}

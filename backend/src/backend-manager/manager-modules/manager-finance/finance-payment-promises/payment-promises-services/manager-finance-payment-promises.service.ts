@@ -1,17 +1,28 @@
-// RESPONSIBILITY: Service orchestrating manager payment promises CRUD, CSV export, and fulfillment.
-// FLOW: ManagerFinancePaymentPromisesCommandController | ManagerFinancePaymentPromisesQueryController -> ManagerFinancePaymentPromisesService -> DataSource | ManagerFinancePaymentPromisesRepository
+// RESPONSIBILITY: Service orchestrating payment promises CRUD, bounded formula-safe CSV export, and fulfillment.
+// FLOW: controllers -> ManagerFinancePaymentPromisesService -> read/write repositories -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerFinancePaymentPromisesDatabaseUnavailableException,
-  ManagerFinancePaymentPromisesTransactionFailedException,
-  ManagerFinancePaymentPromisesValidationException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
+  MANAGER_PAYMENT_PROMISES_LIMITS,
+  MANAGER_PAYMENT_PROMISES_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
+import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
+import { ManagerFinancePaymentPromisesReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises-read.repository.js';
 import { ManagerFinancePaymentPromisesRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises.repository.js';
+import {
+  assertPtpDb,
+  assertPtpUuid,
+  assertValidPtpDate,
+  escapePtpCsvCell,
+  normalizePtpStatusFilter,
+  resolvePtpRequestId,
+  resolveScopedPtpBranch,
+  runPtpOp,
+  sanitizePtpText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -24,193 +35,163 @@ import type {
   ManagerPaymentPromisesQueryDto,
   UpdateManagerPaymentPromiseDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
+import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-types/manager-finance-payment-promises.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-payment-promises.service implementation.
- */
 @Injectable()
 export class ManagerFinancePaymentPromisesService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepo: ManagerFinancePaymentPromisesReadRepository,
     private readonly repository: ManagerFinancePaymentPromisesRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinancePaymentPromisesValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinancePaymentPromisesDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
+  /** Lists payment promises within tenant and branch scope with canonical PaginationMeta. */
   async listPromises(
     libraryId: string | undefined,
     query: ManagerPaymentPromisesQueryDto,
+    actor: ManagerPtpActorContext = {},
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listPromises(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedPtpBranch(query.branchId, actor);
+    const status = normalizePtpStatusFilter(query.status);
+    const ds = assertPtpDb(this.dataSource);
+    return runPtpOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinancePaymentPromisesNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const res = await this.readRepo.listPromises(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, status,
+        search: sanitizePtpText(query.search, MANAGER_PAYMENT_PROMISES_LIMITS.SEARCH_MAX),
+        page: query.page, limit: query.limit, businessDate,
+      });
       return {
-        success: true,
-        message: 'MANAGER.PAYMENT_PROMISES_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISES_LISTED, data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinancePaymentPromisesTransactionFailedException();
-    }
+    });
   }
 
+  /** Lists branch-scoped member candidates eligible for payment promise creation. */
   async listMemberCandidates(
     libraryId: string | undefined,
+    actor: ManagerPtpActorContext = {},
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await this.repository.listMemberCandidates(ds.manager, validLibraryId);
-      return {
-        success: true,
-        message: 'MANAGER.PAYMENT_PROMISE_MEMBERS_LISTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinancePaymentPromisesTransactionFailedException();
-    }
+    const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedPtpBranch(undefined, actor);
+    const ds = assertPtpDb(this.dataSource);
+    return runPtpOp(async () => ({
+      success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.MEMBERS_LISTED,
+      data: await this.readRepo.listMemberCandidates(ds.manager, validLibraryId, scopedBranchId),
+      requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
+  /** Exports bounded multi-page formula-safe CSV using tenant library business date. */
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerPaymentPromisesQueryDto,
+    actor: ManagerPtpActorContext = {},
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const rows = await this.repository.listPromisesForExport(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedPtpBranch(query.branchId, actor);
+    const status = normalizePtpStatusFilter(query.status);
+    const search = sanitizePtpText(query.search, MANAGER_PAYMENT_PROMISES_LIMITS.SEARCH_MAX);
+    const ds = assertPtpDb(this.dataSource);
+    return runPtpOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinancePaymentPromisesNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const collected: ManagerFinancePaymentPromiseDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_PAYMENT_PROMISES_LIMITS.EXPORT_MAX_ROWS) {
+        const chunk = await this.readRepo.listPromises(ds.manager, validLibraryId, {
+          branchId: scopedBranchId, status, search, page, limit: MANAGER_PAYMENT_PROMISES_LIMITS.LIST_LIMIT_MAX, businessDate,
+        });
+        collected.push(...chunk.items);
+        if (chunk.items.length < MANAGER_PAYMENT_PROMISES_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_PAYMENT_PROMISES_LIMITS.EXPORT_MAX_ROWS);
       const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount', 'Expected Date', 'Times Changed', 'Status'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.studentName),
-          escape(r.phone),
-          String(r.promisedAmountMinor),
-          escape(r.expectedDate),
-          String(r.timesChanged),
-          escape(r.status),
-        ].join(','),
-      );
+      const lines = rows.map((r) => [
+        escapePtpCsvCell(r.smartId), escapePtpCsvCell(r.studentName), escapePtpCsvCell(r.phone),
+        String(r.promisedAmountMinor), escapePtpCsvCell(r.expectedDate), String(r.timesChanged), escapePtpCsvCell(r.status),
+      ].join(','));
       return {
-        success: true,
-        message: 'MANAGER.PAYMENT_PROMISES_EXPORTED',
-        data: {
-          filename: `manager-payment-promises-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISES_EXPORTED,
+        data: { filename: `manager-payment-promises-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinancePaymentPromisesTransactionFailedException();
-    }
+    });
   }
 
+  /** Creates a new payment promise with validated calendar date and branch ownership check. */
   async createPromise(
     libraryId: string | undefined,
     dto: CreateManagerPaymentPromiseDto,
+    actor: ManagerPtpActorContext = {},
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.createPromise(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.PAYMENT_PROMISE_CREATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinancePaymentPromisesTransactionFailedException();
-    }
+    const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
+    const validMemberId = assertPtpUuid(dto.memberId, 'memberId');
+    const expectedDate = assertValidPtpDate(dto.expectedDate, 'expectedDate');
+    const scopedActor: ManagerPtpActorContext = { ...actor, actorBranchId: resolveScopedPtpBranch(undefined, actor) };
+    const ds = assertPtpDb(this.dataSource);
+    return runPtpOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.createPromise(em, validLibraryId, {
+          memberId: validMemberId, promisedAmountMinor: dto.promisedAmountMinor, expectedDate,
+          notes: sanitizePtpText(dto.notes, MANAGER_PAYMENT_PROMISES_LIMITS.NOTES_MAX) ?? null, businessDate,
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISE_CREATED, data, requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.CREATED };
+    });
   }
 
+  /** Updates an open payment promise with calendar-date validation and audit logging. */
   async updatePromise(
     libraryId: string | undefined,
     id: string,
     dto: UpdateManagerPaymentPromiseDto,
+    actor: ManagerPtpActorContext = {},
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.updatePromise(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.PAYMENT_PROMISE_UPDATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinancePaymentPromisesTransactionFailedException();
-    }
+    const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
+    const validId = assertPtpUuid(id, 'id');
+    const expectedDate = dto.expectedDate ? assertValidPtpDate(dto.expectedDate, 'expectedDate') : undefined;
+    const scopedActor: ManagerPtpActorContext = { ...actor, actorBranchId: resolveScopedPtpBranch(undefined, actor) };
+    const ds = assertPtpDb(this.dataSource);
+    return runPtpOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.updatePromise(em, validLibraryId, validId, {
+          expectedDate, promisedAmountMinor: dto.promisedAmountMinor,
+          notes: dto.notes !== undefined ? (sanitizePtpText(dto.notes, MANAGER_PAYMENT_PROMISES_LIMITS.NOTES_MAX) ?? null) : undefined,
+          businessDate,
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISE_UPDATED, data, requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
+  /** Marks a payment promise fulfilled atomically inside a transaction. */
   async markPaid(
     libraryId: string | undefined,
     id: string,
+    actor: ManagerPtpActorContext = {},
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.markPaid(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.PAYMENT_PROMISE_FULFILLED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinancePaymentPromisesTransactionFailedException();
-    }
+    const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
+    const validId = assertPtpUuid(id, 'id');
+    const scopedActor: ManagerPtpActorContext = { ...actor, actorBranchId: resolveScopedPtpBranch(undefined, actor) };
+    const ds = assertPtpDb(this.dataSource);
+    return runPtpOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.markPaid(em, validLibraryId, validId, businessDate, scopedActor);
+      });
+      return { success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISE_FULFILLED, data, requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 }

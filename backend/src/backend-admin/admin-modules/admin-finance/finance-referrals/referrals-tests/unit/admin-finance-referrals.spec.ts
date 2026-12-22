@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-referrals (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, auth, spoofing prevention, tenant-tz dates, 404 vs 409, double-entry ledger, audit/outbox, and errors.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,9 +8,24 @@ import { createAdminFinanceReferralsHarness } from '@/backend-admin/admin-module
 import { mapAdminFinanceReferralsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-mappers/admin-finance-referrals-rag.mapper.js';
 import { AdminFinanceReferralsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals.repository.js';
 import { AdminFinanceReferralsService } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-services/admin-finance-referrals.service.js';
-import { AdminFinanceReferralsValidationException } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
+import {
+  AdminFinanceReferralsConflictException,
+  AdminFinanceReferralsNotFoundException,
+  AdminFinanceReferralsTransactionFailedException,
+  AdminFinanceReferralsUnauthorizedException,
+  AdminFinanceReferralsValidationException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
+import { ADMIN_FINANCE_REFERRALS_EVENTS } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-constants/admin-finance-referrals.constants.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const REF_ID = '33333333-3333-4333-8333-333333333333';
+const MEMBER_ID = '44444444-4444-4444-8444-444444444444';
+const VOUCHER_ID = '55555555-5555-4555-8555-555555555555';
+const ACTOR_ID = '66666666-6666-4666-8666-666666666666';
+const ACTOR = { actorId: ACTOR_ID, actorRole: 'LIBRARY_OWNER' };
 
 describe('AdminFinanceReferrals unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -26,14 +41,19 @@ describe('AdminFinanceReferrals unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminFinanceReferralsListToRag(ADMINFINANCEREFERRALS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
+  it('strips PII including referrerPhone, referrerCode, and referredMemberNames in RAG output', () => {
+    const rag = mapAdminFinanceReferralsListToRag([
+      { ...ADMINFINANCEREFERRALS_8_STATES.populated.items[0], referrerName: 'Aditya Verma', referrerPhone: '9876543210', referrerCode: 'SL-081', referredMemberNames: ['Pooja'] },
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-finance-referrals');
-    assert.equal('email' in rag[0].metadata, false);
+    assert.equal(rag[0].title, 'Aditya Verma');
+    for (const k of ['email', 'referrerPhone', 'referrerCode', 'referredMemberNames']) {
+      assert.equal(k in rag[0].metadata, false);
+    }
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
+  it('fails closed on missing libraryId, invalid dates, uses tenant-tz CTE and ESCAPE \\\\', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
     const mockManager = {
       query: async (sql: string, params: unknown[] = []) => {
@@ -42,133 +62,82 @@ describe('AdminFinanceReferrals unit suite', () => {
         return [];
       },
     } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminFinanceReferralsRepository();
-    const service = new AdminFinanceReferralsService(mockDs, repo);
+    const service = new AdminFinanceReferralsService({ isInitialized: true, manager: mockManager } as unknown as DataSource, new AdminFinanceReferralsRepository());
 
     await assert.rejects(() => service.listReferrals(undefined), AdminFinanceReferralsValidationException);
+    await assert.rejects(() => service.listReferrals(LIB_ID, undefined, 1, 10, '2026-02-31'), AdminFinanceReferralsValidationException);
+    await assert.rejects(() => service.listReferrals(LIB_ID, undefined, 1, 10, '2026-05-01', '2026-04-01'), AdminFinanceReferralsValidationException);
 
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listReferrals(libraryId, undefined, 2, 10);
+    const res = await service.listReferrals(LIB_ID, BRANCH_ID, 2, 10, '2026-04-01', '2026-04-30', '50%_off\\');
     assert.equal(res.meta?.total, 2);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
-    assert.equal(queries[1]?.sql.includes('LEFT JOIN public.admin_members m'), true);
-    assert.equal(queries[1]?.sql.includes('admin_referral_payout_vouchers v'), true);
+    assert.equal(queries[0]?.params[1], 'Asia/Kolkata');
+    assert.equal(queries[0]?.params[5], '%50\\%\\_off\\\\%');
+    assert.match(queries[0]?.sql ?? '', /AT TIME ZONE tenant_tz\.tz/);
+    assert.match(queries[0]?.sql ?? '', /ESCAPE '\\'/);
+    assert.match(queries[1]?.sql ?? '', /ORDER BY ar\.created_at DESC, ar\.id DESC/);
+    assert.match(queries[1]?.sql ?? '', /ORDER BY v\.created_at DESC, v\.id DESC/);
   });
 
-  it('hydrates joined member/branch/latestVoucher and strips referrerPhone PII from RAG projection', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const mockManager = {
-      query: async (sql: string) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        return [{
-          id: '33333333-3333-4333-8333-333333333333',
-          library_id: libraryId,
-          branch_id: branchId,
-          branch_name: 'Central Hub',
-          referrer_member_id: '44444444-4444-4444-8444-444444444444',
-          referrer_name: 'Aditya Verma',
-          referrer_code: 'SL-081',
-          referrer_phone: '9876543210',
-          referred_member_names: ['Pooja Sharma'],
-          bonus_earned_minor: '150000',
-          redeemed_minor: '50000',
-          balance_minor: '100000',
-          currency: 'INR',
-          latest_voucher_id: '55555555-5555-4555-8555-555555555555',
-          latest_voucher_amount_minor: '50000',
-          latest_voucher_currency: 'INR',
-          latest_voucher_mode: 'CASH_UPI',
-          latest_voucher_utr: '419900228811',
-          latest_voucher_authorized_by: 'Admin',
-          latest_voucher_notes: 'UPI Transfer',
-          latest_voucher_issued_at: '2026-04-12T00:00:00.000Z',
-          created_at: '2026-04-01T00:00:00.000Z',
-        }];
-      },
-    } as unknown as EntityManager;
-    const service = new AdminFinanceReferralsService(
-      { isInitialized: true, manager: mockManager } as unknown as DataSource,
-      new AdminFinanceReferralsRepository(),
-    );
-    const res = await service.listReferrals(libraryId, branchId, 1, 100, '2026-04-01', '2026-04-30', 'Aditya');
-    assert.equal(res.data[0]?.referrerName, 'Aditya Verma');
-    assert.equal(res.data[0]?.referrerCode, 'SL-081');
-    assert.equal(res.data[0]?.latestVoucher?.utrReference, '419900228811');
-
-    const rag = mapAdminFinanceReferralsListToRag(res.data) as Array<{ metadata: Record<string, unknown> }>;
-    assert.equal('referrerPhone' in rag[0].metadata, false);
+  it('requires verified actor UUID (401) on createReferral and issueVoucher', async () => {
+    const service = new AdminFinanceReferralsService({ isInitialized: true, manager: { query: async () => [] } } as unknown as DataSource, new AdminFinanceReferralsRepository());
+    await assert.rejects(() => service.createReferral(LIB_ID, { branchId: BRANCH_ID, referrerMemberId: MEMBER_ID, bonusEarnedMinor: 1000 }, undefined), AdminFinanceReferralsUnauthorizedException);
+    await assert.rejects(() => service.issueVoucher(LIB_ID, REF_ID, { amountMinor: 500 }, BRANCH_ID, {}), AdminFinanceReferralsUnauthorizedException);
   });
 
-  it('validates member ownership on createReferral and atomically debits balance during issueVoucher', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '44444444-4444-4444-8444-444444444444';
-    const referralId = '33333333-3333-4333-8333-333333333333';
+  it('ignores spoofed authorizedBy, distinguishes 404 vs 409, and writes ledger + audit + Rule 50 outbox', async () => {
     let memberExists = false;
+    let debitOk = true;
+    let refExists = false;
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
     const txManager = {
-      query: async (sql: string) => {
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
         if (sql.includes('INSERT INTO public.admin_referrals')) {
-          return [{
-            id: referralId,
-            library_id: libraryId,
-            branch_id: branchId,
-            branch_name: 'Central Hub',
-            referrer_member_id: memberId,
-            referrer_name: 'Aditya Verma',
-            referrer_code: 'SL-081',
-            referrer_phone: '9876543210',
-            referred_member_names: ['Pooja'],
-            bonus_earned_minor: '10000',
-            redeemed_minor: '0',
-            balance_minor: '10000',
-            currency: 'INR',
-            created_at: '2026-04-01T00:00:00.000Z',
-          }];
+          return [{ id: REF_ID, library_id: LIB_ID, branch_id: BRANCH_ID, branch_name: 'Central Hub', referrer_member_id: MEMBER_ID, referrer_name: 'Aditya Verma', referrer_code: 'SL-081', referrer_phone: '9876543210', referred_member_names: ['Pooja'], bonus_earned_minor: '10000', redeemed_minor: '0', balance_minor: '10000', currency: 'INR', created_at: '2026-04-01T00:00:00.000Z' }];
         }
-        if (sql.includes('FROM public.admin_members')) return memberExists ? [{ id: memberId }] : [];
-        if (sql.includes('UPDATE public.admin_referrals')) return [[{ currency: 'INR', branch_id: branchId }], 1];
+        if (sql.includes('FROM public.admin_members')) return memberExists ? [{ id: MEMBER_ID }] : [];
+        if (sql.includes('UPDATE public.admin_referrals')) return debitOk ? [[{ currency: 'INR', branch_id: BRANCH_ID }], 1] : [[], 0];
+        if (sql.includes('SELECT id::text AS id, balance_minor::text')) return refExists ? [{ id: REF_ID, balance_minor: '100' }] : [];
         if (sql.includes('INSERT INTO public.admin_referral_payout_vouchers')) {
-          return [{
-            id: '55555555-5555-4555-8555-555555555555',
-            branch_id: branchId,
-            referral_id: referralId,
-            amount_minor: '10000',
-            currency: 'INR',
-            mode: 'FEE_ADJUSTMENT',
-            utr_reference: null,
-            authorized_by: 'Admin',
-            notes: 'Credit note',
-            created_at: '2026-04-10T00:00:00.000Z',
-          }];
+          return [{ id: VOUCHER_ID, branch_id: BRANCH_ID, referral_id: REF_ID, amount_minor: '10000', currency: 'INR', mode: 'FEE_ADJUSTMENT', utr_reference: null, authorized_by: ACTOR_ID, notes: 'Credit note', created_at: '2026-04-10T00:00:00.000Z' }];
         }
         return [];
       },
     } as unknown as EntityManager;
-    const mockDs = {
-      isInitialized: true,
-      manager: txManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager),
-    } as unknown as DataSource;
-    const service = new AdminFinanceReferralsService(mockDs, new AdminFinanceReferralsRepository());
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinanceReferralsService(ds, new AdminFinanceReferralsRepository());
 
-    await assert.rejects(() =>
-      service.createReferral(libraryId, { branchId, referrerMemberId: memberId, bonusEarnedMinor: 10000 }),
-    );
+    await assert.rejects(() => service.createReferral(LIB_ID, { branchId: BRANCH_ID, referrerMemberId: MEMBER_ID, bonusEarnedMinor: 10000 }, ACTOR), AdminFinanceReferralsNotFoundException);
+
     memberExists = true;
-    const created = await service.createReferral(libraryId, {
-      branchId,
-      referrerMemberId: memberId,
-      referredMemberNames: ['Pooja'],
-      bonusEarnedMinor: 10000,
-    });
+    const created = await service.createReferral(LIB_ID, { branchId: BRANCH_ID, referrerMemberId: MEMBER_ID, referredMemberNames: ['Pooja'], bonusEarnedMinor: 10000 }, ACTOR);
     assert.equal(created.data.referrerName, 'Aditya Verma');
 
-    const voucher = await service.issueVoucher(libraryId, referralId, { amountMinor: 10000, mode: 'FEE_ADJUSTMENT' }, branchId);
-    assert.equal(voucher.data.amountMinor, '10000');
+    const voucher = await service.issueVoucher(LIB_ID, REF_ID, { amountMinor: 10000, mode: 'FEE_ADJUSTMENT', authorizedBy: 'SPOOFED' }, BRANCH_ID, ACTOR);
+    assert.equal(voucher.data.authorizedBy, ACTOR_ID);
+    const vInsert = executed.find((q) => q.sql.includes('INSERT INTO public.admin_referral_payout_vouchers'));
+    assert.equal(vInsert?.params[8], ACTOR_ID);
+
+    debitOk = false;
+    refExists = false;
+    await assert.rejects(() => service.issueVoucher(LIB_ID, REF_ID, { amountMinor: 10000 }, BRANCH_ID, ACTOR), AdminFinanceReferralsNotFoundException);
+
+    refExists = true;
+    await assert.rejects(() => service.issueVoucher(LIB_ID, REF_ID, { amountMinor: 10000 }, BRANCH_ID, ACTOR), AdminFinanceReferralsConflictException);
+
+    assert.equal(executed.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries')).length, 2);
+    const outboxCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.deepEqual(
+      outboxCalls.map((q) => q.params[2]),
+      [ADMIN_FINANCE_REFERRALS_EVENTS.CREATED, ADMIN_FINANCE_REFERRALS_EVENTS.VOUCHER_ISSUED],
+    );
+    assert.deepEqual(outboxCalls.map((q) => q.params[5]), [1, 1]);
+  });
+
+  it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {
+    const makeErrSvc = (err: Error) => new AdminFinanceReferralsService({ isInitialized: true, manager: { query: async () => { throw err; } } } as unknown as DataSource, new AdminFinanceReferralsRepository());
+    await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listReferrals(LIB_ID), AdminFinanceReferralsConflictException);
+    await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listReferrals(LIB_ID), AdminFinanceReferralsValidationException);
+    await assert.rejects(() => makeErrSvc(new Error('reset')).listReferrals(LIB_ID), AdminFinanceReferralsTransactionFailedException);
   });
 });

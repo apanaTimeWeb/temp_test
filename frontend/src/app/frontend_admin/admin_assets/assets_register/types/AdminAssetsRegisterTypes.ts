@@ -1,9 +1,9 @@
 // types/AdminAssetsRegisterTypes.ts
 import type {
-ADMIN_ASSET_AMC_STATUSES,
-ADMIN_ASSET_CATEGORIES,
-ADMIN_ASSET_STATUSES,
-} from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
+  ADMIN_ASSET_AMC_STATUSES,
+  ADMIN_ASSET_CATEGORIES,
+  ADMIN_ASSET_STATUSES,
+} from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 
 export type AdminAssetCategory = (typeof ADMIN_ASSET_CATEGORIES)[number];
 export type AdminAssetStatus = (typeof ADMIN_ASSET_STATUSES)[number];

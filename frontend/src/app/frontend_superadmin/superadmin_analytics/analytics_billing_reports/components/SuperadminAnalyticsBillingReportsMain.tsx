@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { Receipt, RefreshCw, Download } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSuperadminAnalyticsBillingReports } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/hooks/useSuperadminAnalyticsBillingReports';
 import { SuperadminAnalyticsBillingReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsKpiGrid';
 import { SuperadminAnalyticsBillingReportsCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsCharts';
@@ -11,20 +12,23 @@ import { SuperadminAnalyticsBillingReportsFilterBar } from '@/app/frontend_super
 import { SuperadminAnalyticsBillingReportsTable } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsTable';
 import { SuperadminAnalyticsBillingReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsExportModal';
 import { SuperadminAnalyticsBillingReportsDetailModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsDetailModal';
+import SuperadminAnalyticsBillingReportsSectionBoundary from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsSectionBoundary';
 
 export function SuperadminAnalyticsBillingReportsMain() {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
   const {
     filters,
     searchInput,
     handleSearchChange,
     updateFilter,
+    handleSortChange,
     resetFilters,
     reportData,
+    currency,
     filteredRecords,
     isPending,
     isFetching,
     isError,
-    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -44,13 +48,13 @@ export function SuperadminAnalyticsBillingReportsMain() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-subtle border border-border text-primary-text text-xs font-semibold mb-2 shadow-card">
               <Receipt size={13} aria-hidden="true" />
-              <span>Revenue & Invoicing Intelligence</span>
+              <span>{t('BADGE')}</span>
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-text-primary tracking-tight">
-              Billing & Financial Reports
+              {t('TITLE')}
             </h1>
             <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">
-              MRR, ARR, plan-wise income, pending invoices, failed collections, and audit logs
+              {t('SUBTITLE')}
             </p>
           </div>
 
@@ -60,10 +64,10 @@ export function SuperadminAnalyticsBillingReportsMain() {
               onClick={() => refetch()}
               disabled={isPending || isFetching}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-input border border-border hover:border-border-focus hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
-              title="Refresh billing data"
+              title={t('REFRESH_TITLE')}
             >
-              <RefreshCw size={13} className={isPending || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
-              <span>Refresh</span>
+              <RefreshCw size={13} className={isPending || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} aria-hidden="true" />
+              <span>{t('REFRESH')}</span>
             </button>
 
             <button
@@ -72,8 +76,8 @@ export function SuperadminAnalyticsBillingReportsMain() {
               data-testid="billing-reports-open-export-btn"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
             >
-              <Download size={14} />
-              <span>Export & Print</span>
+              <Download size={14} aria-hidden="true" />
+              <span>{t('EXPORT_PRINT')}</span>
             </button>
           </div>
         </div>
@@ -82,51 +86,66 @@ export function SuperadminAnalyticsBillingReportsMain() {
       {/* ── Error Banner ── */}
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex items-center justify-between" role="alert">
-          <span>Failed to load billing metrics: {error?.message || 'Server error'}</span>
+          <span>{t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
             className="font-bold underline hover:no-underline cursor-pointer"
           >
-            Retry Query
+            {t('RETRY_QUERY')}
           </button>
         </div>
       )}
 
       {/* ── 1. KPI Metric Summary Grid ── */}
-      <SuperadminAnalyticsBillingReportsKpiGrid kpis={reportData?.kpis} />
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_KPI_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsBillingReportsKpiGrid kpis={reportData?.kpis} currency={currency} />
+      </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 2. Revenue Trend & Plan-Wise Breakdown Charts ── */}
-      <SuperadminAnalyticsBillingReportsCharts
-        revenueTrend={reportData?.revenueTrend}
-        planWiseIncome={reportData?.kpis?.planWiseIncome}
-      />
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_CHARTS_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsBillingReportsCharts
+          revenueTrend={reportData?.revenueTrend}
+          planWiseIncome={reportData?.kpis?.planWiseIncome}
+          currency={currency}
+        />
+      </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 3. Filter Bar (Date Range, Library, Branch, Plan, Status, Admin, Payment Status) ── */}
-      <SuperadminAnalyticsBillingReportsFilterBar
-        filters={filters}
-        searchInput={searchInput}
-        onSearchChange={handleSearchChange}
-        onFilterChange={updateFilter}
-        onResetFilters={resetFilters}
-        filterOptions={reportData?.filterOptions}
-      />
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_FILTERS_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsBillingReportsFilterBar
+          filters={filters}
+          searchInput={searchInput}
+          onSearchChange={handleSearchChange}
+          onFilterChange={updateFilter}
+          onResetFilters={resetFilters}
+          filterOptions={reportData?.filterOptions}
+        />
+      </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 4. Detailed Financial Invoices Table ── */}
-      <SuperadminAnalyticsBillingReportsTable
-        records={filteredRecords}
-        isLoading={isPending || isFetching}
-        selectedRecord={selectedRecord}
-        onSelectRecord={setSelectedRecord}
-        totalCount={reportData?.totalCount ?? filteredRecords.length}
-        currentPage={filters.page}
-        pageSize={filters.limit}
-        onPageChange={(page: number) => updateFilter('page', page)}
-      />
+      <SuperadminAnalyticsBillingReportsSectionBoundary title={t('SECTION_TABLE_ERROR')} retryLabel={t('RETRY_SECTION')}>
+        <SuperadminAnalyticsBillingReportsTable
+          records={filteredRecords}
+          currency={currency}
+          isLoading={isPending || isFetching}
+          selectedRecord={selectedRecord}
+          onSelectRecord={setSelectedRecord}
+          onResetFilters={resetFilters}
+          totalCount={reportData?.totalCount ?? filteredRecords.length}
+          currentPage={filters.page}
+          pageSize={filters.limit}
+          onPageChange={(page: number) => updateFilter('page', page)}
+          sortBy={filters.sortBy}
+          sortOrder={filters.sortOrder}
+          onSortChange={handleSortChange}
+        />
+      </SuperadminAnalyticsBillingReportsSectionBoundary>
 
       {/* ── 5. Record Detail Modal (Full Transaction & Accounting Details) ── */}
       <SuperadminAnalyticsBillingReportsDetailModal
         record={selectedRecord}
+        currency={currency}
         onClose={() => setSelectedRecord(null)}
       />
 
@@ -135,6 +154,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
+        currency={currency}
         overviewData={reportData ?? undefined}
         onExportReport={exportReport}
       />

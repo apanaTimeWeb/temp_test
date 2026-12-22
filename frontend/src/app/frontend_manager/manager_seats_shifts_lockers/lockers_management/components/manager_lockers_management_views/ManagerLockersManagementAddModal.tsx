@@ -1,5 +1,6 @@
 'use client';
 
+import type { ManagerLockerPolicy } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { DoorClosed, Key, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -9,6 +10,7 @@ interface ManagerLockersManagementAddModalProps {
   dialogRef: React.Ref<HTMLDivElement>;
   newLockerId: string;
   addError?: string;
+  policy?: ManagerLockerPolicy | null;
   onLockerIdChange: (val: string) => void;
   onClose: () => void;
   onSubmit: () => void;
@@ -18,11 +20,13 @@ export function ManagerLockersManagementAddModal({
   dialogRef,
   newLockerId,
   addError,
+  policy = null,
   onLockerIdChange,
   onClose,
   onSubmit,
 }: ManagerLockersManagementAddModalProps) {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
+  const depositLabel = policy ? formatManagerLockerInr(policy.securityDepositMinor / 100) : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +35,7 @@ export function ManagerLockersManagementAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-locker-add-title"
@@ -97,8 +101,10 @@ export function ManagerLockersManagementAddModal({
                 {tManagerUi(addError)}
               </p>
             )}
-            <p className="text-micro text-text-secondary">
-              A standard physical key tag and {formatManagerLockerInr(500)} security deposit requirement will be initialized for this locker.
+            <p className="text-xs text-text-secondary">
+              {depositLabel
+                ? `A standard physical key tag and ${depositLabel} security deposit requirement (from locker policy) will apply.`
+                : 'A standard physical key tag will be initialized. Configure locker deposit/fine policy in Admin settings.'}
             </p>
           </div>
 
@@ -112,7 +118,7 @@ export function ManagerLockersManagementAddModal({
             </button>
             <button
               type="submit"
-              className="mgr-btn-primary flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl font-semibold shadow-xs"
+              className="mgr-btn-primary flex items-center gap-1.5 text-xs px-4 py-2 rounded-xl font-semibold shadow-card"
             >
               <Plus size={14} />
               {tManagerUi('add_locker')}

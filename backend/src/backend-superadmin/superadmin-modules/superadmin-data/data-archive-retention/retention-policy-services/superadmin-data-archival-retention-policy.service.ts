@@ -1,103 +1,73 @@
-// RESPONSIBILITY: Application service for data-archival-retention-policy: enforces RBAC, validates retention invariants, and delegates persistence to SuperadminDataArchivalRetentionPolicyReadRepository.
-// FLOW: Controllers -> SuperadminDataArchivalRetentionPolicyService -> SuperadminDataArchivalRetentionPolicyReadRepository
+// RESPONSIBILITY: Application service for data-archival-retention-policy: enforces RBAC, validates retention invariants, and delegates persistence to local read/write repositories.
+// FLOW: Controllers -> SuperadminDataArchivalRetentionPolicyService -> Read/Write Repositories
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
-import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import {
+  ArchiveRecordFilterSchema,
+  LegalHoldToggleSchema,
+  PolicyFormatQuerySchema,
+  RetentionPolicySchema,
+  RetentionRuleInputSchema,
+  type SuperadminDataArchivalActor,
+  formatZodIssues,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-dto/superadmin-data-archival-retention-policy.dto.js';
 import {
   SuperadminDataArchivalRetentionPolicyInternalException,
   SuperadminDataArchivalRetentionPolicyValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-exceptions/superadmin-data-archival-retention-policy-exceptions.js';
 import {
+  type ArchivedRecordItemView,
+  type OverviewStatsRecord,
   type RetentionPolicyRecord,
   type RetentionRuleRecord,
-  SuperadminDataArchivalRetentionPolicyReadRepository,
-} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-read.repository.js';
-
-export const RetentionPolicySchema = z
-  .object({
-    archiveAfterDays: z.coerce.number().int().min(30).max(3650),
-    purgeAfterDays: z.coerce.number().int().min(90).max(3650),
-    legalHoldEnabled: z.boolean(),
-  })
-  .strict()
-  .refine((v) => v.purgeAfterDays >= v.archiveAfterDays, {
-    message: 'purgeAfterDays must be greater than or equal to archiveAfterDays',
-  });
-
-export const RetentionRuleInputSchema = z
-  .object({
-    ruleId: z.string().trim().max(120).optional(),
-    id: z.string().trim().max(120).optional(),
-    entityType: z.string().trim().max(100).optional(),
-    description: z.string().trim().max(500).optional(),
-    retentionPeriodDays: z.coerce.number().int().min(30).max(3650).optional(),
-    postRetentionAction: z.enum(['ARCHIVE_TO_COLD_STORAGE', 'HARD_PURGE', 'LEGAL_HOLD']).optional(),
-    targetStorageTier: z.enum(['HOT_POSTGRES', 'WARM_S3_STANDARD', 'COLD_GLACIER_VAULT']).optional(),
-    isEnabled: z.boolean().optional(),
-    autoPurgeSchedule: z.string().trim().max(50).optional(),
-    archiveAfterDays: z.coerce.number().int().min(30).max(3650).optional(),
-    purgeAfterDays: z.coerce.number().int().min(90).max(3650).optional(),
-    legalHoldEnabled: z.boolean().optional(),
-  })
-  .strict()
-  .refine(
-    (v) => v.archiveAfterDays !== undefined || v.retentionPeriodDays !== undefined,
-    { message: 'Either archiveAfterDays or retentionPeriodDays must be provided' },
-  )
-  .refine(
-    (v) => {
-      const archiveDays = v.archiveAfterDays ?? v.retentionPeriodDays ?? 365;
-      const purgeDays = v.purgeAfterDays ?? Math.min(3650, Math.max(90, archiveDays * 2));
-      return purgeDays >= archiveDays;
-    },
-    { message: 'purgeAfterDays must be greater than or equal to archiveAfterDays' },
-  );
-
-export const LegalHoldToggleSchema = z
-  .object({
-    legalHold: z.boolean().optional(),
-    reason: z.string().trim().max(500).optional(),
-  })
-  .strict();
-
-export interface SuperadminDataArchivalActor {
-  actorId: string;
-  roleId: string;
-  permissions: readonly string[];
-}
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-read-helpers.js';
+import { SuperadminDataArchivalRetentionPolicyReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-read.repository.js';
+import { SuperadminDataArchivalRetentionPolicyWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-write.repository.js';
 
 /**
  * Application service for superadmin data archival retention policies, rules, and legal holds.
  */
 @Injectable()
 export class SuperadminDataArchivalRetentionPolicyService {
-  constructor(@Optional() private readonly repository?: SuperadminDataArchivalRetentionPolicyReadRepository) {}
+  constructor(
+    @Optional() private readonly readRepository?: SuperadminDataArchivalRetentionPolicyReadRepository,
+    @Optional() private readonly writeRepository?: SuperadminDataArchivalRetentionPolicyWriteRepository,
+  ) {}
 
-  private assertRepository(): SuperadminDataArchivalRetentionPolicyReadRepository {
-    if (!this.repository) {
-      throw new SuperadminDataArchivalRetentionPolicyInternalException('Retention policy repository is not available');
+  private assertReadRepository(): SuperadminDataArchivalRetentionPolicyReadRepository {
+    if (!this.readRepository) {
+      throw new SuperadminDataArchivalRetentionPolicyInternalException('Retention policy read repository is not available');
     }
-    return this.repository;
+    return this.readRepository;
   }
 
-  /**
-   * Returns the current retention policy from PostgreSQL (or RAG projection).
-   */
+  private assertWriteRepository(): SuperadminDataArchivalRetentionPolicyWriteRepository {
+    if (!this.writeRepository) {
+      throw new SuperadminDataArchivalRetentionPolicyInternalException('Retention policy write repository is not available');
+    }
+    return this.writeRepository;
+  }
+
+  /** Returns the current retention policy from PostgreSQL (or KPI-only RAG projection). */
   async getPolicy(
     actor: SuperadminDataArchivalActor,
-    format?: 'json' | 'rag',
+    rawFormat?: string,
   ): Promise<
     | RetentionPolicyRecord
     | { format: 'rag'; module: 'superadmin-data-archival-retention-policy'; document: string }
   > {
     assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
-    const policy = await this.assertRepository().getPolicyAsync();
-    if (format === 'rag') {
+    const parsedFormat = PolicyFormatQuerySchema.safeParse(rawFormat);
+    if (!parsedFormat.success) {
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsedFormat.error));
+    }
+    const policy = await this.assertReadRepository().getPolicyAsync();
+    if (parsedFormat.data === 'rag') {
       return {
         format: 'rag',
         module: 'superadmin-data-archival-retention-policy',
@@ -112,48 +82,42 @@ export class SuperadminDataArchivalRetentionPolicyService {
     return policy;
   }
 
-  /**
-   * Validates and persists retention policy updates.
-   */
+  /** Validates and persists retention policy updates. */
   async updatePolicy(actor: SuperadminDataArchivalActor, rawInput: unknown): Promise<RetentionPolicyRecord> {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const parsed = RetentionPolicySchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
     }
     const next: RetentionPolicyRecord = { ...parsed.data, updatedAt: new Date().toISOString() };
-    return this.assertRepository().savePolicyAsync(next, actor.actorId);
+    return this.assertWriteRepository().savePolicyAsync(next, actor.actorId);
   }
 
-  /**
-   * Lists persisted retention rules.
-   */
+  /** Lists persisted retention rules from PostgreSQL. */
   async listRules(actor: SuperadminDataArchivalActor): Promise<{ total: number; items: RetentionRuleRecord[] }> {
     assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
-    const items = await this.assertRepository().listRulesAsync();
+    const items = await this.assertReadRepository().listRulesAsync();
     return { total: items.length, items };
   }
 
-  /**
-   * Creates a persisted retention rule.
-   */
+  /** Creates a persisted retention rule in PostgreSQL. */
   async createRule(actor: SuperadminDataArchivalActor, rawInput: unknown): Promise<RetentionRuleRecord> {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const parsed = RetentionRuleInputSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
     }
     const retentionPeriodDays = parsed.data.retentionPeriodDays ?? parsed.data.archiveAfterDays ?? 365;
     const archiveAfterDays = parsed.data.archiveAfterDays ?? retentionPeriodDays;
     const purgeAfterDays = parsed.data.purgeAfterDays ?? Math.min(3650, Math.max(90, archiveAfterDays * 2));
-    const isEnabled = parsed.data.isEnabled ?? !(parsed.data.legalHoldEnabled ?? false);
     const legalHoldEnabled = parsed.data.legalHoldEnabled ?? parsed.data.postRetentionAction === 'LEGAL_HOLD';
+    const isEnabled = parsed.data.isEnabled ?? !legalHoldEnabled;
     const rule: RetentionRuleRecord = {
       id: randomUUID(),
       entityType: parsed.data.entityType ?? 'SECURITY_AUDIT_TRAILS',
       description: parsed.data.description ?? 'Configured archival retention rule',
       retentionPeriodDays,
-      postRetentionAction: parsed.data.postRetentionAction ?? 'ARCHIVE_TO_COLD_STORAGE',
+      postRetentionAction: parsed.data.postRetentionAction ?? (legalHoldEnabled ? 'LEGAL_HOLD' : 'ARCHIVE_TO_COLD_STORAGE'),
       targetStorageTier: parsed.data.targetStorageTier ?? 'COLD_GLACIER_VAULT',
       isEnabled,
       autoPurgeSchedule: parsed.data.autoPurgeSchedule ?? 'MONTHLY',
@@ -162,12 +126,10 @@ export class SuperadminDataArchivalRetentionPolicyService {
       legalHoldEnabled,
       updatedAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveRuleAsync(rule, actor.actorId);
+    return this.assertWriteRepository().saveRuleAsync(rule, actor.actorId);
   }
 
-  /**
-   * Updates an existing retention rule by ID.
-   */
+  /** Updates an existing retention rule by ID while preserving unspecified fields. */
   async updateRule(actor: SuperadminDataArchivalActor, id: string, rawInput: unknown): Promise<RetentionRuleRecord> {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
     const cleanId = id.trim();
@@ -176,18 +138,23 @@ export class SuperadminDataArchivalRetentionPolicyService {
     }
     const parsed = RetentionRuleInputSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
     }
-    const repo = this.assertRepository();
-    const existing = typeof repo.findRuleByIdAsync === 'function' ? await repo.findRuleByIdAsync(cleanId) : null;
+    const existing = await this.assertReadRepository().findRuleByIdAsync(cleanId);
     const retentionPeriodDays =
       parsed.data.retentionPeriodDays ?? parsed.data.archiveAfterDays ?? existing?.retentionPeriodDays ?? 365;
     const archiveAfterDays = parsed.data.archiveAfterDays ?? retentionPeriodDays;
     const purgeAfterDays =
-      parsed.data.purgeAfterDays ?? Math.min(3650, Math.max(90, archiveAfterDays * 2));
-    const isEnabled = parsed.data.isEnabled ?? existing?.isEnabled ?? !(parsed.data.legalHoldEnabled ?? false);
+      parsed.data.purgeAfterDays ??
+      (existing?.purgeAfterDays && existing.purgeAfterDays >= archiveAfterDays
+        ? existing.purgeAfterDays
+        : Math.min(3650, Math.max(90, archiveAfterDays * 2)));
     const legalHoldEnabled =
-      parsed.data.legalHoldEnabled ?? parsed.data.postRetentionAction === 'LEGAL_HOLD';
+      parsed.data.legalHoldEnabled ??
+      (parsed.data.postRetentionAction !== undefined
+        ? parsed.data.postRetentionAction === 'LEGAL_HOLD'
+        : (existing?.legalHoldEnabled ?? false));
+    const isEnabled = parsed.data.isEnabled ?? existing?.isEnabled ?? !legalHoldEnabled;
     const rule: RetentionRuleRecord = {
       id: cleanId,
       entityType: parsed.data.entityType ?? existing?.entityType ?? 'SECURITY_AUDIT_TRAILS',
@@ -199,18 +166,16 @@ export class SuperadminDataArchivalRetentionPolicyService {
       legalHoldCount: existing?.legalHoldCount ?? 0,
       autoPurgeSchedule: parsed.data.autoPurgeSchedule ?? existing?.autoPurgeSchedule ?? 'MONTHLY',
       lastRunAt: existing?.lastRunAt ?? null,
-      nextRunAt: existing?.nextRunAt ?? new Date(Date.now() + 86400000).toISOString(),
+      nextRunAt: existing?.nextRunAt ?? null,
       archiveAfterDays,
       purgeAfterDays,
       legalHoldEnabled,
       updatedAt: new Date().toISOString(),
     };
-    return repo.saveRuleAsync(rule, actor.actorId);
+    return this.assertWriteRepository().saveRuleAsync(rule, actor.actorId);
   }
 
-  /**
-   * Queues an unarchive operation for a record ID and persists its state.
-   */
+  /** Queues an unarchive operation for a record ID unless statutory legal hold is active. */
   async unarchiveRecord(
     actor: SuperadminDataArchivalActor,
     recordId: string,
@@ -220,27 +185,24 @@ export class SuperadminDataArchivalRetentionPolicyService {
     if (!cleanId) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException('ARCHIVAL.RECORD_ID.REQUIRED');
     }
-    const repo = this.assertRepository();
-    const existingAction = typeof repo.getRecordActionAsync === 'function' ? await repo.getRecordActionAsync(cleanId) : null;
+    const existingAction = await this.assertReadRepository().getRecordActionAsync(cleanId);
     if (existingAction?.legalHold) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(
         'Cannot unarchive record while statutory legal hold is active',
+        'DATA_ARCHIVAL.LEGAL_HOLD.ACTIVE',
       );
     }
-    const now = new Date().toISOString();
-    await repo.saveRecordActionAsync({
+    await this.assertWriteRepository().saveRecordActionAsync({
       recordId: cleanId,
       status: 'QUEUED_UNARCHIVE',
       legalHold: false,
-      updatedAt: now,
+      updatedAt: new Date().toISOString(),
       actorId: actor.actorId,
     });
     return { success: true, recordId: cleanId, status: 'QUEUED_UNARCHIVE', actorId: actor.actorId };
   }
 
-  /**
-   * Sets or toggles legal hold on an archived record and persists its state.
-   */
+  /** Sets or toggles legal hold on an archived record and persists its state. */
   async legalHoldRecord(
     actor: SuperadminDataArchivalActor,
     recordId: string,
@@ -253,12 +215,11 @@ export class SuperadminDataArchivalRetentionPolicyService {
     }
     const parsed = LegalHoldToggleSchema.safeParse(rawBody ?? {});
     if (!parsed.success) {
-      throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
     }
-    const repo = this.assertRepository();
-    const existingAction = typeof repo.getRecordActionAsync === 'function' ? await repo.getRecordActionAsync(cleanId) : null;
+    const existingAction = await this.assertReadRepository().getRecordActionAsync(cleanId);
     const legalHold = parsed.data.legalHold ?? !(existingAction?.legalHold ?? false);
-    await repo.saveRecordActionAsync({
+    await this.assertWriteRepository().saveRecordActionAsync({
       recordId: cleanId,
       status: existingAction?.status ?? 'ARCHIVED',
       legalHold,
@@ -269,34 +230,25 @@ export class SuperadminDataArchivalRetentionPolicyService {
     return { success: true, recordId: cleanId, legalHold, isLegalHold: legalHold, actorId: actor.actorId };
   }
 
-  /**
-   * Returns retention overview metrics combined with active policy defaults.
-   */
-  async getOverview(actor: SuperadminDataArchivalActor) {
+  /** Returns retention overview metrics combined with active policy values (preserves real zeros). */
+  async getOverview(actor: SuperadminDataArchivalActor): Promise<RetentionPolicyRecord & OverviewStatsRecord> {
     assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
-    const repo = this.assertRepository();
-    const [policy, stats] = await Promise.all([
-      repo.getPolicyAsync(),
-      typeof repo.getOverviewStatsAsync === 'function'
-        ? repo.getOverviewStatsAsync()
-        : Promise.resolve({
-            totalArchivedCount: 0,
-            totalArchivedRecords: 0,
-            totalColdStorageBytes: 0,
-            activeRetentionRulesCount: 1,
-            activeLegalHoldsCount: 0,
-          }),
-    ]);
+    const repo = this.assertReadRepository();
+    const [policy, stats] = await Promise.all([repo.getPolicyAsync(), repo.getOverviewStatsAsync()]);
     return { ...policy, ...stats };
   }
 
-  /**
-   * Lists archived records from PostgreSQL.
-   */
-  async listArchiveRecords(actor: SuperadminDataArchivalActor, filters?: { entityType?: string; storageTier?: string }) {
+  /** Lists archived records from PostgreSQL with allowlisted filter validation. */
+  async listArchiveRecords(
+    actor: SuperadminDataArchivalActor,
+    rawFilters?: { entityType?: string; storageTier?: string },
+  ): Promise<{ total: number; items: ArchivedRecordItemView[] }> {
     assertSuperadminActor(actor, 'superadmin.data_archival.view', 'DATA_ARCHIVAL.FORBIDDEN');
-    const repo = this.assertRepository();
-    const items = typeof repo.listArchiveRecordsAsync === 'function' ? await repo.listArchiveRecordsAsync(filters) : [];
+    const parsed = ArchiveRecordFilterSchema.safeParse(rawFilters ?? {});
+    if (!parsed.success) {
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(formatZodIssues(parsed.error));
+    }
+    const items = await this.assertReadRepository().listArchiveRecordsAsync(parsed.data);
     return { total: items.length, items };
   }
 }

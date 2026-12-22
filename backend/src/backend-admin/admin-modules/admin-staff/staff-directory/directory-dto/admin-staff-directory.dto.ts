@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for staff directory CRUD.
-// FLOW: AdminStaffDirectoryCommandController | AdminStaffDirectoryQueryController | AdminStaffDirectoryService -> AdminStaffDirectoryCreateDto
+// RESPONSIBILITY: Validated create DTO with Swagger metadata for staff directory.
+// FLOW: command controller -> service -> AdminStaffDirectoryCreateDto
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -16,14 +16,13 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
-
-import { ADMIN_STAFF_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import {
+  ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY,
+  ADMIN_STAFF_STATUS_VALUES,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
 
 import type { AdminStaffAccountStatus } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
-
-export { AdminStaffBankDetailsDto };
 
 export class AdminStaffDirectoryCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -83,7 +82,7 @@ export class AdminStaffDirectoryCreateDto {
   @Matches(/^\d{1,18}$/)
   baseSalaryMinor?: string;
 
-  @ApiPropertyOptional({ example: 'INR' })
+  @ApiPropertyOptional({ example: ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)
@@ -102,10 +101,3 @@ export class AdminStaffDirectoryCreateDto {
   @Type(() => AdminStaffBankDetailsDto)
   bankDetails?: AdminStaffBankDetailsDto;
 }
-
-export {
-  AdminStaffDirectoryListQueryDto,
-  AdminStaffDirectoryResetPasswordDto,
-  AdminStaffDirectoryResetPasswordResultDto,
-  AdminStaffDirectoryUpdateDto,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';

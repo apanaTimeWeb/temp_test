@@ -1,8 +1,11 @@
 'use client';
 // DATA FLOW: AdminLockersLockerMatrixPage -> useAdminLockersLockerMatrix -> admin_lockers_matrix_api -> backend.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
+import {
+  ADMIN_LOCKERS_MATRIX_QUERY_KEYS,
+  buildLockersMatrixScopeKey,
+  type AdminLockersMatrixQueryScope,
+} from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import {
   fetchAdminLockerPolicy,
   fetchAdminLockersLockers,
@@ -11,6 +14,9 @@ import type {
   AdminLockersLockerMatrixStatus,
   AdminLockersLockerMatrixViewModel,
 } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 function normalizeLockerMatrixStatus(rawStatus: unknown): AdminLockersLockerMatrixStatus {
   if (typeof rawStatus !== 'string') return 'unknown';
@@ -21,17 +27,26 @@ function normalizeLockerMatrixStatus(rawStatus: unknown): AdminLockersLockerMatr
   return 'unknown';
 }
 
+function buildSessionScope(branchId?: string): AdminLockersMatrixQueryScope {
+  const user = getCurrentUser('admin');
+  return {
+    branchId: branchId ?? 'all',
+    libraryId: user?.libraryId ?? null,
+    userId: user?.userId ?? null,
+    ...(user?.role ? { role: user.role } : {}),
+  };
+}
+
 export function useAdminLockersLockerMatrix(branchId?: string) {
+  const scope = buildSessionScope(branchId);
+  const scopeKey = buildLockersMatrixScopeKey(scope);
+  const prevScopeKeyRef = useRef(scopeKey);
+
   return useQuery({
-    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list(
-      { branchId: branchId ?? 'all' },
-      { resource: 'locker-matrix' },
-    ),
+    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list(scope, { resource: 'locker-matrix' }),
     queryFn: async (): Promise<AdminLockersLockerMatrixViewModel[]> => {
       const records = await fetchAdminLockersLockers(branchId);
-      if (!records || records.length === 0) {
-        return [];
-      }
+      if (!records || records.length === 0) return [];
       return records.map((item) => {
         const rec = item as Record<string, unknown>;
         const status = normalizeLockerMatrixStatus(rec.status);
@@ -76,16 +91,23 @@ export function useAdminLockersLockerMatrix(branchId?: string) {
         };
       });
     },
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => {
+      if (prevScopeKeyRef.current !== scopeKey) {
+        prevScopeKeyRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
   });
 }
 
 export function useAdminLockerPolicy(branchId?: string) {
+  const scope = buildSessionScope(branchId);
+  const scopeKey = buildLockersMatrixScopeKey(scope);
+  const prevScopeKeyRef = useRef(scopeKey);
+
   return useQuery({
-    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list(
-      { branchId: branchId ?? 'all' },
-      { resource: 'locker-policy' },
-    ),
+    queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.list(scope, { resource: 'locker-policy' }),
     queryFn: async () => {
       const policy = await fetchAdminLockerPolicy(branchId);
       return {
@@ -96,6 +118,12 @@ export function useAdminLockerPolicy(branchId?: string) {
         currency: policy.currency || 'INR',
       };
     },
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData) => {
+      if (prevScopeKeyRef.current !== scopeKey) {
+        prevScopeKeyRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
   });
 }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating WhatsApp message templates CRUD.
-// FLOW: AdminCommunicationWhatsappTemplatesCommandController | AdminCommunicationWhatsappTemplatesQueryController -> AdminCommunicationWhatsappTemplatesService -> DataSource | AdminCommunicationWhatsappTemplatesRepository
+// RESPONSIBILITY: Service orchestrating WhatsApp templates CRUD with strict tenant/actor auth, transactions, locking, audit & outbox.
+// FLOW: controllers -> AdminCommunicationWhatsappTemplatesService -> DataSource | AdminCommunicationWhatsappTemplatesRepository
 
 import { randomUUID } from 'node:crypto';
 
@@ -12,51 +12,125 @@ import { validateSync } from 'class-validator';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import {
+  ADMIN_WA_TEMPLATES_DEFAULT_DISPATCH_MODE,
+  ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION,
+  ADMIN_WA_TEMPLATES_EVENTS,
+  ADMIN_WA_TEMPLATES_MESSAGES,
+  ADMIN_WA_TEMPLATES_UUID_REGEX,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
+import {
   AdminCommunicationWhatsappTemplateCreateDto,
   AdminCommunicationWhatsappTemplateUpdateDto,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-dto/admin-communication-whatsapp-templates.dto.js';
 import {
+  AdminWhatsappTemplatesConflictException,
   AdminWhatsappTemplatesDatabaseUnavailableException,
+  AdminWhatsappTemplatesNotFoundException,
   AdminWhatsappTemplatesTransactionFailedException,
+  AdminWhatsappTemplatesUnauthorizedException,
   AdminWhatsappTemplatesValidationException,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/admin-communication-whatsapp-templates.exceptions.js';
 import { AdminCommunicationWhatsappTemplatesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+import type {
+  AdminWhatsappTemplateActorContext,
+  AdminWhatsappTemplateUpdatePatch,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-types/admin-communication-whatsapp-templates.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function getPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  return rec.driverError && typeof rec.driverError.code === 'string' ? rec.driverError.code : undefined;
+}
 
-/**
- * admin-communication-whatsapp-templates.service implementation.
- */
+function toAuditSummary(t: AdminCommunicationWhatsappTemplateDomain): Record<string, unknown> {
+  return { id: t.id, templateKey: t.templateKey, title: t.title, category: t.category, dispatchMode: t.dispatchMode, triggerEvent: t.triggerEvent };
+}
+
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationWhatsappTemplatesRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminWhatsappTemplatesValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_WA_TEMPLATES_UUID_REGEX.test(t)) {
+      throw new AdminWhatsappTemplatesValidationException(`Valid ${field} UUID is required`, [{ field, message: `${field} must be a valid UUID` }]);
+    }
     return t;
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminWhatsappTemplatesDatabaseUnavailableException();
+  private assertActor(actor?: AdminWhatsappTemplateActorContext): { actorId: string; actorRole: string } {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !ADMIN_WA_TEMPLATES_UUID_REGEX.test(actorId)) {
+      throw new AdminWhatsappTemplatesUnauthorizedException('Verified actor identity is required');
     }
+    return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminWhatsappTemplatesDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listTemplates operation.
-   * @returns Promise resolving to the operation result.
-   */
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown, invalidMsg: string): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminWhatsappTemplatesValidationException(invalidMsg);
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      throw new AdminWhatsappTemplatesValidationException(
+        'Validation failed',
+        errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' })),
+      );
+    }
+    return dto;
+  }
+
+  private rethrowMappedError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = getPgErrorCode(err);
+    if (code === '23505') throw new AdminWhatsappTemplatesConflictException('Template key already exists for this library');
+    if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
+      throw new AdminWhatsappTemplatesValidationException('Invalid input value for WhatsApp template');
+    }
+    throw new AdminWhatsappTemplatesTransactionFailedException();
+  }
+
+  private async writeAuditAndOutbox(
+    manager: EntityManager,
+    params: {
+      libraryId: string;
+      actorId: string;
+      actorRole: string;
+      operation: string;
+      resourceId: string;
+      requestId: string;
+      oldValue: Record<string, unknown> | null;
+      newValue: Record<string, unknown> | null;
+    },
+  ): Promise<void> {
+    await this.repository.recordAuditLog(manager, params);
+    await this.repository.recordOutboxEvent(manager, {
+      eventType: params.operation,
+      aggregateId: params.resourceId,
+      payload: {
+        schemaVersion: ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION,
+        libraryId: params.libraryId,
+        actorId: params.actorId,
+        requestId: params.requestId,
+        templateId: params.resourceId,
+        oldValue: params.oldValue,
+        newValue: params.newValue,
+      },
+    });
+  }
+
   async listTemplates(
     libraryId?: string,
     category?: string,
@@ -66,7 +140,10 @@ export class AdminCommunicationWhatsappTemplatesService {
     search?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({
+      ...(page !== undefined ? { page } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+    });
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listTemplates(
@@ -78,58 +155,45 @@ export class AdminCommunicationWhatsappTemplatesService {
         safeLimit,
         search?.trim() || undefined,
       );
-      return {
-        success: true,
-        message: 'ADMIN.WA_TEMPLATES_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, safePage, safeLimit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminWhatsappTemplatesTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 
-  /**
-   * @description Executes createTemplate operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createTemplate(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
+  async createTemplate(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    actor?: AdminWhatsappTemplateActorContext,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminWhatsappTemplatesValidationException('Invalid template payload');
-    }
-    const dto = plainToInstance(AdminCommunicationWhatsappTemplateCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminWhatsappTemplatesValidationException('Validation failed');
-
+    const verifiedActor = this.assertActor(actor);
+    const dto = this.validateDto(AdminCommunicationWhatsappTemplateCreateDto, rawInput, 'Invalid template payload');
     const templateKey = dto.templateKey.trim();
     const title = dto.title.trim();
     const body = dto.body.trim();
-    if (!templateKey || !title || !body) {
-      throw new AdminWhatsappTemplatesValidationException('templateKey, title, and body cannot be blank');
-    }
+    if (!templateKey || !title || !body) throw new AdminWhatsappTemplatesValidationException('templateKey, title, and body cannot be blank');
 
     const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      const created = await ds.transaction(async (manager) =>
-        this.repository.createTemplate(manager, {
+      const created = await ds.transaction(async (manager) => {
+        const row = await this.repository.createTemplate(manager, {
           libraryId: validLibraryId,
           templateKey,
           title,
-          category: dto.category?.trim() ?? null,
-          icon: dto.icon?.trim() ?? null,
+          category: dto.category?.trim() || null,
+          icon: dto.icon?.trim() || null,
           body,
-          triggerEvent: dto.triggerEvent?.trim() ?? null,
-          dispatchMode: dto.dispatchMode ?? 'AUTO_API_SINGLE',
-        }),
-      );
-      return { success: true, message: 'ADMIN.WA_TEMPLATE_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+          triggerEvent: dto.triggerEvent?.trim() || null,
+          dispatchMode: dto.dispatchMode ?? ADMIN_WA_TEMPLATES_DEFAULT_DISPATCH_MODE,
+        });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.CREATED, resourceId: row.id, requestId, oldValue: null, newValue: toAuditSummary(row) });
+        return row;
+      });
+      return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminWhatsappTemplatesTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 
@@ -137,46 +201,62 @@ export class AdminCommunicationWhatsappTemplatesService {
     libraryId: string | undefined,
     id: string,
     rawInput: unknown,
+    actor?: AdminWhatsappTemplateActorContext,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminWhatsappTemplatesValidationException('Invalid template update payload');
-    }
-    const dto = plainToInstance(AdminCommunicationWhatsappTemplateUpdateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminWhatsappTemplatesValidationException('Validation failed');
-    if (dto.body !== undefined && !dto.body.trim()) {
-      throw new AdminWhatsappTemplatesValidationException('body cannot be blank');
-    }
+    const verifiedActor = this.assertActor(actor);
+    const dto = this.validateDto(AdminCommunicationWhatsappTemplateUpdateDto, rawInput, 'Invalid template update payload');
+    if (dto.title !== undefined && !dto.title.trim()) throw new AdminWhatsappTemplatesValidationException('title cannot be blank');
+    if (dto.body !== undefined && !dto.body.trim()) throw new AdminWhatsappTemplatesValidationException('body cannot be blank');
+
+    const patch: AdminWhatsappTemplateUpdatePatch = {
+      ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
+      ...(dto.category !== undefined ? { category: dto.category.trim() || null } : {}),
+      ...(dto.icon !== undefined ? { icon: dto.icon.trim() || null } : {}),
+      ...(dto.body !== undefined ? { body: dto.body.trim() } : {}),
+      ...(dto.triggerEvent !== undefined ? { triggerEvent: dto.triggerEvent.trim() || null } : {}),
+      ...(dto.dispatchMode !== undefined ? { dispatchMode: dto.dispatchMode } : {}),
+    };
+    if (Object.keys(patch).length === 0) throw new AdminWhatsappTemplatesValidationException('At least one field must be provided for update');
 
     const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      const updated = await this.repository.updateTemplate(ds.manager, validLibraryId, validId, {
-        title: dto.title?.trim(),
-        category: dto.category?.trim(),
-        icon: dto.icon?.trim(),
-        body: dto.body?.trim(),
-        triggerEvent: dto.triggerEvent?.trim(),
-        dispatchMode: dto.dispatchMode,
+      const updated = await ds.transaction(async (manager) => {
+        const existing = await this.repository.findByIdForUpdate(manager, validLibraryId, validId);
+        if (!existing) throw new AdminWhatsappTemplatesNotFoundException();
+        const row = await this.repository.updateTemplate(manager, validLibraryId, validId, patch);
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.UPDATED, resourceId: row.id, requestId, oldValue: toAuditSummary(existing), newValue: toAuditSummary(row) });
+        return row;
       });
-      return { success: true, message: 'ADMIN.WA_TEMPLATE_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminWhatsappTemplatesTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 
-  async deleteTemplate(libraryId: string | undefined, id: string): Promise<ApiSuccess<{ id: string }>> {
+  async deleteTemplate(
+    libraryId: string | undefined,
+    id: string,
+    actor?: AdminWhatsappTemplateActorContext,
+  ): Promise<ApiSuccess<{ id: string }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
+    const verifiedActor = this.assertActor(actor);
     const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
-      const deleted = await this.repository.softDeleteTemplate(ds.manager, validLibraryId, validId);
-      return { success: true, message: 'ADMIN.WA_TEMPLATE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const deleted = await ds.transaction(async (manager) => {
+        const existing = await this.repository.findByIdForUpdate(manager, validLibraryId, validId);
+        if (!existing) throw new AdminWhatsappTemplatesNotFoundException();
+        const result = await this.repository.softDeleteTemplate(manager, validLibraryId, validId);
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.DELETED, resourceId: result.id, requestId, oldValue: toAuditSummary(existing), newValue: null });
+        return result;
+      });
+      return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.DELETED, data: deleted, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminWhatsappTemplatesTransactionFailedException();
+      this.rethrowMappedError(err);
     }
   }
 }

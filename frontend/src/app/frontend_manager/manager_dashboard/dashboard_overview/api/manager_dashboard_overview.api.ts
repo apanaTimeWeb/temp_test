@@ -1,19 +1,36 @@
+// RESPONSIBILITY: Typed API client for manager dashboard overview with Zod validation and safe error codes.
+
 import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 import { ManagerDashboardOverviewDataSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/schemas/ManagerDashboardOverviewSchema';
 import type {
   ManagerDashboardOverviewData,
   ManagerDashboardOverviewQueryParams,
 } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
-import type { ApiResponse } from '@/lib/api';
 import { apiFetch } from '@/lib/api';
+
+const HTTP_STATUS = {
+  BAD_GATEWAY: 502,
+} as const;
 
 /** Thrown when the backend returns a contract-blocked or unparseable dashboard response. */
 export class ManagerDashboardOverviewContractBlockedError extends Error {
   readonly code = 'EXTERNAL_PRODUCT_DECISION_BLOCKED' as const;
 
   constructor() {
-    super('Dashboard overview cannot be loaded until an authoritative API contract is supplied.');
+    super('EXTERNAL_PRODUCT_DECISION_BLOCKED');
     this.name = 'ManagerDashboardOverviewContractBlockedError';
+  }
+}
+
+export class ManagerDashboardOverviewRequestError extends Error {
+  readonly statusCode: number;
+  readonly errorCode: string;
+
+  constructor(statusCode: number, errorCode: string) {
+    super(errorCode);
+    this.name = 'ManagerDashboardOverviewRequestError';
+    this.statusCode = statusCode;
+    this.errorCode = errorCode;
   }
 }
 
@@ -31,9 +48,12 @@ function buildOverviewUrl(params: ManagerDashboardOverviewQueryParams): string {
 export async function fetchManagerDashboardData(
   params: ManagerDashboardOverviewQueryParams = {},
 ): Promise<ManagerDashboardOverviewData> {
-  const response = await apiFetch<ApiResponse<unknown>>(buildOverviewUrl(params), { method: 'GET' });
+  const response = await apiFetch<unknown>(buildOverviewUrl(params), { method: 'GET' });
   if (!response.success || !response.data) {
-    throw new Error(response.message);
+    throw new ManagerDashboardOverviewRequestError(
+      response.success ? HTTP_STATUS.BAD_GATEWAY : response.statusCode,
+      response.success ? 'EMPTY_DATA' : response.errorCode || 'LOAD_FAILED',
+    );
   }
   const parsed = ManagerDashboardOverviewDataSchema.safeParse(response.data);
   if (!parsed.success) {

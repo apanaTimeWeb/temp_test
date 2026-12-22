@@ -1,1 +1,16 @@
-{}
+{
+  "SUPPORT.TICKETS.FORBIDDEN": "Support tickets dekhne ki permission nahi hai.",
+  "SUPPORT.TICKETS.VALIDATION_FAILED": "Bheja gaya ticket data sahi nahi hai.",
+  "SUPPORT.TICKETS.INVALID_QUERY": "Ticket filter ya pagination query sahi nahi hai.",
+  "SUPPORT.TICKETS.INVALID_CREATE": "Naya ticket banane ka data sahi nahi hai.",
+  "SUPPORT.TICKETS.INVALID_TRANSITION": "Ticket update karne ka data sahi nahi hai.",
+  "SUPPORT.TICKETS.ID_REQUIRED": "Ticket ID zaroori hai.",
+  "SUPPORT.TICKETS.INVALID_IDENTIFIER": "Identifier ka format galat hai.",
+  "SUPPORT.TICKETS.REFERENCE_INVALID": "Database reference valid nahi mila.",
+  "SUPPORT.TICKETS.NOT_FOUND": "Support ticket record nahi mila.",
+  "SUPPORT.TICKETS.CONFLICT": "Yeh ticket ID pehle se bana hua hai.",
+  "SUPPORT.TICKETS.DATASOURCE_UNAVAILABLE": "PostgreSQL database connected nahi hai.",
+  "SUPPORT.TICKETS.QUERY_FAILED": "Support tickets padhne mein dikkat aayi.",
+  "SUPPORT.TICKETS.PERSIST_FAILED": "Support ticket save nahi ho saka.",
+  "SUPPORT.TICKETS.INTERNAL_ERROR": "Achanak internal dikkat aa gayi."
+}

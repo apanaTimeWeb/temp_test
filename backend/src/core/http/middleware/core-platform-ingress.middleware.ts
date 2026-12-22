@@ -1,14 +1,17 @@
-// RESPONSIBILITY: Reject ambiguous HTTP headers and rate-limit unauthenticated peers before JWT verification.
-import {createHash,randomUUID} from 'node:crypto';
+// RESPONSIBILITY: Reject ambiguous HTTP headers, rate-limit unauthenticated peers before JWT verification, and emit structured security logs.
+import {createHash} from 'node:crypto';
 import {isIP} from 'node:net';
+import {Logger} from '@nestjs/common';
 import {apiFailure} from '@/core/http/services/core-api-error.service.js';
 import type {RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
-export interface IngressRequest {readonly rawHeaders:readonly string[];readonly socket:{readonly remoteAddress?:string};readonly method?:string;readonly url?:string}
+import {ensureRequestId,extractClientIp,hashClientIp,maskClientIp,sanitizeLogPath,sanitizeUserAgent} from '@/core/observability/logger/core-request-log.utils.js';
+export interface IngressRequest {requestId?:string;readonly rawHeaders:readonly string[];readonly socket:{readonly remoteAddress?:string};readonly method?:string;readonly url?:string}
 export interface IngressResponse {setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}}
 const singular=new Set(['authorization','idempotency-key','x-idempotency-key','if-match','content-length','transfer-encoding','content-type','host']);
 const lua="local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]) end; if n>tonumber(ARGV[2]) then return 0 end; return 1";
 export class CorePlatformIngressMiddleware {
  private draining=false;
+ private readonly logger=new Logger('SecurityIngress');
  beginDrain():void{this.draining=true;}
  private readonly config:Readonly<{namespace:string;limit:number;windowMs:number}>;
  constructor(private readonly redis:RedisLeaseCommandPort,config:{namespace:string;limit:number;windowMs:number}){
@@ -27,6 +30,15 @@ export class CorePlatformIngressMiddleware {
   if(result===0)throw Error('RATE_LIMIT.REQUEST.EXCEEDED');if(result!==1)throw Error('RATE_LIMIT.BACKEND.UNAVAILABLE');
  }
  async handle(req:IngressRequest,res:IngressResponse,next:()=>void):Promise<void>{
-  try{await this.check(req);}catch(error){const body=apiFailure(error,randomUUID());res.setHeader('Cache-Control','no-store');res.setHeader('X-Request-Id',body.requestId);res.status(body.statusCode).json(body);return;}next();
+  const requestId=ensureRequestId(req,res);
+  try{await this.check(req);}catch(error){
+   const body=apiFailure(error,requestId);
+   const ip=extractClientIp(req);
+   const meta={event:body.statusCode===429?'RATE_LIMIT.EXCEEDED':body.statusCode===400?'INGRESS.HEADER_REJECTED':'INGRESS.DEPENDENCY_UNAVAILABLE',requestId,method:req.method??'GET',path:sanitizeLogPath(req.url),statusCode:body.statusCode,errorCode:body.errorCode,ip:maskClientIp(ip),ipHash:hashClientIp(ip),userAgent:sanitizeUserAgent(req)};
+   if(body.statusCode>=500)this.logger.error({message:`${meta.event} ${meta.method} ${meta.path} ${body.statusCode}`,...meta});
+   else this.logger.warn({message:`${meta.event} ${meta.method} ${meta.path} ${body.statusCode}`,...meta});
+   res.setHeader('Cache-Control','no-store');res.setHeader('X-Request-Id',body.requestId);res.status(body.statusCode).json(body);return;
+  }
+  next();
  }
 }

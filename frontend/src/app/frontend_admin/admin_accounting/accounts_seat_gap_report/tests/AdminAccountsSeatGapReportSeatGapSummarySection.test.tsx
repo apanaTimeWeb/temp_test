@@ -83,6 +83,46 @@ suite1_describe('admin_accounting_seat_gap_report standalone contract', () => {
     suite1_expect(calledUrl).toContain('endDate=2026-12-15');
     suite1_expect(rows[0]?.revenueLoss).toBe(30000);
     suite1_expect(rows[0]?.branch).toBe('Main Center');
+    suite1_expect(rows[0]?.currency).toBe('INR');
+    suite1_expect(rows[0]?.seatId).toBe('33333333-3333-4333-8333-333333333333');
+    suite1_vi.doUnmock('@/lib/api');
+  });
+
+  suite1_it('maps null shiftName to Unassigned instead of fabricating Morning', async () => {
+    suite1_vi.resetModules();
+    const apiFetchMock = suite1_vi.fn().mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: 'req-sg-2',
+      statusCode: 200,
+      data: {
+        currency: 'USD',
+        rows: [
+          {
+            seatId: 's-null',
+            seatCode: '5',
+            branchName: 'Main Campus',
+            shiftName: null,
+            floorLabel: null,
+            lastOccupiedDate: '2026-12-12',
+            gapDays: 8,
+            revenueLossMinor: '0',
+            status: 'vacant',
+          },
+        ],
+      },
+    });
+    suite1_vi.doMock('@/lib/api', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/lib/api')>();
+      return { ...actual, apiFetch: apiFetchMock };
+    });
+
+    const { fetchAdminSeatGapReport } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.api'
+    );
+    const rows = await fetchAdminSeatGapReport();
+    suite1_expect(rows[0]?.shift).toBe('Unassigned');
+    suite1_expect(rows[0]?.currency).toBe('USD');
     suite1_vi.doUnmock('@/lib/api');
   });
 });

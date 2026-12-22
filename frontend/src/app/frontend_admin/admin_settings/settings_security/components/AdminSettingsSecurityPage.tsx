@@ -5,14 +5,16 @@ import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_setting
 import AdminSettingsSecurityEventsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityEventsPanel';
 import AdminSecurityFailedLoginsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityFailedLoginsPanel';
 import AdminSettingsSecurityPolicyPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityPolicyPanel';
-import { ADMIN_SECURITY_NAV_ITEMS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
+import { ADMIN_SECURITY_NAV_ITEMS } from '@/app/frontend_admin/admin_settings/settings_security/constants/admin_settings_security.constants';
 import { useAdminSecuritySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecuritySessions';
 import useAdminSecurityTabState from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
+import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
+import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveErrorBoundary';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
 import { Loader2, LogOut, MonitorSmartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 // RESPONSIBILITY: Owns security-tab selection and delegates each security view to its live backend panel.
 // DATA FLOW: route -> URL tab state -> module panels + live session revocation.
@@ -44,9 +46,14 @@ export default function AdminSecurityPage() {
         id: `admin-security-revoke-${sessionId}`,
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke session', {
-        id: `admin-security-revoke-error-${sessionId}`,
-      });
+      toast.error(
+        resolveAdminSettingsSecurityErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('TOAST_REVOKE_SESSION_ERROR'),
+        }),
+        { id: `admin-security-revoke-error-${sessionId}` },
+      );
     }
   };
 
@@ -57,16 +64,26 @@ export default function AdminSecurityPage() {
         id: 'admin-security-revoke-all-other',
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to terminate other sessions', {
-        id: 'admin-security-revoke-all-other-error',
-      });
+      toast.error(
+        resolveAdminSettingsSecurityErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('TOAST_TERMINATE_SESSIONS_ERROR'),
+        }),
+        { id: 'admin-security-revoke-all-other-error' },
+      );
     }
   };
 
   return (
+    <AdminErrorBoundary
+      title={t('ROUTE_ERROR_TITLE')}
+      description={t('ROUTE_ERROR_DESCRIPTION')}
+      retryLabel={t('RETRY')}
+    >
     <div className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6">
       <header>
-        <h1 className="text-page-title font-bold text-text-primary">{t('PAGE_TITLE')}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('PAGE_TITLE')}</h1>
         <p className="mt-1 text-sm text-text-secondary">
           {t('PAGE_SUBTITLE')}
         </p>
@@ -84,7 +101,7 @@ export default function AdminSecurityPage() {
               onClick={() => setActiveTab(id)}
               className={`admin-tab-button min-h-11 shrink-0 ${activeTab === id ? 'admin-tab-button-active' : ''}`}
             >
-              <Icon size={18} strokeWidth={2} className={activeTab === id ? 'text-primary' : 'text-text-secondary'} aria-hidden="true" />
+              <Icon size={18} strokeWidth={2} className={activeTab === id ? 'text-primary-text' : 'text-text-secondary'} aria-hidden="true" />
               {t(labelKey)}
             </button>
           ))}
@@ -97,7 +114,7 @@ export default function AdminSecurityPage() {
             <section className="admin-card p-6" aria-labelledby="admin-security-active-sessions-title">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 id="admin-security-active-sessions-title" className="text-section-title font-semibold text-text-primary">
+                  <h2 id="admin-security-active-sessions-title" className="text-base font-semibold text-text-primary">
                     {t('ACTIVE_SESSIONS_TITLE')}
                   </h2>
                 </div>
@@ -117,8 +134,8 @@ export default function AdminSecurityPage() {
 
               {sessionsError && (
                 <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-                  <span>{sessionsErrObj instanceof Error ? sessionsErrObj.message : 'Failed to load active sessions'}</span>
-                  <button type="button" onClick={() => void reloadSessions()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+                  <span>{resolveAdminSettingsSecurityErrorMessage(sessionsErrObj, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_SESSIONS') })}</span>
+                  <button type="button" onClick={() => void reloadSessions()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
                     {t('RETRY')}
                   </button>
                 </div>
@@ -135,7 +152,7 @@ export default function AdminSecurityPage() {
                   activeSessions.map((session) => (
                     <article key={session.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
                       <div className="flex min-w-0 items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary" aria-hidden="true">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary-text" aria-hidden="true">
                           <MonitorSmartphone size={18} strokeWidth={2} />
                         </div>
                         <div className="min-w-0">
@@ -177,5 +194,6 @@ export default function AdminSecurityPage() {
         </div>
       </div>
     </div>
+    </AdminErrorBoundary>
   );
 }

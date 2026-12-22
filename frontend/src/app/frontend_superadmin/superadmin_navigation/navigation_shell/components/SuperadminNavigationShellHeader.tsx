@@ -3,18 +3,18 @@
 import type { SuperadminNavigationHeaderProps } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/types/SuperadminNavigationShellTypes';
 import { useSuperadminNavigationShellHeaderMenus } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/hooks/useSuperadminNavigationShellHeaderMenus';
 import { SUPERADMIN_NAVIGATION_OPEN_COMMAND_PALETTE_EVENT } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/constants/SuperadminNavigationShellCommandPaletteConstants';
-import { Search, Menu, Bell, LogOut, Shield, ChevronDown, User } from 'lucide-react';
+import { Search, Menu, Bell } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { clearAuthState, getCurrentUser, revokeSessionBestEffort } from '@/lib/auth';
 import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
-import Link from 'next/link';
-import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
 import { toast } from 'sonner';
 import { signOutNavigationShell } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/api/superadmin_navigation_shell.api';
 import SuperadminNavigationShellAlertsDropdown, { type SystemAlert, DEFAULT_SYSTEM_ALERTS } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellAlertsDropdown';
+import SuperadminNavigationShellAccountMenu from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellAccountMenu';
 import SuperadminNavigationShellSignoutModal from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellSignoutModal';
 
 export default function SuperadminNavigationShellHeader({
@@ -36,12 +36,13 @@ export default function SuperadminNavigationShellHeader({
 }: SuperadminNavigationHeaderProps) {
   const t = useTranslations('SUPERADMIN_SHELL');
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { notifOpen, setNotifOpen, notifRef, notificationButtonRef } = useSuperadminNavigationShellHeaderMenus();
   const [showLogout, setShowLogout] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [hour, setHour] = useState<number>(-1);
   const [storedUserName, setStoredUserName] = useState<string>('Super Admin');
-  const [localAlerts, setLocalAlerts] = useState<SystemAlert[]>(DEFAULT_SYSTEM_ALERTS);
+  const [localAlerts, setLocalAlerts] = useState<SystemAlert[]>([]);
   const logoutTriggerRef = useRef<HTMLButtonElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
 
@@ -124,6 +125,17 @@ export default function SuperadminNavigationShellHeader({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const handleCloseLogout = () => {
+    setShowLogout(false);
+    logoutTriggerRef.current?.focus();
+  };
+
+  const handleOpenLogout = (trigger: HTMLButtonElement) => {
+    logoutTriggerRef.current = trigger;
+    setAccountOpen(false);
+    setShowLogout(true);
+  };
+
   const greeting =
     hour < 0
       ? 'Welcome'
@@ -147,6 +159,7 @@ export default function SuperadminNavigationShellHeader({
       // Best-effort refresh session revocation
     }
     try {
+      queryClient.clear();
       if (typeof window !== 'undefined') {
         clearAuthState('superadmin');
       }
@@ -230,106 +243,26 @@ export default function SuperadminNavigationShellHeader({
         </div>
 
         {/* Account Avatar with Dynamic Greeting & Dropdown */}
-        <div
-          className="relative"
-          ref={accountRef}
-          onMouseEnter={() => setAccountOpen(true)}
-          onMouseLeave={() => setAccountOpen(false)}
-        >
-          <button
-            type="button"
-            className="sa-avatar-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-            onClick={() => setAccountOpen(o => !o)}
-            aria-expanded={accountOpen}
-            aria-haspopup="true"
-            aria-label={t('COPY.SUPER_ADMIN')}
-            data-testid="superadmin-navigation-header-account-11"
-          >
-            <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs shadow-card shrink-0" aria-hidden="true">
-              <Shield size={17} strokeWidth={2.2} />
-            </div>
-            <div className="sa-avatar-details hidden sm:flex">
-              <span>{greeting}</span>
-              <strong>{userName}</strong>
-            </div>
-            <ChevronDown
-              size={13}
-              className={`sa-avatar-chevron ${accountOpen ? 'sa-avatar-chevron--open' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {accountOpen && (
-            <div className="sa-header-account-dropdown" role="menu">
-              <div className="p-3 border-b border-border flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
-                  <Shield size={20} strokeWidth={2.2} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-text-primary truncate">{userName}</p>
-                  <p className="text-xs text-text-secondary truncate">{userEmail || 'Authenticated Session'}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5 py-2 px-3 text-xs border-b border-border">
-                <div className="flex items-center justify-between text-text-secondary">
-                  <span>Role:</span>
-                  <span className="font-semibold text-warning-text">{userRole}</span>
-                </div>
-                <div className="flex items-center justify-between text-text-secondary">
-                  <span>Status:</span>
-                  <span className="inline-flex items-center gap-1.5 text-success-text font-medium text-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                    {userStatus}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-text-secondary pt-1">
-                  <span>Table Density:</span>
-                  <button
-                    type="button"
-                    onClick={() => onDensityChange(density === 'compact' ? 'comfortable' : 'compact')}
-                    className="rounded border border-border bg-surface px-2 py-0.5 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer"
-                    data-testid="superadmin-navigation-header-density-toggle"
-                  >
-                    {density === 'compact' ? 'Compact' : 'Comfortable'}
-                  </button>
-                </div>
-              </div>
-
-              <Link
-                href={SUPERADMIN_NAVIGATION_ROUTES.profile_overview}
-                className="sa-header-account-item"
-                onClick={() => setAccountOpen(false)}
-                data-testid="superadmin-navigation-header-profile-12"
-              >
-                <User size={14} strokeWidth={2} />
-                <span>{t('COPY.MY_PROFILE')}</span>
-              </Link>
-
-              <div className="sa-header-account-divider" />
-
-              <button
-                type="button"
-                className="sa-header-account-item sa-header-account-item--danger"
-                onClick={(e) => {
-                  logoutTriggerRef.current = e.currentTarget as HTMLButtonElement;
-                  setAccountOpen(false);
-                  setShowLogout(true);
-                }}
-                data-testid="superadmin-navigation-header-logout-13"
-              >
-                <LogOut size={14} strokeWidth={2} />
-                <span>{t('COPY.LOG_OUT')}</span>
-              </button>
-            </div>
-          )}
-        </div>
+        <SuperadminNavigationShellAccountMenu
+          accountRef={accountRef}
+          accountOpen={accountOpen}
+          setAccountOpen={setAccountOpen}
+          greeting={greeting}
+          userName={userName}
+          userEmail={userEmail}
+          userRole={userRole}
+          userStatus={userStatus}
+          density={density}
+          onDensityChange={onDensityChange}
+          onOpenLogout={handleOpenLogout}
+          t={t}
+        />
       </div>
 
       {/* Logout confirm modal (Admin Parity Design) */}
       <SuperadminNavigationShellSignoutModal
         show={showLogout}
-        onClose={() => setShowLogout(false)}
+        onClose={handleCloseLogout}
         onConfirm={() => { void handleSignOut(); }}
         userName={userName}
         userEmail={userEmail}

@@ -539,7 +539,14 @@
       "TABLE_EMPTY_FILTERED": "No records match the current filters.",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "BRANDING_LOAD_ERROR": "Unable to load branding settings. Please try again.",
+      "BRANDING_RESET_NOTICE": "Default branding values restored in editor. Click Save Branding to persist.",
+      "BRANDING_SAVED_DB": "Branding settings saved to database.",
+      "BRANDING_SAVE_SUCCESS": "Branding settings saved.",
+      "BRANDING_SAVE_ERROR": "Failed to save branding settings. Please try again.",
+      "BRANDING_SAVE_LABEL": "Save Branding",
+      "BRANDING_SAVING_LABEL": "Saving..."
     }
   },
   "SUPERADMIN_PROFILE": {

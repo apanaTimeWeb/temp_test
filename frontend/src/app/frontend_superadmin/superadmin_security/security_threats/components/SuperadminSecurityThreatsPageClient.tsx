@@ -15,8 +15,9 @@ import {
 import SuperadminSecurityThreatsErrorFallback from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsErrorFallback';
 import SuperadminSecurityThreatsListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsListSkeleton';
 import SuperadminSecurityThreatsOperationsPanels from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsOperationsPanels';
+import SuperadminSecurityThreatsSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsSectionBoundary';
 import {
-  SUPERADMIN_NAVIGATION_ROUTES,
+  SUPERADMIN_SECURITY_THREATS_ROUTES,
 } from '@/app/frontend_superadmin/superadmin_security/security_threats/config/superadmin_security_threats.url_config';
 import { useSuperadminSecurityThreats } from '@/app/frontend_superadmin/superadmin_security/security_threats/hooks/useSuperadminSecurityThreats';
 
@@ -59,7 +60,7 @@ export default function SuperadminSecurityThreatsPageClient() {
   if (errorMessage && securityRows.length === 0) {
     return (
       <SuperadminSecurityThreatsErrorFallback
-        error={new Error(errorMessage)}
+        error={new Error('THREATS_LOAD_ERROR')}
         reset={() => {
           void refetch();
         }}
@@ -72,12 +73,12 @@ export default function SuperadminSecurityThreatsPageClient() {
       <header className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-card">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-semibold text-danger">
+            <div className="inline-flex items-center gap-2 rounded-full border border-danger-border bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
               <ShieldAlert size={14} aria-hidden="true" />
               <span>{tCopy('COPY.CRITICAL_ZONE_SUPERADMIN_ONLY')}</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-              <Shield size={24} className="text-primary shrink-0" aria-hidden="true" />
+              <Shield size={24} className="text-text-primary shrink-0" aria-hidden="true" />
               <span>{tCopy('COPY.SECURITY_CENTER')} — {tCopy('COPY.TAB_AUDIT_THREATS')}</span>
             </h1>
             <p className="text-sm text-text-secondary">
@@ -87,20 +88,20 @@ export default function SuperadminSecurityThreatsPageClient() {
 
           <nav aria-label={tCopy('COPY.SECURITY_CENTER_SECTIONS')} className="flex flex-wrap gap-2">
             <Link
-              href={SUPERADMIN_NAVIGATION_ROUTES.security_login_security}
-              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-primary"
+              href={SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION.security_login_security}
+              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
               {tCopy('COPY.TAB_LOGIN_SECURITY')}
             </Link>
             <Link
-              href={SUPERADMIN_NAVIGATION_ROUTES.security_ip_firewall}
-              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-primary"
+              href={SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION.security_ip_firewall}
+              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
               {tCopy('COPY.TAB_IP_FIREWALL')}
             </Link>
             <Link
-              href={SUPERADMIN_NAVIGATION_ROUTES.security_active_sessions}
-              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-primary"
+              href={SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION.security_active_sessions}
+              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
               {tCopy('COPY.TAB_ACTIVE_SESSIONS')}
             </Link>
@@ -110,15 +111,15 @@ export default function SuperadminSecurityThreatsPageClient() {
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-text-secondary">Open Flagged Incidents</p>
-            <p className="mt-1.5 text-2xl font-bold text-danger">{counts.openCount}</p>
+            <p className="mt-1.5 text-2xl font-bold text-danger-text tabular-nums">{counts.openCount}</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-text-secondary">High &amp; Critical Detections</p>
-            <p className="mt-1.5 text-2xl font-bold text-text-primary">{counts.criticalCount}</p>
+            <p className="mt-1.5 text-2xl font-bold text-text-primary tabular-nums">{counts.criticalCount}</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-text-secondary">Mitigated Incidents</p>
-            <p className="mt-1.5 text-2xl font-bold text-primary flex items-center gap-1.5">
+            <p className="mt-1.5 text-2xl font-bold text-text-primary flex items-center gap-1.5 tabular-nums">
               <ShieldCheck size={18} aria-hidden="true" />
               <span>{counts.mitigatedCount}</span>
             </p>
@@ -135,8 +136,8 @@ export default function SuperadminSecurityThreatsPageClient() {
           role={banner.type === 'error' ? 'alert' : 'status'}
           className={
             banner.type === 'error'
-              ? 'flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text'
-              : 'flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-primary'
+              ? 'flex items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text'
+              : 'flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-text-primary'
           }
         >
           <div className="flex items-center gap-2">
@@ -153,7 +154,7 @@ export default function SuperadminSecurityThreatsPageClient() {
             aria-label="Dismiss notification"
             className="rounded-lg p-1 hover:bg-surface-hover cursor-pointer"
           >
-            <X size={14} />
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -161,35 +162,37 @@ export default function SuperadminSecurityThreatsPageClient() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
+          className="rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
         >
-          {errorMessage}
+          {tCopy('COPY.THREATS_LOAD_ERROR')}
         </div>
       )}
 
       <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-card">
-        <SuperadminSecurityThreatsOperationsPanels
-          failedLogins={securityRows}
-          total={total}
-          page={page}
-          limit={limit}
-          totalPages={totalPages}
-          searchQuery={searchQuery}
-          severityFilter={severityFilter}
-          statusFilter={statusFilter}
-          onSearchChange={handleSearchChange}
-          onSeverityFilterChange={handleSeverityFilterChange}
-          onStatusFilterChange={handleStatusFilterChange}
-          onPageChange={setPage}
-          onPageSizeChange={handlePageSizeChange}
-          onResetFilters={handleResetFilters}
-          handleExportLogs={handleExportLogs}
-          onRefresh={refetch}
-          onReportThreat={handleReportThreat}
-          onMitigateThreat={handleMitigateThreat}
-          isSubmitting={isSubmitting}
-          mitigatingId={mitigatingId}
-        />
+        <SuperadminSecurityThreatsSectionBoundary title="Threat detections panel could not be displayed.">
+          <SuperadminSecurityThreatsOperationsPanels
+            failedLogins={securityRows}
+            total={total}
+            page={page}
+            limit={limit}
+            totalPages={totalPages}
+            searchQuery={searchQuery}
+            severityFilter={severityFilter}
+            statusFilter={statusFilter}
+            onSearchChange={handleSearchChange}
+            onSeverityFilterChange={handleSeverityFilterChange}
+            onStatusFilterChange={handleStatusFilterChange}
+            onPageChange={setPage}
+            onPageSizeChange={handlePageSizeChange}
+            onResetFilters={handleResetFilters}
+            handleExportLogs={handleExportLogs}
+            onRefresh={refetch}
+            onReportThreat={handleReportThreat}
+            onMitigateThreat={handleMitigateThreat}
+            isSubmitting={isSubmitting}
+            mitigatingId={mitigatingId}
+          />
+        </SuperadminSecurityThreatsSectionBoundary>
       </div>
     </section>
   );

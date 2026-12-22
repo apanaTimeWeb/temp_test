@@ -1,1 +1,11 @@
-{}
+{
+  "messages": {
+    "jobsListed": "Export jobs safaltapoorvak fetch ho gaye.",
+    "overviewRetrieved": "Export overview metrics safaltapoorvak fetch ho gaye.",
+    "tenantsListed": "Tenant libraries safaltapoorvak fetch ho gayi.",
+    "branchesListed": "Tenant branches safaltapoorvak fetch ho gayi.",
+    "jobQueued": "Export job safaltapoorvak queue ho gaya.",
+    "jobCancelled": "Export job safaltapoorvak cancel ho gaya.",
+    "artifactReady": "Verified export artifact metadata fetch ho gaya."
+  }
+}

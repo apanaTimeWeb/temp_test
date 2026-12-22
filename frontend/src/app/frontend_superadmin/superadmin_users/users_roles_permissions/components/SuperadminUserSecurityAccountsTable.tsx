@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Accessible semantic table for Admin, Manager and Staff account security and live session controls.
 import { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminUsersRolesPagination from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUsersRolesPagination';
 import { Lock, Unlock, KeyRound, Laptop, Clock, ShieldCheck } from 'lucide-react';
 import type { UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 
@@ -153,8 +153,8 @@ export default function SuperadminUserSecurityAccountsTable({
                   <td className="py-3 px-4 whitespace-nowrap">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                       user.isLocked
-                        ? 'bg-danger-bg text-danger-text border border-danger'
-                        : 'bg-success-bg text-success-text border border-success'
+                        ? 'bg-danger-bg text-danger-text border border-danger-border'
+                        : 'bg-success-bg text-success-text border border-success-border'
                     }`}>
                       {user.isLocked ? <Lock size={10} /> : <Unlock size={10} />}
                       {user.isLocked ? 'LOCKED' : 'ACTIVE'}
@@ -200,8 +200,8 @@ export default function SuperadminUserSecurityAccountsTable({
                         onClick={() => onToggleLock(user.id)}
                         className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border motion-safe:transition-all cursor-pointer shrink-0 ${
                           user.isLocked
-                            ? 'border-success bg-success-bg text-success-text hover:bg-success-bg'
-                            : 'border-danger bg-danger-bg text-danger-text hover:bg-surface-hover'
+                            ? 'border-success-border bg-success-bg text-success-text hover:bg-success-bg'
+                            : 'border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover'
                         }`}
                         title={user.isLocked ? 'Unlock Account' : 'Lock Account'}
                       >
@@ -211,7 +211,7 @@ export default function SuperadminUserSecurityAccountsTable({
                       <button
                         type="button"
                         onClick={() => onTriggerPasswordReset(user.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-info-bg font-semibold cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-info-bg font-semibold cursor-pointer shrink-0"
                         title="Dispatch Password Reset Link"
                       >
                         <span>Reset PWD</span>
@@ -224,7 +224,7 @@ export default function SuperadminUserSecurityAccountsTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminUsersRolesPagination
         page={page}
         pageSize={pageSize}
         totalItems={totalItems}

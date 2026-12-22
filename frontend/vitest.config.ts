@@ -9,11 +9,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     include: [
-      'src/app/public_auth/**/*.{test,spec}.{ts,tsx}',
+      'src/app/frontend_public_auth/**/*.{test,spec}.{ts,tsx}',
       'src/app/frontend_manager/**/*.{test,spec}.{ts,tsx}',
       'src/app/frontend_admin/**/*.{test,spec}.{ts,tsx}',
       'src/app/frontend_superadmin/**/*.{test,spec}.{ts,tsx}',
       'src/components/**/*.{test,spec}.{ts,tsx}',
+      'src/lib/**/*.{test,spec}.{ts,tsx}',
     ],
   },
   resolve: {

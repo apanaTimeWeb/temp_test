@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_fines_payments": {}
+    "manager_finance_fines_payments": {
+      "MANAGER.FINES.VALIDATION_FAILED": "Fine request validation failed.",
+      "MANAGER.FINES.FORBIDDEN": "Cross-branch access is not allowed.",
+      "MANAGER.FINES.CONFLICT": "Fine is already settled or has no payable balance.",
+      "MANAGER.FINES.NOT_FOUND": "Requested fine or branch record was not found.",
+      "MANAGER.FINES.DATABASE_UNAVAILABLE": "Database service is currently unavailable.",
+      "MANAGER.FINES.TRANSACTION_FAILED": "Unable to complete fine operation."
+    }
   }
 }

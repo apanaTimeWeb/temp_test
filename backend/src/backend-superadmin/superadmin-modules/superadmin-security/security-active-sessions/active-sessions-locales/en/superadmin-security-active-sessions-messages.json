@@ -1,1 +1,8 @@
-{}
+{
+  "messages": {
+    "listSuccess": "Active sessions retrieved successfully.",
+    "revokeSuccess": "Active session revoked successfully.",
+    "revokeAllSuccess": "All active sessions revoked successfully.",
+    "emptyList": "No active sessions matched the current filter."
+  }
+}

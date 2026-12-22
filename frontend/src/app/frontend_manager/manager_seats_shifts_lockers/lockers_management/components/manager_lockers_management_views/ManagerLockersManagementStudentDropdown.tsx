@@ -11,21 +11,6 @@ export interface LockerAssignableStudent {
   plan: string;
 }
 
-export const LOCKER_ASSIGNABLE_STUDENTS: LockerAssignableStudent[] = [
-  { name: 'Aarav Sharma', smartId: 'LIB-101', exam: 'UPSC CSE', plan: 'Full Day' },
-  { name: 'Ananya Patel', smartId: 'LIB-102', exam: 'NEET Pre-Med', plan: 'Morning Shift' },
-  { name: 'Rohan Verma', smartId: 'LIB-103', exam: 'JEE Advanced', plan: 'Evening Shift' },
-  { name: 'Priya Singh', smartId: 'LIB-104', exam: 'CA Finalist', plan: 'Full Day' },
-  { name: 'Rahul Gupta', smartId: 'LIB-105', exam: 'GATE CS', plan: 'Morning Shift' },
-  { name: 'Sneha Joshi', smartId: 'LIB-106', exam: 'SSC CGL', plan: 'Evening Shift' },
-  { name: 'Vikram Malhotra', smartId: 'LIB-107', exam: 'State PSC', plan: 'Full Day' },
-  { name: 'Neha Choudhary', smartId: 'LIB-108', exam: 'CLAT Pre-Law', plan: 'Morning Shift' },
-  { name: 'Aditya Nair', smartId: 'LIB-109', exam: 'CAT / MBA', plan: 'Evening Shift' },
-  { name: 'Kavita Reddy', smartId: 'LIB-110', exam: 'Banking PO', plan: 'Full Day' },
-  { name: 'Manish Tiwari', smartId: 'LIB-111', exam: 'UPSC CSE', plan: 'Morning Shift' },
-  { name: 'Pooja Deshmukh', smartId: 'LIB-112', exam: 'CDS / NDA', plan: 'Full Day' },
-];
-
 interface ManagerLockersManagementStudentDropdownProps {
   selectedStudent: LockerAssignableStudent | null;
   onSelectStudent: (student: LockerAssignableStudent | null) => void;
@@ -35,7 +20,7 @@ interface ManagerLockersManagementStudentDropdownProps {
 export function ManagerLockersManagementStudentDropdown({
   selectedStudent,
   onSelectStudent,
-  students,
+  students = [],
 }: ManagerLockersManagementStudentDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -51,8 +36,7 @@ export function ManagerLockersManagementStudentDropdown({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const candidatePool = students !== undefined ? students : LOCKER_ASSIGNABLE_STUDENTS;
-  const filteredStudents = candidatePool.filter(
+  const filteredStudents = students.filter(
     (s) =>
       s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.smartId.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -115,8 +99,8 @@ export function ManagerLockersManagementStudentDropdown({
         </div>
 
         {isOpen && (
-          <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-card shadow-2xl p-1.5 space-y-1 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95">
-            <div className="px-2.5 py-1 text-micro font-semibold uppercase tracking-wider text-text-secondary flex items-center justify-between border-b border-border pb-1 mb-1">
+          <div className="absolute z-40 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-card shadow-2xl p-1.5 space-y-1 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95">
+            <div className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center justify-between border-b border-border pb-1 mb-1">
               <span>Student Directory</span>
               <span>{filteredStudents.length} Students</span>
             </div>
@@ -151,13 +135,13 @@ export function ManagerLockersManagementStudentDropdown({
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-text-primary truncate">{student.name}</p>
-                        <p className="text-micro text-text-secondary font-mono truncate">
+                        <p className="text-xs text-text-secondary font-mono truncate">
                           {student.smartId} · {student.exam}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-surface text-text-secondary border border-border">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface text-text-secondary border border-border">
                         {student.plan}
                       </span>
                       {isSelected && (
@@ -183,11 +167,11 @@ export function ManagerLockersManagementStudentDropdown({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-text-primary">{selectedStudent.name}</span>
-                <span className="text-micro font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-text-primary">
+                <span className="text-xs font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-text-primary">
                   {selectedStudent.smartId}
                 </span>
               </div>
-              <p className="text-micro text-text-secondary mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Target Exam: {selectedStudent.exam} · Plan: {selectedStudent.plan}
               </p>
             </div>

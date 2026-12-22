@@ -1,52 +1,56 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager daily cash settlements (admin_daily_settlements).
-// FLOW: ManagerAccountingDailySettlementService -> ManagerAccountingDailySettlementRepository -> PostgreSQL (admin_daily_settlements)
+// RESPONSIBILITY: Parameterized SQL write repository for manager daily cash settlements, audit logs, and outbox events (Rules 7, 8A.1, 30, 41, 95).
+// FLOW: ManagerAccountingDailySettlementService -> ManagerAccountingDailySettlementRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerAccountingDailySettlementNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.js';
+import {
+  MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY,
+  ManagerDailySettlementStatus,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-constants/manager-accounting-daily-settlement.constants.js';
+import {
+  ManagerAccountingDailySettlementConflictException,
+  ManagerAccountingDailySettlementNotFoundException,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.js';
 import { ManagerAccountingDailySettlementRepositoryBase } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type {
-  ManagerDailySettlementDomain,
-  ManagerDailySettlementKpisDomain,
-} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
-import type {
-  ManagerDailySettlementQueryDto,
-  SettleManagerShiftDto,
-} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
+import type { ManagerDailySettlementDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
+import type { SettleManagerShiftDto } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
+import type { ManagerDailySettlementPersistResult } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-types/manager-accounting-daily-settlement.types.js';
 
 /**
- * [Scope: TENANT_DB] manager-accounting-daily-settlement.repository implementation.
+ * [Scope: TENANT_DB] Transactional write repository for admin_daily_settlements (owner: admin-accounting), audit_logs, and outbox_events.
  */
 @Injectable()
 export class ManagerAccountingDailySettlementRepository extends ManagerAccountingDailySettlementRepositoryBase {
-
+  /**
+   * Persists a shift settlement inside an active transaction using advisory lock, FOR UPDATE, BigInt math, and APPROVED guard.
+   */
   async settleShift(
     manager: EntityManager,
     libraryId: string,
+    branchId: string,
+    actorId: string,
     shiftName: string,
     dto: SettleManagerShiftDto,
-  ): Promise<ManagerDailySettlementDomain> {
-    const settlementDate = dto.settlementDate ? dto.settlementDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    let branchId = dto.branchId;
-    if (!branchId) {
-      const branchRows = (await manager.query(
-        `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
-        [libraryId],
-      )) as Array<{ id: string }>;
-      branchId = branchRows[0]?.id;
-    }
-    if (!branchId) {
-      throw new ManagerAccountingDailySettlementNotFoundException('No active branch found for daily settlement.');
-    }
+  ): Promise<ManagerDailySettlementPersistResult> {
+    const settlementDate = dto.settlementDate
+      ? dto.settlementDate.slice(0, 10)
+      : await this.resolveTenantBusinessDate(manager, libraryId);
     const kpis = await this.getKpis(manager, libraryId, { branchId, date: settlementDate });
-    const opening = dto.openingCashMinor ?? 0;
-    const expectedClosing = opening + kpis.totalCashCollectedMinor - kpis.totalExpensesMinor;
-    const diff = dto.actualHandoverCashMinor - expectedClosing;
-    const status = diff === 0 ? 'PENDING_APPROVAL' : 'DISCREPANCY_FLAGGED';
+    const opening = BigInt(dto.openingCashMinor ?? 0);
+    const cashCollected = BigInt(kpis.totalCashCollectedMinor);
+    const upiCollected = BigInt(kpis.totalUpiCollectedMinor);
+    const expensesPaid = BigInt(kpis.totalExpensesMinor);
+    const expectedClosing = opening + cashCollected - expensesPaid;
+    const actualHandover = BigInt(dto.actualHandoverCashMinor);
+    const diff = actualHandover - expectedClosing;
+    const status =
+      diff === 0n
+        ? ManagerDailySettlementStatus.PENDING_APPROVAL
+        : ManagerDailySettlementStatus.DISCREPANCY_FLAGGED;
 
     await manager.query(
       `SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2 || ':' || $3 || ':' || LOWER($4)))`,
@@ -54,19 +58,28 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
     );
 
     const existing = (await manager.query(
-      `SELECT id FROM public.admin_daily_settlements
+      `SELECT id::text AS id, status::text AS status
+         FROM public.admin_daily_settlements
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
           AND LOWER(shift_name) = LOWER($4) AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, branchId, settlementDate, shiftName],
-    )) as Array<{ id: string }>;
+    )) as Array<{ id: string; status: string }>;
+
+    const current = existing[0];
+    if (current && current.status === ManagerDailySettlementStatus.APPROVED) {
+      throw new ManagerAccountingDailySettlementConflictException(
+        true,
+        'Approved daily settlement cannot be overwritten.',
+      );
+    }
 
     let id: string;
-    if (existing[0]) {
-      id = existing[0].id;
+    if (current) {
+      id = current.id;
       await manager.query(
         `UPDATE public.admin_daily_settlements
-            SET manager_id = COALESCE($3::uuid, manager_id),
+            SET manager_id = $3::uuid,
                 manager_name = COALESCE($4, manager_name),
                 opening_cash_minor = $5::bigint,
                 cash_collected_minor = $6::bigint,
@@ -78,25 +91,28 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
                 bank_deposit_slip_url = COALESCE($12, bank_deposit_slip_url),
                 bank_reference_number = COALESCE($13, bank_reference_number),
                 manager_notes = COALESCE($14, manager_notes),
-                status = $15,
+                status = $15::public.admin_daily_settlements_status_enum,
+                revision = revision + 1,
                 updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $16::uuid
+            AND status <> 'APPROVED' AND deleted_at IS NULL`,
         [
           libraryId,
           id,
-          dto.managerId ?? null,
-          dto.managerName?.trim() ?? null,
-          opening,
-          kpis.totalCashCollectedMinor,
-          kpis.totalUpiCollectedMinor,
-          kpis.totalExpensesMinor,
-          expectedClosing,
-          dto.actualHandoverCashMinor,
-          diff,
-          dto.bankDepositSlipUrl?.trim() ?? null,
-          dto.bankReferenceNumber?.trim() ?? null,
-          dto.managerNotes?.trim() ?? null,
+          actorId,
+          dto.managerName?.trim() || null,
+          opening.toString(),
+          cashCollected.toString(),
+          upiCollected.toString(),
+          expensesPaid.toString(),
+          expectedClosing.toString(),
+          actualHandover.toString(),
+          diff.toString(),
+          dto.bankDepositSlipUrl?.trim() || null,
+          dto.bankReferenceNumber?.trim() || null,
+          dto.managerNotes?.trim() || null,
           status,
+          branchId,
         ],
       );
     } else {
@@ -106,12 +122,12 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
           id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name,
           opening_cash_minor, cash_collected_minor, upi_collected_minor, expenses_paid_minor,
           expected_closing_cash_minor, actual_handover_cash_minor, difference_minor, currency,
-          bank_deposit_slip_url, bank_reference_number, manager_notes, status
+          bank_deposit_slip_url, bank_reference_number, manager_notes, status, revision
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6::uuid, $7,
           $8::bigint, $9::bigint, $10::bigint, $11::bigint,
-          $12::bigint, $13::bigint, $14::bigint, 'INR',
-          $15, $16, $17, $18
+          $12::bigint, $13::bigint, $14::bigint, $15,
+          $16, $17, $18, $19::public.admin_daily_settlements_status_enum, 0
         )`,
         [
           id,
@@ -119,35 +135,37 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
           branchId,
           settlementDate,
           shiftName.trim(),
-          dto.managerId ?? null,
+          actorId,
           dto.managerName?.trim() || 'Branch Manager',
-          opening,
-          kpis.totalCashCollectedMinor,
-          kpis.totalUpiCollectedMinor,
-          kpis.totalExpensesMinor,
-          expectedClosing,
-          dto.actualHandoverCashMinor,
-          diff,
-          dto.bankDepositSlipUrl?.trim() ?? null,
-          dto.bankReferenceNumber?.trim() ?? null,
-          dto.managerNotes?.trim() ?? null,
+          opening.toString(),
+          cashCollected.toString(),
+          upiCollected.toString(),
+          expensesPaid.toString(),
+          expectedClosing.toString(),
+          actualHandover.toString(),
+          diff.toString(),
+          MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY,
+          dto.bankDepositSlipUrl?.trim() || null,
+          dto.bankReferenceNumber?.trim() || null,
+          dto.managerNotes?.trim() || null,
           status,
         ],
       );
     }
 
-    const saved = await this.repositoryGetById(manager, libraryId, id);
-    return saved;
+    const settlement = await this.reloadSettlementOrThrow(manager, libraryId, id, branchId);
+    return { settlement, previousStatus: current?.status ?? null, isUpdate: Boolean(current) };
   }
 
-  private async repositoryGetById(
+  private async reloadSettlementOrThrow(
     manager: EntityManager,
     libraryId: string,
     id: string,
+    branchId: string,
   ): Promise<ManagerDailySettlementDomain> {
-    const saved = await this.getSettlementById(manager, libraryId, id);
+    const saved = await this.getSettlementById(manager, libraryId, id, branchId);
     if (!saved) {
-      throw new ManagerAccountingDailySettlementNotFoundException(`Settlement ${id} could not be reloaded after persistence.`);
+      throw new ManagerAccountingDailySettlementNotFoundException(`Settlement ${id} could not be reloaded.`);
     }
     return saved;
   }

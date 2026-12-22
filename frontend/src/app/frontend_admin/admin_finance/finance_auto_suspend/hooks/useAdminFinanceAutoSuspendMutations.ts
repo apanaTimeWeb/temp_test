@@ -1,21 +1,25 @@
 'use client';
 // DATA FLOW: useAdminFinanceAutoSuspendData -> useAdminFinanceAutoSuspendMutations -> admin_finance_auto_suspend.api -> backend.
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
-import { toast } from 'sonner';
 import {
   executeAdminAutoSuspend,
   restoreAdminSuspendedMember,
   upsertAdminAutoSuspendRules,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
-import { ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.query_keys';
+import {
+  ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS,
+  type AdminFinanceAutoSuspendQueryScope,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.query_keys';
 import type { AdminFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
+import { resolveAdminFinanceAutoSuspendErrorMessage } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/resolveAdminFinanceAutoSuspendErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
+import { toast } from '@/lib/toast';
 
 interface AutoSuspendMutationArgs {
-  scope: { branchId: string };
+  scope: AdminFinanceAutoSuspendQueryScope;
   selectedBranchId: string | undefined;
   fallbackBranchId: string | undefined;
   daysBeforeSuspend: number;
@@ -41,19 +45,24 @@ export function useAdminFinanceAutoSuspendMutations({
   const graceKeyRef = useRef<{ cacheKey: string; key: string } | null>(null);
   const executeKeyRef = useRef<{ branchId: string; key: string } | null>(null);
 
+  const resolveError = (err: unknown, generic: string) =>
+    resolveAdminFinanceAutoSuspendErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic });
+
+  const invalidateAll = () => {
+    void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.suspendedMembers(scope) });
+    void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules(scope) });
+  };
+
   const restoreMutation = useMutation({
     mutationFn: ({ memberUuid, idempotencyKey }: { memberUuid: string; idempotencyKey: string; student: AdminFinanceAutoSuspendSuspendedStudent }) =>
       restoreAdminSuspendedMember(memberUuid, idempotencyKey),
     onSuccess: (_data, variables) => {
       restoreKeyRef.current = null;
       onManualRestore();
-      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.suspendedMembers(scope) });
-      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules(scope) });
+      invalidateAll();
       toast.success(t('STUDENT_RESTORED_SUCCESS', { name: variables.student.studentName, smartId: variables.student.smartId }), { id: 'admin-auto-suspend-restore' });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('RESTORE_FAILED'), { id: 'admin-auto-suspend-restore-error' });
-    },
+    onError: (err) => toast.error(resolveError(err, t('RESTORE_FAILED')), { id: 'admin-auto-suspend-restore-error' }),
   });
 
   const graceMutation = useMutation({
@@ -73,9 +82,7 @@ export function useAdminFinanceAutoSuspendMutations({
       void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules(scope) });
       toast.success(t('GRACE_UPDATED_SUCCESS', { days: variables.nextDays }), { id: 'admin-auto-suspend-rule-save' });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('GRACE_UPDATE_FAILED'), { id: 'admin-auto-suspend-rule-error' });
-    },
+    onError: (err) => toast.error(resolveError(err, t('GRACE_UPDATE_FAILED')), { id: 'admin-auto-suspend-rule-error' }),
   });
 
   const executeMutation = useMutation({
@@ -83,16 +90,16 @@ export function useAdminFinanceAutoSuspendMutations({
       executeAdminAutoSuspend(branchId, idempotencyKey),
     onSuccess: () => {
       executeKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.suspendedMembers(scope) });
-      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules(scope) });
+      invalidateAll();
       toast.success(t('RUN_SUCCESS'), { id: 'admin-auto-suspend-run-success' });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('RUN_FAILED'), { id: 'admin-auto-suspend-run-error' });
-    },
+    onError: (err) => toast.error(resolveError(err, t('RUN_FAILED')), { id: 'admin-auto-suspend-run-error' }),
   });
 
+  const isMutating = restoreMutation.isPending || graceMutation.isPending || executeMutation.isPending;
+
   const handleRestoreStudent = (student: AdminFinanceAutoSuspendSuspendedStudent) => {
+    if (isMutating) return;
     const memberUuid = memberUuidMap[student.id];
     if (!memberUuid) {
       toast.error(t('RESTORE_ID_MISSING'), { id: 'admin-auto-suspend-restore-error' });
@@ -106,18 +113,20 @@ export function useAdminFinanceAutoSuspendMutations({
     selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? selectedBranchId : fallbackBranchId;
 
   const handleToggleGraceDays = () => {
+    if (isMutating) return;
     const nextDays = daysBeforeSuspend === 7 ? 3 : 7;
     const targetBranchId = resolveTargetBranchId();
     if (!targetBranchId) {
       toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-rule-error' });
       return;
     }
-    const cacheKey = `${targetBranchId}:${nextDays}`;
+    const cacheKey = `${targetBranchId}:${nextDays}:${maxConsecutiveAbsentDays ?? ''}:${releaseSeatOnSuspend ?? ''}`;
     if (graceKeyRef.current?.cacheKey !== cacheKey) graceKeyRef.current = { cacheKey, key: createIdempotencyKey() };
     graceMutation.mutate({ branchId: targetBranchId, nextDays, idempotencyKey: graceKeyRef.current.key });
   };
 
   const handleRunAutoSuspend = () => {
+    if (isMutating) return;
     const targetBranchId = resolveTargetBranchId();
     if (!targetBranchId) {
       toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-run-error' });
@@ -131,6 +140,6 @@ export function useAdminFinanceAutoSuspendMutations({
     handleRestoreStudent,
     handleToggleGraceDays,
     handleRunAutoSuspend,
-    isMutating: restoreMutation.isPending || graceMutation.isPending || executeMutation.isPending,
+    isMutating,
   };
 }

@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & command controllers for member directory (Rule 48).
+// RESPONSIBILITY: Command controller for member enrollment, updates, waivers, and soft-deletion (Rule 48).
 // FLOW: HTTP request -> AdminMembersDirectoryCommandController -> AdminMembersDirectoryService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -11,18 +11,11 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_MEMBERS_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
-import {
-  AdminMembersDirectoryCreateDto,
-  AdminMembersDirectoryGrantWaiverDto,
-  AdminMembersDirectoryUpdateDto,
-} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
+import { AdminMembersDirectoryCreateDto, AdminMembersDirectoryGrantWaiverDto, AdminMembersDirectoryUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
 import { AdminMembersDirectoryService } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-services/admin-members-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminMembersDirectoryDomain,
-  AdminMemberWaiverDomain,
-} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+import type { AdminMembersDirectoryDomain, AdminMemberWaiverDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 @ApiTags('Admin Members - Directory')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -33,11 +26,15 @@ export class AdminMembersDirectoryCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Member enrolled' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or date range' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate email or unavailable resource' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Enroll a new library member' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   createMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
@@ -45,56 +42,67 @@ export class AdminMembersDirectoryCommandController {
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createMember(libraryId, payload);
-  }
-
-  @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
-  @Patch(':id')
-  @HttpCode(HttpStatus.OK)
-  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
-  @ApiOperation({ summary: 'Update member profile or seat/shift/locker' })
-  @ApiHeader({ name: 'x-library-id', required: true })
-  @ApiParam({ name: 'id', format: 'uuid' })
-  updateMember(
-    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
-    @Body() body: AdminMembersDirectoryUpdateDto,
-  ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    return this.service.updateMember(libraryId, id, body, tenantContext?.branchId);
+    return this.service.createMember(libraryId, payload, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member updated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Member not found' })
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Update member profile or seat/shift/locker' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  updateMember(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AdminMembersDirectoryUpdateDto,
+  ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+    return this.service.updateMember(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Waiver granted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid waiver payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Member not found' })
   @Post(':id/waivers')
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Grant a fee waiver or concession for a member' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   grantWaiver(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminMembersDirectoryGrantWaiverDto,
   ): Promise<ApiSuccess<AdminMemberWaiverDomain>> {
-    return this.service.grantWaiver(libraryId, id, body, tenantContext?.branchId);
+    return this.service.grantWaiver(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member soft-deleted' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Member not found' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a member' })
-  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteMember(libraryId, id, tenantContext?.branchId);
+    return this.service.deleteMember(libraryId, id, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

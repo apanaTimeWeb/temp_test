@@ -3,7 +3,7 @@
 
 import { Module } from '@nestjs/common';
 
-import { AuthSignInModule } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/auth-sign-in.module.js';
+import { AuthSignInModule } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in.module.js';
 
 /**
  * Domain aggregator module for auth-sign-in.

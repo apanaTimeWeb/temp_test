@@ -4,52 +4,30 @@
 import { Injectable, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-import {
-  SuperadminSecurityOverviewReadRepository,
-  type SecurityOverviewAuditMeta,
-  type SecurityOverviewPosture,
-} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-repositories/superadmin-security-overview-read.repository.js';
+import { SUPERADMIN_SECURITY_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-constants/superadmin-security-overview-constants.js';
+import { SuperadminSecurityOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-repositories/superadmin-security-overview-read.repository.js';
+import type {
+  SecurityOverviewActorContext,
+  SecurityOverviewAdminAccount,
+  SecurityOverviewAuditMeta,
+  SecurityOverviewEnvelope,
+  SecurityOverviewImpersonationInput,
+  SecurityOverviewImpersonationResult,
+  SecurityOverviewIsolationProbeInput,
+  SecurityOverviewIsolationProbeResult,
+  SecurityOverviewLibraryOption,
+  SecurityOverviewPosture,
+  SecurityOverviewRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-types/superadmin-security-overview-types.js';
 
-export type { SecurityOverviewAuditMeta, SecurityOverviewPosture };
+export type {
+  SecurityOverviewActorContext,
+  SecurityOverviewAuditMeta,
+  SecurityOverviewPosture,
+  SecurityOverviewRepositoryPort,
+};
 
-export interface SecurityOverviewActorContext {
-  readonly actorId: string;
-  readonly roleId: string;
-  readonly permissions: readonly string[];
-  readonly requestId?: string;
-  readonly ipAddress?: string;
-}
-
-export interface SecurityOverviewRepositoryPort {
-  getPostureAsync(): Promise<SecurityOverviewPosture>;
-  listLibrariesAsync(): Promise<
-    ReadonlyArray<{ id: string; code: string; name: string; status: string }>
-  >;
-  runIsolationProbeAsync(
-    input: { sourceLibraryId: string; targetLibraryId: string; endpoint: string },
-    auditMeta?: SecurityOverviewAuditMeta,
-  ): Promise<{
-    status: number;
-    code: string;
-    message: string;
-    blocked: boolean;
-    timestamp: string;
-  }>;
-  listAdminAccountsAsync(): Promise<
-    ReadonlyArray<{ id: string; email: string; name: string; role: string; branch: string }>
-  >;
-  startImpersonationSessionAsync(
-    auditMeta: SecurityOverviewAuditMeta,
-    input: { targetEmail: string; durationMinutes: number; readOnly: boolean; reason: string },
-  ): Promise<{
-    sessionId: string;
-    targetEmail: string;
-    durationMinutes: number;
-    readOnly: boolean;
-    expiresAt: string;
-    loggedAt: string;
-  }>;
-}
+const { PERMISSIONS } = SUPERADMIN_SECURITY_OVERVIEW_CONSTANTS;
 
 @Injectable()
 export class SuperadminSecurityOverviewService {
@@ -71,15 +49,17 @@ export class SuperadminSecurityOverviewService {
    * @description Computes real security overview posture from authoritative security tables.
    */
   async getPosture(actor: SecurityOverviewActorContext): Promise<SecurityOverviewPosture> {
-    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.OVERVIEW.FORBIDDEN');
     return this.repo.getPostureAsync();
   }
 
   /**
    * @description Lists active registered library tenants for tenant isolation probe selection.
    */
-  async listLibraries(actor: SecurityOverviewActorContext) {
-    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+  async listLibraries(
+    actor: SecurityOverviewActorContext,
+  ): Promise<SecurityOverviewEnvelope<ReadonlyArray<SecurityOverviewLibraryOption>>> {
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.OVERVIEW.FORBIDDEN');
     const data = await this.repo.listLibrariesAsync();
     return { success: true, data, message: 'OK' };
   }
@@ -89,9 +69,9 @@ export class SuperadminSecurityOverviewService {
    */
   async runIsolationProbe(
     actor: SecurityOverviewActorContext,
-    input: { sourceLibraryId: string; targetLibraryId: string; endpoint: string },
-  ) {
-    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    input: SecurityOverviewIsolationProbeInput,
+  ): Promise<SecurityOverviewEnvelope<SecurityOverviewIsolationProbeResult>> {
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.OVERVIEW.FORBIDDEN');
     const data = await this.repo.runIsolationProbeAsync(input, this.toAuditMeta(actor));
     return { success: true, data, message: data.message };
   }
@@ -99,8 +79,10 @@ export class SuperadminSecurityOverviewService {
   /**
    * @description Lists active directory admin/manager accounts for audited impersonation governance.
    */
-  async listAdminAccounts(actor: SecurityOverviewActorContext) {
-    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+  async listAdminAccounts(
+    actor: SecurityOverviewActorContext,
+  ): Promise<SecurityOverviewEnvelope<ReadonlyArray<SecurityOverviewAdminAccount>>> {
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.OVERVIEW.FORBIDDEN');
     const data = await this.repo.listAdminAccountsAsync();
     return { success: true, data, message: 'OK' };
   }
@@ -110,9 +92,9 @@ export class SuperadminSecurityOverviewService {
    */
   async startImpersonationSession(
     actor: SecurityOverviewActorContext,
-    input: { targetEmail: string; durationMinutes: number; readOnly: boolean; reason: string },
-  ) {
-    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    input: SecurityOverviewImpersonationInput,
+  ): Promise<SecurityOverviewEnvelope<SecurityOverviewImpersonationResult>> {
+    assertSuperadminActor(actor, PERMISSIONS.VIEW, 'SECURITY.OVERVIEW.FORBIDDEN');
     const data = await this.repo.startImpersonationSessionAsync(this.toAuditMeta(actor), input);
     return {
       success: true,

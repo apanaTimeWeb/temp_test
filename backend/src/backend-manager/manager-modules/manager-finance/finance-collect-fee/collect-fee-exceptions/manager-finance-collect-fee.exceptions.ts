@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Typed exceptions for manager fee collection.
-// FLOW: ManagerFinanceCollectFeeRepository | ManagerFinanceCollectFeeService -> ManagerFinanceCollectFeeValidationException -> HTTP error mapping
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -20,6 +20,21 @@ export class ManagerFinanceCollectFeeValidationException extends HttpException {
   }
 }
 
+export class ManagerFinanceCollectFeeForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_COLLECT_FEE_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_COLLECT_FEE_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_COLLECT_FEE_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_COLLECT_FEE_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class ManagerFinanceCollectFeeNotFoundException extends HttpException {
   readonly errorCode = MANAGER_COLLECT_FEE_ERRORS.NOT_FOUND.errorCode;
 
@@ -31,6 +46,21 @@ export class ManagerFinanceCollectFeeNotFoundException extends HttpException {
         message: detail ?? MANAGER_COLLECT_FEE_ERRORS.NOT_FOUND.messageKey,
       },
       HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerFinanceCollectFeeConflictException extends HttpException {
+  readonly errorCode = MANAGER_COLLECT_FEE_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_COLLECT_FEE_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_COLLECT_FEE_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_COLLECT_FEE_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

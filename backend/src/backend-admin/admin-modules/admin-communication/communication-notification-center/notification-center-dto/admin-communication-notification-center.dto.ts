@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for notification center.
-// FLOW: AdminCommunicationNotificationCenterCommandController | AdminCommunicationNotificationCenterQueryController | AdminCommunicationNotificationCenterService -> AdminCommunicationNotificationCreateDto
+// RESPONSIBILITY: Validated DTOs with strict boolean/format enums and Swagger metadata for notification center.
+// FLOW: controllers | service -> admin-communication-notification-center.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -16,17 +16,17 @@ export class AdminCommunicationNotificationCreateDto {
   @IsUUID()
   branchId!: string;
 
-  @ApiProperty({ example: 'Fee Payment Overdue Alert' })
+  @ApiProperty({ example: 'Fee Payment Overdue Alert', maxLength: 160 })
   @IsString()
   @MaxLength(160)
   title!: string;
 
-  @ApiProperty({ example: '3 members have overdue monthly renewals.' })
+  @ApiProperty({ example: '3 members have overdue monthly renewals.', maxLength: 4000 })
   @IsString()
   @MaxLength(4000)
   message!: string;
 
-  @ApiPropertyOptional({ example: 'Finance' })
+  @ApiPropertyOptional({ example: 'Finance', maxLength: 64 })
   @IsOptional()
   @IsString()
   @MaxLength(64)
@@ -37,13 +37,13 @@ export class AdminCommunicationNotificationCreateDto {
   @IsIn(ADMIN_NOTIFICATION_PRIORITY_VALUES)
   priority?: AdminNotificationPriorityType;
 
-  @ApiPropertyOptional({ example: '💰' })
+  @ApiPropertyOptional({ example: 'bell', maxLength: 16 })
   @IsOptional()
   @IsString()
   @MaxLength(16)
   icon?: string;
 
-  @ApiPropertyOptional({ example: '/admin/admin_finance/finance_payments' })
+  @ApiPropertyOptional({ example: '/admin/admin_finance/finance_payments', maxLength: 255 })
   @IsOptional()
   @IsString()
   @MaxLength(255)
@@ -56,7 +56,7 @@ export class AdminCommunicationNotificationCenterListQueryDto extends Pagination
   @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ example: 'Finance' })
+  @ApiPropertyOptional({ example: 'Finance', maxLength: 64 })
   @IsOptional()
   @IsString()
   @MaxLength(64)
@@ -72,20 +72,26 @@ export class AdminCommunicationNotificationCenterListQueryDto extends Pagination
   @IsIn(['true', 'false'])
   highOnly?: 'true' | 'false';
 
-  @ApiPropertyOptional({ example: 'true' })
+  @ApiPropertyOptional({ enum: ['true', 'false'] })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  unreadOnly?: string;
+  @IsIn(['true', 'false'])
+  unreadOnly?: 'true' | 'false';
 
-  @ApiPropertyOptional({ example: 'rag' })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  format?: string;
-  @ApiPropertyOptional({ example: '' })
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
+
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
   @MaxLength(120)
   search?: string;
+}
+
+export class AdminNotificationMarkAllReadQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
 }

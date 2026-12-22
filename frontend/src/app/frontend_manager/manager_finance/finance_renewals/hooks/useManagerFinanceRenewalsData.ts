@@ -5,7 +5,10 @@
 import { fetchManagerRenewals, type FetchManagerRenewalsParams } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { MANAGER_FINANCE_RENEWALS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.query_keys';
 import type { RenewalListRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsTypes';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { resolveRenewalsErrorKey, type RenewalsErrorMessageKey } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsFormatting';
+import { logger } from '@/lib/logger';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
@@ -15,8 +18,18 @@ export interface UseManagerFinanceRenewalsDataOptions extends FetchManagerRenewa
   libraryId?: string;
 }
 
+const EMPTY_RENEWALS: RenewalListRecord[] = [];
+
+class RenewalsLoadError extends Error {
+  constructor(public readonly code: RenewalsErrorMessageKey) {
+    super(code);
+    this.name = 'RenewalsLoadError';
+  }
+}
+
 /** Manages live renewals list fetching via TanStack Query v5. */
 export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewalsDataOptions = {}) {
+  const tErrors = useTranslations('manager.manager_renewals.errors');
   const queryClient = useQueryClient();
 
   const queryParams = useMemo<FetchManagerRenewalsParams>(
@@ -27,20 +40,18 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
 
   const query = useQuery({
     queryKey: listKey,
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
     queryFn: async (): Promise<RenewalListRecord[]> => {
       const res = await fetchManagerRenewals(queryParams);
       if (!res.success) {
-        const msg = res.message || 'Failed to load renewals';
-        toast.error(msg, { id: 'renewals-load-error' });
-        throw new Error(msg);
+        logger.warn('manager_renewals.list_failed', { statusCode: res.statusCode, errorCode: res.errorCode, requestId: res.requestId });
+        const key = resolveRenewalsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED');
+        toast.error(tErrors(key), { id: 'renewals-load-error' });
+        throw new RenewalsLoadError(key);
       }
       return res.data;
     },
   });
-
-  const renewalsList = query.data ?? [];
 
   const setRenewalsList = useCallback(
     (updater: SetStateAction<RenewalListRecord[]>) => {
@@ -56,12 +67,12 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
   }, [queryClient]);
 
   return {
-    renewalsList,
+    renewalsList: query.data ?? EMPTY_RENEWALS,
     setRenewalsList,
     refreshRenewals,
     refetch: query.refetch,
-    isLoading: query.isLoading,
+    isLoading: query.isPending,
     isFetching: query.isFetching,
-    error: query.error instanceof Error ? query.error.message : null,
+    error: query.error ? tErrors(query.error instanceof RenewalsLoadError ? query.error.code : 'LOAD_FAILED') : null,
   };
 }

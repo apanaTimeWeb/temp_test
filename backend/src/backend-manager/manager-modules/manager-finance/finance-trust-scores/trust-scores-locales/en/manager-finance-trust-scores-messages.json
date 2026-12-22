@@ -1,5 +1,9 @@
 {
   "messages": {
-    "manager_finance_trust_scores": {}
+    "manager_finance_trust_scores": {
+      "MANAGER.TRUST_SCORES.LISTED": "Trust scores loaded successfully.",
+      "MANAGER.TRUST_SCORES.EXPORTED": "Trust scores CSV exported successfully.",
+      "MANAGER.TRUST_SCORES.LOADED": "Member trust score loaded successfully."
+    }
   }
 }

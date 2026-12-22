@@ -5,7 +5,6 @@ export const metadata: Metadata = {
   description: 'Track real-time student check-ins, check-outs, shifts, and attendance registry',
 };
 
-import '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_styles/ManagerAttendanceDailyManager_attendance.css';
-export default function EngagementModuleLayout({ children }: { children: React.ReactNode }) {
-  return <div className="engagement-theme">{children}</div>;
+export default function DailyAttendanceLayout({ children }: { children: React.ReactNode }) {
+  return <div className="bg-page text-text-primary">{children}</div>;
 }

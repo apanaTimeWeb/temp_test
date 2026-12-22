@@ -1,1 +1,5 @@
-{}
+{
+  "INTEGRATIONS.LOGS.FORBIDDEN": "Insufficient integration logs permissions.",
+  "INTEGRATIONS.LOGS.VALIDATION_FAILED": "Invalid integration logs filter.",
+  "INTEGRATIONS.LOGS.INTERNAL_ERROR": "Integration logs query failed."
+}

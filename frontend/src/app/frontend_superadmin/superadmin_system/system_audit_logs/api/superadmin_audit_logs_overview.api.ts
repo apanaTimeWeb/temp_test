@@ -17,6 +17,8 @@ export const SUPERADMINAUDITLOGSOVERVIEW_API_CONTRACT_STATUS = {
 
 export interface FetchSystemAuditLogsParams {
   action?: string;
+  actorId?: string;
+  libraryId?: string;
   search?: string;
   page?: number;
   limit?: number;
@@ -26,11 +28,7 @@ function unwrapEnvelope(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const obj = raw as Record<string, unknown>;
   if ('success' in obj && obj.success === false) {
-    const message =
-      typeof obj.message === 'string' && obj.message.trim()
-        ? obj.message
-        : 'Failed to load system audit logs';
-    throw new Error(message);
+    throw new Error('Failed to load system audit logs');
   }
   if ('data' in obj && obj.data && typeof obj.data === 'object') {
     return obj.data;
@@ -43,6 +41,8 @@ export async function fetchSystemAuditLogs(
 ): Promise<SystemAuditLogsListContract> {
   const qs = new URLSearchParams();
   if (params?.action && params.action !== 'All Actions') qs.set('action', params.action);
+  if (params?.actorId?.trim()) qs.set('actorId', params.actorId.trim());
+  if (params?.libraryId?.trim()) qs.set('libraryId', params.libraryId.trim());
   if (params?.search?.trim()) qs.set('search', params.search.trim());
   if (params?.page) qs.set('page', String(params.page));
   if (params?.limit) qs.set('limit', String(params.limit));

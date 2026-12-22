@@ -3,6 +3,9 @@
 
 import type { SuperadminAnalyticsPlatformReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 
+export const PLATFORM_ACCOUNT_STATUSES = ['ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED'] as const;
+export const PLATFORM_PAYMENT_STATUSES = ['PAID', 'PENDING', 'FAILED', 'OVERDUE'] as const;
+
 export const PLATFORM_REPORTS_DATE_RANGES = [
   { value: 'today', labelKey: 'DATE_RANGE_TODAY' },
   { value: 'last_7_days', labelKey: 'DATE_RANGE_LAST_7_DAYS' },

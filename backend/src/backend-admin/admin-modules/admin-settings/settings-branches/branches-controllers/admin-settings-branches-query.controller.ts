@@ -9,12 +9,12 @@ import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminSettingsBranchesListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches-rag.mapper.js';
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 import {
   AdminSettingsBranchesListQueryDto,
   AdminSettingsBranchResponseDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
+import { mapAdminSettingsBranchesListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches-rag.mapper.js';
 import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,10 +30,10 @@ export class AdminSettingsBranchesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
   @ApiOperation({ summary: 'List branch operational settings for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
   @ApiResponse({ status: HttpStatus.OK, type: [AdminSettingsBranchResponseDto] })
   @ApiQuery({ name: 'branchId', required: false })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listBranches(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -41,9 +41,6 @@ export class AdminSettingsBranchesQueryController {
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
     const res = await this.service.listBranches(libraryId, authorizedBranchId, query);
-    if (query?.format === 'rag') {
-      return mapAdminSettingsBranchesListToRag(res.data);
-    }
-    return res;
+    return query?.format === 'rag' ? mapAdminSettingsBranchesListToRag(res) : res;
   }
 }

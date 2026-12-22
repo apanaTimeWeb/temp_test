@@ -37,29 +37,29 @@ export function ManagerMembersReferralBonusKpis({
   const kpis = [
     {
       id: 'total', status: 'All' as const, label: tManagerUi('total_referrals'), value: records.length, icon: Users,
-      iconColor: 'text-primary', iconBg: 'bg-primary-subtle border border-primary', valueColor: 'text-text-primary',
-      badge: timeHorizonLabel || 'All Time', badgeStyle: 'bg-primary-subtle text-primary border border-primary',
-      subtext: 'All referral records', strokeClass: 'text-primary',
+      iconColor: 'text-primary-text', iconBg: 'bg-primary-subtle border border-primary', valueColor: 'text-text-primary-text',
+      badge: timeHorizonLabel || 'All Time', badgeStyle: 'bg-primary-subtle text-primary-text border border-primary',
+      subtext: 'All referral records', strokeClass: 'text-primary-text',
       unselectedBg: 'mref-kpi-indigo', activeBorder: 'mref-kpi-indigo-active',
-      activeTopBar: 'mref-bar-indigo', activeTag: 'bg-primary-subtle text-primary border border-primary',
+      activeTopBar: 'mref-bar-indigo', activeTag: 'bg-primary-subtle text-primary-text border border-primary',
     },
     {
       id: 'pending', status: 'Pending' as const, label: tManagerUi('pending_approvals'), value: pendingCount, icon: Clock,
-      iconColor: 'text-warning', iconBg: 'bg-warning-bg border border-warning-border',
-      valueColor: pendingCount > 0 ? 'text-warning' : 'text-text-primary',
-      badge: `${pendingCount} Pending`, badgeStyle: 'bg-warning-bg text-warning border border-warning-border',
-      subtext: 'Needs manager review', strokeClass: 'text-warning',
+      iconColor: 'text-warning-text', iconBg: 'bg-warning-bg border border-warning',
+      valueColor: pendingCount > 0 ? 'text-warning-text' : 'text-text-primary-text',
+      badge: `${pendingCount} Pending`, badgeStyle: 'bg-warning-bg text-warning-text border border-warning',
+      subtext: 'Needs manager review', strokeClass: 'text-warning-text',
       unselectedBg: 'mref-kpi-amber', activeBorder: 'mref-kpi-amber-active',
-      activeTopBar: 'mref-bar-amber', activeTag: 'bg-warning-bg text-warning border border-warning-border',
+      activeTopBar: 'mref-bar-amber', activeTag: 'bg-warning-bg text-warning-text border border-warning',
     },
     {
       id: 'credited', status: 'Credited' as const, label: tManagerUi('total_bonus_distributed'),
       value: formatReferralInr(totalBonusAmount), icon: DollarSign,
-      iconColor: 'text-success', iconBg: 'bg-success-bg border border-success-border', valueColor: 'text-success',
-      badge: `${creditedCount} Credited`, badgeStyle: 'bg-success-bg text-success border border-success-border',
-      subtext: 'Successfully disbursed', strokeClass: 'text-success',
+      iconColor: 'text-success-text', iconBg: 'bg-success-bg border border-success', valueColor: 'text-success-text',
+      badge: `${creditedCount} Credited`, badgeStyle: 'bg-success-bg text-success-text border border-success',
+      subtext: 'Successfully disbursed', strokeClass: 'text-success-text',
       unselectedBg: 'mref-kpi-emerald', activeBorder: 'mref-kpi-emerald-active',
-      activeTopBar: 'mref-bar-emerald', activeTag: 'bg-success-bg text-success border border-success-border',
+      activeTopBar: 'mref-bar-emerald', activeTag: 'bg-success-bg text-success-text border border-success',
     },
   ];
 
@@ -85,19 +85,19 @@ export function ManagerMembersReferralBonusKpis({
             </svg>
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-text-primary' : 'text-text-secondary'}`}>{kpi.label}</span>
-                {isSelected && <span className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>Active</span>}
+                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-text-primary-text' : 'text-text-secondary'}`}>{kpi.label}</span>
+                {isSelected && <span className={`text-xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>Active</span>}
               </div>
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-card shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
                 <kpi.icon size={18} />
               </div>
             </div>
             <div className="relative z-10">
               <div className="flex items-baseline justify-between gap-2">
                 <span suppressHydrationWarning className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${kpi.valueColor}`}>{kpi.value}</span>
-                <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>{kpi.badge}</span>
+                <span className={`text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>{kpi.badge}</span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-text-primary font-medium' : 'text-text-secondary'}`}>{kpi.subtext}</p>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-text-primary-text font-medium' : 'text-text-secondary'}`}>{kpi.subtext}</p>
             </div>
           </button>
         );

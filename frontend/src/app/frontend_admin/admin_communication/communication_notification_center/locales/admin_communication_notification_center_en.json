@@ -274,6 +274,8 @@
     "COMPLAINT_DEMO_STATUS_UPDATED": "Complaint status was updated in this local demo session.",
     "COMPLAINT_DEMO_RESOLVED": "Complaint \"{title}\" was marked resolved in this local demo session.",
     "COMPLAINT_ANONYMOUS": "Anonymous",
-    "COMPLAINT_UNKNOWN_STUDENT": "Unspecified student"
+    "COMPLAINT_UNKNOWN_STUDENT": "Unspecified student",
+    "NOTIFICATION_ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "NOTIFICATION_ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }

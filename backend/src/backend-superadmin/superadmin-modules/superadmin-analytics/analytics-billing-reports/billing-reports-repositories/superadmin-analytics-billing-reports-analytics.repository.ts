@@ -1,0 +1,182 @@
+// RESPONSIBILITY: Executes parameterized PostgreSQL KPI, trend, plan-wise breakdown, and filter-option analytics queries (Rule 7).
+// FLOW: SuperadminAnalyticsBillingReportsService -> SuperadminAnalyticsBillingReportsAnalyticsRepository -> PostgreSQL
+
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+
+import {
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_PAYMENT_STATUSES,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
+import { SuperadminAnalyticsBillingReportsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-exceptions/superadmin-analytics-billing-reports-exceptions.js';
+import {
+  BILLING_INVOICE_ANALYTICS_FROM_JOINS,
+  buildBillingInvoiceFilterPredicate,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-mappers/superadmin-analytics-billing-reports-filter.mapper.js';
+import {
+  mapPlanWiseRows,
+  mapTrendRows,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-mappers/superadmin-analytics-billing-reports.mapper.js';
+
+import type {
+  BillingInvoiceTotalsFilter,
+  BillingReportAnalyticsBreakdown,
+  BillingReportFilterOptions,
+  DetailedKpiSqlRow,
+  IdNameSqlRow,
+  NameSqlRow,
+  PlanWiseSqlRow,
+  TrendSqlRow,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-types/superadmin-analytics-billing-reports.types.js';
+import type { DataSource } from 'typeorm';
+
+/**
+ * Parameterized PostgreSQL analytics repository for KPI summaries, plan breakdown, revenue trends, and dropdown options.
+ * Intent: Keep concern-split analytics queries isolated from ledger reads and audit writes (Rule 7, Rule 75).
+ * Edge Cases: Joins immutable `superadmin_billing_credit_notes` via filtered_invoices CTE (no deleted_at assumption).
+ * Side Effects: Read-only SELECT aggregations.
+ * AI Notes: Never returns raw ORM entities or swallows PostgreSQL failures.
+ */
+@Injectable()
+export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
+  private readonly logger = new Logger(SuperadminAnalyticsBillingReportsAnalyticsRepository.name);
+
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+
+  private assertReady(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new SuperadminAnalyticsBillingReportsInternalException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.QUERY_FAILED,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.DB_NOT_INITIALIZED,
+      );
+    }
+    return this.dataSource;
+  }
+
+  /**
+   * @description Aggregates KPI metrics, credit-note refunds under active filters, plan-wise income, and monthly trend.
+   * @param filter - Validated billing filter bounds.
+   * @returns Promise resolving to BillingReportAnalyticsBreakdown.
+   * @throws SuperadminAnalyticsBillingReportsInternalException on uninitialized DB or query failure.
+   */
+  async getKpiAndBreakdown(filter: BillingInvoiceTotalsFilter = {}): Promise<BillingReportAnalyticsBreakdown> {
+    const ds = this.assertReady();
+    const { whereClause, params } = buildBillingInvoiceFilterPredicate(filter);
+
+    try {
+      const [kpiRows, planRows, trendRows] = await Promise.all([
+        ds.query(
+          `WITH filtered_invoices AS (
+             SELECT i.id, i.amount_minor, i.payment_status, i.currency
+             ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
+           )
+           SELECT
+             COALESCE(SUM(fi.amount_minor) FILTER (WHERE UPPER(COALESCE(fi.payment_status, '')) = 'PAID'), 0)::text AS paid_minor,
+             COALESCE(SUM(fi.amount_minor), 0)::text AS total_minor,
+             COUNT(*) FILTER (WHERE UPPER(COALESCE(fi.payment_status, 'PENDING')) IN ('PENDING', 'OVERDUE'))::int AS pending_count,
+             COALESCE(SUM(fi.amount_minor) FILTER (WHERE UPPER(COALESCE(fi.payment_status, 'PENDING')) IN ('PENDING', 'OVERDUE')), 0)::text AS pending_minor,
+             COUNT(*) FILTER (WHERE UPPER(COALESCE(fi.payment_status, '')) = 'FAILED')::int AS failed_count,
+             COALESCE(SUM(fi.amount_minor) FILTER (WHERE UPPER(COALESCE(fi.payment_status, '')) = 'FAILED'), 0)::text AS failed_minor,
+             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_notes cn WHERE EXISTS (SELECT 1 FROM filtered_invoices fi2 WHERE fi2.id = cn.invoice_id)) AS refunds_count,
+             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_notes cn WHERE EXISTS (SELECT 1 FROM filtered_invoices fi2 WHERE fi2.id = cn.invoice_id)) AS refund_minor,
+             MIN(UPPER(fi.currency)) AS primary_currency
+           FROM filtered_invoices fi`,
+          params,
+        ) as Promise<DetailedKpiSqlRow[]>,
+        ds.query(
+          `SELECT COALESCE(p.name, 'Custom / Direct') AS plan_name,
+                  COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'PAID'), 0)::text AS revenue_minor,
+                  COUNT(DISTINCT i.library_id)::int AS subscriber_count
+           ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
+           GROUP BY COALESCE(p.name, 'Custom / Direct') ORDER BY SUM(i.amount_minor) DESC NULLS LAST`,
+          params,
+        ) as Promise<PlanWiseSqlRow[]>,
+        ds.query(
+          `SELECT TO_CHAR(DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)), 'YYYY-MM') AS period,
+                  COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'PAID'), 0)::text AS collected_minor,
+                  COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, 'PENDING')) <> 'PAID'), 0)::text AS pending_minor
+           ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
+           GROUP BY DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)) ORDER BY DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)) ASC`,
+          params,
+        ) as Promise<TrendSqlRow[]>,
+      ]);
+
+      const kpi = kpiRows[0] ?? {};
+      const paidMinorStr = String(kpi.paid_minor ?? '0');
+      const totalMinorStr = String(kpi.total_minor ?? '0');
+      const paidMinorBig = BigInt(paidMinorStr);
+
+      return {
+        totals: { paidMinor: paidMinorStr, totalMinor: totalMinorStr },
+        currency: kpi.primary_currency ?? 'INR',
+        kpis: {
+          totalRevenueMinor: Number(paidMinorBig),
+          mrrMinor: Number(paidMinorBig),
+          yrrMinor: Number(paidMinorBig * 12n),
+          pendingInvoicesCount: Number(kpi.pending_count ?? 0),
+          pendingAmountMinor: Number(kpi.pending_minor ?? 0),
+          failedPaymentsCount: Number(kpi.failed_count ?? 0),
+          failedAmountMinor: Number(kpi.failed_minor ?? 0),
+          refundsCount: Number(kpi.refunds_count ?? 0),
+          refundAmountMinor: Number(kpi.refund_minor ?? 0),
+          planWiseIncome: mapPlanWiseRows(planRows),
+        },
+        revenueTrend: mapTrendRows(trendRows),
+      };
+    } catch (err) {
+      if (err instanceof SuperadminAnalyticsBillingReportsInternalException) throw err;
+      this.logger.error('Failed to load billing analytics KPI and breakdown.');
+      throw new SuperadminAnalyticsBillingReportsInternalException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.QUERY_FAILED,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.OVERVIEW_QUERY_FAILED,
+      );
+    }
+  }
+
+  /**
+   * @description Loads bounded dropdown filter options for libraries, billing units, owners/admins, and plans.
+   * @returns Promise resolving to BillingReportFilterOptions.
+   * @throws SuperadminAnalyticsBillingReportsInternalException on uninitialized DB or query failure.
+   */
+  async getFilterOptions(): Promise<BillingReportFilterOptions> {
+    const ds = this.assertReady();
+    try {
+      const [libRows, branchRows, adminRows, planOptRows] = await Promise.all([
+        ds.query(`SELECT id::text AS id, name FROM public.libraries WHERE deleted_at IS NULL ORDER BY name ASC LIMIT $1::int`, [
+          SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_LIBRARY_OPTIONS,
+        ]) as Promise<IdNameSqlRow[]>,
+        ds.query(
+          `SELECT DISTINCT COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') AS id, COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') AS name
+           FROM public.superadmin_billing_invoices i WHERE i.deleted_at IS NULL ORDER BY name ASC LIMIT $1::int`,
+          [SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_BRANCH_OPTIONS],
+        ) as Promise<IdNameSqlRow[]>,
+        ds.query(
+          `SELECT DISTINCT COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) AS id, COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) AS name
+           FROM public.libraries l WHERE l.deleted_at IS NULL AND NULLIF(BTRIM(COALESCE(l.owner_name, l.name)), '') IS NOT NULL
+           ORDER BY name ASC LIMIT $1::int`,
+          [SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_ADMIN_OPTIONS],
+        ) as Promise<IdNameSqlRow[]>,
+        ds.query(`SELECT name FROM public.superadmin_saas_plans WHERE deleted_at IS NULL ORDER BY name ASC LIMIT $1::int`, [
+          SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_PLAN_OPTIONS,
+        ]) as Promise<NameSqlRow[]>,
+      ]);
+
+      return {
+        libraries: libRows.map((l) => ({ id: l.id, name: l.name })),
+        branches: branchRows.map((b) => ({ id: b.id, name: b.name })),
+        plans: planOptRows.map((p) => p.name),
+        paymentStatuses: [...SUPERADMIN_ANALYTICS_BILLING_REPORTS_PAYMENT_STATUSES],
+        admins: adminRows.map((a) => ({ id: a.id, name: a.name })),
+      };
+    } catch (err) {
+      if (err instanceof SuperadminAnalyticsBillingReportsInternalException) throw err;
+      this.logger.error('Failed to load billing analytics filter options.');
+      throw new SuperadminAnalyticsBillingReportsInternalException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.QUERY_FAILED,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.OVERVIEW_QUERY_FAILED,
+      );
+    }
+  }
+}

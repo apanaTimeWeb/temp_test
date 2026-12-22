@@ -10,7 +10,7 @@ export const SUPERADMIN_DATA_BACKUP_OPERATIONS_ROUTES = {
 export const SUPERADMIN_DATA_BACKUP_OPERATIONS_API = {
   getSchedules: '/api/v1/superadmin/data/backup-operations/schedules' as const,
   createSchedule: '/api/v1/superadmin/data/backup-operations/schedules' as const,
-  updateSchedule: (id: string) => `/api/v1/superadmin/data/backup-operations/schedules/${id}` as const,
-  toggleScheduleStatus: (id: string) => `/api/v1/superadmin/data/backup-operations/schedules/${id}/toggle` as const,
+  updateSchedule: (id: string) => `/api/v1/superadmin/data/backup-operations/schedules/${encodeURIComponent(id)}` as const,
+  toggleScheduleStatus: (id: string) => `/api/v1/superadmin/data/backup-operations/schedules/${encodeURIComponent(id)}/toggle` as const,
   triggerFullPlatformBackup: '/api/v1/superadmin/data/backup-operations/full-platform-backup' as const,
 } as const;

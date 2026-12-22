@@ -1,179 +1,162 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, exceptions, and enterprise contracts for manager-members-new-admission (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for members-new-admission (403, strict mode, BigInt coupon, calendar date, locks, audit, outbox, RAG).
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MANAGERMEMBERSNEWADMISSION_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-tests/fixtures/manager-members-new-admission-8states.fixture.js';
-import { createManagerMembersNewAdmissionHarness } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-tests/harness/manager-members-new-admission.harness.js';
-import { mapManagerMembersNewAdmissionListToRag } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission-rag.mapper.js';
+import {
+  MANAGER_NEW_ADMISSION_ERRORS,
+  MANAGER_NEW_ADMISSION_EVENTS,
+  MANAGER_NEW_ADMISSION_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import {
   ManagerNewAdmissionConflictException,
   ManagerNewAdmissionDatabaseUnavailableException,
+  ManagerNewAdmissionForbiddenException,
   ManagerNewAdmissionNotFoundException,
   ManagerNewAdmissionTransactionFailedException,
   ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
-import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
-import type { EntityManager } from 'typeorm';
+import { mapManagerMembersNewAdmissionListToRag } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission-rag.mapper.js';
+import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
+import {
+  assertValidAdmDate,
+  computeCouponDiscountMinorBigInt,
+  normalizeAdmPaymentMode,
+  resolveScopedAdmBranch,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission-guard.helper.js';
+import { ManagerMembersNewAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission.service.js';
+import { MANAGERMEMBERSNEWADMISSION_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-tests/fixtures/manager-members-new-admission-8states.fixture.js';
+import { createManagerMembersNewAdmissionHarness } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-tests/harness/manager-members-new-admission.harness.js';
 
-class TestNewAdmissionBaseRepository extends ManagerMembersNewAdmissionRepositoryBase {}
+import type { DataSource, EntityManager } from 'typeorm';
 
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const BRANCH_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const PLAN_ID = '22222222-2222-4222-8222-222222222222';
+const SHIFT_ID = '33333333-3333-4333-8333-333333333333';
+const SEAT_ID = '44444444-4444-4444-8444-444444444444';
+const LOCKER_ID = '55555555-5555-4555-8555-555555555555';
+const ENQ_ID = '66666666-6666-4666-8666-666666666666';
+const MEMBER_ID = '77777777-7777-4777-8777-777777777777';
+const ACTOR_ID = '88888888-8888-4888-8888-888888888888';
+
+interface QueryCall { sql: string; params: unknown[] }
+
+function makeMockDb(handler: (sql: string, params: unknown[]) => unknown) {
+  const calls: QueryCall[] = [];
+  const em = {
+    query: async (sql: string, params: unknown[] = []) => {
+      calls.push({ sql, params });
+      return handler(sql, params);
+    },
+  } as unknown as EntityManager;
+  const ds = {
+    isInitialized: true,
+    manager: em,
+    transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(em),
+  } as unknown as DataSource;
+  return { ds, calls };
+}
 
 describe('ManagerMembersNewAdmission unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('validates 8 states, BigInt coupon math, strict paymentMode, calendar dates, and dotted errors', () => {
     assert.equal(Object.keys(MANAGERMEMBERSNEWADMISSION_8_STATES).length, 8);
-    assert.equal(MANAGERMEMBERSNEWADMISSION_8_STATES.empty.total, 0);
+    assert.equal(createManagerMembersNewAdmissionHarness().buildMeta(0, 1, 25).totalPages, 0);
+    assert.equal(computeCouponDiscountMinorBigInt('FLAT', 150, 50000), 15000);
+    assert.equal(computeCouponDiscountMinorBigInt('PERCENT', 15, 1003), 150);
+    assert.equal(normalizeAdmPaymentMode('upi'), 'UPI');
+    assert.throws(() => normalizeAdmPaymentMode('CRYPTO'), ManagerNewAdmissionValidationException);
+    assert.throws(() => assertValidAdmDate('2026-02-30', 'dob'), ManagerNewAdmissionValidationException);
+    assert.throws(() => resolveScopedAdmBranch(BRANCH_B, { actorBranchId: BRANCH_A }), ManagerNewAdmissionForbiddenException);
+    assert.equal(new ManagerNewAdmissionValidationException().errorCode, MANAGER_NEW_ADMISSION_ERRORS.VALIDATION_FAILED.errorCode);
+    assert.equal(new ManagerNewAdmissionForbiddenException().getStatus(), 403);
+    assert.equal(new ManagerNewAdmissionConflictException().getStatus(), 409);
+    assert.equal(new ManagerNewAdmissionNotFoundException().getStatus(), 404);
+    assert.equal(new ManagerNewAdmissionDatabaseUnavailableException().getStatus(), 503);
+    assert.equal(new ManagerNewAdmissionTransactionFailedException().getStatus(), 500);
+    assert.match(MANAGER_NEW_ADMISSION_MESSAGES.ADMITTED, /^MANAGER\.NEW_ADMISSION\./);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerMembersNewAdmissionHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+  it('strips referrer/member PII and preserves RAG envelope', () => {
+    const out = mapManagerMembersNewAdmissionListToRag({
+      success: true, statusCode: 200, message: MANAGER_NEW_ADMISSION_MESSAGES.OPTIONS_LOADED, requestId: 'req-1',
+      data: { id: BRANCH_A, referrers: [{ name: 'Asha' }], name: 'Secret', phone: '9876543210', libraryId: LIB_ID, status: 'ACTIVE' },
+    }) as { format: string; success: boolean; data: { source: string; metadata: Record<string, unknown> } };
+    assert.equal(out.format, 'rag');
+    assert.equal(out.success, true);
+    assert.equal(out.data.source, 'manager-members-new-admission');
+    for (const k of ['referrers', 'name', 'phone', 'libraryId', 'email']) {
+      assert.equal(k in out.data.metadata, false);
+    }
+    assert.equal(out.data.metadata.status, 'ACTIVE');
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerMembersNewAdmissionListToRag(MANAGERMEMBERSNEWADMISSION_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-members-new-admission');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('phone' in rag[0].metadata, false);
-  });
-
-  it('constructs typed HTTP exceptions with canonical status codes and errorCodes', () => {
-    const valErr = new ManagerNewAdmissionValidationException('Bad input');
-    assert.equal(valErr.getStatus(), 400);
-    assert.equal(valErr.errorCode, 'MANAGER_NEW_ADMISSION_VALIDATION_FAILED');
-
-    const conflictErr = new ManagerNewAdmissionConflictException();
-    assert.equal(conflictErr.getStatus(), 409);
-    assert.equal(conflictErr.errorCode, 'MANAGER_NEW_ADMISSION_CONFLICT');
-
-    const notFoundErr = new ManagerNewAdmissionNotFoundException();
-    assert.equal(notFoundErr.getStatus(), 404);
-    assert.equal(notFoundErr.errorCode, 'MANAGER_NEW_ADMISSION_NOT_FOUND');
-
-    const dbErr = new ManagerNewAdmissionDatabaseUnavailableException();
-    assert.equal(dbErr.getStatus(), 503);
-    assert.equal(dbErr.errorCode, 'MANAGER_NEW_ADMISSION_DB_UNAVAILABLE');
-
-    const txErr = new ManagerNewAdmissionTransactionFailedException();
-    assert.equal(txErr.getStatus(), 500);
-    assert.equal(txErr.errorCode, 'MANAGER_NEW_ADMISSION_TX_FAILED');
-  });
-
-  it('enforces enterprise controller, DTO, and tenant-isolated repository contracts', () => {
-    const queryCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'new-admission-controllers/manager-members-new-admission-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrl = readFileSync(
-      resolve(MODULE_ROOT, 'new-admission-controllers/manager-members-new-admission-command.controller.ts'),
-      'utf8',
-    );
-    const dtoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'new-admission-dto/manager-members-new-admission.dto.ts'),
-      'utf8',
-    );
-    const repoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'new-admission-repositories/manager-members-new-admission.repository.ts'),
-      'utf8',
-    );
-    const baseRepoSrc = readFileSync(
-      resolve(MODULE_ROOT, 'new-admission-repositories/manager-members-new-admission-base.repository.ts'),
-      'utf8',
-    );
-
-    assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrl, /query\.format === 'rag'/);
-    assert.doesNotMatch(queryCtrl, /x-library-id/);
-
-    assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
-    assert.doesNotMatch(cmdCtrl, /x-library-id/);
-
-    assert.match(dtoSrc, /@ArrayMaxSize\(20\)/);
-    assert.match(dtoSrc, /@Max\(1000000000\)/);
-    assert.match(dtoSrc, /@MaxLength\(255\)/);
-
-    assert.match(baseRepoSrc, /LIMIT 500/);
-    assert.doesNotMatch(repoSrc, /Math\.random/);
-    assert.match(repoSrc, /UPDATE public\.admin_coupons/);
-    assert.match(queryCtrl, /coupons\/validate/);
-  });
-
-  it('validates FLAT and PERCENT admission coupons and rejects expired or branch-mismatched codes', async () => {
-    const baseRepo = new TestNewAdmissionBaseRepository();
-    const libId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const couponId = '55555555-5555-4555-8555-555555555555';
-
-    const validPercentManager = {
-      query: async (sql: string) => {
-        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
-        if (sql.includes('FROM public.admin_coupons')) {
-          return [{
-            id: couponId,
-            code: 'FEST15',
-            discount_type: 'PERCENT',
-            discount_value: 15,
-            currency: 'INR',
-            used_count: 0,
-            max_uses: 25,
-            valid_until: '2026-12-31',
-            branch_applicability: 'MAIN BRANCH PAAN',
-            status: 'ACTIVE',
-            is_expired: false,
-          }];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
-
-    const pctRes = await baseRepo.validateCoupon(validPercentManager, libId, {
-      code: 'fest15',
-      branchId,
-      amountMinor: 200000,
+  it('admits member atomically with tenant date, locks, revision+1, deposit, enquiry conversion, audit, and registered events', async () => {
+    const repo = new ManagerMembersNewAdmissionRepository();
+    const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
+      if (sql.includes('FROM public.admin_lockers')) return [{ id: LOCKER_ID, status: 'FREE' }];
+      if (sql.includes('FROM public.admin_enquiries')) return [{ id: ENQ_ID, branch_id: BRANCH_A }];
+      if (sql.includes('INSERT INTO public.admin_members')) {
+        return [{
+          id: MEMBER_ID, member_code: 'SM-123456', name: 'Riya', phone: '9876543210', email: 'riya@example.com',
+          branch_id: BRANCH_A, shift_id: SHIFT_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, plan_id: PLAN_ID,
+          status: 'ACTIVE', fee_status: 'PAID', join_date: '2026-12-21', expiry_date: '2027-01-20',
+          total_paid_minor: '100000', due_fee_minor: '0', currency: 'INR',
+        }];
+      }
+      return [];
     });
-    assert.equal(pctRes.couponId, couponId);
-    assert.equal(pctRes.code, 'FEST15');
-    assert.equal(pctRes.discountMinor, 30000);
+    const service = new ManagerMembersNewAdmissionService(ds, repo);
+    const res = await service.admitMember(LIB_ID, {
+      branchId: BRANCH_A, fullName: '<b>Riya</b>', phone: '9876543210', email: 'riya@example.com',
+      shiftId: SHIFT_ID, seatId: SEAT_ID, lockerId: LOCKER_ID, planId: PLAN_ID,
+      amountPaidMinor: 100000, securityDepositMinor: 50000, paymentMode: 'upi', enquiryId: ENQ_ID,
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
 
-    const expiredManager = {
-      query: async (sql: string) => {
-        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
-        if (sql.includes('FROM public.admin_coupons')) {
-          return [{
-            id: couponId,
-            code: 'OLD50',
-            discount_type: 'FLAT',
-            discount_value: 50,
-            currency: 'INR',
-            used_count: 0,
-            max_uses: 5,
-            valid_until: '2025-01-01',
-            branch_applicability: 'All',
-            status: 'ACTIVE',
-            is_expired: true,
-          }];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
+    assert.equal(res.statusCode, 201);
+    const insMember = calls.find((c) => c.sql.includes('INSERT INTO public.admin_members'));
+    assert.ok(insMember);
+    assert.equal(insMember.params[4], 'Riya');
+    assert.equal(insMember.params[12], '2026-12-21');
+    assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_seats') && c.sql.includes('revision = revision + 1')));
+    assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_lockers') && c.sql.includes('revision = revision + 1')));
+    assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_enquiries') && c.sql.includes('revision = revision + 1')));
+    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
+    const outboxTypes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
+    for (const ev of [
+      MANAGER_NEW_ADMISSION_EVENTS.MEMBER_CREATED,
+      MANAGER_NEW_ADMISSION_EVENTS.SEAT_ALLOCATED,
+      MANAGER_NEW_ADMISSION_EVENTS.LOCKER_UPDATED,
+      MANAGER_NEW_ADMISSION_EVENTS.PAYMENT_CREATED,
+      MANAGER_NEW_ADMISSION_EVENTS.DEPOSIT_CREATED,
+      MANAGER_NEW_ADMISSION_EVENTS.ENQUIRY_UPDATED,
+    ]) {
+      assert.ok(outboxTypes.includes(ev), `Expected event ${ev}`);
+    }
 
+    const { ds: dupDs } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
+      if (sql.includes('FROM public.admin_enquiries')) return [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'CONVERTED' }];
+      return [];
+    });
+    const dupService = new ManagerMembersNewAdmissionService(dupDs, repo);
     await assert.rejects(
-      () => baseRepo.validateCoupon(expiredManager, libId, { code: 'OLD50', branchId, amountMinor: 100000 }),
-      ManagerNewAdmissionValidationException,
-    );
-
-    const notFoundManager = { query: async () => [] } as unknown as EntityManager;
-    await assert.rejects(
-      () => baseRepo.validateCoupon(notFoundManager, libId, { code: 'UNKNOWN', branchId, amountMinor: 100000 }),
-      ManagerNewAdmissionNotFoundException,
+      () => dupService.admitMember(LIB_ID, {
+        branchId: BRANCH_A, fullName: 'Riya', phone: '9876543210',
+        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+        amountPaidMinor: 100000, paymentMode: 'upi', enquiryId: ENQ_ID,
+      }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
+      (err: unknown) => err instanceof Error && err.message.includes('already been converted'),
     );
   });
 });

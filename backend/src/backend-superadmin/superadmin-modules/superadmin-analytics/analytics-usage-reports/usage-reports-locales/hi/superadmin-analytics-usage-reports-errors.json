@@ -1,1 +1,5 @@
-{}
+{
+  "usageReports.errors.forbidden": "Upyog vishleshan report dekhne ke liye paryapt anumati nahi hai.",
+  "usageReports.errors.validationFailed": "Upyog vishleshan report ke filter mapdand amanya hain.",
+  "usageReports.errors.internalError": "Is samay upyog vishleshan report load nahi ho saki."
+}

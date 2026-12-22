@@ -2,21 +2,14 @@
 // DATA FLOW: members_directory UI actions -> useAdminMembersDirectoryMutations -> admin_members_directory_api -> backend.
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
-import {
-  createAdminDirectoryMember,
-  deleteAdminDirectoryMember,
-  updateAdminDirectoryMember,
-} from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
-import type {
-  AdminMembersCreateFormValues,
-  AdminMembersDirectoryTab,
-  AdminMembersMember,
-} from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { createAdminDirectoryMember, deleteAdminDirectoryMember, updateAdminDirectoryMember } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import type { AdminMembersCreateFormValues, AdminMembersDirectoryTab, AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { resolveAdminMembersDirectoryErrorMessage } from '@/app/frontend_admin/admin_members/members_directory/utils/resolveAdminMembersDirectoryErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface UseAdminMembersDirectoryMutationsArgs {
   selectedBranch: { id: string; name: string } | null | undefined;
@@ -26,11 +19,14 @@ interface UseAdminMembersDirectoryMutationsArgs {
   setEditingMember: (member: AdminMembersMember | null) => void;
 }
 
+function toLocalCalendarIsoDate(offsetDays = 0): string {
+  const date = new Date();
+  if (offsetDays) date.setDate(date.getDate() + offsetDays);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function getEnrollmentDateWindow() {
-  return {
-    joinDate: new Date().toISOString().slice(0, 10),
-    expiryDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
-  };
+  return { joinDate: toLocalCalendarIsoDate(0), expiryDate: toLocalCalendarIsoDate(30) };
 }
 
 export function useAdminMembersDirectoryMutations({
@@ -45,6 +41,8 @@ export function useAdminMembersDirectoryMutations({
   const createKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const updateKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const resolveError = (err: unknown, fallbackKey: string) =>
+    resolveAdminMembersDirectoryErrorMessage(err, (k) => t(k), fallbackKey);
 
   const createMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: Parameters<typeof createAdminDirectoryMember>[0]; idempotencyKey: string }) =>
@@ -55,7 +53,7 @@ export function useAdminMembersDirectoryMutations({
       setActiveTab('all');
       toast.success(t('DEMO_MEMBER_CREATED', { name: variables.payload.name }), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-104-5' });
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to create member', { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' }),
+    onError: (err) => toast.error(resolveError(err, 'CREATE_MEMBER_FAILED'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' }),
   });
 
   const updateMutation = useMutation({
@@ -68,7 +66,7 @@ export function useAdminMembersDirectoryMutations({
       setEditingMember(null);
       toast.success(t('MEMBER_UPDATE_DEMO_SUCCESS', { name: variables.payload.name ?? '' }), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-77-2' });
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : t('MEMBER_EDIT_UNAVAILABLE'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-77-2' }),
+    onError: (err) => toast.error(resolveError(err, 'MEMBER_EDIT_UNAVAILABLE'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-77-2' }),
   });
 
   const deleteMutation = useMutation({
@@ -77,9 +75,9 @@ export function useAdminMembersDirectoryMutations({
       deleteKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all });
       setViewingMember(null);
-      toast.success('Member removed from directory.', { id: 'admin-members-directory-deleted' });
+      toast.success(t('MEMBER_DELETE_SUCCESS'), { id: 'admin-members-directory-deleted' });
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to remove member.', { id: 'admin-members-directory-delete-error' }),
+    onError: (err) => toast.error(resolveError(err, 'MEMBER_DELETE_FAILED'), { id: 'admin-members-directory-delete-error' }),
   });
 
   const resolveBranchId = (branchLabel?: string) => {
@@ -95,34 +93,36 @@ export function useAdminMembersDirectoryMutations({
     const trimmedName = values.name.trim();
     const trimmedPhone = values.phone.trim();
     const trimmedPlan = values.plan.trim();
-    const sig = `${member.id}:${trimmedName}:${trimmedPhone}:${trimmedPlan}`;
+    const payload = { name: trimmedName, phone: trimmedPhone, ...(trimmedPlan ? { category: trimmedPlan.slice(0, 64) } : {}) };
+    const sig = JSON.stringify({ op: 'UPDATE', id: member.id, payload });
     if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
     updateMutation.mutate({
       id: member.id,
-      payload: { name: trimmedName, phone: trimmedPhone, ...(trimmedPlan ? { category: trimmedPlan } : {}) },
+      payload,
       idempotencyKey: updateKeyRef.current.key,
     });
   };
 
   const handleAddMember = (values: AdminMembersCreateFormValues) => {
     const targetBranchId = resolveBranchId(values.branch);
-    if (!targetBranchId) { toast.error('No active branch available for member enrollment.', { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' }); return; }
+    if (!targetBranchId) { toast.error(t('NO_ACTIVE_BRANCH_ENROLL'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' }); return; }
     const { joinDate, expiryDate } = getEnrollmentDateWindow();
     const trimmedName = values.name.trim();
-    const sig = `${targetBranchId}:${trimmedName}:${values.email.trim()}:${values.phone.trim()}`;
+    const payload = { branchId: targetBranchId, name: trimmedName, email: values.email.trim(), phone: values.phone.trim(), joinDate, expiryDate, category: values.plan.trim().slice(0, 64) || undefined };
+    const sig = JSON.stringify({ op: 'CREATE', payload });
     if (createKeyRef.current?.signature !== sig) createKeyRef.current = { signature: sig, key: createIdempotencyKey() };
     createMutation.mutate({
-      payload: { branchId: targetBranchId, name: trimmedName, email: values.email.trim(), phone: values.phone.trim(), joinDate, expiryDate, category: values.plan.trim() || undefined },
+      payload,
       idempotencyKey: createKeyRef.current.key,
     });
   };
 
   const handleBulkAddMembers = (newMembers: Array<Omit<AdminMembersMember, 'id' | 'status' | 'feeStatus' | 'expiryDate'>>) => {
     const fallbackBranchId = selectedBranch?.id ?? branches[0]?.id;
-    if (!fallbackBranchId) { toast.error('No active branch available for member import.', { id: 'admin_members-bulk-import-blocked' }); return; }
+    if (!fallbackBranchId) { toast.error(t('NO_ACTIVE_BRANCH_IMPORT'), { id: 'admin_members-bulk-import-blocked' }); return; }
     const { joinDate, expiryDate } = getEnrollmentDateWindow();
     void Promise.allSettled(newMembers.map((m) => createAdminDirectoryMember(
-      { branchId: resolveBranchId(m.branch) ?? fallbackBranchId, name: m.name.trim(), email: m.email.trim(), phone: m.phone.trim(), joinDate, expiryDate, category: m.plan.trim() || undefined },
+      { branchId: resolveBranchId(m.branch) ?? fallbackBranchId, name: m.name.trim(), email: m.email.trim(), phone: m.phone.trim(), joinDate, expiryDate, category: m.plan.trim().slice(0, 64) || undefined },
       createIdempotencyKey(),
     ))).then((results) => {
       const succeededCount = results.filter((r) => r.status === 'fulfilled' && r.value !== null).length;
@@ -130,9 +130,9 @@ export function useAdminMembersDirectoryMutations({
       if (succeededCount > 0) {
         void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all });
         setActiveTab('all');
-        toast.success(`Successfully imported ${succeededCount} students into directory.`, { id: 'admin-members-bulk-imported' });
+        toast.success(t('BULK_IMPORT_SUCCESS', { count: succeededCount }), { id: 'admin-members-bulk-imported' });
       }
-      if (failedCount > 0) toast.error(`${failedCount} student(s) failed to import.`, { id: 'admin_members-bulk-import-blocked' });
+      if (failedCount > 0) toast.error(t('BULK_IMPORT_FAILED_COUNT', { count: failedCount }), { id: 'admin_members-bulk-import-blocked' });
     });
   };
 

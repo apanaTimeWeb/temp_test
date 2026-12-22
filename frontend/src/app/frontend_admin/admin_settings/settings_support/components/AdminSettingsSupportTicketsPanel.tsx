@@ -1,34 +1,20 @@
 'use client';
-
 // RESPONSIBILITY: AdminSupportTicketsPanel component owned by admin_support; responsibility folder: admin_support_components_sections.
 
 import AdminSupportCreateTicketForm from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportCreateTicketForm';
 import { AdminSettingsSupportKpiGrid } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportKpiGrid';
+import { AdminSettingsSupportTicketDetailDialog } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketDetailDialog';
 import {
   useAdminSupportTicketDetail,
   useAdminSupportTicketsData,
   type LiveSupportTicketItem,
   type SupportTicketPriority,
 } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
+import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
-import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
-import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
-import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
-import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
-import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { displayValue } from '@/lib/display_value';
-import {
-  Clock,
-  Eye,
-  Mail,
-  MessageSquare,
-  PhoneCall,
-  Plus,
-  Search,
-  Ticket,
-} from 'lucide-react';
+import { Clock, Eye, Mail, MessageSquare, PhoneCall, Plus, Search, Ticket } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -65,80 +51,47 @@ export default function AdminSupportTicketsPanel() {
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'open' | 'resolved'>('status', 'all', { validValues: ['all', 'open', 'resolved'] });
   const { tickets, isLoading, isError, error, reload } = useAdminSupportTicketsData(selectedBranchId);
-  const {
-    ticket: detailTicket,
-    isLoading: isDetailLoading,
-    isError: isDetailError,
-    error: detailError,
-    reload: reloadDetail,
-  } = useAdminSupportTicketDetail(selectedTicketId);
+  const { ticket: detailTicket, isLoading: isDetailLoading, isError: isDetailError, error: detailError, reload: reloadDetail } = useAdminSupportTicketDetail(selectedTicketId);
 
-  const kpis = useMemo(() => {
-    return {
-      total: tickets.length,
-      open: tickets.filter((ticket) => ticket.status === 'open').length,
-      resolved: tickets.filter((ticket) => ticket.status === 'resolved').length,
-    };
-  }, [tickets]);
+  const kpis = useMemo(() => ({
+    total: tickets.length,
+    open: tickets.filter((ticket) => ticket.status === 'open').length,
+    resolved: tickets.filter((ticket) => ticket.status === 'resolved').length,
+  }), [tickets]);
 
   const filteredTickets = useMemo(() => {
-    return tickets.filter((ticket) => {
-      const matchesStatus = statusFilter === 'all' || ticket.status === statusFilter;
-      const query = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        query === '' ||
-        ticket.id.toLowerCase().includes(query) ||
-        ticket.ticketCode.toLowerCase().includes(query) ||
-        ticket.subject.toLowerCase().includes(query) ||
-        ticket.category.toLowerCase().includes(query);
-      return matchesStatus && matchesSearch;
-    });
+    const query = searchQuery.trim().toLowerCase();
+    return tickets.filter((ticket) =>
+      (statusFilter === 'all' || ticket.status === statusFilter) &&
+      (query === '' || ticket.id.toLowerCase().includes(query) || ticket.ticketCode.toLowerCase().includes(query) || ticket.subject.toLowerCase().includes(query) || ticket.category.toLowerCase().includes(query)),
+    );
   }, [tickets, searchQuery, statusFilter]);
 
-  useEffect(() => {
-    setPage(0);
-  }, [searchQuery, statusFilter, selectedBranchId]);
+  useEffect(() => { setPage(0); }, [searchQuery, statusFilter, selectedBranchId]);
 
-  const paginatedTickets = useMemo(() => {
-    const start = page * pageSize;
-    return filteredTickets.slice(start, start + pageSize);
-  }, [filteredTickets, page, pageSize]);
-
+  const paginatedTickets = useMemo(() => filteredTickets.slice(page * pageSize, (page + 1) * pageSize), [filteredTickets, page, pageSize]);
   const activeDetailTicket = detailTicket ?? tickets.find((item) => item.id === selectedTicketId) ?? null;
-
   const formatCategory = (rawCategory: string) => {
     const mapped = CATEGORY_LOCALE_MAP[rawCategory.trim().toLowerCase()];
     return mapped ? t(mapped) : rawCategory;
   };
 
   if (showCreateForm) {
-    return (
-      <AdminSupportCreateTicketForm
-        onCancel={() => {
-          setShowCreateForm(false);
-          reload();
-        }}
-      />
-    );
+    return <AdminSupportCreateTicketForm onCancel={() => { setShowCreateForm(false); void reload(); }} />;
   }
 
   return (
     <div className="space-y-6">
       <AdminSettingsSupportKpiGrid total={kpis.total} open={kpis.open} resolved={kpis.resolved} />
 
-      <section
-        className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-5"
-        aria-labelledby="admin-support-tickets-title"
-      >
+      <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-5" aria-labelledby="admin-support-tickets-title">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
           <div>
             <h2 id="admin-support-tickets-title" className="text-lg font-bold text-text-primary flex items-center gap-2">
-              <Ticket size={18} className="text-primary" aria-hidden="true" />
+              <Ticket size={18} className="text-primary-text" aria-hidden="true" />
               <span>{t('TICKETS_TITLE')}</span>
             </h2>
-            <p className="text-xs text-text-secondary mt-0.5">
-              {t('TICKETS_SUBTITLE')}
-            </p>
+            <p className="text-xs text-text-secondary mt-0.5">{t('TICKETS_SUBTITLE')}</p>
           </div>
           <button
             type="button"
@@ -153,42 +106,25 @@ export default function AdminSupportTicketsPanel() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
-                statusFilter === 'all'
-                  ? 'bg-primary-subtle border-border-focus text-primary'
-                  : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-              }`}
-            >
-              {t('FILTER_ALL')} ({kpis.total})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('open')}
-              className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
-                statusFilter === 'open'
-                  ? 'bg-warning-bg border-warning text-warning-text'
-                  : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-              }`}
-            >
-              {t('TICKET_OPEN')} ({kpis.open})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('resolved')}
-              className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
-                statusFilter === 'resolved'
-                  ? 'bg-success-bg border-success text-success-text'
-                  : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-              }`}
-            >
-              {t('TICKET_RESOLVED')} ({kpis.resolved})
-            </button>
+            {([
+              { id: 'all', label: `${t('FILTER_ALL')} (${kpis.total})`, activeCls: 'bg-primary-subtle border-border-focus text-primary-text' },
+              { id: 'open', label: `${t('TICKET_OPEN')} (${kpis.open})`, activeCls: 'bg-warning-bg border-warning text-warning-text' },
+              { id: 'resolved', label: `${t('TICKET_RESOLVED')} (${kpis.resolved})`, activeCls: 'bg-success-bg border-success text-success-text' },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
+                  statusFilter === tab.id ? tab.activeCls : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          <div className="relative min-w-0 w-full sm:min-w-[220px] sm:w-auto">
+          <div className="relative min-w-0 w-full sm:min-w-56 sm:w-auto">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}
@@ -203,8 +139,8 @@ export default function AdminSupportTicketsPanel() {
 
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof Error ? error.message : t('LOAD_TICKETS_ERROR')}</span>
-            <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            <span>{resolveAdminSettingsSupportErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_TICKETS_ERROR') })}</span>
+            <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
               {t('RETRY')}
             </button>
           </div>
@@ -220,60 +156,39 @@ export default function AdminSupportTicketsPanel() {
           {paginatedTickets.map((ticket) => {
             const priorityBadge = PRIORITY_BADGE_MAP[ticket.priority];
             return (
-              <article
-                key={ticket.id}
-                className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface-highlight p-4 sm:p-5 motion-safe:transition-colors hover:border-border-focus hover:bg-surface-hover shadow-card sm:flex-row sm:items-center sm:justify-between"
-              >
+              <article key={ticket.id} className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface-highlight p-4 sm:p-5 motion-safe:transition-colors hover:border-border-focus hover:bg-surface-hover shadow-card sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3.5">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle border border-border-focus text-primary mt-0.5"
-                    aria-hidden="true"
-                  >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle border border-border-focus text-primary-text mt-0.5" aria-hidden="true">
                     <Ticket size={18} strokeWidth={2} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-bold text-sm text-text-primary">{ticket.subject}</h3>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-micro font-semibold tracking-wide uppercase ${
-                          ticket.status === 'open'
-                            ? 'border-warning bg-warning-bg text-warning-text'
-                            : 'border-success bg-success-bg text-success-text'
-                        }`}
-                      >
+                      <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase ${ticket.status === 'open' ? 'border-warning bg-warning-bg text-warning-text' : 'border-success bg-success-bg text-success-text'}`}>
                         {t(getStatusLabelKey(ticket))}
                       </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-text-secondary font-mono">
                       <span className="font-semibold text-text-primary">#{ticket.ticketCode || ticket.id}</span>
-                      <span className="font-sans text-text-secondary">
-                        {t('FIELD_CATEGORY')}:{' '}
-                        <span className="text-text-primary font-medium">{formatCategory(ticket.category)}</span>
-                      </span>
-                      <span
-                        className={`font-sans rounded-full px-2 py-0.5 border text-micro font-semibold ${priorityBadge.cls}`}
-                      >
-                        {t('FIELD_PRIORITY')}: {t(priorityBadge.key)}
-                      </span>
+                      <span className="font-sans text-text-secondary">{t('FIELD_CATEGORY')}: <span className="text-text-primary font-medium">{formatCategory(ticket.category)}</span></span>
+                      <span className={`font-sans rounded-full px-2 py-0.5 border text-xs font-semibold ${priorityBadge.cls}`}>{t('FIELD_PRIORITY')}: {t(priorityBadge.key)}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap shrink-0 items-center justify-between sm:justify-end gap-3 text-xs text-text-secondary pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
                   <span className="inline-flex items-center gap-1.5 rounded-xl bg-card px-3 py-1.5 border border-border text-text-primary font-medium">
-                    <MessageSquare size={13} strokeWidth={2} aria-hidden="true" className="text-primary" />
-                    <span>
-                      {ticket.replies} {t('REPLIES')}
-                    </span>
+                    <MessageSquare size={13} strokeWidth={2} aria-hidden="true" className="text-primary-text" />
+                    <span>{ticket.replies} {t('REPLIES')}</span>
                   </span>
-                  <span className="font-mono text-text-secondary flex items-center gap-1 text-micro">
+                  <span className="font-mono text-text-secondary flex items-center gap-1 text-xs">
                     <Clock size={12} className="text-text-secondary" aria-hidden="true" />
                     <span>{ticket.date}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedTicketId(ticket.id)}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors cursor-pointer"
                   >
                     <Eye size={13} aria-hidden="true" />
                     <span>{t('VIEW_TICKET_DETAILS')}</span>
@@ -313,94 +228,36 @@ export default function AdminSupportTicketsPanel() {
 
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-2xl bg-primary-subtle border border-border-focus flex items-center justify-center text-primary shrink-0">
+          <div className="h-11 w-11 rounded-2xl bg-primary-subtle border border-border-focus flex items-center justify-center text-primary-text shrink-0">
             <PhoneCall size={20} aria-hidden="true" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <span>{t('HOTLINE_TITLE')}</span>
-              <span className="text-micro font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full">
-                {t('HOTLINE_BADGE')}
-              </span>
+              <span className="text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full">{t('HOTLINE_BADGE')}</span>
             </h4>
-            <p className="text-xs text-text-secondary mt-0.5">
-              {t('HOTLINE_DESCRIPTION')}
-            </p>
+            <p className="text-xs text-text-secondary mt-0.5">{t('HOTLINE_DESCRIPTION')}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href="mailto:support@smartlibrary.com"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-          >
+          <a href="mailto:support@smartlibrary.com" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
             <Mail size={13} aria-hidden="true" />
             <span>{t('EMAIL_DESK')}</span>
           </a>
         </div>
       </div>
 
-      <Dialog open={Boolean(selectedTicketId)} onOpenChange={(open) => { if (!open) setSelectedTicketId(null); }}>
-        <DialogContent className="space-y-4 rounded-2xl border border-border bg-overlay text-text-primary p-6 shadow-dialog max-w-lg">
-          <DialogTitle className="text-base font-bold text-text-primary">
-            {activeDetailTicket ? `#${activeDetailTicket.ticketCode || activeDetailTicket.id} — ${activeDetailTicket.subject}` : t('TICKET_DETAIL_TITLE')}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-text-secondary">
-            {t('TICKET_DETAIL_TITLE')}
-          </DialogDescription>
-
-          {isDetailLoading && !activeDetailTicket && (
-            <div role="status" className="rounded-xl border border-border bg-surface-highlight p-4 text-xs text-text-secondary">
-              {t('TICKET_DETAIL_LOADING')}
-            </div>
-          )}
-
-          {isDetailError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
-              <span>{detailError instanceof Error ? detailError.message : t('TICKET_DETAIL_ERROR')}</span>
-              <button type="button" onClick={() => void reloadDetail()} className="rounded-lg border border-danger bg-card px-2.5 py-1 font-semibold">
-                {t('RETRY')}
-              </button>
-            </div>
-          )}
-
-          {activeDetailTicket && (
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-surface-highlight p-4 text-xs">
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_CATEGORY')}</dt>
-                <dd className="mt-1 font-medium text-text-primary">{formatCategory(activeDetailTicket.category)}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_PRIORITY')}</dt>
-                <dd className="mt-1 font-medium text-text-primary">{t(PRIORITY_BADGE_MAP[activeDetailTicket.priority].key)}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_CREATED_AT')}</dt>
-                <dd className="mt-1 font-mono text-text-primary">{activeDetailTicket.date}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('ESCALATED_REFERENCE')}</dt>
-                <dd className="mt-1 font-mono text-text-primary">{displayValue(activeDetailTicket.superadminTicketId)}</dd>
-              </div>
-              <div className="sm:col-span-2 pt-2 border-t border-border">
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_DESCRIPTION')}</dt>
-                <dd className="mt-1 whitespace-pre-wrap leading-relaxed text-text-primary bg-card p-3 rounded-lg border border-border">
-                  {displayValue(activeDetailTicket.description)}
-                </dd>
-              </div>
-            </dl>
-          )}
-
-          <DialogFooter className="flex justify-end pt-2 border-t border-border">
-            <button
-              type="button"
-              onClick={() => setSelectedTicketId(null)}
-              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
-            >
-              {t('CLOSE')}
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AdminSettingsSupportTicketDetailDialog
+        open={Boolean(selectedTicketId)}
+        activeDetailTicket={activeDetailTicket}
+        isDetailLoading={isDetailLoading}
+        isDetailError={isDetailError}
+        detailError={detailError}
+        priorityBadgeMap={PRIORITY_BADGE_MAP}
+        formatCategory={formatCategory}
+        onClose={() => setSelectedTicketId(null)}
+        onRetry={() => void reloadDetail()}
+      />
     </div>
   );
 }

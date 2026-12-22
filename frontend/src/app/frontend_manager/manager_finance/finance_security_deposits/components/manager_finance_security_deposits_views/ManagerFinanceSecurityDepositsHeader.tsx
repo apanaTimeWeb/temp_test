@@ -20,7 +20,7 @@ export default function ManagerFinanceSecurityDepositsHeader({
       <div>
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           <h1 className="fin-page-title">{title}</h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
             <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
             Active Deposits Desk
           </span>
@@ -31,7 +31,7 @@ export default function ManagerFinanceSecurityDepositsHeader({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="Export filtered security deposits to CSV spreadsheet"
         >
           <Download size={13} className="text-text-secondary" />
@@ -40,7 +40,7 @@ export default function ManagerFinanceSecurityDepositsHeader({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="Print or Save as PDF"
         >
           <Printer size={13} className="text-text-secondary" />

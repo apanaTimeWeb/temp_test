@@ -1,3 +1,4 @@
 # PublicAuth auth-password-reset Domain Contract Index
 
-- `POST /api/v1/auth/reset-password` (password-reset/password-reset-backend-contract.md)
+- Backend route: `POST /auth/reset-password` (`password-reset/password-reset-backend-contract.md`)
+- Frontend proxy rewrite (`frontend/next.config.mjs`): `POST /api/auth/reset-password` → `${backendUrl}/auth/reset-password`

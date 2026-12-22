@@ -1,1 +1,7 @@
-{}
+{
+  "ADMIN.NOTICES.LISTED": "Notices retrieved successfully.",
+  "ADMIN.NOTICES.CREATED": "Notice created successfully.",
+  "ADMIN.NOTICES.UPDATED": "Notice updated successfully.",
+  "ADMIN.NOTICES.BROADCASTED": "Notice broadcast enqueued successfully.",
+  "ADMIN.NOTICES.DELETED": "Notice deleted successfully."
+}

@@ -17,7 +17,7 @@ import {
   Download,
   Clock,
 } from 'lucide-react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminDataImportMigrationPagination from '@/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationPagination';
 import type { ImportMigrationLibraryOption } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api';
 import type { ImportBatchRecord } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
 import {
@@ -117,14 +117,14 @@ export function SuperadminDataImportMigrationHistoryTable({
         <table className="w-full text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface text-xs font-semibold text-text-secondary uppercase tracking-wider">
-              <th className="py-3 px-4">Batch Number</th>
-              <th className="py-3 px-4">Target Library</th>
-              <th className="py-3 px-4">Entity Type</th>
-              <th className="py-3 px-4">Original File</th>
-              <th className="py-3 px-4">Records Progress</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4">Rollback Snapshot</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th scope="col" className="py-3 px-4">Batch Number</th>
+              <th scope="col" className="py-3 px-4">Target Library</th>
+              <th scope="col" className="py-3 px-4">Entity Type</th>
+              <th scope="col" className="py-3 px-4">Original File</th>
+              <th scope="col" className="py-3 px-4">Records Progress</th>
+              <th scope="col" className="py-3 px-4">Status</th>
+              <th scope="col" className="py-3 px-4">Rollback Snapshot</th>
+              <th scope="col" className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-xs">
@@ -135,7 +135,7 @@ export function SuperadminDataImportMigrationHistoryTable({
               >
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2">
-                    <History className="w-4 h-4 text-warning-text shrink-0" />
+                    <History className="w-4 h-4 text-warning-text shrink-0" aria-hidden="true" />
                     <div>
                       <span className="font-semibold text-text-primary font-mono">
                         {batch.batchNumber}
@@ -149,14 +149,14 @@ export function SuperadminDataImportMigrationHistoryTable({
 
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-surface text-text-primary border border-border">
-                    <Building className="w-3 h-3 text-warning-text" />
+                    <Building className="w-3 h-3 text-warning-text" aria-hidden="true" />
                     {batch.tenantName}
                   </span>
                 </td>
 
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center gap-1 font-mono text-xs text-text-secondary">
-                    <Layers className="w-3 h-3 text-text-secondary" />
+                    <Layers className="w-3 h-3 text-text-secondary" aria-hidden="true" />
                     {batch.entityType}
                   </span>
                 </td>
@@ -167,7 +167,7 @@ export function SuperadminDataImportMigrationHistoryTable({
 
                 <td className="py-3 px-4">
                   <div className="space-y-0.5">
-                    <span className="font-medium text-text-primary font-mono">
+                    <span className="font-medium text-text-primary font-mono tabular-nums">
                       {formatNumberWithCommas(batch.importedRecords)} / {formatNumberWithCommas(batch.totalRecords)}
                     </span>
                     <span className="text-xs text-text-secondary block">
@@ -179,25 +179,25 @@ export function SuperadminDataImportMigrationHistoryTable({
                 <td className="py-3 px-4">
                   {batch.status === 'COMPLETED' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success-text">
-                      <CheckCircle2 className="w-3 h-3" />
+                      <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                       Completed
                     </span>
                   )}
                   {(batch.status === 'VALIDATED' || batch.status === 'VALIDATING' || batch.status === 'COMMITTING') && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-info-bg text-info-text">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="w-3 h-3" aria-hidden="true" />
                       {batch.status === 'VALIDATED' ? 'Validated' : batch.status}
                     </span>
                   )}
                   {batch.status === 'ROLLED_BACK' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger-text">
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
                       Rolled Back
                     </span>
                   )}
                   {batch.status === 'FAILED' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning-text">
-                      <XCircle className="w-3 h-3" />
+                      <XCircle className="w-3 h-3" aria-hidden="true" />
                       Failed
                     </span>
                   )}
@@ -223,7 +223,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                         title="Download Validation Error CSV"
                         className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover disabled:opacity-50 border border-border rounded-lg motion-safe:transition-colors cursor-pointer"
                       >
-                        <Download className="w-3 h-3" />
+                        <Download className="w-3 h-3" aria-hidden="true" />
                         Errors
                       </button>
                     )}
@@ -235,7 +235,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                         title="Revert batch using rollback control"
                         className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-danger-text bg-danger-bg hover:opacity-90 disabled:opacity-50 rounded-lg motion-safe:transition-opacity cursor-pointer"
                       >
-                        <RotateCcw className="w-3 h-3" />
+                        <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         Rollback
                       </button>
                     )}
@@ -246,7 +246,7 @@ export function SuperadminDataImportMigrationHistoryTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminDataImportMigrationPagination
         page={page}
         pageSize={pageSize}
         totalItems={batches.length}

@@ -60,11 +60,11 @@ export function ManagerMembersEnquiriesLostReasonModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="lost-reason-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-overlay backdrop-blur-sm motion-safe:transition-opacity"
+        className="fixed inset-0 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -74,14 +74,14 @@ export function ManagerMembersEnquiriesLostReasonModal({
         {/* Header */}
         <div className="menq-modal-rose-header px-6 py-4 border-b border-danger flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-danger-bg border border-danger text-danger flex items-center justify-center shrink-0">
-              <AlertTriangle size={18} />
+            <div className="w-9 h-9 rounded-xl bg-danger-bg border border-danger text-danger-text flex items-center justify-center shrink-0">
+              <AlertTriangle size={18} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="lost-reason-modal-title" className="font-bold text-base text-primary">
+              <h2 id="lost-reason-modal-title" className="font-bold text-base text-text-primary">
                 Mark Enquiry as Lost
               </h2>
-              <p className="text-xs text-danger">
+              <p className="text-xs text-danger-text">
                 Select the primary reason why this lead could not convert
               </p>
             </div>
@@ -105,7 +105,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
             <span className="text-text-secondary font-mono ml-2">({enquiry.phone})</span>
           </div>
           {enquiry.shift && (
-            <span className="text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md text-micro">
+            <span className="text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md text-xs">
               Shift: {enquiry.shift}
             </span>
           )}
@@ -143,7 +143,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                     />
                     <div className="flex-1 min-w-0">
                       <span className="font-bold text-text-primary block">{r.label}</span>
-                      <span className="text-micro text-text-secondary leading-tight block mt-0.5">
+                      <span className="text-xs text-text-secondary leading-tight block mt-0.5">
                         {r.desc}
                       </span>
                     </div>
@@ -182,7 +182,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger hover:opacity-90 text-on-primary font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer"
             >
               <XCircle size={15} />
               Confirm & Mark as Lost

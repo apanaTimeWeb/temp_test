@@ -12,7 +12,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Clock, Download, MessageSquare, Printer, Receipt, RotateCcw, ShieldCheck, User, X, XCircle } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminFinanceRefundDetailModalProps {
   refund: AdminFinanceRefund | null;
@@ -71,7 +71,7 @@ export function AdminFinanceRefundDetailModal({
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Security Deposit Refund
                 </span>
@@ -88,7 +88,7 @@ export function AdminFinanceRefundDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -97,7 +97,7 @@ export function AdminFinanceRefundDetailModal({
         </div>
 
         <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-          <div className="flex items-center justify-between rounded-xl bg-surface-elevated border border-border px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl bg-surface-highlight border border-border px-4 py-3">
             <div className="flex items-center gap-2.5">
               {refund.status === 'processed' ? (
                 <CheckCircle2 className="h-5 w-5 text-info-text shrink-0" aria-hidden="true" />
@@ -181,7 +181,7 @@ export function AdminFinanceRefundDetailModal({
               <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                 <div>
                   <span className="text-text-secondary block">Transaction UTR / Ref No</span>
-                  <span className="font-mono font-bold text-primary">
+                  <span className="font-mono font-bold text-primary-text">
                     {refund.transactionUtr ?? '—'}
                   </span>
                 </div>
@@ -209,7 +209,7 @@ export function AdminFinanceRefundDetailModal({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-elevated px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
           <button
             type="button"
             onClick={onClose}
@@ -225,7 +225,7 @@ export function AdminFinanceRefundDetailModal({
                   onApprove(refund);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-success text-on-primary px-3.5 py-2 text-xs font-semibold shadow-card hover:opacity-90 motion-safe:transition-opacity"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success text-on-success px-3.5 py-2 text-xs font-semibold shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Approve Refund
@@ -256,7 +256,7 @@ export function AdminFinanceRefundDetailModal({
                     onClose();
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-info text-on-primary hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-info text-on-info hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
                 title="Record transaction UTR and issue refund receipt"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -284,7 +284,7 @@ export function AdminFinanceRefundDetailModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-95 motion-safe:transition-opacity"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print Voucher

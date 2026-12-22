@@ -1,3 +1,6 @@
 {
-  "structure_not_implemented": "This capability is not implemented."
+  "outstandingRevenue.errors.forbidden": "Insufficient permissions for outstanding revenue reports.",
+  "outstandingRevenue.errors.validationFailed": "Invalid outstanding revenue report parameters.",
+  "outstandingRevenue.errors.notFound": "Requested invoice was not found or is already settled.",
+  "outstandingRevenue.errors.internalError": "Unable to process outstanding revenue report request."
 }

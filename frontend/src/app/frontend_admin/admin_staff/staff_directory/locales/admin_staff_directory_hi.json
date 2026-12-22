@@ -237,6 +237,10 @@
     "PAGINATION_OF": "में से",
     "PAGINATION_RESULTS": "परिणाम",
     "PAGINATION_ROWS_PER_PAGE": "प्रति पृष्ठ पंक्तियाँ:",
-    "PAGINATION_PAGE": "पृष्ठ"
+    "PAGINATION_PAGE": "पृष्ठ",
+    "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "SESSION_REVOKED_SUCCESS": "स्टाफ़ सत्र समाप्त कर दिया गया।",
+    "SESSION_REVOKE_ERROR": "सत्र समाप्त करने में विफल। कृपया पुनः प्रयास करें।"
   }
 }

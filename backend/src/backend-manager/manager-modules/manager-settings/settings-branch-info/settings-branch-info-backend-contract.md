@@ -2,37 +2,24 @@
 
 Base path: `/api/v1/manager/settings/branch-info` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN`
 
-## Public HTTP Endpoints
-### 1. `PATCH /api/v1/manager/settings/branch-info`
-- **Handler**: `ManagerSettingsBranchInfoCommandController.updateBranchInfo` → `ManagerSettingsBranchInfoService.updateBranchInfo()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerBranchInfoQueryDto` (manager-settings-branch-info.dto.ts): `branchId`
-  - `UpdateManagerBranchInfoDto` (manager-settings-branch-info.dto.ts): `timingLabel`, `supportPhone`, `supportEmail`, `wifiSsid`, `wifiPassword`, `wifiSecurity`, `wifiFrequency`, `wifiInstructions`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+Both routes derive `libraryId`, `actorId`, `actorBranchId`, and `actorRole` strictly from verified JWT context. Branch-scoped callers attempting cross-branch reads or updates receive `403 FORBIDDEN`.
 
-### 2. `GET /api/v1/manager/settings/branch-info`
+## Public HTTP Endpoints (2/2)
+
+### 1. `GET /api/v1/manager/settings/branch-info`
 - **Handler**: `ManagerSettingsBranchInfoQueryController.getBranchInfo` → `ManagerSettingsBranchInfoService.getBranchInfo()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
-- **Validated input schemas**:
-  - `ManagerBranchInfoQueryDto` (manager-settings-branch-info.dto.ts): `branchId`
-  - `UpdateManagerBranchInfoDto` (manager-settings-branch-info.dto.ts): `timingLabel`, `supportPhone`, `supportEmail`, `wifiSsid`, `wifiPassword`, `wifiSecurity`, `wifiFrequency`, `wifiInstructions`
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+- **Headers**: `Authorization: Bearer <jwt>`
+- **Query DTO**: `ManagerBranchInfoQueryDto` (`branchId?`, `format?: json|rag`)
+- **Response**: `200 OK`, `ApiSuccess<ManagerBranchInfoDomain>` (dates formatted in tenant `libraries.timezone`), or PII/secret-free envelope RAG projection when `format=rag`.
 
-## Emitted Domain Events
-None.
+### 2. `PATCH /api/v1/manager/settings/branch-info`
+- **Handler**: `ManagerSettingsBranchInfoCommandController.updateBranchInfo` → `ManagerSettingsBranchInfoService.updateBranchInfo()`
+- **Headers**: `Authorization: Bearer <jwt>`, `Idempotency-Key`
+- **Body DTO**: `UpdateManagerBranchInfoDto` (`branchId?`, `timingLabel<=120`, `supportPhone<=32`, `supportEmail<=254`, `wifiSsid<=120`, `wifiPassword<=120`, `wifiSecurity<=32`, `wifiFrequency<=80`, `wifiInstructions<=500`)
+- **Response**: `200 OK`, `ApiSuccess<ManagerBranchInfoDomain>`. Increments `revision = revision + 1`, writes redacted `public.audit_logs` (NO raw `wifiPassword`), and emits `ADMIN.SETTINGS_BRANCHES.UPDATED` into `outbox_events`.
+
+## Emitted Domain Events (Registered in `src/core/event-registry.constants.ts`)
+- `ADMIN.SETTINGS_BRANCHES.UPDATED`
 
 ## Consumed Events
 None declared.

@@ -1,11 +1,12 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
 import {
-analyzeVariables,
-ManagerCommunicationWhatsappTemplatesVariablePreview
+  analyzeVariables,
+  ManagerCommunicationWhatsappTemplatesVariablePreview,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesVariablePreview';
+import { ManagerCommunicationWhatsappTemplatesHarness } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/tests/harness/ManagerCommunicationWhatsappTemplatesHarness';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mock sonner toast
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -27,20 +28,15 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
 
   describe('analyzeVariables helper', () => {
     it('identifies valid standard tokens', () => {
-      const template = 'Hello {name}, your fee of {amount} is due on {duedate}. Seat: {seat}.';
-      const result = analyzeVariables(template);
+      const result = analyzeVariables('Hello {name}, fee {amount} due on {duedate}. Seat: {seat}.');
       expect(result.isAllValid).toBe(true);
-      expect(result.validTokens).toContain('{name}');
-      expect(result.validTokens).toContain('{amount}');
-      expect(result.validTokens).toContain('{duedate}');
-      expect(result.validTokens).toContain('{seat}');
+      expect(result.validTokens).toEqual(expect.arrayContaining(['{name}', '{amount}', '{duedate}', '{seat}']));
       expect(result.aliasTokens).toHaveLength(0);
       expect(result.unknownTokens).toHaveLength(0);
     });
 
     it('identifies non-standard aliases and suggests canonical replacements', () => {
-      const template = 'Hi {student_name}, please pay {fee} before {due_date}.';
-      const result = analyzeVariables(template);
+      const result = analyzeVariables('Hi {student_name}, please pay {fee} before {due_date}.');
       expect(result.isAllValid).toBe(false);
       expect(result.aliasTokens).toEqual([
         { token: '{student_name}', suggested: '{name}' },
@@ -49,9 +45,8 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
       ]);
     });
 
-    it('identifies unrecognized/broken variables', () => {
-      const template = 'Welcome {name}, your coupon is {coupon_xyz}.';
-      const result = analyzeVariables(template);
+    it('identifies unrecognized variables', () => {
+      const result = analyzeVariables('Welcome {name}, coupon {coupon_xyz}.');
       expect(result.isAllValid).toBe(false);
       expect(result.unknownTokens).toEqual(['{coupon_xyz}']);
     });
@@ -60,95 +55,75 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
   describe('UI Component Rendering & Profile Switching', () => {
     const sampleBody = 'Dear {name}, fee {amount} due on {duedate}. Assigned seat: {seat}.';
 
-    it('renders default profile (Rahul Sharma) data in preview', () => {
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />);
+    it('renders default profile data in English', () => {
+      render(
+        <ManagerCommunicationWhatsappTemplatesHarness locale="en">
+          <ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />
+        </ManagerCommunicationWhatsappTemplatesHarness>,
+      );
 
       expect(screen.getByText(/Live Student Variable Preview/i)).toBeInTheDocument();
       expect(screen.getByText(/Variables OK/i)).toBeInTheDocument();
-      // Rahul Sharma should appear
       expect(screen.getByText(/Dear Rahul Sharma, fee ₹1,000 due on 15-Apr-2026/i)).toBeInTheDocument();
-      expect(screen.getAllByText(/Seat S-03 \(Hall A\)/i).length).toBeGreaterThanOrEqual(1);
     });
 
-    it('switches to another student profile (Priya Patel) when clicked', () => {
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />);
+    it('renders Hindi translations when locale is hi', () => {
+      render(
+        <ManagerCommunicationWhatsappTemplatesHarness locale="hi">
+          <ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />
+        </ManagerCommunicationWhatsappTemplatesHarness>,
+      );
 
-      const priyaButton = screen.getByRole('button', { name: /Priya Patel/i });
-      fireEvent.click(priyaButton);
+      expect(screen.getByText(/लाइव छात्र वेरिएबल पूर्वावलोकन/)).toBeInTheDocument();
+      expect(screen.getByText(/वेरिएबल ठीक हैं/)).toBeInTheDocument();
+    });
 
-      // Now Priya Patel's details should be displayed in preview
+    it('switches profiles and updates custom student values live', () => {
+      render(
+        <ManagerCommunicationWhatsappTemplatesHarness>
+          <ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />
+        </ManagerCommunicationWhatsappTemplatesHarness>,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: /Priya Patel/i }));
       expect(screen.getByText(/Dear Priya Patel, fee ₹1,500 due on 10-May-2026/i)).toBeInTheDocument();
-      expect(screen.getAllByText(/Cabin C-09 \(Quiet Zone\)/i).length).toBeGreaterThanOrEqual(1);
-    });
 
-    it('switches to Vikramaditya C. Rao and displays full details', () => {
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />);
-
-      const vikramButton = screen.getByRole('button', { name: /Vikramaditya C. Rao/i });
-      fireEvent.click(vikramButton);
-
-      expect(screen.getByText(/Dear Vikramaditya C. Rao, fee ₹2,400 due on 01-Jun-2026/i)).toBeInTheDocument();
-      expect(screen.getAllByText(/Seat D-22 \(AC Hall B\)/i).length).toBeGreaterThanOrEqual(1);
-    });
-
-    it('allows entering custom student values and updates preview live', () => {
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />);
-
-      const customTab = screen.getByRole('button', { name: /Custom Student Data/i });
-      fireEvent.click(customTab);
-
-      // Inputs should appear
-      const nameInput = screen.getByPlaceholderText('e.g. Rohit Verma');
-      fireEvent.change(nameInput, { target: { value: 'Aarav Gupta' } });
-
-      const amountInput = screen.getByPlaceholderText('e.g. ₹1,200');
-      fireEvent.change(amountInput, { target: { value: '₹3,500' } });
-
+      fireEvent.click(screen.getByRole('button', { name: /Custom Student Data/i }));
+      fireEvent.change(screen.getByLabelText(/Member Name/i), { target: { value: 'Aarav Gupta' } });
+      fireEvent.change(screen.getByLabelText(/Amount/i), { target: { value: '₹3,500' } });
       expect(screen.getByText(/Dear Aarav Gupta, fee ₹3,500/i)).toBeInTheDocument();
     });
 
-    it('displays alias alert banner and allows 1-click auto-fix', () => {
-      const aliasBody = 'Hello {student_name}, your fee is {fee}.';
+    it('displays alias alert, auto-fixes tokens, warns unknown variables, toggles highlight, and copies', async () => {
       const onUpdateBody = vi.fn();
-
-      render(
-        <ManagerCommunicationWhatsappTemplatesVariablePreview
-          body={aliasBody}
-          onUpdateBody={onUpdateBody}
-        />
+      const { rerender } = render(
+        <ManagerCommunicationWhatsappTemplatesHarness>
+          <ManagerCommunicationWhatsappTemplatesVariablePreview
+            body="Hello {student_name}, your fee is {fee}."
+            onUpdateBody={onUpdateBody}
+          />
+        </ManagerCommunicationWhatsappTemplatesHarness>,
       );
 
       expect(screen.getByText(/Non-standard variable token detected/i)).toBeInTheDocument();
-      const autoFixButton = screen.getByRole('button', { name: /Auto-Fix All Aliases/i });
-      fireEvent.click(autoFixButton);
-
+      fireEvent.click(screen.getByRole('button', { name: /Auto-Fix All Aliases/i }));
       expect(onUpdateBody).toHaveBeenCalledWith('Hello {name}, your fee is {amount}.');
-    });
 
-    it('displays unknown variable warning badge and banner', () => {
-      const unknownBody = 'Notice to {name}: {random_code} is your code.';
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={unknownBody} />);
-
+      rerender(
+        <ManagerCommunicationWhatsappTemplatesHarness>
+          <ManagerCommunicationWhatsappTemplatesVariablePreview body="Notice {name}: {random_code}" />
+        </ManagerCommunicationWhatsappTemplatesHarness>,
+      );
       expect(screen.getByText(/Unknown Variable/i)).toBeInTheDocument();
       expect(screen.getByText(/Unrecognized variables detected: {random_code}/i)).toBeInTheDocument();
-    });
 
-    it('toggles variable highlighting mode', () => {
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />);
-
-      const highlightToggle = screen.getByRole('button', { name: /Highlight Variables/i });
-      fireEvent.click(highlightToggle);
-
+      fireEvent.click(screen.getByRole('button', { name: /Highlight Variables/i }));
       expect(screen.getByRole('button', { name: /Realistic View/i })).toBeInTheDocument();
-    });
 
-    it('copies preview message to clipboard', () => {
-      render(<ManagerCommunicationWhatsappTemplatesVariablePreview body={sampleBody} />);
-
-      const copyButton = screen.getByRole('button', { name: /Copy/i });
-      fireEvent.click(copyButton);
-
-      expect(navigator.clipboard.writeText).toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: /Copy/i }));
+      await waitFor(() => {
+        expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

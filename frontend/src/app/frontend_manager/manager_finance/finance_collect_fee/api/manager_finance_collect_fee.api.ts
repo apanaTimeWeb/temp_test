@@ -75,6 +75,7 @@ export async function submitManagerCollectFee(
     lateFeeMinor?: number;
     couponId?: string;
     couponCode?: string;
+    promiseId?: string;
     mode: string;
     txnId?: string;
     receivedBy?: string;

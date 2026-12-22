@@ -92,7 +92,19 @@
       "DASHBOARD_READ_CONTRACT_UNAVAILABLE_TITLE": "Dashboard data is unavailable",
       "DASHBOARD_READ_CONTRACT_UNAVAILABLE_MESSAGE": "A verified dashboard read endpoint, response schema, and authorization contract have not been supplied. Sample fixtures are available only through the isolated preview/test harness.",
       "TABLE_SORT_ASCENDING": "Sorted by {column}, ascending",
-      "TABLE_SORT_DESCENDING": "Sorted by {column}, descending"
+      "TABLE_SORT_DESCENDING": "Sorted by {column}, descending",
+      "LIVE_TELEMETRY": "Live Telemetry",
+      "SUPERADMIN_SCOPE": "Super Admin Scope",
+      "HERO_SUBTITLE": "Global management console monitoring multi-tenant infrastructure, active subscriptions, revenue metrics, and system security health.",
+      "BTN_REFRESH": "Refresh",
+      "BTN_ONBOARD_TENANT": "Onboard Tenant",
+      "BTN_RETRY_TELEMETRY": "Retry Telemetry",
+      "SECTION_ERROR_TITLE": "Section could not be displayed",
+      "SECTION_ERROR_MESSAGE": "An unexpected render error occurred in this telemetry section. Retry this section.",
+      "TABLE_CLEAR_SEARCH": "Clear search",
+      "TABLE_SEARCH_PLACEHOLDER": "Search records...",
+      "ACTION_LABEL": "Action",
+      "MANAGE_LABEL": "Manage"
     }
   }
 }

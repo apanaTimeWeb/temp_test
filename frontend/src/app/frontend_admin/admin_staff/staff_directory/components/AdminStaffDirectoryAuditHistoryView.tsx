@@ -62,15 +62,15 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
       <button
         type="button"
         onClick={onToggle}
-        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
         aria-label={`${label}, sort ${active ? (direction === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
       >
         <span>{label}</span>
         {active ? (
           direction === 'asc' ? (
-            <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+            <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
           ) : (
-            <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+            <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
           )
         ) : (
           <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -83,7 +83,7 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
     <section className="admin-card">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('HISTORY_TITLE')}</h2>
-        <div className="relative min-w-[220px] max-w-sm">
+        <div className="relative min-w-56 max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
           <input
             maxLength={100}
@@ -94,7 +94,7 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
               setHistoryPage(0);
             }}
             placeholder={t('SEARCH_HISTORY_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>

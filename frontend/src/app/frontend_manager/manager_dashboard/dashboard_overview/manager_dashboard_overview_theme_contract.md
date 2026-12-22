@@ -1,62 +1,35 @@
 # manager_dashboard_overview — Theme Contract
 
-# manager_dashboard_overview — Theme Contract
+## Governing Source
 
-# manager_dashboard — Theme Portability Contract
+- `WEB_FRONTEND_UI_UX_DESIGN.md` (visual tokens, contrast, accessibility, motion)
+- `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` (module CSS isolation)
+- Host Tailwind CSS version: `^3.4.14` (strictly v3-compatible CSS — zero `theme(--...)`, `@theme inline`, or `color-mix()`).
 
-## Governing source
+## Module Styling
 
-Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` as the architecture source. Do not invent token names or colors.
+- Standalone CSS removed (`ManagerDashboardOverviewManager_dashboard.css` deleted on 2026-12-21); all views, KPIs, and seat matrix cells consume native Tailwind CSS v3.4.14 semantic classes directly.
 
-## Current module stylesheet inventory
+## Semantic CSS Variables Consumed
 
-- `components/manager_dashboard_overview_styles/ManagerDashboardOverviewManager_dashboard.css`
-
-## Semantic token references found in module CSS
-
-- `--animate-duration-fast`
-- `--danger`
-- `--danger-text`
+- `--bg-card` (fixed card surfaces for `.mgr-cash-drawer-surface` and `.mgr-kpi-surface--*`, replacing invalid `--color-text-primary` gradient)
+- `--border`
+- `--border-focus`
+- `--danger`, `--danger-bg`, `--danger-text`
 - `--primary`
-- `--success`
-- `--success-text`
+- `--success`, `--success-bg`, `--success-text`
 - `--text-secondary`
-- `--warning`
-- `--warning-text`
+- `--warning`, `--warning-bg`, `--warning-text`
 
-## Required invariants
+## Component Token Invariants
 
-- Colors, spacing, radius, shadow, typography, focus, elevation and motion must use tokens defined by the supplied design system or approved Tailwind utilities.
-- Do not use inline `style={{...}}`, arbitrary palette values, or locally invented CSS variables.
-- Keep responsive behavior, visible focus, keyboard operability and reduced-motion behavior intact.
-- Preserve official third-party brand colors only where the integration explicitly requires the brand treatment; document the exact selector and source evidence before allowing an exception.
-- Keep module CSS inside `{n}_components/{n}_styles/`; do not import feature styles from role-wide business buckets.
-- A static token scan is not visual proof. Browser checks across supported viewport sizes and themes remain `DEFERRED_TO_HOST_RUNTIME` until executed.
+- All status badges and icon chips pair `bg-*-bg` with `text-*-text` (e.g., `bg-warning-bg text-warning-text`, `bg-info-bg text-info-text`, `bg-success-bg text-success-text`, `bg-danger-bg text-danger-text`).
+- Empty states and muted descriptions use `text-text-secondary` (no bare `text-secondary`).
+- Interactive controls use `min-h-11` touch targets and `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`.
+- Animations respect `@media (prefers-reduced-motion: reduce)` and `motion-safe:` prefixes.
+- Zero hex colors, zero `rgba()` literals, zero inline palette styles.
 
-## Verification status
+## Verification Status
 
-- CSS file location: checked by the source inventory.
-- Token names: listed from CSS `var()` references only; names are not asserted as valid unless defined in the supplied design system/host tokens.
-- Visual/runtime compliance: `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## Autonomous Submodule Boundary
-
-- Owning terminal submodule: `manager_dashboard_overview/`.
-- This document is scoped to the `manager_dashboard` primary route and its current supplied behavior.
-- Sibling submodules must not be imported or used as shared runtime dependencies. Duplicate small helpers locally when needed.
-- API operations not supported by the supplied contract remain disabled or explicitly blocked; no endpoint is inferred.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
-
-
-## V2.11 Theme Consumption Audit
-
-- Components in this submodule must consume the supplied semantic design tokens/classes and must not introduce unapproved hard-coded palette values.
-- Preserve existing layout/spacing and responsive behavior unless a documented design finding requires a change.
-- Theme compliance is source-audited; browser visual regression is `DEFERRED_TO_HOST_RUNTIME`.
+- Static token/CSS audit: passed (`scan_u14.mjs`: 0 Tailwind v4 syntax, 0 hex, 0 `rgba()`).
+- Browser visual regression across light/dark themes and viewports: waived / `DEFERRED_TO_HOST_RUNTIME`.

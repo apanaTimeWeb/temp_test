@@ -8,7 +8,7 @@ export function ManagerDashboardOverviewLoadingState() {
 
   return (
     <div
-      className="mgr-page space-y-6 min-h-96"
+      className="space-y-6 min-h-96"
       role="status"
       aria-live="polite"
       aria-label={tManagerUi('loading_dashboard')}

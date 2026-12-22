@@ -19,7 +19,7 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="p-2 rounded-lg bg-purple-bg text-purple-text">
-            <PieChart size={18} />
+            <PieChart size={18} aria-hidden="true" />
           </span>
           <div>
             <h3 className="text-sm font-bold text-text-primary">Storage Allocation by Component</h3>
@@ -55,8 +55,8 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
                 <span className="text-xs font-semibold text-text-primary truncate">{item.category}</span>
               </div>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="text-lg font-bold text-text-primary">{formatGigabytes(item.sizeGb)}</span>
-                <span className="text-xs font-semibold text-text-secondary">{item.percentage}%</span>
+                <span className="text-lg font-bold text-text-primary tabular-nums">{formatGigabytes(item.sizeGb)}</span>
+                <span className="text-xs font-semibold text-text-secondary tabular-nums">{item.percentage}%</span>
               </div>
             </div>
           );

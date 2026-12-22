@@ -1,15 +1,15 @@
 .mgr-branch-hero-surface {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background: var(--color-info-bg);
 }
 
 .mgr-branch-card-surface {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
   background-color: var(--color-card);
 }
 
 .mgr-branch-wifi-surface {
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: var(--color-warning);
   background: var(--color-info-bg);
 }
 
@@ -30,16 +30,17 @@
 }
 
 .mgr-wifi-modal-surface {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--color-border);
   background: var(--color-info-bg);
 }
 
 .mgr-wifi-modal-header,
 .mgr-wifi-modal-footer {
-  border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.02);
+  border-color: var(--color-border);
+  background-color: var(--color-bg-floating);
 }
 
+/* Fixed white-paper print-artwork palette for physical desk standee */
 @media print {
   body * {
     visibility: hidden !important;

@@ -95,7 +95,11 @@
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
       "CONFIRM_DIALOG_CONTINUE": "Continue",
-      "SEAT_COUNT": "{count, plural, =1 {# seat} other {# seats}}"
+      "SEAT_COUNT": "{count, plural, =1 {# seat} other {# seats}}",
+      "TOAST_LOAD_ERROR": "Failed to restore saved onboarding draft",
+      "TOAST_SAVE_ERROR": "Failed to save onboarding step",
+      "TOAST_LAUNCH_OK": "Library setup launched successfully",
+      "TOAST_LAUNCH_ERROR": "Failed to launch library setup"
     },
     "VALIDATION": {
       "AT_LEAST_1_SEAT_REQUIRED": "At least 1 seat required",

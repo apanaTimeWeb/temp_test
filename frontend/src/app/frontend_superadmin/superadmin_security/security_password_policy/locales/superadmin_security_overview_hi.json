@@ -145,7 +145,10 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "PW_POLICY_LOAD_ERROR": "पासवर्ड नीति लोड करने में विफल। कृपया पुनः प्रयास करें।",
+      "PW_POLICY_SAVE_SUCCESS": "पासवर्ड नीति PostgreSQL में सहेजी गई।",
+      "PW_POLICY_SAVE_ERROR": "पासवर्ड नीति सहेजने में विफल। कृपया पुनः प्रयास करें।"
     }
   }
 }

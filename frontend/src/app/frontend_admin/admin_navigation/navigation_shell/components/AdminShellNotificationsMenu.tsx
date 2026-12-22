@@ -68,7 +68,7 @@ export function AdminShellNotificationsMenu({
       <button
         type="button"
         data-testid="admin_header-AdminShellHeader-control-002"
-        className="admin-bell-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+        className="admin-bell-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -92,11 +92,11 @@ export function AdminShellNotificationsMenu({
                 {titleLabel}
               </span>
               {unreadCount > 0 ? (
-                <span className="rounded-full border border-border-focus bg-primary-subtle px-2 py-0.5 text-micro font-semibold text-primary">
+                <span className="rounded-full border border-border-focus bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text">
                   {unreadCount} {newBadgeSuffix}
                 </span>
               ) : (
-                <span className="rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-micro font-medium text-text-secondary">
+                <span className="rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                   {allCaughtUpLabel}
                 </span>
               )}
@@ -105,7 +105,7 @@ export function AdminShellNotificationsMenu({
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="text-caption font-medium text-primary hover:underline cursor-pointer motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer motion-safe:transition-colors"
               >
                 {markAllReadLabel}
               </button>
@@ -123,7 +123,7 @@ export function AdminShellNotificationsMenu({
                 key={item.id}
                 type="button"
                 onClick={() => onMarkAsRead(item.id)}
-                className={`flex w-full cursor-pointer gap-3 p-3.5 text-left hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-safe:transition-colors ${
+                className={`flex w-full cursor-pointer gap-3 p-3.5 text-left hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus motion-safe:transition-colors ${
                   !item.read ? 'bg-surface-highlight' : ''
                 }`}
               >
@@ -144,18 +144,18 @@ export function AdminShellNotificationsMenu({
                     <p className={`truncate text-xs font-semibold ${!item.read ? 'text-text-primary' : 'text-text-secondary'}`}>
                       {item.title}
                     </p>
-                    <span className="shrink-0 font-mono text-micro text-text-secondary">
+                    <span className="shrink-0 font-mono text-xs text-text-secondary">
                       {item.time}
                     </span>
                   </div>
-                  <p className="line-clamp-2 text-caption leading-relaxed text-text-secondary">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
                     {item.description}
                   </p>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className="rounded border border-border bg-card px-1.5 py-0.5 text-micro font-medium text-text-secondary">
+                    <span className="rounded border border-border bg-card px-1.5 py-0.5 text-xs font-medium text-text-secondary">
                       {item.branch}
                     </span>
-                    <span className="text-micro font-medium text-primary">
+                    <span className="text-xs font-medium text-primary-text">
                       {item.category}
                     </span>
                   </div>
@@ -170,7 +170,7 @@ export function AdminShellNotificationsMenu({
               href={ADMIN_ROUTES.COMMUNICATION_NOTIFICATION_CENTER}
               onClick={onClose}
               data-testid="admin-notifications-view-all"
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-primary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
             >
               <span>{viewAllLabel}</span>
               <ChevronRight size={13} aria-hidden="true" />

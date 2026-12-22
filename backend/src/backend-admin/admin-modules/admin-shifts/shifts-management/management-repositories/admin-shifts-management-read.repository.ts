@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Read repository for TENANT_DB admin_shifts (Rule 7, 39A).
-// FLOW: AdminShiftsManagementService -> AdminShiftsManagementReadRepository -> PostgreSQL (admin_shifts, branches)
+// RESPONSIBILITY: Read repository for TENANT_DB admin_shifts with row locks and PG enum casts (Rule 7, 39A).
+// FLOW: AdminShiftsManagementService -> AdminShiftsManagementReadRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
@@ -15,9 +15,7 @@ import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/
 export class AdminShiftsManagementReadRepository {
   constructor(private readonly mapper: AdminShiftsManagementMapper) {}
 
-  /**
-   * [Scope: TENANT_DB] Lists active shifts for tenant (optionally filtered by branchId) with bounded pagination.
-   */
+  /** [Scope: TENANT_DB] Lists shifts for tenant/branch with deterministic ordering and active member occupancy. */
   async listByLibraryId(
     manager: EntityManager,
     libraryId: string,
@@ -47,11 +45,12 @@ export class AdminShiftsManagementReadRepository {
        LEFT JOIN public.branches b
          ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
        LEFT JOIN public.admin_members m
-         ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+         ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
+         AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL
        WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
        GROUP BY s.id, s.library_id, s.branch_id, b.name, s.name, s.start_time, s.end_time,
                 s.monthly_price_minor, s.currency, s.capacity, s.active, s.created_at
-       ORDER BY s.start_time ASC, s.name ASC
+       ORDER BY s.start_time ASC, s.name ASC, s.id ASC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       [...baseParams, limit, offset],
     )) as AdminShiftDbRow[];
@@ -59,9 +58,26 @@ export class AdminShiftsManagementReadRepository {
     return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
-  /**
-   * [Scope: TENANT_DB] Checks if branch exists for tenant.
-   */
+  /** [Scope: TENANT_DB] Locks and fetches a shift row inside a write transaction. */
+  async findByIdForUpdate(
+    manager: EntityManager,
+    libraryId: string,
+    shiftId: string,
+    branchId?: string,
+  ): Promise<AdminShiftsManagementDomain | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+              name, start_time, end_time, monthly_price_minor::text AS monthly_fee_minor,
+              currency, capacity, CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
+       FROM public.admin_shifts
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       FOR UPDATE`,
+      [libraryId, shiftId, branchId ?? null],
+    )) as AdminShiftDbRow[];
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+
+  /** [Scope: TENANT_DB] Checks if branch exists for tenant. */
   async branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
@@ -70,14 +86,13 @@ export class AdminShiftsManagementReadRepository {
     return Boolean(rows[0]);
   }
 
-  /**
-   * [Scope: TENANT_DB] Checks if any active member is currently assigned to the shift.
-   */
+  /** [Scope: TENANT_DB] Checks if any active member is currently assigned to the shift. */
   async hasActiveMembers(manager: EntityManager, libraryId: string, shiftId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT 1 AS found
        FROM public.admin_members
-       WHERE library_id = $1::uuid AND shift_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND shift_id = $2::uuid
+         AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL
        LIMIT 1`,
       [libraryId, shiftId],
     )) as Array<{ found: number }>;

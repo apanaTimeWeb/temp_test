@@ -29,7 +29,7 @@ export function ManagerSettingsSecurityHeader({
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-text-primary">
                 {profile.name || 'Manager'}
               </h1>
-              <span className="rounded-full bg-primary-subtle border border-primary px-2.5 py-0.5 text-micro font-semibold text-text-primary">
+              <span className="rounded-full bg-primary-subtle border border-primary px-2.5 py-0.5 text-xs font-semibold text-text-primary">
                 {profile.role}
               </span>
             </div>
@@ -38,12 +38,12 @@ export function ManagerSettingsSecurityHeader({
               <span className="inline-flex items-center gap-1 text-text-primary">
                 <Building2 className="h-3.5 w-3.5 text-text-primary" />
                 {profile.branchName}
-                <span className="rounded bg-primary-subtle px-1.5 py-0.2 font-mono text-micro text-text-primary">
+                <span className="rounded bg-primary-subtle px-1.5 py-0.2 font-mono text-xs text-text-primary">
                   {profile.branchCode}
                 </span>
               </span>
               <span>•</span>
-              <span className="font-mono text-micro text-text-secondary">{profile.email}</span>
+              <span className="font-mono text-xs text-text-secondary">{profile.email}</span>
             </div>
           </div>
         </div>

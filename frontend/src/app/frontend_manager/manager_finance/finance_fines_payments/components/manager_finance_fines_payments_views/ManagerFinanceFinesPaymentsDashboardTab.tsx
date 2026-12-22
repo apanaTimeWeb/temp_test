@@ -21,6 +21,7 @@ export interface ManagerFinanceFinesPaymentsDashboardTabProps {
   kpis: DashboardKpiItem[];
   getKpiLabel: (key: string) => string;
   onSelectKpi: (targetTab: string, filterType: string) => void;
+  receipts?: Array<{ mode: string; amount: number }>;
 }
 
 export default function ManagerFinanceFinesPaymentsDashboardTab({
@@ -30,7 +31,22 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
   kpis,
   getKpiLabel,
   onSelectKpi,
+  receipts = [],
 }: ManagerFinanceFinesPaymentsDashboardTabProps) {
+  const totalAmount = receipts.reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const upiAmount = receipts
+    .filter((r) => /upi|qr/i.test(String(r.mode ?? '')))
+    .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const cashAmount = receipts
+    .filter((r) => /cash/i.test(String(r.mode ?? '')))
+    .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const otherAmount = Math.max(0, totalAmount - upiAmount - cashAmount);
+  const toPct = (part: number) => (totalAmount > 0 ? Math.round((part / totalAmount) * 100) : 0);
+  const upiPct = toPct(upiAmount);
+  const cashPct = toPct(cashAmount);
+  const cardBankPct = totalAmount > 0 ? Math.max(0, 100 - upiPct - cashPct) : 0;
+  const pctLabel = (pct: number, suffix: string) => (totalAmount > 0 ? `${pct}% (${suffix})` : '—');
+
   const getVariantConfig = (id: string) => {
     switch (id) {
       case 'todaysCollection':
@@ -40,11 +56,11 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
       case 'overdueFines':
         return { label: 'Critical Follow-up', variant: 'amber' };
       case 'lostBookCharges':
-        return { label: 'Book Replacement', variant: 'cyan' };
+        return { label: 'Book Replacement', variant: 'sky' };
       case 'damageCharges':
         return { label: 'Property Restitution', variant: 'purple' };
       default:
-        return { label: timeHorizonLabel, variant: 'indigo' };
+        return { label: timeHorizonLabel, variant: 'sky' };
     }
   };
 
@@ -65,7 +81,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
               key={kpi.labelKey}
               type="button"
               onClick={() => onSelectKpi(kpi.targetTab, kpi.filterType)}
-              className={`fin-fines-kpi-card--${variant} group relative overflow-hidden p-5 rounded-2xl border motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:shadow-xl text-left cursor-pointer flex flex-col justify-between`}
+              className={`fin-fines-kpi-card fin-fines-kpi-card--${variant} group relative overflow-hidden p-5 rounded-2xl border motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:shadow-xl text-left cursor-pointer flex flex-col justify-between`}
             >
               <svg
                 aria-hidden="true"
@@ -76,7 +92,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
               </svg>
               <div className="relative z-10 w-full">
                 <div className="flex justify-between items-start mb-3">
-                  <div className="fin-fines-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+                  <div className="fin-fines-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-sm">
                     <kpi.icon size={20} />
                   </div>
                   <span className="text-xs text-text-secondary group-hover:text-text-primary font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
@@ -88,12 +104,12 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                     <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                       {getKpiLabel(kpi.labelKey)}
                     </p>
-                    <span className="fin-fines-kpi-chip text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
+                    <span className="fin-fines-kpi-chip text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
                       {label}
                     </span>
                   </div>
                   <h3 className="fin-fines-kpi-val text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{kpi.value}</h3>
-                  <p className="text-micro text-text-secondary mt-1">
+                  <p className="text-xs text-text-secondary mt-1">
                     {kpi.subtitle} ({timeHorizonLabel})
                   </p>
                 </div>
@@ -116,29 +132,38 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
             <div>
               <div className="flex justify-between font-semibold mb-1">
                 <span className="text-text-primary">UPI / QR Code</span>
-                <span className="text-success">62% (Instant)</span>
+                <span className="text-success-text">{pctLabel(upiPct, 'Instant')}</span>
               </div>
-              <div className="w-full bg-surface-highlight rounded-full h-2">
-                <div className="bg-success h-2 rounded-full w-[62%]" />
-              </div>
+              <progress
+                value={upiPct}
+                max={100}
+                aria-label="UPI or QR Code share"
+                className="block w-full h-2 rounded-full overflow-hidden accent-success bg-surface-highlight"
+              />
             </div>
             <div>
               <div className="flex justify-between font-semibold mb-1">
                 <span className="text-text-primary">Cash Counter</span>
-                <span className="text-warning">26% (Physical Vault)</span>
+                <span className="text-warning-text">{pctLabel(cashPct, 'Physical Vault')}</span>
               </div>
-              <div className="w-full bg-surface-highlight rounded-full h-2">
-                <div className="bg-warning h-2 rounded-full w-[26%]" />
-              </div>
+              <progress
+                value={cashPct}
+                max={100}
+                aria-label="Cash Counter share"
+                className="block w-full h-2 rounded-full overflow-hidden accent-warning bg-surface-highlight"
+              />
             </div>
             <div>
               <div className="flex justify-between font-semibold mb-1">
                 <span className="text-text-primary">Debit / Credit Card &amp; Bank</span>
-                <span className="text-text-primary">12% (POS / NetBanking)</span>
+                <span className="text-text-primary">{otherAmount > 0 ? pctLabel(cardBankPct, 'POS / NetBanking') : '—'}</span>
               </div>
-              <div className="w-full bg-surface-highlight rounded-full h-2">
-                <div className="bg-primary h-2 rounded-full w-[12%]" />
-              </div>
+              <progress
+                value={cardBankPct}
+                max={100}
+                aria-label="Card and Bank share"
+                className="block w-full h-2 rounded-full overflow-hidden accent-primary bg-surface-highlight"
+              />
             </div>
           </div>
         </div>
@@ -154,9 +179,9 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
             </p>
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
-            <span className="text-text-secondary font-medium">Daily Vault Status:</span>
-            <span className="px-2.5 py-1 rounded-full font-bold bg-success-bg text-success border border-border">
-              Balanced &amp; Audited
+            <span className="text-text-secondary font-medium">Payment Mix Coverage:</span>
+            <span className={`px-2.5 py-1 rounded-full font-bold border border-border ${totalAmount > 0 ? 'bg-success-bg text-success' : 'bg-surface-highlight text-text-secondary'}`}>
+              {totalAmount > 0 ? `${receipts.length} Live Receipts` : 'No Receipts Yet'}
             </span>
           </div>
         </div>

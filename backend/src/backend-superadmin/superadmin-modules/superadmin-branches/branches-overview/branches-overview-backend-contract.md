@@ -1,101 +1,61 @@
 # Superadmin branches-overview Frozen API & Event Contract
 
-Base path: `/api/v1/superadmin/branches` • Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN`
+Base path: `/api/v1/superadmin/branches` • Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Interceptors: `SuperadminResponseInterceptor` (+ `SuperadminIdempotencyInterceptor` on commands) • Pipe: `SuperadminValidationPipe` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/superadmin/branches`
+## Public HTTP Endpoints (8 Routes)
+### 1. `GET /api/v1/superadmin/branches`
+- **Handler**: `SuperadminBranchesOverviewQueryController.list` → `SuperadminBranchesOverviewBranchDirectoryQueryService.listJson() / listRag()`
+- **Query Params**: `page`, `limit` (1–100), `libraryId?`, `status?`, `search?` (wildcard-escaped `ILIKE ... ESCAPE '\\'`), `sortBy?` (`id|code|name|city|status|createdAt|updatedAt`), `sortOrder?` (`ASC|DESC`), `format?` (`json|rag`).
+- **Response**: Canonical paginated envelope `{ success, message, data: BranchOverviewDomainRecord[], meta, requestId, statusCode }` (or `{ success, message, data: '<markdown>', requestId, statusCode }` for `?format=rag`, manager PII masked).
+
+### 2. `GET /api/v1/superadmin/branches/libraries`
+- **Handler**: `SuperadminBranchesOverviewQueryController.listLibraries` → `SuperadminBranchesOverviewLibraryLookupQueryService.listLibraries()`
+- **Response**: Active libraries with plan quota (`maxBranchesAllowed`) and active branch count (`currentBranchCount`).
+
+### 3. `GET /api/v1/superadmin/branches/:id/audit-logs`
+- **Handler**: `SuperadminBranchesOverviewQueryController.listAuditLogs` → `SuperadminBranchesOverviewBranchDirectoryQueryService.listAuditLogs()`
+- **Response**: Up to 50 persisted `public.audit_logs` records for `resource_type = 'branch'`.
+
+### 4. `POST /api/v1/superadmin/branches`
 - **Handler**: `SuperadminBranchesOverviewCommandController.create` → `SuperadminBranchesOverviewBranchCreateService.execute()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input schemas**:
-  - `BranchCreateRequestSchema` (superadmin-branches-overview-branch-create-request.dto.ts): `name`, `code`, `libraryId`, `city`, `address`, `capacity`, `shifts`, `managerName`, `managerPhone`, `managerEmail`, `openingDate`, `workingHours`, `weeklyHolidays`, `status`, `allowedModules`
-  - `SuperadminBranchesOverviewBranchCreateRequestDto` (superadmin-branches-overview-branch-create-request.dto.ts): fields not statically extractable
-  - `SuperadminBranchesOverviewCommandResponseDto` (superadmin-branches-overview-command-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+- **Headers**: `Authorization`, `Idempotency-Key` (UUIDv4)
+- **Validated input**: `BranchCreateRequestSchema` (ISO calendar date check on `openingDate`, `23505` mapped to `409 BRANCHES.CODE.ALREADY_EXISTS`).
+- **Outbox event**: `BRANCHES.BRANCH.CREATED`
 
-### 2. `POST /api/v1/superadmin/branches/close`
+### 5. `POST /api/v1/superadmin/branches/close`
 - **Handler**: `SuperadminBranchesOverviewCommandController.closeSafely` → `SuperadminBranchesOverviewBranchCloseService.execute()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input schemas**:
-  - `BranchCloseRequestSchema` (superadmin-branches-overview-branch-close-request.dto.ts): `branchId`, `outstandingBooks`, `memberDuesMinor`, `closureNotes`
-  - `SuperadminBranchesOverviewBranchCloseRequestDto` (superadmin-branches-overview-branch-close-request.dto.ts): fields not statically extractable
-  - `SuperadminBranchesOverviewCommandResponseDto` (superadmin-branches-overview-command-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+- **Headers**: `Authorization`, `Idempotency-Key` (UUIDv4)
+- **Validated input**: `BranchCloseRequestSchema` (`outstandingBooks` and `memberDuesMinor` enforced `.min(0).max(0)`). Returns `409 BRANCHES.BRANCH.ALREADY_CLOSED` if already closed, `404` if missing.
+- **Outbox event**: `BRANCHES.BRANCH.CLOSED`
 
-### 3. `POST /api/v1/superadmin/branches/transfer-manager`
+### 6. `POST /api/v1/superadmin/branches/transfer-manager`
 - **Handler**: `SuperadminBranchesOverviewCommandController.transferManager` → `SuperadminBranchesOverviewManagerTransferService.execute()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input schemas**:
-  - `ManagerTransferRequestSchema` (superadmin-branches-overview-manager-transfer-request.dto.ts): `branchId`, `newManagerName`, `newManagerEmail`, `newManagerPhone`, `reason`
-  - `SuperadminBranchesOverviewManagerTransferRequestDto` (superadmin-branches-overview-manager-transfer-request.dto.ts): fields not statically extractable
-  - `SuperadminBranchesOverviewCommandResponseDto` (superadmin-branches-overview-command-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+- **Headers**: `Authorization`, `Idempotency-Key` (UUIDv4)
+- **Validated input**: `ManagerTransferRequestSchema`.
+- **Outbox event**: `BRANCHES.MANAGER.TRANSFERRED`
 
-### 4. `GET /api/v1/superadmin/branches`
-- **Handler**: `SuperadminBranchesOverviewQueryController.list` → `SuperadminBranchesOverviewBranchDirectoryQueryService.listRag()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input schemas**:
-  - `BranchDirectoryFilterSchema` (superadmin-branches-overview-filter.dto.ts): `page`, `limit`, `libraryId`, `status`, `search`, `sortBy`, `sortOrder`, `format`
-  - `SuperadminBranchesOverviewFilterDto` (superadmin-branches-overview-filter.dto.ts): fields not statically extractable
-  - `SuperadminBranchesOverviewBranchDirectoryResponseDto` (superadmin-branches-overview-branch-directory-response.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+### 7. `PATCH /api/v1/superadmin/branches/:id`
+- **Handler**: `SuperadminBranchesOverviewCommandController.updateBranch` → `SuperadminBranchesOverviewBranchUpdateService.execute()`
+- **Validated input**: `BranchUpdateRequestSchema` (`name`, `city`, `state`, `address`, `pinCode`, `postalCode`, `phone`, `email`, `capacity`, `shifts`, `workingHours`, `weeklyHolidays`, `allowedModules`).
+- **Outbox event**: `BRANCHES.BRANCH.UPDATED`
 
-## Emitted Domain Events
-### `BRANCHES.BRANCH.CREATED`
-- Constant: `BRANCH_CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+### 8. `PATCH /api/v1/superadmin/branches/:id/status`
+- **Handler**: `SuperadminBranchesOverviewCommandController.updateStatus` → `SuperadminBranchesOverviewBranchStatusService.execute()`
+- **Validated input**: `BranchStatusRequestSchema` (`status`, optional `reason`).
+- **Outbox event**: `BRANCHES.BRANCH.CLOSED` (when `status === 'closed'`) or `BRANCHES.BRANCH.STATUS_CHANGED`.
 
-### `BRANCHES.BRANCH.UPDATED`
-- Constant: `BRANCH_UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+## Known Open Contracts & Boundaries
+- `closeBranch` checks DTO-supplied `outstandingBooks`/`memberDuesMinor` (`min(0).max(0)`); authoritative cross-DB tenant balance verification requires a published tenant query contract (`CONTRACT_MISSING`).
+- `transferManager` updates `public.branches` contact fields + `audit_logs` + `outbox_events`; durable `branch_manager_assignments` history writes live in `SuperadminBranchesOverviewConditionalWriteRepository` pending verified `userId` identity lookup contract.
+- Same-DB read-only joins in `listBranches` / `listLibraryLookup` access `public.libraries`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, and `public.users` (zero writes/DDL to those tables).
 
-### `BRANCHES.BRANCH.STATUS_CHANGED`
-- Constant: `BRANCH_STATUS_CHANGED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `BRANCHES.BRANCH.CLOSED`
-- Constant: `BRANCH_CLOSED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `BRANCHES.BRANCH.RESTORED`
-- Constant: `BRANCH_RESTORED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `BRANCHES.MANAGER.TRANSFERRED`
-- Constant: `MANAGER_TRANSFERRED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+## Emitted Domain Events (Canonical `SUPERADMIN_BRANCHES_OVERVIEW_EVENTS`)
+- `BRANCHES.BRANCH.CREATED`
+- `BRANCHES.BRANCH.UPDATED`
+- `BRANCHES.BRANCH.STATUS_CHANGED`
+- `BRANCHES.BRANCH.CLOSED`
+- `BRANCHES.BRANCH.RESTORED` (declared in constants; lifecycle transition emission reserved)
+- `BRANCHES.MANAGER.TRANSFERRED`
 
 ## Consumed Events
 None declared.

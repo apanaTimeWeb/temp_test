@@ -3,8 +3,9 @@
 
 import { Module } from '@nestjs/common';
 
-import { ManagerCommunicationNotificationCenterQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-controllers/manager-communication-notification-center-query.controller.js';
 import { ManagerCommunicationNotificationCenterCommandController } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-controllers/manager-communication-notification-center-command.controller.js';
+import { ManagerCommunicationNotificationCenterQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-controllers/manager-communication-notification-center-query.controller.js';
+import { ManagerCommunicationNotificationCenterReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-read.repository.js';
 import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
 import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
 
@@ -13,7 +14,11 @@ import { ManagerCommunicationNotificationCenterService } from '@/backend-manager
     ManagerCommunicationNotificationCenterQueryController,
     ManagerCommunicationNotificationCenterCommandController,
   ],
-  providers: [ManagerCommunicationNotificationCenterRepository, ManagerCommunicationNotificationCenterService],
+  providers: [
+    ManagerCommunicationNotificationCenterReadRepository,
+    ManagerCommunicationNotificationCenterRepository,
+    ManagerCommunicationNotificationCenterService,
+  ],
   exports: [ManagerCommunicationNotificationCenterService],
 })
 export class CommunicationNotificationCenterModule {}

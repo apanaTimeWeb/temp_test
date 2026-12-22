@@ -2,7 +2,8 @@
 /** Responsibility: renders the superadmin_audit overview route UI (columns: id, time, user, entity, target, action, ip); the module Main remains a thin composition boundary. */
 import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewSemanticTable';
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminAuditLogsPagination from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsPagination';
+import SuperadminAuditLogsSectionBoundary from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsSectionBoundary';
 import { useSuperadminSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/hooks/useSuperadminSystemAuditLogs';
 import SuperadminAuditLogsListSkeleton from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsListSkeleton';
 import SuperadminAuditLogsOverviewHeroHeader from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewHeroHeader';
@@ -135,11 +136,11 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {error && (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
-          <span>{error}</span>
+          <span>{t('COPY.AUDIT_LOGS_LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={reload}
-            className="shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             {t('COPY.RETRY')}
           </button>
@@ -151,52 +152,54 @@ export default function SuperadminAuditLogsOverviewPageClient() {
 
       <SuperadminAuditLogsOverviewKpiCards stats={stats} />
 
-      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <SuperadminAuditLogsOverviewToolbar
-          t={t}
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          actionFilter={actionFilter}
-          onActionFilterChange={setActionFilter}
-          hasActiveFilters={hasActiveFilters}
-          onResetFilters={handleResetFilters}
-          filteredCount={total}
-          isRefreshing={isRefreshing}
-          onRefresh={refresh}
-          onExportCsv={handleExportSampleCsv}
-          onPrint={handlePrint}
-          pageSize={pageSize}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPageIndex(0);
-          }}
-        />
-
-        <div className="sa-audit-log-chart overflow-x-auto">
-          <SuperadminAuditLogsOverviewSemanticTable<Log>
-            rowData={filtered}
-            columnDefs={colDefs}
-            pagination={false}
-            getRowId={({ data }) => data.id}
-            onRowClick={setSelected}
-            hideFilter
-          />
-        </div>
-
-        <div className="border-t border-border px-4 py-3 sm:px-5">
-          <SuperadminTablePagination
-            page={pageIndex}
+      <SuperadminAuditLogsSectionBoundary title="Audit logs table could not be displayed.">
+        <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+          <SuperadminAuditLogsOverviewToolbar
+            t={t}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            actionFilter={actionFilter}
+            onActionFilterChange={setActionFilter}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
+            filteredCount={total}
+            isRefreshing={isRefreshing}
+            onRefresh={refresh}
+            onExportCsv={handleExportSampleCsv}
+            onPrint={handlePrint}
             pageSize={pageSize}
-            totalItems={total}
-            onPageChange={setPageIndex}
             onPageSizeChange={(size) => {
               setPageSize(size);
               setPageIndex(0);
             }}
-            itemLabel="audit logs"
           />
+
+          <div className="sa-audit-log-chart overflow-x-auto">
+            <SuperadminAuditLogsOverviewSemanticTable<Log>
+              rowData={filtered}
+              columnDefs={colDefs}
+              pagination={false}
+              getRowId={({ data }) => data.id}
+              onRowClick={setSelected}
+              hideFilter
+            />
+          </div>
+
+          <div className="border-t border-border px-4 py-3 sm:px-5">
+            <SuperadminAuditLogsPagination
+              page={pageIndex}
+              pageSize={pageSize}
+              totalItems={total}
+              onPageChange={setPageIndex}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPageIndex(0);
+              }}
+              itemLabel="audit logs"
+            />
+          </div>
         </div>
-      </div>
+      </SuperadminAuditLogsSectionBoundary>
     </div>
   );
 }

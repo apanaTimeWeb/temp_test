@@ -100,7 +100,7 @@ export function AdminFinanceAutoSuspendKioskModal({
             type="button"
             onClick={onClose}
             aria-label="Close simulator"
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -136,7 +136,7 @@ export function AdminFinanceAutoSuspendKioskModal({
           <button
             type="button"
             onClick={handleSimulateScan}
-            className="w-full py-2.5 rounded-xl text-xs font-bold text-on-primary bg-primary hover:bg-primary-hover motion-safe:transition-colors shadow-card cursor-pointer flex items-center justify-center gap-2"
+            className="min-h-11 w-full py-2.5 rounded-xl text-xs font-bold text-on-primary bg-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card cursor-pointer flex items-center justify-center gap-2"
           >
             <QrCode size={15} aria-hidden="true" />
             <span>Simulate Gate QR Scan</span>
@@ -168,7 +168,7 @@ export function AdminFinanceAutoSuspendKioskModal({
                 <div className="flex justify-between"><span className="text-text-secondary">Branch:</span><span className="text-text-primary">{scannedStudent.branch}</span></div>
               </div>
 
-              <p className="text-micro text-danger-text font-medium italic">
+              <p className="text-xs text-danger-text font-medium italic">
                 * Turnstile gate buzzer sounding. Please visit front desk to clear dues and restore access.
               </p>
             </div>
@@ -192,7 +192,7 @@ export function AdminFinanceAutoSuspendKioskModal({
         </div>
 
         <div className="flex justify-end pt-2 border-t border-border">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer">
+          <button type="button" onClick={onClose} className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
             Close Simulator
           </button>
         </div>

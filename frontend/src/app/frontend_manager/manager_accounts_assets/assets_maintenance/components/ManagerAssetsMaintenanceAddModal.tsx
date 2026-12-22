@@ -1,290 +1,226 @@
 'use client';
-
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+// RESPONSIBILITY: RHF v7 + Zod maintenance order creation dialog with dirty-exit guard and DTO limits.
 import { ManagerAssetsMaintenanceAutoExpenseCard } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceAutoExpenseCard';
-import {
-  ManagerAssetsMaintenanceOptionSelectors,
-  type PriorityOption,
-  type TypeOption,
-} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceOptionSelectors';
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
-import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
+import { ManagerAssetsMaintenanceOptionSelectors, type PriorityOption, type TypeOption } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceOptionSelectors';
+import { MANAGER_MAINTENANCE_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/constants/ManagerAssetsMaintenanceConstants';
 import { useManagerMaintenanceAssetOptions } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceData';
-import {
-  managerAssetsMaintenanceOrderSchema,
-  type ManagerAssetsMaintenanceOrderFormData,
-} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
-import { MAINTENANCE_CURRENCY_SYMBOL } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { useManagerAssetsMaintenanceDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceDialogA11y';
+import { managerAssetsMaintenanceOrderSchema, type ManagerAssetsMaintenanceOrderFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
+import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
+import { MAINTENANCE_CURRENCY_SYMBOL, formatMaintenanceLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Calendar, IndianRupee, Wrench, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Building2, Calendar, IndianRupee, Loader2, Wrench, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
-interface ManagerAssetsMaintenanceAddModalProps {
+interface Props {
   isOpen: boolean;
+  isCreating?: boolean;
   onClose: () => void;
   onAddOrder: (newLog: MaintenanceLogItem) => Promise<boolean> | boolean | void;
 }
 
-export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }: ManagerAssetsMaintenanceAddModalProps) {
-  const assetsSource = useManagerMaintenanceAssetOptions(isOpen);
+const INPUT_CLASS = 'w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+
+const FIELD_ORDER: Array<{ name: keyof ManagerAssetsMaintenanceOrderFormData; id: string }> = [
+  { name: 'assetName', id: 'assetName-combobox' },
+  { name: 'issue', id: 'maintenance-issue' },
+  { name: 'vendor', id: 'maintenance-vendor' },
+  { name: 'cost', id: 'maintenance-cost' },
+  { name: 'scheduledDate', id: 'maintenance-scheduledDate' },
+];
+
+export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, onClose, onAddOrder }: Props) {
+  const tUi = useTranslations('manager.manager_assets_maintenance.ui');
+  const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
+  const assetsQuery = useManagerMaintenanceAssetOptions(isOpen);
+  const assetsSource = assetsQuery.options;
   const [selectedPriority, setSelectedPriority] = useState<PriorityOption>('routine');
   const [selectedType, setSelectedType] = useState<TypeOption>('preventive');
-  const [autoPostToExpenses, setAutoPostToExpenses] = useState<boolean>(true);
+  const [autoPostToExpenses, setAutoPostToExpenses] = useState(true);
   const [expensePaymentSource, setExpensePaymentSource] = useState<'petty_cash' | 'bank_direct'>('petty_cash');
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setError,
-    watch,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<ManagerAssetsMaintenanceOrderFormData>({
-    resolver: zodResolver(managerAssetsMaintenanceOrderSchema),
-    defaultValues: {
-      assetName: '',
-      issue: '',
-      vendor: '',
-      cost: 0,
-      scheduledDate: new Date().toISOString().slice(0, 10),
-      priority: 'routine',
-      maintenanceType: 'preventive',
-    },
-  });
+  const defaultValues = useMemo<ManagerAssetsMaintenanceOrderFormData>(() => ({
+    assetName: '', issue: '', vendor: '', cost: 0, scheduledDate: formatMaintenanceLocalIsoDate(new Date()), priority: 'routine', maintenanceType: 'preventive',
+  }), []);
 
-  const selectedAssetName = watch('assetName');
+  const { register, handleSubmit, setValue, setError, control, reset, formState: { errors, isSubmitting, isDirty } } =
+    useForm<ManagerAssetsMaintenanceOrderFormData>({ resolver: zodResolver(managerAssetsMaintenanceOrderSchema), defaultValues });
+
+  const busy = isSubmitting || isCreating;
+  const selectedAssetName = useWatch({ control, name: 'assetName' });
+  const watchedCost = useWatch({ control, name: 'cost' });
+
+  const requestClose = useCallback(() => {
+    if (busy) return;
+    if (isDirty) { setShowDiscardConfirm(true); return; }
+    setShowDiscardConfirm(false);
+    reset(defaultValues);
+    onClose();
+  }, [busy, isDirty, reset, defaultValues, onClose]);
+
+  const confirmDiscard = useCallback(() => {
+    setShowDiscardConfirm(false);
+    reset(defaultValues);
+    onClose();
+  }, [reset, defaultValues, onClose]);
+
+  useModalScrollLock(isOpen);
+  const dialogRef = useManagerAssetsMaintenanceDialogA11y(isOpen, requestClose, busy);
 
   useEffect(() => {
-    if (isOpen) {
-      setSelectedPriority('routine');
-      setSelectedType('preventive');
-      reset({
-        assetName: '',
-        issue: '',
-        vendor: '',
-        cost: 0,
-        scheduledDate: new Date().toISOString().slice(0, 10),
-        priority: 'routine',
-        maintenanceType: 'preventive',
-      });
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    if (isOpen) window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, reset, onClose]);
+    if (!isOpen) return;
+    setSelectedPriority('routine');
+    setSelectedType('preventive');
+    setShowDiscardConfirm(false);
+    reset(defaultValues);
+  }, [isOpen, reset, defaultValues]);
 
-  const assetOptions: ComboboxOption[] = useMemo(() => {
-    return assetsSource.map((a) => ({
+  useEffect(() => {
+    if (!isOpen || !isDirty) return undefined;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isOpen, isDirty]);
+
+  const assetOptions: ComboboxOption[] = useMemo(() =>
+    assetsSource.map((a) => ({
       value: a.name,
       label: a.name,
-      subLabel: `${a.category} · Location: ${a.location}`,
+      subLabel: `${a.category}${a.location ? ` · ${a.location}` : ''}`,
       badge: a.status,
-    }));
-  }, [assetsSource]);
+    })), [assetsSource]);
 
   if (!isOpen) return null;
 
+  const handleInvalid = (fieldErrors: FieldErrors<ManagerAssetsMaintenanceOrderFormData>) => {
+    const first = FIELD_ORDER.find((f) => Boolean(fieldErrors[f.name]));
+    const el = first ? document.getElementById(first.id) : null;
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.focus();
+  };
+
   const onValidSubmit = async (data: ManagerAssetsMaintenanceOrderFormData) => {
-    const matchedAsset = assetsSource.find(
-      (a) => a.name === data.assetName.trim() || a.id === data.assetName.trim(),
-    );
-    if (!matchedAsset?.id) {
-      setError('assetName', {
-        type: 'manual',
-        message: 'Please select a valid asset from the Branch Asset Register.',
-      });
+    const matched = assetsSource.find((a) => a.name === data.assetName.trim() || a.id === data.assetName.trim());
+    if (!matched?.id) {
+      setError('assetName', { type: 'manual', message: tUi('validation_select_valid_asset') });
       return;
     }
-    const costRupees = Number(data.cost) || 0;
-    const costMinorUnits = Math.round(costRupees * 100);
+    const costMinor = Math.round((Number(data.cost) || 0) * 100);
     const ok = await onAddOrder({
-      id: Date.now(),
-      assetId: matchedAsset.id,
-      assetName: matchedAsset.name,
-      issue: data.issue.trim(),
-      reportedDate: new Date().toISOString().slice(0, 10),
-      scheduledDate: data.scheduledDate,
-      vendor: data.vendor?.trim() || 'Internal Maintenance Staff',
-      cost: costMinorUnits,
-      status: 'pending',
-      priority: selectedPriority,
-      type: selectedType,
-      autoPostToExpenses: costMinorUnits > 0 ? autoPostToExpenses : false,
-      expensePaymentSource: costMinorUnits > 0 ? expensePaymentSource : undefined,
+      id: Date.now(), assetId: matched.id, assetName: matched.name, issue: data.issue.trim(),
+      reportedDate: formatMaintenanceLocalIsoDate(new Date()), scheduledDate: data.scheduledDate,
+      vendor: data.vendor?.trim() ?? '', cost: costMinor, status: 'pending',
+      priority: selectedPriority, type: selectedType,
+      autoPostToExpenses: costMinor > 0 ? autoPostToExpenses : false,
+      expensePaymentSource: costMinor > 0 ? expensePaymentSource : undefined,
     });
-    if (ok !== false) {
-      reset();
-      onClose();
-    }
+    if (ok !== false) { setShowDiscardConfirm(false); reset(defaultValues); onClose(); }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="add-maintenance-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-3">
+    <div role="dialog" aria-modal="true" aria-labelledby="add-maintenance-title" className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}>
+      <div ref={dialogRef} tabIndex={-1} className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto focus:outline-none">
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning-text border border-warning flex items-center justify-center shrink-0">
-              <Wrench size={20} />
+              <Wrench size={18} strokeWidth={2} aria-hidden="true" />
             </div>
-            <div>
-              <h2 id="add-maintenance-title" className="text-base font-bold text-text-primary">Log Maintenance Request</h2>
-              <p className="text-xs text-text-secondary mt-0.5">Register a new asset repair or routine service ticket</p>
+            <div className="min-w-0">
+              <h2 id="add-maintenance-title" className="text-base font-bold text-text-primary">{tUi('log_maintenance_request')}</h2>
+              <p className="text-xs text-text-secondary mt-0.5">{tUi('add_modal_subtitle')}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
-            aria-label="Close dialog"
-          >
-            <X size={18} />
+          <button type="button" disabled={busy} onClick={requestClose} aria-label={tUi('close_dialog')} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-50">
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onValidSubmit)} className="space-y-4" noValidate>
-          <ManagerAssetsMaintenanceOptionSelectors
-            selectedPriority={selectedPriority}
-            setSelectedPriority={setSelectedPriority}
-            selectedType={selectedType}
-            setSelectedType={setSelectedType}
-            setValue={setValue}
-          />
+        {showDiscardConfirm && (
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-warning bg-warning-bg p-3">
+            <span className="text-xs font-medium text-warning-text">{tUi('confirm_discard_unsaved')}</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button type="button" onClick={() => setShowDiscardConfirm(false)} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary">{tUi('keep_editing')}</button>
+              <button type="button" onClick={confirmDiscard} className="min-h-11 rounded-lg bg-danger px-3 text-xs font-semibold text-on-danger">{tUi('discard_changes')}</button>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onValidSubmit, handleInvalid)} className="space-y-4" noValidate>
+          <ManagerAssetsMaintenanceOptionSelectors selectedPriority={selectedPriority} setSelectedPriority={setSelectedPriority} selectedType={selectedType} setSelectedType={setSelectedType} setValue={setValue} />
 
           <div>
             <label htmlFor="assetName-combobox" className="text-xs font-semibold text-text-secondary flex items-center justify-between mb-1">
-              <span>Select Registered Asset *</span>
-              <span className="text-micro text-text-secondary font-normal">Choose from Asset Register</span>
+              <span>{tUi('select_registered_asset')}</span>
+              <span className="font-normal">{tUi('from_asset_register')}</span>
             </label>
             <SearchableCombobox
               id="assetName-combobox"
               options={assetOptions}
               value={selectedAssetName}
-              onChange={(val) => setValue('assetName', val, { shouldValidate: true })}
-              placeholder="Search library assets (e.g. AC Unit, CCTV, Water Purifier)..."
-              searchPlaceholder="Type asset name or category..."
-              aria-label="Select registered library asset for maintenance"
+              onChange={(val) => setValue('assetName', val, { shouldDirty: true, shouldValidate: true })}
+              placeholder={tUi('asset_combobox_placeholder')}
+              searchPlaceholder={tUi('asset_combobox_search')}
+              aria-label={tUi('select_registered_asset')}
               aria-invalid={Boolean(errors.assetName)}
               aria-describedby={errors.assetName ? 'assetName-error' : undefined}
             />
-            {errors.assetName && (
-              <p id="assetName-error" role="alert" className="text-danger text-micro mt-1 font-medium">
-                {errors.assetName.message}
-              </p>
+            {assetsQuery.isError && (
+              <div role="alert" className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-danger bg-danger-bg px-2.5 py-1.5 text-xs text-danger-text">
+                <span>{assetsQuery.error}</span>
+                <button type="button" onClick={() => void assetsQuery.refetch()} className="min-h-8 rounded border border-danger bg-card px-2 py-0.5 font-semibold hover:bg-surface-hover cursor-pointer">
+                  {tErrors('RETRY')}
+                </button>
+              </div>
             )}
+            {errors.assetName && <p id="assetName-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">{errors.assetName.message}</p>}
           </div>
 
           <div>
-            <label htmlFor="maintenance-issue" className="text-xs font-semibold text-text-secondary block mb-1">
-              Issue Description / Service Scope *
-            </label>
-            <textarea
-              maxLength={1000}
-              id="maintenance-issue"
-              rows={2}
-              placeholder="Describe breakdown or routine servicing requirement..."
-              className={`mgr-input w-full mt-1 text-xs ${errors.issue ? 'border-danger' : ''}`}
-              aria-invalid={Boolean(errors.issue)}
-              aria-describedby={errors.issue ? 'issue-error' : undefined}
-              {...register('issue')}
-            />
-            {errors.issue && (
-              <p id="issue-error" role="alert" className="text-danger text-micro mt-1 font-medium">
-                {errors.issue.message}
-              </p>
-            )}
+            <label htmlFor="maintenance-issue" className="text-xs font-semibold text-text-secondary block mb-1">{tUi('issue_description_label')}</label>
+            <textarea maxLength={MANAGER_MAINTENANCE_LIMITS.ISSUE_MAX} id="maintenance-issue" rows={2} placeholder={tUi('issue_placeholder')} className={`${INPUT_CLASS} ${errors.issue ? 'border-danger' : ''}`} aria-invalid={Boolean(errors.issue)} aria-describedby={errors.issue ? 'issue-error' : undefined} {...register('issue')} />
+            {errors.issue && <p id="issue-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">{errors.issue.message}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="maintenance-vendor" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
-                <Building2 size={13} className="text-text-primary" />
-                Assigned Vendor (Optional)
+                <Building2 size={18} strokeWidth={2} aria-hidden="true" />
+                {tUi('assigned_vendor_optional')}
               </label>
-              <input maxLength={100} id="maintenance-vendor" type="text" placeholder="e.g. Daikin Care Services" className="mgr-input w-full text-xs" {...register('vendor')} />
+              <input maxLength={MANAGER_MAINTENANCE_LIMITS.VENDOR_MAX} id="maintenance-vendor" type="text" placeholder={tUi('vendor_placeholder')} className={INPUT_CLASS} {...register('vendor')} />
             </div>
             <div>
               <label htmlFor="maintenance-cost" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
-                <IndianRupee size={13} className="text-success-text" />
-                {`Estimated Cost (${MAINTENANCE_CURRENCY_SYMBOL}) (Optional)`}
+                <IndianRupee size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />
+                {tUi('estimated_cost_label', { symbol: MAINTENANCE_CURRENCY_SYMBOL })}
               </label>
-              <input
-                id="maintenance-cost"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="e.g. 1500"
-                className={`mgr-input w-full text-xs ${errors.cost ? 'border-danger' : ''}`}
-                aria-invalid={Boolean(errors.cost)}
-                aria-describedby={errors.cost ? 'cost-error' : undefined}
-                {...register('cost')}
-              />
-              {errors.cost && (
-                <p id="cost-error" role="alert" className="text-danger text-micro mt-1 font-medium">
-                  {errors.cost.message}
-                </p>
-              )}
+              <input id="maintenance-cost" type="number" min="0" step="0.01" placeholder="e.g. 1500" className={`${INPUT_CLASS} ${errors.cost ? 'border-danger' : ''}`} aria-invalid={Boolean(errors.cost)} aria-describedby={errors.cost ? 'cost-error' : undefined} {...register('cost')} />
+              {errors.cost && <p id="cost-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">{errors.cost.message}</p>}
             </div>
           </div>
 
-          <ManagerAssetsMaintenanceAutoExpenseCard
-            costValue={Number(watch('cost')) || 0}
-            autoPostToExpenses={autoPostToExpenses}
-            setAutoPostToExpenses={setAutoPostToExpenses}
-            expensePaymentSource={expensePaymentSource}
-            setExpensePaymentSource={setExpensePaymentSource}
-          />
+          <ManagerAssetsMaintenanceAutoExpenseCard costValue={Number(watchedCost) || 0} autoPostToExpenses={autoPostToExpenses} setAutoPostToExpenses={setAutoPostToExpenses} expensePaymentSource={expensePaymentSource} setExpensePaymentSource={setExpensePaymentSource} />
 
           <div>
             <label htmlFor="maintenance-scheduledDate" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
-              <Calendar size={13} className="text-text-primary" />
-              Scheduled Date *
+              <Calendar size={18} strokeWidth={2} aria-hidden="true" />
+              {tUi('scheduled_date_required')}
             </label>
-            <input
-              id="maintenance-scheduledDate"
-              type="date"
-              className={`mgr-input w-full text-xs ${errors.scheduledDate ? 'border-danger' : ''}`}
-              aria-invalid={Boolean(errors.scheduledDate)}
-              aria-describedby={errors.scheduledDate ? 'scheduledDate-error' : undefined}
-              {...register('scheduledDate')}
-            />
-            {errors.scheduledDate && (
-              <p id="scheduledDate-error" role="alert" className="text-danger text-micro mt-1 font-medium">
-                {errors.scheduledDate.message}
-              </p>
-            )}
+            <input id="maintenance-scheduledDate" type="date" className={`${INPUT_CLASS} ${errors.scheduledDate ? 'border-danger' : ''}`} aria-invalid={Boolean(errors.scheduledDate)} aria-describedby={errors.scheduledDate ? 'scheduledDate-error' : undefined} {...register('scheduledDate')} />
+            {errors.scheduledDate && <p id="scheduledDate-error" role="alert" className="text-danger-text text-xs mt-1 font-medium">{errors.scheduledDate.message}</p>}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-on-primary text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? <ButtonLoader icon="wrench" /> : <Wrench size={14} />}
-              <span>{isSubmitting ? 'Logging...' : 'Log Maintenance Order'}</span>
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-border">
+            <button type="button" disabled={busy} onClick={requestClose} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50">{tUi('cancel')}</button>
+            <button type="submit" disabled={busy} className="bg-primary border-primary text-on-primary inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border hover:opacity-95 cursor-pointer disabled:opacity-60">
+              {busy ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Wrench size={18} strokeWidth={2} aria-hidden="true" />}
+              <span>{busy ? tUi('logging_order') : tUi('log_maintenance_order')}</span>
             </button>
           </div>
         </form>

@@ -1,5 +1,9 @@
 {
-  "messages": {
-    "manager_members_enquiries": {}
-  }
+  "MANAGER.ENQUIRIES.LISTED": "Enquiries listed successfully.",
+  "MANAGER.ENQUIRIES.LOADED": "Enquiry loaded successfully.",
+  "MANAGER.ENQUIRIES.BRANCH_CONTEXT": "Branch context loaded successfully.",
+  "MANAGER.ENQUIRIES.CREATED": "Enquiry created successfully.",
+  "MANAGER.ENQUIRIES.FOLLOW_UP_ADDED": "Follow-up added successfully.",
+  "MANAGER.ENQUIRIES.STATUS_UPDATED": "Enquiry status updated successfully.",
+  "MANAGER.ENQUIRIES.DELETED": "Enquiry record(s) deleted successfully."
 }

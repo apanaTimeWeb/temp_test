@@ -2,17 +2,32 @@
 // RESPONSIBILITY: Render comprehensive invoice details, payment breakdown, and gateway transaction ledger in a Cyber-Luxury modal.
 
 import React from 'react';
-import { X, Receipt, CheckCircle2, Clock, AlertOctagon, RefreshCw, Printer, ShieldCheck } from 'lucide-react';
+import { X, Receipt, CheckCircle2, Printer, ShieldCheck } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import type { BillingReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { BILLING_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
-import { formatBillingCurrency, printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
 
 interface Props {
   record: BillingReportTableRecord | null;
+  currency?: string;
   onClose: () => void;
 }
 
-export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }: Props) {
+export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency = 'INR', onClose }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
+  const locale = useLocale();
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => {
+    if (!record) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
+    window.addEventListener('keydown', onKeyDown);
+    return () => { window.removeEventListener('keydown', onKeyDown); if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus(); };
+  }, [record, onClose]);
+
   if (!record) return null;
 
   const statusCfg = BILLING_PAYMENT_STATUS_COLORS[record.paymentStatus] ?? {
@@ -25,38 +40,38 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
   const taxPercent = subtotalAmount > 0 ? Math.round((taxAmount / subtotalAmount) * 100) : 0;
 
   const handlePrint = () => {
-    printBillingReportsRoster([record], `Invoice ${record.invoiceNumber || record.id}`);
+    printBillingReportsRoster([record], `Invoice ${record.invoiceNumber || record.id}`, currency, locale);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="billing-detail-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-border bg-card text-text-primary shadow-dialog space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
+        className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Modal Header ── */}
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-primary-subtle border border-border text-primary-text flex items-center justify-center shadow-card shrink-0">
-              <Receipt size={22} />
+              <Receipt size={22} aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 id="billing-detail-modal-title" className="text-base sm:text-lg font-black text-text-primary tracking-tight">
-                  Invoice Ledger
+                  {t('DETAIL_TITLE')}
                 </h2>
                 <span className="font-mono text-xs font-bold text-primary-text px-2 py-0.5 rounded-md bg-primary-subtle border border-border">
-                  {record.invoiceNumber || '—'}
+                  {displayValue(record.invoiceNumber)}
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">
-                {record.libraryName || '—'} • <span className="text-text-primary">{record.branchName || '—'}</span>
+                {displayValue(record.libraryName)} • <span className="text-text-primary">{displayValue(record.branchName)}</span>
               </p>
             </div>
           </div>
@@ -65,21 +80,21 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
-            aria-label="Close invoice details"
+            aria-label={t('DETAIL_CLOSE_ARIA')}
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
         {/* ── Top Financial Highlight Card ── */}
         <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">Total Settled Amount</span>
-            <div className="text-2xl sm:text-3xl font-black text-text-primary font-mono mt-0.5">
-              {formatBillingCurrency(record.amountMinor)}
+            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('DETAIL_TOTAL_SETTLED')}</span>
+            <div className="text-2xl sm:text-3xl font-black text-text-primary font-mono mt-0.5 tabular-nums">
+              {formatBillingCurrency(record.amountMinor, currency, locale)}
             </div>
             <p className="text-xs text-text-secondary mt-1">
-              Includes {taxPercent}% Tax / GST ({formatBillingCurrency(taxAmount)})
+              {t('DETAIL_INCLUDES_TAX', { percent: taxPercent, amount: formatBillingCurrency(taxAmount, currency, locale) })}
             </p>
           </div>
 
@@ -88,7 +103,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
               {record.paymentStatus}
             </span>
             <span className="text-xs font-mono text-text-secondary">
-              Issued: {record.invoiceDate || '—'}
+              {t('DETAIL_ISSUED', { date: displayValue(record.invoiceDate) })}
             </span>
           </div>
         </div>
@@ -98,25 +113,25 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
           {/* Subscription & Account Info */}
           <div className="p-4 rounded-2xl bg-input border border-border space-y-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-info-text flex items-center gap-1.5">
-              <ShieldCheck size={13} />
-              <span>Subscription & Account</span>
+              <ShieldCheck size={13} aria-hidden="true" />
+              <span>{t('DETAIL_SUB_SECTION')}</span>
             </h3>
             <div className="space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Library:</span>
-                <span className="font-semibold text-text-primary text-right">{record.libraryName || '—'}</span>
+                <span className="text-text-secondary">{t('DETAIL_LIBRARY')}</span>
+                <span className="font-semibold text-text-primary text-right">{displayValue(record.libraryName)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Branch Unit:</span>
-                <span className="font-medium text-text-primary">{record.branchName || '—'}</span>
+                <span className="text-text-secondary">{t('DETAIL_BRANCH')}</span>
+                <span className="font-medium text-text-primary">{displayValue(record.branchName)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Subscription Tier:</span>
-                <span className="font-semibold text-info-text">{record.planName || '—'}</span>
+                <span className="text-text-secondary">{t('DETAIL_TIER')}</span>
+                <span className="font-semibold text-info-text">{displayValue(record.planName)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Billing Cadence:</span>
-                <span className="font-mono text-text-primary uppercase">{record.billingCycle || '—'}</span>
+                <span className="text-text-secondary">{t('DETAIL_CADENCE')}</span>
+                <span className="font-mono text-text-primary uppercase">{displayValue(record.billingCycle)}</span>
               </div>
             </div>
           </div>
@@ -124,27 +139,27 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
           {/* Payment & Gateway Breakdown */}
           <div className="p-4 rounded-2xl bg-input border border-border space-y-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-success-text flex items-center gap-1.5">
-              <CheckCircle2 size={13} />
-              <span>Payment & Settlement</span>
+              <CheckCircle2 size={13} aria-hidden="true" />
+              <span>{t('DETAIL_PAY_SECTION')}</span>
             </h3>
             <div className="space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Payment Gateway:</span>
+                <span className="text-text-secondary">{t('DETAIL_GATEWAY')}</span>
                 <span className="font-semibold text-text-primary">{record.paymentMethod.replace(/_/g, ' ')}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Transaction ID:</span>
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-card border border-border text-primary-text truncate max-w-[140px]">
-                  {record.transactionId || '—'}
+                <span className="text-text-secondary">{t('DETAIL_TX_ID')}</span>
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-card border border-border text-primary-text truncate max-w-36">
+                  {displayValue(record.transactionId)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Due Date:</span>
-                <span className="font-mono text-text-primary">{record.dueDate || '—'}</span>
+                <span className="text-text-secondary">{t('DETAIL_DUE_DATE')}</span>
+                <span className="font-mono text-text-primary">{displayValue(record.dueDate)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Settled At:</span>
-                <span className="font-mono text-text-primary">{record.paidAt ?? 'Awaiting Confirmation'}</span>
+                <span className="text-text-secondary">{t('DETAIL_SETTLED_AT')}</span>
+                <span className="font-mono text-text-primary">{record.paidAt ?? t('DETAIL_AWAITING')}</span>
               </div>
             </div>
           </div>
@@ -153,16 +168,16 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
         {/* ── Financial Ledger Subtotal & Tax Row ── */}
         <div className="p-4 rounded-2xl bg-input border border-border space-y-2 text-xs">
           <div className="flex justify-between text-text-secondary">
-            <span>Base Subscription Fee:</span>
-            <span className="font-mono text-text-primary">{formatBillingCurrency(subtotalAmount)}</span>
+            <span>{t('DETAIL_BASE_FEE')}</span>
+            <span className="font-mono text-text-primary">{formatBillingCurrency(subtotalAmount, currency, locale)}</span>
           </div>
           <div className="flex justify-between text-text-secondary">
-            <span>Integrated GST / Tax ({taxPercent}%):</span>
-            <span className="font-mono text-text-primary">{formatBillingCurrency(taxAmount)}</span>
+            <span>{t('DETAIL_GST', { percent: taxPercent })}</span>
+            <span className="font-mono text-text-primary">{formatBillingCurrency(taxAmount, currency, locale)}</span>
           </div>
           <div className="flex justify-between pt-2 border-t border-border font-bold text-text-primary text-sm">
-            <span>Gross Payable Total:</span>
-            <span className="font-mono text-success-text">{formatBillingCurrency(record.amountMinor)}</span>
+            <span>{t('DETAIL_GROSS_TOTAL')}</span>
+            <span className="font-mono text-success-text">{formatBillingCurrency(record.amountMinor, currency, locale)}</span>
           </div>
         </div>
 
@@ -173,8 +188,8 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
             onClick={handlePrint}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-border bg-input hover:bg-surface-hover text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 shadow-card"
           >
-            <Printer size={13} />
-            <span>Print Invoice</span>
+            <Printer size={13} aria-hidden="true" />
+            <span>{t('DETAIL_PRINT')}</span>
           </button>
 
           <button
@@ -182,7 +197,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
           >
-            Close Details
+            {t('DETAIL_CLOSE')}
           </button>
         </div>
       </div>

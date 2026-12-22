@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Zod boundary validation schemas for manager accounts_seat_gap_report API responses.
 import type {
   GapRow,
   MatchingLead,
@@ -12,8 +13,8 @@ const RawGapRowSchema = z.object({
   shift: z.string().optional(),
   shiftName: z.string().optional(),
   timing: z.string().optional(),
-  floor: z.string().optional().default('Main Hall'),
-  lastOccupied: z.string().optional().default(''),
+  floor: z.string().nullable().optional(),
+  lastOccupied: z.string().nullable().optional(),
   gapDays: z.coerce.number().optional(),
   vacantSeats: z.coerce.number().optional(),
   occupiedSeats: z.coerce.number().optional(),
@@ -27,30 +28,30 @@ const RawGapRowSchema = z.object({
 
 const RawLeadSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
-  name: z.string().nullable().optional().transform((v) => v ?? 'Lead'),
-  phone: z.string().nullable().optional().transform((v) => v ?? ''),
-  preferredShift: z.string().nullable().optional().transform((v) => v ?? 'Morning'),
-  preferredFloor: z.string().nullable().optional().transform((v) => v ?? 'Any Floor'),
-  budget: z.string().nullable().optional().transform((v) => v ?? '—'),
+  name: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  preferredShift: z.string().nullable().optional(),
+  preferredFloor: z.string().nullable().optional(),
+  budget: z.string().nullable().optional(),
   intent: z.string().optional(),
-  status: z.string().nullable().optional().transform((v) => v ?? 'New'),
+  status: z.string().nullable().optional(),
   enquiryDate: z.string().nullable().optional(),
   createdAt: z.string().nullable().optional(),
 }).passthrough();
 
 function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
-  const shiftLabel = row.shift ?? row.shiftName ?? 'Morning';
-  const fallbackSeatNo = row.timing ? `${shiftLabel} (${row.timing})` : shiftLabel;
+  const shiftLabel = row.shift?.trim() || row.shiftName?.trim() || '';
+  const fallbackSeatNo = row.timing ? `${shiftLabel} (${row.timing})`.trim() : shiftLabel;
   const fallbackOccupied =
     row.totalCapacity != null
       ? `${row.occupiedSeats ?? 0}/${row.totalCapacity} (${row.occupancyPct ?? 0}%)`
       : '';
   return {
     ...(row.id || row.shiftId ? { id: row.id ?? row.shiftId } : {}),
-    seatNo: row.seatNo ?? row.seatCode ?? fallbackSeatNo,
+    seatNo: row.seatNo?.trim() || row.seatCode?.trim() || fallbackSeatNo,
     shift: shiftLabel,
-    floor: row.floor,
-    lastOccupied: row.lastOccupied || fallbackOccupied,
+    floor: row.floor?.trim() ?? '',
+    lastOccupied: row.lastOccupied?.trim() || fallbackOccupied,
     gapDays: row.gapDays ?? row.vacantSeats ?? 0,
     revenueLoss: row.revenueLoss ?? row.revenueGapMinor ?? row.potentialRevenueMinor ?? 0,
     status: row.status.trim().toLowerCase() === 'maintenance' ? 'maintenance' : 'vacant',
@@ -91,12 +92,12 @@ export const ManagerSeatGapEnquiriesListSchema = z
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((row) => ({
       id: row.id,
-      name: row.name,
-      phone: row.phone,
-      preferredShift: row.preferredShift,
-      preferredFloor: row.preferredFloor,
-      budget: row.budget,
-      intent: normalizeIntent(row.intent, row.status),
+      name: row.name?.trim() ?? '',
+      phone: row.phone?.trim() ?? '',
+      preferredShift: row.preferredShift?.trim() ?? '',
+      preferredFloor: row.preferredFloor?.trim() ?? '',
+      budget: row.budget?.trim() ?? '',
+      intent: normalizeIntent(row.intent, row.status ?? ''),
       inquiryDate: String(row.enquiryDate ?? row.createdAt ?? '').slice(0, 10),
     }));
   });

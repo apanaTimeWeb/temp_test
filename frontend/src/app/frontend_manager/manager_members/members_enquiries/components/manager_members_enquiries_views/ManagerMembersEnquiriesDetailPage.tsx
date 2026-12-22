@@ -3,7 +3,7 @@ import { useLocale,useTranslations } from 'next-intl';
 
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
-import { ButtonLoader,LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ArrowLeft, Loader2, XCircle } from 'lucide-react';
 import { useManagerMembersEnquiriesDetail } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import { ManagerMembersEnquiriesFollowUpFormPanel } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_forms/ManagerMembersEnquiriesFollowUpFormPanel';
 import { ManagerMembersEnquiriesActivityTimeline } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_sections/ManagerMembersEnquiriesActivityTimeline';
@@ -15,10 +15,9 @@ import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manage
 import { managerCrmFollowUpDraftSchema,type ManagerMembersEnquiriesFollowUpFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesDetailPageProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { readBrowserSessionStorageItem, writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft,XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -48,15 +47,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   const { enquiryQuery, addFollowUp, changeStatus } = useManagerMembersEnquiriesDetail(id);
   const enquiry = enquiryQuery.data;
   const followUpForm = useForm<ManagerMembersEnquiriesFollowUpFormData>({ resolver: zodResolver(managerCrmFollowUpDraftSchema), defaultValues: { date: '', remark: '' } });
-  const [localFollowUps, setLocalFollowUps] = useState<Array<{ id: string; date: string; time: string; remark: string; by: string }>>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const stored = readBrowserSessionStorageItem(`manager_crm_followups_${id}`);
-      return stored.available && stored.value ? JSON.parse(stored.value) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const handleAddFollowUp = async (data: { date: string; remark: string }) => {
     await addFollowUp(data);
@@ -65,11 +55,11 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   if (enquiryQuery.isPending) {
     return (
       <div className="crm-page crm-empty-state flex items-center justify-center p-16" role="status">
-        <LibraryLoader size="md" icon="search" variant="breath" />
+        <Loader2 size={28} className="text-primary-text motion-safe:animate-spin" aria-hidden="true" />
       </div>
     );
   }
-  if (enquiryQuery.isError) return <div className="crm-page crm-empty-state crm-not-found" role="alert"><XCircle size={40} className="crm-empty-icon" /><p className="crm-empty-title">{tManagerUi('unable_to_load_enquiry')}</p><p className="crm-empty-sub">{tManagerUi('the_enquiry_could_not_be_loaded_for_id')}{id}.</p><button type="button" className="crm-btn-primary crm-mt-12 inline-flex items-center gap-1.5" onClick={() => { void enquiryQuery.refetch(); }} disabled={enquiryQuery.isFetching}>{enquiryQuery.isFetching ? <ButtonLoader icon="search" /> : null}<span>{enquiryQuery.isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button><button type="button" className="crm-btn-ghost crm-mt-12" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)}><ArrowLeft size={15} />{tManagerUi('back_to_pipeline')}</button></div>;
+  if (enquiryQuery.isError) return <div className="crm-page crm-empty-state crm-not-found" role="alert"><XCircle size={40} className="crm-empty-icon" /><p className="crm-empty-title">{tManagerUi('unable_to_load_enquiry')}</p><p className="crm-empty-sub">{tManagerUi('the_enquiry_could_not_be_loaded_for_id')}{id}.</p><button type="button" className="crm-btn-primary crm-mt-12 inline-flex items-center gap-1.5" onClick={() => { void enquiryQuery.refetch(); }} disabled={enquiryQuery.isFetching}>{enquiryQuery.isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}<span>{enquiryQuery.isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button><button type="button" className="crm-btn-ghost crm-mt-12" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)}><ArrowLeft size={15} />{tManagerUi('back_to_pipeline')}</button></div>;
   if (!enquiry) return <div className="crm-page crm-empty-state crm-not-found"><XCircle size={40} className="crm-empty-icon" /><p className="crm-empty-title">{tManagerUi('enquiry_not_found')}</p><p className="crm-empty-sub">{tManagerUi('the_enquiry_could_not_be_loaded_for_id')}{id}.</p><button type="button" className="crm-btn-ghost crm-mt-12" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)}><ArrowLeft size={15} />{tManagerUi('back_to_pipeline')}</button></div>;
 
   const effectiveStatus = currentStatus ?? enquiry.status;
@@ -81,28 +71,11 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   };
 
   const handleConvert = () => {
-    try {
-      const payload = JSON.stringify({
-        enquiryId: enquiry.id,
-        name: enquiry.name,
-        phone: enquiry.phone,
-        shift: enquiry.shift,
-        source: enquiry.source,
-        preferredBranch: enquiry.preferredBranch,
-      });
-      writeBrowserSessionStorageItem('manager_pending_enquiry_conversion', payload);
-      writeBrowserSessionStorageItem('enquiry_conversion_prefill', payload);
-      writeBrowserSessionStorageItem('new_admission_prefill', payload);
-      writeBrowserStorageItem('manager_pending_enquiry_conversion', payload);
-      writeBrowserStorageItem('enquiry_conversion_prefill', payload);
-    } catch {
-      // Storage fallback
-    }
     navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enquiry.id));
   };
 
   const handleConfirmLost = async (reason: string, notes?: string) => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = formatEnquiriesLocalIsoDate();
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`
       : `Marked as Lost | Reason: ${reason}`;
@@ -111,11 +84,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
       await handleAddFollowUp({ date: todayStr, remark: remarkText });
       setCurrentStatus('Lost');
       setLostInfo({ reason, date: todayStr });
-      try {
-        writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
-      } catch {
-        // Storage fallback
-      }
     }
   };
 
@@ -157,7 +125,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             yesterdayLabel={tManagerUi('yesterday')}
           />
           <ManagerMembersEnquiriesActivityTimeline
-            followUps={[...localFollowUps, ...(enquiry.followUps || [])]}
+            followUps={enquiry.followUps || []}
             locale={locale}
             title={tManagerUi('activity_timeline')}
             emptyLabel={tManagerUi('no_follow_ups_recorded_yet')}

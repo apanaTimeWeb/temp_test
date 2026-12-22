@@ -5,11 +5,12 @@ import { CheckCircle, UserPlus, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 
 export interface ManagerSeatsMatrixFreeSeatPanelProps {
   selectedSeat: SeatData;
   candidates?: RegisteredStudentCandidate[];
+  shifts?: SeatMatrixBranchShift[];
   isAssigning: boolean;
   setIsAssigning: (val: boolean) => void;
   studentName: string;
@@ -26,6 +27,7 @@ export interface ManagerSeatsMatrixFreeSeatPanelProps {
 export function ManagerSeatsMatrixFreeSeatPanel({
   selectedSeat,
   candidates = [],
+  shifts = [],
   isAssigning,
   setIsAssigning,
   studentName,
@@ -89,7 +91,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-text-primary">Seat Available for Allocation</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-success-bg text-success border border-success-border shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success shrink-0">
               {tManagerUi('free')}
             </span>
           </div>
@@ -103,7 +105,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
         <form onSubmit={handleSubmitQuickAssign} noValidate className="p-4 rounded-xl bg-surface border border-border space-y-3.5">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">Quick Allocate Student</h4>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-micro">
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-xs">
               <button
                 type="button"
                 onClick={() => setAllocationMode('registered')}
@@ -155,10 +157,10 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                     </div>
                     <div>
                       <p className="font-bold text-text-primary">{selectedCandidate.name}</p>
-                      <p className="text-micro text-text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
+                      <p className="text-xs text-text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
                     </div>
                   </div>
-                  <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success-border">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success">
                     {selectedCandidate.gender}
                   </span>
                 </div>
@@ -203,11 +205,22 @@ export function ManagerSeatsMatrixFreeSeatPanel({
               onChange={(e) => setStudentShift(e.target.value as ShiftType)}
               className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-card px-3 text-text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="Morning">Morning (06:00 AM – 12:00 PM)</option>
-              <option value="Afternoon">Afternoon (12:00 PM – 04:00 PM)</option>
-              <option value="Evening">Evening (04:00 PM – 08:00 PM)</option>
-              <option value="Night">Night (08:00 PM – 06:00 AM)</option>
-              <option value="Full Day">Full Day (24 Hours All Access)</option>
+              {shifts.length === 0 ? (
+                <option value="">No branch shifts configured</option>
+              ) : (
+                <>
+                  <option value="">Select shift...</option>
+                  {shifts.map((shift) => (
+                    <option key={shift.id} value={shift.name}>
+                      {shift.name}
+                      {shift.startTime && shift.endTime ? ` (${shift.startTime} – ${shift.endTime})` : ''}
+                    </option>
+                  ))}
+                  {studentShift && !shifts.some((s) => s.name === studentShift) && (
+                    <option value={studentShift}>{studentShift}</option>
+                  )}
+                </>
+              )}
             </select>
           </div>
 

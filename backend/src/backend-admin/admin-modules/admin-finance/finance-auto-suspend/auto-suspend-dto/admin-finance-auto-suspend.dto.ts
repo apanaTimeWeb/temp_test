@@ -1,11 +1,13 @@
-// RESPONSIBILITY: Request DTOs for auto-suspend rules & execution (Rule 37, Rule 116).
-// FLOW: AdminFinanceAutoSuspendCommandController | AdminFinanceAutoSuspendQueryController | AdminFinanceAutoSuspendService -> AdminFinanceAutoSuspendUpsertDto
+// RESPONSIBILITY: Validated request/query DTOs with Swagger metadata for finance auto-suspend.
+// FLOW: controllers | service -> admin-finance-auto-suspend.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+import { ADMIN_FINANCE_AUTO_SUSPEND_FORMAT_VALUES } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
 
 export class AdminFinanceAutoSuspendUpsertDto {
   @ApiProperty({ format: 'uuid' })
@@ -67,9 +69,8 @@ export class AdminFinanceAutoSuspendListQueryDto extends PaginationQueryDto {
   @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ example: 'rag' })
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_AUTO_SUSPEND_FORMAT_VALUES, example: 'rag' })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  format?: string;
+  @IsIn(ADMIN_FINANCE_AUTO_SUSPEND_FORMAT_VALUES)
+  format?: (typeof ADMIN_FINANCE_AUTO_SUSPEND_FORMAT_VALUES)[number];
 }

@@ -1,1 +1,9 @@
-{}
+{
+  "errors.profile_configuration_not_found": "Profile configuration nahi mila.",
+  "errors.profile_email_conflict": "Email address kisi doosre account mein pehle se istemal ho raha hai.",
+  "errors.profile_query_format_invalid": "Query parameter format sirf json ya rag ho sakta hai.",
+  "errors.profile_configuration_internal_error": "Profile configuration request poori nahi ho payi.",
+  "errors.validation_dto_failed": "Profile update payload validation mein fail ho gaya.",
+  "errors.auth_token_invalid": "Superadmin actor context missing hai.",
+  "errors.auth_role_forbidden": "Superadmin session expire ho chuka hai ya permission nahi hai."
+}

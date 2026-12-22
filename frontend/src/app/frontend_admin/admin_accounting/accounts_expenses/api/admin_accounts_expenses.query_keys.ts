@@ -1,6 +1,8 @@
 export interface QueryTenantScope {
   libraryId?: string | null;
   branchId?: string | null;
+  userId?: string | null;
+  role?: string | null;
 }
 
 export interface AdminAccountsExpensesListFilters {
@@ -11,9 +13,23 @@ export interface AdminAccountsExpensesListFilters {
   endDate?: string;
 }
 
+export function buildExpensesScopeKey(scope: QueryTenantScope): string {
+  return `${scope.libraryId ?? ''}|${scope.branchId ?? ''}|${scope.userId ?? ''}|${scope.role ?? ''}`;
+}
+
 export const adminAccountsExpensesQueryKeys = {
   all: (scope: QueryTenantScope) =>
-    ['admin', 'accounting', 'expenses', { libraryId: scope.libraryId ?? null, branchId: scope.branchId ?? null }] as const,
+    [
+      'admin',
+      'accounting',
+      'expenses',
+      {
+        libraryId: scope.libraryId ?? null,
+        branchId: scope.branchId ?? null,
+        userId: scope.userId ?? null,
+        ...(scope.role ? { role: scope.role } : {}),
+      },
+    ] as const,
   list: (scope: QueryTenantScope, filters?: AdminAccountsExpensesListFilters) =>
     [
       ...adminAccountsExpensesQueryKeys.all(scope),

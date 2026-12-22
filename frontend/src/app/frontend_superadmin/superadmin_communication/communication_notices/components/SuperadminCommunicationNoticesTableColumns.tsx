@@ -50,6 +50,24 @@ export function useSuperadminCommunicationNoticesColumns({
       ),
     },
     {
+      field: 'audienceScope',
+      headerName: tCopy('COPY.NOTICES_AUDIENCE_COLUMN'),
+      width: 190,
+      cellRenderer: (p: ICellRendererParams) => {
+        const scopeLabel = p.data.audienceScope === 'SPECIFIC_LIBRARIES'
+          ? `${p.data.targetLibraryIds?.length ?? p.data.targetLibrariesCount ?? 0} ${tCopy('COPY.NOTICES_LIBRARIES_SHORT')}`
+          : tCopy('COPY.NOTICES_AUDIENCE_ALL_SHORT');
+        const roles = (p.data.targetRoles ?? ['ADMIN', 'MANAGER'])
+          .map((r) => (r === 'ADMIN' ? 'Admin' : 'Manager'))
+          .join(', ');
+        return (
+          <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2 py-1 text-[11px] font-semibold text-primary-text">
+            {scopeLabel} · {roles}
+          </span>
+        );
+      },
+    },
+    {
       field: 'status',
       headerName: tCopy('COPY.STATUS'),
       width: 140,

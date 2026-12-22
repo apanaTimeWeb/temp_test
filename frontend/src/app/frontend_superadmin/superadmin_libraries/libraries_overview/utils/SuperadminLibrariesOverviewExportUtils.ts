@@ -7,8 +7,9 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
  */
 function escapeCsvValue(val: unknown): string {
   if (val === null || val === undefined) return '""';
-  const str = String(val);
-  return `"${str.replace(/"/g, '""')}"`;
+  const raw = String(val);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 /**

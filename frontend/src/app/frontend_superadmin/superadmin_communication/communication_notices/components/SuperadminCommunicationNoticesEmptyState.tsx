@@ -13,7 +13,7 @@ import type { SuperadminCommunicationNoticesEmptyStateProps } from '@/app/fronte
 export default function SuperadminCommunicationNoticesEmptyState({ filtered = false }: SuperadminCommunicationNoticesEmptyStateProps) {
   const tCopy = useTranslations('SUPERADMIN_COMMUNICATION');
   return (
-    <span role="status" aria-live="polite" data-testid="superadmin_communication_notices-empty-state" className="inline-flex items-center justify-center gap-2 text-sm text-secondary">
+    <span role="status" aria-live="polite" data-testid="superadmin_communication_notices-empty-state" className="inline-flex items-center justify-center gap-2 text-sm text-text-secondary">
       <Inbox aria-hidden="true" className="h-4 w-4 shrink-0" />
       <span>{tCopy(filtered ? 'COPY.TABLE_EMPTY_FILTERED' : 'COPY.TABLE_EMPTY')}</span>
     </span>

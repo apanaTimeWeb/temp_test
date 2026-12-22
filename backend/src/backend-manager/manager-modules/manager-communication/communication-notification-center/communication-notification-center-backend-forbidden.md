@@ -2,26 +2,26 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (communication-complaints, communication-whatsapp-logs, communication-whatsapp-templates) from communication-notification-center.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: communication-notification-center can no longer be compiled/repaired in isolation and a change in a sibling silently alters communication-notification-center behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, entities, or the `@Module` of sibling sub-modules (`communication-complaints`, `communication-whatsapp-logs`, `communication-whatsapp-templates`).**
+   Consequence: Breaks autonomous sub-module isolation (Rule 0A.2, Gate 3).
 
-2. **Never create `manager-communication/common/`, `manager-communication/shared/` or loose business files at the manager-communication root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never create `manager-communication/common/`, `manager-communication/shared/`, barrels (`index.ts`), or loose business files at domain/feature root.**
+   Consequence: Re-introduces hidden coupling and violates Rule 0A.2 / Rule 84.
 
-3. **Never call ManagerCommunicationNotificationCenterRepository (tables admin_notifications) from controllers such as ManagerCommunicationNotificationCenterCommandController; only services of communication-notification-center may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never call repositories directly from controllers or write SQL inside services/controllers.**
+   Consequence: Skips validation, branch scoping, transactions, `audit_logs`, and `outbox_events` (Rules 7, 8, 89).
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside communication-notification-center's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never trust `libraryId`, `actorId`, or `actorBranchId` from request body/query for authorization.**
+   Consequence: Enables cross-tenant or cross-branch privilege escalation (Rules 0G, 83).
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never write to sibling-owned tables (`admin_members`, `admin_seats`, `admin_whatsapp_templates`, `branches`); only authorized same-DB reads with `deleted_at IS NULL` and `library_id` scope are allowed.**
+   Consequence: Violates strict single-writer ownership (Rule 0A.2, Rule 38).
 
-6. **Never drop the Idempotency-Key handling on PATCH /api/v1/manager/communication/notifications/:id/read.**
-   Consequence: Client/network retries will create duplicate invoices/records/side effects.
-   Rule: 103
+6. **Never drop `Idempotency-Key` protection on `POST /`, `PATCH /:id/read`, `POST /clear-all`, or `DELETE /:id`.**
+   Consequence: Retries can duplicate notifications or double-audit mutations (Rule 103).
+
+7. **Never expose `phone`, `email`, `recipient`, `title`, `name`, `memberCode`, or `libraryId` in `?format=rag` metadata or omit the `ApiSuccess` envelope on RAG responses.**
+   Consequence: Leaks PII to AI/RAG pipelines and breaks envelope contract (Rules 28, 35, 117).
+
+8. **Never swallow DB errors into empty arrays, zeros, or fake `success: true`, and never emit unregistered event strings into `outbox_events`.**
+   Consequence: Corrupts operational state and violates event registry governance (Rules 49, 64).

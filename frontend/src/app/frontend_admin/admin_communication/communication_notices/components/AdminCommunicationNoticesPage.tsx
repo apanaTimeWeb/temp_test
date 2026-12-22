@@ -13,10 +13,15 @@ import useAdminCommunicationNoticesQuery from '@/app/frontend_admin/admin_commun
 import useAdminCommunicationNoticesUnsavedChangesGuard from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesUnsavedChangesGuard';
 import { createAdminCommunicationNoticeSchema, type AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import type { Notice, NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
-import { mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
+import {
+  formatLocalNoticeDateIso,
+  mapApiNoticesToUi,
+} from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { resolveAdminCommunicationNoticesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notices/utils/resolveAdminCommunicationNoticesErrorMessage';
+import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Plus, Radio } from 'lucide-react';
@@ -66,7 +71,16 @@ export function AdminCommunicationNoticesPage() {
   const [toast, setToast] = useState('');
   const toastTimeoutRef = useRef<number | null>(null);
 
-  const branchScope = useMemo(() => ({ libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null }), [selectedBranch, isAllBranches]);
+  const currentUser = getCurrentUser('admin');
+  const branchScope = useMemo(
+    () => ({
+      role: currentUser?.role ?? 'admin',
+      libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null,
+      branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null,
+      userId: currentUser?.userId ?? null,
+    }),
+    [selectedBranch, isAllBranches, currentUser?.role, currentUser?.libraryId, currentUser?.userId],
+  );
   const noticesQuery = useAdminCommunicationNoticesQuery(true, branchScope, { search: debouncedSearch, limit: 100 });
   const { isMutating, createNotice, updateNotice, broadcastNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
   const notices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
@@ -114,7 +128,7 @@ export function AdminCommunicationNoticesPage() {
     noticeForm.reset({
       title: 'Urgent: All Library Branches Closed Today Due to Heavy Rainfall',
       message: 'Dear Students, Due to continuous heavy rainfall, severe waterlogging, and safety guidelines from municipal authorities, all Smart Library branch halls will remain CLOSED today. Digital portal and e-resources remain 24x7 active. Next operational advisory by 8:00 PM.',
-      validTill: tomorrow.toISOString().slice(0, 10),
+      validTill: formatLocalNoticeDateIso(tomorrow),
       targetBranch: 'All Branches',
       sendWhatsApp: true, sendEmail: true, sendSms: true, priority: 'EMERGENCY', isEmergency: true,
     });
@@ -150,7 +164,11 @@ export function AdminCommunicationNoticesPage() {
       }
       setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_SAVE_ERROR'));
+      showToast(resolveAdminCommunicationNoticesErrorMessage(err, {
+        network: t('NOTICE_ERROR_NETWORK'),
+        timeout: t('NOTICE_ERROR_TIMEOUT'),
+        generic: t('NOTICE_SAVE_ERROR'),
+      }));
     }
   };
 
@@ -162,7 +180,11 @@ export function AdminCommunicationNoticesPage() {
       showToast(t('NOTICE_BROADCASTED', { title: target.title, count: res?.data?.recipientCount ?? 0 }));
       setBroadcastItem(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_BROADCAST_ERROR'));
+      showToast(resolveAdminCommunicationNoticesErrorMessage(err, {
+        network: t('NOTICE_ERROR_NETWORK'),
+        timeout: t('NOTICE_ERROR_TIMEOUT'),
+        generic: t('NOTICE_BROADCAST_ERROR'),
+      }));
     }
   };
 
@@ -174,7 +196,11 @@ export function AdminCommunicationNoticesPage() {
       showToast(t('NOTICE_DELETED', { title: deleteItem.title }));
       setDeleteItem(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_DELETE_BLOCKED_TOAST'));
+      showToast(resolveAdminCommunicationNoticesErrorMessage(err, {
+        network: t('NOTICE_ERROR_NETWORK'),
+        timeout: t('NOTICE_ERROR_TIMEOUT'),
+        generic: t('NOTICE_DELETE_BLOCKED_TOAST'),
+      }));
     }
   };
 
@@ -196,12 +222,16 @@ export function AdminCommunicationNoticesPage() {
 
   const colDefs = useMemo(() => buildAdminCommunicationNoticeColumns({ t, isDemoMode: false, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }), [t, openEdit]);
   const errorMessage = noticesQuery.isError
-    ? (noticesQuery.error instanceof Error && noticesQuery.error.message ? noticesQuery.error.message : t('NOTICE_UNKNOWN_ERROR'))
+    ? resolveAdminCommunicationNoticesErrorMessage(noticesQuery.error, {
+        network: t('NOTICE_ERROR_NETWORK'),
+        timeout: t('NOTICE_ERROR_TIMEOUT'),
+        generic: t('NOTICE_UNKNOWN_ERROR'),
+      })
     : null;
 
   return (
     <div className="min-h-screen bg-page p-6 md:p-8">
-      {toast && <div className="relative"><div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-ui font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div></div>}
+      {toast && <div className="relative"><div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-xs font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div></div>}
 
       <AdminCommunicationNoticeModal showAdd={showAdd} showDiscardDialog={showDiscardDialog} editItem={editItem} noticeForm={noticeForm} isDemoMode={false} branches={branches} isEmergencyMode={isEmergencyMode} onRequestClose={requestCloseForm} onDiscard={discardFormDraft} onStay={() => { setShowDiscardDialog(false); setPendingHref(null); }} onSave={handleSave} />
       <AdminCommunicationNoticesConfirmDialogs deleteItem={deleteItem} broadcastItem={broadcastItem} isMutating={isMutating} onCloseDelete={() => setDeleteItem(null)} onConfirmDelete={() => void handleDelete()} onCloseBroadcast={() => setBroadcastItem(null)} onConfirmBroadcast={() => void handleBroadcastNotice(broadcastItem)} />
@@ -216,11 +246,11 @@ export function AdminCommunicationNoticesPage() {
           <p className="text-sm text-text-secondary">{t('NOTICE_PAGE_SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-primary shadow-lg hover:opacity-90 border border-danger motion-safe:transition-all">
-            <AlertTriangle size={18} strokeWidth={2} className="motion-safe:animate-pulse" />
+          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-danger shadow-lg hover:opacity-90 border border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all">
+            <AlertTriangle size={18} strokeWidth={2} className="motion-safe:animate-pulse" aria-hidden="true" />
             <span>{t('NOTICE_EMERGENCY_BROADCAST_BTN')}</span>
           </button>
-          <button type="button" data-testid="admin_communication-page-control-012" onClick={openAdd} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary shadow-sm hover:bg-primary-hover motion-safe:transition-colors">
+          <button type="button" data-testid="admin_communication-page-control-012" onClick={openAdd} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary shadow-sm hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
             <Plus size={18} strokeWidth={2} /> {t('NOTICE_POST_BUTTON')}
           </button>
         </div>
@@ -236,7 +266,7 @@ export function AdminCommunicationNoticesPage() {
         ) : errorMessage ? (
           <div className="py-12 text-center">
             <p className="text-danger-text mb-3">{errorMessage}</p>
-            <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-ui font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base" onClick={() => { void noticesQuery.refetch(); }}>{t('NOTICE_RETRY')}</button>
+            <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base" onClick={() => { void noticesQuery.refetch(); }}>{t('NOTICE_RETRY')}</button>
           </div>
         ) : filteredNotices.length === 0 ? (
           <div className="py-8 text-center">

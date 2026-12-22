@@ -1,1 +1,5 @@
-{}
+{
+  "messages.general_retrieved": "General settings mil gayi.",
+  "messages.general_updated": "General settings update ho gayi.",
+  "messages.general_reset": "General settings baseline defaults par reset ho gayi."
+}

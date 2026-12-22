@@ -1,43 +1,36 @@
-// RESPONSIBILITY: Pure mapper transforming admin_complaints rows to AdminCommunicationComplaintDomain.
-// FLOW: AdminCommunicationComplaintsRepository -> admin-communication-complaints.mapper.ts -> mapped output
+// RESPONSIBILITY: Pure mapper transforming admin_complaints SQL rows with anonymous masking and LIKE escaping.
+// FLOW: repositories -> admin-communication-complaints.mapper.ts -> domain model
 
 import type {
   AdminCommunicationComplaintDomain,
   AdminComplaintPriorityType,
   AdminComplaintStatusType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
+import type { AdminComplaintSqlRow } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-types/admin-communication-complaints.types.js';
 
-export interface AdminComplaintSqlRow {
-  id: string;
-  library_id: string;
-  branch_id: string;
-  branch_name?: string | null;
-  member_id: string | null;
-  anonymous: boolean;
-  subject: string;
-  description: string;
-  status: string;
-  priority: string;
-  category: string | null;
-  is_escalated_to_hq: boolean;
-  seat_number: string | null;
-  student_name?: string | null;
-  student_phone: string | null;
-  resolved_by: string | null;
-  resolved_date: string | null;
-  resolved_note: string | null;
-  created_at: Date | string;
-  updated_at: Date | string;
+function formatDateOnly(value: Date | string | null | undefined): string | null {
+  if (!value) return null;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    // pg parses DATE columns as local-midnight Date objects; use local getters to avoid IST->UTC day shift
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+  }
+  return String(value).slice(0, 10);
+}
+
+export function escapeLikePattern(raw: string): string {
+  return raw.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
 export function mapAdminComplaintRow(row: AdminComplaintSqlRow): AdminCommunicationComplaintDomain {
+  const isAnonymous = Boolean(row.anonymous);
   return {
     id: row.id,
     libraryId: row.library_id,
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
-    memberId: row.anonymous ? null : row.member_id,
-    anonymous: Boolean(row.anonymous),
+    memberId: isAnonymous ? null : row.member_id,
+    anonymous: isAnonymous,
     subject: row.subject,
     description: row.description,
     status: row.status as AdminComplaintStatusType,
@@ -45,10 +38,10 @@ export function mapAdminComplaintRow(row: AdminComplaintSqlRow): AdminCommunicat
     category: row.category,
     isEscalatedToHq: Boolean(row.is_escalated_to_hq),
     seatNumber: row.seat_number,
-    studentName: row.anonymous ? null : (row.student_name ?? null),
-    studentPhone: row.anonymous ? null : row.student_phone,
+    studentName: isAnonymous ? null : (row.student_name ?? null),
+    studentPhone: isAnonymous ? null : row.student_phone,
     resolvedBy: row.resolved_by,
-    resolvedDate: row.resolved_date ? String(row.resolved_date).slice(0, 10) : null,
+    resolvedDate: formatDateOnly(row.resolved_date),
     resolvedNote: row.resolved_note,
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),

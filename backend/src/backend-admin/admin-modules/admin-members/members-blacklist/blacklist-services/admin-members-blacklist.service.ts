@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating member blacklist & ban revocation.
-// FLOW: AdminMembersBlacklistCommandController | AdminMembersBlacklistQueryController -> AdminMembersBlacklistService -> DataSource | AdminMembersBlacklistRepository
+// RESPONSIBILITY: Service orchestrating member blacklist creation, ban revocation, member sync, audit, and outbox.
+// FLOW: controllers -> AdminMembersBlacklistService -> AdminMembersBlacklistRepository
 
 import { randomUUID } from 'node:crypto';
 
@@ -11,44 +11,41 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
+import { ADMIN_MEMBERS_BLACKLIST_EVENTS, ADMIN_MEMBERS_BLACKLIST_MESSAGES, BLACKLIST_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
+import { AdminMembersBlacklistCreateDto, AdminMembersBlacklistRevokeDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
 import {
-  AdminMembersBlacklistCreateDto,
-  AdminMembersBlacklistRevokeDto,
-} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
-import {
+  AdminMembersBlacklistConflictException,
   AdminMembersBlacklistDatabaseUnavailableException,
   AdminMembersBlacklistNotFoundException,
   AdminMembersBlacklistTransactionFailedException,
+  AdminMembersBlacklistUnauthorizedException,
   AdminMembersBlacklistValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-exceptions/admin-members-blacklist.exceptions.js';
+import { isValidBlacklistCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
 import { AdminMembersBlacklistRepository } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+import type { AdminBlacklistActorContext } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-types/admin-members-blacklist.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-members-blacklist.service implementation.
- */
 @Injectable()
 export class AdminMembersBlacklistService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersBlacklistRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) {
-      throw new AdminMembersBlacklistValidationException(`Valid ${field} UUID is required`, {
-        [field]: [`Valid ${field} UUID is required`],
-      });
-    }
+    if (!t || !BLACKLIST_UUID_RE.test(t)) throw new AdminMembersBlacklistValidationException(`Valid ${field} UUID is required`, [{ field, message: `Valid ${field} UUID is required` }]);
     return t;
+  }
+
+  private assertActor(actor?: AdminBlacklistActorContext): { actorId: string; actorRole: string | null } {
+    const actorId = actor?.actorId?.trim().toLowerCase();
+    if (!actorId || !BLACKLIST_UUID_RE.test(actorId)) throw new AdminMembersBlacklistUnauthorizedException('Authenticated actor ID is required');
+    return { actorId, actorRole: actor?.actorRole?.trim() || null };
   }
 
   private assertDb(): DataSource {
@@ -56,138 +53,133 @@ export class AdminMembersBlacklistService {
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listEntries operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async listEntries(
-    libraryId?: string,
-    branchId?: string,
-    status?: string,
-    page?: number,
-    limit?: number,
-    search?: string,
-  ): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersBlacklistValidationException('Invalid request payload');
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const details = errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' }));
+      throw new AdminMembersBlacklistValidationException('Validation failed', details);
+    }
+    return dto;
+  }
+
+  private assertCalendarDate(raw: string | undefined, field: string): string | null {
+    const t = raw?.trim();
+    if (!t) return null;
+    if (!isValidBlacklistCalendarDate(t)) throw new AdminMembersBlacklistValidationException(`Invalid ${field}; expected YYYY-MM-DD`);
+    return t;
+  }
+
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    if (code === '23505') throw new AdminMembersBlacklistConflictException('Duplicate blacklist record conflict');
+    if (code === '22P02' || code === '23503' || code === '23514') throw new AdminMembersBlacklistValidationException('Invalid blacklist data reference or constraint');
+    throw new AdminMembersBlacklistTransactionFailedException();
+  }
+
+  private async emitAuditAndOutbox(
+    manager: EntityManager,
+    p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
+  ): Promise<void> {
+    await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
+    await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+  }
+
+  /** Lists tenant-scoped blacklist entries with escaped search and deterministic sorting. */
+  async listEntries(libraryId?: string, branchId?: string, status?: string, page?: number, limit?: number, search?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listByLibraryId(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        status?.trim() || undefined,
-        safePage,
-        safeLimit,
-        search?.trim() || undefined,
-      );
-      return {
-        success: true,
-        message: 'ADMIN.BLACKLIST_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, safePage, safeLimit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, {
+        libraryId: validLibraryId, branchId: validBranchId, status: status?.trim() || undefined, page: safePage, limit: safeLimit, search: search?.trim() || undefined,
+      });
+      return { success: true, message: ADMIN_MEMBERS_BLACKLIST_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersBlacklistTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes createEntry operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createEntry(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+  /** Creates a blacklist entry with normalized enums, verified actor, member blocking, audit, and outbox. */
+  async createEntry(libraryId: string | undefined, rawInput: unknown, actor?: AdminBlacklistActorContext): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
-    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersBlacklistValidationException('Invalid blacklist payload');
-    const dto = plainToInstance(AdminMembersBlacklistCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      throw new AdminMembersBlacklistValidationException('Validation failed', fieldErrors);
-    }
-
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminMembersBlacklistCreateDto, rawInput);
+    const branchId = dto.branchId?.toLowerCase() ?? null;
+    const banValidUntil = this.assertCalendarDate(dto.banValidUntil, 'banValidUntil');
+    const incidentDate = this.assertCalendarDate(dto.incidentDate, 'incidentDate');
+    const category = dto.category === 'DISCIPLINE' ? 'INDISCIPLINE_MISCONDUCT' : (dto.category ?? 'OTHER');
+    const banDuration = dto.banDuration === 'TEMPORARY' ? 'TEMPORARY_30_DAYS' : (dto.banDuration ?? 'PERMANENT');
+    const banScope = dto.banScope ?? 'BRANCH_SPECIFIC';
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
+        if (branchId && !(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminMembersBlacklistNotFoundException('Branch not found');
+        let resolvedMemberId = dto.memberId?.toLowerCase() ?? null;
+        if (resolvedMemberId && !(await this.repository.memberExists(manager, validLibraryId, resolvedMemberId, branchId))) {
+          throw new AdminMembersBlacklistNotFoundException('Member not found');
+        }
+        if (!resolvedMemberId) {
+          const digits = dto.phone.replace(/\D/g, '').slice(-10);
+          if (digits.length >= 7) {
+            resolvedMemberId = await this.repository.findMemberByPhone(manager, validLibraryId, digits, banScope === 'BRANCH_SPECIFIC' ? branchId : null);
+          }
+        }
         const created = await this.repository.createBlacklistEntry(manager, {
-          libraryId: validLibraryId,
-          memberId: dto.memberId?.toLowerCase() ?? null,
-          branchId: dto.branchId?.toLowerCase() ?? null,
-          studentName: dto.studentName.trim(),
-          phone: dto.phone.replace(/\s+/g, ''),
-          reason: dto.reason.trim(),
-          category: dto.category ?? 'OTHER',
-          banScope: dto.banScope ?? 'BRANCH_SPECIFIC',
-          banDuration: dto.banDuration ?? 'PERMANENT',
-          blacklistedBy: validActorId ?? dto.blacklistedBy.trim(),
-          previousSeat: dto.previousSeat?.trim() ?? null,
-          banValidUntil: dto.banValidUntil?.slice(0, 10) ?? null,
-          incidentDate: dto.incidentDate?.slice(0, 10) ?? null,
-          incidentLocation: dto.incidentLocation?.trim() ?? null,
-          firRefNo: dto.firRefNo?.trim() ?? null,
-          revokedSeat: dto.revokedSeat ?? false,
-          revokedLocker: dto.revokedLocker ?? false,
-          blockedBiometric: dto.blockedBiometric ?? true,
-          confiscatedDeposit: dto.confiscatedDeposit ?? false,
+          libraryId: validLibraryId, memberId: resolvedMemberId, branchId,
+          studentName: dto.studentName.trim(), phone: dto.phone.replace(/\s+/g, ''), reason: dto.reason.trim(),
+          category, banScope, banDuration, blacklistedBy: actorId,
+          previousSeat: dto.previousSeat?.trim() ?? null, banValidUntil, incidentDate,
+          incidentLocation: dto.incidentLocation?.trim() ?? null, firRefNo: dto.firRefNo?.trim() ?? null,
+          revokedSeat: dto.revokedSeat ?? false, revokedLocker: dto.revokedLocker ?? false,
+          blockedBiometric: dto.blockedBiometric ?? true, confiscatedDeposit: dto.confiscatedDeposit ?? false,
           incidentNotes: dto.incidentNotes?.trim() ?? null,
         });
-        return { success: true, message: 'ADMIN.BLACKLIST_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_BLACKLIST_EVENTS.CREATED, resourceId: created.id, requestId,
+          oldValue: null, newValue: { status: created.status, category: created.category, banScope: created.banScope, memberId: created.memberId },
+          payload: { libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, banScope: created.banScope },
+        });
+        return { success: true, message: ADMIN_MEMBERS_BLACKLIST_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersBlacklistTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  /**
-   * @description Executes revokeEntry operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async revokeEntry(
-    libraryId: string | undefined,
-    entryId: string,
-    branchId?: string,
-    rawInput?: unknown,
-    trustedActorId?: string,
-  ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+  /** Revokes an active blacklist ban under row lock, restores member if clear, and writes audit+outbox. */
+  async revokeEntry(libraryId: string | undefined, entryId: string, branchId?: string, rawInput?: unknown, actor?: AdminBlacklistActorContext): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(entryId, 'entryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
-    const dto = rawInput && typeof rawInput === 'object' ? plainToInstance(AdminMembersBlacklistRevokeDto, rawInput) : undefined;
-    if (dto) {
-      const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-      if (errors.length > 0) {
-        const fieldErrors: Record<string, string[]> = {};
-        for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
-        throw new AdminMembersBlacklistValidationException('Validation failed', fieldErrors);
-      }
-    }
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = rawInput && typeof rawInput === 'object' ? this.validateDto(AdminMembersBlacklistRevokeDto, rawInput) : undefined;
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const updated = await this.repository.revokeBlacklistEntry(
-          manager,
-          validLibraryId,
-          validId,
-          validBranchId,
-          {
-            pardonReason: dto?.pardonReason?.trim() || 'Administrative pardon',
-            pardonedBy: dto?.pardonedBy?.trim() || validActorId || 'Admin',
-          },
-        );
-        if (!updated) throw new AdminMembersBlacklistNotFoundException();
-        return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
+        if (!existing) throw new AdminMembersBlacklistNotFoundException('Blacklist entry not found');
+        if (existing.status === 'REVOKED') throw new AdminMembersBlacklistConflictException('Blacklist entry has already been revoked');
+        const updated = await this.repository.revokeBlacklistEntry(manager, validLibraryId, validId, {
+          pardonReason: dto?.pardonReason?.trim() || 'Administrative pardon',
+          pardonedBy: actorId,
+        }, validBranchId);
+        if (!updated) throw new AdminMembersBlacklistConflictException('Blacklist entry could not be revoked');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_BLACKLIST_EVENTS.REVOKED, resourceId: updated.id, requestId,
+          oldValue: { status: existing.status }, newValue: { status: updated.status, pardonReason: updated.pardonReason, pardonDate: updated.pardonDate },
+          payload: { libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.memberId, previousStatus: existing.status, status: updated.status },
+        });
+        return { success: true, message: ADMIN_MEMBERS_BLACKLIST_MESSAGES.REVOKED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminMembersBlacklistTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

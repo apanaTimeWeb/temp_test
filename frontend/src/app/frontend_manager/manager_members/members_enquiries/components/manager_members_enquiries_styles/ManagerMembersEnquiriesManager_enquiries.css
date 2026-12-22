@@ -10,7 +10,7 @@
     /* Primary */
 
     /* Backgrounds */
-    --bg-drawer:        theme(--color-card);
+    --bg-drawer:        var();
 
     /* Borders */
 
@@ -21,8 +21,8 @@
     /* Typography */
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 14px;
-    color: theme(--color-text-primary);
-    background-color: theme(--color-page);
+    color: var();
+    background-color: var();
     box-sizing: border-box;
     min-height: 100vh;
   }
@@ -36,23 +36,23 @@
 
 /* ── 2. AG Grid Tokens (ready for future table pages) ─────── */
 .crm-theme {
-  --ag-bg:          theme(--color-card);
-  --ag-fg:          theme(--color-text-primary);
-  --ag-header-bg:   color-mix(in srgb, theme(--color-primary) 8%, transparent);
-  --ag-header-text: theme(--color-text-secondary);
-  --ag-border:      theme(--color-border);
-  --ag-odd-row-bg:  theme(--color-surface-zebra);
-  --ag-row-hover:   color-mix(in srgb, theme(--color-primary) 6%, transparent);
+  --ag-bg:          var();
+  --ag-fg:          var();
+  --ag-header-bg:   var(--color-primary-subtle);
+  --ag-header-text: var();
+  --ag-border:      var();
+  --ag-odd-row-bg:  var();
+  --ag-row-hover:   var(--color-primary-subtle);
   --ag-font:        Inter, sans-serif;
 }
 
 /* ── 3. Component Classes ────────────────────────────────── */
 @layer components {
   .crm-contract-warning {
-    border: 1px solid theme(--color-warning);
+    border: 1px solid var();
     border-radius: 0.5rem;
-    background-color: theme(--color-warning-bg);
-    color: theme(--color-warning-text);
+    background-color: var();
+    color: var();
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -67,7 +67,7 @@
     margin-left: 240px;
     margin-top: 64px;
     min-height: calc(100vh - 64px);
-    background-color: theme(--color-page);
+    background-color: var();
     transition: margin-left 0.25s ease;
   }
 
@@ -87,13 +87,13 @@
     left: 0;
     right: 0;
     height: 64px;
-    z-index: 50;
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 24px;
-    background-color: theme(--color-header);
-    border-bottom: 1px solid theme(--color-border);
+    background-color: var();
+    border-bottom: 1px solid var();
     backdrop-filter: blur(10px);
   }
 
@@ -108,18 +108,18 @@
     height: 36px;
     border-radius: 10px;
     flex-shrink: 0;
-    background: theme(--color-primary);
+    background: var();
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 18px color-mix(in srgb, theme(--color-primary) 45%, transparent);
+    box-shadow: 0 0 18px var(--color-primary-subtle);
   }
 
   .crm-header-title {
     font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    background: theme(--color-primary);
+    background: var();
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -138,14 +138,14 @@
     padding: 6px 12px;
     border-radius: 8px;
     cursor: pointer;
-    background: theme(--color-input);
-    border: 1px solid theme(--color-border);
+    background: var();
+    border: 1px solid var();
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var();
     transition: border-color 0.2s;
   }
   .crm-header-branch:hover {
-    border-color: theme(--color-text-secondary);
+    border-color: var();
   }
 
   .crm-header-bell {
@@ -159,12 +159,12 @@
     border: none;
     background: transparent;
     cursor: pointer;
-    color: theme(--color-text-secondary);
+    color: var();
     transition: background-color 0.2s, color 0.2s;
   }
   .crm-header-bell:hover {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-primary);
+    background-color: var();
+    color: var();
   }
 
   .crm-header-bell-dot {
@@ -174,8 +174,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: theme(--color-danger);
-    border: 2px solid theme(--color-header);
+    background: var();
+    border: 2px solid var();
   }
 
   .crm-header-user {
@@ -188,7 +188,7 @@
     transition: background-color 0.2s;
   }
   .crm-header-user:hover {
-    background-color: theme(--color-primary-subtle);
+    background-color: var();
   }
 
   .crm-header-avatar {
@@ -196,19 +196,19 @@
     height: 32px;
     border-radius: 50%;
     flex-shrink: 0;
-    background: theme(--color-primary);
+    background: var();
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
     font-weight: 700;
-    color: theme(--color-on-primary);
+    color: var();
   }
 
   .crm-header-username {
     font-size: 13px;
     font-weight: 500;
-    color: theme(--color-text-primary);
+    color: var();
   }
 
   /* ════════════════════════════════════════
@@ -221,12 +221,12 @@
     height: calc(100vh - 64px);
     width: 240px;
     z-index: 40;
-    background-color: theme(--color-sidebar);
-    border-right: 1px solid theme(--color-border);
+    background-color: var();
+    border-right: 1px solid var();
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
-    scrollbar-color: theme(--color-border) transparent;
+    scrollbar-color: var() transparent;
     transition: transform 0.25s ease, width 0.25s ease;
   }
 
@@ -241,7 +241,7 @@
   .crm-nav-group-label {
     font-size: 10px;
     font-weight: 600;
-    color: theme(--color-text-disabled);
+    color: var();
     text-transform: uppercase;
     letter-spacing: 0.1em;
     padding: 16px 20px 6px;
@@ -254,20 +254,20 @@
     padding: 10px 20px;
     font-size: 13.5px;
     font-weight: 500;
-    color: theme(--color-text-secondary);
+    color: var();
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s;
     border-left: 3px solid transparent;
   }
   .crm-nav-item:hover {
-    background-color: color-mix(in srgb, theme(--color-primary) 6%, transparent);
-    color: theme(--color-text-primary);
+    background-color: var(--color-primary-subtle);
+    color: var();
   }
   .crm-nav-item--active {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-primary);
-    border-left-color: theme(--color-primary);
+    background-color: var();
+    color: var();
+    border-left-color: var();
     font-weight: 600;
   }
 
@@ -282,7 +282,7 @@
     border: none;
     background: transparent;
     cursor: pointer;
-    color: theme(--color-text-secondary);
+    color: var();
   }
 
   /* Sidebar overlay (mobile) */
@@ -290,7 +290,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: theme(--color-overlay);
+    background: var();
     z-index: 39;
   }
 
@@ -301,12 +301,12 @@
   /* ── Breadcrumb ── */
   .crm-breadcrumb {
     font-size: 12px;
-    color: theme(--color-text-secondary);
+    color: var();
     margin-bottom: 6px;
   }
 
   .crm-breadcrumb-current {
-    color: theme(--color-text-primary);
+    color: var();
     font-weight: 600;
   }
 
@@ -326,13 +326,13 @@
   .crm-page-title {
     font-size: 22px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0;
   }
 
   .crm-page-subtitle {
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var();
     margin-top: 4px;
     margin-bottom: 0;
   }
@@ -355,8 +355,8 @@
 
   /* ── Card ── */
   .crm-card {
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    border: 1px solid var();
     border-radius: 12px;
     padding: 24px;
   }
@@ -370,7 +370,7 @@
   /* ── Divider ── */
   .crm-divider {
     height: 1px;
-    background-color: theme(--color-border);
+    background-color: var();
     margin: 20px 0;
   }
 
@@ -378,7 +378,7 @@
   .crm-section-title {
     font-size: 15px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var();
     margin-bottom: 20px;
     margin-top: 0;
   }
@@ -386,7 +386,7 @@
   .crm-section-label {
     font-size: 13px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var();
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 14px;
@@ -406,22 +406,22 @@
     font-family: inherit;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
-    background-color: theme(--color-input);
-    color: theme(--color-text-primary);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    color: var();
+    border: 1px solid var();
   }
   .crm-input::placeholder {
-    color: theme(--color-text-secondary);
+    color: var();
   }
   .crm-input:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var();
+    box-shadow: 0 0 0 3px var(--color-primary-subtle);
   }
   .crm-input--error {
-    border-color: theme(--color-danger);
+    border-color: var();
   }
   .crm-input--error:focus {
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-danger) 15%, transparent);
+    box-shadow: 0 0 0 3px var(--color-danger-bg);
   }
 
   /* ── Date input (dark colorScheme) ── */
@@ -439,7 +439,7 @@
     top: 50%;
     transform: translateY(-50%);
     font-size: 14px;
-    color: theme(--color-text-secondary);
+    color: var();
     font-weight: 500;
     user-select: none;
     pointer-events: none;
@@ -459,17 +459,17 @@
     appearance: none;
     cursor: pointer;
     transition: border-color 0.2s, box-shadow 0.2s;
-    background-color: theme(--color-input);
-    color: theme(--color-text-primary);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    color: var();
+    border: 1px solid var();
   }
   .crm-select:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var();
+    box-shadow: 0 0 0 3px var(--color-primary-subtle);
   }
   .crm-select option {
-    background-color: theme(--color-card);
-    color: theme(--color-text-primary);
+    background-color: var();
+    color: var();
   }
 
   /* ── Textarea ── */
@@ -483,19 +483,19 @@
     resize: vertical;
     min-height: 80px;
     transition: border-color 0.2s, box-shadow 0.2s;
-    background-color: theme(--color-input);
-    color: theme(--color-text-primary);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    color: var();
+    border: 1px solid var();
   }
   .crm-textarea::placeholder {
-    color: theme(--color-text-secondary);
+    color: var();
   }
   .crm-textarea:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var();
+    box-shadow: 0 0 0 3px var(--color-primary-subtle);
   }
   .crm-textarea--error {
-    border-color: theme(--color-danger);
+    border-color: var();
   }
 
   /* ── Label ── */
@@ -503,19 +503,19 @@
     display: block;
     font-size: 12px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var();
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 6px;
   }
   .crm-label--required::after {
     content: ' *';
-    color: theme(--color-danger-text);
+    color: var();
   }
 
   /* ── Label optional hint ── */
   .crm-label-optional {
-    color: theme(--color-text-disabled);
+    color: var();
     font-weight: 400;
     text-transform: none;
     font-size: 11px;
@@ -524,7 +524,7 @@
   /* ── Error text ── */
   .crm-error {
     font-size: 12px;
-    color: theme(--color-danger-text);
+    color: var();
     margin-top: 4px;
     margin-bottom: 0;
   }
@@ -532,7 +532,7 @@
   /* ── Helper text ── */
   .crm-helper {
     font-size: 12px;
-    color: theme(--color-text-secondary);
+    color: var();
     margin-top: 4px;
   }
 
@@ -568,15 +568,15 @@
     font-size: 14px;
     font-weight: 600;
     font-family: inherit;
-    color: theme(--color-on-primary);
-    background-color: theme(--color-primary);
+    color: var();
+    background-color: var();
     border: none;
     cursor: pointer;
     transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
     white-space: nowrap;
   }
   .crm-btn-primary:hover:not(:disabled) {
-    background-color: theme(--color-primary-hover);
+    background-color: var();
   }
   .crm-btn-primary:active:not(:disabled) {
     transform: scale(0.98);
@@ -596,8 +596,8 @@
     font-size: 14px;
     font-weight: 600;
     font-family: inherit;
-    color: theme(--color-on-success);
-    background-color: theme(--color-success);
+    color: var();
+    background-color: var();
     border: none;
     cursor: pointer;
     transition: opacity 0.2s, transform 0.1s;
@@ -625,15 +625,15 @@
     font-weight: 500;
     font-family: inherit;
     background-color: transparent;
-    color: theme(--color-text-primary);
-    border: 1px solid theme(--color-border);
+    color: var();
+    border: 1px solid var();
     cursor: pointer;
     transition: background-color 0.2s, border-color 0.2s;
     white-space: nowrap;
   }
   .crm-btn-ghost:hover {
-    background-color: color-mix(in srgb, theme(--color-border) 40%, transparent);
-    border-color: theme(--color-text-secondary);
+    background-color: var(--color-border);
+    border-color: var();
   }
 
   .crm-btn-danger {
@@ -647,14 +647,14 @@
     font-weight: 600;
     font-family: inherit;
     background-color: transparent;
-    color: theme(--color-danger-text);
-    border: 1px solid theme(--color-danger);
+    color: var();
+    border: 1px solid var();
     cursor: pointer;
     transition: background-color 0.2s;
     white-space: nowrap;
   }
   .crm-btn-danger:hover:not(:disabled) {
-    background-color: color-mix(in srgb, theme(--color-danger) 10%, transparent);
+    background-color: var(--color-danger-bg);
   }
   .crm-btn-danger:disabled {
     opacity: 0.55;
@@ -671,8 +671,8 @@
     font-size: 14px;
     font-weight: 600;
     font-family: inherit;
-    background-color: theme(--color-danger);
-    color: theme(--color-on-danger);
+    background-color: var();
+    color: var();
     border: none;
     cursor: pointer;
     transition: opacity 0.2s, transform 0.1s;
@@ -689,21 +689,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(theme(--spacing) * 11);
-    height: calc(theme(--spacing) * 11);
-    min-width: calc(theme(--spacing) * 11);
-    min-height: calc(theme(--spacing) * 11);
+    width: calc(var() * 11);
+    height: calc(var() * 11);
+    min-width: calc(var() * 11);
+    min-height: calc(var() * 11);
     border-radius: 8px;
     background-color: transparent;
     border: none;
     cursor: pointer;
-    color: theme(--color-text-secondary);
+    color: var();
     transition: background-color 0.2s, color 0.2s;
     flex-shrink: 0;
   }
   .crm-btn-icon:hover {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-primary);
+    background-color: var();
+    color: var();
   }
 
   /* ── Full-width button modifier ── */
@@ -741,42 +741,42 @@
        Lost      → neutral grey
   ────────────────────────────────────── */
   .crm-badge--new {
-    color: theme(--color-info-text);
-    background-color: theme(--color-info-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--info {
-    color: theme(--color-info-text);
-    background-color: theme(--color-info-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--visited {
-    color: theme(--color-warning-text);
-    background-color: theme(--color-warning-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--interested {
-    color: theme(--color-purple-text);
-    background-color: theme(--color-purple-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--warning {
-    color: theme(--color-warning-text);
-    background-color: theme(--color-warning-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--converted,
   .crm-badge--success {
-    color: theme(--color-success-text);
-    background-color: theme(--color-success-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--lost,
   .crm-badge--danger {
-    color: theme(--color-danger-text);
-    background-color: theme(--color-danger-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--purple {
-    color: theme(--color-purple-text);
-    background-color: theme(--color-purple-bg);
+    color: var();
+    background-color: var();
   }
   .crm-badge--neutral {
-    color: theme(--color-text-secondary);
-    background-color: theme(--color-card);
+    color: var();
+    background-color: var();
   }
 
   /* ════════════════════════════════════════
@@ -792,7 +792,7 @@
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: theme(--color-text-secondary);
+    color: var();
     pointer-events: none;
   }
   .crm-search-input {
@@ -802,17 +802,17 @@
     font-size: 14px;
     font-family: inherit;
     outline: none;
-    background-color: theme(--color-input);
-    color: theme(--color-text-primary);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    color: var();
+    border: 1px solid var();
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .crm-search-input::placeholder {
-    color: theme(--color-text-secondary);
+    color: var();
   }
   .crm-search-input:focus {
-    border-color: theme(--color-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, theme(--color-primary) 15%, transparent);
+    border-color: var();
+    box-shadow: 0 0 0 3px var(--color-primary-subtle);
   }
 
   /* ── Status filter select ── */
@@ -829,8 +829,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    border: 1px solid var();
     border-radius: 8px;
     padding: 4px;
   }
@@ -843,17 +843,17 @@
     border-radius: 6px;
     border: none;
     cursor: pointer;
-    color: theme(--color-text-secondary);
+    color: var();
     background-color: transparent;
     transition: background-color 0.15s, color 0.15s;
   }
   .crm-view-btn--active {
-    background-color: theme(--color-primary);
-    color: theme(--color-on-primary);
+    background-color: var();
+    color: var();
   }
   .crm-view-btn:hover:not(.crm-view-btn--active) {
-    background-color: theme(--color-primary-subtle);
-    color: theme(--color-primary);
+    background-color: var();
+    color: var();
   }
 
   /* ════════════════════════════════════════
@@ -873,10 +873,10 @@
     height: 6px;
   }
   .crm-kanban-board::-webkit-scrollbar-track {
-    background: theme(--color-page);
+    background: var();
   }
   .crm-kanban-board::-webkit-scrollbar-thumb {
-    background: theme(--color-border);
+    background: var();
     border-radius: 9999px;
   }
 
@@ -894,7 +894,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 4px 12px;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var();
   }
 
   .crm-kanban-col-header-left {
@@ -906,7 +906,7 @@
   .crm-kanban-col-label {
     font-weight: 600;
     font-size: 14px;
-    color: theme(--color-text-primary);
+    color: var();
   }
 
   .crm-kanban-col-body {
@@ -917,18 +917,18 @@
   }
 
   .crm-col-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .crm-col-dot--new        { background-color: theme(--color-info); }
-  .crm-col-dot--visited    { background-color: theme(--color-warning); }
-  .crm-col-dot--interested { background-color: theme(--color-purple-text); }
-  .crm-col-dot--converted  { background-color: theme(--color-success); }
-  .crm-col-dot--lost       { background-color: theme(--color-text-disabled); }
+  .crm-col-dot--new        { background-color: var(); }
+  .crm-col-dot--visited    { background-color: var(); }
+  .crm-col-dot--interested { background-color: var(); }
+  .crm-col-dot--converted  { background-color: var(); }
+  .crm-col-dot--lost       { background-color: var(); }
 
   /* ── Column label text colors ── */
-  .crm-col-label--new        { color: theme(--color-info-text); }
-  .crm-col-label--visited    { color: theme(--color-warning-text); }
-  .crm-col-label--interested { color: theme(--color-purple-text); }
-  .crm-col-label--converted  { color: theme(--color-success-text); }
-  .crm-col-label--lost       { color: theme(--color-text-disabled); }
+  .crm-col-label--new        { color: var(); }
+  .crm-col-label--visited    { color: var(); }
+  .crm-col-label--interested { color: var(); }
+  .crm-col-label--converted  { color: var(); }
+  .crm-col-label--lost       { color: var(); }
 
   /* ── KPI count chip (column header) ── */
   .crm-col-count {
@@ -940,16 +940,16 @@
     border-radius: 9999px;
     font-size: 11px;
     font-weight: 700;
-    background-color: theme(--color-input);
-    color: theme(--color-text-secondary);
+    background-color: var();
+    color: var();
     padding: 0 6px;
   }
 
   /* ── Kanban Card ── */
   .crm-kanban-card {
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
-    border-left: 3px solid theme(--color-primary);
+    background-color: var();
+    border: 1px solid var();
+    border-left: 3px solid var();
     border-radius: 10px;
     padding: 16px;
     cursor: pointer;
@@ -958,15 +958,15 @@
   }
   .crm-kanban-card:hover {
     transform: translateY(-2px);
-    box-shadow: theme(--shadow-dialog);
-    border-color: theme(--color-primary);
-    border-left-color: theme(--color-primary);
+    box-shadow: var();
+    border-color: var();
+    border-left-color: var();
   }
-  .crm-kanban-card--new        { border-left-color: theme(--color-info); }
-  .crm-kanban-card--visited    { border-left-color: theme(--color-warning); }
-  .crm-kanban-card--interested { border-left-color: theme(--color-purple-text); }
-  .crm-kanban-card--converted  { border-left-color: theme(--color-success); }
-  .crm-kanban-card--lost       { border-left-color: theme(--color-text-disabled); }
+  .crm-kanban-card--new        { border-left-color: var(); }
+  .crm-kanban-card--visited    { border-left-color: var(); }
+  .crm-kanban-card--interested { border-left-color: var(); }
+  .crm-kanban-card--converted  { border-left-color: var(); }
+  .crm-kanban-card--lost       { border-left-color: var(); }
 
   /* ── Card top block (name + phone) ── */
   .crm-card-name-block {
@@ -976,7 +976,7 @@
   .crm-card-name {
     font-weight: 700;
     font-size: 14px;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0 0 2px 0;
   }
 
@@ -986,7 +986,7 @@
     gap: 4px;
     font-family: 'Courier New', monospace;
     letter-spacing: 0.05em;
-    color: theme(--color-text-secondary);
+    color: var();
     font-size: 13px;
   }
 
@@ -1004,9 +1004,9 @@
     justify-content: space-between;
     align-items: center;
     padding-top: 10px;
-    border-top: 1px solid theme(--color-border);
+    border-top: 1px solid var();
     font-size: 11px;
-    color: theme(--color-text-secondary);
+    color: var();
   }
 
   .crm-card-footer-item {
@@ -1016,7 +1016,7 @@
   }
 
   .crm-card-footer-converted {
-    color: theme(--color-success-text);
+    color: var();
     display: flex;
     align-items: center;
     gap: 4px;
@@ -1030,12 +1030,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 2px dashed theme(--color-border);
+    border: 2px dashed var();
     border-radius: 10px;
     text-align: center;
     padding: 24px;
     gap: 8px;
-    color: theme(--color-text-disabled);
+    color: var();
   }
 
   .crm-kanban-empty-title {
@@ -1046,7 +1046,7 @@
 
   .crm-kanban-empty-sub {
     font-size: 11px;
-    color: theme(--color-text-disabled);
+    color: var();
     margin: 0;
   }
 
@@ -1063,45 +1063,45 @@
     font-size: 14px;
   }
   .crm-table thead tr {
-    background-color: color-mix(in srgb, theme(--color-primary) 8%, transparent);
-    border-bottom: 1px solid theme(--color-border);
+    background-color: var(--color-primary-subtle);
+    border-bottom: 1px solid var();
   }
   .crm-table thead th {
     padding: 12px 16px;
     text-align: left;
     font-size: 12px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var();
     text-transform: uppercase;
     letter-spacing: 0.05em;
     white-space: nowrap;
   }
   .crm-table tbody tr {
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var();
     transition: background-color 0.15s;
     height: 52px;
     cursor: pointer;
   }
   .crm-table tbody tr:hover {
-    background-color: color-mix(in srgb, theme(--color-primary) 6%, transparent);
+    background-color: var(--color-primary-subtle);
   }
   .crm-table tbody tr:hover .crm-row-actions {
     opacity: 1;
   }
   .crm-table tbody td {
     padding: 12px 16px;
-    color: theme(--color-text-primary);
+    color: var();
     vertical-align: middle;
   }
 
   /* ── Table cell variants ── */
   .crm-td-index {
-    color: theme(--color-text-secondary);
+    color: var();
     font-size: 12px;
   }
 
   .crm-td-secondary {
-    color: theme(--color-text-secondary);
+    color: var();
     font-size: 13px;
   }
 
@@ -1127,12 +1127,12 @@
 
   /* ── Convert btn icon color ── */
   .crm-btn-icon-success {
-    color: theme(--color-success-text);
+    color: var();
   }
 
   /* ── Danger btn icon color ── */
   .crm-btn-icon-danger {
-    color: theme(--color-danger-text);
+    color: var();
   }
 
   /* ════════════════════════════════════════
@@ -1142,13 +1142,13 @@
     width: 48px;
     height: 48px;
     border-radius: 9999px;
-    background: theme(--color-primary);
+    background: var();
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
     font-weight: 700;
-    color: theme(--color-on-primary);
+    color: var();
     flex-shrink: 0;
   }
   .crm-avatar--lg {
@@ -1168,7 +1168,7 @@
   .crm-drawer-overlay {
     position: fixed;
     inset: 0;
-    background-color: theme(--color-overlay);
+    background-color: var();
     backdrop-filter: blur(4px);
     z-index: 100;
     animation: crm-fade-in 0.2s ease;
@@ -1179,21 +1179,21 @@
     right: 0;
     height: 100vh;
     width: 480px;
-    background-color: theme(--color-card);
-    border-left: 1px solid theme(--color-border);
+    background-color: var();
+    border-left: 1px solid var();
     z-index: 101;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     animation: crm-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: theme(--shadow-dialog);
+    box-shadow: var();
   }
   .crm-drawer-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 20px 24px;
-    border-bottom: 1px solid theme(--color-border);
+    border-bottom: 1px solid var();
     flex-shrink: 0;
   }
   .crm-drawer-header-left {
@@ -1205,22 +1205,22 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: theme(--color-primary);
+    background: var();
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 16px color-mix(in srgb, theme(--color-primary) 35%, transparent);
+    box-shadow: 0 0 16px var(--color-primary-subtle);
     flex-shrink: 0;
   }
   .crm-drawer-title {
     font-size: 17px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0;
   }
   .crm-drawer-subtitle {
     font-size: 12px;
-    color: theme(--color-text-secondary);
+    color: var();
     margin-top: 2px;
     margin-bottom: 0;
   }
@@ -1229,11 +1229,11 @@
     overflow-y: auto;
     padding: 24px;
     scrollbar-width: thin;
-    scrollbar-color: theme(--color-border) transparent;
+    scrollbar-color: var() transparent;
   }
   .crm-drawer-footer {
     padding: 16px 24px;
-    border-top: 1px solid theme(--color-border);
+    border-top: 1px solid var();
     display: flex;
     gap: 12px;
     flex-shrink: 0;
@@ -1249,7 +1249,7 @@
   .crm-modal-overlay {
     position: fixed;
     inset: 0;
-    background-color: theme(--color-overlay);
+    background-color: var();
     backdrop-filter: blur(6px);
     z-index: 200;
     display: flex;
@@ -1259,13 +1259,13 @@
     animation: crm-fade-in 0.2s ease;
   }
   .crm-modal {
-    background-color: theme(--color-card);
-    border: 1px solid theme(--color-border);
+    background-color: var();
+    border: 1px solid var();
     border-radius: 16px;
     padding: 28px;
     max-width: 480px;
     width: 100%;
-    box-shadow: theme(--shadow-dialog);
+    box-shadow: var();
     animation: crm-scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -1281,8 +1281,8 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: color-mix(in srgb, theme(--color-danger) 12%, transparent);
-    border: 1px solid color-mix(in srgb, theme(--color-danger) 25%, transparent);
+    background: var(--color-danger-bg);
+    border: 1px solid var(--color-danger-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1290,25 +1290,25 @@
   }
 
   .crm-modal-icon-danger {
-    color: theme(--color-danger-text);
+    color: var();
   }
 
   .crm-modal-title {
     font-size: 17px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0 0 6px;
   }
 
   .crm-modal-desc {
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var();
     line-height: 1.5;
     margin: 0;
   }
 
   .crm-modal-desc-danger {
-    color: theme(--color-danger-text);
+    color: var();
   }
 
   .crm-modal-field {
@@ -1346,7 +1346,7 @@
     top: 8px;
     bottom: 8px;
     width: 2px;
-    background-color: theme(--color-border);
+    background-color: var();
   }
   .crm-timeline-entry {
     position: relative;
@@ -1362,19 +1362,19 @@
     width: 12px;
     height: 12px;
     border-radius: 9999px;
-    border: 2px solid theme(--color-card);
-    background-color: theme(--color-primary);
+    border: 2px solid var();
+    background-color: var();
     flex-shrink: 0;
   }
-  .crm-timeline-dot--success { background-color: theme(--color-success); }
-  .crm-timeline-dot--warning { background-color: theme(--color-warning); }
-  .crm-timeline-dot--info    { background-color: theme(--color-info); }
-  .crm-timeline-dot--system  { background-color: theme(--color-text-secondary); }
+  .crm-timeline-dot--success { background-color: var(); }
+  .crm-timeline-dot--warning { background-color: var(); }
+  .crm-timeline-dot--info    { background-color: var(); }
+  .crm-timeline-dot--system  { background-color: var(); }
 
   /* ── Timeline entry card ── */
   .crm-timeline-card {
-    background: theme(--color-input);
-    border: 1px solid theme(--color-border);
+    background: var();
+    border: 1px solid var();
     border-radius: 10px;
     padding: 12px 14px;
   }
@@ -1389,25 +1389,25 @@
   .crm-timeline-date {
     font-size: 12px;
     font-weight: 600;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0;
   }
 
   .crm-timeline-time {
-    color: theme(--color-text-secondary);
+    color: var();
     font-weight: 400;
     margin-left: 6px;
   }
 
   .crm-timeline-by {
     font-size: 11px;
-    color: theme(--color-text-secondary);
+    color: var();
     margin: 0;
   }
 
   .crm-timeline-remark {
     font-size: 13px;
-    color: theme(--color-text-primary);
+    color: var();
     line-height: 1.55;
     margin: 0;
   }
@@ -1470,13 +1470,13 @@
   .crm-lead-name {
     font-size: 22px;
     font-weight: 700;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0;
   }
 
   .crm-lead-phone {
     font-size: 14px;
-    color: theme(--color-text-secondary);
+    color: var();
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1490,14 +1490,14 @@
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 16px;
     padding-top: 20px;
-    border-top: 1px solid theme(--color-border);
+    border-top: 1px solid var();
   }
 
   /* ── Info item ── */
   .crm-info-item-label {
     font-size: 11px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var();
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 4px;
@@ -1510,7 +1510,7 @@
   .crm-info-item-value {
     font-size: 14px;
     font-weight: 500;
-    color: theme(--color-text-primary);
+    color: var();
     margin: 0;
   }
 
@@ -1526,7 +1526,7 @@
     align-items: center;
     justify-content: space-between;
     font-size: 13px;
-    color: theme(--color-text-secondary);
+    color: var();
   }
 
   .crm-followup-next-left {
@@ -1535,9 +1535,9 @@
     gap: 6px;
   }
 
-  .crm-followup-date-overdue  { color: theme(--color-danger-text); font-weight: 600; }
-  .crm-followup-date-today    { color: theme(--color-warning-text); font-weight: 600; }
-  .crm-followup-date-upcoming { color: theme(--color-success-text); font-weight: 600; }
+  .crm-followup-date-overdue  { color: var(); font-weight: 600; }
+  .crm-followup-date-today    { color: var(); font-weight: 600; }
+  .crm-followup-date-upcoming { color: var(); font-weight: 600; }
 
   /* ════════════════════════════════════════
      EMPTY STATES
@@ -1553,19 +1553,19 @@
   }
 
   .crm-empty-icon {
-    color: theme(--color-text-disabled);
+    color: var();
   }
 
   .crm-empty-title {
     font-size: 16px;
     font-weight: 600;
-    color: theme(--color-text-secondary);
+    color: var();
     margin: 0;
   }
 
   .crm-empty-sub {
     font-size: 13px;
-    color: theme(--color-text-disabled);
+    color: var();
     margin: 0;
   }
 
@@ -1588,7 +1588,7 @@
   .crm-masked {
     font-family: 'Courier New', monospace;
     letter-spacing: 0.05em;
-    color: theme(--color-text-secondary);
+    color: var();
     font-size: 13px;
   }
 
@@ -1597,8 +1597,8 @@
     width: 16px;
     height: 16px;
     border-radius: 9999px;
-    border: 2px solid color-mix(in srgb, theme(--color-text-primary) 30%, transparent);
-    border-top-color: theme(--color-text-primary);
+    border: 2px solid var(--color-border);
+    border-top-color: var();
     animation: crm-spin 0.7s linear infinite;
     flex-shrink: 0;
   }
@@ -1628,20 +1628,20 @@
      Eliminates all inline style={{}} from TSX
   ════════════════════════════════════════ */
   .crm-toast {
-    background-color: theme(--color-card) !important;
-    color: theme(--color-text-primary) !important;
+    background-color: var() !important;
+    color: var() !important;
     font-size: 14px !important;
     font-family: inherit !important;
     border-radius: 10px !important;
-    box-shadow: theme(--shadow-toast) !important;
+    box-shadow: var() !important;
   }
   .crm-toast--success {
-    border: 1px solid theme(--color-success) !important;
-    border-left: 4px solid theme(--color-success) !important;
+    border: 1px solid var() !important;
+    border-left: 4px solid var() !important;
   }
   .crm-toast--danger {
-    border: 1px solid theme(--color-danger) !important;
-    border-left: 4px solid theme(--color-danger) !important;
+    border: 1px solid var() !important;
+    border-left: 4px solid var() !important;
   }
 
 }
@@ -1674,7 +1674,7 @@
 
   .crm-nav-item--active {
     border-left-color: transparent;
-    border-bottom-color: theme(--color-primary);
+    border-bottom-color: var();
   }
 
   .crm-main {
@@ -1695,7 +1695,7 @@
   .crm-sidebar {
     transform: translateX(-100%);
     width: 240px;
-    z-index: 50;
+    z-index: 30;
   }
 
   .crm-sidebar.crm-sidebar--open {
@@ -1820,7 +1820,7 @@
 /* RBG-4: modal icon actions remain usable at touch size. */
 .crm-modal .crm-btn-icon, .crm-modal .crm-btn-ghost, .crm-modal .crm-btn-danger-solid { min-height: 44px; }
 
-.crm-modal:focus, .crm-drawer:focus { outline: 2px solid theme(--color-primary); outline-offset: 3px; }
+.crm-modal:focus, .crm-drawer:focus { outline: 2px solid var(); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) { .crm-modal *, .crm-modal *::before, .crm-modal *::after, .crm-drawer *, .crm-drawer *::before, .crm-drawer *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 
@@ -1838,15 +1838,15 @@
 /* Responsive CRM enquiry list: preserve every field/action without forcing
    small-screen users to scroll a wide data table. */
 .crm-mobile-enquiry-list { display: none; }
-.crm-mobile-enquiry-card { border: 1px solid theme(--color-border); border-radius: 12px; padding: 14px; background: theme(--color-card); }
+.crm-mobile-enquiry-card { border: 1px solid var(); border-radius: 12px; padding: 14px; background: var(); }
 .crm-mobile-enquiry-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.crm-mobile-enquiry-index { color: theme(--color-text-secondary); font-size: 11px; }
-.crm-mobile-enquiry-name { color: theme(--color-text-primary); font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
-.crm-mobile-enquiry-phone { color: theme(--color-text-secondary); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.crm-mobile-enquiry-index { color: var(); font-size: 11px; }
+.crm-mobile-enquiry-name { color: var(); font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.crm-mobile-enquiry-phone { color: var(); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .crm-mobile-enquiry-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 0; }
 .crm-mobile-enquiry-meta > span { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 5px; overflow-wrap: anywhere; }
-.crm-mobile-enquiry-label { color: theme(--color-text-secondary); font-size: 11px; }
-.crm-mobile-enquiry-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid theme(--color-border); padding-top: 10px; }
+.crm-mobile-enquiry-label { color: var(); font-size: 11px; }
+.crm-mobile-enquiry-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(); padding-top: 10px; }
 .crm-mobile-enquiry-actions .mgr-btn-icon { min-width: 44px; min-height: 44px; }
 @media (max-width: 767px) {
   .crm-mobile-enquiry-list { display: flex !important; flex-direction: column !important; gap: 12px !important; width: 100% !important; max-width: 100% !important; }
@@ -1854,7 +1854,7 @@
 }
 /* RBG3 accessibility baseline: visible keyboard focus within the owning feature. */
 .crm-theme :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid theme(--color-focus-ring);
+  outline: 2px solid var();
   outline-offset: 2px;
 }
 
@@ -1871,27 +1871,27 @@
 
 .crm-theme .crm-mobile-enquiry-card {
   background-color: var(--color-card) !important;
-  border-color: rgba(99, 102, 241, 0.25) !important;
+  border-color: var(--color-border) !important;
   color: var(--color-text-primary) !important;
 }
 
 .crm-theme .crm-card,
 .crm-theme .crm-card--flush {
   background-color: var(--color-card) !important;
-  border-color: rgba(99, 102, 241, 0.25) !important;
+  border-color: var(--color-border) !important;
   color: var(--color-text-primary) !important;
 }
 
 .crm-theme .crm-kanban-col {
   background-color: var(--color-card) !important;
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: 16px !important;
   padding: 12px !important;
 }
 
 .crm-theme .crm-kanban-card {
   background-color: var(--color-card) !important;
-  border-color: rgba(99, 102, 241, 0.25) !important;
+  border-color: var(--color-border) !important;
   color: var(--color-text-primary) !important;
 }
 
@@ -1901,15 +1901,15 @@
 
 .crm-theme .crm-table thead tr {
   background-color: var(--color-page) !important;
-  border-color: rgba(99, 102, 241, 0.25) !important;
+  border-color: var(--color-border) !important;
 }
 
 .crm-theme .crm-table tbody tr {
-  border-color: rgba(99, 102, 241, 0.15) !important;
+  border-color: var(--color-border) !important;
 }
 
 .crm-theme .crm-table tbody tr:hover {
-  background-color: rgba(99, 102, 241, 0.1) !important;
+  background-color: var(--color-primary-subtle) !important;
 }
 
 .menq-surface-card {

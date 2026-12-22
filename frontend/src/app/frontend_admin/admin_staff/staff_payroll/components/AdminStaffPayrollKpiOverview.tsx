@@ -1,6 +1,6 @@
 'use client';
 
-import { getDynamicPayrollMonths } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
+import { getDynamicPayrollMonths } from '@/app/frontend_admin/admin_staff/staff_payroll/constants/admin_staff_payroll.constants';
 import type { AdminStaffPayrollModel } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
 import { Calendar, CheckCircle2, Clock, Search, TrendingDown, Users, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -36,7 +36,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               </div>
             </div>
             <p className={`relative z-10 mt-2 text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueColor}`}>{value}</p>
-            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-micro font-medium text-text-secondary">{sub}</span>
+            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-xs font-medium text-text-secondary">{sub}</span>
           </div>
         ))}
 
@@ -45,17 +45,26 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
             <span className="font-semibold uppercase tracking-wider">{t('KPI_PAYOUT_PROGRESS')}</span>
             <span className="font-bold text-info-text">{progressPercent}%</span>
           </div>
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface">
-            <div
-              className={`h-full rounded-full bg-success motion-safe:transition-all motion-safe:duration-500 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(progressPercent)))}`}
-              role="progressbar"
-              aria-valuenow={progressPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={t('KPI_PAYOUT_PROGRESS')}
-            />
+          <div
+            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface"
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={t('KPI_PAYOUT_PROGRESS')}
+          >
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" className="block h-full w-full">
+              <rect
+                x={0}
+                y={0}
+                width={Math.min(100, Math.max(0, Math.round(progressPercent)))}
+                height={8}
+                rx={4}
+                className="fill-success"
+              />
+            </svg>
           </div>
-          <span className="mt-2 block text-micro text-text-secondary">{t('KPI_COMPLETION_RATE')}</span>
+          <span className="mt-2 block text-xs text-text-secondary">{t('KPI_COMPLETION_RATE')}</span>
         </div>
       </div>
 
@@ -98,7 +107,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
             aria-label={t('FILTER_STATUS')}
             value={filters.statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
           >
             <option value="all">{t('ALL_STATUSES')}</option>
             <option value="PENDING">{t('STATUS_PENDING')}</option>
@@ -114,7 +123,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={filters.searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border bg-input py-2 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="min-h-11 w-full rounded-lg border border-border bg-input py-2 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
             />
           </div>
         </div>

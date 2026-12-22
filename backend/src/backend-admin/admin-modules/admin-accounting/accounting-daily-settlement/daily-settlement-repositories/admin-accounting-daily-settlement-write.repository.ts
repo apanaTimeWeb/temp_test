@@ -1,0 +1,177 @@
+// RESPONSIBILITY: Concern-split write repository for TENANT_DB admin_daily_settlements, audit_logs, and outbox_events (Rule 7, Rule 8A.1, Rule 30, Rule 41).
+// FLOW: AdminAccountingDailySettlementService -> AdminAccountingDailySettlementWriteRepository -> PostgreSQL
+
+import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+
+import { ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
+import { AdminAccountingSettlementTransactionFailedException } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import { mapSettlementRow } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-row.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
+import type {
+  CreateSettlementInput,
+  SettlementAuditLogInput,
+  SettlementOutboxEventInput,
+  SettlementRow,
+  VerifySettlementInput,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-types/admin-accounting-daily-settlement.types.js';
+
+const RETURNING_COLUMNS = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+  COALESCE((
+    SELECT b.name
+    FROM public.branches b
+    WHERE b.id = public.admin_daily_settlements.branch_id
+      AND b.library_id = public.admin_daily_settlements.library_id
+      AND b.deleted_at IS NULL
+    LIMIT 1
+  ), '') AS branch_name,
+  settlement_date::text AS settlement_date, shift_name, manager_id::text AS manager_id, manager_name,
+  opening_cash_minor::text AS opening_cash_minor, cash_collected_minor::text AS cash_collected_minor,
+  upi_collected_minor::text AS upi_collected_minor, expenses_paid_minor::text AS expenses_paid_minor,
+  expected_closing_cash_minor::text AS expected_closing_cash_minor,
+  actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
+  currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
+  status, discrepancy_reason, resolution_action, approved_by, approved_at, created_at`;
+
+@Injectable()
+export class AdminAccountingDailySettlementWriteRepository {
+  /**
+   * [Scope: TENANT_DB] Creates a daily cash settlement record and computes expected closing & difference server-side with BigInt precision.
+   */
+  async createSettlement(
+    manager: EntityManager,
+    input: CreateSettlementInput,
+  ): Promise<AdminAccountingDailySettlementDomain> {
+    const expectedClosing =
+      BigInt(input.openingCashMinor) + BigInt(input.cashCollectedMinor) - BigInt(input.expensesPaidMinor);
+    const difference = BigInt(input.actualHandoverCashMinor) - expectedClosing;
+    const rows = extractReturningRows<SettlementRow>(
+      await manager.query(
+        `INSERT INTO public.admin_daily_settlements
+          (id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name, opening_cash_minor,
+           cash_collected_minor, upi_collected_minor, expenses_paid_minor, expected_closing_cash_minor,
+           actual_handover_cash_minor, difference_minor, currency, bank_deposit_slip_url, bank_reference_number,
+           manager_notes, status, revision)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6::uuid, $7, $8::bigint,
+                 $9::bigint, $10::bigint, $11::bigint, $12::bigint,
+                 $13::bigint, $14::bigint, $15, $16, $17, $18, 'PENDING_APPROVAL', 0)
+         RETURNING ${RETURNING_COLUMNS}`,
+        [
+          randomUUID(),
+          input.libraryId,
+          input.branchId,
+          input.settlementDate,
+          input.shiftName,
+          input.managerId,
+          input.managerName,
+          String(input.openingCashMinor),
+          String(input.cashCollectedMinor),
+          String(input.upiCollectedMinor),
+          String(input.expensesPaidMinor),
+          String(expectedClosing),
+          String(input.actualHandoverCashMinor),
+          String(difference),
+          input.currency,
+          input.bankDepositSlipUrl,
+          input.bankReferenceNumber,
+          input.managerNotes,
+        ],
+      ),
+    );
+    if (!rows[0]) throw new AdminAccountingSettlementTransactionFailedException();
+    return mapSettlementRow(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Verifies and approves or flags a non-approved settlement record inside a tenant-scoped UPDATE.
+   */
+  async verifySettlement(
+    manager: EntityManager,
+    libraryId: string,
+    settlementId: string,
+    input: VerifySettlementInput,
+    branchId?: string,
+  ): Promise<AdminAccountingDailySettlementDomain | null> {
+    const hasVerifiedCash = typeof input.verifiedCashAmount === 'number' && Number.isFinite(input.verifiedCashAmount);
+    const verifiedCashMinor = hasVerifiedCash ? Math.round(input.verifiedCashAmount!) : null;
+    const rows = extractReturningRows<SettlementRow>(
+      await manager.query(
+        `UPDATE public.admin_daily_settlements
+         SET status = $3,
+             resolution_action = COALESCE($4, resolution_action),
+             approved_by = $5,
+             approved_at = clock_timestamp(),
+             admin_notes = COALESCE($6, admin_notes),
+             discrepancy_reason = COALESCE($8, discrepancy_reason),
+             actual_handover_cash_minor = COALESCE($9::bigint, actual_handover_cash_minor),
+             difference_minor = CASE
+               WHEN $9::bigint IS NOT NULL THEN ($9::bigint - expected_closing_cash_minor)
+               ELSE difference_minor
+             END,
+             revision = revision + 1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE library_id = $1::uuid
+           AND id = $2::uuid
+           AND ($7::uuid IS NULL OR branch_id = $7::uuid)
+           AND status <> 'APPROVED'
+           AND deleted_at IS NULL
+         RETURNING ${RETURNING_COLUMNS}`,
+        [
+          libraryId,
+          settlementId,
+          input.status,
+          input.resolutionAction,
+          input.approvedBy,
+          input.adminNotes,
+          branchId ?? null,
+          input.discrepancyReason ?? null,
+          verifiedCashMinor,
+        ],
+      ),
+    );
+    return rows[0] ? mapSettlementRow(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Inserts a redacted immutable audit log row inside the active DB transaction (Rule 30).
+   */
+  async insertAuditLog(manager: EntityManager, input: SettlementAuditLogInput): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id,
+         request_id, library_id, old_value, new_value, detail)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', 'admin_daily_settlements', $5::text,
+               $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10)`,
+      [
+        randomUUID(),
+        input.actorId,
+        input.actorRole,
+        input.operation,
+        input.resourceId,
+        input.requestId,
+        input.libraryId,
+        input.oldValue ? JSON.stringify(input.oldValue) : null,
+        input.newValue ? JSON.stringify(input.newValue) : null,
+        input.detail,
+      ],
+    );
+  }
+
+  /**
+   * [Scope: TENANT_DB] Inserts a durable versioned outbox event atomically with the settlement mutation (Rule 8A.1).
+   */
+  async insertOutboxEvent(manager: EntityManager, input: SettlementOutboxEventInput): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.outbox_events
+        (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, clock_timestamp(), 0, 'PENDING')`,
+      [randomUUID(), input.eventId, input.eventType, input.aggregateId, JSON.stringify(input.payload), ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION],
+    );
+  }
+}

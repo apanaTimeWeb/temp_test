@@ -10,6 +10,7 @@ import {
   SuperadminSubscriptionsOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.helpers.js';
 
 import type {
   OverviewQueryStoragePort,
@@ -34,7 +35,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionHistoryService {
     this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.HISTORY);
     const parsed = SuperadminSubscriptionsOverviewHistoryRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminSubscriptionsOverviewValidationException(parsed.error.message);
+      throw new SuperadminSubscriptionsOverviewValidationException(
+        formatSafeValidationCode('SUBSCRIPTIONS.OVERVIEW.INVALID_HISTORY_QUERY', parsed.error.issues),
+      );
     }
 
     const existing = await this.repository.findById(parsed.data.subscriptionId);

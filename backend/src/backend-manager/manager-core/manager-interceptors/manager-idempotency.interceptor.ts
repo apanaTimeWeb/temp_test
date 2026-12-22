@@ -1,11 +1,12 @@
-// RESPONSIBILITY: Enforces durable, actor/branch-scoped Idempotency-Key handling with in-flight locking and payload-mismatch detection (Rule 103).
-// FLOW: HTTP mutation -> IdempotencyInterceptor -> PostgreSQL idempotency_keys (fallback Map in unit tests) -> Controller
+// RESPONSIBILITY: Durable UUIDv4 Idempotency-Key interceptor with canonical payload hash, replay header, and bounded test fallback (Rule 103).
+// FLOW: HTTP mutation -> IdempotencyInterceptor -> PostgreSQL public.manager_idempotency_keys -> Controller
 
 import { createHash } from 'node:crypto';
 
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Optional,
   type CallHandler,
@@ -15,9 +16,17 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { from, of, throwError, type Observable } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 
 import type { DataSource } from 'typeorm';
+import type { IdempotencyScope } from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import type { RetryLease } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+
+export const MANAGER_IDEMPOTENCY_REDIS_LEASE = Symbol('MANAGER_IDEMPOTENCY_REDIS_LEASE');
+export interface ManagerIdempotencyLeasePort {
+  acquire(scope: IdempotencyScope): Promise<RetryLease>;
+}
+const UUID_ANY_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface CachedResponse {
   readonly expiresAt: number;
@@ -25,31 +34,55 @@ interface CachedResponse {
   readonly body: unknown;
 }
 
+const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_OFFLINE_CACHE = 500;
+const OFFLINE_TTL_MS = 5 * 60 * 1000;
+
+function canonicalJsonStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value ?? null);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJsonStringify(item)).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJsonStringify(v)}`).join(',')}}`;
+}
+
+/**
+ * Enforces retry-safe UUIDv4 `Idempotency-Key` handling across mutating manager endpoints.
+ * Relies on the applied migration `ManagerCoreIdempotencyCreateTable1796600000029` (no runtime DDL).
+ */
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
-  private readonly cache = new Map<string, CachedResponse>();
+  private readonly offlineCache = new Map<string, CachedResponse>();
   private readonly inFlight = new Set<string>();
-  private tableEnsured = false;
 
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() @Inject(MANAGER_IDEMPOTENCY_REDIS_LEASE) private readonly redisLease?: ManagerIdempotencyLeasePort,
+  ) {}
 
-  private async ensureTable(): Promise<void> {
-    if (this.tableEnsured || !this.dataSource?.isInitialized) return;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.manager_idempotency_keys (
-        cache_key TEXT PRIMARY KEY,
-        actor_id TEXT NOT NULL,
-        library_id TEXT NOT NULL,
-        branch_id TEXT,
-        endpoint TEXT NOT NULL,
-        idempotency_key TEXT NOT NULL,
-        payload_hash TEXT NOT NULL,
-        response_body JSONB NOT NULL,
-        expires_at TIMESTAMPTZ NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    this.tableEnsured = true;
+  private pruneOfflineCache(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.offlineCache.entries()) {
+      if (entry.expiresAt <= now) this.offlineCache.delete(key);
+    }
+    while (this.offlineCache.size >= MAX_OFFLINE_CACHE) {
+      const oldestKey = this.offlineCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      this.offlineCache.delete(oldestKey);
+    }
+  }
+
+  private setReplayHeader(context: ExecutionContext): void {
+    const response = context.switchToHttp().getResponse<{ setHeader?: (name: string, value: string) => void }>();
+    if (typeof response?.setHeader === 'function') {
+      response.setHeader('X-Cache', 'IDEMPOTENCY_HIT');
+    }
   }
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -61,92 +94,125 @@ export class IdempotencyInterceptor implements NestInterceptor {
       tenantContext?: { libraryId?: string; branchId?: string; actorId?: string };
     }>();
 
-    if (!request?.method || !['POST', 'PUT', 'PATCH'].includes(request.method)) {
+    const method = request?.method?.toUpperCase();
+    if (!method || !MUTATION_METHODS.has(method)) {
       return next.handle();
     }
 
     const rawKey = request?.headers?.['idempotency-key'] ?? request?.headers?.['x-idempotency-key'];
     const key = Array.isArray(rawKey) ? rawKey[0] : rawKey;
-    if (!key || typeof key !== 'string' || key.trim().length < 8) {
-      throw new BadRequestException('IDEMPOTENCY.KEY_REQUIRED');
+    const trimmedKey = typeof key === 'string' ? key.trim().toLowerCase() : '';
+    if (!UUID_V4_RE.test(trimmedKey)) {
+      throw new BadRequestException({
+        error: 'BAD_REQUEST',
+        errorCode: 'IDEMPOTENCY.KEY.INVALID',
+        message: 'IDEMPOTENCY.KEY_REQUIRED',
+      });
     }
 
     const tenantId = request?.tenantContext?.libraryId ?? 'anonymous';
     const branchId = request?.tenantContext?.branchId ?? 'all';
     const actorId = request?.tenantContext?.actorId ?? 'anonymous';
-    const endpoint = `${request.method}:${request.url ?? ''}`;
-    const trimmedKey = key.trim();
+    const endpoint = `${method}:${request.url ?? ''}`;
     const cacheKey = `${tenantId}:${branchId}:${actorId}:${endpoint}:${trimmedKey}`;
-    const payloadHash = createHash('sha256').update(JSON.stringify(request.body ?? {})).digest('hex');
+    const payloadHash = createHash('sha256').update(canonicalJsonStringify(request.body ?? {})).digest('hex');
 
     if (this.inFlight.has(cacheKey)) {
-      throw new ConflictException('IDEMPOTENCY.REQUEST.IN_PROGRESS');
+      throw new ConflictException({
+        error: 'CONFLICT',
+        errorCode: 'IDEMPOTENCY.REQUEST.IN_PROGRESS',
+        message: 'IDEMPOTENCY.REQUEST.IN_PROGRESS',
+      });
     }
 
-    const memCached = this.cache.get(cacheKey);
-    if (memCached && memCached.expiresAt > Date.now()) {
-      if (memCached.payloadHash !== payloadHash) {
-        throw new ConflictException('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
+    const usePg = Boolean(this.dataSource?.isInitialized);
+    if (!usePg) {
+      const memCached = this.offlineCache.get(cacheKey);
+      if (memCached && memCached.expiresAt > Date.now()) {
+        if (memCached.payloadHash !== payloadHash) {
+          throw new ConflictException({
+            error: 'CONFLICT',
+            errorCode: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH',
+            message: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH',
+          });
+        }
+        this.setReplayHeader(context);
+        return of(memCached.body);
       }
-      return of(memCached.body);
     }
 
     this.inFlight.add(cacheKey);
 
-    const checkAndExecute = async (): Promise<{ hit: boolean; body?: unknown }> => {
-      if (this.dataSource?.isInitialized) {
-        await this.ensureTable();
-        const rows = (await this.dataSource.query(
-          `SELECT payload_hash, response_body FROM public.manager_idempotency_keys WHERE cache_key = $1 AND expires_at > NOW() LIMIT 1`,
-          [cacheKey],
-        )) as Array<{ payload_hash: string; response_body: unknown }>;
-        if (rows[0]) {
-          if (rows[0].payload_hash !== payloadHash) {
-            throw new ConflictException('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
-          }
-          return { hit: true, body: rows[0].response_body };
+    let activeLease: RetryLease | undefined;
+    const acquireLease = async (): Promise<void> => {
+      if (!this.redisLease || !UUID_ANY_RE.test(actorId) || !UUID_ANY_RE.test(tenantId)) return;
+      const opHash = createHash('sha256').update(endpoint).digest('hex').slice(0, 32);
+      try {
+        activeLease = await this.redisLease.acquire({
+          actorId: actorId.toLowerCase(),
+          scopeKey: tenantId.toLowerCase(),
+          operation: `mgr.${opHash}`,
+          key: trimmedKey,
+        });
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message === 'IDEMPOTENCY.LEASE.BUSY') {
+          throw new ConflictException({
+            error: 'CONFLICT',
+            errorCode: 'IDEMPOTENCY.REQUEST.IN_PROGRESS',
+            message: 'IDEMPOTENCY.REQUEST.IN_PROGRESS',
+          });
         }
+        // Redis unavailable: PostgreSQL remains the durable idempotency authority.
+      }
+    };
+
+    const lookupPg = async (): Promise<{ hit: boolean; body?: unknown }> => {
+      await acquireLease();
+      if (!usePg || !this.dataSource) return { hit: false };
+      const rows = (await this.dataSource.query(
+        `SELECT payload_hash, response_body FROM public.manager_idempotency_keys WHERE cache_key = $1 AND expires_at > NOW() LIMIT 1`,
+        [cacheKey],
+      )) as Array<{ payload_hash: string; response_body: unknown }>;
+      if (rows[0]) {
+        if (rows[0].payload_hash !== payloadHash) {
+          throw new ConflictException({
+            error: 'CONFLICT',
+            errorCode: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH',
+            message: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH',
+          });
+        }
+        return { hit: true, body: rows[0].response_body };
       }
       return { hit: false };
     };
 
-    return from(checkAndExecute()).pipe(
+    const persistResponse = async (body: unknown): Promise<unknown> => {
+      if (usePg && this.dataSource) {
+        await this.dataSource.query(
+          `INSERT INTO public.manager_idempotency_keys (cache_key, actor_id, library_id, branch_id, endpoint, idempotency_key, payload_hash, response_body, expires_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, NOW() + INTERVAL '24 hours')
+           ON CONFLICT (cache_key) DO NOTHING`,
+          [cacheKey, actorId, tenantId, branchId === 'all' ? null : branchId, endpoint, trimmedKey, payloadHash, JSON.stringify(body ?? null)],
+        );
+      } else {
+        this.pruneOfflineCache();
+        this.offlineCache.set(cacheKey, { expiresAt: Date.now() + OFFLINE_TTL_MS, payloadHash, body });
+      }
+      return body;
+    };
+
+    return from(lookupPg()).pipe(
       switchMap((res) => {
         if (res.hit) {
-          this.inFlight.delete(cacheKey);
+          this.setReplayHeader(context);
           return of(res.body);
         }
-        return next.handle().pipe(
-          switchMap((body) =>
-            from(
-              (async () => {
-                this.cache.set(cacheKey, {
-                  expiresAt: Date.now() + 5 * 60 * 1000,
-                  payloadHash,
-                  body,
-                });
-                if (this.dataSource?.isInitialized) {
-                  await this.dataSource.query(
-                    `INSERT INTO public.manager_idempotency_keys (cache_key, actor_id, library_id, branch_id, endpoint, idempotency_key, payload_hash, response_body, expires_at)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, NOW() + INTERVAL '24 hours')
-                     ON CONFLICT (cache_key) DO NOTHING`,
-                    [cacheKey, actorId, tenantId, branchId === 'all' ? null : branchId, endpoint, trimmedKey, payloadHash, JSON.stringify(body ?? null)],
-                  );
-                }
-                this.inFlight.delete(cacheKey);
-                return body;
-              })(),
-            ),
-          ),
-          catchError((err: unknown) => {
-            this.inFlight.delete(cacheKey);
-            return throwError(() => err);
-          }),
-        );
+        return next.handle().pipe(switchMap((body) => from(persistResponse(body))));
       }),
-      catchError((err: unknown) => {
+      catchError((err: unknown) => throwError(() => err)),
+      finalize(() => {
         this.inFlight.delete(cacheKey);
-        return throwError(() => err);
+        if (activeLease) void activeLease.release().catch(() => undefined);
       }),
     );
   }

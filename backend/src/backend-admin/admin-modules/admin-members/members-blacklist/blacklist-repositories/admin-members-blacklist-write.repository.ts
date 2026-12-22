@@ -1,0 +1,147 @@
+// RESPONSIBILITY: Parameterized write SQL queries for admin_blacklist_entries, member status sync, audit_logs, and outbox_events.
+// FLOW: AdminMembersBlacklistRepository -> write.repository.ts -> PostgreSQL
+
+import { randomUUID } from 'node:crypto';
+
+import { ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
+import { AdminMembersBlacklistTransactionFailedException } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-exceptions/admin-members-blacklist.exceptions.js';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+
+import { mapBlacklistRow } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+import type {
+  BlacklistAuditLogInput,
+  BlacklistCreateInput,
+  BlacklistOutboxEventInput,
+  BlacklistRevokeInput,
+  BlacklistSqlRow,
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-types/admin-members-blacklist.types.js';
+
+const RETURNING_BLACKLIST_COLS = `
+  id::text AS id, library_id::text AS library_id, member_id::text AS member_id,
+  branch_id::text AS branch_id,
+  (SELECT b.name FROM public.branches b WHERE b.id = public.admin_blacklist_entries.branch_id AND b.library_id = public.admin_blacklist_entries.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
+  student_name, phone, reason, category::text AS category,
+  ban_scope::text AS ban_scope, ban_duration::text AS ban_duration,
+  blacklisted_by, blacklisted_on, previous_seat, status::text AS status,
+  ban_valid_until, incident_date, incident_location, fir_ref_no,
+  revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit,
+  incident_notes, pardon_reason, pardon_date, pardoned_by, created_at`;
+
+const TENANT_TODAY_SQL = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
+
+export async function insertBlacklistAndBlockMember(
+  manager: EntityManager,
+  input: BlacklistCreateInput,
+): Promise<AdminMembersBlacklistDomain> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `INSERT INTO public.admin_blacklist_entries
+         (id, library_id, member_id, branch_id, student_name, phone, reason, category, ban_scope, ban_duration,
+          blacklisted_by, blacklisted_on, previous_seat, status, ban_valid_until, incident_date, incident_location,
+          fir_ref_no, revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7,
+               $8::public.admin_blacklist_entries_category_enum,
+               $9::public.admin_blacklist_entries_ban_scope_enum,
+               $10::public.admin_blacklist_entries_ban_duration_enum,
+               $11,
+               COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE),
+               $12, 'BLACKLISTED'::public.admin_blacklist_entries_status_enum,
+               $13::date, $14::date, $15, $16, $17, $18, $19, $20, $21, 0)
+       RETURNING ${RETURNING_BLACKLIST_COLS}`,
+      [
+        randomUUID(), input.libraryId, input.memberId, input.branchId,
+        input.studentName, input.phone, input.reason, input.category,
+        input.banScope, input.banDuration, input.blacklistedBy, input.previousSeat,
+        input.banValidUntil, input.incidentDate, input.incidentLocation, input.firRefNo,
+        input.revokedSeat, input.revokedLocker, input.blockedBiometric, input.confiscatedDeposit,
+        input.incidentNotes,
+      ],
+    ),
+  ) as BlacklistSqlRow[];
+  if (!rows[0]) throw new AdminMembersBlacklistTransactionFailedException();
+
+  if (input.memberId) {
+    await manager.query(
+      `UPDATE public.admin_members
+          SET status = 'BLOCKED'::public.admin_members_status_enum,
+              seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END,
+              locker_id = CASE WHEN $4::boolean THEN NULL ELSE locker_id END,
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
+      [input.libraryId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
+    );
+  }
+  return mapBlacklistRow(rows[0]);
+}
+
+export async function revokeBlacklistAndRestoreMember(
+  manager: EntityManager,
+  libraryId: string,
+  entryId: string,
+  input: BlacklistRevokeInput,
+  branchId?: string,
+): Promise<AdminMembersBlacklistDomain | null> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_blacklist_entries
+          SET status = 'REVOKED'::public.admin_blacklist_entries_status_enum,
+              pardon_reason = $4,
+              pardon_date = ${TENANT_TODAY_SQL},
+              pardoned_by = $5,
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND status::text <> 'REVOKED' AND deleted_at IS NULL
+        RETURNING ${RETURNING_BLACKLIST_COLS}`,
+      [libraryId, entryId, branchId ?? null, input.pardonReason, input.pardonedBy],
+    ),
+  ) as BlacklistSqlRow[];
+  const updated = rows[0];
+  if (!updated) return null;
+
+  if (updated.member_id) {
+    await manager.query(
+      `UPDATE public.admin_members m
+          SET status = 'ACTIVE'::public.admin_members_status_enum,
+              revision = m.revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid
+          AND m.status::text = 'BLOCKED' AND m.deleted_at IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM public.admin_blacklist_entries e2
+             WHERE e2.library_id = $1::uuid AND e2.member_id = $2::uuid
+               AND e2.id <> $3::uuid AND e2.status::text = 'BLACKLISTED'
+               AND e2.deleted_at IS NULL
+          )`,
+      [libraryId, updated.member_id, updated.id],
+    );
+  }
+  return mapBlacklistRow(updated);
+}
+
+export async function insertBlacklistAuditLog(manager: EntityManager, input: BlacklistAuditLogInput): Promise<void> {
+  await manager.query(
+    `INSERT INTO public.audit_logs (
+       id, library_id, actor_id, actor_role, operation, occurred_at, outcome,
+       resource_type, resource_id, request_id, old_value, new_value
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_blacklist_entry', $6, $7::uuid, $8::jsonb, $9::jsonb)`,
+    [randomUUID(), input.libraryId, input.actorId, input.actorRole, input.operation, input.resourceId, input.requestId, input.oldValue ? JSON.stringify(input.oldValue) : null, input.newValue ? JSON.stringify(input.newValue) : null],
+  );
+}
+
+export async function insertBlacklistOutboxEvent(manager: EntityManager, input: BlacklistOutboxEventInput): Promise<void> {
+  const eventId = randomUUID();
+  await manager.query(
+    `INSERT INTO public.outbox_events (
+       id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION],
+  );
+}

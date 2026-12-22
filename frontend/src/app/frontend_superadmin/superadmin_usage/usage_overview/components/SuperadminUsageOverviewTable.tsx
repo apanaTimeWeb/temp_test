@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Render 10-column data table displaying all 12 resource quotas per registered library account.
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import { SuperadminUsageOverviewPagination } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/components/SuperadminUsageOverviewPagination';
 import { Eye, AlertCircle, Building2, HardDrive, MessageSquare, Database } from 'lucide-react';
 import type { LibraryUsageRecord } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 import { calculateUsagePercent, getQuotaColorClasses } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewFormatters';
@@ -45,7 +45,7 @@ export function SuperadminUsageOverviewTable({
           <thead>
             <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-bold">
               {USAGE_TABLE_COLUMNS.map((col) => (
-                <th key={col.id} className="py-3.5 px-4 whitespace-nowrap">
+                <th key={col.id} scope="col" className="py-3.5 px-4 whitespace-nowrap">
                   {col.label}
                 </th>
               ))}
@@ -65,6 +65,13 @@ export function SuperadminUsageOverviewTable({
                 <tr
                   key={lib.id}
                   onClick={() => onSelectLibrary(lib.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectLibrary(lib.id);
+                    }
+                  }}
+                  tabIndex={0}
                   className="hover:bg-surface-hover motion-safe:transition-colors cursor-pointer group"
                 >
                   {/* 1. Library Name */}
@@ -176,7 +183,7 @@ export function SuperadminUsageOverviewTable({
                         e.stopPropagation();
                         onSelectLibrary(lib.id);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-info-border bg-info-bg px-3 py-1.5 text-xs font-bold text-info-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-info-border bg-info-bg px-3 py-1.5 text-xs font-bold text-info-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-95"
                     >
                       <Eye className="h-3.5 w-3.5 text-info-text" /> View 12 Quotas
                     </button>
@@ -187,7 +194,7 @@ export function SuperadminUsageOverviewTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminUsageOverviewPagination
         page={activePage}
         pageSize={activePageSize}
         totalItems={activeTotal}

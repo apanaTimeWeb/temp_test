@@ -2,7 +2,12 @@ import type { WaiverSlipPreview } from '@/app/frontend_admin/admin_members/membe
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 
 function escapeHtml(value: string): string {
-  return value.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 export function printMemberDossierHtml(member: AdminMembersMember): void {

@@ -1,12 +1,12 @@
-// RESPONSIBILITY: Parameterized SQL builder helpers for Rule 75 compliance.
-// FLOW: ManagerDashboardReportsRepository -> manager-dashboard-reports-sql.helper.ts
+// RESPONSIBILITY: Parameterized SQL builders using live PG enums, branch-scoped joins, and deterministic tie-breakers.
+// FLOW: ManagerDashboardReportsRepository -> manager-dashboard-reports-sql.helper.ts -> PostgreSQL
 
 export const buildSqlQuery1 = (branchFilter: string): string => `SELECT
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS total_students,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'${branchFilter}) AS total_students,
         COALESCE((
           SELECT ROUND(
-            (COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
+            (COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'LATE'))::numeric
               / NULLIF(COUNT(*), 0)) * 100
           )::int
           FROM public.manager_member_attendances
@@ -23,13 +23,23 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string): string => `SELECT
         sh.end_time,
         COALESCE(sh.capacity, 0)::int AS capacity,
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
-        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE')::int AS students_count,
-        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE' AND m.fee_status = 'PAID')::int AS paid_students
+        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE')::int AS students_count,
+        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND m.fee_status::text = 'PAID')::int AS paid_students,
+        COALESCE((
+          SELECT SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0))::bigint::text
+            FROM public.admin_payments p
+            JOIN public.admin_members pm
+              ON pm.id = p.member_id AND pm.library_id = p.library_id AND pm.deleted_at IS NULL
+           WHERE p.library_id = sh.library_id AND pm.shift_id = sh.id
+             AND p.payment_date BETWEEN $2::date AND $3::date
+             AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')
+        ), '0') AS actual_collected_minor
        FROM public.admin_shifts sh
-       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
+       LEFT JOIN public.admin_members m
+         ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilterAliasSh}
       GROUP BY sh.id, sh.name, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor
-      ORDER BY sh.start_time ASC
+      ORDER BY sh.start_time ASC, sh.id ASC
       LIMIT 50`;
 
 export const buildSqlQuery3 = (branchFilter: string): string => `SELECT
@@ -47,7 +57,7 @@ export const buildSqlQuery4 = (branchFilter: string): string => `SELECT
         TO_CHAR(d::date, 'Dy') AS day_label,
         COALESCE((
           SELECT ROUND(
-            (COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
+            (COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'LATE'))::numeric
               / NULLIF(COUNT(*), 0)) * 100
           )::int
           FROM public.manager_member_attendances
@@ -64,12 +74,13 @@ export const buildSqlQuery5 = (branchFilterAliasM: string): string => `SELECT
         (SELECT MAX(a.attendance_date)::text
            FROM public.manager_member_attendances a
           WHERE a.library_id = m.library_id AND a.branch_id = m.branch_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT')) AS last_present
+            AND a.status::text IN ('PRESENT', 'LATE')) AS last_present
        FROM public.admin_members m
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
-      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'
+       LEFT JOIN public.admin_shifts sh
+         ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
         AND m.consecutive_absent_days > 0${branchFilterAliasM}
-      ORDER BY m.consecutive_absent_days DESC, m.name ASC
+      ORDER BY m.consecutive_absent_days DESC, m.name ASC, m.id ASC
       LIMIT 10`;
 
 export const buildSqlQuery6 = (branchFilter: string): string => `SELECT COALESCE(NULLIF(BTRIM(category), ''), 'General') AS category, COUNT(*)::int AS total
@@ -77,13 +88,13 @@ export const buildSqlQuery6 = (branchFilter: string): string => `SELECT COALESCE
         WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND created_at::date BETWEEN $2::date AND $3::date${branchFilter}
         GROUP BY 1
-        ORDER BY total DESC
+        ORDER BY total DESC, category ASC
         LIMIT 50`;
 
 export const buildSqlQuery7 = (branchFilter: string): string => `SELECT
         TO_CHAR(date_trunc('month', COALESCE(enquiry_date, created_at::date)), 'Mon YYYY') AS month_label,
         COUNT(*)::int AS new_enq,
-        COUNT(*) FILTER (WHERE status = 'CONVERTED')::int AS converted
+        COUNT(*) FILTER (WHERE status::text = 'CONVERTED')::int AS converted
        FROM public.admin_enquiries
       WHERE library_id = $1::uuid AND deleted_at IS NULL
         AND COALESCE(enquiry_date, created_at::date) BETWEEN LEAST($2::date, date_trunc('month', $3::date)::date - INTERVAL '5 months') AND $3::date${branchFilter}
@@ -93,7 +104,7 @@ export const buildSqlQuery7 = (branchFilter: string): string => `SELECT
 
 export const buildSqlQuery8 = (branchFilter: string): string => `SELECT
         COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE status::text IN ('OCCUPIED', 'ALLOTTED', 'EXPIRING'))::int AS occupied
+        COUNT(*) FILTER (WHERE status::text = 'OCCUPIED')::int AS occupied
        FROM public.admin_lockers
       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`;
 
@@ -101,10 +112,11 @@ export const buildSqlQuery9 = (branchFilterAliasLog: string): string => `SELECT
         COALESCE(NULLIF(BTRIM(a.name), ''), NULLIF(BTRIM(l.issue), ''), 'Maintenance Order') AS item_name,
         a.location_within_branch AS location_name,
         l.reported_date::text AS reported_date,
-        l.status
+        l.status::text AS status
        FROM public.manager_asset_maintenance_logs l
-       LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
+       LEFT JOIN public.admin_assets a
+         ON a.id = l.asset_id AND a.library_id = l.library_id AND a.branch_id = l.branch_id AND a.deleted_at IS NULL
       WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
         AND l.reported_date BETWEEN $2::date AND $3::date${branchFilterAliasLog}
-      ORDER BY l.reported_date DESC
+      ORDER BY l.reported_date DESC, l.id DESC
       LIMIT 25`;

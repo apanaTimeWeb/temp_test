@@ -1,1 +1,7 @@
-{}
+{
+  "messages": {
+    "dispatched": "Notification dispatched successfully.",
+    "retried": "Notification dispatch retried successfully.",
+    "listed": "Notification dispatches loaded successfully."
+  }
+}

@@ -1,5 +1,11 @@
 {
   "errors": {
-    "manager_attendance_monthly_history": {}
+    "manager_attendance_monthly_history": {
+      "validationFailed": "Monthly attendance history request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ki monthly attendance history access karne ki permission nahi hai.",
+      "notFound": "Member ki attendance history tenant/branch scope mein nahi mili.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Monthly attendance history request abhi process nahi ho paayi."
+    }
   }
 }

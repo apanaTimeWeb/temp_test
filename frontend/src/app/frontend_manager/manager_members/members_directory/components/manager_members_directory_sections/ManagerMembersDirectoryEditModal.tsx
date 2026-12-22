@@ -113,8 +113,8 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
   const onValidSubmit = async () => {
     try {
       await onSave(formData);
-    } catch (err) {
-      setError('root', { message: err instanceof Error ? err.message : 'Unable to save member profile.' });
+    } catch {
+      setError('root', { message: 'Unable to save member profile. Please try again.' });
     }
   };
 
@@ -133,23 +133,23 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-edit-member-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 backdrop-blur-sm p-4 overflow-y-auto"
       onKeyDown={(e) => { if (e.key === 'Escape') handleAttemptClose(); }}
     >
-      <div className="bg-card border border-border rounded-2xl shadow-floating max-w-2xl w-full max-h-screen flex flex-col overflow-hidden">
+      <div className="bg-overlay border border-border rounded-2xl shadow-floating max-w-2xl w-full max-h-screen flex flex-col overflow-hidden">
         <div className="p-5 border-b border-border flex items-center justify-between bg-surface-highlight">
           <div>
             <h3 id="manager-edit-member-modal-title" className="text-lg font-bold text-text-primary">
               {tManagerUi('edit_member_profile')}
             </h3>
-            <p className="text-xs text-text-text-secondary mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               <span className="font-semibold text-text-primary">{member.name}</span> ({member.id})
             </p>
           </div>
           <button
             type="button"
             onClick={handleAttemptClose}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-text-secondary hover:text-text-primary hover:bg-card motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-card motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
             aria-label={tManagerUi('cancel')}
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -161,7 +161,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('personal')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'personal' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
+              activeTab === 'personal' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <User size={18} strokeWidth={2} aria-hidden="true" /> Personal & Contact
@@ -170,7 +170,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('seat_locker')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'seat_locker' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
+              activeTab === 'seat_locker' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <Armchair size={18} strokeWidth={2} aria-hidden="true" /> Seat & Locker
@@ -179,7 +179,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('guardian_goal')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'guardian_goal' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
+              activeTab === 'guardian_goal' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <GraduationCap size={18} strokeWidth={2} aria-hidden="true" /> Guardian & Goals
@@ -188,7 +188,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('plan_status')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'plan_status' ? 'border-primary text-primary' : 'border-transparent text-text-text-secondary hover:text-text-primary'
+              activeTab === 'plan_status' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <CreditCard size={18} strokeWidth={2} aria-hidden="true" /> Plan & Validity
@@ -201,7 +201,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
               id="manager-edit-member-error"
               role="alert"
               aria-live="assertive"
-              className="p-3 rounded-lg bg-danger-bg border border-danger text-xs font-medium text-danger flex items-center gap-2"
+              className="p-3 rounded-lg bg-danger-bg border border-danger text-xs font-medium text-danger-text flex items-center gap-2"
             >
               <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
               <span>{firstError}</span>
@@ -239,14 +239,14 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-discard-title"
-            className="absolute inset-0 z-50 bg-overlay-backdrop backdrop-blur-xs flex items-center justify-center p-4"
+            className="absolute inset-0 z-30 bg-page/80 backdrop-blur-sm flex items-center justify-center p-4"
           >
-            <div className="bg-card border border-border rounded-xl p-5 max-w-sm w-full shadow-lg text-center space-y-3">
-              <div className="mx-auto w-10 h-10 rounded-full bg-warning-bg flex items-center justify-center text-warning">
+            <div className="bg-overlay border border-border rounded-xl p-5 max-w-sm w-full shadow-lg text-center space-y-3">
+              <div className="mx-auto w-10 h-10 rounded-full bg-warning-bg flex items-center justify-center text-warning-text">
                 <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <h4 id="confirm-discard-title" className="text-sm font-bold text-text-primary">{tManagerUi('discard_changes_title')}</h4>
-              <p className="text-xs text-text-text-secondary">{tManagerUi('discard_changes_body')}</p>
+              <p className="text-xs text-text-secondary">{tManagerUi('discard_changes_body')}</p>
               <div className="flex items-center justify-center gap-2 pt-2">
                 <button
                   type="button"

@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "MFA_LOAD_ERROR": "Failed to load MFA configuration. Please try again.",
+      "MFA_UPDATE_ERROR": "Failed to update MFA policy.",
+      "MFA_SAVE_SUCCESS": "Multi-Factor Authentication policy rules saved to PostgreSQL.",
+      "MFA_REGEN_CONFIRM": "Regenerate 10 emergency break-glass recovery codes? Any previously issued recovery codes will be invalidated immediately.",
+      "MFA_REGEN_LABEL": "Regenerate Codes",
+      "MFA_REGEN_SUCCESS": "10 Fresh emergency recovery codes generated and saved to PostgreSQL.",
+      "MFA_REGEN_ERROR": "Failed to regenerate recovery codes.",
+      "MFA_TEST_AUTH_SUCCESS": "MFA verification challenge recorded for {email}.",
+      "MFA_TEST_AUTH_ERROR": "Failed to dispatch MFA test auth."
     }
   }
 }

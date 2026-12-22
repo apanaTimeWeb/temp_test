@@ -19,6 +19,8 @@ export const MANAGER_SEATS_MATRIX_ROUTES = {
 export const MANAGER_SEATS_MATRIX_API = {
   ALLOCATIONS: '/api/v1/manager/seats/matrix/allocations',
   CANDIDATES: '/api/v1/manager/seats/matrix/candidates',
+  SHIFTS: '/api/v1/manager/seats/matrix/shifts',
+  SEAT_HISTORY: (seatId: string) => `/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/history`,
   SEAT_ALLOCATE: '/api/v1/manager/seats/matrix/allocate',
   SEAT_SWAP: '/api/v1/manager/seats/matrix/swap',
   SEAT_MATRIX: '/api/v1/manager/seats/matrix',

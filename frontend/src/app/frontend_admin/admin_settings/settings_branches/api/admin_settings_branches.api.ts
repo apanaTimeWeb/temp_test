@@ -1,5 +1,7 @@
 import { ADMIN_SETTINGS_BRANCHES_API } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.url_config';
+import { ADMIN_SETTINGS_BRANCHES_HTTP_STATUS } from '@/app/frontend_admin/admin_settings/settings_branches/constants/admin_settings_branches.constants';
 import { apiFetch } from '@/lib/api';
+import type { ApiResponse } from '@/lib/apiSchema';
 
 function extractBranchRows(data: unknown): Array<Record<string, unknown>> {
   if (Array.isArray(data)) return data as Array<Record<string, unknown>>;
@@ -9,7 +11,7 @@ function extractBranchRows(data: unknown): Array<Record<string, unknown>> {
   return [];
 }
 
-export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
+export async function fetchAdminSettingsBranchesEnvelope(branchId?: string): Promise<ApiResponse<Array<Record<string, unknown>>>> {
   const baseParams = new URLSearchParams({ limit: '100' });
   if (branchId && branchId !== 'all' && branchId !== 'ALL') {
     baseParams.set('branchId', branchId);
@@ -17,11 +19,11 @@ export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
   const combined: Array<Record<string, unknown>> = [];
   let page = 1;
   let totalPages = 1;
-  let lastRes: Awaited<ReturnType<typeof apiFetch<unknown>>> | null = null;
+  let lastRes: ApiResponse<unknown> | null = null;
   do {
     const params = new URLSearchParams(baseParams);
     params.set('page', String(page));
-    const res = await apiFetch<unknown>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}?${params.toString()}`, { method: 'GET' });
+    const res = await apiFetch<ApiResponse<unknown>>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}?${params.toString()}`, { method: 'GET' });
     lastRes = res;
     if (!res.success) return res;
     combined.push(...extractBranchRows(res.data));
@@ -29,8 +31,18 @@ export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
     totalPages = metaTotal;
     page += 1;
   } while (page <= totalPages && page <= 20);
+  if (!lastRes || !lastRes.success) {
+    return {
+      success: false,
+      message: 'Failed to load branches',
+      data: null,
+      errorCode: 'EMPTY_RESPONSE',
+      statusCode: ADMIN_SETTINGS_BRANCHES_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      requestId: 'settings-branches-empty',
+    };
+  }
   return {
-    ...lastRes!,
+    ...lastRes,
     data: combined,
   };
 }
@@ -38,9 +50,9 @@ export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
 export async function upsertAdminSettingsBranchEnvelope(
   branchId: string,
   body: Record<string, unknown>,
-  idempotencyKey: string
-) {
-  return apiFetch<unknown>(ADMIN_SETTINGS_BRANCHES_API.BY_ID(branchId), {
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(ADMIN_SETTINGS_BRANCHES_API.BY_ID(branchId), {
     method: 'PUT',
     idempotencyKey,
     body: JSON.stringify(body),

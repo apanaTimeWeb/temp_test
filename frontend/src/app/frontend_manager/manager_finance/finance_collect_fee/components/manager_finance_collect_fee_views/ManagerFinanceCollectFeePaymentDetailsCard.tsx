@@ -1,6 +1,5 @@
 'use client';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import ManagerFinanceCollectFeeDiscountsSection from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeDiscountsSection';
 import ManagerFinanceCollectFeePaymentInputs from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePaymentInputs';
 import {
@@ -10,7 +9,7 @@ import type { ReactNode } from 'react';
 import type { CollectFeeStudentRecord } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeData';
 import type { ManagerFinanceCollectFeeContractStatus } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeComponentTypes';
 import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
-import { IndianRupee } from 'lucide-react';
+import { IndianRupee, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerFinanceCollectFeePaymentDetailsCardProps {
@@ -138,7 +137,7 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
           disabled={props.isSubmitting}
           className="fin-btn fin-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
         >
-          {props.isSubmitting ? <ButtonLoader icon="hand-coins" /> : <IndianRupee size={16} />}
+          {props.isSubmitting ? <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" /> : <IndianRupee size={16} aria-hidden="true" />}
           <span>
             {props.isSubmitting
               ? 'Recording Fee Collection...'

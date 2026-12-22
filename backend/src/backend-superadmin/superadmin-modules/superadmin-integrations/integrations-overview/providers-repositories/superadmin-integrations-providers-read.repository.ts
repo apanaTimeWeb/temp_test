@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL repository for superadmin integration providers.
 // FLOW: SuperadminIntegrationsProvidersService -> SuperadminIntegrationsProvidersReadRepository -> PostgreSQL (superadmin_integrations_providers_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
 import {
   appendIntegrationsAuditAndOutbox,
+  extractPgCode,
   runInIntegrationsTransaction,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import { SuperadminIntegrationsProvidersInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-exceptions/superadmin-integrations-providers-exceptions.js';
@@ -88,9 +89,10 @@ export class SuperadminIntegrationsProvidersReadRepository {
       )) as IntegrationProviderRow[];
       return rows.map((r) => mapProviderRow(r));
     } catch (error) {
-      if (error instanceof SuperadminIntegrationsProvidersInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationsProvidersInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATIONS.PROVIDERS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATIONS.PROVIDERS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationsProvidersInternalException(
         'INTEGRATIONS.PROVIDERS.QUERY_FAILED',
         'Failed to query integration providers from PostgreSQL.',
@@ -109,9 +111,10 @@ export class SuperadminIntegrationsProvidersReadRepository {
       )) as IntegrationProviderRow[];
       return rows[0] ? mapProviderRow(rows[0]) : null;
     } catch (error) {
-      if (error instanceof SuperadminIntegrationsProvidersInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationsProvidersInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATIONS.PROVIDERS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATIONS.PROVIDERS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationsProvidersInternalException(
         'INTEGRATIONS.PROVIDERS.QUERY_FAILED',
         'Failed to load integration provider from PostgreSQL.',
@@ -138,8 +141,8 @@ export class SuperadminIntegrationsProvidersReadRepository {
              category = EXCLUDED.category,
              credentials_masked = EXCLUDED.credentials_masked,
              notes = EXCLUDED.notes,
-             deleted_at = NULL,
-             updated_at = NOW()`,
+             updated_at = NOW()
+           WHERE public.superadmin_integrations_providers_records.deleted_at IS NULL`,
           [
             record.providerKey,
             Boolean(record.enabled),
@@ -154,7 +157,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
           operation: 'INTEGRATION_PROVIDER_UPSERT',
-          eventType: 'superadmin.integration_provider.updated',
+          eventType: 'INTEGRATION.PROVIDER.UPDATED',
           resourceType: 'integration_provider',
           resourceId: record.providerKey,
           newValue: {
@@ -166,9 +169,10 @@ export class SuperadminIntegrationsProvidersReadRepository {
       });
       return record;
     } catch (error) {
-      if (error instanceof SuperadminIntegrationsProvidersInternalException) {
-        throw error;
-      }
+      if (error instanceof SuperadminIntegrationsProvidersInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
+      const pgCode = extractPgCode(error);
+      if (pgCode === '23505') throw new ConflictException({ errorCode: 'INTEGRATIONS.PROVIDERS.DUPLICATE_KEY', message: 'Duplicate record conflict.' });
+      if (pgCode === '22P02') throw new BadRequestException({ errorCode: 'INTEGRATIONS.PROVIDERS.INVALID_INPUT_SYNTAX', message: 'Invalid input syntax.' });
       throw new SuperadminIntegrationsProvidersInternalException(
         'INTEGRATIONS.PROVIDERS.SAVE_FAILED',
         'Failed to persist integration provider to PostgreSQL.',

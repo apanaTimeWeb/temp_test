@@ -30,19 +30,19 @@ export function ManagerSettingsBranchInfoWifiCard({
 
       <div className="flex items-center justify-between border-b border-border pb-2.5 relative z-10">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-warning-bg text-warning flex items-center justify-center shrink-0 border border-warning-border">
+          <div className="w-7 h-7 rounded-lg bg-warning-bg text-warning flex items-center justify-center shrink-0 border border-warning">
             <Wifi size={14} />
           </div>
           <div>
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider flex items-center gap-1.5">
               <span>{t('student_wifi_connect', 'Student Wi-Fi Connect')}</span>
             </h3>
-            <span className="text-micro text-text-secondary block">
+            <span className="text-xs text-text-secondary block">
               {t('wifi_qr_code', 'Front Desk QR Code Standee')}
             </span>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-warning-bg text-warning border border-warning-border">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning border border-warning">
           <Radio size={10} className="motion-safe:animate-pulse text-warning" />
           <span>5G Active</span>
         </span>
@@ -52,7 +52,7 @@ export function ManagerSettingsBranchInfoWifiCard({
         <button
           type="button"
           onClick={onOpenModal}
-          className="relative w-24 h-24 sm:w-28 sm:h-28 bg-card rounded-xl p-2 shrink-0 border-2 border-warning-border hover:border-warning motion-safe:transition-all shadow-lg group cursor-pointer flex items-center justify-center"
+          className="relative w-24 h-24 sm:w-28 sm:h-28 bg-card rounded-xl p-2 shrink-0 border-2 border-warning hover:border-warning motion-safe:transition-all shadow-lg group cursor-pointer flex items-center justify-center"
           title="Click to view full standee & print"
         >
           <svg
@@ -63,20 +63,20 @@ export function ManagerSettingsBranchInfoWifiCard({
             <path d={pageQrSvg.path} className="fill-black" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-5 h-5 rounded-md bg-card border border-border shadow-xs flex items-center justify-center text-text-primary">
+            <div className="w-5 h-5 rounded-md bg-card border border-border shadow-sm flex items-center justify-center text-text-primary">
               <Wifi size={10} />
             </div>
           </div>
-          <div className="absolute inset-0 bg-overlay opacity-0 group-hover:opacity-100 rounded-xl motion-safe:transition-opacity flex flex-col items-center justify-center text-micro font-bold text-warning gap-1">
+          <div className="absolute inset-0 bg-overlay opacity-0 group-hover:opacity-100 rounded-xl motion-safe:transition-opacity flex flex-col items-center justify-center text-xs font-bold text-warning gap-1">
             <QrCode size={16} />
             <span>Enlarge</span>
           </div>
         </button>
 
         <div className="flex-1 min-w-0 space-y-2 text-xs">
-          <div className="p-2 rounded-lg bg-warning-bg border border-warning-border">
+          <div className="p-2 rounded-lg bg-warning-bg border border-warning">
             <div className="flex items-center justify-between">
-              <span className="text-micro text-warning font-medium">
+              <span className="text-xs text-warning font-medium">
                 {t('wifi_ssid', 'Network Name (SSID)')}
               </span>
               <button
@@ -95,7 +95,7 @@ export function ManagerSettingsBranchInfoWifiCard({
 
           <div className="p-2 rounded-lg bg-card border border-border">
             <div className="flex items-center justify-between">
-              <span className="text-micro text-text-secondary font-medium">
+              <span className="text-xs text-text-secondary font-medium">
                 {t('wifi_password', 'Password')}
               </span>
               <div className="flex items-center gap-1.5">
@@ -144,7 +144,7 @@ export function ManagerSettingsBranchInfoWifiCard({
         </button>
       </div>
 
-      <div className="p-2 rounded-lg bg-success-bg border border-success-border text-micro text-success flex items-center gap-1.5 relative z-10">
+      <div className="p-2 rounded-lg bg-success-bg border border-success text-xs text-success flex items-center gap-1.5 relative z-10">
         <CheckCircle2 size={11} className="text-success shrink-0" />
         <span>{t('wifi_operations_hint', 'Eliminates repeated Wi-Fi queries to branch manager.')}</span>
       </div>

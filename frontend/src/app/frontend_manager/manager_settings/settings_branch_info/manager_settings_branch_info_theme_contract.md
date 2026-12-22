@@ -10,10 +10,12 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 
 ## Current module stylesheet inventory
 
-- No module-owned CSS file is present under the component tree; current styling is supplied by class names and the host design system.
+- `components/manager_settings_branch_info_styles/ManagerSettingsBranchInfoStyles.css`
 ## Semantic token references found in module CSS
 
-- No `var(--token)` references were detected in this module stylesheet inventory. This is not proof of token compliance; audit Tailwind classes and inherited semantic classes separately.
+- `--color-border`, `--color-card`, `--color-warning`, `--color-warning-bg`, `--color-purple-bg`, `--color-info-bg`, `--color-success-bg`, `--color-bg-floating`.
+- Fixed white-paper print-artwork palette (`#ffffff`, `#0f172a`, `#cbd5e1`) preserved exclusively inside `@media print` `#wifi-standee-print-zone`.
+- Modal elevation aligned (`z-30 / bg-page/80`), undefined tokens replaced (`border-*-border`, `bg-accent-subtle`, `text-accent`, `border-accent`, `shadow-xs`, `text-micro`).
 ## Required invariants
 
 - Colors, spacing, radius, shadow, typography, focus, elevation and motion must use tokens defined by the supplied design system or approved Tailwind utilities.

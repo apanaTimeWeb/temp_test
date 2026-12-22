@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure domain models for assets register and KPI summary.
-// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterCreateDto | AdminAssetsRegisterQueryController | AdminAssetsRegisterRepository | +5 more -> admin-assets-register.domain.ts
+// FLOW: controllers | mappers | repositories | services -> admin-assets-register.domain.ts
 
 export type AdminAssetCategory =
   | 'AC_HVAC'
@@ -53,6 +53,7 @@ export interface AdminAssetsRegisterKpisDomain {
   readonly disposedCount: number;
   readonly activeAmcCount: number;
   readonly expiredAmcCount: number;
+  readonly warrantyExpiringSoonCount: number;
   readonly totalPurchaseCostMinor: string;
   readonly totalBookValueMinor: string;
   readonly currency: string;

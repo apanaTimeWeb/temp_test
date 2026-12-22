@@ -17,7 +17,7 @@ import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Mail, MessageSquare, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const STATUS_TRANSLATION_KEYS = {
   Active: 'STATUS_ACTIVE',
@@ -112,9 +112,9 @@ export default function AdminMembersMemberTable({
     const isActive = sortField === field;
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-4 py-3 whitespace-nowrap ${extraClass}`}>
-        <button type="button" onClick={() => toggleSort(field)} className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1" aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
+        <button type="button" onClick={() => toggleSort(field)} className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1" aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
           <span>{label}</span>
-          {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-60 group-hover:opacity-100 group-hover:text-primary motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />}
+          {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-60 group-hover:opacity-100 group-hover:text-primary-text motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />}
         </button>
       </th>
     );
@@ -185,13 +185,13 @@ export default function AdminMembersMemberTable({
         <>
           <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-surface-highlight uppercase text-micro font-semibold text-text-secondary border-b border-border tracking-wider">
+              <thead className="bg-surface-highlight uppercase text-xs font-semibold text-text-secondary border-b border-border tracking-wider">
                 <tr>
                   {onToggleSelectAll && (
                     <th scope="col" className="w-10 px-4 py-3">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded border-border bg-input text-primary focus:ring-2 focus:ring-primary"
+                        className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
                         checked={members.length > 0 && selectedIds.length === members.length}
                         onChange={onToggleSelectAll}
                         aria-label={t('SELECT_ALL_MEMBERS')}
@@ -214,7 +214,7 @@ export default function AdminMembersMemberTable({
                       <td className="w-10 px-4 py-3">
                         <input
                           type="checkbox"
-                          className="h-4 w-4 rounded border-border bg-input text-primary focus:ring-2 focus:ring-primary"
+                          className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
                           checked={selectedIds.includes(member.id)}
                           onChange={() => onToggleSelectOne?.(member.id)}
                           aria-label={t('SELECT_MEMBER', { name: member.name })}
@@ -223,11 +223,11 @@ export default function AdminMembersMemberTable({
                     )}
                     <th scope="row" className="px-4 py-3 font-medium text-text-primary">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl border border-border-focus bg-primary-subtle flex items-center justify-center shrink-0 font-bold text-xs text-primary">
+                        <div className="w-8 h-8 rounded-xl border border-border-focus bg-primary-subtle flex items-center justify-center shrink-0 font-bold text-xs text-primary-text">
                           {member.name.trim().slice(0, 2).toUpperCase() || 'ST'}
                         </div>
                         <div>
-                          <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary font-semibold text-text-primary hover:text-primary motion-safe:transition-colors text-left block" onClick={() => onSelectMember(member)}>
+                          <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left block" onClick={() => onSelectMember(member)}>
                             {displayValue(member.name)}
                           </button>
                           <span className="block text-xs font-mono text-text-secondary">{displayValue(member.id)}</span>
@@ -242,19 +242,19 @@ export default function AdminMembersMemberTable({
                     <td className="px-4 py-3">
                       <div className="relative flex justify-end gap-1.5">
                         {member.email && (
-                          <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 min-w-11 rounded-lg border border-border bg-purple-bg text-purple hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}>
+                          <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 min-w-11 rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}>
                             <Mail size={15} strokeWidth={2} aria-hidden="true" />
                           </a>
                         )}
-                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}>
+                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}>
                           <Eye size={17} strokeWidth={2} aria-hidden="true" />
                         </button>
-                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
+                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
                           <Pencil size={15} strokeWidth={2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          className="min-h-11 min-w-11 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer"
+                          className="min-h-11 min-w-11 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer"
                           title="Chat on WhatsApp"
                           aria-label={`Chat with ${member.name} on WhatsApp`}
                           onClick={() => {
@@ -269,7 +269,7 @@ export default function AdminMembersMemberTable({
                           <MessageSquare size={17} strokeWidth={2} aria-hidden="true" />
                         </button>
                         {onDeleteMember && (
-                          <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}>
+                          <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}>
                             <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
                           </button>
                         )}

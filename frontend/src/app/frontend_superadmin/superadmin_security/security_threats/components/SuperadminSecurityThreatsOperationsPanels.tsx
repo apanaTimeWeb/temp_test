@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Render the Audit & Threats operations panel with server-side search/filters, pagination, incident reporting, mitigation, and CSV export.
 // FLOW: PageClient -> OperationsPanels -> hooks callbacks -> backend REST APIs
 
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   AlertTriangle,
@@ -17,7 +17,8 @@ import {
   ShieldCheck,
   ShieldX,
 } from 'lucide-react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminSecurityThreatsPagination from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsPagination';
+import SuperadminSecurityThreatsReportForm from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsReportForm';
 import type { SecurityThreatSeverityDto } from '@/app/frontend_superadmin/superadmin_security/security_threats/schemas/SuperadminSecurityThreatsSchema';
 import type { SuperadminSecurityOperationsPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_threats/types/SuperadminSecurityThreatsOperationsPanelsComponentTypes';
 
@@ -52,10 +53,6 @@ export default function SuperadminSecurityThreatsOperationsPanels({
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showReportForm, setShowReportForm] = useState(false);
-  const [sourceIp, setSourceIp] = useState('');
-  const [severity, setSeverity] = useState<SecurityThreatSeverityDto>('HIGH');
-  const [description, setDescription] = useState('');
-  const [targetEmail, setTargetEmail] = useState('');
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 || severityFilter !== 'ALL' || statusFilter !== 'ALL';
@@ -69,28 +66,12 @@ export default function SuperadminSecurityThreatsOperationsPanels({
     }
   };
 
-  const handleSubmitIncident = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const ok = await onReportThreat({
-      severity,
-      sourceIp: sourceIp.trim(),
-      description: description.trim(),
-      targetEmail: targetEmail.trim() || undefined,
-    });
-    if (ok) {
-      setSourceIp('');
-      setDescription('');
-      setTargetEmail('');
-      setShowReportForm(false);
-    }
-  };
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <AlertTriangle size={18} className="text-danger shrink-0" />
+            <AlertTriangle size={18} className="text-danger-text shrink-0" aria-hidden="true" />
             <span>{tCopy('COPY.SUSPICIOUS_ACTIVITY_FAILED_LOGINS')}</span>
           </h3>
           <p className="text-xs text-text-secondary mt-1">
@@ -102,19 +83,19 @@ export default function SuperadminSecurityThreatsOperationsPanels({
           <button
             type="button"
             onClick={() => setShowReportForm((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary bg-primary text-on-primary text-xs font-semibold hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-primary-border bg-primary text-on-primary text-xs font-semibold hover:opacity-90 motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer"
           >
-            <Plus size={14} />
+            <Plus size={14} aria-hidden="true" />
             <span>{showReportForm ? 'Close Form' : 'Report Threat'}</span>
           </button>
           <button
             type="button"
             onClick={handleManualRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
             title="Refresh threat detection logs"
           >
-            <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
             <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
           <button
@@ -122,96 +103,30 @@ export default function SuperadminSecurityThreatsOperationsPanels({
             data-testid="superadmin-security-threats-export-csv"
             onClick={handleExportLogs}
             disabled={failedLogins.length === 0}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
             title="Download threats CSV"
           >
-            <Download size={14} />
+            <Download size={14} aria-hidden="true" />
             <span>Export CSV</span>
           </button>
           <button
             type="button"
             onClick={() => typeof window !== 'undefined' && window.print()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer"
             title="Print threat detection logs"
           >
-            <Printer size={14} />
+            <Printer size={14} aria-hidden="true" />
             <span>Print</span>
           </button>
         </div>
       </div>
 
       {showReportForm && (
-        <form
-          onSubmit={handleSubmitIncident}
-          className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4"
-        >
-          <h4 className="text-sm font-bold text-text-primary">Report Security Threat Incident</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="block space-y-1 text-xs">
-              <span className="font-semibold text-text-secondary">Source IP Address</span>
-              <input
-                type="text"
-                required
-                value={sourceIp}
-                onChange={(e) => setSourceIp(e.target.value)}
-                placeholder="203.0.113.42"
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus"
-              />
-            </label>
-            <label className="block space-y-1 text-xs">
-              <span className="font-semibold text-text-secondary">Severity</span>
-              <select
-                value={severity}
-                onChange={(e) => setSeverity(e.target.value as SecurityThreatSeverityDto)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus"
-              >
-                <option value="LOW">LOW</option>
-                <option value="MEDIUM">MEDIUM</option>
-                <option value="HIGH">HIGH</option>
-                <option value="CRITICAL">CRITICAL</option>
-              </select>
-            </label>
-            <label className="block space-y-1 text-xs">
-              <span className="font-semibold text-text-secondary">Target Email (optional)</span>
-              <input
-                type="text"
-                value={targetEmail}
-                onChange={(e) => setTargetEmail(e.target.value)}
-                placeholder="admin@libraryos.org"
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus"
-              />
-            </label>
-          </div>
-          <label className="block space-y-1 text-xs">
-            <span className="font-semibold text-text-secondary">Incident Description</span>
-            <input
-              type="text"
-              required
-              minLength={3}
-              maxLength={500}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Credential stuffing burst or brute-force attempt summary"
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus"
-            />
-          </label>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowReportForm(false)}
-              className="rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50 cursor-pointer"
-            >
-              {isSubmitting ? 'Saving...' : 'Record Threat'}
-            </button>
-          </div>
-        </form>
+        <SuperadminSecurityThreatsReportForm
+          isSubmitting={isSubmitting}
+          onSubmit={onReportThreat}
+          onCancel={() => setShowReportForm(false)}
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3">
@@ -219,6 +134,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({
           <Search
             size={14}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
+            aria-hidden="true"
           />
           <input
             type="search"
@@ -258,15 +174,15 @@ export default function SuperadminSecurityThreatsOperationsPanels({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger bg-danger-bg text-danger-text text-xs font-semibold cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger-border bg-danger-bg text-danger-text text-xs font-semibold cursor-pointer motion-safe:transition-all motion-safe:active:scale-[0.98]"
             title="Clear all filters"
           >
-            <RotateCcw size={12} />
+            <RotateCcw size={12} aria-hidden="true" />
             <span>Reset</span>
           </button>
         )}
 
-        <span className="text-xs text-danger-text font-medium px-2.5 py-1 rounded-lg bg-danger-bg border border-danger sm:ml-auto">
+        <span className="text-xs text-danger-text font-medium px-2.5 py-1 rounded-lg bg-danger-bg border border-danger-border sm:ml-auto tabular-nums">
           {total} matching incidents
         </span>
       </div>
@@ -281,8 +197,8 @@ export default function SuperadminSecurityThreatsOperationsPanels({
               <div
                 className={
                   f.status === 'MITIGATED'
-                    ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary'
-                    : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text'
+                    ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-text-primary'
+                    : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-danger-border bg-danger-bg text-danger-text'
                 }
               >
                 {f.status === 'MITIGATED' ? (
@@ -294,7 +210,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-text-primary font-mono flex flex-wrap items-center gap-2">
                   <span className="text-text-primary motion-safe:transition-colors">{f.ip}</span>
-                  <span className="text-xs font-semibold text-danger-text bg-danger-bg px-2.5 py-0.5 rounded border border-danger">
+                  <span className="text-xs font-semibold text-danger-text bg-danger-bg px-2.5 py-0.5 rounded border border-danger-border">
                     {f.severity}
                   </span>
                   <span className="text-xs font-semibold text-text-secondary bg-card px-2.5 py-0.5 rounded border border-border">
@@ -309,12 +225,12 @@ export default function SuperadminSecurityThreatsOperationsPanels({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-auto md:self-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
-                <AlertTriangle size={12} />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger-border bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
+                <AlertTriangle size={12} aria-hidden="true" />
                 <span>{f.reason}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-xs text-text-secondary bg-card px-2.5 py-1 rounded-full border border-border">
-                <Clock size={12} />
+                <Clock size={12} aria-hidden="true" />
                 <span>{formatTimestamp(f.time)}</span>
               </span>
               {f.status === 'OPEN' && (
@@ -322,9 +238,9 @@ export default function SuperadminSecurityThreatsOperationsPanels({
                   type="button"
                   disabled={mitigatingId === f.id}
                   onClick={() => void onMitigateThreat(f.id, f.ip)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 cursor-pointer motion-safe:transition-all motion-safe:active:scale-[0.98]"
                 >
-                  <CheckCircle2 size={14} />
+                  <CheckCircle2 size={14} aria-hidden="true" />
                   <span>{mitigatingId === f.id ? 'Mitigating...' : 'Mark Mitigated'}</span>
                 </button>
               )}
@@ -338,7 +254,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({
         )}
       </div>
 
-      <SuperadminTablePagination
+      <SuperadminSecurityThreatsPagination
         page={Math.max(0, page - 1)}
         pageSize={limit}
         totalItems={total}

@@ -73,7 +73,7 @@ export function ManagerDashboardOverviewKpiGrid({
   if (!kpiData || kpiData.length === 0) {
     return (
       <ManagerDashboardOverviewEmptyState
-        className="mgr-card p-6 text-body text-text-secondary"
+        className="rounded-xl border border-border bg-card p-6 text-body text-text-secondary shadow-card"
         testId="manager-dashboard-kpi-empty"
       >
         {tManagerUi('no_dashboard_kpis_available')}

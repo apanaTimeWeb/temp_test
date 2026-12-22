@@ -1,4 +1,4 @@
-// components/AdminAccountsDailySettlementDiscrepancyModal.tsx
+// RESPONSIBILITY: RHF + Zod modal for flagging cash settlement discrepancies with recovery strategy.
 'use client';
 
 import type {
@@ -15,68 +15,34 @@ import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, ArrowRightCircle, CheckCircle2, CreditCard, Flag, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ArrowRightCircle, CheckCircle2, CreditCard, Flag, Loader2, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const DiscrepancyFormSchema = z.object({
-  reason: z.enum(['CASH_SHORTAGE', 'MISSING_SLIP', 'UNAUTHORIZED_EXPENSE', 'RECORD_MISMATCH']),
-  resolutionAction: z.enum(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF']),
-  notes: z.string().trim().min(5, 'Audit notes must be at least 5 characters long.').max(1000),
-});
-
-type DiscrepancyFormValues = z.infer<typeof DiscrepancyFormSchema>;
+type DiscrepancyFormValues = {
+  reason: 'CASH_SHORTAGE' | 'MISSING_SLIP' | 'UNAUTHORIZED_EXPENSE' | 'RECORD_MISMATCH';
+  resolutionAction: DiscrepancyResolutionAction;
+  notes: string;
+};
 
 const RESOLUTION_CARDS: ReadonlyArray<{
   action: DiscrepancyResolutionAction;
-  title: string;
+  titleKey: string;
+  descKey: string;
   activeClass: string;
   radioClass: string;
   icon: typeof CreditCard;
   iconClass: string;
-  desc: (managerName: string) => string;
 }> = [
-  {
-    action: 'DEDUCT_SALARY',
-    title: 'Deduct from Salary',
-    activeClass: 'border-danger bg-danger-bg ring-1 ring-danger',
-    radioClass: 'text-danger-text focus:ring-danger',
-    icon: CreditCard,
-    iconClass: 'text-danger-text',
-    desc: (m) => `Debit shortage from ${m}'s next monthly payroll disbursement.`,
-  },
-  {
-    action: 'CARRY_FORWARD',
-    title: 'Carry-Forward Deficit',
-    activeClass: 'border-warning bg-warning-bg ring-1 ring-warning',
-    radioClass: 'text-warning-text focus:ring-warning',
-    icon: ArrowRightCircle,
-    iconClass: 'text-warning-text',
-    desc: () => "Carry forward liability to tomorrow's shift opening cash balance.",
-  },
-  {
-    action: 'IMMEDIATE_DEPOSIT',
-    title: 'Immediate Deposit',
-    activeClass: 'border-success bg-success-bg ring-1 ring-success',
-    radioClass: 'text-success-text focus:ring-success',
-    icon: CheckCircle2,
-    iconClass: 'text-success-text',
-    desc: () => 'Manager deposited the cash shortage difference at counter immediately.',
-  },
-  {
-    action: 'WRITE_OFF',
-    title: 'Waive / Loss Absorption',
-    activeClass: 'border-border-focus bg-surface-highlight ring-1 ring-primary',
-    radioClass: 'text-primary focus:ring-primary',
-    icon: ShieldAlert,
-    iconClass: 'text-text-secondary',
-    desc: () => 'Waive deficit as authorized operational variance / library expense.',
-  },
+  { action: 'DEDUCT_SALARY', titleKey: 'RESOLUTION_CARDS.DEDUCT_SALARY_TITLE', descKey: 'RESOLUTION_CARDS.DEDUCT_SALARY_DESC', activeClass: 'border-danger bg-danger-bg ring-1 ring-danger', radioClass: 'text-danger-text focus:ring-danger', icon: CreditCard, iconClass: 'text-danger-text' },
+  { action: 'CARRY_FORWARD', titleKey: 'RESOLUTION_CARDS.CARRY_FORWARD_TITLE', descKey: 'RESOLUTION_CARDS.CARRY_FORWARD_DESC', activeClass: 'border-warning bg-warning-bg ring-1 ring-warning', radioClass: 'text-warning-text focus:ring-warning', icon: ArrowRightCircle, iconClass: 'text-warning-text' },
+  { action: 'IMMEDIATE_DEPOSIT', titleKey: 'RESOLUTION_CARDS.IMMEDIATE_DEPOSIT_TITLE', descKey: 'RESOLUTION_CARDS.IMMEDIATE_DEPOSIT_DESC', activeClass: 'border-success bg-success-bg ring-1 ring-success', radioClass: 'text-success-text focus:ring-success', icon: CheckCircle2, iconClass: 'text-success-text' },
+  { action: 'WRITE_OFF', titleKey: 'RESOLUTION_CARDS.WRITE_OFF_TITLE', descKey: 'RESOLUTION_CARDS.WRITE_OFF_DESC', activeClass: 'border-border-focus bg-surface-highlight ring-1 ring-primary', radioClass: 'text-primary-text focus:ring-focus-ring', icon: ShieldAlert, iconClass: 'text-text-secondary' },
 ];
 
-interface Props {
+interface AdminAccountsDailySettlementDiscrepancyModalProps {
   record: DailySettlementRecord | null;
   isOpen: boolean;
   isSubmitting: boolean;
@@ -90,8 +56,17 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
   isSubmitting,
   onClose,
   onConfirm,
-}: Props) {
+}: AdminAccountsDailySettlementDiscrepancyModalProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_FLAG');
+  const discrepancySchema = useMemo(
+    () =>
+      z.object({
+        reason: z.enum(['CASH_SHORTAGE', 'MISSING_SLIP', 'UNAUTHORIZED_EXPENSE', 'RECORD_MISMATCH']),
+        resolutionAction: z.enum(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF']),
+        notes: z.string().trim().min(5, t('VALIDATION_NOTES_MIN')).max(1000, t('VALIDATION_NOTES_MAX')),
+      }),
+    [t],
+  );
   const {
     register,
     handleSubmit,
@@ -100,7 +75,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
     setValue,
     formState: { errors, isDirty },
   } = useForm<DiscrepancyFormValues>({
-    resolver: zodResolver(DiscrepancyFormSchema),
+    resolver: zodResolver(discrepancySchema),
     defaultValues: {
       reason: 'CASH_SHORTAGE',
       resolutionAction: 'DEDUCT_SALARY',
@@ -157,28 +132,28 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
           <div className="rounded-lg border border-danger bg-danger-bg p-3 text-xs space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <span className="text-text-secondary">Branch:</span>
+                <span className="text-text-secondary">{t('BRANCH')}:</span>
                 <p className="font-semibold text-text-primary">{displayValue(record.branchName)}</p>
               </div>
               <div>
-                <span className="text-text-secondary">Manager:</span>
+                <span className="text-text-secondary">{t('MANAGER')}:</span>
                 <p className="font-semibold text-text-primary">{displayValue(record.managerName)}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
-                <span className="text-text-secondary">Expected:</span>
+                <span className="text-text-secondary">{t('EXPECTED')}:</span>
                 <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash)}</p>
               </div>
               <div>
-                <span className="text-text-secondary">Reported Handover:</span>
+                <span className="text-text-secondary">{t('REPORTED_HANDOVER')}:</span>
                 <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash)}</p>
               </div>
             </div>
 
             <div className="border-t border-border pt-2 flex items-center justify-between">
-              <span className="text-text-secondary">Calculated Variance:</span>
+              <span className="text-text-secondary">{t('CALCULATED_VARIANCE')}:</span>
               <span className={`font-mono font-bold ${record.difference < 0 ? 'text-danger-text' : 'text-success-text'}`}>
                 {formatPaiseToRupees(record.difference)}
               </span>
@@ -193,7 +168,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
               id="discrepancy-reason"
               {...register('reason')}
               disabled={isSubmitting}
-              className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               <option value="CASH_SHORTAGE">{t('REASONS.CASH_SHORTAGE')}</option>
               <option value="MISSING_SLIP">{t('REASONS.MISSING_SLIP')}</option>
@@ -204,7 +179,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
 
           <div className="space-y-2">
             <label className="block text-xs font-semibold text-text-primary">
-              Recovery &amp; Adjustment Action (शॉर्टेज समाधान) *
+              {t('RESOLUTION_LABEL')}
             </label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {RESOLUTION_CARDS.map((card) => {
@@ -228,10 +203,10 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
                         <CardIcon className={`h-3.5 w-3.5 ${card.iconClass}`} aria-hidden="true" />
-                        <span>{card.title}</span>
+                        <span>{t(card.titleKey)}</span>
                       </div>
                       <p className="text-xs text-text-secondary leading-tight">
-                        {card.desc(displayValue(record.managerName))}
+                        {t(card.descKey, { manager: displayValue(record.managerName) })}
                       </p>
                     </div>
                   </label>
@@ -252,9 +227,17 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
               placeholder={t('NOTES_PLACEHOLDER')}
               disabled={isSubmitting}
               required
-              className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              aria-invalid={errors.notes ? 'true' : 'false'}
+              aria-describedby={errors.notes ? 'discrepancy-notes-error' : undefined}
+              className={`w-full rounded-md border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 ${
+                errors.notes ? 'border-danger' : 'border-border-input'
+              }`}
             />
-            {errors.notes?.message && <p className="text-xs text-danger-text font-medium">{errors.notes.message}</p>}
+            {errors.notes?.message && (
+              <p id="discrepancy-notes-error" role="alert" className="text-xs text-danger-text font-medium">
+                {errors.notes.message}
+              </p>
+            )}
           </div>
 
           <DialogFooter className="gap-2 pt-2">
@@ -262,17 +245,17 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               {t('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-50 motion-safe:transition-opacity"
+              className="inline-flex min-h-11 min-w-44 items-center justify-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:transition-opacity"
             >
-              <Flag className="h-4 w-4" aria-hidden="true" />
-              <span>{isSubmitting ? 'Flagging...' : t('SUBMIT')}</span>
+              {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Flag className="h-4 w-4" aria-hidden="true" />}
+              <span>{isSubmitting ? t('SUBMITTING') : t('SUBMIT')}</span>
             </button>
           </DialogFooter>
         </form>

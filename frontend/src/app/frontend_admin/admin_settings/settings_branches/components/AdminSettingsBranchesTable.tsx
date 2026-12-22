@@ -34,15 +34,15 @@ export function AdminSettingsBranchesTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -105,7 +105,7 @@ export function AdminSettingsBranchesTable({
                     </span>
                     {branch.totalCapacity ? (
                       <div>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border-focus">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border-focus">
                           <Users size={11} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
                         </span>
                       </div>
@@ -125,10 +125,10 @@ export function AdminSettingsBranchesTable({
                       disabled={isUpdating}
                       onClick={() => onEdit(branch)}
                       data-testid={`admin-branch-edit-${branch.id}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-card disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card disabled:opacity-50"
                       title={t('EDIT_DETAILS')}
                     >
-                      <Edit3 size={13} className="text-primary" aria-hidden="true" />
+                      <Edit3 size={13} className="text-primary-text" aria-hidden="true" />
                       <span>{t('EDIT')}</span>
                     </button>
                     <button
@@ -137,7 +137,7 @@ export function AdminSettingsBranchesTable({
                       onClick={() => onToggleStatus(branch.id)}
                       data-testid={`admin-branch-toggle-${branch.id}`}
                       className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 shadow-card disabled:opacity-50 ${
-                        isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:ring-focus-ring' : 'border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:ring-focus-ring'
+                        isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:ring-border-focus' : 'border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:ring-border-focus'
                       }`}
                       title={isActive ? t('DEACTIVATE') : t('ACTIVATE')}
                     >

@@ -15,7 +15,7 @@ export function ManagerSeatsMatrixModalConfigTab({
   onBack,
 }: ManagerSeatsMatrixModalConfigTabProps) {
   const [configuredWing, setConfiguredWing] = useState(
-    selectedSeat.wing ?? 'Ground Floor — AC Silent Reading Hall'
+    selectedSeat.wing ?? ''
   );
   const [hasSocket, setHasSocket] = useState(selectedSeat.socketAvailable ?? true);
 
@@ -28,21 +28,17 @@ export function ManagerSeatsMatrixModalConfigTab({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1">
         <label htmlFor="seat-config-wing" className="text-xs font-semibold text-text-secondary uppercase block">
-          Floor / Reading Hall
+          Floor / Reading Hall / Zone
         </label>
-        <select
+        <input
           id="seat-config-wing"
+          type="text"
+          maxLength={120}
           value={configuredWing}
           onChange={(e) => setConfiguredWing(e.target.value)}
-          className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
-        >
-          <option value="Ground Floor — AC Silent Reading Hall">Ground Floor — AC Silent Reading Hall</option>
-          <option value="Ground Floor — Discussion & Group Area">Ground Floor — Discussion & Group Area</option>
-          <option value="1st Floor — Main Study Hall">1st Floor — Main Study Hall</option>
-          <option value="1st Floor — AC Cubicles & Premium Seats">1st Floor — AC Cubicles & Premium Seats</option>
-          <option value="2nd Floor — Silent Zone (Non-AC)">2nd Floor — Silent Zone (Non-AC)</option>
-          <option value="2nd Floor — Group Study & Discussion Room">2nd Floor — Group Study & Discussion Room</option>
-        </select>
+          placeholder="e.g. Ground Floor, Section A"
+          className="mgr-input text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+        />
       </div>
 
       <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surface border border-border">

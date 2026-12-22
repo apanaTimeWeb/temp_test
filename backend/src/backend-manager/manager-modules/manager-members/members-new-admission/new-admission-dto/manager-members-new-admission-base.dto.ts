@@ -41,3 +41,23 @@ export class ManagerAdmissionDocumentDto {
   @MaxLength(64)
   uploadDate!: string;
 }
+
+export class UploadMemberDocumentMetaDto {
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  id?: string;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  type?: string;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  number?: string;
+}

@@ -41,9 +41,9 @@ export function AdminFinanceSecurityDepositsKpis({
       value: formatAdminFinanceSecurityDepositsCurrency(totalEscrow, 0, currency),
       surfaceCls: 'admin-kpi-surface--primary',
       chip: isScoped ? timeHorizonLabel : 'In Escrow',
-      chipCls: 'bg-primary-subtle text-primary border-border-focus',
+      chipCls: 'bg-primary-subtle text-primary-text border-border-focus',
       icon: ShieldCheck,
-      iconCls: 'bg-primary-subtle text-primary border-border-focus',
+      iconCls: 'bg-primary-subtle text-primary-text border-border-focus',
       stroke: 'var(--chart-primary)',
       valColor: 'text-text-primary',
     },
@@ -125,7 +125,7 @@ export function AdminFinanceSecurityDepositsKpis({
                   <Icon size={18} aria-hidden="true" />
                 </div>
                 <span
-                  className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${chipCls}`}
+                  className={`text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${chipCls}`}
                 >
                   {chip}
                 </span>
@@ -137,7 +137,7 @@ export function AdminFinanceSecurityDepositsKpis({
                 <h3 className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${valColor}`}>
                   {value}
                 </h3>
-                <p className="text-micro text-text-secondary mt-1">{subtitle}</p>
+                <p className="text-xs text-text-secondary mt-1">{subtitle}</p>
               </div>
             </div>
           </div>

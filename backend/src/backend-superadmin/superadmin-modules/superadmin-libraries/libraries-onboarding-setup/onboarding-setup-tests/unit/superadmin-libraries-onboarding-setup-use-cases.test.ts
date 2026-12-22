@@ -47,4 +47,31 @@ test('onboarding query & save services enforce DTO validation, auth, and RAG pro
     shifts: [{ name: 'Morning', start: '06:00', end: '12:00' }],
   });
   assert.equal(saved.success, true);
+
+  // Non-UUID libraryId rejected with 400
+  await assert.rejects(
+    () => queryService.getStateJson(actor, 'not-a-uuid'),
+    /valid UUID/i,
+  );
+  await assert.rejects(
+    () => queryService.getStateRag(actor, 'not-a-uuid'),
+    /valid UUID/i,
+  );
+
+  // Expired/missing expiry fails closed with 403
+  assert.throws(
+    () => auth.assertAuthorized({ actorId: 'a1', sessionId: 's1', requestId: 'r1', expiresAtMs: 0 }),
+    /expired/i,
+  );
+
+  // >100 shifts rejected to match DB CHECK constraint
+  await assert.rejects(
+    () =>
+      saveService.execute(actor, '11111111-1111-4111-8111-111111111111', {
+        libraryId: record.libraryId,
+        step: 2,
+        shifts: Array.from({ length: 101 }, (_, i) => ({ name: `S${i}`, start: '06:00', end: '07:00' })),
+      }),
+    /validation/i,
+  );
 });

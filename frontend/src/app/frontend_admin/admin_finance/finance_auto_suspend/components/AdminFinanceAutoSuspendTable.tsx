@@ -129,9 +129,9 @@ export function AdminFinanceAutoSuspendTable({
     const isActive = sortField === field;
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">
-        <button type="button" onClick={() => onToggleSort(field)} className="group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer">
+        <button type="button" onClick={() => onToggleSort(field)} className="group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer">
           <span>{label}</span>
-          {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
+          {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
         </button>
       </th>
     );
@@ -162,8 +162,8 @@ export function AdminFinanceAutoSuspendTable({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-bold text-text-primary">{displayValue(student.studentName)}</div>
-                  <div className="font-mono text-micro text-text-secondary">{displayValue(student.smartId)}</div>
-                  {student.phone ? <div className="text-micro text-text-secondary mt-0.5">{maskPhone(student.phone)}</div> : null}
+                  <div className="font-mono text-xs text-text-secondary">{displayValue(student.smartId)}</div>
+                  {student.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(student.phone)}</div> : null}
                 </div>
                 <AutoSuspendOverdueBadge days={student.daysOverdue} formatDaysDue={labels.formatDaysDue} />
               </div>
@@ -191,7 +191,7 @@ export function AdminFinanceAutoSuspendTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[900px] text-left border-collapse">
+        <table className="w-full min-w-max text-left border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student)}
@@ -215,20 +215,20 @@ export function AdminFinanceAutoSuspendTable({
                       <div>
                         <div className="font-bold text-text-primary flex items-center gap-2">
                           <span>{displayValue(student.studentName)}</span>
-                          <span className="font-mono text-micro font-semibold text-text-secondary">({displayValue(student.smartId)})</span>
+                          <span className="font-mono text-xs font-semibold text-text-secondary">({displayValue(student.smartId)})</span>
                         </div>
-                        {student.phone ? <div className="text-micro text-text-secondary mt-0.5">{maskPhone(student.phone)}</div> : null}
+                        {student.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(student.phone)}</div> : null}
                       </div>
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="space-y-1">
                       <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-text-primary bg-surface-highlight border border-border"><Armchair size={12} className="text-text-secondary" aria-hidden="true" /><span>{labels.formatSeatPrefix ? labels.formatSeatPrefix(student.seat) : `Seat ${student.seat}`}</span></div>
-                      <div className="text-micro text-text-secondary">{shiftLabels[student.shift] || student.shift}</div>
+                      <div className="text-xs text-text-secondary">{shiftLabels[student.shift] || student.shift}</div>
                     </div>
                   </td>
-                  <td className="py-3.5 px-4"><span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-medium bg-surface-highlight text-text-secondary border border-border"><Building size={11} aria-hidden="true" />{displayValue(student.branch)}</span></td>
-                  <td className="py-3.5 px-4"><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)}</span><div className="text-micro text-text-secondary">{displayValue(student.planName)}</div></td>
+                  <td className="py-3.5 px-4"><span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface-highlight text-text-secondary border border-border"><Building size={11} aria-hidden="true" />{displayValue(student.branch)}</span></td>
+                  <td className="py-3.5 px-4"><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)}</span><div className="text-xs text-text-secondary">{displayValue(student.planName)}</div></td>
                   <td className="py-3.5 px-4"><AutoSuspendOverdueBadge days={student.daysOverdue} formatDaysDue={labels.formatDaysDue} /></td>
                   <td className="py-3.5 px-4"><div className="flex items-center gap-1.5 text-text-secondary"><Calendar size={12} aria-hidden="true" /><span>{student.suspendedSince}</span></div></td>
                   <td className="py-3.5 px-4 text-right">

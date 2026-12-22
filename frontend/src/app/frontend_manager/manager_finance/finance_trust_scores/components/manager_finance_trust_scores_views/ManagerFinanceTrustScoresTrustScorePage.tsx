@@ -1,4 +1,5 @@
 'use client';
+
 import { ManagerFinanceTrustScoresLoadingState } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/ManagerFinanceTrustScoresLoadingState';
 import ManagerFinanceTrustScoresKpiGrid from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresKpiGrid';
 import { ManagerFinanceTrustScoresTable, type TrustSortField } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresTable';
@@ -8,20 +9,25 @@ import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_ma
 import { exportTrustScoresCsv } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { Download, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 // RESPONSIBILITY: Entry page for the manager_trust_scores module.
 // DATA FLOW: Next.js Router -> Page -> Components
 
 const URL_FILTERS = {
   level: { defaultValue: 'all', allowedValues: ['all', 'reliable', 'moderate', 'low'] },
-  shift: { defaultValue: 'all', allowedValues: ['all', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] },
+  shift: { defaultValue: 'all' },
 } as const;
 
 export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: ManagerFinanceTrustScoresRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_trust_scores.ui');
+  const tErrors = useTranslations('manager.manager_trust_scores.errors');
   const { students, isLoading, isError, error, refetch } = useManagerFinanceTrustScoresData();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerTrustScoresUrlFilters(URL_FILTERS);
+  const searchInputId = useId();
+  const levelFilterId = useId();
+  const shiftFilterId = useId();
   const levelFilter = urlFilters.level;
   const shiftFilter = urlFilters.shift;
   const shiftLabels: Record<string, string> = {
@@ -50,6 +56,11 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
       setSortDirection('asc');
     }
   };
+
+  const shiftOptions = useMemo(
+    () => Array.from(new Set(students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b)),
+    [students],
+  );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -87,6 +98,11 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
     if (typeof window !== 'undefined') window.print();
   };
 
+  const handleExportCsv = () => {
+    exportTrustScoresCsv(sortedRows, shiftLabels);
+    toast.success(tManagerUi('exported_csv_notice'));
+  };
+
   if (isLoading && students.length === 0) {
     return <ManagerFinanceTrustScoresLoadingState />;
   }
@@ -99,10 +115,10 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
       data-route-id={_routeQuery.id}
     >
       {isError && (
-        <div role="alert" className="fin-card p-3 border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
-          <span>{error || 'Unable to load trust scores from server.'}</span>
-          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm">
-            Retry
+        <div role="alert" className="fin-card p-3 border border-danger bg-danger-bg text-danger-text flex items-center justify-between gap-3 text-xs">
+          <span>{error || tErrors('LOAD_FAILED')}</span>
+          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm min-h-11">
+            {tErrors('RETRY')}
           </button>
         </div>
       )}
@@ -110,47 +126,33 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
             <h1 className="fin-page-title">{tManagerUi('trust_scores')}</h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
-              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
-              Active Reliability Desk
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+              {tManagerUi('active_reliability_desk')}
             </span>
           </div>
           <p className="fin-page-subtitle">{tManagerUi('student_reliability_rankings_based_on_payment_promise_hi_3c43fe')}</p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap print:hidden">
           <button
             type="button"
-            onClick={() => exportTrustScoresCsv(sortedRows, shiftLabels)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
-            title="Export trust rankings to CSV spreadsheet"
+            onClick={handleExportCsv}
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            title={tManagerUi('export_csv_title')}
           >
-            <Download size={13} className="text-text-secondary" />
-            <span>Export CSV</span>
+            <Download size={13} className="text-text-secondary" aria-hidden="true" />
+            <span>{tManagerUi('export_csv_label')}</span>
           </button>
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
-            title="Print or Save as PDF"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            title={tManagerUi('print_pdf_title')}
           >
-            <Printer size={13} className="text-text-secondary" />
-            <span>Print / PDF</span>
+            <Printer size={13} className="text-text-secondary" aria-hidden="true" />
+            <span>{tManagerUi('print_pdf_label')}</span>
           </button>
         </div>
-      </div>
-
-      <div className="hidden" role="status">
-        <p className="fin-input-hint fin-text-warning mt-2" data-testid="manager-finance-trust-score-sample-warning">
-          {tManagerUi('student_names_and_trust_scores_are_illustrative_sample_d_0de711')}
-        </p>
-        <button
-          type="button"
-          disabled
-          className="fin-btn fin-btn--outline opacity-50 cursor-not-allowed"
-          title={tManagerUi('payment_collection_is_disabled_until_a_verified_backend_42f394')}
-        >
-          {tManagerUi('actions')} (Unavailable)
-        </button>
       </div>
 
       <ManagerFinanceTrustScoresKpiGrid
@@ -162,17 +164,17 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
         avgLabel={tManagerUi('average_trust_score')}
       />
 
-      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
+      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border print:hidden">
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
-            id="trust-scores-search-input"
+            id={searchInputId}
             name="searchQuery"
             type="search"
-            placeholder="Search student or smart ID..."
-            aria-label={tManagerUi('search_by_name_or_smart_id') || 'Search student or smart ID'}
-            className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            placeholder={tManagerUi('search_by_name_or_smart_id')}
+            aria-label={tManagerUi('search_by_name_or_smart_id')}
+            className="mgr-input !pl-10 !pr-11 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -186,18 +188,18 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
                 setSearchQuery('');
                 setPage(0);
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded-full hover:bg-surface-hover motion-safe:transition-colors"
-              title="Clear search"
-              aria-label="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-full hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring outline-none motion-safe:transition-colors"
+              title={tManagerUi('clear_search_label')}
+              aria-label={tManagerUi('clear_search_label')}
             >
-              <X size={13} />
+              <X size={13} aria-hidden="true" />
             </button>
           )}
         </div>
         <select
-          id="trust-scores-level-filter"
+          id={levelFilterId}
           name="levelFilter"
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
+          className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
           value={levelFilter}
           onChange={(e) => {
             setUrlFilter('level', e.target.value);
@@ -211,9 +213,9 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
           <option value="low">{tManagerUi('low_trust_056d0a')}</option>
         </select>
         <select
-          id="trust-scores-shift-filter"
+          id={shiftFilterId}
           name="shiftFilter"
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
+          className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
           value={shiftFilter}
           onChange={(e) => {
             setUrlFilter('shift', e.target.value);
@@ -222,11 +224,9 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
           aria-label={tManagerUi('all_shifts')}
         >
           <option value="all">{tManagerUi('all_shifts')}</option>
-          <option value="Morning">{tManagerUi('morning')}</option>
-          <option value="Afternoon">{tManagerUi('afternoon')}</option>
-          <option value="Evening">{tManagerUi('evening')}</option>
-          <option value="Night">{tManagerUi('night')}</option>
-          <option value="Full Day">{tManagerUi('full_day')}</option>
+          {shiftOptions.map((shift) => (
+            <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>
+          ))}
         </select>
         {(levelFilter !== 'all' || shiftFilter !== 'all' || searchQuery.trim() !== '') && (
           <button
@@ -237,11 +237,14 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
               setUrlFilter('shift', 'all');
               setPage(0);
             }}
-            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs outline-none motion-safe:transition-colors"
+            className="w-full sm:w-auto justify-center inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm outline-none motion-safe:transition-colors"
           >
-            <X size={13} /> Reset Filters
+            <X size={13} aria-hidden="true" /> {tManagerUi('reset_filters_label')}
           </button>
         )}
+        <span role="status" aria-live="polite" className="ml-auto text-xs text-text-secondary whitespace-nowrap">
+          {tManagerUi('trust_scores_loaded_status', { count: filtered.length })}
+        </span>
       </div>
 
       <ManagerFinanceTrustScoresTable

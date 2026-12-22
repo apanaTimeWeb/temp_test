@@ -264,6 +264,8 @@
     "UNSAVED_CHANGES_TITLE": "बिना सहेजे बदलाव छोड़ें?",
     "UNSAVED_CHANGES_DESCRIPTION": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप वाकई जाना चाहते हैं? आपके बदलाव खो जाएँगे।",
     "UNSAVED_CHANGES_STAY": "इसी पेज पर रहें",
-    "UNSAVED_CHANGES_LEAVE": "बदलाव छोड़ें"
+    "UNSAVED_CHANGES_LEAVE": "बदलाव छोड़ें",
+    "WHATSAPP_LOG_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+    "WHATSAPP_LOG_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
   }
 }

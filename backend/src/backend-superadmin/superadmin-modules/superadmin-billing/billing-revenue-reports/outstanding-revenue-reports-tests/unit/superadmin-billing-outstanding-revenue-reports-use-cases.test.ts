@@ -59,11 +59,13 @@ test('outstanding-revenue-reports read repository prefers balanceDue and fails c
   assert.equal(rows[0].status, 'Partially Paid');
 });
 
-test('outstanding-revenue-reports RAG mapper formats compact output', () => {
+test('outstanding-revenue-reports RAG mapper formats compact PII-free output', () => {
   const doc = SuperadminBillingOutstandingRevenueReportsRagMapper.toRagDocument([
-    { tenant: 'Takshila', outstandingAmount: 400 },
+    { tenant: 'Takshila', outstandingAmount: 400, contact: 'secret@library.test', phone: '9999999999' },
   ]);
   assert.equal(doc.format, 'rag');
   assert.equal(doc.total, 1);
   assert.match(doc.document, /Takshila/);
+  assert.ok(!doc.document.includes('secret@library.test'));
+  assert.ok(!doc.document.includes('9999999999'));
 });

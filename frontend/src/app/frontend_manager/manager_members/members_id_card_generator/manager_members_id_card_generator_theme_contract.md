@@ -6,7 +6,11 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 
 ## Current module stylesheet inventory
 
-- `components/manager_members_id_card_generator_styles/ManagerMembersIdCardGeneratorManager_id_card_generator.css`
+- `components/manager_members_id_card_generator_styles/ManagerMembersIdCardGeneratorManager_id_card_generator.css` (converted to Tailwind v3 `var(--color-*)` tokens, `z-index: 30`, native `.mgr-idcard-progress`)
+- `components/manager_members_id_card_generator_styles/ManagerMembersIdCardGeneratorThemeMonthly.css` *(print artwork palette)*
+- `components/manager_members_id_card_generator_styles/ManagerMembersIdCardGeneratorThemeQuarterly.css` *(print artwork palette)*
+- `components/manager_members_id_card_generator_styles/ManagerMembersIdCardGeneratorThemeHalfYearly.css` *(print artwork palette)*
+- `components/manager_members_id_card_generator_styles/ManagerMembersIdCardGeneratorThemeFullYear.css` *(print artwork palette)*
 
 ## Semantic token references found in module CSS
 
@@ -66,6 +70,7 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 - Do not invent or redefine global tokens in this file. Preserve responsive geometry and reduced-motion behavior while consuming existing tokens.
 - Source token inventory is not proof of browser rendering; visual, contrast and viewport verification remain `DEFERRED_TO_HOST_RUNTIME` until executed.
 
-## Approved brand-color exception
+## Approved print-artwork & brand-color exceptions
 
-- `#25D366`, `rgba(37,211,102,0.18)`, and `rgba(37,211,102,0.6)` are retained only for WhatsApp-branded actions in this module’s CSS. This is an explicit third-party brand treatment, not a general UI palette. Do not reuse these values for non-WhatsApp UI.
+- The 4 plan-tier physical PVC CR-80 theme stylesheets (`ThemeMonthly.css`, `ThemeQuarterly.css`, `ThemeHalfYearly.css`, `ThemeFullYear.css`) and inline QR/barcode SVG palettes (`ManagerMembersIdCardGeneratorQrSvgs.tsx`, card front/back SVG props) intentionally retain fixed print-safe ink/metallic gradient values (`#05080F`, `#0F172A`, `#FFFFFF`, gold/rose-gold/amber metallic stops) so physical laminated cards remain scannable and visually distinct across light/dark app themes. Do not reuse these values for general app chrome UI.
+- Main UI layout/modal/control chrome uses Tailwind v3 semantic host tokens (`var(--color-*)`, `z-30`, `bg-page/80`, `bg-overlay`, `text-primary-text`, `text-warning-text`, `text-success-text`, `text-danger-text`).

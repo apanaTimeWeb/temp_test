@@ -7,7 +7,7 @@ export const SHIFT_BRANCH_METADATA: Record<string, { deskCount: number; maxDesks
     deskCount: 24,
     maxDesksText: '24 Physical Desks',
     timingText: '24/7 Round-the-clock operations',
-    badgeColor: 'border-border-focus bg-primary-subtle text-primary',
+    badgeColor: 'border-border-focus bg-primary-subtle text-primary-text',
   },
   'Westside Branch': {
     deskCount: 12,
@@ -63,14 +63,14 @@ export function AdminShiftsManagementAddPreview({
   return (
     <>
       <div className="rounded-xl border border-border bg-surface-highlight p-3 space-y-1.5">
-        <div className="flex items-center justify-between text-micro text-text-secondary">
+        <div className="flex items-center justify-between text-xs text-text-secondary">
           <span className="font-semibold uppercase tracking-wider flex items-center gap-1">
             <Sun size={11} className="text-warning-text" aria-hidden="true" /> 24-Hour Day Schedule Placement
           </span>
-          <span className="font-mono text-primary">{startTime} → {endTime} ({durationHours} Hours)</span>
+          <span className="font-mono text-primary-text">{startTime} → {endTime} ({durationHours} Hours)</span>
         </div>
         <div className="relative h-6 w-full rounded-lg bg-card border border-border overflow-hidden">
-          <div className="absolute inset-0 flex justify-between px-1 pointer-events-none opacity-40 text-micro text-text-secondary">
+          <div className="absolute inset-0 flex justify-between px-1 pointer-events-none opacity-40 text-xs text-text-secondary">
             <span>00:00</span>
             <span>06:00</span>
             <span>12:00</span>
@@ -96,7 +96,7 @@ export function AdminShiftsManagementAddPreview({
             ))}
           </svg>
         </div>
-        <div className="flex justify-between text-micro text-text-secondary font-mono px-0.5">
+        <div className="flex justify-between text-xs text-text-secondary font-mono px-0.5">
           <span>12 AM</span>
           <span>6 AM</span>
           <span>12 PM</span>
@@ -107,19 +107,19 @@ export function AdminShiftsManagementAddPreview({
 
       <div className="rounded-xl border border-border-focus bg-primary-subtle p-3.5 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-micro font-bold uppercase tracking-wider text-primary flex items-center gap-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1">
             Live Shift Directory Preview
           </span>
-          <span className="text-micro text-text-secondary">Card rendered in student catalog</span>
+          <span className="text-xs text-text-secondary">Card rendered in student catalog</span>
         </div>
         <div className="rounded-lg border border-border bg-card p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-sm font-bold text-text-primary">{name || 'Shift Title Preview'}</h4>
-              <p className="text-micro text-text-secondary flex items-center gap-1.5 mt-0.5">
+              <p className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
                 <Clock size={11} className="text-info-text" aria-hidden="true" />
                 <span>{startTime} → {endTime}</span>
-                <span className="text-primary font-mono">({durationHours} hrs)</span>
+                <span className="text-primary-text font-mono">({durationHours} hrs)</span>
               </p>
             </div>
             <div className="text-right">
@@ -129,7 +129,7 @@ export function AdminShiftsManagementAddPreview({
               </span>
             </div>
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border text-micro">
+          <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
             <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium ${branchBadgeColor}`}>
               <Building2 size={11} aria-hidden="true" />
               <span>{targetBranch}</span>

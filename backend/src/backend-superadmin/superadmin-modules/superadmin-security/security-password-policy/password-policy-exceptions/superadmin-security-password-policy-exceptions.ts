@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Domain-typed HTTP exceptions for superadmin-security-password-policy.
-// FLOW: services/repositories -> superadmin-security-password-policy-exceptions.ts -> NestJS global exception filter
+// RESPONSIBILITY: Domain-typed HTTP exceptions with messageKey for superadmin-security-password-policy.
+// FLOW: services/repositories -> superadmin-security-password-policy-exceptions.ts -> CoreApiExceptionFilter
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -12,8 +13,9 @@ export class SuperadminSecurityPasswordPolicyForbiddenException extends Forbidde
   constructor(
     errorCode = 'SECURITY.PASSWORD_POLICY.FORBIDDEN',
     message = 'Insufficient password policy permissions.',
+    messageKey = 'errors.forbidden',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -21,8 +23,9 @@ export class SuperadminSecurityPasswordPolicyValidationException extends BadRequ
   constructor(
     errorCode = 'SECURITY.PASSWORD_POLICY.VALIDATION_FAILED',
     message = 'Invalid password policy payload.',
+    messageKey = 'errors.validation_failed',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -30,8 +33,19 @@ export class SuperadminSecurityPasswordPolicyNotFoundException extends NotFoundE
   constructor(
     errorCode = 'SECURITY.PASSWORD_POLICY.NOT_FOUND',
     message = 'Password policy record was not found.',
+    messageKey = 'errors.not_found',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
+  }
+}
+
+export class SuperadminSecurityPasswordPolicyConflictException extends ConflictException {
+  constructor(
+    errorCode = 'SECURITY.PASSWORD_POLICY.CONFLICT',
+    message = 'Password policy record conflicts with an existing entry.',
+    messageKey = 'errors.conflict',
+  ) {
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -39,7 +53,8 @@ export class SuperadminSecurityPasswordPolicyInternalException extends InternalS
   constructor(
     errorCode = 'SECURITY.PASSWORD_POLICY.INTERNAL_ERROR',
     message = 'Password policy persistence query failed.',
+    messageKey = 'errors.internal_error',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }

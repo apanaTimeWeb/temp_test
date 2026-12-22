@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager seats history.
-// FLOW: ManagerSeatsHistoryService -> ManagerSeatsHistoryValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions with dotted Rule 64 error codes for seats history.
+// FLOW: service | repository -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerSeatsHistoryValidationException extends HttpException {
         message: detail ?? MANAGER_SEATS_HISTORY_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerSeatsHistoryForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_SEATS_HISTORY_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SEATS_HISTORY_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_SEATS_HISTORY_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_SEATS_HISTORY_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerSeatsHistoryNotFoundException extends HttpException {
+  readonly errorCode = MANAGER_SEATS_HISTORY_ERRORS.NOT_FOUND.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SEATS_HISTORY_ERRORS.NOT_FOUND.error,
+        errorCode: MANAGER_SEATS_HISTORY_ERRORS.NOT_FOUND.errorCode,
+        message: detail ?? MANAGER_SEATS_HISTORY_ERRORS.NOT_FOUND.messageKey,
+      },
+      HttpStatus.NOT_FOUND,
     );
   }
 }

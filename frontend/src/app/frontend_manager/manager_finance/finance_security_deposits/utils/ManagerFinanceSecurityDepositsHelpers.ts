@@ -2,11 +2,13 @@ import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend
 import { sanitizeManagerSecurityDepositsCsvCell } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsCsv';
 
 export function formatDepositInr(amountMajor: number): string {
+  const safe = Number.isFinite(amountMajor) ? amountMajor : 0;
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(amountMajor);
+    minimumFractionDigits: Number.isInteger(safe) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(safe);
 }
 
 export function getDepositCurrencySymbol(): string {
@@ -41,11 +43,11 @@ export function exportSecurityDepositsCsv(rows: ManagerFinanceSecurityDepositsSa
       ].join(',')
     );
   }
-  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([`\uFEFF${csvLines.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `security_deposits_${Date.now()}.csv`);
+  link.setAttribute('download', `manager_security_deposits_${Date.now()}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

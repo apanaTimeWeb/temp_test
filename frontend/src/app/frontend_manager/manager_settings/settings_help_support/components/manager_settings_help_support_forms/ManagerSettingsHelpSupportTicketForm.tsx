@@ -1,19 +1,22 @@
 'use client';
 
+import { ManagerSettingsHelpSupportAttachmentField } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_forms/ManagerSettingsHelpSupportAttachmentField';
 import { useManagerSettingsHelpSupportConfirm } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportConfirm';
 import { useManagerSettingsHelpSupportTicketSubmit } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportTicketSubmit';
 import { useManagerSettingsHelpSupportUnsavedChangesGuard } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportUnsavedChangesGuard';
 import { managerHelpSupportTicketDraftSchema, type ManagerSettingsHelpSupportTicketDraft } from '@/app/frontend_manager/manager_settings/settings_help_support/schemas/ManagerSettingsHelpSupportTicketDraftSchema';
 import type { ManagerSettingsHelpSupportTicketFormProps } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportComponentTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, AlignLeft, Flame, Layers, Paperclip, PenLine, Send, UploadCloud, X } from 'lucide-react';
+import { AlertCircle, AlignLeft, Flame, Layers, PenLine, Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettingsHelpSupportTicketFormProps) {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
   const router = useRouter();
+  const [attachment, setAttachment] = useState<File | null>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerSettingsHelpSupportConfirm();
   const { register, handleSubmit, formState: { errors, isDirty, isSubmitting } } = useForm<ManagerSettingsHelpSupportTicketDraft>({
     resolver: zodResolver(managerHelpSupportTicketDraftSchema),
@@ -34,12 +37,15 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
     });
   };
 
-  const onSubmit = useManagerSettingsHelpSupportTicketSubmit(onCancel);
+  const onSubmit = useManagerSettingsHelpSupportTicketSubmit(() => {
+    setAttachment(null);
+    onCancel();
+  });
 
   return (
     <>
       {unsavedConfirmDialog}
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit((data) => onSubmit(data, attachment))} noValidate className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="flex flex-col">
             <div className="flex items-center justify-between mb-1.5">
@@ -172,26 +178,14 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           )}
         </div>
 
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <span className="w-5 h-5 rounded-md bg-primary-subtle border border-primary text-text-primary flex items-center justify-center shrink-0">
-                <Paperclip size={12} />
-              </span>
-              <span>{tManagerUi('attachment_optional')}</span>
-            </label>
-            <span className="text-xs text-text-secondary font-normal">{tManagerUi('svg_png_jpg_or_pdf_max_5mb')}</span>
-          </div>
-          <div className="border-2 border-dashed border-border hover:border-primary rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface hover:bg-surface motion-safe:transition-all cursor-pointer">
-            <div className="w-12 h-12 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-text-primary mb-2.5">
-              <UploadCloud size={22} />
-            </div>
-            <p className="text-sm font-semibold text-text-primary mb-1">{tManagerUi('click_to_upload_or_drag_and_drop')}</p>
-            <p className="text-xs text-text-secondary max-w-md leading-relaxed" role="status">
-              {tManagerUi('attachment_unavailable_without_upload_contract')}
-            </p>
-          </div>
-        </div>
+        <ManagerSettingsHelpSupportAttachmentField
+          file={attachment}
+          onFileChange={setAttachment}
+          label={tManagerUi('attachment_optional')}
+          hint="PNG, JPG, WEBP, PDF (max 5 MB)"
+          dropLabel={tManagerUi('click_to_upload_or_drag_and_drop')}
+          disabled={isSubmitting}
+        />
 
         <div className="pt-6 border-t border-border flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
           <button

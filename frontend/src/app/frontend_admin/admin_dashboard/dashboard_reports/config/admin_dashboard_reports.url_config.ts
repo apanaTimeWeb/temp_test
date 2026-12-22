@@ -3,7 +3,7 @@ export const ADMIN_DASHBOARD_REPORTS_ROUTES = {
   ROOT: '/admin/admin_dashboard/dashboard_reports',
 } as const;
 
-/** The route is observed in the supplied API adapter; its response DTO remains contract-incomplete. */
+/** Backend endpoint verified against admin-dashboard-reports.controller.ts (GET /api/v1/admin/reports). */
 export const ADMIN_DASHBOARD_REPORTS_API = {
   LIST: '/api/v1/admin/reports',
 } as const;

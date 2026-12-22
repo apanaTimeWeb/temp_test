@@ -1,223 +1,192 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-finance-collect-fee (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests for fee collection (modes, BigInt math, coupons, branch RBAC, audit+outbox, RAG, pagination, errors).
+// FLOW: tsx --test -> manager-finance-collect-fee.spec.ts -> service | repositories | mappers | guards
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERFINANCECOLLECTFEE_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-tests/fixtures/manager-finance-collect-fee-8states.fixture.js';
-import { createManagerFinanceCollectFeeHarness } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-tests/harness/manager-finance-collect-fee.harness.js';
-import { mapManagerFinanceCollectFeeListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee-rag.mapper.js';
+import {
+  MANAGER_COLLECT_FEE_EVENTS,
+  MANAGER_COLLECT_FEE_PAYMENT_MODES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import {
   ManagerFinanceCollectFeeDatabaseUnavailableException,
+  ManagerFinanceCollectFeeForbiddenException,
   ManagerFinanceCollectFeeNotFoundException,
+  ManagerFinanceCollectFeeTransactionFailedException,
   ManagerFinanceCollectFeeValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import { mapManagerFinanceCollectFeeListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee-rag.mapper.js';
+import {
+  bigIntMinorToSafeNumber,
+  computeCouponCreditMinor,
+  computeCouponDiscountMinor,
+  parseSafeMinorBigInt,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee.mapper.js';
+import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
 import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
-import type { EntityManager } from 'typeorm';
+import { normalizeCollectFeeMode } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee-guard.helper.js';
+import { ManagerFinanceCollectFeeService } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee.service.js';
+import { MANAGERFINANCECOLLECTFEE_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-tests/fixtures/manager-finance-collect-fee-8states.fixture.js';
+import { createManagerFinanceCollectFeeHarness } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-tests/harness/manager-finance-collect-fee.harness.js';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const OTHER_BRANCH_ID = '55555555-5555-4555-8555-555555555555';
+const MEMBER_ID = '33333333-3333-4333-8333-333333333333';
+const COUPON_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '66666666-6666-4666-8666-666666666666';
+const REQ_ID = '77777777-7777-4777-8777-777777777777';
 
 describe('ManagerFinanceCollectFee unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('supports 8-state fixture, live PG payment modes, BANK_TRANSFER alias, and rejects CHEQUE', () => {
     assert.equal(Object.keys(MANAGERFINANCECOLLECTFEE_8_STATES).length, 8);
-    assert.equal(MANAGERFINANCECOLLECTFEE_8_STATES.empty.total, 0);
+    assert.deepEqual([...MANAGER_COLLECT_FEE_PAYMENT_MODES], ['CASH', 'UPI', 'CARD', 'BANK']);
+    assert.equal(normalizeCollectFeeMode('bank_transfer'), 'BANK');
+    assert.equal(normalizeCollectFeeMode('upi'), 'UPI');
+    assert.throws(() => normalizeCollectFeeMode('CHEQUE'), ManagerFinanceCollectFeeValidationException);
   });
 
-  it('builds canonical pagination metadata via harness', () => {
+  it('computes BigInt minor-unit coupon math safely and rejects overflow/invalid strings', () => {
+    assert.equal(computeCouponDiscountMinor('FLAT', 100, 120000), 10000);
+    assert.equal(computeCouponDiscountMinor('PERCENT', 15, 100000), 15000);
+    assert.equal(computeCouponCreditMinor('FLAT', 100, 110000), 10000n);
+    assert.equal(computeCouponCreditMinor('PERCENT', 20, 80000), 20000n);
+    assert.equal(parseSafeMinorBigInt('120000', 'due'), 120000n);
+    assert.throws(() => parseSafeMinorBigInt('12.5', 'due'), ManagerFinanceCollectFeeValidationException);
+    assert.throws(() => bigIntMinorToSafeNumber(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 'due'), ManagerFinanceCollectFeeValidationException);
+  });
+
+  it('strips PII and preserves envelope when mapping lookup response to RAG format', () => {
     const harness = createManagerFinanceCollectFeeHarness();
     const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+    const rag = mapManagerFinanceCollectFeeListToRag({
+      success: true,
+      data: [{ id: MEMBER_ID, name: 'Aarav', phone: '9999999999', smartId: 'SM-1', libraryId: LIB_ID, planName: 'Gold', feeStatus: 'DUE', dueFeeMinor: 50000 }],
+      meta,
+    }) as { format: string; meta: { total: number }; data: Array<{ source: string; metadata: Record<string, unknown> }> };
+    assert.equal(rag.format, 'rag');
+    assert.equal(rag.meta.total, 50);
+    assert.equal(rag.data[0].source, 'manager-finance-collect-fee');
+    for (const key of ['name', 'phone', 'smartId', 'libraryId']) assert.equal(key in rag.data[0].metadata, false);
+    assert.equal(rag.data[0].metadata.dueFeeMinor, 50000);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerFinanceCollectFeeListToRag(MANAGERFINANCECOLLECTFEE_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-finance-collect-fee');
-    assert.equal('email' in rag[0].metadata, false);
-  });
-
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerFinanceCollectFeeValidationException('Invalid libraryId');
-    const dbErr = new ManagerFinanceCollectFeeDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
-  });
-
-  it('enforces fail-closed tenant UUID guard, DataSource transaction, tenant join, FOR UPDATE, SQL pagination, and ?format=rag wiring', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'collect-fee-services/manager-finance-collect-fee.service.ts'),
-      'utf8',
-    );
-    const repoSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'collect-fee-repositories/manager-finance-collect-fee.repository.ts'),
-      'utf8',
-    );
-    const queryCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'collect-fee-controllers/manager-finance-collect-fee-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'collect-fee-controllers/manager-finance-collect-fee-command.controller.ts'),
-      'utf8',
-    );
-
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(svcSrc, /ds\.transaction\(/);
-    assert.match(repoSrc, /p\.library_id\s*=\s*m\.library_id/);
-    assert.match(repoSrc, /FOR UPDATE/);
-    assert.match(repoSrc, /LIMIT\s+\$\$\{params\.length - 1\}::int\s+OFFSET\s+\$\$\{params\.length\}::int/);
-    assert.match(queryCtrlSrc, /format\s*===\s*'rag'/);
-    assert.match(queryCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(queryCtrlSrc, /ParseUUIDPipe/);
-    assert.match(cmdCtrlSrc, /@ApiBearerAuth\(\)/);
-  });
-
-  it('validates FLAT/PERCENT coupons, enforces branch/expiry/usage checks, and increments used_count in collectFee', async () => {
-    const repo = new ManagerFinanceCollectFeeRepository();
-    const libId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '33333333-3333-4333-8333-333333333333';
-    const couponId = '44444444-4444-4444-8444-444444444444';
-
-    const flatManager = {
-      query: async (sql: string) => {
-        if (sql.includes('FROM public.admin_members')) return [{ branch_id: branchId }];
-        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
-        if (sql.includes('FROM public.admin_coupons')) {
-          return [{
-            id: couponId,
-            code: 'DIS-100',
-            discount_type: 'FLAT',
-            discount_value: 100,
-            currency: 'INR',
-            used_count: 0,
-            max_uses: 10,
-            valid_until: '2026-12-24',
-            branch_applicability: 'MAIN BRANCH PAAN',
-            status: 'ACTIVE',
-            is_expired: false,
-          }];
-        }
+  it('validates coupons with tenant date, branch check, expiry, max_uses, and cross-branch 403', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const baseCoupon = {
+      id: COUPON_ID, code: 'DIS-100', discount_type: 'FLAT', discount_value: 100, currency: 'INR',
+      used_count: 0, max_uses: 10, valid_until: '2026-12-24', branch_applicability: 'MAIN BRANCH', status: 'ACTIVE', is_expired: false,
+    };
+    const mkEm = (branchName: string, override: Partial<typeof baseCoupon> = {}) => ({
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('FROM public.admin_members')) return [{ branch_id: BRANCH_ID }];
+        if (sql.includes('FROM public.branches')) return [{ name: branchName }];
+        if (sql.includes('FROM public.admin_coupons')) return [{ ...baseCoupon, ...override }];
         return [];
       },
-    } as unknown as EntityManager;
+    }) as unknown as EntityManager;
 
-    const flatRes = await repo.validateCoupon(flatManager, libId, { code: 'dis-100', memberId, amountMinor: 120000 });
-    assert.equal(flatRes.couponId, couponId);
-    assert.equal(flatRes.code, 'DIS-100');
-    assert.equal(flatRes.discountMinor, 10000);
+    const ok = await readRepo.validateCoupon(mkEm('MAIN BRANCH'), LIB_ID, { code: 'dis-100', memberId: MEMBER_ID, amountMinor: 120000, businessDate: '2026-12-21' }, { actorBranchId: BRANCH_ID });
+    assert.equal(ok.discountMinor, 10000);
+    assert.equal(calls.some((c) => c.sql.includes('CURRENT_DATE')), false);
+    assert.equal(calls.some((c) => c.sql.includes('valid_until < $3::date')), true);
 
-    const wrongBranchManager = {
-      query: async (sql: string) => {
-        if (sql.includes('FROM public.branches')) return [{ name: 'SOUTH BRANCH' }];
-        if (sql.includes('FROM public.admin_coupons')) {
-          return [{
-            id: couponId,
-            code: 'DIS-100',
-            discount_type: 'FLAT',
-            discount_value: 100,
-            currency: 'INR',
-            used_count: 0,
-            max_uses: 10,
-            valid_until: '2026-12-24',
-            branch_applicability: 'MAIN BRANCH PAAN',
-            status: 'ACTIVE',
-            is_expired: false,
-          }];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
+    await assert.rejects(() => readRepo.validateCoupon(mkEm('SOUTH'), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeValidationException);
+    await assert.rejects(() => readRepo.validateCoupon(mkEm('MAIN BRANCH', { is_expired: true }), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeValidationException);
+    await assert.rejects(() => readRepo.validateCoupon(mkEm('MAIN BRANCH', { used_count: 10 }), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeValidationException);
+    await assert.rejects(() => readRepo.validateCoupon(mkEm('MAIN BRANCH'), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, { actorBranchId: OTHER_BRANCH_ID }), ManagerFinanceCollectFeeForbiddenException);
+    await assert.rejects(() => readRepo.validateCoupon({ query: async () => [] } as unknown as EntityManager, LIB_ID, { code: 'NOPE', businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeNotFoundException);
+  });
 
-    await assert.rejects(
-      () => repo.validateCoupon(wrongBranchManager, libId, { code: 'DIS-100', branchId, amountMinor: 120000 }),
-      ManagerFinanceCollectFeeValidationException,
-    );
-
-    const exhaustedManager = {
-      query: async (sql: string) => {
-        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
-        if (sql.includes('FROM public.admin_coupons')) {
-          return [{
-            id: couponId,
-            code: 'DIS-100',
-            discount_type: 'PERCENT',
-            discount_value: 10,
-            currency: 'INR',
-            used_count: 10,
-            max_uses: 10,
-            valid_until: '2026-12-24',
-            branch_applicability: 'All Branches',
-            status: 'ACTIVE',
-            is_expired: false,
-          }];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
-
-    await assert.rejects(
-      () => repo.validateCoupon(exhaustedManager, libId, { code: 'DIS-100', branchId, amountMinor: 120000 }),
-      ManagerFinanceCollectFeeValidationException,
-    );
-
-    const missingManager = {
-      query: async () => [],
-    } as unknown as EntityManager;
-    await assert.rejects(
-      () => repo.validateCoupon(missingManager, libId, { code: 'NOPE' }),
-      ManagerFinanceCollectFeeNotFoundException,
-    );
-
-    const executedSql: string[] = [];
-    const txManager = {
-      query: async (sql: string) => {
-        executedSql.push(sql);
+  it('collects fee atomically with FOR UPDATE, enum casts, revision bump, audit_logs, and FINANCE.PAYMENT.CREATED outbox', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const repo = new ManagerFinanceCollectFeeRepository(readRepo);
+    const executed: Array<{ sql: string; params?: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
         if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
-          return [{
-            id: memberId,
-            member_code: 'SM-1001',
-            name: 'Aarav',
-            branch_id: branchId,
-            currency: 'INR',
-            due_fee_minor: 120000,
-            total_paid_minor: 0,
-            expiry_date: '2026-12-31',
-          }];
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, due_fee_minor_text: '120000', total_paid_minor_text: '0', currency: 'INR', revision: 1 }];
         }
-        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
+        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH' }];
         if (sql.includes('FROM public.admin_coupons')) {
-          return [{
-            id: couponId,
-            code: 'DIS-100',
-            discount_type: 'FLAT',
-            discount_value: 100,
-            currency: 'INR',
-            used_count: 1,
-            max_uses: 10,
-            valid_until: '2026-12-24',
-            branch_applicability: 'MAIN BRANCH PAAN',
-            status: 'ACTIVE',
-            is_expired: false,
-          }];
+          return [{ id: COUPON_ID, code: 'DIS-100', discount_type: 'FLAT', discount_value: 100, currency: 'INR', used_count: 1, max_uses: 10, valid_until: '2026-12-24', branch_applicability: 'MAIN BRANCH', status: 'ACTIVE', is_expired: false }];
         }
         return [];
       },
     } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em, transaction: async <T>(fn: (tx: EntityManager) => Promise<T>) => fn(em) } as unknown as DataSource;
+    const service = new ManagerFinanceCollectFeeService(ds, readRepo, repo);
 
-    const receipt = await repo.collectFee(txManager, libId, {
-      memberId,
-      amountMinor: 110000,
-      mode: 'UPI',
-      couponCode: 'DIS-100',
-    });
-    assert.equal(receipt.amountMinor, 110000);
-    assert.equal(receipt.discountMinor, 10000);
-    assert.equal(receipt.couponCode, 'DIS-100');
-    assert.equal(executedSql.some((s) => s.includes('UPDATE public.admin_coupons') && s.includes('used_count = used_count + 1')), true);
+    const res = await service.collectFee(
+      LIB_ID,
+      { memberId: MEMBER_ID, amountMinor: 110000, mode: 'BANK_TRANSFER' as 'BANK', couponCode: 'DIS-100', receivedBy: 'Spoofed' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID },
+    );
+    assert.equal(res.data.mode, 'BANK');
+    assert.equal(res.data.discountMinor, 10000);
+    assert.equal(res.data.remainingDueMinor, 0);
+    assert.equal(res.data.feeStatus, 'PAID');
+    assert.match(res.data.receiptNumber, /^RCP-20261221-[0-9A-F]{6}$/);
+
+    const payInsert = executed.find((e) => e.sql.includes('INSERT INTO public.admin_payments'));
+    assert.ok(payInsert);
+    assert.equal(payInsert.params?.[10], 'BANK');
+    assert.equal(payInsert.params?.[12], ACTOR_ID);
+
+    const memberUpdate = executed.find((e) => e.sql.includes('UPDATE public.admin_members'));
+    assert.ok(memberUpdate?.sql.includes('revision = revision + 1'));
+    assert.ok(memberUpdate?.sql.includes('::public.admin_members_fee_status_enum'));
+
+    const subUpdate = executed.find((e) => e.sql.includes('UPDATE public.manager_member_subscriptions'));
+    assert.ok(subUpdate?.sql.includes('AND branch_id = $2::uuid'));
+    assert.ok(subUpdate?.sql.includes('ORDER BY created_at DESC, id DESC LIMIT 1'));
+
+    const auditInsert = executed.find((e) => e.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(auditInsert);
+    assert.equal(auditInsert.params?.length, 10);
+    assert.equal(auditInsert.params?.[3], 'FINANCE_COLLECT_FEE');
+    assert.equal(auditInsert.params?.[5], REQ_ID);
+    const oldVal = JSON.parse(String(auditInsert.params?.[7])) as { dueFeeMinor: number };
+    const newVal = JSON.parse(String(auditInsert.params?.[8])) as { remainingDueMinor: number };
+    assert.equal(oldVal.dueFeeMinor, 120000);
+    assert.equal(newVal.remainingDueMinor, 0);
+
+    const outboxInsert = executed.find((e) => e.sql.includes('INSERT INTO public.outbox_events'));
+    assert.ok(outboxInsert);
+    assert.equal(outboxInsert.params?.[2], MANAGER_COLLECT_FEE_EVENTS.PAYMENT_CREATED);
+  });
+
+  it('propagates lookup PaginationMeta, blocks cross-branch plan reads, and fails loudly on DB errors', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const repo = new ManagerFinanceCollectFeeRepository(readRepo);
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('COUNT(*)::int')) return [{ total: 1 }];
+        if (sql.includes('FROM public.admin_members m')) {
+          return [{ id: MEMBER_ID, smartId: 'SM-1', name: 'Aarav', phone: '9999999999', branchId: BRANCH_ID, planName: 'Gold', shiftName: 'Morning', seatNumber: 'A1', validUpto: '2026-12-31', status: 'ACTIVE', dueFeeMinorText: '50000', totalPaidMinorText: '70000', currency: 'INR', feeStatus: 'DUE' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em } as unknown as DataSource;
+    const service = new ManagerFinanceCollectFeeService(ds, readRepo, repo);
+
+    const lookup = await service.lookupStudents(LIB_ID, { page: 1, limit: 25, branchId: BRANCH_ID }, { actorBranchId: BRANCH_ID });
+    assert.equal(lookup.meta?.total, 1);
+    assert.equal(lookup.data[0].dueFeeMinor, 50000);
+
+    await assert.rejects(() => service.getStudentPlan(LIB_ID, MEMBER_ID, { actorBranchId: OTHER_BRANCH_ID }), ManagerFinanceCollectFeeForbiddenException);
+    const noDbService = new ManagerFinanceCollectFeeService(undefined, readRepo, repo);
+    await assert.rejects(() => noDbService.lookupStudents(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceCollectFeeDatabaseUnavailableException);
+    const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;
+    const errService = new ManagerFinanceCollectFeeService(errDs, readRepo, repo);
+    await assert.rejects(() => errService.lookupStudents(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceCollectFeeTransactionFailedException);
   });
 });

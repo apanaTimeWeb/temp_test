@@ -12,6 +12,7 @@ import { SuperadminSecurityOverviewComplianceCard } from '@/app/frontend_superad
 import { SuperadminSecurityOverviewTenantIsolationCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewTenantIsolationCard';
 import { SuperadminSecurityOverviewGovernanceCard } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewGovernanceCard';
 import { SuperadminSecurityOverviewThreatEventsTable } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewThreatEventsTable';
+import SuperadminSecurityOverviewSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewSectionBoundary';
 import { useSuperadminSecurityOverview } from '@/app/frontend_superadmin/superadmin_security/security_overview/hooks/useSuperadminSecurityOverview';
 
 export default function SuperadminSecurityOverviewPageClient() {
@@ -24,6 +25,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     threatEvents,
     isScanning,
     threatSearch,
+    debouncedThreatSearch,
     setThreatSearch,
     severityFilter,
     setSeverityFilter,
@@ -49,10 +51,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'rose',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-danger-bg border border-danger text-danger-text',
+      iconBoxBg: 'bg-danger-bg border border-danger-border text-danger-text',
       barColor: 'bg-danger',
       badge: 'Critical Threshold',
-      badgeClass: 'bg-danger-bg text-danger-text border-danger',
+      badgeClass: 'bg-danger-bg text-danger-text border-danger-border',
     },
     {
       id: 'active-sessions',
@@ -62,10 +64,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'emerald',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-success-bg border border-success text-success-text',
+      iconBoxBg: 'bg-success-bg border border-success-border text-success-text',
       barColor: 'bg-success',
       badge: 'Live Monitored',
-      badgeClass: 'bg-success-bg text-success-text border-success',
+      badgeClass: 'bg-success-bg text-success-text border-success-border',
     },
     {
       id: 'compliance-score',
@@ -99,11 +101,11 @@ export default function SuperadminSecurityOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          <p className="min-w-0 flex-1 leading-relaxed">{t('COPY.SECURITY_OVERVIEW_LOAD_ERROR')}</p>
         </div>
       )}
 
@@ -118,7 +120,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {t('COPY.SECURITY_CENTER')}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 Security Engine Active
               </span>
@@ -142,33 +144,44 @@ export default function SuperadminSecurityOverviewPageClient() {
               type="button"
               onClick={handleRunThreatScan}
               disabled={isScanning}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               data-testid="superadmin-security-overview-scan-threats"
             >
-              <Radar size={14} className={isScanning ? 'motion-safe:animate-spin' : ''} />
+              <Radar size={14} className={isScanning ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isScanning ? 'Scanning...' : 'Scan Threats'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      <SuperadminSecurityOverviewMetricsGrid metrics={metrics} />
-      <SuperadminSecurityOverviewComplianceCard />
-      <SuperadminSecurityOverviewTenantIsolationCard />
-      <SuperadminSecurityOverviewGovernanceCard />
+      <SuperadminSecurityOverviewSectionBoundary title="Security metrics could not be displayed.">
+        <SuperadminSecurityOverviewMetricsGrid metrics={metrics} />
+      </SuperadminSecurityOverviewSectionBoundary>
+      <SuperadminSecurityOverviewSectionBoundary title="Compliance controls could not be displayed.">
+        <SuperadminSecurityOverviewComplianceCard />
+      </SuperadminSecurityOverviewSectionBoundary>
+      <SuperadminSecurityOverviewSectionBoundary title="Tenant isolation monitor could not be displayed.">
+        <SuperadminSecurityOverviewTenantIsolationCard />
+      </SuperadminSecurityOverviewSectionBoundary>
+      <SuperadminSecurityOverviewSectionBoundary title="Governance safeguards could not be displayed.">
+        <SuperadminSecurityOverviewGovernanceCard />
+      </SuperadminSecurityOverviewSectionBoundary>
 
-      <SuperadminSecurityOverviewThreatEventsTable
-        events={threatEvents}
-        threatSearch={threatSearch}
-        onSearchChange={setThreatSearch}
-        severityFilter={severityFilter}
-        onSeverityChange={setSeverityFilter}
-        page={page}
-        onPageChange={setPage}
-        pageSize={pageSize}
-        onPageSizeChange={setPageSize}
-        onExportCsv={handleExportSecurityAudit}
-      />
+      <SuperadminSecurityOverviewSectionBoundary title="Threat events log could not be displayed.">
+        <SuperadminSecurityOverviewThreatEventsTable
+          events={threatEvents}
+          threatSearch={threatSearch}
+          searchQuery={debouncedThreatSearch}
+          onSearchChange={setThreatSearch}
+          severityFilter={severityFilter}
+          onSeverityChange={setSeverityFilter}
+          page={page}
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          onExportCsv={handleExportSecurityAudit}
+        />
+      </SuperadminSecurityOverviewSectionBoundary>
     </div>
   );
 }

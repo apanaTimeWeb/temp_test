@@ -1,4 +1,5 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-members-coupons (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor auth, int4/date bounds, row locking, audit, outbox, and RAG projection.
+// FLOW: node --test -> admin-members-coupons.spec.ts -> service/repo/mapper assertions
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,131 +7,117 @@ import assert from 'node:assert/strict';
 import { ADMINMEMBERSCOUPONS_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-tests/fixtures/admin-members-coupons-8states.fixture.js';
 import { createAdminMembersCouponsHarness } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-tests/harness/admin-members-coupons.harness.js';
 import { mapAdminMembersCouponsListToRag } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons-rag.mapper.js';
-import { AdminMembersCouponsMapper } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
+import { escapeCouponLikePattern, formatCouponDateOnly, isValidCouponCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
 import { AdminMembersCouponsRepository } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons.repository.js';
 import { AdminMembersCouponsService } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-services/admin-members-coupons.service.js';
-import { AdminMembersCouponsValidationException } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-exceptions/admin-members-coupons.exceptions.js';
+import {
+  AdminMembersCouponsConflictException,
+  AdminMembersCouponsNotFoundException,
+  AdminMembersCouponsTransactionFailedException,
+  AdminMembersCouponsUnauthorizedException,
+  AdminMembersCouponsValidationException,
+} from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-exceptions/admin-members-coupons.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
-describe('AdminMembersCoupons unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
-    assert.equal(Object.keys(ADMINMEMBERSCOUPONS_8_STATES).length, 8);
-    assert.equal(ADMINMEMBERSCOUPONS_8_STATES.empty.total, 0);
-  });
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const COUPON_ID = '22222222-2222-4222-8222-222222222222';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
 
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminMembersCouponsHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
+function sampleCoupon(overrides: Record<string, unknown> = {}) {
+  return {
+    id: COUPON_ID, library_id: LIB_ID, code: 'FLAT500', discount_type: 'FLAT', discount_value: 500,
+    currency: 'INR', used_count: 5, max_uses: 50, valid_until: '2027-12-31',
+    branch_applicability: 'All Branches', status: 'ACTIVE', created_at: new Date('2026-04-01T10:00:00Z'),
+    ...overrides,
+  };
+}
+
+function makeDs(queryFn: (sql: string, params?: unknown[]) => Promise<unknown>): DataSource {
+  const manager = { query: queryFn } as unknown as EntityManager;
+  return { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+}
+
+describe('AdminMembersCoupons unit suite', () => {
+  it('provides 8 canonical states, pagination harness, local date formatting, calendar check, and LIKE escaping', () => {
+    assert.equal(Object.keys(ADMINMEMBERSCOUPONS_8_STATES).length, 8);
+    assert.equal(createAdminMembersCouponsHarness().buildMeta(50, 2, 25).totalPages, 2);
+    assert.equal(formatCouponDateOnly(new Date(2026, 11, 31, 0, 0, 0)), '2026-12-31');
+    assert.equal(isValidCouponCalendarDate('2026-02-28'), true);
+    assert.equal(isValidCouponCalendarDate('2026-02-29'), false);
+    assert.equal(escapeCouponLikePattern('WIN%_\\'), 'WIN\\%\\_\\\\');
   });
 
   it('strips PII and returns RAG projection for ?format=rag', () => {
     const rag = mapAdminMembersCouponsListToRag(ADMINMEMBERSCOUPONS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-members-coupons');
     assert.equal('email' in rag[0].metadata, false);
   });
 
-  it('fails closed on missing libraryId, rejects PERCENT > 100, and returns paginated meta', async () => {
-    const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        queries.push({ sql, params });
-        if (sql.includes('COUNT(*)')) return [{ total: '3' }];
-        return [];
-      },
-    } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminMembersCouponsRepository(new AdminMembersCouponsMapper());
-    const service = new AdminMembersCouponsService(mockDs, repo);
-
+  it('lists with ESCAPE backslash, deterministic tiebreaker, currencyCode/amountUnit, and EXHAUSTED derivation', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '2' }];
+      return [sampleCoupon(), sampleCoupon({ id: '33333333-3333-4333-8333-333333333333', code: 'MAXED10', used_count: 20, max_uses: 20 })];
+    });
+    const service = new AdminMembersCouponsService(ds, new AdminMembersCouponsRepository());
     await assert.rejects(() => service.listCoupons(undefined), AdminMembersCouponsValidationException);
-
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    await assert.rejects(
-      () => service.createCoupon(libraryId, { code: 'BAD150', discountType: 'PERCENT', discountValue: 150, validUntil: '2027-12-31' }),
-      AdminMembersCouponsValidationException,
-    );
-
-    const res = await service.listCoupons(libraryId, 'ACTIVE', 2, 10, 'WELCOME');
-    assert.equal(res.meta?.total, 3);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
+    const res = await service.listCoupons(LIB_ID, 'ACTIVE', 1, 20, '50%_off', 'North_Wing');
+    assert.equal(res.data[0].currencyCode, 'INR');
+    assert.equal(res.data[0].amountUnit, 'major');
+    assert.equal(res.data[1].status, 'EXHAUSTED');
+    assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY created_at DESC, id DESC')), true);
   });
 
-  it('hydrates currencyCode/amountUnit on FLAT coupons, maps exhausted usage, and supports DISABLED status updates', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const couponId = '22222222-2222-4222-8222-222222222222';
-    const mockManager = {
-      query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '2' }];
-        if (sql.includes('FROM public.admin_coupons')) {
-          return [
-            {
-              id: couponId,
-              library_id: libraryId,
-              code: 'FLAT500',
-              discount_type: 'FLAT',
-              discount_value: 500,
-              currency: 'INR',
-              used_count: 5,
-              max_uses: 50,
-              valid_until: '2027-12-31',
-              branch_applicability: 'All Branches',
-              status: 'ACTIVE',
-              created_at: new Date('2026-04-01T10:00:00Z'),
-            },
-            {
-              id: '33333333-3333-4333-8333-333333333333',
-              library_id: libraryId,
-              code: 'MAXED10',
-              discount_type: 'PERCENT',
-              discount_value: 10,
-              currency: 'INR',
-              used_count: 20,
-              max_uses: 20,
-              valid_until: '2027-12-31',
-              branch_applicability: 'North Wing',
-              status: 'ACTIVE',
-              created_at: new Date('2026-04-02T10:00:00Z'),
-            },
-          ];
-        }
-        if (sql.includes('UPDATE public.admin_coupons')) {
-          return [[{
-            id: couponId,
-            library_id: libraryId,
-            code: 'FLAT500',
-            discount_type: 'FLAT',
-            discount_value: 500,
-            currency: 'INR',
-            used_count: 5,
-            max_uses: 50,
-            valid_until: '2027-12-31',
-            branch_applicability: 'All Branches',
-            status: String(params[2]),
-            created_at: new Date('2026-04-01T10:00:00Z'),
-          }], 1];
-        }
-        return [];
-      },
-    } as unknown as EntityManager;
+  it('enforces 401 actor auth, validates PERCENT<=100 & calendar date, and writes audit+outbox on create', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.startsWith('INSERT INTO public.admin_coupons')) return [[sampleCoupon({ code: 'NEW10' })], 1];
+      return [];
+    });
+    const service = new AdminMembersCouponsService(ds, new AdminMembersCouponsRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminMembersCouponsRepository(new AdminMembersCouponsMapper());
-    const service = new AdminMembersCouponsService(mockDs, repo);
+    await assert.rejects(() => service.createCoupon(LIB_ID, { code: 'NEW10', discountType: 'PERCENT', discountValue: 10, validUntil: '2027-12-31' }), AdminMembersCouponsUnauthorizedException);
+    await assert.rejects(() => service.createCoupon(LIB_ID, { code: 'BAD150', discountType: 'PERCENT', discountValue: 150, validUntil: '2027-12-31' }, actor), AdminMembersCouponsValidationException);
+    await assert.rejects(() => service.createCoupon(LIB_ID, { code: 'BADDT', discountType: 'FLAT', discountValue: 50, validUntil: '2026-02-29' }, actor), AdminMembersCouponsValidationException);
 
-    const listed = await service.listCoupons(libraryId, undefined, 1, 100);
-    assert.equal(listed.data[0].currencyCode, 'INR');
-    assert.equal(listed.data[0].amountUnit, 'major');
-    assert.equal(listed.data[1].status, 'EXHAUSTED');
+    const created = await service.createCoupon(LIB_ID, { code: 'new10', discountType: 'PERCENTAGE', discountValue: 10, validUntil: '2027-12-31' }, actor);
+    assert.equal(created.statusCode, 201);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.CREATED') && c.params[5] === 1), true);
+  });
 
-    const toggled = await service.updateCoupon(libraryId, couponId, { status: 'DISABLED' });
-    assert.equal(toggled.data.status, 'DISABLED');
+  it('locks row FOR UPDATE, rejects maxUses < usedCount (400), handles 404/delete/audit/outbox, and maps PG error codes', async () => {
+    let found = false;
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FOR UPDATE')) return found ? [sampleCoupon({ used_count: 5 })] : [];
+      if (sql.startsWith('UPDATE public.admin_coupons') && sql.includes('deleted_at =')) return [[{ id: COUPON_ID }], 1];
+      if (sql.startsWith('UPDATE public.admin_coupons')) return [[sampleCoupon({ status: String(params[2]), max_uses: params[3] ?? 50 })], 1];
+      return [];
+    });
+    const service = new AdminMembersCouponsService(ds, new AdminMembersCouponsRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
+
+    await assert.rejects(() => service.updateCoupon(LIB_ID, COUPON_ID, { status: 'DISABLED' }), AdminMembersCouponsUnauthorizedException);
+    await assert.rejects(() => service.updateCoupon(LIB_ID, COUPON_ID, { status: 'DISABLED' }, actor), AdminMembersCouponsNotFoundException);
+    found = true;
+    await assert.rejects(() => service.updateCoupon(LIB_ID, COUPON_ID, { maxUses: 3 }, actor), AdminMembersCouponsValidationException);
+
+    const updated = await service.updateCoupon(LIB_ID, COUPON_ID, { status: 'DISABLED', maxUses: 10 }, actor);
+    assert.equal(updated.data.status, 'DISABLED');
+    const deleted = await service.deleteCoupon(LIB_ID, COUPON_ID, actor);
+    assert.equal(deleted.data.deleted, true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.UPDATED')), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.DELETED')), true);
+
+    const repo = new AdminMembersCouponsRepository();
+    await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '23505' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsConflictException);
+    await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '22003' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsValidationException);
+    await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw new Error('boom'); }), repo).listCoupons(LIB_ID), AdminMembersCouponsTransactionFailedException);
   });
 });

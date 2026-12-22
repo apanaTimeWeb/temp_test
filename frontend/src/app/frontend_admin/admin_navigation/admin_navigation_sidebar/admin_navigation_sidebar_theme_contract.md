@@ -1,16 +1,14 @@
-# admin_navigation_sidebar — Theme Contract
+# Admin Navigation — Sidebar (`admin_navigation_sidebar`) Theme Contract
 
-## Source-derived tokens
-bg-danger, bg-overlay, border-border, text-caption, text-on-danger, text-primary, text-secondary, text-sm
+## Token Mapping (Tailwind v3.4 `frontend/tailwind.config.js`)
+| Semantic Role | Approved Token(s) | Forbidden Legacy Token(s) |
+|---|---|---|
+| Text | `text-text-primary`, `text-primary-text`, `text-on-primary` | `text-primary` |
+| Focus Rings | `focus-visible:ring-border-focus` | `focus-visible:ring-primary`, `focus-visible:ring-focus-ring` |
+| Typography | `text-xs` | `text-micro` |
+| Motion | `motion-safe:transition-transform`, `motion-safe:duration-slow`, `motion-safe:group-hover:scale-110` | unguarded transitions/animations |
+| Nav Tints | `admin-nav-tint-*` semantic classes in `admin_navigation_sidebar_colors.ts` | raw hex colors |
 
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
-
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+## Accessibility & Contrast
+- All interactive buttons, links, search input, clear button, and collapsed toggles enforce `min-h-11` (and `min-w-11` for icon buttons) with `cursor-pointer`.
+- Mobile drawer implements `role="dialog"`, `aria-modal="true"`, keyboard focus trap, Escape dismiss, and connected focus restore.

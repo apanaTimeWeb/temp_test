@@ -83,5 +83,18 @@ describe('managerAssetsMaintenanceOrderSchema', () => {
       expect(result.data.cost).toBe(0);
     }
   });
+
+  it('rejects issue description exceeding live PG varchar(255) limit', () => {
+    const tooLong = {
+      assetName: 'AC Unit',
+      issue: 'A'.repeat(256),
+      scheduledDate: '2026-05-15',
+    };
+    const result = managerAssetsMaintenanceOrderSchema.safeParse(tooLong);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.flatten().fieldErrors.issue).toBeDefined();
+    }
+  });
 });
 

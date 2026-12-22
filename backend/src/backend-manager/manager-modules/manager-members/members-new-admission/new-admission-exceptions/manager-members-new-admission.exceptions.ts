@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager new member admission.
-// FLOW: ManagerMembersNewAdmissionRepository | ManagerMembersNewAdmissionRepositoryBase | ManagerMembersNewAdmissionService -> ManagerNewAdmissionValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions with dotted Rule 64 error codes for new admission.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,21 @@ export class ManagerNewAdmissionValidationException extends HttpException {
         message: detail ?? MANAGER_NEW_ADMISSION_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerNewAdmissionForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_NEW_ADMISSION_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_NEW_ADMISSION_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_NEW_ADMISSION_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_NEW_ADMISSION_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
     );
   }
 }

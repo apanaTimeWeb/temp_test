@@ -3,6 +3,7 @@
 import { fetchManagerReferralBonusMembers } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.query_keys';
 import type { ManagerMembersReferralBonusTenantScope } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -28,9 +29,9 @@ export function useManagerMembersReferralBonusCandidates(
     queryFn: async () => {
       const res = await fetchManagerReferralBonusMembers();
       if (!res.success || !res.data) {
-        const msg = res.message || tErrors('LOAD_FAILED');
-        toast.error(msg, { id: 'referral-candidates-error' });
-        throw new Error(msg);
+        logger.warn('Failed to load referral candidate members', { status: !res.success ? res.statusCode : undefined });
+        toast.error(tErrors('LOAD_FAILED'), { id: 'referral-candidates-error' });
+        throw Object.assign(new Error('LOAD_FAILED'), { status: !res.success ? res.statusCode : undefined });
       }
       const rows = Array.isArray(res.data)
         ? res.data

@@ -3,6 +3,8 @@ import React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/locales/superadmin_data_backup_operations_en.json';
 import { SuperadminDataBackupOperationsMain } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsMain';
 import { MOCK_SUPERADMIN_BACKUP_SCHEDULES } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/mocks/fixtures/superadmin_data_backup_operations.fixtures';
 
@@ -35,9 +37,11 @@ describe('SuperadminDataBackupOperationsMain Integration Tests', () => {
 
   it('renders active automated backup policies table', async () => {
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminDataBackupOperationsMain />
-      </QueryClientProvider>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminDataBackupOperationsMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -48,9 +52,11 @@ describe('SuperadminDataBackupOperationsMain Integration Tests', () => {
 
   it('opens Create Backup Policy modal when top button is clicked', async () => {
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminDataBackupOperationsMain />
-      </QueryClientProvider>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminDataBackupOperationsMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {

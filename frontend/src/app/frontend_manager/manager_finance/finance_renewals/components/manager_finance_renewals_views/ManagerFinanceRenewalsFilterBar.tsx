@@ -2,7 +2,8 @@
 
 import { MANAGER_FINANCE_RENEWAL_FILTERS } from '@/app/frontend_manager/manager_finance/finance_renewals/constants/ManagerFinanceRenewalsRenewalConstants';
 import type { FilterType } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsComponentTypes';
-import { Search,X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import { useId } from 'react';
 
 export interface ManagerFinanceRenewalsFilterBarProps {
   filter: FilterType;
@@ -39,6 +40,8 @@ export default function ManagerFinanceRenewalsFilterBar({
   totalVisibleCount,
   tManagerUi,
 }: ManagerFinanceRenewalsFilterBarProps) {
+  const searchId = useId();
+  const countId = useId();
   return (
     <div className="space-y-3">
       <div className="flex gap-2 flex-wrap items-center">
@@ -59,12 +62,12 @@ export default function ManagerFinanceRenewalsFilterBar({
         <div className="relative w-full sm:w-56">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={100}
-            id="manager-renewals-search-input"
+            id={searchId}
             type="text"
             aria-label="Search student, smart ID, or plan"
-            aria-describedby="manager-renewals-search-count"
+            aria-describedby={countId}
             placeholder="Search student, smart ID, or plan..."
-            className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="mgr-input !pl-10 !pr-11 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
           />
@@ -72,10 +75,11 @@ export default function ManagerFinanceRenewalsFilterBar({
             <button
               type="button"
               onClick={() => onSearchQueryChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer"
+              aria-label="Clear search"
+              className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               title="Clear search"
             >
-              <X size={13} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -84,7 +88,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           aria-label="Filter by Shift"
           value={shiftFilter}
           onChange={(e) => onShiftFilterChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer min-w-[110px]"
+          className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Shifts</option>
           <option value="Morning">Morning</option>
@@ -98,7 +102,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           aria-label="Filter by Plan"
           value={planFilter}
           onChange={(e) => onPlanFilterChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer min-w-[110px]"
+          className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Plans</option>
           <option value="Basic">Basic</option>
@@ -110,7 +114,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           aria-label="Filter by Balance Due"
           value={dueFilter}
           onChange={(e) => onDueFilterChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer min-w-[110px]"
+          className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Dues</option>
           <option value="due_only">Has Due Balance</option>
@@ -120,7 +124,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+            className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             title="Reset all filters"
           >
             <X size={13} /> Reset
@@ -128,7 +132,7 @@ export default function ManagerFinanceRenewalsFilterBar({
         )}
         </div>
 
-        <span id="manager-renewals-search-count" className="mgr-badge mgr-badge--info font-mono text-xs shrink-0">
+        <span id={countId} className="mgr-badge mgr-badge--info font-mono text-xs shrink-0">
           {searchedCount} of {totalVisibleCount}
         </span>
       </div>

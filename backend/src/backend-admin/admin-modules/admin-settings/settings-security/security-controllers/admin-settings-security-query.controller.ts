@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Query controller for admin security policy & fraud alerts (Rule 48).
+// RESPONSIBILITY: Query controller for admin security policy, fraud alerts, sessions, failed logins, users, and events (Rule 48, 116).
 // FLOW: HTTP request -> AdminSettingsSecurityQueryController -> AdminSettingsSecurityService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
@@ -40,16 +40,18 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'Get tenant security policy' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
-  @ApiQuery({ name: 'format', required: false })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid libraryId UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getPolicy(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityPolicyQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain> | unknown> {
     const res = await this.service.getPolicy(libraryId);
     if (query?.format === 'rag') {
-      return mapAdminSettingsSecurityListToRag([res.data]);
+      return mapAdminSettingsSecurityListToRag(res);
     }
     return res;
   }
@@ -58,8 +60,10 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List fraud alerts and critical audit events' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Fraud alerts listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
   listFraudAlerts(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -73,7 +77,9 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List active staff/admin sessions scoped to tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active sessions listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
   listSessions(
     @AdminTenantId() libraryId?: string,
     @Req() req?: { user?: { sessionId?: unknown; sid?: unknown } },
@@ -88,7 +94,9 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List failed login attempts scoped to tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Failed login attempts listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
   listFailedLogins(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityListQueryDto,
@@ -100,7 +108,9 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List tenant staff accounts with lock status' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Managed tenant users listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
   listManagedUsers(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityListQueryDto,
@@ -112,7 +122,9 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List security audit events for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Security events listed successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or filter parameters' })
   listEvents(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityEventsQueryDto,

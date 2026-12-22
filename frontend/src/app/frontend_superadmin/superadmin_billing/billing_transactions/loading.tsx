@@ -1,9 +1,10 @@
 'use client';
 
-import { SuperadminPageLoader } from '@/app/frontend_superadmin/components/SuperadminLoader';
+// RESPONSIBILITY: Route-level loading boundary for billing_transactions using leaf-local matching skeleton.
 import { useTranslations } from 'next-intl';
+import { SuperadminBillingTransactionsSkeleton } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/components/SuperadminBillingTransactionsSkeleton';
 
 export default function ModuleLoading() {
   const t = useTranslations('SUPERADMIN_BILLING');
-  return <SuperadminPageLoader size="md" icon="credit-card" variant="contra" label={t('COPY.LOADING_MODULE')} />;
+  return <SuperadminBillingTransactionsSkeleton label={t('COPY.LOADING_MODULE')} />;
 }

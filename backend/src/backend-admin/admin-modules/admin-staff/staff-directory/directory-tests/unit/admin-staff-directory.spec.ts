@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-staff-directory (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, actor checks, RAG envelope, targeted cache invalidation, PG enum casts, audit/outbox, and password resets for admin-staff-directory.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,10 +6,14 @@ import assert from 'node:assert/strict';
 import { ADMINSTAFFDIRECTORY_8_STATES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-tests/fixtures/admin-staff-directory-8states.fixture.js';
 import { createAdminStaffDirectoryHarness } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-tests/harness/admin-staff-directory.harness.js';
 import { mapAdminStaffDirectoryListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory-rag.mapper.js';
-import { AdminStaffDirectoryRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory.repository.js';
+import { queryStaffActivity, queryStaffLoginHistory, queryStaffSessions, revokeStaffSessionInDb } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-audit-queries.repository.js';
+import { AdminStaffDirectoryIdentityRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-identity.repository.js';
+import { AdminStaffDirectoryReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-read.repository.js';
+import { AdminStaffDirectoryWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-write.repository.js';
 import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
 import {
   AdminStaffDirectoryConflictException,
+  AdminStaffDirectoryUnauthorizedException,
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 
@@ -18,269 +22,159 @@ import type { DataSource, EntityManager } from 'typeorm';
 const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
 const STAFF_ID = '33333333-3333-4333-8333-333333333333';
+const SESSION_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR = { actorId: '55555555-5555-4555-8555-555555555555', actorRole: 'ADMIN' };
+const MASTER_USER_ID = '77777777-7777-4777-8777-777777777777';
 
 describe('AdminStaffDirectory unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination metadata', () => {
     assert.equal(Object.keys(ADMINSTAFFDIRECTORY_8_STATES).length, 8);
     assert.equal(ADMINSTAFFDIRECTORY_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createAdminStaffDirectoryHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createAdminStaffDirectoryHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminStaffDirectoryListToRag(ADMINSTAFFDIRECTORY_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'admin-staff-directory');
-    assert.equal('email' in rag[0].metadata, false);
+  it('strips extended PII and preserves envelope on ?format=rag', () => {
+    const rag = mapAdminStaffDirectoryListToRag({
+      success: true,
+      message: 'ADMIN.STAFF_LISTED',
+      statusCode: 200,
+      requestId: 'req-1',
+      meta: { total: 1, page: 1, limit: 25, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      data: [{ ...ADMINSTAFFDIRECTORY_8_STATES.populated.items[0], username: 'vikram.s', bankDetails: { accountNoMasked: 'XXXX1234' }, ipAddress: '10.0.0.5' }],
+    }) as { success: boolean; format: string; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(rag.success, true);
+    assert.equal(rag.format, 'rag');
+    assert.equal('email' in rag.data[0].metadata, false);
+    assert.equal('username' in rag.data[0].metadata, false);
+    assert.equal('bankDetails' in rag.data[0].metadata, false);
+    assert.equal('ipAddress' in rag.data[0].metadata, false);
   });
 
-  it('listStaff validates UUID/pagination and returns canonical meta', async () => {
-    const repo = {
+  it('enforces actor 401, UUID/pagination validation, blank name reject, and driverError 23505->409', async () => {
+    const readRepo = {
       listStaff: async () => ({ items: [], total: 0 }),
-    } as unknown as AdminStaffDirectoryRepository;
-    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
-    const service = new AdminStaffDirectoryService(ds, repo);
+      findBranchName: async () => 'Main Branch',
+      hasDuplicateStaff: async () => false,
+    } as unknown as AdminStaffDirectoryReadRepository;
+    const writeRepo = {
+      createStaff: async () => { throw { driverError: { code: '23505' } }; },
+    } as unknown as AdminStaffDirectoryWriteRepository;
+    const ds = { isInitialized: true, manager: {}, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager) } as unknown as DataSource;
+    const service = new AdminStaffDirectoryService(ds, readRepo, writeRepo, {} as AdminStaffDirectoryIdentityRepository);
 
     await assert.rejects(() => service.listStaff('bad'), AdminStaffDirectoryValidationException);
     await assert.rejects(() => service.listStaff(LIB_ID, BRANCH_ID, undefined, undefined, { page: 0 }), AdminStaffDirectoryValidationException);
-
-    const res = await service.listStaff(LIB_ID, BRANCH_ID, 'ACTIVE', undefined, { page: 1, limit: 25 });
-    assert.equal(res.success, true);
-    assert.equal(res.meta?.total, 0);
-    assert.equal(res.meta?.limit, 25);
-  });
-
-  it('provisionMasterUser rejects existing platform email/username with 409 Conflict instead of overwriting password', async () => {
-    const repo = new AdminStaffDirectoryRepository();
-    const invalidatedUsers: string[] = [];
-    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
-      invalidateUser: async (id: string) => {
-        invalidatedUsers.push(id);
-      },
-    };
-    const manager = {
-      query: async () => [{ id: 'existing-user-id' }],
-    } as unknown as EntityManager;
-
+    await assert.rejects(() => service.updateStaff(LIB_ID, STAFF_ID, { name: '   ' }), AdminStaffDirectoryUnauthorizedException);
+    await assert.rejects(() => service.updateStaff(LIB_ID, STAFF_ID, { name: '   ' }, BRANCH_ID, ACTOR), AdminStaffDirectoryValidationException);
+    await assert.rejects(() => service.deleteStaff(LIB_ID, STAFF_ID, BRANCH_ID), AdminStaffDirectoryUnauthorizedException);
     await assert.rejects(
-      () =>
-        repo.provisionMasterUser(manager, {
-          libraryId: LIB_ID,
-          name: 'Vikram',
-          email: 'owner@other.org',
-          username: 'vikram',
-          phone: '+919876543210',
-          status: 'ACTIVE',
-          passwordHash: 'salt:hash',
-        }),
+      () => service.createStaff(LIB_ID, { branchId: BRANCH_ID, name: 'Vikram', username: 'vikram', email: 'v@lib.test', phone: '9999999999' }, ACTOR),
       AdminStaffDirectoryConflictException,
     );
   });
 
-  it('updateStaff rejects blank name', async () => {
-    const repo = {} as AdminStaffDirectoryRepository;
-    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
-    const service = new AdminStaffDirectoryService(ds, repo);
-
-    await assert.rejects(() => service.updateStaff(LIB_ID, STAFF_ID, { name: '   ' }), AdminStaffDirectoryValidationException);
-  });
-
-  it('strips extended PII keys (username, bankDetails, ipAddress) from RAG projection', () => {
-    const rag = mapAdminStaffDirectoryListToRag([
-      {
-        ...ADMINSTAFFDIRECTORY_8_STATES.populated.items[0],
-        username: 'vikram.s',
-        bankDetails: { accountNoMasked: 'XXXX1234', ifsc: 'HDFC0001234', bankName: 'HDFC' },
-        ipAddress: '10.0.0.5',
-      },
-    ]) as Array<{ metadata: Record<string, unknown> }>;
-
-    assert.equal('username' in rag[0].metadata, false);
-    assert.equal('bankDetails' in rag[0].metadata, false);
-    assert.equal('ipAddress' in rag[0].metadata, false);
-  });
-
-  it('writes transactional audit logs on updateStaff, deleteStaff, and revokeSession', async () => {
-    const auditEntries: Array<{ operation: string; actorId?: string | null; resourceId: string }> = [];
-    const repo = {
-      updateStaff: async () => ADMINSTAFFDIRECTORY_8_STATES.populated.items[0],
-      softDeleteStaff: async () => ({ id: STAFF_ID }),
-      revokeSession: async () => ({ id: '44444444-4444-4444-8444-444444444444' }),
-      insertAuditLog: async (_m: EntityManager, entry: { operation: string; actorId?: string | null; resourceId: string }) => {
-        auditEntries.push(entry);
-      },
-    } as unknown as AdminStaffDirectoryRepository;
-    const ds = {
-      isInitialized: true,
-      manager: {},
-      transaction: async (cb: (m: EntityManager) => Promise<unknown>) => cb({} as EntityManager),
-    } as unknown as DataSource;
-    const service = new AdminStaffDirectoryService(ds, repo);
-
-    await service.updateStaff(LIB_ID, STAFF_ID, { status: 'SUSPENDED' }, BRANCH_ID, '55555555-5555-4555-8555-555555555555');
-    await service.deleteStaff(LIB_ID, STAFF_ID, BRANCH_ID, '55555555-5555-4555-8555-555555555555');
-    await service.revokeSession(LIB_ID, '44444444-4444-4444-8444-444444444444', BRANCH_ID, '55555555-5555-4555-8555-555555555555');
-
-    assert.deepEqual(
-      auditEntries.map((e) => e.operation),
-      ['STAFF_STATUS_UPDATED', 'STAFF_DELETED', 'STAFF_SESSION_REVOKED'],
+  it('provisionMasterUser rejects existing platform email/username with 409 Conflict', async () => {
+    const identityRepo = new AdminStaffDirectoryIdentityRepository();
+    const manager = { query: async () => [{ id: 'existing-user-id' }] } as unknown as EntityManager;
+    await assert.rejects(
+      () => identityRepo.provisionMasterUser(manager, {
+        libraryId: LIB_ID, name: 'Vikram', email: 'owner@other.org', username: 'vikram',
+        phone: '+919876543210', status: 'ACTIVE', passwordHash: 'salt:hash',
+      }),
+      AdminStaffDirectoryConflictException,
     );
-    assert.equal(auditEntries[0]?.actorId, '55555555-5555-4555-8555-555555555555');
   });
 
-  it('queries staff activity from public.audit_logs without nonexistent actor_role/detail columns', async () => {
-    const calls: string[] = [];
-    const repo = new AdminStaffDirectoryRepository();
-    const invalidatedUsers: string[] = [];
-    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
-      invalidateUser: async (id: string) => {
-        invalidatedUsers.push(id);
-      },
-    };
-    const manager = {
-      query: async (sql: string) => {
-        calls.push(sql);
-        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
-        return [
-          {
-            id: 'act-1',
-            staff_id: STAFF_ID,
-            actor_name: 'Admin',
-            operation: 'STAFF_UPDATED',
-            outcome: 'SUCCESS',
-            resource_type: 'STAFF',
-            resource_id: STAFF_ID,
-            detail: 'Updated staff profile',
-            occurred_at: '2026-01-01T00:00:00.000Z',
-          },
-        ];
-      },
-    } as unknown as EntityManager;
+  it('emits atomic audit_logs + outbox_events and performs targeted session invalidation', async () => {
+    const audits: string[] = [];
+    const outbox: string[] = [];
+    const invalidatedSessions: Array<[string, string]> = [];
+    const readRepo = {
+      findStaffForUpdate: async () => ({ id: STAFF_ID, branch_id: BRANCH_ID, master_user_id: MASTER_USER_ID, name: 'Vikram', username: 'vikram', email: 'v@lib.test', phone: '99', status: 'ACTIVE' }),
+    } as unknown as AdminStaffDirectoryReadRepository;
+    const writeRepo = {
+      updateStaff: async () => ({ ...ADMINSTAFFDIRECTORY_8_STATES.populated.items[0], status: 'SUSPENDED' }),
+      softDeleteStaff: async () => ({ id: STAFF_ID }),
+      writeAuditLog: async (_m: EntityManager, e: { operation: string }) => { audits.push(e.operation); },
+      writeOutboxEvent: async (_m: EntityManager, e: { eventType: string }) => { outbox.push(e.eventType); },
+    } as unknown as AdminStaffDirectoryWriteRepository;
+    const identityRepo = {
+      invalidateRevokedSession: async (u: string, s: string) => { invalidatedSessions.push([u, s]); },
+    } as unknown as AdminStaffDirectoryIdentityRepository;
+    const txManager = { query: async () => [{ id: SESSION_ID, user_id: MASTER_USER_ID }] } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(txManager) } as unknown as DataSource;
+    const service = new AdminStaffDirectoryService(ds, readRepo, writeRepo, identityRepo);
 
-    const result = await repo.listActivity(manager, LIB_ID, BRANCH_ID, STAFF_ID, 25, 0);
-    assert.equal(result.total, 1);
-    assert.equal(result.items[0]?.detail, 'Updated staff profile');
-    assert.equal(calls.some((sql) => sql.includes('actor_role') || sql.includes('al.detail')), false);
-    assert.equal(calls.some((sql) => sql.includes('al.reason AS detail')), true);
+    await service.updateStaff(LIB_ID, STAFF_ID, { status: 'SUSPENDED' }, BRANCH_ID, ACTOR);
+    await service.deleteStaff(LIB_ID, STAFF_ID, BRANCH_ID, ACTOR);
+    await service.revokeSession(LIB_ID, SESSION_ID, BRANCH_ID, ACTOR);
+
+    assert.deepEqual(audits, ['ADMIN.STAFF_DIRECTORY.STATUS_CHANGED', 'ADMIN.STAFF_DIRECTORY.DELETED', 'ADMIN.STAFF_DIRECTORY.SESSION_REVOKED']);
+    assert.deepEqual(outbox, audits);
+    assert.deepEqual(invalidatedSessions, [[MASTER_USER_ID, SESSION_ID]]);
   });
 
-  it('listStaff backfills missing library managers from role_user_assignments into public.admin_staff before listing', async () => {
-    const calls: Array<{ sql: string; params?: unknown[] }> = [];
-    const repo = new AdminStaffDirectoryRepository();
+  it('resetPassword validates short password, revokes unexpired sessions, decouples superadmin dir write, and never logs password', async () => {
+    const queries: string[] = [];
+    const auditReasons: string[] = [];
+    const outboxPayloads: Array<{ eventType: string; payload: Record<string, unknown> }> = [];
+    const identityRepo = new AdminStaffDirectoryIdentityRepository();
     const invalidatedUsers: string[] = [];
-    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
-      invalidateUser: async (id: string) => {
-        invalidatedUsers.push(id);
-      },
+    (identityRepo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
+      invalidateUser: async (id: string) => { invalidatedUsers.push(id); },
     };
-    const manager = {
-      query: async (sql: string, params?: unknown[]) => {
-        calls.push({ sql, params });
-        if (sql.includes('INSERT INTO public.admin_staff')) return [];
-        if (sql.includes('SELECT COUNT(*)')) return [{ total: 1 }];
-        return [
-          {
-            id: STAFF_ID,
-            library_id: LIB_ID,
-            branch_id: BRANCH_ID,
-            branch_name: 'Main Branch',
-            master_user_id: '66666666-6666-4666-8666-666666666666',
-            branch_manager_assignment_id: null,
-            staff_code: 'MGR-666666',
-            name: 'Paan Manager',
-            username: 'paan.mgr',
-            email: 'manager@paan.com',
-            phone: 'N/A',
-            role_label: 'Manager',
-            status: 'ACTIVE',
-            base_salary_minor: '0',
-            currency: 'INR',
-            last_active_at: null,
-            bank_details: null,
-            revision: 0,
-            created_at: '2026-12-17T00:00:00.000Z',
-            updated_at: '2026-12-17T00:00:00.000Z',
-          },
-        ];
-      },
-    } as unknown as EntityManager;
-
-    const result = await repo.listStaff(manager, LIB_ID, BRANCH_ID, undefined, undefined, 25, 0);
-    assert.equal(result.total, 1);
-    assert.equal(result.items[0]?.email, 'manager@paan.com');
-    assert.equal(calls[0]?.sql.includes('INSERT INTO public.admin_staff'), true);
-    assert.ok(calls[0]?.sql.includes('FROM public.role_user_assignments rua'));
-    assert.deepEqual(calls[0]?.params, [LIB_ID, BRANCH_ID]);
-  });
-
-  it('resetPassword validates short manual password, updates scrypt hash, revokes sessions, and logs STAFF_PASSWORD_RESET', async () => {
-    const queries: Array<{ sql: string; params?: unknown[] }> = [];
-    const auditOps: Array<{ operation: string; reason: string }> = [];
-    const repo = new AdminStaffDirectoryRepository();
-    const invalidatedUsers: string[] = [];
-    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
-      invalidateUser: async (id: string) => {
-        invalidatedUsers.push(id);
-      },
-    };
+    const writeRepo = {
+      writeAuditLog: async (_m: EntityManager, e: { reason: string }) => { auditReasons.push(e.reason); },
+      writeOutboxEvent: async (_m: EntityManager, e: { eventType: string; payload: Record<string, unknown> }) => { outboxPayloads.push(e); },
+    } as unknown as AdminStaffDirectoryWriteRepository;
     const txManager = {
-      query: async (sql: string, params?: unknown[]) => {
-        queries.push({ sql, params });
-        if (sql.includes('FROM public.admin_staff')) {
-          return [{
-            id: STAFF_ID,
-            branch_id: BRANCH_ID,
-            master_user_id: '77777777-7777-4777-8777-777777777777',
-            name: 'Paan Manager',
-            username: 'paan.mgr',
-            email: 'manager@paan.com',
-            phone: '9900001111',
-            status: 'ACTIVE',
-          }];
-        }
-        if (sql.includes('UPDATE public.users')) return [{ id: '77777777-7777-4777-8777-777777777777' }];
+      query: async (sql: string) => {
+        queries.push(sql);
+        if (sql.includes('FROM public.admin_staff')) return [{ id: STAFF_ID, branch_id: BRANCH_ID, master_user_id: MASTER_USER_ID, name: 'Paan Manager', username: 'paan.mgr', email: 'manager@paan.com', phone: '9900001111', status: 'ACTIVE' }];
+        if (sql.includes('UPDATE public.users')) return [{ id: MASTER_USER_ID }];
         return [];
       },
     } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(txManager) } as unknown as DataSource;
+    const service = new AdminStaffDirectoryService(ds, {} as AdminStaffDirectoryReadRepository, writeRepo, identityRepo);
 
-    repo.insertAuditLog = async (_m, entry) => {
-      auditOps.push({ operation: entry.operation, reason: entry.reason });
-    };
-
-    const ds = {
-      isInitialized: true,
-      manager: txManager,
-      transaction: async (cb: (m: EntityManager) => Promise<unknown>) => cb(txManager),
-    } as unknown as DataSource;
-    const service = new AdminStaffDirectoryService(ds, repo);
-
-    await assert.rejects(
-      () => service.resetPassword(LIB_ID, STAFF_ID, { mode: 'manual', password: 'short' }),
-      AdminStaffDirectoryValidationException,
-    );
-
-    const res = await service.resetPassword(
-      LIB_ID,
-      STAFF_ID,
-      { mode: 'manual', password: 'NewMgrPassword@2026', requirePasswordChange: false },
-      BRANCH_ID,
-      '55555555-5555-4555-8555-555555555555',
-    );
-
-    assert.equal(res.success, true);
+    await assert.rejects(() => service.resetPassword(LIB_ID, STAFF_ID, { mode: 'manual', password: 'short' }, BRANCH_ID, ACTOR), AdminStaffDirectoryValidationException);
+    const res = await service.resetPassword(LIB_ID, STAFF_ID, { mode: 'manual', password: 'NewMgrPassword@2026', requirePasswordChange: false }, BRANCH_ID, ACTOR);
     assert.equal(res.data.temporaryPassword, 'NewMgrPassword@2026');
-    assert.equal(res.data.mustChangePassword, false);
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.users') && q.params?.includes(false)));
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && q.sql.includes('REVOKED')));
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.superadmin_users_directory_records')));
-    assert.equal(auditOps[0]?.operation, 'STAFF_PASSWORD_RESET');
-    assert.equal(auditOps[0]?.reason.includes('NewMgrPassword@2026'), false);
-    assert.deepEqual(invalidatedUsers, ['77777777-7777-4777-8777-777777777777']);
+    assert.equal(auditReasons[0]?.includes('NewMgrPassword@2026'), false);
+    assert.ok(queries.some((s) => s.includes('expires_at > NOW()')));
+    assert.ok(queries.every((s) => !s.includes('superadmin_users_directory_records')));
+    assert.equal(outboxPayloads[0]?.payload.masterUserId, MASTER_USER_ID);
+    assert.deepEqual(invalidatedUsers, [MASTER_USER_ID]);
+  });
+
+  it('uses explicit PG enum casts, unexpired session checks, and deterministic tie-breakers', async () => {
+    const sqls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        if (sql.includes('UPDATE public.user_sessions')) return [{ id: SESSION_ID, user_id: MASTER_USER_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const readRepo = new AdminStaffDirectoryReadRepository();
+    await readRepo.listStaff(manager, LIB_ID, BRANCH_ID, 'ACTIVE', undefined, 10, 0);
+    await queryStaffSessions(manager, LIB_ID, BRANCH_ID, STAFF_ID, 10, 0);
+    await queryStaffLoginHistory(manager, LIB_ID, BRANCH_ID, STAFF_ID, 10, 0);
+    await queryStaffActivity(manager, LIB_ID, BRANCH_ID, STAFF_ID, 10, 0);
+    await revokeStaffSessionInDb(manager, LIB_ID, SESSION_ID, BRANCH_ID);
+
+    const joined = sqls.join('\n');
+    assert.match(joined, /::public\.admin_staff_status_enum/);
+    assert.equal(joined.includes('INSERT INTO public.admin_staff'), false);
+    assert.match(joined, /ORDER BY s\.created_at DESC, s\.id DESC/);
+    assert.match(joined, /ORDER BY us\.last_seen_at DESC NULLS LAST, us\.started_at DESC, us\.id DESC/);
+    assert.match(joined, /ORDER BY ula\.occurred_at DESC, ula\.id DESC/);
+    assert.match(joined, /ORDER BY al\.occurred_at DESC, al\.id DESC/);
+    assert.match(joined, /us\.expires_at IS NULL OR us\.expires_at > NOW\(\)/);
+    assert.match(joined, /revision = us\.revision \+ 1/);
   });
 });

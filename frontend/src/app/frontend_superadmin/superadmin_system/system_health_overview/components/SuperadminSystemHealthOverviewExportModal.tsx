@@ -70,7 +70,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-card text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">

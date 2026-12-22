@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-communication-whatsapp-logs (Rule 117).
-// FLOW: AdminCommunicationWhatsappLogsCommandController | AdminCommunicationWhatsappLogsQueryController -> admin-communication-whatsapp-logs-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with strict PII & message redaction (Rule 117).
+// FLOW: AdminCommunicationWhatsappLogsQueryController -> rag.mapper.ts -> RAG output
 
 export interface AdminCommunicationWhatsappLogsRagDocument {
   readonly id: string;
@@ -10,7 +10,24 @@ export interface AdminCommunicationWhatsappLogsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
+  'recipientPhone',
+  'studentName',
+  'memberId',
+  'messageContent',
+  'recipient_phone',
+  'student_name',
+  'member_id',
+  'message_content',
 ]);
 
 export function mapAdminCommunicationWhatsappLogsToRag(item: unknown, index = 0): AdminCommunicationWhatsappLogsRagDocument {
@@ -19,17 +36,17 @@ export function mapAdminCommunicationWhatsappLogsToRag(item: unknown, index = 0)
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-communication-whatsapp-logs-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `admin-communication-whatsapp-logs-${String(index)}`;
   const title =
+    (typeof rec.messageType === 'string' && rec.messageType) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
     id;
   return {
     id,
     source: 'admin-communication-whatsapp-logs',
     title,
-    summary: 'admin-communication-whatsapp-logs record ' + title,
+    summary: `admin-communication-whatsapp-logs record ${title}`,
     metadata,
   };
 }

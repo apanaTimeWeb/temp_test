@@ -1,7 +1,7 @@
 import { ADMIN_FINANCE_PAYMENTS_API } from '@/app/frontend_admin/admin_finance/finance_payments/config/admin_finance_payments.url_config';
 import { AdminFinancePaymentsResponseSchema } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchema';
 import { apiFetch } from '@/lib/api';
-import { parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 
 const VALID_PAYMENT_MODES = new Set(['cash', 'upi', 'card', 'bank']);
@@ -16,7 +16,11 @@ function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
   const env = rawPayload as Record<string, unknown>;
   if (env.success === false) {
     const msg = typeof env.message === 'string' && env.message.trim().length > 0 ? env.message : 'Failed to load payment history.';
-    throw new Error(msg);
+    throw new ApiResponseError(msg, {
+      errorCode: typeof env.errorCode === 'string' ? env.errorCode : undefined,
+      statusCode: typeof env.statusCode === 'number' ? env.statusCode : undefined,
+      requestId: typeof env.requestId === 'string' ? env.requestId : undefined,
+    });
   }
   if (!Array.isArray(env.data)) return rawPayload;
   return {
@@ -63,4 +67,30 @@ export async function fetchAdminFinancePayments(params?: FetchAdminFinancePaymen
   const url = `${ADMIN_FINANCE_PAYMENTS_API.LIST}?${qs.toString()}`;
   const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizePaymentsEnvelope(payload), AdminFinancePaymentsResponseSchema);
+}
+
+export interface AdminFineWaiverItem {
+  id: string;
+  memberId: string;
+  memberName: string;
+  smartId: string | null;
+  branchName: string | null;
+  fineType: string;
+  amountMinor: string;
+  waivedMinor: string;
+  waiveReason: string | null;
+  status: string;
+  dueDate: string;
+  paidAt: string | null;
+}
+
+export async function fetchAdminFinesAndWaivers(branchId?: string): Promise<AdminFineWaiverItem[]> {
+  const qs = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') qs.set('branchId', branchId);
+  const query = qs.toString();
+  const url = `${ADMIN_FINANCE_PAYMENTS_API.FINES_WAIVERS}${query ? `?${query}` : ''}`;
+  const payload = await apiFetch<unknown>(url);
+  const env = payload as { success?: boolean; data?: unknown };
+  if (!env?.success || !Array.isArray(env.data)) return [];
+  return env.data as AdminFineWaiverItem[];
 }

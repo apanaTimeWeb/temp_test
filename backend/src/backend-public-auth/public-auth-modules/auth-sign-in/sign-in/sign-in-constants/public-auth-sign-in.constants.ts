@@ -37,6 +37,12 @@ export const PUBLIC_AUTH_ACCESS_TOKEN_TTL_MINUTES = 15;
 /** Refresh token & persistent session lifetime in days. */
 export const PUBLIC_AUTH_REFRESH_TOKEN_TTL_DAYS = 7;
 
+/** Local PostgreSQL statement timeout (ms) enforced inside sign-in/refresh/logout transactions (Rule 97). */
+export const PUBLIC_AUTH_SIGN_IN_TX_TIMEOUT_MS = 10_000;
+
+/** Canonical placeholder UUID for anonymous LOGIN_FAILED outbox aggregate_id (outbox_events has UUID NOT NULL, no FK). */
+export const PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID = '00000000-0000-0000-0000-000000000000';
+
 /** Machine-readable error codes (DOMAIN.ENTITY.REASON) and i18n keys for sign-in failures. */
 export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
   VALIDATION_FAILED: {
@@ -75,7 +81,7 @@ export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
     messageKey: 'errors.auth_sign_in.idempotencyConflict',
   },
   TRANSACTION_FAILED: {
-    error: 'INTERNAL_ERROR',
+    error: 'INTERNAL_SERVER_ERROR',
     errorCode: 'AUTH.SIGN_IN.TRANSACTION_FAILED',
     messageKey: 'errors.auth_sign_in.transactionFailed',
   },
@@ -101,10 +107,12 @@ export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
   },
 } as const;
 
-/** Domain events emitted by the sign-in sub-module (Rule 50). */
-export const PUBLIC_AUTH_SIGN_IN_EVENTS = {
-  SESSION_CREATED: 'AUTH.SIGN_IN.SESSION_CREATED',
-  LOGIN_FAILED: 'AUTH.SIGN_IN.LOGIN_FAILED',
-} as const;
-
+/** Canonical audit action names recorded in `public.audit_logs` (Rule 30). */
 export const PUBLIC_AUTH_SIGN_IN_AUDIT_ACTION = 'AUTH.SIGN_IN.SESSION_CREATED';
+
+export const PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS = {
+  SESSION_CREATED: 'AUTH.SIGN_IN.SESSION_CREATED',
+  SESSION_REFRESHED: 'AUTH.SIGN_IN.SESSION_REFRESHED',
+  SESSION_REVOKED: 'AUTH.SIGN_IN.SESSION_REVOKED',
+  REFRESH_TOKEN_REUSED: 'AUTH.SIGN_IN.REFRESH_TOKEN_REUSED',
+} as const;

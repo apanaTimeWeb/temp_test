@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import messages from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/locales/superadmin_libraries_overview_en.json';
@@ -25,10 +26,13 @@ vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/s
 
 describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => {
   it('opens library view details drawer on View button click and closes cleanly', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <SuperadminLibrariesOverviewPageClient />
-      </NextIntlClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SuperadminLibrariesOverviewPageClient />
+        </NextIntlClientProvider>
+      </QueryClientProvider>
     );
 
     // Initial state: no drawer open
@@ -60,10 +64,13 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
   });
 
   it('opens library edit drawer on Edit button click with form controls', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <SuperadminLibrariesOverviewPageClient />
-      </NextIntlClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SuperadminLibrariesOverviewPageClient />
+        </NextIntlClientProvider>
+      </QueryClientProvider>
     );
 
     // Click first Edit button (Edit2 icon)
@@ -82,10 +89,13 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
   });
 
   it('toggles library operating status and triggers success toast', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <SuperadminLibrariesOverviewPageClient />
-      </NextIntlClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SuperadminLibrariesOverviewPageClient />
+        </NextIntlClientProvider>
+      </QueryClientProvider>
     );
 
     // Find first toggle status button

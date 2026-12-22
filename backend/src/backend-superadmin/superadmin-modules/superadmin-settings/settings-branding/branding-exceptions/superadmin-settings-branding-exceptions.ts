@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Domain-typed HTTP exceptions for superadmin-settings-branding.
-// FLOW: services/repositories -> superadmin-settings-branding-exceptions.ts -> NestJS global exception filter
+// RESPONSIBILITY: Domain-typed HTTP exceptions with messageKey for superadmin-settings-branding.
+// FLOW: services/repositories -> superadmin-settings-branding-exceptions.ts -> CoreApiExceptionFilter
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -12,8 +13,9 @@ export class SuperadminSettingsBrandingForbiddenException extends ForbiddenExcep
   constructor(
     errorCode = 'SETTINGS.BRANDING.FORBIDDEN',
     message = 'Insufficient branding settings permissions.',
+    messageKey = 'errors.forbidden',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -21,8 +23,9 @@ export class SuperadminSettingsBrandingValidationException extends BadRequestExc
   constructor(
     errorCode = 'SETTINGS.BRANDING.VALIDATION_FAILED',
     message = 'Invalid branding settings payload.',
+    messageKey = 'errors.validation_failed',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -30,8 +33,19 @@ export class SuperadminSettingsBrandingNotFoundException extends NotFoundExcepti
   constructor(
     errorCode = 'SETTINGS.BRANDING.NOT_FOUND',
     message = 'Branding settings record was not found.',
+    messageKey = 'errors.not_found',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
+  }
+}
+
+export class SuperadminSettingsBrandingConflictException extends ConflictException {
+  constructor(
+    errorCode = 'SETTINGS.BRANDING.CONFLICT',
+    message = 'Branding settings record conflicts with an existing entry.',
+    messageKey = 'errors.conflict',
+  ) {
+    super({ errorCode, message, messageKey });
   }
 }
 
@@ -39,7 +53,8 @@ export class SuperadminSettingsBrandingInternalException extends InternalServerE
   constructor(
     errorCode = 'SETTINGS.BRANDING.INTERNAL_ERROR',
     message = 'Branding settings persistence query failed.',
+    messageKey = 'errors.internal_error',
   ) {
-    super({ errorCode, message });
+    super({ errorCode, message, messageKey });
   }
 }

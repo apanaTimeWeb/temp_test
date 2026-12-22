@@ -1,1 +1,10 @@
-{}
+{
+  "messages": {
+    "operationsListed": "Backup operations retrieved successfully.",
+    "schedulesListed": "Backup schedules retrieved successfully.",
+    "backupQueued": "Backup operation queued successfully.",
+    "scheduleCreated": "Backup schedule created successfully.",
+    "scheduleUpdated": "Backup schedule updated successfully.",
+    "scheduleToggled": "Backup schedule status updated successfully."
+  }
+}

@@ -1,12 +1,12 @@
 'use client';
 // RESPONSIBILITY: AdminAccountsExpensesFilterSection component owned by admin_accounting; responsibility folder: admin_accounts_expenses_sections.
 
-import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import type {
   AdminAccountsExpensesCategoryFilter,
   AdminAccountsExpensesFilterSectionProps,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
-import type { AdminExpenseTimeRange } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesExports';
+import type { AdminExpenseTimeRange } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesFilter';
 import { CheckCircle2, Clock, FileSpreadsheet, RotateCcw, Search, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -45,13 +45,15 @@ export function AdminAccountsExpensesFilterSection({
     <div className="space-y-3">
       {/* Status Filter Tabs */}
       {onStatusChange && (
-        <div className="flex border-b border-border overflow-x-auto gap-2">
+        <div role="tablist" aria-label={t('FILTER_CATEGORY')} className="flex border-b border-border overflow-x-auto gap-2">
           <button
             type="button"
+            role="tab"
+            aria-selected={statusFilter === 'all'}
             onClick={() => onStatusChange('all')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               statusFilter === 'all'
-                ? 'border-primary text-primary font-semibold'
+                ? 'border-primary text-primary-text font-semibold'
                 : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -59,15 +61,17 @@ export function AdminAccountsExpensesFilterSection({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={statusFilter === 'PENDING_APPROVAL'}
             onClick={() => onStatusChange('PENDING_APPROVAL')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               statusFilter === 'PENDING_APPROVAL'
-                ? 'border-primary text-primary font-semibold'
+                ? 'border-primary text-primary-text font-semibold'
                 : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-warning" />
+              <Clock className="h-3.5 w-3.5 text-warning-text" aria-hidden="true" />
               <span>{t('TABS_PENDING')}</span>
               {pendingCount > 0 && (
                 <span className="ml-1 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
@@ -78,29 +82,33 @@ export function AdminAccountsExpensesFilterSection({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={statusFilter === 'APPROVED'}
             onClick={() => onStatusChange('APPROVED')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               statusFilter === 'APPROVED'
-                ? 'border-primary text-primary font-semibold'
+                ? 'border-primary text-primary-text font-semibold'
                 : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
               <span>{t('TABS_APPROVED')}</span>
             </span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={statusFilter === 'REJECTED'}
             onClick={() => onStatusChange('REJECTED')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               statusFilter === 'REJECTED'
-                ? 'border-primary text-primary font-semibold'
+                ? 'border-primary text-primary-text font-semibold'
                 : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <XCircle className="h-3.5 w-3.5 text-danger-text" />
+              <XCircle className="h-3.5 w-3.5 text-danger-text" aria-hidden="true" />
               <span>{t('TABS_REJECTED')}</span>
             </span>
           </button>
@@ -115,7 +123,7 @@ export function AdminAccountsExpensesFilterSection({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 flex-1">
             {onSearchChange && (
-              <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px] sm:max-w-xs">
+              <div className="relative flex-1 min-w-0 w-full sm:min-w-48 sm:max-w-xs">
                 <label htmlFor="admin-expense-search" className="sr-only">
                   Search Expenses
                 </label>
@@ -126,7 +134,7 @@ export function AdminAccountsExpensesFilterSection({
                   placeholder="Search expense description, payee..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
+                  className="w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
                 />
               </div>
             )}
@@ -136,7 +144,7 @@ export function AdminAccountsExpensesFilterSection({
               </label>
               <select
                 id="expense-category-filter"
-                className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-40 text-sm"
+                className="min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-40 text-sm"
                 value={value}
                 onChange={(event) => onChange(event.target.value as AdminAccountsExpensesCategoryFilter)}
               >
@@ -158,7 +166,7 @@ export function AdminAccountsExpensesFilterSection({
                   <select
                     id="expense-timerange-filter"
                     aria-label="Filter expenses by date range"
-                    className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-36 text-sm"
+                    className="min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-36 text-sm"
                     value={timeRange}
                     onChange={(e) => onTimeRangeChange(e.target.value as AdminExpenseTimeRange)}
                   >
@@ -176,7 +184,7 @@ export function AdminAccountsExpensesFilterSection({
                         aria-label="Start date filter"
                         value={customStartDate}
                         onChange={(e) => onCustomStartDateChange?.(e.target.value)}
-                        className="min-h-11 rounded-md border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="min-h-11 rounded-md border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       />
                       <span className="text-xs text-text-secondary">to</span>
                       <input maxLength={100}
@@ -184,7 +192,7 @@ export function AdminAccountsExpensesFilterSection({
                         aria-label="End date filter"
                         value={customEndDate}
                         onChange={(e) => onCustomEndDateChange?.(e.target.value)}
-                        className="min-h-11 rounded-md border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="min-h-11 rounded-md border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       />
                     </div>
                   )}

@@ -2,13 +2,16 @@
 // RESPONSIBILITY: TanStack Query orchestration, debounced filtering, pagination & CSV export for security_audit_logs.
 // DATA FLOW: superadmin_security_audit_logs.api.ts -> useSuperadminSecurityAuditLogs -> SuperadminSecurityAuditLogsMain
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { fetchSecurityAuditLogs } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/api/superadmin_security_audit_logs.api';
 import { SUPERADMIN_SECURITY_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/api/superadmin_security_audit_logs.query_keys';
+import { readSecurityAuditLogsCacheScope } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/utils/SuperadminSecurityAuditLogsScope';
 
 export function useSuperadminSecurityAuditLogs() {
+  const t = useTranslations('SUPERADMIN_AUDIT_LOGS_COPY');
   const [operationInput, setOperationInputState] = useState('');
   const [actorIdInput, setActorIdInputState] = useState('');
   const [debouncedOperation, setDebouncedOperation] = useState('');
@@ -35,8 +38,10 @@ export function useSuperadminSecurityAuditLogs() {
     setPage(1);
   };
 
+  const cacheScope = useMemo(() => readSecurityAuditLogsCacheScope(), []);
+
   const query = useQuery({
-    queryKey: SUPERADMIN_SECURITY_AUDIT_LOGS_QUERY_KEYS.list({
+    queryKey: SUPERADMIN_SECURITY_AUDIT_LOGS_QUERY_KEYS.scopedList(cacheScope, {
       operation: debouncedOperation,
       actorId: debouncedActorId,
       page,
@@ -68,9 +73,7 @@ export function useSuperadminSecurityAuditLogs() {
 
   const handleExportCsv = async () => {
     if (total === 0 && items.length === 0) {
-      toast.info('No security audit logs available to export.', {
-        id: 'superadmin:security_audit_logs:export-empty',
-      });
+      toast.info(t('export_empty'), { id: 'superadmin:security_audit_logs:export-empty' });
       return;
     }
 
@@ -87,9 +90,7 @@ export function useSuperadminSecurityAuditLogs() {
             });
       const exportRows = exportResult.items.length > 0 ? exportResult.items : items;
       if (exportRows.length === 0) {
-        toast.info('No security audit logs available to export.', {
-          id: 'superadmin:security_audit_logs:export-empty',
-        });
+        toast.info(t('export_empty'), { id: 'superadmin:security_audit_logs:export-empty' });
         return;
       }
 
@@ -109,13 +110,9 @@ export function useSuperadminSecurityAuditLogs() {
       link.download = `security_audit_logs_${new Date().toISOString().split('T')[0]}.csv`;
       link.click();
       URL.revokeObjectURL(url);
-      toast.success(`Exported ${exportRows.length} security audit log(s).`, {
-        id: 'superadmin:security_audit_logs:export-success',
-      });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to export security audit logs.', {
-        id: 'superadmin:security_audit_logs:export-error',
-      });
+      toast.success(t('export_success', { count: exportRows.length }), { id: 'superadmin:security_audit_logs:export-success' });
+    } catch {
+      toast.error(t('export_error'), { id: 'superadmin:security_audit_logs:export-error' });
     } finally {
       setIsExporting(false);
     }
@@ -139,7 +136,7 @@ export function useSuperadminSecurityAuditLogs() {
     isLoading: query.isPending,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : null,
+    errorMessage: query.error ? 'AUDIT_LOGS_LOAD_ERROR' : null,
     refetch: query.refetch,
   };
 }

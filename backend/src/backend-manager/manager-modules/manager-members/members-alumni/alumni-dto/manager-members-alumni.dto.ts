@@ -1,23 +1,34 @@
-// RESPONSIBILITY: Validated DTOs for manager members alumni records.
-// FLOW: ManagerMembersAlumniCommandController | ManagerMembersAlumniQueryController | ManagerMembersAlumniRepository | ManagerMembersAlumniService -> ManagerMembersAlumniListQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG alumni records schema.
+// FLOW: controllers -> ValidationPipe -> DTO classes -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
+import { MANAGER_MEMBERS_ALUMNI_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
 export class ManagerMembersAlumniListQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ maxLength: 100 })
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ALUMNI_LIMITS.SEARCH_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_MEMBERS_ALUMNI_LIMITS.SEARCH_MAX)
   search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
@@ -27,55 +38,61 @@ export class ManagerMembersAlumniListQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerAlumniRecordDto {
-  @ApiProperty()
-  @IsUUID('4')
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
   memberId!: string;
 
   @ApiProperty()
   @IsDateString()
   leftDate!: string;
 
-  @ApiProperty({ maxLength: 64 })
+  @ApiProperty({ maxLength: MANAGER_MEMBERS_ALUMNI_LIMITS.DURATION_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '')
   @IsString()
   @IsNotEmpty()
-  @MaxLength(64)
+  @MaxLength(MANAGER_MEMBERS_ALUMNI_LIMITS.DURATION_MAX)
   duration!: string;
 
-  @ApiProperty({ maxLength: 120 })
+  @ApiProperty({ maxLength: MANAGER_MEMBERS_ALUMNI_LIMITS.EXAM_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '')
   @IsString()
   @IsNotEmpty()
-  @MaxLength(120)
+  @MaxLength(MANAGER_MEMBERS_ALUMNI_LIMITS.EXAM_MAX)
   exam!: string;
 
   @ApiProperty({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '')
   @IsString()
   @IsNotEmpty()
   @MaxLength(64)
   currentStatus!: string;
 
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ALUMNI_LIMITS.DESIGNATION_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_MEMBERS_ALUMNI_LIMITS.DESIGNATION_MAX)
   designation?: string;
 
-  @ApiPropertyOptional({ maxLength: 1000 })
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ALUMNI_LIMITS.TESTIMONIAL_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
-  @MaxLength(1000)
+  @MaxLength(MANAGER_MEMBERS_ALUMNI_LIMITS.TESTIMONIAL_MAX)
   testimonial?: string;
 
   @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()
   @IsString()
   @MaxLength(32)
   depositSettlementStatus?: string;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_MEMBERS_ALUMNI_LIMITS.MAX_DEPOSIT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_MEMBERS_ALUMNI_LIMITS.MAX_DEPOSIT_MINOR)
   depositAmountMinor?: number;
 }

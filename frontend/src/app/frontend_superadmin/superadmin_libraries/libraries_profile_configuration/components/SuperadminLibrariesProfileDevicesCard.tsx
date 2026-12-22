@@ -12,6 +12,7 @@ import {
 import type { LibraryProfileSessionSummary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 
 interface SuperadminLibrariesProfileDevicesCardProps {
+  tCopy: (key: string, values?: Record<string, string | number>) => string;
   mfaEnabled?: boolean;
   mfaMethod?: string | null;
   activeSessions?: ReadonlyArray<LibraryProfileSessionSummary>;
@@ -19,18 +20,20 @@ interface SuperadminLibrariesProfileDevicesCardProps {
 }
 
 export default function SuperadminLibrariesProfileDevicesCard({
+  tCopy,
   mfaEnabled,
   mfaMethod,
   activeSessions = [],
   isLoading = false,
 }: SuperadminLibrariesProfileDevicesCardProps) {
+  const methodLabel = mfaMethod || 'TOTP';
   const mfaBadgeText = isLoading
-    ? 'Checking'
+    ? tCopy('COPY.PROFILE_DEVICES_CHECKING')
     : mfaEnabled
-      ? 'Enrolled'
+      ? tCopy('COPY.PROFILE_DEVICES_ENROLLED')
       : mfaEnabled === false
-        ? 'Not Enrolled'
-        : 'Protected';
+        ? tCopy('COPY.PROFILE_MFA_NOT_ENROLLED')
+        : tCopy('COPY.PROFILE_DEVICES_PROTECTED');
 
   return (
     <Card>
@@ -38,15 +41,15 @@ export default function SuperadminLibrariesProfileDevicesCard({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-bg border border-border text-success-text shrink-0">
-              <Shield size={18} />
+              <Shield size={18} aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Two-Factor Authentication & Devices</CardTitle>
-              <CardDescription>Multi-factor authentication status and active database session records.</CardDescription>
+              <CardTitle>{tCopy('COPY.PROFILE_DEVICES_TITLE')}</CardTitle>
+              <CardDescription>{tCopy('COPY.PROFILE_DEVICES_DESC')}</CardDescription>
             </div>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text">
-            <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
             {mfaBadgeText}
           </span>
         </div>
@@ -55,35 +58,37 @@ export default function SuperadminLibrariesProfileDevicesCard({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex items-start gap-3.5 p-4 rounded-xl border border-border bg-surface">
             <div className="p-2.5 rounded-lg bg-primary-subtle text-primary-text shrink-0 mt-0.5">
-              <Smartphone size={18} />
+              <Smartphone size={18} aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <h4 className="text-sm font-semibold text-text-primary">
-                {mfaEnabled ? `Authenticator (${mfaMethod || 'TOTP'})` : 'Multi-Factor Enrollment'}
+                {mfaEnabled
+                  ? tCopy('COPY.PROFILE_DEVICES_MFA_TITLE', { method: methodLabel })
+                  : tCopy('COPY.PROFILE_DEVICES_MFA_ENROLL_TITLE')}
               </h4>
               <p className="text-xs text-text-secondary">
                 {isLoading
-                  ? 'Loading MFA enrollment state from identity records...'
+                  ? tCopy('COPY.PROFILE_DEVICES_MFA_LOADING')
                   : mfaEnabled
-                    ? `Active ${mfaMethod || 'TOTP'} verification enrolled for superadmin step-up authentication.`
-                    : 'No active MFA factor record found in user_mfa_enrollments for this account.'}
+                    ? tCopy('COPY.PROFILE_DEVICES_MFA_ACTIVE_DESC', { method: methodLabel })
+                    : tCopy('COPY.PROFILE_DEVICES_MFA_EMPTY_DESC')}
               </p>
               <span className="inline-block mt-1 text-xs font-medium text-success-text bg-success-bg px-2 py-0.5 rounded border border-border">
-                {mfaEnabled ? 'Primary 2FA Method' : 'Enrollment Recommended'}
+                {mfaEnabled ? tCopy('COPY.PROFILE_DEVICES_MFA_PRIMARY') : tCopy('COPY.PROFILE_DEVICES_MFA_RECOMMENDED')}
               </span>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5 p-4 rounded-xl border border-border bg-surface">
             <div className="p-2.5 rounded-lg bg-primary-subtle text-primary-text shrink-0 mt-0.5">
-              <Laptop size={18} />
+              <Laptop size={18} aria-hidden="true" />
             </div>
             <div className="space-y-1 min-w-0 flex-1">
               <h4 className="text-sm font-semibold text-text-primary">
-                Active Sessions ({activeSessions.length})
+                {tCopy('COPY.PROFILE_DEVICES_SESSIONS_TITLE', { count: activeSessions.length })}
               </h4>
               {isLoading ? (
-                <p className="text-xs text-text-secondary">Loading active session telemetry...</p>
+                <p className="text-xs text-text-secondary">{tCopy('COPY.PROFILE_DEVICES_SESSIONS_LOADING')}</p>
               ) : activeSessions.length > 0 ? (
                 <ul className="space-y-1.5 pt-1">
                   {activeSessions.map((session) => (
@@ -96,12 +101,12 @@ export default function SuperadminLibrariesProfileDevicesCard({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-text-secondary">
-                  Authenticated via verified JWT bearer session. No persistent session rows recorded yet.
-                </p>
+                <p className="text-xs text-text-secondary">{tCopy('COPY.PROFILE_DEVICES_SESSIONS_EMPTY')}</p>
               )}
               <span className="inline-block mt-1 text-xs font-medium text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-border">
-                {activeSessions.length > 0 ? 'Synced from Database' : 'JWT Bearer Session'}
+                {activeSessions.length > 0
+                  ? tCopy('COPY.PROFILE_DEVICES_SESSIONS_SYNCED')
+                  : tCopy('COPY.PROFILE_DEVICES_SESSIONS_JWT')}
               </span>
             </div>
           </div>

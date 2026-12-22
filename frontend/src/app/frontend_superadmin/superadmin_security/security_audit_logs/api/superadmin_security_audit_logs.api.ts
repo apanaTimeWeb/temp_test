@@ -2,7 +2,10 @@
 // FLOW: hooks -> superadmin_security_audit_logs.api.ts -> apiFetch -> Zod validation -> SuperadminSecurityAuditLogsController
 
 import { apiFetch } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  extractSecurityAuditLogsArray,
+  extractSecurityAuditLogsObject,
+} from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/utils/SuperadminSecurityAuditLogsEnvelope';
 import { SUPERADMIN_SECURITY_AUDIT_LOGS_API } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/config/superadmin_security_audit_logs.url_config';
 import { SecurityAuditLogsResponseSchema } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/schemas/SuperadminSecurityAuditLogsSchema';
 import type {
@@ -26,10 +29,10 @@ export async function fetchSecurityAuditLogs(
 
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (res && typeof res === 'object' && 'success' in res && !res.success) {
-    throw new Error(res.message || 'Failed to load security audit logs');
+    throw new Error('AUDIT_LOGS_LOAD_ERROR');
   }
 
-  const obj = extractSuperadminObject(res);
+  const obj = extractSecurityAuditLogsObject(res);
   if (obj && Array.isArray(obj.items)) {
     const parsed = SecurityAuditLogsResponseSchema.safeParse(obj);
     if (!parsed.success) {
@@ -42,7 +45,7 @@ export async function fetchSecurityAuditLogs(
     };
   }
 
-  const rawItems = extractSuperadminArray(res);
+  const rawItems = extractSecurityAuditLogsArray(res);
   if (!rawItems) {
     throw new Error('Unexpected security audit logs response shape');
   }

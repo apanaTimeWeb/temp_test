@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import { SuperadminIntegrationsOverviewPagination } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewPagination';
 // components/SuperadminIntegrationsOverviewLogsPanel.tsx
 // RESPONSIBILITY: Render searchable live integration logs and inspect HTTP request/response payloads.
 // DATA FLOW: Logs array -> SuperadminIntegrationsOverviewLogsPanel -> Inspector Modal.
@@ -100,13 +100,13 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
           <table className="w-full text-left text-xs">
             <thead className="bg-surface border-b border-border font-semibold text-text-secondary whitespace-nowrap">
               <tr>
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Provider</th>
-                <th className="px-4 py-3">Direction</th>
-                <th className="px-4 py-3">Method & Endpoint</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Latency</th>
-                <th className="px-4 py-3 text-right">Payload</th>
+                <th scope="col" className="px-4 py-3">Timestamp</th>
+                <th scope="col" className="px-4 py-3">Provider</th>
+                <th scope="col" className="px-4 py-3">Direction</th>
+                <th scope="col" className="px-4 py-3">Method & Endpoint</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Latency</th>
+                <th scope="col" className="px-4 py-3 text-right">Payload</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -170,7 +170,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
             </tbody>
           </table>
         </div>
-        <SuperadminTablePagination
+        <SuperadminIntegrationsOverviewPagination
           page={page}
           pageSize={pageSize}
           totalItems={filteredLogs.length}
@@ -183,14 +183,15 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
       {/* Payload Inspector Modal */}
       {selectedLog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+          className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="integration-log-inspector-title"
         >
           <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-150">
             <div className="flex items-start justify-between pb-3 border-b border-border">
               <div>
-                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
+                <h3 id="integration-log-inspector-title" className="text-sm font-bold text-text-primary flex items-center gap-2">
                   <Activity size={16} className="text-purple-text" />
                   Integration Log Payload Inspector
                 </h3>

@@ -1,23 +1,17 @@
 'use client';
-
+// RESPONSIBILITY: Renders accessible destination landmark links for the primary active Admin workspace modules.
+import type {
+  AdminDashboardDestinationItem,
+  AdminDashboardOverviewDestinationsProps,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import type { ElementType } from 'react';
 
-export interface AdminDashboardDestinationItem {
-  key: string;
-  Icon: ElementType;
-  href: string;
-}
+export type { AdminDashboardDestinationItem };
 
-interface AdminDashboardOverviewDestinationsProps {
-  destinations: readonly AdminDashboardDestinationItem[];
-  sectionLabel: string;
-  openLabel: string;
-  getTitle: (key: string) => string;
-  getUnavailable: (key: string) => string;
-}
-
+/**
+ * Preserves screen-reader-accessible canonical workspace links for overview navigation.
+ */
 export function AdminDashboardOverviewDestinations({
   destinations,
   sectionLabel,
@@ -30,13 +24,13 @@ export function AdminDashboardOverviewDestinations({
       {destinations.map(({ key, Icon, href }) => (
         <article key={key}>
           <div>
-            <Icon className="h-5 w-5" aria-hidden="true" />
+            <Icon size={18} strokeWidth={2} aria-hidden="true" />
             <h2>{getTitle(key)}</h2>
             <p>{getUnavailable(key)}</p>
           </div>
           <Link href={href}>
             <span>{openLabel}</span>
-            <ArrowRight size={14} />
+            <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
           </Link>
         </article>
       ))}

@@ -1,21 +1,50 @@
-// RESPONSIBILITY: Command controller for manager new member admission (Rule 48).
-// FLOW: HTTP request -> ManagerMembersNewAdmissionCommandController -> ManagerMembersNewAdmissionService -> response envelope
+// RESPONSIBILITY: Thin command controller for new member admission with verified actor, idempotency, and Swagger.
+// FLOW: HTTP POST -> ManagerMembersNewAdmissionCommandController -> ManagerMembersNewAdmissionService
 
-import { Body, Controller, HttpCode, HttpStatus, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import {
+  MAX_MEMBER_DOC_BYTES,
+  MAX_MEMBER_PHOTO_BYTES,
+  type UploadedAdmissionFileLike,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-upload.helper.js';
+
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
 import { MANAGER_NEW_ADMISSION_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
-import { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import {
+  CreateManagerNewAdmissionDto,
+  UploadMemberDocumentMetaDto,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import { ManagerMembersNewAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerNewAdmissionMemberDomain } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type { ManagerAdmissionActorContext } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerAdmissionActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Members - New Admission')
 @ApiBearerAuth()
@@ -30,11 +59,46 @@ export class ManagerMembersNewAdmissionCommandController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Admit a new member with seat/locker allocation, subscription, and initial payment' })
+  @ApiOperation({ summary: 'Admit a new member with seat/locker allocation, subscription, deposit, promise, and payment' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Member admitted envelope' })
   admitMember(
     @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerNewAdmissionDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNewAdmissionMemberDomain>> {
-    return this.service.admitMember(libraryId, dto);
+    return this.service.admitMember(libraryId, dto, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_PHOTO_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post(':memberId/photo')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Upload member avatar photo (PNG/JPG/WEBP, max 2 MB)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Photo metadata envelope' })
+  uploadMemberPhoto(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe()) memberId: string,
+    @UploadedFile() file: UploadedAdmissionFileLike | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ memberId: string; storageKey: string; mimeType: string; sizeBytes: number }>> {
+    return this.service.uploadMemberPhoto(libraryId, memberId, file, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_DOC_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post(':memberId/documents')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Upload member KYC document binary (PDF/PNG/JPG/WEBP, max 5 MB)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Document metadata envelope' })
+  uploadMemberDocument(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe()) memberId: string,
+    @UploadedFile() file: UploadedAdmissionFileLike | undefined,
+    @Body() body: UploadMemberDocumentMetaDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ memberId: string; document: Record<string, string | number> }>> {
+    return this.service.uploadMemberDocument(libraryId, memberId, file, body ?? {}, extractVerifiedActor(req));
   }
 }

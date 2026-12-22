@@ -1,6 +1,5 @@
 'use client';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerSettingsSecurityPasswordRules } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPasswordRules';
 import { changePasswordSchema } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecuritySchema';
 import {
@@ -9,6 +8,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Loader2,
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
@@ -197,7 +197,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           </div>
           {confirmPassword && (
             <div className="mt-1">
-              <span className={`text-micro font-medium inline-flex items-center gap-1 ${checks.matches ? 'text-success' : 'text-danger'}`}>
+              <span className={`text-xs font-medium inline-flex items-center gap-1 ${checks.matches ? 'text-success' : 'text-danger'}`}>
                 {checks.matches ? <><CheckCircle2 size={11} /> Passwords match</> : <><XCircle size={11} /> Passwords do not match</>}
               </span>
             </div>
@@ -210,7 +210,7 @@ export function ManagerSettingsSecurityPasswordForm() {
             disabled={isSubmitting}
             className="inline-flex items-center gap-2 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-on-primary motion-safe:transition-all cursor-pointer shadow-md"
           >
-            {isSubmitting ? <ButtonLoader icon="key-round" /> : <ShieldCheck size={14} />}
+            {isSubmitting ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <ShieldCheck size={14} />}
             {isSubmitting ? 'Updating...' : 'Update Password'}
           </button>
         </div>

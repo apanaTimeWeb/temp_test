@@ -1,1 +1,6 @@
-{}
+{
+  "INTEGRATION_ENTITLEMENTS.FORBIDDEN": "Insufficient integration entitlements permissions.",
+  "INTEGRATION_ENTITLEMENTS.VALIDATION_FAILED": "Invalid integration entitlement request.",
+  "INTEGRATION_ENTITLEMENTS.DUPLICATE_KEY": "Integration entitlement already exists.",
+  "INTEGRATION_ENTITLEMENTS.INTERNAL_ERROR": "Integration entitlements persistence failed."
+}

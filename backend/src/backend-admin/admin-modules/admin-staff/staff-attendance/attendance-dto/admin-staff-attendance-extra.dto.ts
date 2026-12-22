@@ -1,17 +1,16 @@
-// RESPONSIBILITY: Validated DTOs with Swagger metadata for staff attendance, roster & leave requests.
-// FLOW: controllers/services -> AdminStaffLeaveCreateDto
+// RESPONSIBILITY: Validated DTOs with Swagger metadata for staff leave requests and list queries.
+// FLOW: controllers -> service -> admin-staff-attendance-extra.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
-  ArrayNotEmpty,
-  IsArray,
   IsDateString,
   IsIn,
   IsInt,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -53,6 +52,7 @@ export class AdminStaffLeaveCreateDto {
   @ApiProperty({ example: 3 })
   @IsInt()
   @Min(1)
+  @Max(366)
   daysCount!: number;
 
   @ApiProperty({ example: 'Family function out of station' })
@@ -88,10 +88,10 @@ export class AdminStaffAttendanceListQueryDto extends PaginationQueryDto {
   @IsIn(ADMIN_STAFF_ATTENDANCE_STATUS_VALUES)
   status?: AdminStaffAttendanceStatus;
 
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  format?: 'rag';
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class AdminStaffRosterListQueryDto extends PaginationQueryDto {

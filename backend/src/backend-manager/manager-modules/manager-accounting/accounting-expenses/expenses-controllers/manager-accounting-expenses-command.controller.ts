@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Query & Command controllers for manager branch expenses (Rule 48).
-// FLOW: HTTP request -> ManagerAccountingExpensesCommandController -> ManagerAccountingExpensesService -> response envelope
+// RESPONSIBILITY: Command controller for manager branch expenses (Rules 0G, 9, 12, 48, 83, 103, 116).
+// FLOW: HTTP POST/DELETE -> ManagerAccountingExpensesCommandController -> Service -> ApiSuccess
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -15,7 +15,26 @@ import { CreateManagerExpenseDto } from '@/backend-manager/manager-modules/manag
 import { ManagerAccountingExpensesService } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-services/manager-accounting-expenses.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerTenantContext } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
+import type {
+  ManagerExpenseDeleteResult,
+  ManagerExpensesActorContext,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-types/manager-accounting-expenses.types.js';
+
+interface ManagerCommandRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { branchId?: string; actorId?: string; sub?: string; roles?: string[]; role?: string };
+}
+
+function extractVerifiedActor(req?: ManagerCommandRequest): ManagerExpensesActorContext {
+  return {
+    actorId: req?.tenantContext?.actorId ?? req?.user?.actorId ?? req?.user?.sub,
+    branchId: req?.tenantContext?.branchId ?? req?.user?.branchId,
+    roles: req?.tenantContext?.roles ?? req?.user?.roles ?? (req?.user?.role ? [req.user.role] : undefined),
+    actorRole: req?.tenantContext?.roles?.[0] ?? req?.user?.role ?? req?.user?.roles?.[0],
+  };
+}
 
 @ApiTags('Manager Accounting - Expenses')
 @ApiBearerAuth()
@@ -26,26 +45,41 @@ export class ManagerAccountingExpensesCommandController {
   constructor(private readonly service: ManagerAccountingExpensesService) {}
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a branch expense or petty cash voucher' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Expense persisted in PENDING_APPROVAL status' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error or invalid category/mode' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Active branch not found in authenticated library' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate expense or voucher conflict' })
   createExpense(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerCommandRequest,
     @Body() dto: CreateManagerExpenseDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain>> {
-    return this.service.createExpense(libraryId, dto);
+    return this.service.createExpense(libraryId, dto, extractVerifiedActor(req));
   }
 
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Optional UUIDv4 idempotency key (DELETE is naturally idempotent)' })
+  @ApiParam({ name: 'id', description: 'Expense UUID' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Soft delete a branch expense record' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense soft-deleted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Expense not found in tenant/branch scope' })
   deleteExpense(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
-    return this.service.deleteExpense(libraryId, id);
+    @Req() req: ManagerCommandRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<ApiSuccess<ManagerExpenseDeleteResult>> {
+    return this.service.deleteExpense(libraryId, id, extractVerifiedActor(req));
   }
 }

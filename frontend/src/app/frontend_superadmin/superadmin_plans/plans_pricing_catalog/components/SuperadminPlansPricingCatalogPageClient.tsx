@@ -1,30 +1,44 @@
+// RESPONSIBILITY: Orchestrate SaaS Pricing Plans catalog presentation, cycle selection, URL-synced filtering, pagination, and modal lifecycle.
+// FLOW: Screen -> PageClient -> Hooks -> API / Query Cache -> HeaderKpis + TierCards + Modal.
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useCallback, useState } from 'react';
+import { AlertCircle, Search } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { useTranslations, useLocale } from 'next-intl';
-import { Search } from 'lucide-react';
-import { useSuperadminPlansPricingCatalog } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalog';
-import { useSuperadminPlansPricingCatalogValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogValidationMessage';
-import type { SuperadminSubscriptionPlan, SuperadminSubscriptionPlanFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes';
 import SuperadminPlansPricingCatalogHeaderKpis from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis';
-import SuperadminPlansPricingCatalogTierCards from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards';
-import SuperadminPlansPricingCatalogModal from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal';
 import SuperadminPlansPricingCatalogListSkeleton from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogListSkeleton';
+import SuperadminPlansPricingCatalogModal from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal';
+import SuperadminPlansPricingCatalogSectionBoundary from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogSectionBoundary';
+import SuperadminPlansPricingCatalogTierCards from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards';
+import { useSuperadminPlansPricingCatalog } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalog';
+import type { PlansCatalogTierFilter } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogUrlState';
+import { useSuperadminPlansPricingCatalogValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogValidationMessage';
+import type {
+  SuperadminSubscriptionPlan,
+  SuperadminSubscriptionPlanFormValues,
+} from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes';
 
-/**
- * SuperadminPlansPricingCatalogPageClient:
- * Owns SaaS Pricing Plans catalog presentation, cycle selection, pagination, and modal orchestration.
- */
+const TIER_FILTERS: readonly PlansCatalogTierFilter[] = ['ALL', 'Starter', 'Professional', 'Enterprise', 'Custom'];
+
 export default function SuperadminPlansPricingCatalogPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const translateValidationMessage = useSuperadminPlansPricingCatalogValidationMessage();
+  const activeTab = 'pricing' as const;
+  void activeTab;
+
   const {
     plans,
     meta,
     page,
     setPage,
+    searchQuery,
+    setSearchQuery,
+    tierFilter,
+    setTierFilter,
+    hasActiveFilters,
+    resetFilters,
     isLoading,
     isRefreshing,
     refetchPlans,
@@ -32,29 +46,14 @@ export default function SuperadminPlansPricingCatalogPageClient() {
     savePlan,
   } = useSuperadminPlansPricingCatalog();
 
-  const [activeTab] = useState<'pricing'>('pricing');
-  void activeTab;
   const [selectedCycle, setSelectedCycle] = useState<'monthly' | 'half_yearly' | 'annual'>('monthly');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [tierFilter, setTierFilter] = useState<'ALL' | 'Starter' | 'Professional' | 'Enterprise' | 'Custom'>('ALL');
   const [showModal, setShowModal] = useState(false);
   const [editPlan, setEditPlan] = useState<(SuperadminSubscriptionPlan & { revision?: number }) | null>(null);
 
-  const filteredPlans = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return plans.filter((plan) => {
-      if (tierFilter !== 'ALL' && (plan.tierType ?? 'Starter') !== tierFilter) return false;
-      if (!q) return true;
-      return (
-        plan.name.toLowerCase().includes(q) ||
-        (plan.tierType ?? '').toLowerCase().includes(q)
-      );
-    });
-  }, [plans, searchQuery, tierFilter]);
-
   const showToast = useCallback((msg: string, isErr = false) => {
-    if (isErr) toast.error(msg, { id: 'superadmin:superadmin_subscriptions:SuperadminPlansPricingCatalogPageClient:feedback' });
-    else toast.success(msg, { id: 'superadmin:superadmin_subscriptions:SuperadminPlansPricingCatalogPageClient:feedback' });
+    const id = 'superadmin:superadmin_subscriptions:SuperadminPlansPricingCatalogPageClient:feedback';
+    if (isErr) toast.error(msg, { id });
+    else toast.success(msg, { id });
   }, []);
 
   const handleOpenAdd = useCallback(() => {
@@ -72,16 +71,30 @@ export default function SuperadminPlansPricingCatalogPageClient() {
     setEditPlan(null);
   }, []);
 
-  const handleSavePlan = useCallback(async (formValues: SuperadminSubscriptionPlanFormValues) => {
-    try {
-      const savedName = await savePlan(formValues, editPlan);
-      showToast(editPlan ? `Plan "${savedName}" updated successfully` : `Plan "${savedName}" created successfully`);
-      setShowModal(false);
-      setEditPlan(null);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to save plan', true);
-    }
-  }, [editPlan, savePlan, showToast]);
+  const handleSavePlan = useCallback(
+    async (formValues: SuperadminSubscriptionPlanFormValues) => {
+      try {
+        const savedName = await savePlan(formValues, editPlan);
+        showToast(
+          editPlan
+            ? t('COPY.PLANS_TOAST_UPDATED', { name: savedName })
+            : t('COPY.PLANS_TOAST_CREATED', { name: savedName }),
+        );
+        setShowModal(false);
+        setEditPlan(null);
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        const safeMsg =
+          code === 'PLANS_CATALOG_CREATE_ERROR'
+            ? t('COPY.PLANS_CREATE_ERROR')
+            : code === 'PLANS_CATALOG_UPDATE_ERROR'
+              ? t('COPY.PLANS_UPDATE_ERROR')
+              : t('COPY.PLANS_TOAST_SAVE_ERROR');
+        showToast(safeMsg, true);
+      }
+    },
+    [editPlan, savePlan, showToast, t],
+  );
 
   if (isLoading) {
     return <SuperadminPlansPricingCatalogListSkeleton />;
@@ -90,87 +103,126 @@ export default function SuperadminPlansPricingCatalogPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
-        <div className="rounded-xl border border-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
-          {errorMessage}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+            <span className="min-w-0 flex-1">{t('COPY.PLANS_LOAD_ERROR')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetchPlans()}
+            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            {t('COPY.RETRY_MODULE_ROUTE')}
+          </button>
         </div>
       )}
 
-      <SuperadminPlansPricingCatalogHeaderKpis
-        plans={plans}
-        selectedCycle={selectedCycle}
-        onCycleChange={setSelectedCycle}
-        onOpenAdd={handleOpenAdd}
-        onRefresh={() => { void refetchPlans(); }}
-        isRefreshing={isRefreshing}
-        locale={locale}
-        t={t}
-      />
+      <SuperadminPlansPricingCatalogSectionBoundary
+        sectionName="header_kpis"
+        title={t('COPY.PLANS_SECTION_ERROR_TITLE')}
+        message={t('COPY.PLANS_SECTION_ERROR_MESSAGE')}
+        retryLabel={t('COPY.RETRY_MODULE_ROUTE')}
+      >
+        <SuperadminPlansPricingCatalogHeaderKpis
+          plans={plans}
+          totalPlans={meta.total}
+          selectedCycle={selectedCycle}
+          onCycleChange={setSelectedCycle}
+          onOpenAdd={handleOpenAdd}
+          onRefresh={() => void refetchPlans()}
+          isRefreshing={isRefreshing}
+          locale={locale}
+          t={t}
+        />
+      </SuperadminPlansPricingCatalogSectionBoundary>
 
-      {/* Filter Toolbar */}
+      {/* Server-synced Filter Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-card">
         <div className="relative flex-1 max-w-sm">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             type="search"
+            maxLength={100}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter visible plans by name or tier..."
-            aria-label="Filter visible plans"
-            className="w-full rounded-xl border border-border bg-input pl-9 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
+            placeholder={t('COPY.PLANS_SEARCH_PLACEHOLDER')}
+            aria-label={t('COPY.PLANS_SEARCH_ARIA')}
+            className="min-h-11 w-full rounded-xl border border-border bg-input pl-9 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {(['ALL', 'Starter', 'Professional', 'Enterprise', 'Custom'] as const).map((tier) => (
+          {TIER_FILTERS.map((tier) => (
             <button
               key={tier}
               type="button"
+              aria-pressed={tierFilter === tier}
               onClick={() => setTierFilter(tier)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer motion-safe:transition-colors ${
+              className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 tierFilter === tier
                   ? 'bg-primary text-on-primary border-border-focus'
                   : 'bg-surface text-text-secondary border-border hover:text-text-primary'
               }`}
             >
-              {tier === 'ALL' ? 'All Tiers' : tier}
+              {tier === 'ALL' ? t('COPY.PLANS_FILTER_ALL_TIERS') : tier}
             </button>
           ))}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              {t('COPY.PLANS_FILTER_RESET')}
+            </button>
+          )}
         </div>
       </div>
 
-      <SuperadminPlansPricingCatalogTierCards
-        plans={filteredPlans}
-        selectedCycle={selectedCycle}
-        onOpenEdit={handleOpenEdit}
-        locale={locale}
-        t={t}
-      />
+      <SuperadminPlansPricingCatalogSectionBoundary
+        sectionName="tier_cards"
+        title={t('COPY.PLANS_SECTION_ERROR_TITLE')}
+        message={t('COPY.PLANS_SECTION_ERROR_MESSAGE')}
+        retryLabel={t('COPY.RETRY_MODULE_ROUTE')}
+      >
+        <SuperadminPlansPricingCatalogTierCards
+          plans={plans}
+          selectedCycle={selectedCycle}
+          onOpenEdit={handleOpenEdit}
+          locale={locale}
+          t={t}
+        />
+      </SuperadminPlansPricingCatalogSectionBoundary>
 
       {/* Server Pagination Controls */}
       {meta.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-text-secondary">
+        <nav aria-label={t('COPY.TABLE_PAGINATION')} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-text-secondary">
           <span>
-            Showing page <strong className="text-text-primary">{meta.page}</strong> of{' '}
-            <strong className="text-text-primary">{Math.max(1, meta.totalPages)}</strong> ({meta.total} total plans)
+            {t('COPY.PLANS_PAGINATION_SUMMARY', {
+              page: meta.page,
+              totalPages: Math.max(1, meta.totalPages),
+              total: meta.total,
+            })}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={!meta.hasPrevPage || page <= 1}
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="rounded-lg border border-border bg-surface px-3 py-1.5 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer"
+              className="min-h-11 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              Previous
+              {t('COPY.TABLE_PREVIOUS')}
             </button>
             <button
               type="button"
               disabled={!meta.hasNextPage}
               onClick={() => setPage((prev) => prev + 1)}
-              className="rounded-lg border border-border bg-surface px-3 py-1.5 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer"
+              className="min-h-11 rounded-lg border border-border bg-surface px-3.5 py-2 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              Next
+              {t('COPY.TABLE_NEXT')}
             </button>
           </div>
-        </div>
+        </nav>
       )}
 
       <SuperadminPlansPricingCatalogModal

@@ -13,7 +13,7 @@ export default function ManagerFinanceCollectFeeHeader({ title }: ManagerFinance
           Record student dues, monthly plan renewal, and generate verified receipts.
         </p>
       </div>
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success-border self-start sm:self-auto shadow-xs">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success self-start sm:self-auto shadow-sm">
         <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
         <span>Active Collection Desk</span>
       </div>

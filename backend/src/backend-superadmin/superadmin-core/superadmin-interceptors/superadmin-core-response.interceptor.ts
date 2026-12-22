@@ -15,12 +15,20 @@ export interface SuperadminApiEnvelope<T> {
 @Injectable()
 export class SuperadminResponseInterceptor<T> implements NestInterceptor<T, SuperadminApiEnvelope<T> | T> {
   intercept(context: ExecutionContext, next: CallHandler<T>): Observable<SuperadminApiEnvelope<T> | T> {
-    const request = context.switchToHttp().getRequest<{ query?: Record<string, unknown> }>();
+    const http = context.switchToHttp();
+    const request = http.getRequest<{ query?: Record<string, unknown> }>();
+    const response = http.getResponse<{ setHeader?: (name: string, value: string) => void }>();
     const isRag = request?.query?.format === 'rag';
 
     return next.handle().pipe(
       map((payload) => {
-        if (isRag || payload === undefined || payload === null) {
+        if (isRag) {
+          if (typeof payload === 'string' && typeof response?.setHeader === 'function') {
+            response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+          }
+          return payload;
+        }
+        if (payload === undefined || payload === null) {
           return payload;
         }
         if (typeof payload === 'object' && 'success' in (payload as Record<string, unknown>)) {

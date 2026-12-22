@@ -8,7 +8,9 @@ export const ALL_HREFS = ADMIN_SIDEBAR_NAV.filter(
 
 export function normalizePath(p: string | null | undefined): string {
   if (!p) return '';
-  return p.replace(/^\/frontend_admin(\/|$)/, '/admin$1').split('?')[0].split('#')[0].replace(/\/$/, '');
+  const withoutQuery = p.replace(/^\/frontend_admin(\/|$)/, '/admin$1').split('?')[0] ?? '';
+  const withoutHash = withoutQuery.split('#')[0] ?? '';
+  return withoutHash.replace(/\/$/, '');
 }
 
 export function isSubmoduleActive(currentPath: string, subHref: string): boolean {

@@ -51,7 +51,7 @@ export function exportSystemHealthJSON(
 }
 
 const escapeCsvCell = (v: unknown) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function exportSystemHealthCSV(serviceNodes: SystemHealthServiceExportNode[]): void {
   const headers = ['ID', 'Service Name', 'Category', 'Cluster Node', 'Latency', 'CPU %', 'Memory Allocation', 'Status', 'Uptime'];
@@ -98,7 +98,7 @@ export function printSystemHealthReport(telemetryData: SystemHealthTelemetryData
     </style></head><body>
       <div class="header"><div><div class="title">System Health & Telemetry</div><div>Date: ${escapeHtml(dateStr)}</div></div></div>
       <div class="kpi-strip"><div class="kpi-chip">Uptime: ${escapeHtml(telemetryData.uptime)}</div><div class="kpi-chip">Avg Latency: ${escapeHtml(telemetryData.latency)}</div><div class="kpi-chip">Nodes: ${serviceNodes.length}</div></div>
-      <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Node</th><th>Latency</th><th>CPU</th><th>Memory</th><th>Status</th><th>Uptime</th></tr></thead>
+      <table><thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Node</th><th scope="col">Latency</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">Status</th><th scope="col">Uptime</th></tr></thead>
       <tbody>${serviceNodes.map((s) => `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.category)}</td><td>${escapeHtml(s.node)}</td><td>${escapeHtml(s.latency)}</td><td>${escapeHtml(s.cpu)}%</td><td>${escapeHtml(s.memory)}</td><td>${escapeHtml(s.status)}</td><td>${escapeHtml(s.uptime)}</td></tr>`).join('')}</tbody></table>
     </body></html>`;
 

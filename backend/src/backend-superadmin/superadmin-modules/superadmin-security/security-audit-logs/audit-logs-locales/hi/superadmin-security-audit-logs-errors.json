@@ -1,6 +1,10 @@
 {
-  "SECURITY.AUDIT_LOGS.FORBIDDEN": "आपको सुरक्षा ऑडिट लॉग देखने की अनुमति नहीं है।",
-  "SECURITY.AUDIT_LOGS.VALIDATION_FAILED": "सुरक्षा ऑडिट लॉग क्वेरी पैरामीटर अमान्य हैं।",
-  "SECURITY.AUDIT_LOGS.DATASOURCE_UNAVAILABLE": "सुरक्षा ऑडिट लॉग डेटाबेस कनेक्शन उपलब्ध नहीं है।",
-  "SECURITY.AUDIT_LOGS.QUERY_FAILED": "सुरक्षा ऑडिट लॉग क्वेरी करने में विफल रहा।"
+  "SECURITY.AUDIT_LOGS.FORBIDDEN": "Aapko security audit logs dekhne ki anumati nahi hai.",
+  "SECURITY.AUDIT_LOGS.VALIDATION_FAILED": "Security audit logs query parameters galat hain.",
+  "SECURITY.AUDIT_LOGS.DATASOURCE_UNAVAILABLE": "Security audit logs database connection uplabdh nahi hai.",
+  "SECURITY.AUDIT_LOGS.QUERY_FAILED": "Security audit logs query fail ho gayi.",
+  "errors.forbidden": "Aapko security audit logs dekhne ki anumati nahi hai.",
+  "errors.validationFailed": "Security audit logs query parameters galat hain.",
+  "errors.datasourceUnavailable": "Security audit logs database connection uplabdh nahi hai.",
+  "errors.queryFailed": "Security audit logs query fail ho gayi."
 }

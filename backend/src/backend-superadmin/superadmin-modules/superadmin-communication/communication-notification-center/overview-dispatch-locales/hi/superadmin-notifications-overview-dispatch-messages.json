@@ -1,1 +1,7 @@
-{}
+{
+  "messages": {
+    "dispatched": "Notification safaltapoorvak dispatch ho gaya.",
+    "retried": "Notification dispatch dobara bheja gaya.",
+    "listed": "Notification dispatches load ho gaye."
+  }
+}

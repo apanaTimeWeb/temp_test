@@ -2,6 +2,7 @@
 
 import type { ManagerFinanceAutoSuspendConfig as Config } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { Ban, RotateCcw, Settings, UserCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerFinanceAutoSuspendKpiGridProps {
   config: Config;
@@ -14,33 +15,35 @@ interface ManagerFinanceAutoSuspendKpiGridProps {
 }
 
 export default function ManagerFinanceAutoSuspendKpiGrid({ config, labels }: ManagerFinanceAutoSuspendKpiGridProps) {
+  const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
+
   const kpiCards = [
     {
       label: labels.daysBeforeSuspend,
-      value: `${config?.daysBeforeSuspend} Days`,
+      value: tManagerUi('kpi_days_value', { count: config?.daysBeforeSuspend ?? 0 }),
       icon: Settings,
-      chip: 'Policy Threshold',
+      chip: tManagerUi('kpi_chip_threshold'),
       variant: 'sky' as const,
     },
     {
       label: labels.currentlySuspended,
-      value: `${config?.currentlySuspended ?? 0} Students`,
+      value: tManagerUi('kpi_students_value', { count: config?.currentlySuspended ?? 0 }),
       icon: Ban,
-      chip: 'Active Suspensions',
+      chip: tManagerUi('kpi_chip_active_suspensions'),
       variant: 'rose' as const,
     },
     {
       label: labels.autoRestoredMonth,
-      value: `${config?.autoRestoredThisMonth ?? 0} Restored`,
+      value: tManagerUi('kpi_restored_value', { count: config?.autoRestoredThisMonth ?? 0 }),
       icon: RotateCcw,
-      chip: 'Auto-Settled',
+      chip: tManagerUi('kpi_chip_auto_settled'),
       variant: 'emerald' as const,
     },
     {
       label: labels.manualRestores,
-      value: `${config?.manualRestores ?? 0} Overrides`,
+      value: tManagerUi('kpi_overrides_value', { count: config?.manualRestores ?? 0 }),
       icon: UserCheck,
-      chip: 'Manager Action',
+      chip: tManagerUi('kpi_chip_manager_action'),
       variant: 'purple' as const,
     },
   ];
@@ -61,10 +64,10 @@ export default function ManagerFinanceAutoSuspendKpiGrid({ config, labels }: Man
           </svg>
           <div className="relative z-10">
             <div className="flex justify-between items-start mb-3">
-              <div className="fin-autosuspend-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-xs">
-                <Icon size={18} />
+              <div className="fin-autosuspend-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-sm">
+                <Icon size={18} aria-hidden="true" />
               </div>
-              <span className="fin-autosuspend-kpi-chip text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
+              <span className="fin-autosuspend-kpi-chip text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
                 {chip}
               </span>
             </div>

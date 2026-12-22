@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "SESSION_LOAD_ERROR": "सक्रिय सत्र लोड करने में विफल। कृपया पुनः प्रयास करें।",
+      "SESSION_REVOKE_ERROR": "सत्र {id} समाप्त करने में विफल। कृपया पुनः प्रयास करें।",
+      "SESSION_REVOKE_SUCCESS": "सत्र {id} समाप्त कर दिया गया।",
+      "SESSION_REVOKE_ALL_ERROR": "सभी सक्रिय सत्र समाप्त करने में विफल। कृपया पुनः प्रयास करें।",
+      "SESSION_REVOKE_ALL_SUCCESS": "{count} सक्रिय सत्र समाप्त कर दिए गए।",
+      "SESSION_CONFIRM_REVOKE": "क्या {label} के सक्रिय सत्र को समाप्त करें?",
+      "SESSION_CONFIRM_REVOKE_LABEL": "फ़ोर्स लॉगआउट",
+      "SESSION_CONFIRM_REVOKE_ALL": "प्लेटफ़ॉर्म के सभी {count} सक्रिय सत्र समाप्त करें? हर लॉग-इन एडमिन और स्टाफ़ सत्र को फिर से प्रमाणीकरण करना होगा।",
+      "SESSION_CONFIRM_REVOKE_ALL_LABEL": "सभी सत्र समाप्त करें"
     }
   }
 }

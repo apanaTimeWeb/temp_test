@@ -537,7 +537,17 @@
       "BACK_TO_DASHBOARD": "डैशबोर्ड पर वापस जाएँ",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "LIBCFG_LOAD_ERROR": "लाइब्रेरी कॉन्फ़िगरेशन लोड नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+      "LIBCFG_SAVED_DB": "लाइब्रेरी कॉन्फ़िगरेशन सेटिंग्स डेटाबेस में सहेजी गईं।",
+      "LIBCFG_SAVE_SUCCESS": "लाइब्रेरी कॉन्फ़िगरेशन सहेजा गया।",
+      "LIBCFG_SAVE_ERROR": "लाइब्रेरी कॉन्फ़िगरेशन सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।",
+      "LIBCFG_CONNECTION_OK": "सूचना कनेक्शन सत्यापित हुआ।",
+      "LIBCFG_CONNECTION_ERROR": "कनेक्शन जाँच विफल रही। कृपया पुनः प्रयास करें।",
+      "LIBCFG_SAVING_LABEL": "सहेजा जा रहा है...",
+      "LIBCFG_REFRESH_LABEL": "रिफ़्रेश करें",
+      "LIBCFG_REFRESHING_LABEL": "रिफ़्रेश हो रहा है...",
+      "LIBCFG_RETRY_LABEL": "पुनः प्रयास करें"
     }
   },
   "SUPERADMIN_SETTINGS": {

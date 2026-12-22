@@ -1,6 +1,6 @@
 'use client';
 
-import { SHIFT_TABS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
+import type { SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { Armchair, ArrowLeftRight, Download, LayoutGrid, List, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -11,6 +11,8 @@ export interface ManagerSeatsMatrixToolbarProps {
   onSearchChange: (value: string) => void;
   activeTab: string;
   onTabChange: (tab: string) => void;
+  shiftOptions?: SeatMatrixBranchShift[];
+  zoneOptions?: string[];
   statusFilter: string;
   onStatusChange: (status: string) => void;
   genderFilter: 'all' | 'Male' | 'Female';
@@ -32,6 +34,8 @@ export function ManagerSeatsMatrixToolbar({
   onSearchChange,
   activeTab,
   onTabChange,
+  shiftOptions = [],
+  zoneOptions = [],
   statusFilter,
   onStatusChange,
   genderFilter,
@@ -138,16 +142,25 @@ export function ManagerSeatsMatrixToolbar({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center p-1 rounded-xl bg-surface border border-border overflow-x-auto max-w-full h-9 shrink-0">
-            {SHIFT_TABS.map(({ value, labelKey }) => (
+            <button
+              type="button"
+              onClick={() => onTabChange('All')}
+              className={`px-2.5 py-1 text-xs font-semibold rounded-lg motion-safe:transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'All' ? 'bg-card text-text-primary font-bold shadow-sm' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {tManagerUi('shift_tab_all')}
+            </button>
+            {shiftOptions.map((sh) => (
               <button
                 type="button"
-                key={value}
-                onClick={() => onTabChange(value)}
+                key={sh.id}
+                onClick={() => onTabChange(sh.name)}
                 className={`px-2.5 py-1 text-xs font-semibold rounded-lg motion-safe:transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === value ? 'bg-card text-text-primary font-bold shadow-sm' : 'text-text-secondary hover:text-text-primary'
+                  activeTab.toLowerCase() === sh.name.toLowerCase() ? 'bg-card text-text-primary font-bold shadow-sm' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                {tManagerUi(labelKey)}
+                {sh.name}
               </button>
             ))}
           </div>
@@ -184,10 +197,9 @@ export function ManagerSeatsMatrixToolbar({
             className="bg-surface text-text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
           >
             <option value="all">🏛️ All Zones / Halls</option>
-            <option value="AC Hall A">❄️ AC Hall A</option>
-            <option value="AC Hall B">❄️ AC Hall B</option>
-            <option value="Silent Zone">🤫 Silent Zone</option>
-            <option value="Girls Cabin">👩 Girls Cabin</option>
+            {zoneOptions.map((zone) => (
+              <option key={zone} value={zone}>{zone}</option>
+            ))}
           </select>
 
           {isFiltered && (

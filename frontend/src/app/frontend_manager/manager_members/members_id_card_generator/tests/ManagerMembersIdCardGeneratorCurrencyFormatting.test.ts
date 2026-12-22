@@ -1,4 +1,10 @@
-import { formatManagerIdCardGeneratorCurrency,fromManagerIdCardGeneratorMinorUnits,toManagerIdCardGeneratorMinorUnits } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
+import {
+  formatIdCardLocalIsoDate,
+  formatManagerIdCardGeneratorCurrency,
+  fromManagerIdCardGeneratorMinorUnits,
+  resolveIdCardErrorKey,
+  toManagerIdCardGeneratorMinorUnits,
+} from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { describe,expect,it } from 'vitest';
 
 describe('ManagerMembersIdCardGeneratorCurrencyFormatting', () => {
@@ -23,5 +29,16 @@ describe('ManagerMembersIdCardGeneratorCurrencyFormatting', () => {
     expect(toManagerIdCardGeneratorMinorUnits(1500, 'JPY', 'ja-JP')).toBe(1500);
     expect(formatManagerIdCardGeneratorCurrency(1234, 'KWD', 'en-US')).toContain('1.234');
     expect(toManagerIdCardGeneratorMinorUnits(1.234, 'KWD', 'en-US')).toBe(1234);
+  });
+
+  it('formats local ISO dates and maps backend status/error codes to localized keys', () => {
+    expect(formatIdCardLocalIsoDate(new Date(2026, 11, 21, 0, 30))).toBe('2026-12-21');
+    expect(resolveIdCardErrorKey(401)).toBe('UNAUTHORIZED');
+    expect(resolveIdCardErrorKey(403, 'MANAGER.ID_CARD.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveIdCardErrorKey(404, 'MANAGER.ID_CARD.NOT_FOUND')).toBe('NOT_FOUND');
+    expect(resolveIdCardErrorKey(409, 'MANAGER.ID_CARD.CONFLICT')).toBe('CONFLICT');
+    expect(resolveIdCardErrorKey(429)).toBe('RATE_LIMITED');
+    expect(resolveIdCardErrorKey(503, 'MANAGER.ID_CARD.DATABASE_UNAVAILABLE')).toBe('SERVER_ERROR');
+    expect(resolveIdCardErrorKey(400, 'MANAGER.ID_CARD.VALIDATION_FAILED')).toBe('GENERIC_BODY');
   });
 });

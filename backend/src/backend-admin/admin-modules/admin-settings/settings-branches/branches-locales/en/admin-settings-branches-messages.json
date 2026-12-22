@@ -1,1 +1,6 @@
-{}
+{
+  "ADMIN": {
+    "SETTINGS_BRANCHES_LISTED": "Branch settings retrieved successfully.",
+    "SETTINGS_BRANCHES_UPDATED": "Branch settings updated successfully."
+  }
+}

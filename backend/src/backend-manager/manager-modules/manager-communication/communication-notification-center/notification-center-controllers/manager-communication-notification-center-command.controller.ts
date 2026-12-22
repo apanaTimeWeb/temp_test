@@ -1,15 +1,32 @@
-// RESPONSIBILITY: Query & Command controllers for manager notification center (Rule 48).
-// FLOW: HTTP request -> ManagerCommunicationNotificationCenterCommandController -> ManagerCommunicationNotificationCenterService -> response envelope
+// RESPONSIBILITY: Thin command controller for manager notification center with verified actor context and idempotency (Rule 48, 103).
+// FLOW: HTTP command -> ManagerCommunicationNotificationCenterCommandController -> ManagerCommunicationNotificationCenterService -> ApiResponse envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  Req,
+  SetMetadata,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
 import { MANAGER_NOTIFICATION_CENTER_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 import {
   CreateManagerNotificationDto,
@@ -19,6 +36,27 @@ import { ManagerCommunicationNotificationCenterService } from '@/backend-manager
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
+import type {
+  ManagerNotificationActorContext,
+  ManagerNotificationClearAllResult,
+  ManagerNotificationDismissResult,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-types/manager-communication-notification-center.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerNotificationActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Communication - Notifications')
 @ApiBearerAuth()
@@ -34,11 +72,13 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Send and persist a manager/member notification' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Notification created envelope' })
   sendNotification(
     @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerNotificationDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNotificationDomain>> {
-    return this.service.sendNotification(libraryId, dto);
+    return this.service.sendNotification(libraryId, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -47,11 +87,14 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Mark a notification as read' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notification marked read envelope' })
   markRead(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNotificationDomain>> {
-    return this.service.markRead(libraryId, id);
+    return this.service.markRead(libraryId, id, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -60,11 +103,13 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Mark all branch notifications as read' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'All unread notifications marked read envelope' })
   clearAll(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerNotificationCenterQueryDto,
-  ): Promise<ApiSuccess<{ cleared: boolean }>> {
-    return this.service.clearAll(libraryId, query.branchId);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerNotificationClearAllResult>> {
+    return this.service.clearAll(libraryId, query.branchId, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -73,10 +118,13 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Dismiss (soft-delete) a notification' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notification dismissed envelope' })
   dismissNotification(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): Promise<ApiSuccess<{ deleted: boolean; id: string }>> {
-    return this.service.dismissNotification(libraryId, id);
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerNotificationDismissResult>> {
+    return this.service.dismissNotification(libraryId, id, extractVerifiedActor(req));
   }
 }

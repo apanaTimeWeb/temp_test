@@ -449,14 +449,46 @@
         "transaction_reference_required": "Transaction reference required.",
         "validation_field_required": "This field is required.",
         "confirm_leave_with_unsaved_changes": "You have unsaved fee-collection changes. Leave this page and discard them?",
-        "no_records_found": "No records available."
+        "no_records_found": "No records available.",
+        "toast_ledger_synced": "Financial ledger synchronized successfully.",
+        "toast_added_to_renewal": "Fine {id} ({amount}) attached to next renewal bill for {member}.",
+        "toast_fine_collected": "Fine collected ({amount}) for {member}.",
+        "toast_fine_waived": "Fine waived for {member}.",
+        "synchronized_with_horizon": "Synchronized with {horizon}",
+        "receipt_details_title": "Receipt Details — {receiptNumber}",
+        "receipt_number_label": "Receipt Number",
+        "contact_phone_label": "Contact Phone",
+        "membership_plan_label": "Membership Plan",
+        "base_fee_label": "Base Fee:",
+        "late_fee_label": "Late Fee:",
+        "total_paid_label": "Total Paid:",
+        "share_print_options": "Share & Print Options",
+        "btn_print": "Print",
+        "btn_sms": "SMS",
+        "sort_ascending": "ascending",
+        "sort_descending": "descending",
+        "sort_unsorted": "unsorted",
+        "sort_by_column": "Sort by {column}, currently {state}",
+        "pagination_showing": "Showing {start}–{end} of {total} results",
+        "rows_per_page": "Rows per page:",
+        "page_of": "Page {page} of {total}"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage fines and payments.",
+        "NOT_FOUND": "The requested fine record was not found.",
+        "CONFLICT": "This fine status was already updated. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing fines & payments.",
+        "INVALID_RESPONSE_SCHEMA": "Received unexpected data format from fines & payments service.",
+        "LOAD_FAILED": "Unable to load fines & payments right now. Please retry.",
+        "WAIVE_FAILED": "Unable to waive fine right now. Please retry.",
+        "COLLECT_FAILED": "Unable to collect fine right now. Please retry."
       }
     }
   }

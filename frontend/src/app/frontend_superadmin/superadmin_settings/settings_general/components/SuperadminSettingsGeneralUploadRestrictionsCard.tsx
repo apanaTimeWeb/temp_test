@@ -46,7 +46,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-info-bg border border-info text-info-text">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-info-bg border border-info-border text-info-text">
             <HardDrive size={20} aria-hidden="true" />
           </div>
           <div>
@@ -58,7 +58,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-info-bg border border-info px-3 py-1 text-xs font-semibold text-info-text">
+        <span className="rounded-full bg-info-bg border border-info-border px-3 py-1 text-xs font-semibold text-info-text">
           Security Policy
         </span>
       </div>
@@ -83,7 +83,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
                   aria-pressed={isSelected}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border motion-safe:transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-info-bg border-info text-info-text shadow-sm'
+                        ? 'bg-info-bg border-info-border text-info-text shadow-sm'
                         : 'bg-surface border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                   data-testid={`settings-upload-ext-${ext.replace('.', '')}`}
@@ -107,7 +107,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <label htmlFor="settings-max-file-size" className="text-xs font-bold uppercase tracking-wider text-text-primary">
               Max Single File Size (MB)
             </label>
-            <span className="text-xs font-bold text-info-text bg-info-bg border border-info px-2.5 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-info-text bg-info-bg border border-info-border px-2.5 py-0.5 rounded-lg">
               {maxFileSize} MB
             </span>
           </div>
@@ -139,7 +139,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <label htmlFor="settings-branch-storage-quota" className="text-xs font-bold uppercase tracking-wider text-text-primary">
               Branch Total Storage Quota (GB)
             </label>
-            <span className="text-xs font-bold text-info-text bg-info-bg border border-info px-2.5 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-info-text bg-info-bg border border-info-border px-2.5 py-0.5 rounded-lg">
               {storageQuota} GB
             </span>
           </div>

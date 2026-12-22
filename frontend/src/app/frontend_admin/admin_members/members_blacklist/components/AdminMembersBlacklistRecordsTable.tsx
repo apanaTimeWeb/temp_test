@@ -48,8 +48,8 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[240px] max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
+        <div className="relative flex-1 min-w-60 max-w-md">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -60,7 +60,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
             }}
             placeholder="Search blacklisted members by name, phone, reason..."
             aria-label="Search blacklisted members"
-            className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+            className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
             type="button"
             onClick={() => printBlacklistRosterHtml(filteredRecords)}
             disabled={filteredRecords.length === 0}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             title="Print Blacklist Roster"
           >
             <Printer size={14} strokeWidth={2} aria-hidden="true" />
@@ -107,14 +107,14 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="font-bold text-text-primary">{displayValue(r.name)}</div>
-                <div className="font-mono text-micro text-text-secondary">{maskPhone(r.phone)}</div>
+                <div className="font-mono text-xs text-text-secondary">{maskPhone(r.phone)}</div>
               </div>
-              <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-micro font-semibold text-text-primary">
+              <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-text-primary">
                 {displayValue(r.status)}
               </span>
             </div>
             <p className="text-xs text-text-secondary line-clamp-2">{displayValue(r.reason)}</p>
-            <div className="flex items-center justify-between text-micro text-text-secondary pt-1 border-t border-border">
+            <div className="flex items-center justify-between text-xs text-text-secondary pt-1 border-t border-border">
               <span>{displayValue(r.blacklistedOn)}</span>
               {onRowClicked ? (
                 <button
@@ -123,7 +123,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
                     e.stopPropagation();
                     onRowClicked(r);
                   }}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary cursor-pointer"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary-text cursor-pointer"
                 >
                   {t('OPEN_RECORD')}
                 </button>

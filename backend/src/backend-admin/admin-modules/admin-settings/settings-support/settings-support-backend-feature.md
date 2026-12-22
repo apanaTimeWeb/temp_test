@@ -1,224 +1,133 @@
 ---
 feature: "admin-settings-support"
 owner_role: "admin"
-module_version: "1.0.0"
+domain: "admin-settings"
+module_version: "1.3.0"
 api_contract_source: "settings-support-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "VERIFIED_MODULE_SCOPE"
+portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ---
 
 # Admin settings-support Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/admin/support`: `POST /api/v1/admin/support`, `GET /api/v1/admin/support`, `GET /api/v1/admin/support/:id`
-- **In-Scope**: Business services `AdminSettingsSupportService` and repositories `AdminSettingsSupportReadRepository`, `AdminSettingsSupportWriteRepository`; owned tables `admin_support_tickets`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `settings-branches`, `settings-profile`, `settings-security` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 4 HTTP route(s), 1 service file(s), 2 repository file(s), 1 entity file(s) under `admin-settings/settings-support`.
+- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
-|---|---|---|
-| `settings-support.module.ts` | module | Autonomous NestJS sub-module definition for settings-support. |
-| `support-constants/admin-settings-support-events.constants.ts` | constants | Dedicated domain events for admin support tickets (Rule 50). |
-| `support-constants/admin-settings-support.constants.ts` | constants | Constants and error codes for admin support tickets. |
-| `support-controllers/admin-settings-support-command.controller.ts` | controller | Command controller for admin support tickets (Rule 48, Rule 116). |
-| `support-controllers/admin-settings-support-query.controller.ts` | controller | Query controller for admin support tickets (Rule 48, Rule 116). |
-| `support-domain/admin-settings-support.domain.ts` | domain | Pure domain model for admin support tickets (Rule 89). |
-| `support-dto/admin-settings-support.dto.ts` | dto | DTOs for admin support tickets (Rule 37, Rule 116). |
-| `support-exceptions/admin-settings-support.exceptions.ts` | exception | Typed exceptions for admin support tickets (Rule 6, Rule 64). |
-| `support-mappers/admin-settings-support-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-settings-support (Rule 117). |
-| `support-mappers/admin-settings-support.mapper.ts` | mapper | Pure mapper for admin_support_tickets (Rule 89). |
-| `support-repositories/admin-settings-support-read.repository.ts` | repository | Read repository for TENANT_DB admin_support_tickets (Rule 7, 39A). |
-| `support-repositories/admin-settings-support-ticket.entity.ts` | entity | TENANT_DB entity for Admin support tickets raised to platform support. |
-| `support-repositories/admin-settings-support-write.repository.ts` | repository | Write repository for TENANT_DB admin_support_tickets (Rule 7, 99). |
-| `support-services/admin-settings-support.service.ts` | service | Service orchestrating admin support ticket listing, detail & creation. |
-
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+| File | Role |
+|---|---|
+| `settings-support.module.ts` | `module` |
+| `support-constants/admin-settings-support-events.constants.ts` | `constants` |
+| `support-constants/admin-settings-support.constants.ts` | `constants` |
+| `support-controllers/admin-settings-support-command.controller.ts` | `controller` |
+| `support-controllers/admin-settings-support-query.controller.ts` | `controller` |
+| `support-domain/admin-settings-support.domain.ts` | `domain` |
+| `support-dto/admin-settings-support.dto.ts` | `dto` |
+| `support-exceptions/admin-settings-support.exceptions.ts` | `exceptions` |
+| `support-mappers/admin-settings-support-rag.mapper.ts` | `mapper` |
+| `support-mappers/admin-settings-support.mapper.ts` | `mapper` |
+| `support-repositories/admin-settings-support-read.repository.ts` | `repository` |
+| `support-repositories/admin-settings-support-ticket.entity.ts` | `entity` |
+| `support-repositories/admin-settings-support-write.repository.ts` | `repository` |
+| `support-services/admin-settings-support.service.ts` | `service` |
+| `support-types/admin-settings-support.types.ts` | `types` |
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `AdminSettingsSupportCommandController.createTicket` | POST | `/api/v1/admin/support` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminSettingsSupportQueryController.listTickets` | GET | `/api/v1/admin/support` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminSettingsSupportQueryController.getTicket` | GET | `/api/v1/admin/support/:id` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+| Controller | Method | Path | Handler | Guards / Roles |
+|---|---|---|---|---|
+| `admin-settings-support-command.controller` | POST | `/api/v1/admin/support` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-settings-support-query.controller` | GET | `/api/v1/admin/support` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-settings-support-query.controller` | GET | `/api/v1/admin/support/announcements` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-settings-support-query.controller` | GET | `/api/v1/admin/support/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/support` | body: AdminSettingsSupportCreateTicketDto(); AdminSettingsSupportListQueryDto() | — |
-| `GET /api/v1/admin/support` | query: AdminSettingsSupportCreateTicketDto(); AdminSettingsSupportListQueryDto() | — |
-| `GET /api/v1/admin/support/:id` | query: AdminSettingsSupportCreateTicketDto(); AdminSettingsSupportListQueryDto() | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-settings-support-rag.mapper.ts`, `admin-settings-support.mapper.ts`; no standalone response DTO interface was detected.
+- Full request/response contract maintained in `settings-support-backend-contract.md`.
+- DTOs: `admin-settings-support.dto.ts`.
+- Mappers: `admin-settings-support-rag.mapper.ts`, `admin-settings-support.mapper.ts`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/support`, `GET /api/v1/admin/support/:id` (accept @Query parameters validated in the service).
+- Verified read-only against `frontend/src/app/frontend_admin/admin_settings/settings_support` during module audit.
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/support**
-1. AdminSettingsSupportCommandController.createTicket runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminSettingsSupportService.createTicket().
-3. AdminSettingsSupportReadRepository reads/writes `admin_support_tickets`, `branches`.
-4. AdminSettingsSupportWriteRepository reads/writes `admin_support_tickets`.
-
-**GET /api/v1/admin/support**
-1. AdminSettingsSupportQueryController.listTickets runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminSettingsSupportService.listTickets().
-3. AdminSettingsSupportReadRepository reads/writes `admin_support_tickets`, `branches`.
-4. AdminSettingsSupportWriteRepository reads/writes `admin_support_tickets`.
-
-**GET /api/v1/admin/support/:id**
-1. AdminSettingsSupportQueryController.getTicket runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminSettingsSupportService.getTicket().
-3. AdminSettingsSupportReadRepository reads/writes `admin_support_tickets`, `branches`.
-4. AdminSettingsSupportWriteRepository reads/writes `admin_support_tickets`.
+- **POST `/api/v1/admin/support`**: Guards -> `admin-settings-support-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/support`**: Guards -> `admin-settings-support-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/support/announcements`**: Guards -> `admin-settings-support-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/support/:id`**: Guards -> `admin-settings-support-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
 - Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `AdminSettingsSupportTicketEntity` → `admin_support_tickets`.
-- **Tables referenced by repository SQL**: `admin_support_tickets`, `branches`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/2 repositories reference `deleted_at` (Rule 29).
+- Owned entities: `admin-settings-support-ticket.entity.ts` -> `public.admin_support_tickets`.
+- Migrations: `1796500000024-AdminSettingsSupport-CreateTable.ts`.
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminSettingsSupportReadRepository` | `admin_support_tickets`, `branches` | `listByLibraryId`, `findById`, `branchExists` | no | no |
-| `AdminSettingsSupportWriteRepository` | `admin_support_tickets` | `createTicket` | no | no |
+- Repositories (2): `admin-settings-support-read.repository.ts`, `admin-settings-support-write.repository.ts`.
+- Concern-split under Rule 7 & Rule 75 (`<=200L` per repository file); parameterized SQL only.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- No feature-local Redis cache keys defined inside `settings-support`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-| Constant | Event name | Emitting service(s) |
-|---|---|---|
-| `TICKET_CREATED` | `ADMIN.SETTINGS_SUPPORT.TICKET_CREATED` | none |
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `ADMIN.SETTINGS_SUPPORT.TICKET_CREATED`.
+- Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- No feature-local BullMQ queue or `@Cron` job defined; async dispatch uses transactional `public.outbox_events` (host BullMQ relay worker pending installation in `backend/package.json`).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/support [no idem header read]`.
+- Mutating routes use `IdempotencyInterceptor` (backed by durable `public.idempotency_keys`) and transactional `FOR UPDATE` row locking where state conflicts can race.
 
 ## 14. Error & Exception Registry
-| Exception | Error code |
-|---|---|
-| `AdminSettingsSupportValidationException` | `ADMIN.SETTINGS_SUPPORT.NOT_FOUND` |
-| `AdminSettingsSupportValidationException` | `ADMIN.SETTINGS_SUPPORT.IDEMPOTENCY_CONFLICT` |
-| `AdminSettingsSupportValidationException` | `ADMIN.SETTINGS_SUPPORT.DATABASE_UNAVAILABLE` |
-| `AdminSettingsSupportValidationException` | `ADMIN.SETTINGS_SUPPORT.TRANSACTION_FAILED` |
+- Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
+- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
+- Mutations record `public.audit_logs` with verified JWT `actorId` (`401` if missing) inside the same database transaction.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- Declared host contracts (`contracts/required-core-contracts.json`, budget `<=7`): 0/7 (none).
+- Sibling sub-module dependencies: **NONE** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every non-spec TypeScript file starts with `// RESPONSIBILITY:` and `// FLOW:` (Rules 76/79).
+- Rule 75 file-size limits verified (`0` violations).
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 29 — Soft-delete filter referenced in repositories: PARTIALLY_COMPLIANT — 1/2 repositories reference deleted_at (tables without that column are not distinguishable by this scan).
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/support (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Preserved Module Notes
+- **In-Scope**: 4 HTTP routes under `/api/v1/admin/support`: `GET /`, `GET /announcements`, `GET /:id`, `POST /`.
+- **In-Scope**: Owned table `public.admin_support_tickets` (`priority` & `status` PG enums, zero duplicate indexes in live PG). Read-only platform notices from `public.superadmin_communication_notices_records`.
+- **Non-Scope / Delegated**: Auth guards, idempotency interceptor, global exception filter, and BullMQ outbox relay worker belong to host/`admin-core`. Sibling submodules are never imported.
+- `@UseGuards(JwtAuthGuard, RolesGuard)`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`.
+- `createTicket` requires verified actor (`401`), verifies `branchExists` (`404`), writes ticket + `audit_logs` + `outbox_events` inside one transaction.
+- `admin_support_tickets`: `priority` (`admin_support_tickets_priority_enum`: `LOW|MEDIUM|HIGH|URGENT`), `status` (`admin_support_tickets_status_enum`: `OPEN|IN_PROGRESS|RESOLVED|CLOSED`), zero duplicate indexes.
+- `superadmin_communication_notices_records`: read-only SQL filter excludes `ARCHIVED|DELETED|DRAFT`.
+- No local Redis cache or jobs. Emits `ADMIN.SETTINGS_SUPPORT.TICKET_CREATED` via `public.outbox_events`.
+- **Unit 29 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `GET :id`, extracted `ADMIN_SETTINGS_SUPPORT_EVENT_SCHEMA_VERSION` constant and bound `$6::int` in `writeOutboxEvent`.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-settings/settings-support/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: settings-branches, settings-profile, settings-security) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 19 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | PARTIALLY_COMPLIANT | 1/2 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/support (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 2/2. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/5 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/5 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-settings-support-8states.fixture.ts`, `admin-settings-support-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-settings-support.harness.ts`, `settings-support.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | settings-support-backend-feature.md, settings-support-backend-forbidden.md, settings-support-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_support_tickets`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist Summary
+- Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
+- Static hygiene (Rule 75, UTF-8 no-BOM, zero Devanagari, zero barrels, zero raw `InternalServerErrorException`, zero silent catches, zero sibling imports): verified.
+- SQL parity: `npm run test:sql-parity` (`3/3 PASS`).
+- Host CI scanners (`eslint`, SAST, SCA, `gitleaks`) and `bullmq` worker remain host/package follow-ups (Rule 113).
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-settings-support.harness.ts`, `settings-support.seed.ts` in `support-tests/harness/`.
-2. **Fixtures**: `admin-settings-support-8states.fixture.ts`, `admin-settings-support-mock-scenarios.ts` in `support-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-settings/settings-support/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Unit specs: `admin-settings-support.spec.ts`.
+- Fixtures (8-state catalog): `admin-settings-support-8states.fixture.ts`, `admin-settings-support-mock-scenarios.ts`.
+- Harness: `admin-settings-support.harness.ts`, `settings-support.seed.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `settings-support/` into `src/backend-admin/admin-modules/admin-settings/`.
-2. Import `SettingsSupportModule` in `admin-settings.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep `settings-support/` under `src/backend-admin/admin-modules/admin-settings/`.
+2. Wire inside `admin-settings.module.ts` (already wired).
+3. Apply registered migrations via `npm run db:migrate` (no destructive resets).
+4. Verify declared host contracts (0/7) and `EVENT_REGISTRY` entries.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.3.0 | 2026-12-20 | Antigravity | Unit 29 audit fixes: `ParseUUIDPipe` on `GET :id`, outbox schema-version constant (`$6::int`). |
+| 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

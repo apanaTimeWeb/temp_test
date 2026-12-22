@@ -1,31 +1,12 @@
-# Manager members-group-admission Forbidden Invariants & Anti-Patterns
+# Manager members-group-admission Forbidden Practices
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (members-alumni, members-directory, members-enquiries, members-id-card-generator, members-new-admission, members-referral-bonus) from members-group-admission.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: members-group-admission can no longer be compiled/repaired in isolation and a change in a sibling silently alters members-group-admission behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-members/common/`, `manager-members/shared/` or loose business files at the manager-members root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerMembersGroupAdmissionRepositoryBase from controllers such as ManagerMembersGroupAdmissionCommandController; only services of members-group-admission may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside members-group-admission's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never emit event names as inline strings; use the constants (`manager.members.group_admission.created`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
-
-7. **Never return ORM entities (`ManagerMembersGroupAdmissionGroupEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+1. Never import sibling sub-modules (`members-alumni`, `members-directory`, `members-enquiries`, `members-id-card-generator`, `members-new-admission`, `members-referral-bonus`).
+2. Never use relative imports, barrel `index.ts`, `any`, `@ts-ignore`, `require()`, `console.*`, `process.env`, or raw HTTP status literals.
+3. Never trust client `libraryId` / `x-library-id` or allow cross-branch reads, options, seat/locker writes, or group admissions (`403` required).
+4. Never assign `seatId` or `lockerId` without `FOR UPDATE`, `library_id + branch_id` ownership, `status = 'FREE'`, duplicate check, and `revision = revision + 1`.
+5. Never cast `price_minor` to `int` or split money using float math (`BigInt` division + exact remainder distribution required).
+6. Never use server UTC clock directly for `join_date` / `payment_date`; always resolve tenant `businessDate` from `public.libraries.timezone`.
+7. Never omit explicit PG enum casts on live enum columns or write fake `revision` updates on tables without `revision` (`manager_admission_groups`, `manager_seat_allocation_history`, `manager_member_subscriptions`).
+8. Never rewrite applied migration `1796600000026` (document drift in `ADR-001`).
+9. Never emit unregistered event names (`manager.members.group_admission.created` replaced by registered events).
+10. Never leak coordinator/member PII in `?format=rag` responses or `audit_logs`, never use Devanagari in locale JSONs, and keep all non-test `.ts` files `<= 200` lines with 2-line headers.

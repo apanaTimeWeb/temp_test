@@ -117,16 +117,16 @@ export function ManagerSeatsMatrixTableView({
               paginatedTableSeats.map((seat) => (
                 <tr key={seat.uuid || seat.id} className="border-b border-border hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="py-3 px-4 font-mono font-bold text-text-primary">{seat.id}</td>
-                  <td className="py-3 px-4 text-text-secondary text-xs">{seat.wing || 'North Reading Hall (AC)'}</td>
+                  <td className="py-3 px-4 text-text-secondary text-xs">{seat.wing || '—'}</td>
                   <td className="py-3 px-4 text-xs">{shiftLabel(seat.shift)}</td>
                   <td className="py-3 px-4">
                     <span
                       className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${seat.status === 'free'
-                        ? 'bg-success-bg text-success border border-success-border'
+                        ? 'bg-success-bg text-success border border-success'
                         : seat.status === 'occupied'
-                          ? 'bg-danger-bg text-danger border border-danger-border'
+                          ? 'bg-danger-bg text-danger border border-danger'
                           : seat.status === 'expiring'
-                            ? 'bg-warning-bg text-warning border border-warning-border'
+                            ? 'bg-warning-bg text-warning border border-warning'
                             : seat.status === 'maintenance'
                               ? 'bg-secondary text-text-secondary border border-border'
                               : 'bg-floating text-text-secondary border border-border'

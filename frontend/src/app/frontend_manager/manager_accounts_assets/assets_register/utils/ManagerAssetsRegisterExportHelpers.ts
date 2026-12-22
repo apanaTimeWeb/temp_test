@@ -1,21 +1,71 @@
+// RESPONSIBILITY: Safe CSV export helpers (formula-injection escaped) for client and server assets_register exports.
+// DATA FLOW: Asset rows or server CSV payload -> Blob download -> browser file save.
+
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 
-const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  useGrouping: false,
-});
-
-function escapeCsvCell(v: unknown): string {
-  const s = String(v ?? '');
-  return /^[\u0000-\u0020]*[=+\-@]/.test(s) ? `'"${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`;
+function formatMinorForCsv(amountMinor: number, currencyCode: string, locale: string): string {
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currencyCode,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    useGrouping: false,
+  });
+  const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+  return (amountMinor / 10 ** digits).toFixed(digits);
 }
 
-export function exportAssetsRegisterCsv(rows: ManagerAssetsRegisterAsset[]): void {
-  const headers = ['Asset ID', 'Asset Name', 'Category', 'Purchase Date', 'Purchase Cost (INR)', 'Current Value (INR)', 'Location', 'Status']
-    .map(escapeCsvCell)
-    .join(',');
+export function formatAssetsRegisterLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
 
+/** Escapes CSV fields and prefixes spreadsheet formula triggers inside quotes to neutralize formula injection. */
+export function escapeAssetsRegisterCsvCell(v: unknown): string {
+  const s = String(v ?? '');
+  const safe = /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export interface ExportAssetsRegisterCsvOptions {
+  currencyCode?: string;
+  locale?: string;
+  headers?: readonly string[];
+}
+
+function triggerCsvDownload(csvText: string, filename: string): void {
+  const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_') || 'assets_register.csv';
+  const content = csvText.startsWith('\uFEFF') ? csvText : `\uFEFF${csvText}`;
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = Object.assign(document.createElement('a'), {
+    href: url,
+    download: safeName,
+    hidden: true,
+  });
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function exportAssetsRegisterCsv(
+  rows: ManagerAssetsRegisterAsset[],
+  options: ExportAssetsRegisterCsvOptions = {},
+): void {
+  const currencyCode = options.currencyCode ?? 'INR';
+  const locale = options.locale ?? 'en-IN';
+  const headerLabels = options.headers ?? [
+    'Asset ID',
+    'Asset Name',
+    'Category',
+    'Purchase Date',
+    `Purchase Cost (${currencyCode})`,
+    `Current Value (${currencyCode})`,
+    'Location',
+    'Status',
+  ];
+
+  const headers = headerLabels.map(escapeAssetsRegisterCsvCell).join(',');
   const csvRows = rows
     .map((a) =>
       [
@@ -23,25 +73,22 @@ export function exportAssetsRegisterCsv(rows: ManagerAssetsRegisterAsset[]): voi
         a.name,
         a.category,
         a.purchaseDate,
-        INR_FIXED_TWO.format(a.purchaseValue / 100),
-        INR_FIXED_TWO.format(a.currentValue / 100),
+        formatMinorForCsv(a.purchaseValue, currencyCode, locale),
+        formatMinorForCsv(a.currentValue, currencyCode, locale),
         a.location,
         a.status,
       ]
-        .map(escapeCsvCell)
-        .join(',')
+        .map(escapeAssetsRegisterCsvCell)
+        .join(','),
     )
     .join('\r\n');
 
-  const blob = new Blob([`\uFEFF${headers}\r\n${csvRows}`], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = Object.assign(document.createElement('a'), {
-    href: url,
-    download: `assets_register_${new Date().toISOString().slice(0, 10)}.csv`,
-    hidden: true,
-  });
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  triggerCsvDownload(
+    `${headers}\r\n${csvRows}`,
+    `assets_register_${formatAssetsRegisterLocalIsoDate(new Date())}.csv`,
+  );
+}
+
+export function downloadServerAssetRegisterCsv(csv: string, filename: string): void {
+  triggerCsvDownload(csv, filename);
 }

@@ -1,17 +1,17 @@
-// RESPONSIBILITY: Query & command controllers for member blacklist (Rule 48).
+// RESPONSIBILITY: Query controller for listing blacklisted members with optional RAG projection (Rule 48).
 // FLOW: HTTP request -> AdminMembersBlacklistQueryController -> AdminMembersBlacklistService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminMembersBlacklistListToRag } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist-rag.mapper.js';
 import { ADMIN_MEMBERS_BLACKLIST_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
 import { AdminMembersBlacklistListQueryDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
+import { mapAdminMembersBlacklistListToRag } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist-rag.mapper.js';
 import { AdminMembersBlacklistService } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-services/admin-members-blacklist.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -28,7 +28,10 @@ export class AdminMembersBlacklistQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'List blacklisted members for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Blacklist entries listed' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
@@ -48,6 +51,6 @@ export class AdminMembersBlacklistQueryController {
       query.limit,
       query.search,
     );
-    return query.format === 'rag' ? mapAdminMembersBlacklistListToRag(res.data) : res;
+    return query.format === 'rag' ? mapAdminMembersBlacklistListToRag(res) : res;
   }
 }

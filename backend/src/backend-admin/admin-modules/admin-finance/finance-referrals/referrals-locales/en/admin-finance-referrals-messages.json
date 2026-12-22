@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.FINANCE_REFERRALS_LISTED": "Referrals fetched successfully.",
+  "ADMIN.FINANCE_REFERRAL_CREATED": "Referral bonus record created successfully.",
+  "ADMIN.FINANCE_VOUCHER_ISSUED": "Referral payout voucher issued successfully."
+}

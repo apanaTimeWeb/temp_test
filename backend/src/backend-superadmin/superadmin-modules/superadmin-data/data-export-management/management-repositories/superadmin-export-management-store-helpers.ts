@@ -1,0 +1,98 @@
+// RESPONSIBILITY: Shared types, row mapper, UUID normalizer, and PG error helper for data-export-management repositories (Rule 75 split).
+// FLOW: Read/Store Repositories -> store-helpers -> typed export domain views
+
+export interface ExportJobRecord {
+  readonly id: string;
+  readonly exportNumber: string;
+  readonly scope: 'TENANT' | 'BRANCH';
+  readonly dataset: string;
+  readonly format: string;
+  readonly status: string;
+  readonly progressPercent: number;
+  readonly libraryId: string | null;
+  readonly tenantId: string;
+  readonly tenantName: string;
+  readonly branchId: string | null;
+  readonly branchName: string | null;
+  readonly entities: readonly string[];
+  readonly requestedBy: string | null;
+  readonly reason: string | null;
+  readonly artifactRef: string | null;
+  readonly downloadUrl: string | null;
+  readonly sha256Checksum: string | null;
+  readonly sizeBytes: number | null;
+  readonly expiresAt: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ExportJobFilter {
+  readonly dataset?: string; readonly scope?: 'TENANT' | 'BRANCH'; readonly format?: string;
+  readonly status?: string; readonly libraryId?: string; readonly page?: number; readonly limit?: number;
+}
+export interface ExportOverviewMetrics {
+  readonly totalJobs: number; readonly queuedJobs: number; readonly processingJobs: number;
+  readonly readyJobs: number; readonly cancelledJobs: number; readonly failedJobs: number;
+  readonly activeJobsCount: number; readonly completedTodayCount: number;
+  readonly totalStorageUsedBytes: number; readonly totalExportsGenerated: number;
+}
+export interface ExportTenantLookupItem {
+  readonly id: string; readonly libraryId: string; readonly name: string; readonly code: string;
+  readonly totalBranches: number; readonly recordCount: number; readonly status: string;
+}
+export interface ExportBranchLookupItem {
+  readonly id: string; readonly branchId: string; readonly tenantId: string; readonly libraryId: string;
+  readonly name: string; readonly code: string; readonly recordCount: number; readonly status: string;
+}
+
+export interface ExportJobRow {
+  readonly id: string;
+  readonly dataset: string;
+  readonly scope?: string | null;
+  readonly format: string;
+  readonly status: string;
+  readonly library_id: string | null;
+  readonly tenant_name?: string | null;
+  readonly branch_id?: string | null;
+  readonly branch_name?: string | null;
+  readonly metadata?: { entities?: string[] } | null;
+  readonly requested_by: string | null;
+  readonly reason: string | null;
+  readonly artifact_ref: string | null;
+  readonly sha256_checksum: string | null;
+  readonly size_bytes: string | number | null;
+  readonly created_at: Date | string;
+  readonly updated_at: Date | string;
+}
+
+export type QueryRunnerExecutor = { query: (sql: string, params?: unknown[]) => Promise<unknown[]> };
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const normalizeUuidOrNull = (value?: string | null): string | null =>
+  value && UUID_REGEX.test(value.trim()) ? value.trim() : null;
+export const getPgErrorCode = (error: unknown): string | undefined => {
+  if (!error || typeof error !== 'object') return undefined;
+  const direct = (error as { code?: unknown }).code;
+  if (typeof direct === 'string') return direct;
+  const driver = (error as { driverError?: { code?: unknown } }).driverError?.code;
+  return typeof driver === 'string' ? driver : undefined;
+};
+export function mapExportJobRow(row: ExportJobRow): ExportJobRecord {
+  const id = String(row.id);
+  const createdIso = row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at);
+  const updatedIso = row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at);
+  const status = String(row.status);
+  const entities = Array.isArray(row.metadata?.entities) && row.metadata.entities.length > 0 ? row.metadata.entities.map(String) : [String(row.dataset)];
+  const createdMs = Date.parse(createdIso);
+  return {
+    id, exportNumber: `EXP-${id.slice(0, 8).toUpperCase()}`, scope: row.scope === 'BRANCH' || row.branch_id ? 'BRANCH' : 'TENANT',
+    dataset: String(row.dataset), format: String(row.format), status, progressPercent: status === 'READY' ? 100 : status === 'PROCESSING' ? 50 : 0,
+    libraryId: row.library_id ? String(row.library_id) : null, tenantId: row.library_id ? String(row.library_id) : '',
+    tenantName: row.tenant_name ? String(row.tenant_name) : 'Platform', branchId: row.branch_id ? String(row.branch_id) : null,
+    branchName: row.branch_name ? String(row.branch_name) : null, entities, requestedBy: row.requested_by ? String(row.requested_by) : null,
+    reason: row.reason ? String(row.reason) : null, artifactRef: row.artifact_ref ? String(row.artifact_ref) : null,
+    downloadUrl: status === 'READY' && row.artifact_ref ? `/api/v1/superadmin/data/exports/jobs/${id}/download` : null,
+    sha256Checksum: row.sha256_checksum ? String(row.sha256_checksum) : null, sizeBytes: row.size_bytes == null ? null : Number(row.size_bytes),
+    expiresAt: Number.isFinite(createdMs) ? new Date(createdMs + 7 * 24 * 60 * 60 * 1000).toISOString() : updatedIso,
+    createdAt: createdIso, updatedAt: updatedIso,
+  };
+}

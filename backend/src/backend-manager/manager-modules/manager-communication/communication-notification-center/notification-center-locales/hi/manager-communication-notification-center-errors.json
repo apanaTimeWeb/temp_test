@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_communication_notification_center": {}
+    "manager_communication_notification_center": {
+      "VALIDATION_FAILED": "Notification request ki jaanch fail hui.",
+      "FORBIDDEN": "Doosri branch ya bina ijazat notification access mana hai.",
+      "NOT_FOUND": "Notification nahi mila.",
+      "CONFLICT": "Notification ki state badal chuki hai. Kripya dobara koshish karein.",
+      "DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "TRANSACTION_FAILED": "Notification ka kaam poora nahi ho saka."
+    }
   }
 }

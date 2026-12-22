@@ -20,8 +20,8 @@ interface AdminShellProfileMenuProps {
   roleLabel?: string;
   statusLabel?: string;
   onlineLabel?: string;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
   onToggleOpen: () => void;
   onClose: () => void;
   onLogoutClick: () => void;
@@ -56,7 +56,7 @@ export function AdminShellProfileMenu({
       <button
         type="button"
         data-testid="admin_header-AdminShellHeader-control-003"
-        className="admin-avatar-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="admin-avatar-wrapper min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -110,7 +110,7 @@ export function AdminShellProfileMenu({
           <Link
             href={ADMIN_ROUTES.SETTINGS_PROFILE}
             onClick={onClose}
-            className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+            className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
           >
             <User size={14} strokeWidth={2} aria-hidden="true" />
             <span>{myProfileLabel}</span>
@@ -122,7 +122,7 @@ export function AdminShellProfileMenu({
             type="button"
             data-testid="admin_header-AdminShellHeader-control-logout"
             onClick={onLogoutClick}
-            className="admin-profile-logout-btn"
+            className="admin-profile-logout-btn min-h-11 cursor-pointer"
           >
             <LogOut size={14} strokeWidth={2} aria-hidden="true" />
             <span>{logOutLabel}</span>

@@ -1,201 +1,193 @@
-// RESPONSIBILITY: Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments).
-// FLOW: ManagerMembersGroupAdmissionService -> ManagerMembersGroupAdmissionRepository -> PostgreSQL (admin_membership_plans, admin_seats, manager_seat_allocation_history)
-// ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
+// RESPONSIBILITY: Transactional group admission write repository with locks, BigInt split, audit, and outbox.
+// FLOW: ManagerMembersGroupAdmissionService -> ManagerMembersGroupAdmissionRepository -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5, SQL_QUERY_6, SQL_QUERY_7 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
+import { MANAGER_GROUP_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
 import {
   ManagerGroupAdmissionConflictException,
+  ManagerGroupAdmissionForbiddenException,
   ManagerGroupAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+import {
+  recordGroupAdmissionAuditAndOutbox,
+  toGrpUuidOrNull,
+  type GroupOutboxEventItem,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-audit.helper.js';
 import { ManagerMembersGroupAdmissionRepositoryMid } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-mid.repository.js';
+import {
+  SQL_CHECK_SHIFTS,
+  SQL_INSERT_SEAT_HISTORY,
+  SQL_LOCK_LOCKERS,
+  SQL_OCCUPY_LOCKER,
+  SQL_OCCUPY_SEAT,
+  SQL_QUERY_3,
+  SQL_QUERY_4,
+  SQL_QUERY_5,
+  SQL_QUERY_6,
+  SQL_QUERY_7,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
+import {
+  addUtcDaysIso,
+  splitAmountMinorBigInt,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-services/manager-members-group-admission-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerGroupAdmissionDomain,
   ManagerGroupAdmissionMemberSummary,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
-import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+import type {
+  ManagerGroupActorContext,
+  ManagerGroupCreateInput,
+  ManagerGroupSqlRow,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-types/manager-members-group-admission.types.js';
 
-interface GroupRow {
-  id: string;
-  branch_id: string;
-  group_name: string;
-  organization_name: string | null;
-  coordinator_name: string;
-  coordinator_phone: string;
-  plan_id: string;
-  member_count: number;
-  discount_minor: string;
-  total_fee_minor: string;
-  currency: string;
-  status: string;
-}
-
-/**
- * [Scope: TENANT_DB] manager-members-group-admission.repository implementation.
- */
+/** [Scope: TENANT_DB] manager-members-group-admission.repository implementation. */
 @Injectable()
 export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupAdmissionRepositoryMid {
-  async createGroupAdmission(
+  private async lockAndValidateResources(
     manager: EntityManager,
     libraryId: string,
-    dto: CreateManagerGroupAdmissionDto,
-  ): Promise<ManagerGroupAdmissionDomain> {
+    input: ManagerGroupCreateInput,
+  ): Promise<{ durationDays: number; currency: string }> {
+    if (!(await this.branchBelongsToLibrary(manager, libraryId, input.branchId))) {
+      throw new ManagerGroupAdmissionNotFoundException('Branch not found');
+    }
     const planRows = (await manager.query(
-      `SELECT id, price_minor::text, duration_days, currency
-         FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.planId],
-    )) as Array<{ id: string; price_minor: string; duration_days: number; currency: string }>;
-
+      `SELECT id, duration_days, currency FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, input.planId],
+    )) as Array<{ id: string; duration_days: number; currency: string }>;
     const plan = planRows[0];
-    if (!plan) throw new ManagerGroupAdmissionNotFoundException('Membership plan not found');
+    if (!plan) throw new ManagerGroupAdmissionNotFoundException('Active membership plan not found');
 
-    const seatIds = dto.members.map((m) => m.seatId);
+    const seatIds = input.members.map((m) => m.seatId);
     if (new Set(seatIds).size !== seatIds.length) {
       throw new ManagerGroupAdmissionConflictException('Duplicate seatIds in group admission payload');
     }
-
-    const seatRows = (await manager.query(
-      SQL_QUERY_3,
-      [libraryId, dto.branchId, seatIds],
-    )) as Array<{ id: string; status: string }>;
-
+    const phones = input.members.map((m) => m.phone);
+    if (new Set(phones).size !== phones.length) {
+      throw new ManagerGroupAdmissionConflictException('Duplicate member phones in group admission payload');
+    }
+    const seatRows = (await manager.query(SQL_QUERY_3, [libraryId, input.branchId, seatIds])) as Array<{ id: string; status: string }>;
     if (seatRows.length !== seatIds.length) {
       throw new ManagerGroupAdmissionNotFoundException('One or more selected seats do not exist in this branch');
     }
-    const unavailable = seatRows.find((s) => s.status !== 'FREE');
-    if (unavailable) {
-      throw new ManagerGroupAdmissionConflictException(`Seat ${unavailable.id} is not available`);
+    const busySeat = seatRows.find((s) => s.status !== 'FREE');
+    if (busySeat) throw new ManagerGroupAdmissionConflictException(`Seat ${busySeat.id} is not available`);
+
+    const uniqueShiftIds = Array.from(new Set(input.members.map((m) => m.shiftId)));
+    const shiftRows = (await manager.query(SQL_CHECK_SHIFTS, [libraryId, input.branchId, uniqueShiftIds])) as Array<{ id: string }>;
+    if (shiftRows.length !== uniqueShiftIds.length) {
+      throw new ManagerGroupAdmissionNotFoundException('One or more selected shifts are missing or inactive in this branch');
     }
 
+    const lockerIds = input.members.map((m) => m.lockerId).filter((id): id is string => Boolean(id));
+    if (new Set(lockerIds).size !== lockerIds.length) {
+      throw new ManagerGroupAdmissionConflictException('Duplicate lockerIds in group admission payload');
+    }
+    if (lockerIds.length > 0) {
+      const lockerRows = (await manager.query(SQL_LOCK_LOCKERS, [libraryId, input.branchId, lockerIds])) as Array<{ id: string; status: string }>;
+      if (lockerRows.length !== lockerIds.length) {
+        throw new ManagerGroupAdmissionNotFoundException('One or more selected lockers do not exist in this branch');
+      }
+      const busyLocker = lockerRows.find((l) => l.status !== 'FREE');
+      if (busyLocker) throw new ManagerGroupAdmissionConflictException(`Locker ${busyLocker.id} is not available`);
+    }
+    return { durationDays: plan.duration_days || 30, currency: plan.currency || 'INR' };
+  }
+
+  async createGroupAdmission(
+    manager: EntityManager,
+    libraryId: string,
+    input: ManagerGroupCreateInput,
+    actor: ManagerGroupActorContext = {},
+  ): Promise<ManagerGroupAdmissionDomain> {
+    if (actor.actorBranchId && input.branchId !== actor.actorBranchId) {
+      throw new ManagerGroupAdmissionForbiddenException('Cross-branch access denied');
+    }
+    const { durationDays, currency } = await this.lockAndValidateResources(manager, libraryId, input);
     const groupId = randomUUID();
-    const discountMinor = dto.discountMinor ?? 0;
-    const currency = plan.currency || 'INR';
-    const joinDate = new Date().toISOString().slice(0, 10);
-    const expiryDt = new Date();
-    expiryDt.setUTCDate(expiryDt.getUTCDate() + (plan.duration_days || 30));
-    const expiryDate = expiryDt.toISOString().slice(0, 10);
+    const joinDate = input.businessDate;
+    const expiryDate = addUtcDaysIso(joinDate, durationDays);
+    const actorUuid = toGrpUuidOrNull(actor.actorId);
 
-    const insertedGroupRows = (await manager.query(
-      SQL_QUERY_4,
-      [
-        groupId,
-        libraryId,
-        dto.branchId,
-        dto.groupName.trim(),
-        dto.organizationName?.trim() || null,
-        dto.coordinatorName.trim(),
-        dto.coordinatorPhone.trim(),
-        dto.planId,
-        dto.members.length,
-        discountMinor,
-        dto.amountPaidMinor,
-        currency,
-      ],
-    )) as GroupRow[];
+    const rawInserted: unknown = await manager.query(SQL_QUERY_4, [
+      groupId, libraryId, input.branchId, input.groupName, input.organizationName, input.coordinatorName,
+      input.coordinatorPhone, input.planId, input.members.length, String(input.discountMinor), String(input.amountPaidMinor), currency,
+    ]);
+    const insertedGroupRows = (Array.isArray(rawInserted) && Array.isArray(rawInserted[0]) ? rawInserted[0] : Array.isArray(rawInserted) ? rawInserted : []) as ManagerGroupSqlRow[];
 
-    const perMemberPaid = Math.floor(dto.amountPaidMinor / dto.members.length);
+    const shares = splitAmountMinorBigInt(input.amountPaidMinor, input.members.length);
     const enrolledMembers: ManagerGroupAdmissionMemberSummary[] = [];
+    const outboxEvents: GroupOutboxEventItem[] = [];
 
-    for (const item of dto.members) {
+    for (let idx = 0; idx < input.members.length; idx += 1) {
+      const item = input.members[idx];
+      const memberPaid = shares[idx].toString();
       const memberId = randomUUID();
-      const memberCode = `SM-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+      const memberCode = `SM-${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`;
+      const memberEmail = item.email ?? `${memberCode.toLowerCase()}@member.local`;
 
-      await manager.query(
-        SQL_QUERY_5,
-        [
-          memberId,
-          libraryId,
-          dto.branchId,
-          memberCode,
-          item.fullName.trim(),
-          item.email?.trim() ? item.email.trim().toLowerCase() : `${memberCode.toLowerCase()}@member.local`,
-          item.phone.trim(),
-          dto.planId,
-          item.shiftId,
-          item.seatId,
-          item.lockerId ?? null,
-          joinDate,
-          expiryDate,
-          perMemberPaid,
-          currency,
-          groupId,
-        ],
-      );
-
-      await manager.query(
-        `UPDATE public.admin_seats SET status = 'OCCUPIED', updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, item.seatId],
-      );
-
-      await manager.query(
-        `INSERT INTO public.manager_seat_allocation_history (
-          id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8::date, $9, 'Group Admission', 'ACTIVE')`,
-        [
-          randomUUID(),
-          libraryId,
-          dto.branchId,
-          item.seatId,
-          memberId,
-          item.shiftId,
-          item.lockerId ?? null,
-          joinDate,
-          plan.duration_days || 30,
-        ],
-      );
-
-      await manager.query(
-        SQL_QUERY_6,
-        [
-          randomUUID(),
-          libraryId,
-          dto.branchId,
-          memberId,
-          dto.planId,
-          item.shiftId,
-          joinDate,
-          expiryDate,
-          perMemberPaid,
-          currency,
-        ],
-      );
-
-      enrolledMembers.push({
-        id: memberId,
-        smartId: memberCode,
-        name: item.fullName.trim(),
-        phone: item.phone.trim(),
-        seatId: item.seatId,
-        shiftId: item.shiftId,
-        status: 'ACTIVE',
+      await manager.query(SQL_QUERY_5, [
+        memberId, libraryId, input.branchId, memberCode, item.fullName, memberEmail, item.phone,
+        input.planId, item.shiftId, item.seatId, item.lockerId ?? null, joinDate, expiryDate, memberPaid, currency, groupId,
+      ]);
+      await manager.query(SQL_OCCUPY_SEAT, [libraryId, input.branchId, item.seatId]);
+      outboxEvents.push({
+        eventType: MANAGER_GROUP_ADMISSION_EVENTS.MEMBER_CREATED, aggregateId: memberId,
+        payload: { memberId, groupId, branchId: input.branchId, seatId: item.seatId, shiftId: item.shiftId },
       });
+      outboxEvents.push({
+        eventType: MANAGER_GROUP_ADMISSION_EVENTS.SEAT_ALLOCATED, aggregateId: item.seatId,
+        payload: { seatId: item.seatId, memberId, groupId, branchId: input.branchId, shiftId: item.shiftId },
+      });
+      if (item.lockerId) {
+        await manager.query(SQL_OCCUPY_LOCKER, [libraryId, input.branchId, item.lockerId, memberId, joinDate, expiryDate, actorUuid]);
+        outboxEvents.push({
+          eventType: MANAGER_GROUP_ADMISSION_EVENTS.LOCKER_UPDATED, aggregateId: item.lockerId,
+          payload: { lockerId: item.lockerId, memberId, groupId, branchId: input.branchId, status: 'OCCUPIED' },
+        });
+      }
+      await manager.query(SQL_INSERT_SEAT_HISTORY, [
+        randomUUID(), libraryId, input.branchId, item.seatId, memberId, item.shiftId, item.lockerId ?? null, joinDate, durationDays,
+      ]);
+      await manager.query(SQL_QUERY_6, [
+        randomUUID(), libraryId, input.branchId, memberId, input.planId, item.shiftId, joinDate, expiryDate, memberPaid, currency,
+      ]);
+      enrolledMembers.push({ id: memberId, smartId: memberCode, name: item.fullName, phone: item.phone, seatId: item.seatId, shiftId: item.shiftId, status: 'ACTIVE' });
     }
 
-    if (enrolledMembers.length > 0) {
+    const paymentId = randomUUID();
+    const receiptNumber = `RCP-GRP-${joinDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+    await manager.query(SQL_QUERY_7, [
+      paymentId, libraryId, input.branchId, receiptNumber, enrolledMembers[0].id, joinDate,
+      String(input.amountPaidMinor), currency, input.paymentMode, actorUuid ?? 'Manager', `Group admission: ${input.groupName}`.slice(0, 255),
+    ]);
+    if (BigInt(input.amountPaidMinor) > 0n) {
       await manager.query(
-        SQL_QUERY_7,
-        [
-          randomUUID(),
-          libraryId,
-          dto.branchId,
-          `RCP-GRP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
-          enrolledMembers[0].id,
-          joinDate,
-          dto.amountPaidMinor,
-          currency,
-          dto.paymentMode,
-          `Group admission: ${dto.groupName.trim()}`,
-        ],
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, String(input.amountPaidMinor), currency, randomUUID()],
       );
     }
+    outboxEvents.push({
+      eventType: MANAGER_GROUP_ADMISSION_EVENTS.PAYMENT_CREATED, aggregateId: paymentId,
+      payload: { paymentId, groupId, branchId: input.branchId, receiptNumber, amountMinor: String(input.amountPaidMinor), currency, mode: input.paymentMode },
+    });
 
+    await recordGroupAdmissionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: groupId, detail: `Group admission created (${String(enrolledMembers.length)} members)`,
+      newValue: { branchId: input.branchId, planId: input.planId, memberCount: enrolledMembers.length, discountMinor: input.discountMinor, totalFeeMinor: input.amountPaidMinor, currency, paymentMode: input.paymentMode, receiptNumber, businessDate: joinDate },
+      outboxEvents,
+    });
     return this.mapGroup(insertedGroupRows[0], enrolledMembers);
   }
 }

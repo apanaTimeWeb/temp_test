@@ -15,10 +15,13 @@ import { SuperadminDataExportManagementBranchExportCard } from '@/app/frontend_s
 import { SuperadminDataExportManagementJobQueueTable } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementJobQueueTable';
 import { SuperadminDataExportManagementExportModal } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementExportModal';
 import { SuperadminDataExportManagementEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementEmptyState';
+import SuperadminDataExportManagementSectionBoundary from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementSectionBoundary';
 import { AlertCircle, CheckCircle2, Clock, FileArchive, HardDrive, RefreshCw, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { formatBytes } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/superadmin_data_export_management_formatters';
 
 export function SuperadminDataExportManagementMain() {
+  const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
   const {
     overview,
     isRefreshing,
@@ -54,9 +57,9 @@ export function SuperadminDataExportManagementMain() {
     return (
       <div className="p-4 rounded-xl bg-danger-bg border border-border text-danger-text flex flex-wrap items-center justify-between gap-3" role="alert">
         <div className="flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-danger-text shrink-0" />
+          <AlertCircle className="w-5 h-5 text-danger-text shrink-0" aria-hidden="true" />
           <span className="text-xs font-medium">
-            Failed to load data export jobs: {jobsError.message}
+            {t('error_load')}
           </span>
         </div>
         <button
@@ -64,8 +67,8 @@ export function SuperadminDataExportManagementMain() {
           onClick={refetchAll}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Retry
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+          {t('retry')}
         </button>
       </div>
     );
@@ -78,38 +81,38 @@ export function SuperadminDataExportManagementMain() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1 min-w-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-info-bg text-info-text border border-border">
-              <Clock className="w-4 h-4" />
+              <Clock className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs text-text-secondary">Active Queue</p>
-              <p className="text-sm font-bold text-text-primary">{overview?.activeJobsCount ?? 0}</p>
+              <p className="text-xs text-text-secondary">{t('kpi_active_queue')}</p>
+              <p className="text-sm font-bold text-text-primary tabular-nums">{overview?.activeJobsCount ?? 0}</p>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-success-bg text-success-text border border-border">
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs text-text-secondary">Ready Downloads</p>
-              <p className="text-sm font-bold text-text-primary">{overview?.completedTodayCount ?? 0}</p>
+              <p className="text-xs text-text-secondary">{t('kpi_ready_downloads')}</p>
+              <p className="text-sm font-bold text-text-primary tabular-nums">{overview?.completedTodayCount ?? 0}</p>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-primary-subtle text-primary-text border border-border">
-              <HardDrive className="w-4 h-4" />
+              <HardDrive className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs text-text-secondary">Storage Used</p>
-              <p className="text-sm font-bold text-text-primary">{formatBytes(overview?.totalStorageUsedBytes ?? 0)}</p>
+              <p className="text-xs text-text-secondary">{t('kpi_storage_used')}</p>
+              <p className="text-sm font-bold text-text-primary tabular-nums">{formatBytes(overview?.totalStorageUsedBytes ?? 0)}</p>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-surface text-text-primary border border-border">
-              <FileArchive className="w-4 h-4" />
+              <FileArchive className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs text-text-secondary">Total Exports</p>
-              <p className="text-sm font-bold text-text-primary">{overview?.totalExportsGenerated ?? jobs.length}</p>
+              <p className="text-xs text-text-secondary">{t('kpi_total_exports')}</p>
+              <p className="text-sm font-bold text-text-primary tabular-nums">{overview?.totalExportsGenerated ?? jobs.length}</p>
             </div>
           </div>
         </div>
@@ -120,39 +123,43 @@ export function SuperadminDataExportManagementMain() {
           disabled={isRefreshing}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
-          <span>{isRefreshing ? 'Refreshing…' : 'Refresh'}</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
+          <span>{isRefreshing ? t('refreshing') : t('refresh')}</span>
         </button>
       </div>
 
       {/* 1. Quick Export Cards: Tenant Export (Feature 4) & Branch Export (Feature 5) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <SuperadminDataExportManagementTenantExportCard
-          tenants={tenants}
-          onInitiateExport={(tenantId) => openExportModal('TENANT', tenantId)}
-        />
-        <SuperadminDataExportManagementBranchExportCard
-          tenants={tenants}
-          branches={branches}
-          onInitiateExport={(tenantId, branchId) =>
-            openExportModal('BRANCH', tenantId, branchId)
-          }
-        />
-      </div>
+      <SuperadminDataExportManagementSectionBoundary title={t('boundary_quick_controls')}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <SuperadminDataExportManagementTenantExportCard
+            tenants={tenants}
+            onInitiateExport={(tenantId) => openExportModal('TENANT', tenantId)}
+          />
+          <SuperadminDataExportManagementBranchExportCard
+            tenants={tenants}
+            branches={branches}
+            onInitiateExport={(tenantId, branchId) =>
+              openExportModal('BRANCH', tenantId, branchId)
+            }
+          />
+        </div>
+      </SuperadminDataExportManagementSectionBoundary>
 
       {/* 2. Asynchronous Export Job Queue & Download Center */}
-      {jobs.length === 0 ? (
-        <SuperadminDataExportManagementEmptyState onResetFilters={resetFilters} />
-      ) : (
-        <SuperadminDataExportManagementJobQueueTable
-          jobs={jobs}
-          filterScope={filterScope}
-          onFilterScopeChange={setFilterScope}
-          filterStatus={filterStatus}
-          onFilterStatusChange={setFilterStatus}
-          onCancelJob={cancelExport}
-        />
-      )}
+      <SuperadminDataExportManagementSectionBoundary title={t('boundary_queue')}>
+        {jobs.length === 0 ? (
+          <SuperadminDataExportManagementEmptyState onResetFilters={resetFilters} />
+        ) : (
+          <SuperadminDataExportManagementJobQueueTable
+            jobs={jobs}
+            filterScope={filterScope}
+            onFilterScopeChange={setFilterScope}
+            filterStatus={filterStatus}
+            onFilterStatusChange={setFilterStatus}
+            onCancelJob={cancelExport}
+          />
+        )}
+      </SuperadminDataExportManagementSectionBoundary>
 
       {/* 3. Export Configuration Dialog */}
       <SuperadminDataExportManagementExportModal

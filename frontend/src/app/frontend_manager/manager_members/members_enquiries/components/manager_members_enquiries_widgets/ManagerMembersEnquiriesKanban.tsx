@@ -23,7 +23,7 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
       case 'Visited':
         return <MapPin size={size} className="text-warning shrink-0" />;
       case 'Interested':
-        return <Flame size={size} className="text-accent shrink-0" />;
+        return <Flame size={size} className="text-primary-text shrink-0" />;
       case 'Converted':
         return <CheckCircle2 size={size} className="text-success shrink-0" />;
       case 'Lost':
@@ -71,7 +71,7 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
                     {getColumnIcon(col.id, 26)}
                   </div>
                   <p className="text-xs font-semibold text-text-secondary">{tManagerUi('no_leads_in_this_column')}</p>
-                  <p className="text-micro text-text-secondary mt-0.5">{tManagerUi('leads_will_appear_when_status_changes')}</p>
+                  <p className="text-xs text-text-secondary mt-0.5">{tManagerUi('leads_will_appear_when_status_changes')}</p>
                 </div>
               ) : (
                 cards.map((enq) => (

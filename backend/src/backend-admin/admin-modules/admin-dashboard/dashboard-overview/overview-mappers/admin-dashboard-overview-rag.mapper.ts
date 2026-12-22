@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for admin-dashboard-overview (Rule 117).
-// FLOW: AdminDashboardOverviewQueryController -> admin-dashboard-overview-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: AI/RAG structured projection mapper with PII redaction for admin-dashboard-overview (Rule 117).
+// FLOW: AdminDashboardOverviewQueryController -> admin-dashboard-overview-rag.mapper.ts -> RAG output
 
 export interface AdminDashboardOverviewRagDocument {
   readonly id: string;
@@ -10,7 +10,24 @@ export interface AdminDashboardOverviewRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'phone',
+  'mobile',
+  'contact',
+  'managerName',
+  'manager_name',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'apiKey',
+  'otp',
+  'aadhaar',
+  'pan',
+  'address',
+  'bankAccount',
+  'upiId',
+  'cardNumber',
 ]);
 
 export function mapAdminDashboardOverviewToRag(item: unknown, index = 0): AdminDashboardOverviewRagDocument {
@@ -19,8 +36,13 @@ export function mapAdminDashboardOverviewToRag(item: unknown, index = 0): AdminD
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-dashboard-overview-' + String(index);
+  const id =
+    (typeof rec.id === 'string' && rec.id) ||
+    (typeof rec.branchId === 'string' && rec.branchId) ||
+    (typeof rec.libraryId === 'string' && rec.libraryId) ||
+    `admin-dashboard-overview-${String(index)}`;
   const title =
+    (typeof rec.branchName === 'string' && rec.branchName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
@@ -29,7 +51,7 @@ export function mapAdminDashboardOverviewToRag(item: unknown, index = 0): AdminD
     id,
     source: 'admin-dashboard-overview',
     title,
-    summary: 'admin-dashboard-overview record ' + title,
+    summary: `admin-dashboard-overview record ${title}`,
     metadata,
   };
 }

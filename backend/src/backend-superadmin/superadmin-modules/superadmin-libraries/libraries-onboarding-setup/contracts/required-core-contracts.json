@@ -17,6 +17,6 @@
     "LIBRARIES.ONBOARDING.SKIPPED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
+  "mockCatalogImplemented": true,
   "offlineTestable": true
 }

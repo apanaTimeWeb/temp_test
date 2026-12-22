@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-assets-register (Rule 117).
-// FLOW: ManagerAssetsRegisterCommandController | ManagerAssetsRegisterQueryController -> manager-assets-register-rag.mapper.ts -> mapped output
+// FLOW: ManagerAssetsRegisterQueryController -> manager-assets-register-rag.mapper.ts -> sanitized RAG output
 
 export interface ManagerAssetsRegisterRagDocument {
   readonly id: string;
@@ -11,29 +11,37 @@ export interface ManagerAssetsRegisterRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id',
 ]);
 
+/**
+ * Projects a single asset record into a token-lean, PII-stripped RAG document.
+ */
 export function mapManagerAssetsRegisterToRag(item: unknown, index = 0): ManagerAssetsRegisterRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-assets-register-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `manager-assets-register-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.assetCode === 'string' && rec.assetCode) ||
     id;
+  const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,
     source: 'manager-assets-register',
     title,
-    summary: 'manager-assets-register record ' + title,
+    summary: `asset register ${title}${statusPart}`,
     metadata,
   };
 }
 
+/**
+ * Projects a list, single item, or ApiSuccess envelope into RAG projection format.
+ */
 export function mapManagerAssetsRegisterListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapManagerAssetsRegisterToRag(item, idx));

@@ -1,110 +1,238 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-communication-notification-center (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests covering 8 states, pagination meta, RAG PII scrubbing, branch isolation, locking, audit/outbox, DTO sanitization, and DB error propagation.
 
-import fs from 'node:fs';
-import path from 'node:path';
+import 'reflect-metadata';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-tests/fixtures/manager-communication-notification-center-8states.fixture.js';
-import { createManagerCommunicationNotificationCenterHarness } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-tests/harness/manager-communication-notification-center.harness.js';
-import { mapManagerCommunicationNotificationCenterListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center-rag.mapper.js';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
+import { MANAGER_NOTIFICATION_CENTER_EVENTS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
+import { ManagerCommunicationNotificationCenterQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-controllers/manager-communication-notification-center-query.controller.js';
+import { CreateManagerNotificationDto } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
 import {
   ManagerCommunicationNotificationDatabaseUnavailableException,
+  ManagerCommunicationNotificationForbiddenException,
+  ManagerCommunicationNotificationNotFoundException,
+  ManagerCommunicationNotificationTransactionFailedException,
   ManagerCommunicationNotificationValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import { mapManagerCommunicationNotificationCenterListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center-rag.mapper.js';
+import { ManagerCommunicationNotificationCenterReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-read.repository.js';
 import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
 import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
+import { MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-tests/fixtures/manager-communication-notification-center-8states.fixture.js';
+import { createManagerCommunicationNotificationCenterHarness } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-tests/harness/manager-communication-notification-center.harness.js';
+
 import type { DataSource } from 'typeorm';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_A = '22222222-2222-4222-8222-222222222222';
+const BRANCH_B = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+const NOTIF_ID = '55555555-5555-4555-8555-555555555555';
+
+interface RecordedQuery {
+  sql: string;
+  params: unknown[];
+}
+
+function makeNotificationRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: NOTIF_ID,
+    branchId: BRANCH_A,
+    title: 'Aarav Sharma',
+    message: 'Your monthly fee is due.',
+    category: 'Due reminder',
+    priority: 'HIGH',
+    icon: 'WhatsApp',
+    actionLink: null,
+    isRead: false,
+    revision: 0,
+    createdAt: '2026-12-20 10:00:00+00',
+    ...overrides,
+  };
+}
+
+function makeService(queryFn: (sql: string, params: unknown[]) => Promise<unknown>) {
+  const queries: RecordedQuery[] = [];
+  const exec = async (sql: string, params: unknown[] = []) => {
+    queries.push({ sql, params });
+    return queryFn(sql, params);
+  };
+  const manager = { query: exec };
+  const ds = {
+    isInitialized: true,
+    manager,
+    transaction: async <T>(cb: (em: typeof manager) => Promise<T>) => cb(manager),
+  } as unknown as DataSource;
+  const service = new ManagerCommunicationNotificationCenterService(
+    ds,
+    new ManagerCommunicationNotificationCenterRepository(),
+    new ManagerCommunicationNotificationCenterReadRepository(),
+  );
+  return { service, queries };
+}
 
 describe('ManagerCommunicationNotificationCenter unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination metadata', () => {
     assert.equal(Object.keys(MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES).length, 8);
     assert.equal(MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerCommunicationNotificationCenterHarness();
-    const meta = harness.buildMeta(50, 2, 25);
+    const meta = createManagerCommunicationNotificationCenterHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerCommunicationNotificationCenterListToRag(MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'manager-communication-notification-center');
-    assert.equal('email' in rag[0].metadata, false);
+  it('strips PII keys from RAG metadata and preserves ApiSuccess envelope on all 3 GET routes', async () => {
+    const ragList = mapManagerCommunicationNotificationCenterListToRag(
+      MANAGERCOMMUNICATIONNOTIFICATIONCENTER_8_STATES.populated.items,
+    ) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    assert.equal(ragList[0].source, 'manager-communication-notification-center');
+    assert.equal('email' in ragList[0].metadata, false);
+    assert.equal('name' in ragList[0].metadata, false);
+
+    const { service } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
+      if (sql.includes('FROM public.admin_notifications')) return [makeNotificationRow()];
+      if (sql.includes('FROM public.admin_members')) {
+        return [{ id: NOTIF_ID, memberCode: 'M-101', name: 'Priya', phone: '9876543210', seatCode: 'S-1', status: 'ACTIVE' }];
+      }
+      if (sql.includes('FROM public.admin_whatsapp_templates')) {
+        return [{ id: NOTIF_ID, templateKey: 'due', title: 'Fee Due', category: 'Due reminder', icon: 'SMS', body: 'Pay soon', dispatchMode: 'AUTO_API_SINGLE' }];
+      }
+      return [];
+    });
+
+    const controller = new ManagerCommunicationNotificationCenterQueryController(service);
+    const req = { tenantContext: { libraryId: LIB_ID, actorId: ACTOR_ID, branchId: BRANCH_A, roles: ['MANAGER'] }, requestId: NOTIF_ID };
+
+    const notifRag = (await controller.listNotifications(LIB_ID, { format: 'rag', page: 1, limit: 10 }, req)) as { success: boolean; format: string; meta: { total: number }; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(notifRag.success, true);
+    assert.equal(notifRag.format, 'rag');
+    assert.equal(notifRag.meta.total, 1);
+    assert.equal('recipient' in notifRag.data[0].metadata, false);
+    assert.equal('title' in notifRag.data[0].metadata, false);
+    assert.equal(notifRag.data[0].metadata.category, 'Due reminder');
+
+    const membersRag = (await controller.listMemberOptions(LIB_ID, { format: 'rag' }, req)) as { success: boolean; format: string; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(membersRag.success, true);
+    assert.equal(membersRag.format, 'rag');
+    assert.equal('phone' in membersRag.data[0].metadata, false);
+    assert.equal('name' in membersRag.data[0].metadata, false);
+    assert.equal('memberCode' in membersRag.data[0].metadata, false);
+
+    const templatesRag = (await controller.listQuickTemplates(LIB_ID, { format: 'rag' }, req)) as { success: boolean; format: string; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(templatesRag.success, true);
+    assert.equal(templatesRag.format, 'rag');
+    assert.equal(templatesRag.data[0].metadata.templateKey, 'due');
   });
 
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerCommunicationNotificationValidationException('Invalid libraryId');
-    const dbErr = new ManagerCommunicationNotificationDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
+  it('sanitizes HTML/control chars and rejects blank or oversized CreateManagerNotificationDto', async () => {
+    const clean = plainToInstance(CreateManagerNotificationDto, {
+      recipient: '  <b>Aarav</b>\u0007  ',
+      type: 'Due reminder',
+      channel: 'WhatsApp',
+      message: '  <script>x</script>Fee due tomorrow  ',
+      priority: 'URGENT',
+    });
+    assert.deepEqual(await validate(clean), []);
+    assert.equal(clean.recipient, 'Aarav');
+    assert.equal(clean.message, 'xFee due tomorrow');
+
+    const blank = plainToInstance(CreateManagerNotificationDto, {
+      recipient: '   ',
+      type: 'Due reminder',
+      channel: 'SMS',
+      message: 'ok',
+    });
+    assert.ok((await validate(blank)).length > 0);
   });
 
-  it('enforces fail-closed tenant UUID guard, DataSource transaction, SQL pagination, and ?format=rag wiring', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'notification-center-services/manager-communication-notification-center.service.ts'),
-      'utf8',
-    );
-    const repoSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'notification-center-repositories/manager-communication-notification-center.repository.ts'),
-      'utf8',
-    );
-    const queryCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'notification-center-controllers/manager-communication-notification-center-query.controller.ts'),
-      'utf8',
-    );
-    const cmdCtrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'notification-center-controllers/manager-communication-notification-center-command.controller.ts'),
-      'utf8',
+  it('sends notification with explicit enum cast, audit_logs, and registered outbox_events', async () => {
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('INSERT INTO public.admin_notifications')) return [makeNotificationRow({ priority: 'HIGH', icon: 'Email' })];
+      return [];
+    });
+
+    const res = await service.sendNotification(
+      LIB_ID,
+      { branchId: BRANCH_A, recipient: 'Aarav', type: 'Due reminder', channel: 'Email', message: 'Pay fee', priority: 'HIGH' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER', requestId: NOTIF_ID },
     );
 
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(svcSrc, /ds\.transaction\(/);
-    assert.match(repoSrc, /LIMIT\s+\$\$\{params\.length - 1\}::int\s+OFFSET\s+\$\$\{params\.length\}::int/);
-    assert.match(repoSrc, /is_read = false/);
-    assert.match(queryCtrlSrc, /format\s*===\s*'rag'/);
-    assert.match(queryCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrlSrc, /@ApiBearerAuth\(\)/);
-    assert.match(cmdCtrlSrc, /ParseUUIDPipe/);
+    assert.equal(res.success, true);
+    assert.equal(res.data.channel, 'Email');
+    assert.equal(res.data.status, 'Delivered');
+    assert.ok(queries.some((q) => q.sql.includes('::public.admin_notifications_priority_enum')));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs') && q.sql.includes('::text')));
+    const outbox = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.ok(outbox);
+    assert.equal(outbox.params[2], MANAGER_NOTIFICATION_CENTER_EVENTS.CREATED);
   });
 
-  it('lists DB-backed quick templates from public.admin_whatsapp_templates', async () => {
-    const queries: Array<{ sql: string; params: unknown[] }> = [];
-    const ds = {
-      isInitialized: true,
-      manager: {
-        query: async (sql: string, params: unknown[] = []) => {
-          queries.push({ sql, params });
-          return [
-            {
-              id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-              templateKey: 'fee_due_reminder',
-              title: 'Fee Due Reminder',
-              category: 'Due reminder',
-              icon: '💳',
-              body: 'Your monthly library fee is due.',
-              dispatchMode: 'AUTO_API_SINGLE',
-            },
-          ];
-        },
-      },
-    } as unknown as DataSource;
-    const service = new ManagerCommunicationNotificationCenterService(
-      ds,
+  it('enforces FOR UPDATE, cross-branch 403, revision bump, and mapped markRead/clearAll/dismiss', async () => {
+    const cross = makeService(async (sql) => {
+      if (sql.includes('FOR UPDATE')) return [{ id: NOTIF_ID, branchId: BRANCH_B, isRead: false, revision: 1 }];
+      return [];
+    });
+    await assert.rejects(
+      () => cross.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
+      ManagerCommunicationNotificationForbiddenException,
+    );
+    await assert.rejects(
+      () => cross.service.dismissNotification(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
+      ManagerCommunicationNotificationForbiddenException,
+    );
+
+    const same = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FOR UPDATE')) return [{ id: NOTIF_ID, branchId: BRANCH_A, isRead: false, revision: 1 }];
+      if (sql.includes('SET is_read = true') && sql.includes('AND id = $2::uuid')) return [makeNotificationRow({ isRead: true, revision: 2 })];
+      if (sql.includes('AND is_read = false')) return [{ id: NOTIF_ID }, { id: BRANCH_A }];
+      if (sql.includes('SET deleted_at = NOW()')) return [{ id: NOTIF_ID }];
+      return [];
+    });
+
+    const readRes = await same.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
+    assert.equal(readRes.data.isRead, true);
+    assert.equal(readRes.data.revision, 2);
+    assert.equal(readRes.data.recipient, 'Aarav Sharma');
+    assert.equal(readRes.data.channel, 'WhatsApp');
+
+    const clearRes = await same.service.clearAll(LIB_ID, BRANCH_A, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
+    assert.deepEqual(clearRes.data, { cleared: true, affectedCount: 2 });
+
+    const dismissRes = await same.service.dismissNotification(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
+    assert.deepEqual(dismissRes.data, { deleted: true, id: NOTIF_ID });
+
+    assert.ok(same.queries.some((q) => q.sql.includes('FOR UPDATE')));
+    assert.ok(same.queries.some((q) => q.sql.includes('revision = revision + 1')));
+    const emitted = same.queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params[2]);
+    assert.deepEqual(emitted, [
+      MANAGER_NOTIFICATION_CENTER_EVENTS.READ,
+      MANAGER_NOTIFICATION_CENTER_EVENTS.ALL_READ,
+      MANAGER_NOTIFICATION_CENTER_EVENTS.DISMISSED,
+    ]);
+  });
+
+  it('propagates DB failures and rejects invalid tenant/branch/missing records without fake fallbacks', async () => {
+    const missing = makeService(async () => []);
+    await assert.rejects(() => missing.service.markRead(LIB_ID, NOTIF_ID), ManagerCommunicationNotificationNotFoundException);
+    await assert.rejects(() => missing.service.listNotifications('not-a-uuid'), ManagerCommunicationNotificationValidationException);
+
+    const unavailable = new ManagerCommunicationNotificationCenterService(
+      undefined,
       new ManagerCommunicationNotificationCenterRepository(),
+      new ManagerCommunicationNotificationCenterReadRepository(),
     );
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const result = await service.listQuickTemplates(libraryId);
-    assert.equal(result.success, true);
-    assert.equal(result.data.length, 1);
-    assert.equal(result.data[0]?.title, 'Fee Due Reminder');
-    assert.ok(queries.some((q) => q.sql.includes('FROM public.admin_whatsapp_templates')));
+    await assert.rejects(() => unavailable.listNotifications(LIB_ID), ManagerCommunicationNotificationDatabaseUnavailableException);
+
+    const failing = makeService(async () => {
+      throw new Error('pg connection reset');
+    });
+    await assert.rejects(() => failing.service.listNotifications(LIB_ID), ManagerCommunicationNotificationTransactionFailedException);
   });
 });

@@ -1,1 +1,12 @@
-{}
+{
+  "ADMIN.STAFF_LISTED": "Staff directory safaltapoorvak aa gayi.",
+  "ADMIN.STAFF_RETRIEVED": "Staff profile safaltapoorvak aa gayi.",
+  "ADMIN.STAFF_CREATED": "Staff profile ban gayi.",
+  "ADMIN.STAFF_UPDATED": "Staff profile update ho gayi.",
+  "ADMIN.STAFF_DELETED": "Staff profile deactivate aur delete ho gayi.",
+  "ADMIN.STAFF_PASSWORD_RESET": "Staff ke liye one-time password reset jaari ho gaya.",
+  "ADMIN.STAFF_SESSIONS_LISTED": "Active staff sessions safaltapoorvak aa gaye.",
+  "ADMIN.STAFF_SESSION_REVOKED": "Staff session revoke ho gaya.",
+  "ADMIN.STAFF_LOGIN_HISTORY_LISTED": "Staff login history safaltapoorvak aa gayi.",
+  "ADMIN.STAFF_ACTIVITY_LISTED": "Staff audit activity safaltapoorvak aa gayi."
+}

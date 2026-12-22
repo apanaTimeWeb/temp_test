@@ -1,1 +1,6 @@
-{}
+{
+  "ADMIN": {
+    "SETTINGS_BRANCHES_LISTED": "Branch settings successfully mil gayi.",
+    "SETTINGS_BRANCHES_UPDATED": "Branch settings successfully update ho gayi."
+  }
+}

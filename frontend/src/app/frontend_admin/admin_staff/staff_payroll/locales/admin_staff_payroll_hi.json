@@ -110,5 +110,7 @@
   "PAGINATION_ROWS_PER_PAGE": "प्रति पृष्ठ पंक्तियां:",
   "PAGINATION_PREVIOUS": "पिछला",
   "PAGINATION_NEXT": "अगला",
-  "PAGINATION_PAGE": "पृष्ठ"
+  "PAGINATION_PAGE": "पृष्ठ",
+  "PAYROLL_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+  "PAYROLL_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
 }

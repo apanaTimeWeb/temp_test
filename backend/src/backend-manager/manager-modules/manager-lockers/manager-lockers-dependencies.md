@@ -1,23 +1,25 @@
 # Manager manager-lockers Dependency Graph (Rule 49)
 
+Synced from live source on `2026-12-21`.
+
 ## Cross-domain code dependencies
-None. Sub-modules in this domain import no sibling or other-domain business code (verified by static import scan in each sub-module feature doc, Section 19).
+None. Sub-modules in this domain import no sibling or other-domain business code.
 
 ## Runtime event dependencies
-### Published
+### Published (registered in `src/core/event-registry.constants.ts`)
 | Sub-module | Event | Constant |
 |---|---|---|
-| lockers-management | `manager.lockers.allotted` | `ALLOTTED` |
-| lockers-management | `manager.lockers.released` | `RELEASED` |
-| lockers-management | `manager.lockers.lost_key_reported` | `LOST_KEY_REPORTED` |
+| lockers-management | `ADMIN.LOCKERS_MATRIX.CREATED` | `CREATED` |
+| lockers-management | `ADMIN.LOCKERS_MATRIX.UPDATED` | `UPDATED` |
+| lockers-management | `FINANCE.SECURITY_DEPOSIT.SETTLED` | `DEPOSIT_SETTLED` |
 
 ### Consumed
 No event consumers are declared by any sub-module in this domain.
 
 ## Host/core contracts per sub-module
-| Sub-module | Declared host contracts |
+| Sub-module | Declared host contracts (`contracts/required-core-contracts.json`) |
 |---|---|
-| lockers-management | none |
+| lockers-management | 7: `JwtAuthGuard`, `RolesGuard`, `ManagerTenantId`, `IdempotencyInterceptor`, `PaginationQueryDto`, `buildPaginationMeta`, `TypeORM DataSource` |
 
 ## External packages per sub-module
 | Sub-module | Packages |

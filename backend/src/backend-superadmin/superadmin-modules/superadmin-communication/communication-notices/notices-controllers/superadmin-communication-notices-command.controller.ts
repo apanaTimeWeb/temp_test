@@ -22,6 +22,7 @@ import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminCommunicationNoticesService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices.service.js';
@@ -29,7 +30,7 @@ import { SuperadminCommunicationNoticesService } from '@/backend-superadmin/supe
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
-@UseInterceptors(SuperadminIdempotencyInterceptor)
+@UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - communication-notices')
 @Controller(['superadmin/communication/notices', 'api/v1/superadmin/communication/notices'])

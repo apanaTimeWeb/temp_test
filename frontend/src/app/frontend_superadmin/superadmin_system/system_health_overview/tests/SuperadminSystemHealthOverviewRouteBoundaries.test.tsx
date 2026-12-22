@@ -24,8 +24,8 @@ const LIVE_ROUTE_HEALTH = {
   success: true,
   data: {
     services: [],
-    integrations: [{ id: 'payment-gateway', nameKey: 'COPY.PAYMENT_GATEWAY', uptime: '99.98%', status: 'Operational', statusKey: 'COPY.OPERATIONAL', latency: '28ms' }],
-    cronJobs: [{ id: 'cron-1', nameKey: 'COPY.DAILY_BACKUP', status: 'Completed', statusKey: 'COPY.COMPLETED', scheduleKey: 'COPY.DAILY_SCHEDULE', lastRun: 'Just now', lastRunKey: 'COPY.JUST_NOW', duration: '0.8s' }],
+    integrations: [{ id: 'payment-gateway', nameKey: 'COPY.PAYMENT_GATEWAY_SAMPLE', uptime: '99.98%', status: 'Operational', statusKey: 'COPY.SYSTEM_OPERATIONAL', latency: '28ms' }],
+    cronJobs: [{ id: 'cron-1', nameKey: 'COPY.DAILY_DB_SNAPSHOT_BACKUP_SAMPLE', status: 'Completed', statusKey: 'COPY.SYSTEM_OPERATIONAL', scheduleKey: 'COPY.SAMPLE_SCHEDULE', lastRun: 'Just now', lastRunKey: 'COPY.NOT_VERIFIED', duration: '0.8s' }],
   },
 };
 

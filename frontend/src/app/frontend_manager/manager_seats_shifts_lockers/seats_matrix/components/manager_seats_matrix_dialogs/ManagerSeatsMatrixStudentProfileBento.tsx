@@ -27,14 +27,14 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Armchair size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-micro font-bold text-text-secondary uppercase tracking-wider block">
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
             Assigned Desk
           </span>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-sm font-black font-mono text-text-primary bg-primary-subtle px-2 py-0.5 rounded-md">
               S-{seatId}
             </span>
-            <span className="text-micro font-semibold text-text-secondary truncate">
+            <span className="text-xs font-semibold text-text-secondary truncate">
               AC Silent Hall
             </span>
           </div>
@@ -46,11 +46,11 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Clock size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-micro font-bold text-text-secondary uppercase tracking-wider block">
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
             Shift Timings
           </span>
           <p className="text-xs font-bold text-text-primary mt-0.5 truncate">{shift} Slot</p>
-          <p className="text-micro text-text-secondary font-mono mt-0.5 truncate">{shiftDisplay}</p>
+          <p className="text-xs text-text-secondary font-mono mt-0.5 truncate">{shiftDisplay}</p>
         </div>
       </div>
 
@@ -59,13 +59,13 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Calendar size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-micro font-bold text-text-secondary uppercase tracking-wider block">
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
             Plan Expiry
           </span>
           <p className={`text-xs font-bold mt-0.5 ${isExpiring ? 'text-warning' : 'text-text-primary'}`}>
             {expiry}
           </p>
-          <p className="text-micro text-text-secondary mt-0.5">Monthly Reserved Plan</p>
+          <p className="text-xs text-text-secondary mt-0.5">Monthly Reserved Plan</p>
         </div>
       </div>
 
@@ -74,11 +74,11 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Phone size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-micro font-bold text-text-secondary uppercase tracking-wider block">
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
             Phone & SMS Alerts
           </span>
           <p className="text-xs font-bold text-text-primary font-mono mt-0.5">{maskedPhone}</p>
-          <p className="text-micro text-success flex items-center gap-1 mt-0.5">
+          <p className="text-xs text-success flex items-center gap-1 mt-0.5">
             <CheckCircle2 size={11} /> Auto Reminders Enabled
           </p>
         </div>

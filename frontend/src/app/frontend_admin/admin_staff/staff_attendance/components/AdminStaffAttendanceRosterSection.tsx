@@ -1,6 +1,6 @@
 'use client';
 
-import { ADMIN_STAFF_SHIFTS } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
+import { ADMIN_STAFF_SHIFTS } from '@/app/frontend_admin/admin_staff/staff_attendance/constants/admin_staff_attendance.constants';
 import type {
 StaffRosterSlot,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
@@ -50,13 +50,13 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
             {/* Shift Card Header */}
             <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
               <div className="flex items-center gap-2">
-                <Icon size={18} className="text-primary" />
+                <Icon size={18} className="text-primary-text" />
                 <div>
                   <h3 className="text-sm font-semibold text-text-primary">{shiftDef.name}</h3>
                   <span className="text-xs text-text-disabled">{shiftDef.timing}</span>
                 </div>
               </div>
-              <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
                 {matchingSlots.length} Staff
               </span>
             </div>
@@ -71,10 +71,10 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
                     <div>
                       <h4 className="text-sm font-medium text-text-primary">{slot.staffName}</h4>
                       <div className="mt-0.5 flex items-center gap-2">
-                        <span className="rounded border border-border bg-surface px-1.5 py-0.2 text-micro font-medium text-text-secondary">
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs font-medium text-text-secondary">
                           {slot.role}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-micro text-text-disabled">
+                        <span className="inline-flex items-center gap-1 text-xs text-text-disabled">
                           <Building2 size={11} />
                           {slot.branchName}
                         </span>
@@ -82,11 +82,11 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
                     </div>
 
                     {/* Active Days Pills */}
-                    <div className="flex flex-wrap justify-end gap-1 max-w-[120px]">
+                    <div className="flex flex-wrap justify-end gap-1 max-w-32">
                       {slot.daysActive.map((d) => (
                         <span
                           key={d}
-                          className="rounded border border-border bg-card px-1.5 py-0.5 text-micro font-semibold text-text-primary"
+                          className="rounded border border-border bg-card px-1.5 py-0.5 text-xs font-semibold text-text-primary"
                         >
                           {d}
                         </span>

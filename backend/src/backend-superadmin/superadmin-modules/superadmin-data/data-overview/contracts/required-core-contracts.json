@@ -1,7 +1,7 @@
 {
-  "submodule": "data-resilience-overview",
+  "submodule": "data-overview",
   "role": "superadmin",
-  "domain": "superadmin-data-resilience",
+  "domain": "superadmin-data",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
     "SuperadminJwtAuthGuard",
@@ -9,9 +9,13 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "DataSource"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "DATA_OVERVIEW.QUICK_BACKUP.QUEUED",
+    "DATA_OVERVIEW.RESTORE_DRILL.EXECUTED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

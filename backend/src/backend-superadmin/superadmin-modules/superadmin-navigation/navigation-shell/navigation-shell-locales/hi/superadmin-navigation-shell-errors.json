@@ -1,0 +1,9 @@
+{
+  "errors.navigation_shell_alert_not_found": "Navigation shell alert nahi mila.",
+  "errors.navigation_shell_actor_not_persisted": "Actor account PostgreSQL mein maujood nahi hai.",
+  "errors.navigation_shell_conflict": "Navigation shell state conflict mila.",
+  "errors.navigation_shell_format_invalid": "Query parameter format sirf json ya rag ho sakta hai.",
+  "errors.navigation_shell_persistence_failed": "PostgreSQL mein navigation shell state save nahi ho paya.",
+  "errors.validation_dto_failed": "Navigation shell request payload ya query validation mein fail ho gaya.",
+  "errors.postgresql_data_source_unavailable": "PostgreSQL DataSource initialized nahi hai."
+}

@@ -8,8 +8,8 @@ import { z } from 'zod';
 export const BranchCloseRequestSchema = z
   .object({
     branchId: z.string().uuid(),
-    outstandingBooks: z.number().int().max(0),
-    memberDuesMinor: z.number().int().max(0),
+    outstandingBooks: z.number().int().min(0).max(0),
+    memberDuesMinor: z.number().int().min(0).max(0),
     closureNotes: z.string().trim().min(5).max(1000),
   })
   .strict();

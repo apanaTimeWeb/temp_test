@@ -4,73 +4,71 @@ Base path: `/api/v1/superadmin/plans/promotions` • Guards: `CorePlatformJwtGua
 
 ## Public HTTP Endpoints
 ### 1. `POST /api/v1/superadmin/plans/promotions`
-- **Handler**: `SuperadminPlansPromotionsCommandController.?`
+- **Handler**: `SuperadminPlansPromotionsCommandController.create` -> `SuperadminPlansPromotionsHttpBoundary.create`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
+  - `Idempotency-Key: <uuid-v4>` (Required)
+- **Permission**: enforced by `CorePlatformJwtGuard`, `@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)`, and DB-backed `CorePlatformCommandPolicyService` inside `SuperadminPlansPromotionsActivationService`.
+- **Validated input**: strict wire draft validated by `parsePromotionWireDraft(body)`.
+- **Response Body (canonical envelope, `201 Created`)**:
   ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
+  { "success": true, "statusCode": 201, "message": "Created", "requestId": "<uuid>", "data": { } }
   ```
+- **Response Headers**: `Cache-Control: no-store`, `X-Request-Id`, `ETag: "0"`, optional `X-Cache: IDEMPOTENCY_HIT`.
 - **Query formats**: —
 
 ### 2. `PUT /api/v1/superadmin/plans/promotions/:id`
-- **Handler**: `SuperadminPlansPromotionsCommandController.?`
+- **Handler**: `SuperadminPlansPromotionsCommandController.replace` -> `SuperadminPlansPromotionsHttpBoundary.replace`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
+  - `Idempotency-Key: <uuid-v4>` (Required)
+  - `If-Match: "<revision>"` (Required, quoted canonical non-negative integer)
+- **Permission**: enforced by `CorePlatformJwtGuard`, `@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)`, and DB-backed `CorePlatformCommandPolicyService` inside `SuperadminPlansPromotionsActivationService`.
+- **Validated input**: strict wire draft validated by `parsePromotionWireDraft(body)`.
+- **Response Body (canonical envelope, `200 OK`)**:
   ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
+  { "success": true, "statusCode": 200, "message": "Updated", "requestId": "<uuid>", "data": { } }
   ```
+- **Response Headers**: `Cache-Control: no-store`, `X-Request-Id`, `ETag: "<nextRevision>"`, optional `X-Cache: IDEMPOTENCY_HIT`.
 - **Query formats**: —
 
 ### 3. `GET /api/v1/superadmin/plans/promotions`
-- **Handler**: `SuperadminPlansPromotionsQueryController.?`
+- **Handler**: `SuperadminPlansPromotionsQueryController.list` -> `SuperadminPlansPromotionsHttpBoundary.list`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+- **Permission**: enforced by `CorePlatformJwtGuard`, `@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)`, and dual-check `CorePlatformCommandPolicyService` inside `SuperadminPlansPromotionsQueryActivationService`.
+- **Validated input**: `page`, `limit`, `format` (`json` | `rag`) strictly allowlisted in `SuperadminPlansPromotionsHttpBoundary.list` + `parseNumberedPage`.
+  - Note (Rule 82A follow-up): `SuperadminPlansPromotionsSearchRepository` supports `search`, `active`, `discountKind`, `sortBy`, `sortOrder`, but `SuperadminPlansPromotionsHttpBoundary.list` currently allowlists only `page`, `limit`, `format`.
+- **Response Body (`200 OK`)**:
+  - `?format=json` (default): canonical envelope `{ "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": [ ], "meta": { } }`.
+  - `?format=rag`: canonical JSON envelope with `X-Content-Format: rag-markdown` and `data: "<markdown>"` rendered by `mapPromotionsToRagMarkdown`.
+- **Query formats**: `json`, `rag`
 
 ### 4. `GET /api/v1/superadmin/plans/promotions/:id`
-- **Handler**: `SuperadminPlansPromotionsQueryController.?`
+- **Handler**: `SuperadminPlansPromotionsQueryController.detail` -> `SuperadminPlansPromotionsHttpBoundary.detail`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
-- **Response Body (canonical envelope)**:
+- **Permission**: enforced by `CorePlatformJwtGuard`, `@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)`, and dual-check `CorePlatformCommandPolicyService` inside `SuperadminPlansPromotionsQueryActivationService`.
+- **Validated input**: UUID `:id`.
+- **Response Body (canonical envelope, `200 OK`)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
   ```
+- **Response Headers**: `Cache-Control: no-store`, `X-Request-Id`, `ETag: "<revision>"`.
 - **Query formats**: —
 
-## Emitted Domain Events
+## Emitted Domain Events (Registered in `src/core/event-registry.constants.ts`)
 ### `PLANS.PROMOTION.CREATED`
-- Constant: `PROMOTION_CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+- Constant: `SUPERADMIN_PLANS_PROMOTIONS_EVENTS.PROMOTION_CREATED`
+- Emitting service(s): `SuperadminPlansPromotionsActivationService`
+- Transport: transactional outbox via `CoreResourceChangeOutboxRepository` (`public.events_log`).
 
 ### `PLANS.PROMOTION.UPDATED`
-- Constant: `PROMOTION_UPDATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+- Constant: `SUPERADMIN_PLANS_PROMOTIONS_EVENTS.PROMOTION_UPDATED`
+- Emitting service(s): `SuperadminPlansPromotionsActivationService`
+- Transport: transactional outbox via `CoreResourceChangeOutboxRepository` (`public.events_log`).
 
-### `PLANS.PROMOTION.REDEEMED`
-- Constant: `PROMOTION_REDEEMED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `PLANS.PROMOTION.EXPIRED`
-- Constant: `PROMOTION_EXPIRED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+Reserved constants (not emitted or registered yet): `PLANS.PROMOTION.REDEEMED`, `PLANS.PROMOTION.EXPIRED`.
 
 ## Consumed Events
 None declared.

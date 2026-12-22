@@ -3,9 +3,17 @@ import type {
   SuspendSortField,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 
-function escapeCsvCell(value: unknown): string {
+export function formatLocalAutoSuspendExportDate(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function escapeAutoSuspendCsvCell(value: unknown): string {
   const text = String(value ?? '');
-  const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safeText.replace(/"/g, '""')}"`;
 }
 
@@ -58,16 +66,16 @@ export function filterAndSortSuspendedStudents(
 
 export function exportAutoSuspendCsv(rows: AdminFinanceAutoSuspendSuspendedStudent[]): void {
   const headers = ['Student Name', 'Smart ID', 'Seat', 'Shift', 'Branch', 'Pending Dues', 'Currency', 'Plan', 'Days Overdue', 'Suspended Since', 'Phone']
-    .map(escapeCsvCell)
+    .map(escapeAutoSuspendCsvCell)
     .join(',');
   const body = rows
-    .map((s) => [s.studentName, s.smartId, s.seat, s.shift, s.branch || '', Number(s.duesAmount ?? 0), s.currency || 'INR', s.planName || '', s.daysOverdue, s.suspendedSince, s.phone || ''].map(escapeCsvCell).join(','))
+    .map((s) => [s.studentName, s.smartId, s.seat, s.shift, s.branch || '', Number(s.duesAmount ?? 0), s.currency || 'INR', s.planName || '', s.daysOverdue, s.suspendedSince, s.phone || ''].map(escapeAutoSuspendCsvCell).join(','))
     .join('\r\n');
   const blob = new Blob([`\uFEFF${headers}\r\n${body}`], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = Object.assign(document.createElement('a'), {
     href: url,
-    download: `auto_suspend_defaulters_${new Date().toISOString().slice(0, 10)}.csv`,
+    download: `auto_suspend_defaulters_${formatLocalAutoSuspendExportDate()}.csv`,
     hidden: true,
   });
   document.body.appendChild(anchor);

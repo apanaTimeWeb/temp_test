@@ -8,9 +8,19 @@ const SUPERADMIN_SECURITY_MFA_URLS = {
 } as const;
 
 
+const SUPERADMIN_MFA_NAVIGATION_ROUTES = {
+  security_active_sessions: '/superadmin/superadmin_security/security_active_sessions',
+  security_ip_firewall: '/superadmin/superadmin_security/security_ip_firewall',
+  security_login_security: '/superadmin/superadmin_security/security_login_security',
+  security_mfa: '/superadmin/superadmin_security/security_mfa',
+  security_password_policy: '/superadmin/superadmin_security/security_password_policy',
+  security_threats: '/superadmin/superadmin_security/security_threats',
+} as const;
+
 /** Canonical route contract; every value is retained from a pre-existing verified route constant. */
 export const SUPERADMIN_SECURITY_MFA_ROUTES = {
-  SUPERADMIN_SECURITY_MFA_URLS: SUPERADMIN_SECURITY_MFA_URLS
+  SUPERADMIN_SECURITY_MFA_URLS: SUPERADMIN_SECURITY_MFA_URLS,
+  NAVIGATION: SUPERADMIN_MFA_NAVIGATION_ROUTES,
 } as const;
 
 export const SUPERADMIN_SECURITY_MFA_API = {
@@ -21,14 +31,4 @@ export const SUPERADMIN_SECURITY_MFA_API = {
   ENROLLMENTS: '/api/v1/superadmin/security/mfa/enrollments',
   TEST_AUTH: (id: string) =>
     `/api/v1/superadmin/security/mfa/enrollments/${encodeURIComponent(id)}/test-auth`,
-} as const;
-
-/** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
-export const SUPERADMIN_NAVIGATION_ROUTES = {
-  security_active_sessions: '/superadmin/superadmin_security/security_active_sessions',
-  security_ip_firewall: '/superadmin/superadmin_security/security_ip_firewall',
-  security_login_security: '/superadmin/superadmin_security/security_login_security',
-  security_mfa: '/superadmin/superadmin_security/security_mfa',
-  security_password_policy: '/superadmin/superadmin_security/security_password_policy',
-  security_threats: '/superadmin/superadmin_security/security_threats',
 } as const;

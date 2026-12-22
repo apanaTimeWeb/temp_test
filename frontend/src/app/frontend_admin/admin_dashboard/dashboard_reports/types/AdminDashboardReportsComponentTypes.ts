@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Shared TypeScript types, sort unions, and component prop interfaces for admin_dashboard/dashboard_reports.
 import type { ReactNode } from 'react';
 
 export const ADMIN_DASHBOARD_REPORTS_SCENARIO_NAMES = [
@@ -18,9 +19,14 @@ export type AdminDashboardReportsReportCategory = 'members' | 'finance' | 'seats
 export type AdminDashboardReportsAnalyticsKpiValueKind = 'currency' | 'count';
 export type AdminDashboardReportsAnalyticsOccupancyItemToken = 'chart-primary' | 'chart-success' | 'chart-warning' | 'chart-info' | 'chart-danger' | 'chart-secondary';
 export type AdminDashboardReportsAnalyticsRange = 'thisMonth' | 'last3Months' | 'thisYear';
+export type AdminDashboardReportsBranchSortField = 'branch' | 'revenueMinor' | 'expenseMinor' | 'profit' | 'students' | 'occupancy';
+export type AdminDashboardReportsSortDirection = 'asc' | 'desc';
 
 /** Source-bounded response record. No undeclared production DTO fields are inferred. */
-export interface AdminDashboardReportsAnalyticsApiRecord { id?: string | number; [key: string]: unknown }
+export interface AdminDashboardReportsAnalyticsApiRecord {
+  id?: string | number;
+  [key: string]: unknown;
+}
 
 /** Metadata-only catalog entry; it cannot be exported as a live report. */
 export type AdminDashboardReportsReport = {
@@ -53,12 +59,27 @@ export interface AdminDashboardReportsAnalyticsOccupancyItem {
   token: AdminDashboardReportsAnalyticsOccupancyItemToken;
 }
 
-export interface AdminDashboardReportsAnalyticsRevenuePoint { month: string; revenueMinor: number }
-export interface AdminDashboardReportsAnalyticsStudentGrowthPoint { month: string; joined: number; exited: number }
-export interface AdminDashboardReportsAnalyticsBranchSummary { branch: string; revenueMinor: number; expenseMinor: number; students: number; occupancy: number }
+export interface AdminDashboardReportsAnalyticsRevenuePoint {
+  month: string;
+  revenueMinor: number;
+}
+
+export interface AdminDashboardReportsAnalyticsStudentGrowthPoint {
+  month: string;
+  joined: number;
+  exited: number;
+}
+
+export interface AdminDashboardReportsAnalyticsBranchSummary {
+  branchId?: string;
+  branch: string;
+  revenueMinor: number;
+  expenseMinor: number;
+  students: number;
+  occupancy: number;
+}
 
 export interface AdminDashboardReportsAnalyticsDataset {
-  /** Applies to this fixture only; live reports remain unavailable until the host contract supplies currency identity. */
   currencyCode: string;
   kpis: AdminDashboardReportsAnalyticsKpi[];
   incomeVsExpense: Record<AdminDashboardReportsAnalyticsRange, AdminDashboardReportsAnalyticsIncomeExpensePoint[]>;
@@ -89,6 +110,17 @@ export interface AdminDashboardReportsAnalyticsSecondaryInsightsSectionProps {
   range: AdminDashboardReportsAnalyticsRange;
   locale: string;
   branches: readonly AdminDashboardReportsAnalyticsBranchSummary[];
+}
+
+export interface AdminDashboardReportsBranchSummaryTableProps {
+  branches: readonly AdminDashboardReportsAnalyticsBranchSummary[];
+  currencyCode: string;
+  locale: string;
+}
+
+export interface AdminDashboardReportsSectionErrorBoundaryProps {
+  sectionName: string;
+  children: ReactNode;
 }
 
 export interface AdminDashboardReportsAnalyticsHarnessProps {

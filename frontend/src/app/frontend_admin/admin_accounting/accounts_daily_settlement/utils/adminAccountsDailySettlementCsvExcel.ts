@@ -1,5 +1,5 @@
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function escapeSettlementHtml(value: unknown): string {
   return String(value ?? '')
@@ -8,6 +8,13 @@ export function escapeSettlementHtml(value: unknown): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function triggerSettlementDownload(blob: Blob, filename: string): void {
@@ -28,10 +35,19 @@ const SETTLEMENT_HEADERS = [
   'Actual Handover (INR)', 'Variance (INR)', 'Status', 'Approved By',
 ];
 
+export function escapeSettlementExcelCell(value: unknown): string {
+  const text = String(value ?? '');
+  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+  const isPlainSignedDecimal = /^-?\d+(?:\.\d+)?$/.test(text.trim());
+  const safeText = !isFiniteNumber && !isPlainSignedDecimal && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return escapeSettlementHtml(safeText);
+}
+
 function escapeSettlementCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const isPlainSignedDecimal = /^-?\d+(?:\.\d+)?$/.test(text.trim());
+  const safeText = !isFiniteNumber && !isPlainSignedDecimal && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
@@ -54,7 +70,7 @@ export function exportDailySettlementsCsv(records: DailySettlementRecord[]): voi
   const csv = [SETTLEMENT_HEADERS.map(escapeSettlementCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerSettlementDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    `admin-daily-settlement-history-${new Date().toISOString().slice(0, 10)}.csv`,
+    `admin-daily-settlement-history-${toLocalCalendarIsoDate()}.csv`,
   );
   toast.success(`Exported ${records.length} settlement records to CSV`, { id: 'daily-settlement-csv-export' });
 }
@@ -85,13 +101,13 @@ export function exportDailySettlementsExcel(records: DailySettlementRecord[]): v
       </style>
     </head>
     <body><table>
-      <thead><tr>${SETTLEMENT_HEADERS.map((h) => `<th>${escapeSettlementHtml(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeSettlementHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${SETTLEMENT_HEADERS.map((h) => `<th>${escapeSettlementExcelCell(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeSettlementExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   triggerSettlementDownload(
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `admin-daily-settlement-history-${new Date().toISOString().slice(0, 10)}.xls`,
+    `admin-daily-settlement-history-${toLocalCalendarIsoDate()}.xls`,
   );
   toast.success(`Exported ${records.length} settlement records to Excel (.xls)`, { id: 'daily-settlement-excel-export' });
 }

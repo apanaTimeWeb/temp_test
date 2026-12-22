@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_communication_whatsapp_templates": {}
+    "manager_communication_whatsapp_templates": {
+      "LISTED": "WhatsApp templates loaded successfully.",
+      "PREVIEWED": "WhatsApp template preview rendered successfully.",
+      "UPDATED": "WhatsApp template updated successfully.",
+      "TEST_QUEUED": "Test WhatsApp message queued successfully."
+    }
   }
 }

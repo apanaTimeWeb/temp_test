@@ -1,23 +1,11 @@
-# Manager finance-collect-fee Forbidden Invariants & Anti-Patterns
+# Forbidden Rules: finance-collect-fee
 
-## What is NEVER allowed in this sub-module
-
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (finance-auto-suspend, finance-fines-payments, finance-payment-promises, finance-renewals, finance-security-deposits, finance-subscriptions, finance-trust-scores) from finance-collect-fee.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: finance-collect-fee can no longer be compiled/repaired in isolation and a change in a sibling silently alters finance-collect-fee behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `manager-finance/common/`, `manager-finance/shared/` or loose business files at the manager-finance root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call ManagerFinanceCollectFeeRepository (tables admin_members, admin_membership_plans, admin_payments, manager_member_subscriptions) from controllers such as ManagerFinanceCollectFeeCommandController; only services of finance-collect-fee may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside finance-collect-fee's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+- Sibling submodule imports (`finance-auto-suspend`, `finance-fines-payments`, `finance-payment-promises`, `finance-renewals`, `finance-security-deposits`, `finance-trust-scores`, `finance-subscriptions`, or any other module) are strictly forbidden.
+- Never allow invalid payment modes outside live PG `public.admin_payments_mode_enum` (`CASH`, `UPI`, `CARD`, `BANK`). `BANK_TRANSFER` is normalized to `BANK`; `CHEQUE` must fail validation.
+- Never use `CURRENT_DATE` or server local clock for coupon expiry or `payment_date`; always resolve tenant timezone business date from `public.libraries`.
+- Never cast `bigint` minor-unit columns (`due_fee_minor`, `total_paid_minor`, `price_minor`) to `::int`; always cast `::bigint::text` and compute with `BigInt`.
+- Never swallow database errors into empty arrays, `0`, or synthetic success receipts.
+- Never leak PII (`email`, `phone`, `mobile`, `name`, `studentName`, `smartId`, `libraryId`, `library_id`) in `?format=rag` responses.
+- Never trust client-supplied `receivedBy` over verified JWT `actorId` when authenticated actor identity is present.
+- Never skip `branch_id` checks on reads, joins, or `manager_member_subscriptions` updates.
+- Never emit unregistered outbox event names; only emit `FINANCE.PAYMENT.CREATED`.

@@ -1,60 +1,34 @@
-// RESPONSIBILITY: Service orchestrating manager security overview and policy updates.
-// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController -> ManagerSettingsSecurityService -> DataSource | ManagerSettingsSecurityRepository
+// RESPONSIBILITY: Service orchestrating tenant- and branch-scoped security settings, MFA, sessions, and passwords.
+// FLOW: controllers -> ManagerSettingsSecurityService -> guard helper | ManagerSettingsSecurityRepository
 
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { z } from 'zod';
 
 import {
-  ManagerSettingsSecurityDatabaseUnavailableException,
-  ManagerSettingsSecurityTransactionFailedException,
+  ManagerSettingsSecurityNotFoundException,
+  ManagerSettingsSecurityUnauthorizedException,
   ManagerSettingsSecurityValidationException,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-exceptions/manager-settings-security.exceptions.js';
 import { ManagerSettingsSecurityRepository } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security.repository.js';
+import {
+  ManagerChangePasswordSchema,
+  assertSecurityDb,
+  assertSecurityUuid,
+  hashScryptPassword,
+  resolveScopedSecurityBranch,
+  resolveSecurityRequestId,
+  runSecurityOp,
+  toSecurityUuidOrNull,
+  verifyScryptPassword,
+} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerSettingsSecurityOverviewDomain } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
 import type { UpdateManagerSecurityPolicyDto } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
+import type { ManagerSecurityActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-types/manager-settings-security.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const ManagerChangePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'Current password is required').max(128),
-    newPassword: z
-      .string()
-      .min(8, 'New password must be at least 8 characters')
-      .max(128)
-      .regex(/[A-Z]/, 'New password must include an uppercase letter')
-      .regex(/[0-9]/, 'New password must include a number'),
-    confirmPassword: z.string().min(1, 'Confirm password is required').max(128),
-  })
-  .refine((d) => d.newPassword === d.confirmPassword, {
-    message: 'New password and confirmation do not match',
-    path: ['confirmPassword'],
-  })
-  .refine((d) => d.newPassword !== d.currentPassword, {
-    message: 'New password must be different from current password',
-    path: ['newPassword'],
-  });
-
-function verifyScryptPassword(raw: string, stored: string): boolean {
-  const parts = stored.split(':');
-  if (parts.length !== 2) return false;
-  const [salt, hexHash] = parts;
-  if (!salt || !hexHash) return false;
-  const expected = Buffer.from(hexHash, 'hex');
-  const actual = scryptSync(raw, salt, 64);
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
-}
-
-/**
- * manager-settings-security.service implementation.
- */
+/** Orchestrates manager security policy, MFA enrollment, session revocation, and password rotation. */
 @Injectable()
 export class ManagerSettingsSecurityService {
   constructor(
@@ -64,191 +38,105 @@ export class ManagerSettingsSecurityService {
     private readonly repository: ManagerSettingsSecurityRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerSettingsSecurityValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerSettingsSecurityDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
   async getSecurityOverview(
     libraryId?: string,
     branchId?: string,
-    actorUserId?: string,
-    currentSessionId?: string,
+    actor: ManagerSecurityActorContext = {},
     limit?: number,
     offset?: number,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = actorUserId?.trim() ? this.assertUuid(actorUserId, 'userId') : undefined;
-    const validSessionId =
-      currentSessionId?.trim() && UUID_RE.test(currentSessionId.trim()) ? currentSessionId.trim().toLowerCase() : undefined;
-    const ds = this.assertDb();
+    const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedSecurityBranch(branchId, actor);
+    const validActorId = toSecurityUuidOrNull(actor.actorId) ?? undefined;
+    const validSessionId = toSecurityUuidOrNull(actor.sessionId) ?? undefined;
+    const ds = assertSecurityDb(this.dataSource);
 
-    try {
-      const data = await this.repository.getSecurityOverview(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        validActorId,
-        validSessionId,
-        limit,
-        offset,
-      );
-      return {
-        success: true,
-        message: 'MANAGER.SECURITY_OVERVIEW_LOADED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSettingsSecurityTransactionFailedException();
-    }
+    return runSecurityOp(async () => {
+      const data = await this.repository.getSecurityOverview(ds.manager, validLibraryId, scopedBranchId, validActorId, validSessionId, limit, offset);
+      return { success: true, message: 'MANAGER.SECURITY.OVERVIEW_LOADED', data, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async updateSecurityPolicy(
     libraryId: string | undefined,
     dto: UpdateManagerSecurityPolicyDto,
-    actorUserId?: string,
-    currentSessionId?: string,
+    actor: ManagerSecurityActorContext = {},
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = actorUserId?.trim() ? this.assertUuid(actorUserId, 'userId') : undefined;
-    const validSessionId =
-      currentSessionId?.trim() && UUID_RE.test(currentSessionId.trim()) ? currentSessionId.trim().toLowerCase() : undefined;
-    const ds = this.assertDb();
+    const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedSecurityBranch(dto.branchId, actor);
+    const normalizedActor: ManagerSecurityActorContext = {
+      ...actor,
+      actorId: toSecurityUuidOrNull(actor.actorId) ?? undefined,
+      sessionId: toSecurityUuidOrNull(actor.sessionId) ?? undefined,
+    };
+    const ds = assertSecurityDb(this.dataSource);
 
-    try {
-      const data = await ds.transaction((em) =>
-        this.repository.updateSecurityPolicy(em, validLibraryId, dto, validActorId, validSessionId),
-      );
-      return {
-        success: true,
-        message: 'MANAGER.SECURITY_POLICY_UPDATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSettingsSecurityTransactionFailedException();
-    }
+    return runSecurityOp(async () => {
+      const data = await ds.transaction((em) => this.repository.updateSecurityPolicy(em, validLibraryId, dto, scopedBranchId, normalizedActor));
+      return { success: true, message: 'MANAGER.SECURITY.POLICY_UPDATED', data, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async revokeSession(
     libraryId: string | undefined,
-    actorUserId: string | undefined,
+    actor: ManagerSecurityActorContext,
     sessionId: string,
   ): Promise<ApiSuccess<{ revokedSessionId: string }>> {
-    this.assertUuid(libraryId, 'libraryId');
-    const trimmedUserId = actorUserId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
-    }
-    const validSessionId = this.assertUuid(sessionId, 'sessionId');
-    const ds = this.assertDb();
+    const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
+    const validUserId = toSecurityUuidOrNull(actor.actorId);
+    if (!validUserId) throw new ManagerSettingsSecurityUnauthorizedException('AUTH.ACTOR.MISSING');
+    const validSessionId = assertSecurityUuid(sessionId, 'sessionId');
+    const ds = assertSecurityDb(this.dataSource);
 
-    try {
-      const result = await ds.transaction((em) =>
-        this.repository.revokeSession(em, trimmedUserId, validSessionId),
-      );
-      if (!result) {
-        throw new NotFoundException('Active session not found or already revoked');
-      }
-      return {
-        success: true,
-        message: 'MANAGER.SESSION_REVOKED',
-        data: result,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSettingsSecurityTransactionFailedException();
-    }
+    return runSecurityOp(async () => {
+      const result = await ds.transaction((em) => this.repository.revokeSession(em, validLibraryId, actor, validUserId, validSessionId));
+      if (!result) throw new ManagerSettingsSecurityNotFoundException('Active session not found or already revoked');
+      await this.repository.invalidateSessionAfterCommit(validUserId, validSessionId);
+      return { success: true, message: 'MANAGER.SECURITY.SESSION_REVOKED', data: result, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async revokeOtherSessions(
     libraryId: string | undefined,
-    actorUserId: string | undefined,
-    currentSessionId?: string,
+    actor: ManagerSecurityActorContext,
   ): Promise<ApiSuccess<{ revokedCount: number }>> {
-    this.assertUuid(libraryId, 'libraryId');
-    const trimmedUserId = actorUserId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
-    }
-    const validCurrentId =
-      currentSessionId?.trim() && UUID_RE.test(currentSessionId.trim()) ? currentSessionId.trim().toLowerCase() : undefined;
-    const ds = this.assertDb();
+    const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
+    const validUserId = toSecurityUuidOrNull(actor.actorId);
+    if (!validUserId) throw new ManagerSettingsSecurityUnauthorizedException('AUTH.ACTOR.MISSING');
+    const validCurrentId = toSecurityUuidOrNull(actor.sessionId) ?? undefined;
+    const ds = assertSecurityDb(this.dataSource);
 
-    try {
-      const result = await ds.transaction((em) =>
-        this.repository.revokeOtherSessions(em, trimmedUserId, validCurrentId),
-      );
-      return {
-        success: true,
-        message: 'MANAGER.OTHER_SESSIONS_REVOKED',
-        data: result,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSettingsSecurityTransactionFailedException();
-    }
+    return runSecurityOp(async () => {
+      const result = await ds.transaction((em) => this.repository.revokeOtherSessions(em, validLibraryId, actor, validUserId, validCurrentId));
+      if (result.revokedCount > 0) await this.repository.invalidateUserAfterCommit(validUserId);
+      return { success: true, message: 'MANAGER.SECURITY.OTHER_SESSIONS_REVOKED', data: result, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async changePassword(
-    userId: string | undefined,
+    libraryId: string | undefined,
+    actor: ManagerSecurityActorContext,
     rawInput: unknown,
   ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
-    const trimmedUserId = userId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
-    }
-
+    const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
+    const validUserId = toSecurityUuidOrNull(actor.actorId);
+    if (!validUserId) throw new ManagerSettingsSecurityUnauthorizedException('AUTH.ACTOR.MISSING');
     const parsed = ManagerChangePasswordSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new ManagerSettingsSecurityValidationException(parsed.error.issues[0]?.message ?? 'Invalid password payload');
     }
+    const ds = assertSecurityDb(this.dataSource);
 
-    const ds = this.assertDb();
-    try {
-      return await ds.transaction(async (manager) => {
-        const user = await this.repository.lockUserForPasswordUpdate(manager, trimmedUserId);
+    return runSecurityOp(async () => {
+      await ds.transaction(async (manager) => {
+        const user = await this.repository.lockUserForPasswordUpdate(manager, validUserId);
         if (!user || !user.password_hash || !verifyScryptPassword(parsed.data.currentPassword, user.password_hash)) {
           throw new ManagerSettingsSecurityValidationException('Current password is incorrect');
         }
-
-        const salt = randomBytes(16).toString('hex');
-        const derived = scryptSync(parsed.data.newPassword, salt, 64).toString('hex');
-        const newHash = `${salt}:${derived}`;
-
-        await this.repository.updateUserPassword(manager, trimmedUserId, newHash);
-
-        return {
-          success: true,
-          message: 'MANAGER.PASSWORD_UPDATED',
-          data: { updated: true, mustChangePassword: false },
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
+        await this.repository.updateUserPassword(manager, validLibraryId, actor, validUserId, hashScryptPassword(parsed.data.newPassword));
       });
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSettingsSecurityTransactionFailedException();
-    }
+      await this.repository.invalidateUserAfterCommit(validUserId);
+      return { success: true, message: 'MANAGER.SECURITY.PASSWORD_UPDATED', data: { updated: true, mustChangePassword: false }, requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 }

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-finance-payments (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, auth, spoofing prevention, calendar dates, double-entry ledger, audit/outbox, and error mapping.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,9 +9,47 @@ import { mapAdminFinancePaymentsListToRag } from '@/backend-admin/admin-modules/
 import { AdminFinancePaymentsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments.mapper.js';
 import { AdminFinancePaymentsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments.repository.js';
 import { AdminFinancePaymentsService } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-services/admin-finance-payments.service.js';
-import { AdminFinancePaymentsValidationException } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
+import {
+  AdminFinancePaymentsConflictException,
+  AdminFinancePaymentsNotFoundException,
+  AdminFinancePaymentsTransactionFailedException,
+  AdminFinancePaymentsUnauthorizedException,
+  AdminFinancePaymentsValidationException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
+import { ADMIN_FINANCE_PAYMENTS_EVENTS } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const MEMBER_ID = '33333333-3333-4333-8333-333333333333';
+const PAYMENT_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '66666666-6666-4666-8666-666666666666';
+const ACTOR = { actorId: ACTOR_ID, actorRole: 'LIBRARY_OWNER' };
+
+const BASE_ROW = {
+  id: PAYMENT_ID,
+  library_id: LIB_ID,
+  branch_id: BRANCH_ID,
+  receipt_number: 'REC-2026-ABCDEF12',
+  member_id: MEMBER_ID,
+  student_name: 'Neha Sharma',
+  smart_id: 'SL-009',
+  student_phone: '9876543210',
+  student_email: 'neha@example.com',
+  branch_name: 'South Wing',
+  coupon_id: null,
+  payment_date: '2026-04-10',
+  amount_minor: '150000',
+  late_fee_minor: '5000',
+  currency: 'INR',
+  mode: 'UPI',
+  txn_id: 'UPI12345',
+  received_by: ACTOR_ID,
+  status: 'PAID',
+  remark: 'Monthly plan',
+  created_at: '2026-04-10T10:00:00.000Z',
+};
 
 describe('AdminFinancePayments unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -27,179 +65,117 @@ describe('AdminFinancePayments unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminFinancePaymentsListToRag(ADMINFINANCEPAYMENTS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
+  it('strips PII including studentName, studentPhone, studentEmail, smartId, and receivedBy from RAG output', () => {
+    const rag = mapAdminFinancePaymentsListToRag([
+      { ...ADMINFINANCEPAYMENTS_8_STATES.populated.items[0], receiptNumber: 'REC-2026-1', studentName: 'Neha Sharma', studentPhone: '9876543210', studentEmail: 'a@b.com', smartId: 'SL-1', receivedBy: ACTOR_ID },
+    ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-finance-payments');
-    assert.equal('email' in rag[0].metadata, false);
+    assert.equal(rag[0].title, 'REC-2026-1');
+    for (const key of ['email', 'studentName', 'studentPhone', 'studentEmail', 'smartId', 'receivedBy']) {
+      assert.equal(key in rag[0].metadata, false);
+    }
   });
 
-  it('fails closed on missing libraryId and returns paginated meta with SQL tenant predicate', async () => {
+  it('fails closed on missing libraryId, escapes LIKE wildcards, and formats local Date safely', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const localMidnight = new Date(2026, 11, 20, 0, 0, 0);
     const mockManager = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
-        if (sql.includes('COUNT(*)')) return [{ total: '4' }];
-        return [];
+        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+        return [{ ...BASE_ROW, payment_date: localMidnight }];
       },
     } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const repo = new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper());
-    const service = new AdminFinancePaymentsService(mockDs, repo);
+    const service = new AdminFinancePaymentsService(
+      { isInitialized: true, manager: mockManager } as unknown as DataSource,
+      new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()),
+    );
 
     await assert.rejects(() => service.listPayments(undefined), AdminFinancePaymentsValidationException);
 
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listPayments(libraryId, undefined, 'PAID', 'UPI', 2, 10, 'REC-');
-    assert.equal(res.meta?.total, 4);
-    assert.equal(res.meta?.page, 2);
-    assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], libraryId);
-    assert.equal(queries[0]?.sql.includes('JOIN public.admin_members m'), true);
-    assert.equal(queries[0]?.sql.includes('JOIN public.branches b'), true);
+    const res = await service.listPayments(LIB_ID, undefined, 'PAID', 'UPI', 2, 10, '50%_REC\\');
+    assert.equal(res.meta?.total, 1);
+    assert.equal(res.data[0]?.paymentDate, '2026-12-20');
+    assert.equal(queries[0]?.params[3], '%50\\%\\_REC\\\\%');
+    assert.match(queries[0]?.sql ?? '', /ESCAPE '\\'/);
+    assert.match(queries[0]?.sql ?? '', /::public\.admin_payments_status_enum/);
+    assert.match(queries[1]?.sql ?? '', /ORDER BY p\.payment_date DESC, p\.created_at DESC, p\.id DESC/);
   });
 
-  it('hydrates joined studentName, smartId, branchName and strips studentPhone/studentEmail from RAG output', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '33333333-3333-4333-8333-333333333333';
-    const mockManager = {
-      query: async (sql: string) => {
-        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
-        return [{
-          id: '44444444-4444-4444-8444-444444444444',
-          library_id: libraryId,
-          branch_id: branchId,
-          receipt_number: 'REC-2026-10001',
-          member_id: memberId,
-          student_name: 'Neha Sharma',
-          smart_id: 'SL-009',
-          student_phone: '9876543210',
-          student_email: 'neha@example.com',
-          branch_name: 'South Wing',
-          coupon_id: null,
-          payment_date: '2026-04-10',
-          amount_minor: '150000',
-          late_fee_minor: '5000',
-          currency: 'INR',
-          mode: 'UPI',
-          txn_id: 'UPI12345',
-          received_by: 'Admin',
-          status: 'PAID',
-          remark: 'Monthly plan',
-          created_at: '2026-04-10T10:00:00.000Z',
-        }];
-      },
-    } as unknown as EntityManager;
-    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
-    const service = new AdminFinancePaymentsService(mockDs, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
-    const res = await service.listPayments(libraryId, branchId);
-    assert.equal(res.data[0]?.studentName, 'Neha Sharma');
-    assert.equal(res.data[0]?.smartId, 'SL-009');
-    assert.equal(res.data[0]?.branchName, 'South Wing');
-    assert.equal(res.data[0]?.studentPhone, '9876543210');
-
-    const rag = mapAdminFinancePaymentsListToRag(res.data) as Array<{ metadata: Record<string, unknown> }>;
-    assert.equal('studentPhone' in rag[0].metadata, false);
-    assert.equal('studentEmail' in rag[0].metadata, false);
+  it('requires verified actor UUID (401) and rejects invalid calendar paymentDate (2026-02-31)', async () => {
+    const service = new AdminFinancePaymentsService(
+      { isInitialized: true, manager: { query: async () => [] } } as unknown as DataSource,
+      new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()),
+    );
+    await assert.rejects(() => service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-04-10', amountMinor: 1000, mode: 'CASH' }, undefined), AdminFinancePaymentsUnauthorizedException);
+    await assert.rejects(() => service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, {}), AdminFinancePaymentsUnauthorizedException);
+    await assert.rejects(() => service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-02-31', amountMinor: 1000, mode: 'CASH' }, ACTOR), AdminFinancePaymentsValidationException);
   });
 
-  it('executes createPayment and reversePayment inside transactions and rejects missing member', async () => {
-    const libraryId = '11111111-1111-4111-8111-111111111111';
-    const branchId = '22222222-2222-4222-8222-222222222222';
-    const memberId = '33333333-3333-4333-8333-333333333333';
-    const paymentId = '44444444-4444-4444-8444-444444444444';
-    const executedSql: string[] = [];
+  it('ignores spoofed receivedBy, writes balanced double-entry ledger, audit_logs, and Rule 50 outbox events', async () => {
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
     let memberFound = false;
+    let reversible = true;
 
     const txManager = {
-      query: async (sql: string) => {
-        executedSql.push(sql);
-        if (sql.includes('INSERT INTO public.admin_payments')) {
-          return [{
-            id: paymentId,
-            library_id: libraryId,
-            branch_id: branchId,
-            receipt_number: 'REC-2026-99999',
-            member_id: memberId,
-            student_name: 'Neha Sharma',
-            smart_id: 'SL-009',
-            student_phone: '9876543210',
-            student_email: 'neha@example.com',
-            branch_name: 'South Wing',
-            coupon_id: null,
-            payment_date: '2026-04-10',
-            amount_minor: '150000',
-            late_fee_minor: '0',
-            currency: 'INR',
-            mode: 'CASH',
-            txn_id: null,
-            received_by: null,
-            status: 'PAID',
-            remark: null,
-            created_at: '2026-04-10T10:00:00.000Z',
-          }];
-        }
-        if (sql.includes('UPDATE public.admin_payments')) {
-          return [[{
-            id: paymentId,
-            library_id: libraryId,
-            branch_id: branchId,
-            receipt_number: 'REC-2026-99999',
-            member_id: memberId,
-            student_name: 'Neha Sharma',
-            smart_id: 'SL-009',
-            student_phone: '9876543210',
-            student_email: 'neha@example.com',
-            branch_name: 'South Wing',
-            coupon_id: null,
-            payment_date: '2026-04-10',
-            amount_minor: '150000',
-            late_fee_minor: '0',
-            currency: 'INR',
-            mode: 'CASH',
-            txn_id: null,
-            received_by: null,
-            status: 'REVERSED',
-            remark: null,
-            created_at: '2026-04-10T10:00:00.000Z',
-          }], 1];
-        }
-        if (sql.includes('FROM public.admin_members')) return memberFound ? [{ id: memberId }] : [];
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
+        if (sql.includes('UPDATE public.admin_payments')) return reversible ? [[{ ...BASE_ROW, status: 'REVERSED' }], 1] : [[], 0];
+        if (sql.includes('SELECT status::text AS status FROM public.admin_payments')) return [{ status: 'REVERSED' }];
+        if (sql.includes('FROM public.admin_members')) return memberFound ? [{ id: MEMBER_ID }] : [];
         return [];
       },
     } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinancePaymentsService(ds, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
 
-    const mockDs = {
-      isInitialized: true,
-      manager: txManager,
-      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager),
-    } as unknown as DataSource;
-    const service = new AdminFinancePaymentsService(mockDs, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
-
-    await assert.rejects(() =>
-      service.createPayment(libraryId, {
-        branchId,
-        memberId,
-        paymentDate: '2026-04-10',
-        amountMinor: 150000,
-        mode: 'CASH',
-      }),
-    );
+    await assert.rejects(() => service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-04-10', amountMinor: 150000, mode: 'CASH' }, ACTOR), AdminFinancePaymentsNotFoundException);
 
     memberFound = true;
-    const created = await service.createPayment(libraryId, {
-      branchId,
-      memberId,
-      paymentDate: '2026-04-10',
-      amountMinor: 150000,
-      mode: 'CASH',
-    });
+    const created = await service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-04-10', amountMinor: 150000, lateFeeMinor: 5000, mode: 'CASH', receivedBy: 'SPOOFED_USER' }, ACTOR);
     assert.equal(created.data.studentName, 'Neha Sharma');
-    assert.equal(executedSql.some((s) => s.includes('INSERT INTO public.ledger_entries')), true);
+    const insertPayCall = executed.find((q) => q.sql.includes('INSERT INTO public.admin_payments'));
+    assert.equal(insertPayCall?.params[12], ACTOR_ID);
 
-    const reversed = await service.reversePayment(libraryId, paymentId, branchId);
+    const ledgerCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.equal(ledgerCalls.length, 1);
+    assert.equal(ledgerCalls[0]?.params[3], '155000');
+
+    const reversed = await service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR);
     assert.equal(reversed.data.status, 'REVERSED');
+
+    reversible = false;
+    await assert.rejects(() => service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR), AdminFinancePaymentsConflictException);
+
+    const outboxCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    assert.deepEqual(outboxCalls.map((q) => q.params[2]), [ADMIN_FINANCE_PAYMENTS_EVENTS.CREATED, ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED]);
+    assert.deepEqual(outboxCalls.map((q) => q.params[5]), [1, 1]);
+  });
+
+  it('throws typed AdminFinancePaymentsConflictException when coupon redemption fails', async () => {
+    const COUPON_ID = '55555555-5555-4555-8555-555555555555';
+    const txManager = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+        if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
+        if (sql.includes('UPDATE public.admin_coupons')) return [[], 0];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinancePaymentsService(ds, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
+    await assert.rejects(
+      () => service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, couponId: COUPON_ID, paymentDate: '2026-04-10', amountMinor: 1000, mode: 'CASH' }, ACTOR),
+      AdminFinancePaymentsConflictException,
+    );
+  });
+
+  it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {
+    const makeErrSvc = (err: Error) => new AdminFinancePaymentsService({ isInitialized: true, manager: { query: async () => { throw err; } } } as unknown as DataSource, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
+    await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listPayments(LIB_ID), AdminFinancePaymentsConflictException);
+    await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listPayments(LIB_ID), AdminFinancePaymentsValidationException);
+    await assert.rejects(() => makeErrSvc(new Error('reset')).listPayments(LIB_ID), AdminFinancePaymentsTransactionFailedException);
   });
 });

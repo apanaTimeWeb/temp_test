@@ -33,8 +33,6 @@ interface AdminLockersMatrixDetailModalProps {
   onSetMaintenance?: (isMaintenance: boolean) => void;
 }
 
-const SHIFT_OPTIONS = ['Full Day Dedicated', 'Morning Shift', 'Afternoon Shift', 'Evening Shift', 'Night Owl'];
-
 function getLocalThirtyDayExpiry(): string {
   const d = new Date();
   d.setDate(d.getDate() + 30);
@@ -47,7 +45,7 @@ function getLocalThirtyDayExpiry(): string {
 export function AdminLockersMatrixDetailModal({
   locker,
   branchName,
-  monthlyRent = 200,
+  monthlyRent = 0,
   onClose,
   onAllocate,
   onVacate,
@@ -56,7 +54,7 @@ export function AdminLockersMatrixDetailModal({
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
   const [phone, setPhone] = useState('');
-  const [shift, setShift] = useState(SHIFT_OPTIONS[0]);
+  const [shift, setShift] = useState('');
   const [monthlyFee, setMonthlyFee] = useState(monthlyRent);
   const [expiryDate, setExpiryDate] = useState(getLocalThirtyDayExpiry);
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,7 +64,7 @@ export function AdminLockersMatrixDetailModal({
       setStudentName('');
       setSmartId('');
       setPhone('');
-      setShift(SHIFT_OPTIONS[0]);
+      setShift('');
       setMonthlyFee(monthlyRent);
       setExpiryDate(getLocalThirtyDayExpiry());
       setFormError(null);
@@ -102,11 +100,11 @@ export function AdminLockersMatrixDetailModal({
       <DialogContent className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog">
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-border-focus bg-primary-subtle p-2.5 text-primary">
+            <div className="rounded-xl border border-border-focus bg-primary-subtle p-2.5 text-primary-text">
               <KeyRound size={22} aria-hidden="true" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2 py-0.5 text-micro font-semibold text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text">
                 <ShieldCheck size={11} aria-hidden="true" /> Admin Locker Desk
               </span>
               <DialogTitle className="text-lg font-bold tracking-tight text-text-primary mt-0.5">
@@ -143,13 +141,13 @@ export function AdminLockersMatrixDetailModal({
                   <CheckCircle2 size={15} aria-hidden="true" />
                   <span>Locker #{locker.id} is Vacant &amp; Ready for Allocation</span>
                 </div>
-                <p className="mt-1 text-micro opacity-90">
+                <p className="mt-1 text-xs opacity-90">
                   Assign this locker to a student, issue physical key tag, and record monthly rental fee.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="locker-alloc-student" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
+                <label htmlFor="locker-alloc-student" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                   Student Full Name <span className="text-danger-text">*</span>
                 </label>
                 <input
@@ -166,7 +164,7 @@ export function AdminLockersMatrixDetailModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="locker-alloc-smartid" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
+                  <label htmlFor="locker-alloc-smartid" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                     Smart Card / Student ID
                   </label>
                   <input
@@ -179,7 +177,7 @@ export function AdminLockersMatrixDetailModal({
                   />
                 </div>
                 <div>
-                  <label htmlFor="locker-alloc-phone" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
+                  <label htmlFor="locker-alloc-phone" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                     Contact Phone
                   </label>
                   <input
@@ -198,24 +196,21 @@ export function AdminLockersMatrixDetailModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="locker-alloc-shift" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
+                  <label htmlFor="locker-alloc-shift" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                     Student Shift
                   </label>
-                  <select
+                  <input
                     id="locker-alloc-shift"
+                    type="text"
+                    maxLength={80}
+                    placeholder="e.g. Morning, Full Day"
                     value={shift}
                     onChange={(e) => setShift(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
-                  >
-                    {SHIFT_OPTIONS.map((s) => (
-                      <option key={s} value={s} className="bg-card text-text-primary">
-                        {s}
-                      </option>
-                    ))}
-                  </select>
+                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none"
+                  />
                 </div>
                 <div>
-                  <label htmlFor="locker-alloc-fee" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
+                  <label htmlFor="locker-alloc-fee" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                     Monthly Locker Fee
                   </label>
                   <input
@@ -231,7 +226,7 @@ export function AdminLockersMatrixDetailModal({
               </div>
 
               <div>
-                <label htmlFor="locker-alloc-expiry" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
+                <label htmlFor="locker-alloc-expiry" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                   Validity Expiry Date
                 </label>
                 <input
@@ -263,7 +258,7 @@ export function AdminLockersMatrixDetailModal({
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                   >
                     <CheckCircle2 size={15} aria-hidden="true" />
                     Allocate Locker
@@ -281,8 +276,8 @@ export function AdminLockersMatrixDetailModal({
             />
           )}
 
-          <div className="flex items-start gap-2 rounded-xl border border-border bg-surface-highlight p-3 text-micro text-text-secondary">
-            <Info size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+          <div className="flex items-start gap-2 rounded-xl border border-border bg-surface-highlight p-3 text-xs text-text-secondary">
+            <Info size={14} className="mt-0.5 shrink-0 text-primary-text" aria-hidden="true" />
             <span>
               <strong>Central Key Custody:</strong> Keys are tagged at the branch desk. Central Admin changes sync instantaneously across student audit logs.
             </span>

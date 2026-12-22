@@ -3,6 +3,7 @@ checkMemberDepositSettlement,
 getDepositSettlementFinanceUrl,
 settleAndRefundDepositInLedger,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
 describe('ManagerMembersAlumniDepositSettlement', () => {
@@ -147,7 +148,7 @@ describe('ManagerMembersAlumniDepositSettlement', () => {
       const deposits = JSON.parse(localStorage.getItem('manager_finance_security_deposits_records')!) as Array<{ smartId: string; status: string; refundedDate: string; notes: string }>;
       const record = deposits.find((d) => d.smartId === 'LIB-777')!;
       expect(record.status).toBe('refunded');
-      expect(record.refundedDate).toBe(new Date().toISOString().slice(0, 10));
+      expect(record.refundedDate).toBe(formatAlumniLocalIsoDate());
       expect(record.notes).toBe('Refunded upon graduation to UPSC alumni');
 
       expect(dispatchSpy).toHaveBeenCalled();

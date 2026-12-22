@@ -2,14 +2,15 @@
 
 import { ManagerMembersAlumniAddFormFields } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniAddFormFields';
 import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniDepositClearanceBox';
-import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
+import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import { checkMemberDepositSettlement } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
+import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 export interface ManagerMembersAlumniAddModalProps {
   isOpen: boolean;
@@ -18,41 +19,51 @@ export interface ManagerMembersAlumniAddModalProps {
 }
 
 export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: ManagerMembersAlumniAddModalProps) {
+  const tManagerUi = useTranslations('manager.manager_alumni.ui');
+  const titleId = useId();
+  const studentSelectId = useId();
+  const studentErrorId = useId();
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [exam, setExam] = useState('');
   const [duration, setDuration] = useState('12 Months');
-  const [leftDate, setLeftDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [leftDate, setLeftDate] = useState(() => formatAlumniLocalIsoDate());
   const [currentStatus, setCurrentStatus] = useState<MembersAlumniRow['currentStatus']>('Cleared Exam');
   const [designation, setDesignation] = useState('');
   const [testimonial, setTestimonial] = useState('');
   const [depositSettlementStatus, setDepositSettlementStatus] = useState<MembersAlumniRow['depositSettlementStatus']>('Refunded');
-  const [depositAmount, setDepositAmount] = useState<number>(500);
+  const [depositAmount, setDepositAmount] = useState<number>(0);
   const [hasHeldDeposit, setHasHeldDeposit] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<{ field: 'student' | 'name' | 'phone' | 'exam'; message: string } | null>(null);
 
   const handleResetForm = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam(''); setDuration('12 Months');
-    setLeftDate(new Date().toISOString().slice(0, 10)); setCurrentStatus('Cleared Exam');
-    setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(500); setDepositSettlementStatus('Refunded');
+    setLeftDate(formatAlumniLocalIsoDate()); setCurrentStatus('Cleared Exam');
+    setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded');
     setValidationError(null);
   };
 
   useEffect(() => {
     if (!isOpen) return;
+    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { handleResetForm(); onClose(); }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocusRef.current?.focus();
+    };
   }, [isOpen, onClose]);
 
   const availableStudents: AlumniStudentOption[] = useManagerMembersAlumniActiveMembers(isOpen);
 
   const studentOptions: ComboboxOption[] = useMemo(
-    () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `Phone: ${s.phone} · Target: ${s.department || s.preparationFor || 'Competitive Exams'}`, badge: s.status })),
+    () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `${s.phone} · ${s.department || s.preparationFor || 'Competitive Exams'}`, badge: s.status })),
     [availableStudents],
   );
 
@@ -67,60 +78,52 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     setName(found.name);
     setPhone(found.phone.replace(/\D/g, '').slice(0, 10));
     if (found.department || found.preparationFor) setExam(found.department || found.preparationFor || '');
-    const dep = checkMemberDepositSettlement(found);
-    if (dep.hasHeldDeposit) { setHasHeldDeposit(true); setDepositAmount(dep.amount); setDepositSettlementStatus('Refunded'); }
-    else if (dep.status === 'Refunded') { setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded'); }
-    else { setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('No Deposit'); }
+    const heldAmt = typeof found.securityDeposit === 'number' && found.securityDeposit > 0 ? found.securityDeposit : 0;
+    if (heldAmt > 0) {
+      setHasHeldDeposit(true);
+      setDepositAmount(heldAmt);
+      setDepositSettlementStatus('Refunded');
+    } else {
+      setHasHeldDeposit(false);
+      setDepositAmount(0);
+      setDepositSettlementStatus('No Deposit');
+    }
   };
 
   const handleClearSelectedStudent = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam('');
-    setHasHeldDeposit(false); setDepositAmount(500); setDepositSettlementStatus('Refunded');
+    setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded');
   };
 
   const handleClose = () => { handleResetForm(); onClose(); };
   if (!isOpen) return null;
 
+  const failField = (formEl: HTMLFormElement, field: 'student' | 'name' | 'phone' | 'exam', message: string, toastId: string) => {
+    setValidationError({ field, message });
+    toast.error(message, { id: toastId });
+    window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formEl = e.currentTarget;
     if (!selectedStudent?.memberUuid) {
-      const msg = 'Please select an enrolled member from the dropdown to archive as alumni.';
-      setValidationError({ field: 'student', message: msg });
-      toast.error(msg, { id: 'alumni-add-no-member' });
-      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
-      return;
+      return failField(formEl, 'student', tManagerUi('val_select_member'), 'alumni-add-no-member');
     }
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length < 2) {
-      const msg = 'Student full name must be at least 2 characters.';
-      setValidationError({ field: 'name', message: msg });
-      toast.error(msg, { id: 'alumni-add-bad-name' });
-      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
-      return;
+      return failField(formEl, 'name', tManagerUi('val_name_min'), 'alumni-add-bad-name');
     }
     const cleanPhone = phone.trim().replace(/\D/g, '').slice(0, 10);
     if (cleanPhone.length !== 10) {
-      const msg = 'Valid 10-digit mobile number is required.';
-      setValidationError({ field: 'phone', message: msg });
-      toast.error(msg, { id: 'alumni-add-bad-phone-len' });
-      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
-      return;
+      return failField(formEl, 'phone', tManagerUi('val_phone_len'), 'alumni-add-bad-phone-len');
     }
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      const msg = 'Mobile number must start with 6, 7, 8, or 9.';
-      setValidationError({ field: 'phone', message: msg });
-      toast.error(msg, { id: 'alumni-add-bad-phone-start' });
-      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
-      return;
+      return failField(formEl, 'phone', tManagerUi('val_phone_start'), 'alumni-add-bad-phone-start');
     }
     const trimmedExam = exam.trim();
     if (!trimmedExam || trimmedExam.length < 2) {
-      const msg = 'Qualified Exam or Achievement is required.';
-      setValidationError({ field: 'exam', message: msg });
-      toast.error(msg, { id: 'alumni-add-bad-exam' });
-      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
-      return;
+      return failField(formEl, 'exam', tManagerUi('val_exam_required'), 'alumni-add-bad-exam');
     }
     setValidationError(null);
 
@@ -136,10 +139,8 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     setIsSubmitting(true);
     try {
       const result = await onAdd(newRecord);
-      if (result && !result.ok) {
-        return;
-      }
-      toast.success(`Alumni record created for ${trimmedName} (${trimmedExam})`, { id: 'alumni-add-success' });
+      if (result && !result.ok) return;
+      toast.success(tManagerUi('alumni_created_notice', { name: trimmedName, exam: trimmedExam }), { id: 'alumni-add-success' });
       handleResetForm();
       onClose();
     } finally {
@@ -148,45 +149,49 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="add-alumni-title">
-      <div className="w-full max-w-xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-dialog space-y-4 sm:space-y-5 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div className="w-full max-w-xl rounded-2xl border border-border bg-overlay p-4 sm:p-6 shadow-dialog space-y-4 sm:space-y-5 max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0"><GraduationCap size={22} className="text-primary" /></div>
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center shrink-0">
+              <GraduationCap size={22} className="text-primary-text" aria-hidden="true" />
+            </div>
             <div>
-              <h2 id="add-alumni-title" className="text-base sm:text-lg font-bold text-primary">Add Alumni Record</h2>
-              <p className="text-xs text-text-secondary">Select an enrolled student or enter details to celebrate their achievement</p>
+              <h2 id={titleId} className="text-base sm:text-lg font-bold text-text-primary">{tManagerUi('add_alumni_modal_title')}</h2>
+              <p className="text-xs text-text-secondary">{tManagerUi('add_alumni_modal_subtitle')}</p>
             </div>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
           <div className="space-y-1.5 p-3 sm:p-3.5 rounded-xl bg-surface border border-border">
-            <label htmlFor="alumni-student-select" className="font-semibold text-primary block">Select Student (Enrolled Library Member)</label>
+            <label htmlFor={studentSelectId} className="font-semibold text-text-primary block">{tManagerUi('select_enrolled_member_label')}</label>
             <SearchableCombobox
-              id="alumni-student-select"
+              id={studentSelectId}
               options={studentOptions}
               value={selectedStudentId}
               onChange={handleSelectStudent}
-              aria-label="Select Student"
+              aria-label={tManagerUi('select_enrolled_member_label')}
               aria-invalid={validationError?.field === 'student'}
-              aria-describedby={validationError?.field === 'student' ? 'alumni-student-select-error' : undefined}
-              placeholder="Select student (e.g. Rahul, LIB-001)..."
-              searchPlaceholder="Type student name, phone, or Smart ID..."
+              aria-describedby={validationError?.field === 'student' ? studentErrorId : undefined}
+              placeholder={tManagerUi('select_member_placeholder')}
+              searchPlaceholder={tManagerUi('search_member_placeholder')}
             />
             {validationError?.field === 'student' && (
-              <p id="alumni-student-select-error" role="alert" className="text-danger text-xs mt-1">
+              <p id={studentErrorId} role="alert" className="text-danger-text text-xs mt-1">
                 {validationError.message}
               </p>
             )}
             {selectedStudent && (
-              <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-success-bg text-success border border-border font-medium">
+              <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-success-bg text-success-text border border-success font-medium">
                 <span className="flex items-center gap-1.5 text-xs truncate">
-                  <Check size={14} className="text-success shrink-0" />
-                  <span>Selected: <strong>{selectedStudent.name}</strong> ({selectedStudent.id})</span>
-                  <span className="text-text-secondary text-micro hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
+                  <Check size={14} className="text-success-text shrink-0" aria-hidden="true" />
+                  <span>{selectedStudent.name} ({selectedStudent.id})</span>
+                  <span className="text-text-secondary text-[11px] hidden sm:inline">· {selectedStudent.seat || 'General'} · +91 {selectedStudent.phone}</span>
                 </span>
-                <button type="button" onClick={handleClearSelectedStudent} className="text-xs text-danger font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">Clear / Change</button>
+                <button type="button" onClick={handleClearSelectedStudent} className="min-h-11 px-2 text-xs text-danger-text font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">
+                  {tManagerUi('clear_change_label')}
+                </button>
               </div>
             )}
             {hasHeldDeposit && (
@@ -205,10 +210,12 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
           />
 
           <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-2 sm:gap-3 pt-4 border-t border-border">
-            <button type="button" onClick={handleClose} className="inline-flex items-center justify-center text-xs h-9 px-4 w-full sm:w-auto font-semibold rounded-xl bg-danger-bg text-danger border border-border hover:opacity-90 motion-safe:transition-colors cursor-pointer">Cancel</button>
-            <button type="submit" disabled={isSubmitting} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-5 w-full sm:w-auto font-semibold motion-safe:transition-colors cursor-pointer disabled:opacity-50">
-              <CheckCircle2 size={16} className="text-on-primary shrink-0" />
-              <span>{isSubmitting ? 'Saving...' : 'Save Alumni Record'}</span>
+            <button type="button" onClick={handleClose} className="inline-flex min-h-11 items-center justify-center text-xs px-4 w-full sm:w-auto font-semibold rounded-xl bg-danger-bg text-danger-text border border-danger hover:opacity-90 motion-safe:transition-colors cursor-pointer">
+              {tManagerUi('cancel_label')}
+            </button>
+            <button type="submit" disabled={isSubmitting} className="mgr-btn-primary inline-flex min-h-11 items-center justify-center gap-2 text-xs px-5 w-full sm:w-auto font-semibold motion-safe:transition-colors cursor-pointer disabled:opacity-50">
+              <CheckCircle2 size={16} className="text-on-primary shrink-0" aria-hidden="true" />
+              <span>{isSubmitting ? tManagerUi('saving_label') : tManagerUi('save_alumni_label')}</span>
             </button>
           </div>
         </form>

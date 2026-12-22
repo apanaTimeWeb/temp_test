@@ -14,7 +14,10 @@
 
 ## Contract and data traps specific to this module
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
+- Do not shadow `@/components/ui/*` in `contracts/host-stubs.d.ts` (keep only `@/lib/apiSchema`, `@/lib/api`, `@/lib/logger`, `@/lib/display_value`).
+- Do not overwrite `assignKeyRef` / `lostKeyRef` / `vacateKeyRef` / `createKeyRef` before `onSuccess` on retries.
+- Verified backend endpoints (6 total): `GET /lockers`, `GET /lockers/member-options`, `POST /lockers`, `POST /lockers/:lockerId/allot`, `PATCH /lockers/:lockerId/release`, `PATCH /lockers/:lockerId/report-lost-key`.
+- `countedBusinessFiles: 29` (>25 soft note) is cohesive to one locker inventory entity lifecycle.
 - Do not describe mock/sample data as persisted backend data.
 - Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
 - Do not add schema fields that are not supported by the current module types, form fields or approved API contract.

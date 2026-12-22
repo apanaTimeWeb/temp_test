@@ -1,1 +1,6 @@
-{}
+{
+  "USAGE.QUOTA_REQUESTS.LIST_FETCHED": "Quota requests list retrieved successfully.",
+  "USAGE.QUOTA_REQUESTS.KPIS_FETCHED": "Quota requests KPIs retrieved successfully.",
+  "USAGE.QUOTA_REQUESTS.APPROVED": "Quota request approved successfully.",
+  "USAGE.QUOTA_REQUESTS.REJECTED": "Quota request rejected successfully."
+}

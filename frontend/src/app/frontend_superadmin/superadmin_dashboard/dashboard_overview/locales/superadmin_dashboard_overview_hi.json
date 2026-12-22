@@ -92,7 +92,19 @@
       "DASHBOARD_READ_CONTRACT_UNAVAILABLE_TITLE": "डैशबोर्ड डेटा उपलब्ध नहीं है",
       "DASHBOARD_READ_CONTRACT_UNAVAILABLE_MESSAGE": "सत्यापित डैशबोर्ड रीड एंडपॉइंट, रिस्पॉन्स स्कीमा और प्राधिकरण अनुबंध उपलब्ध नहीं कराए गए हैं। नमूना फ़िक्स्चर केवल अलग preview/test harness में उपलब्ध हैं।",
       "TABLE_SORT_ASCENDING": "{column} के अनुसार आरोही क्रम में क्रमबद्ध",
-      "TABLE_SORT_DESCENDING": "{column} के अनुसार अवरोही क्रम में क्रमबद्ध"
+      "TABLE_SORT_DESCENDING": "{column} के अनुसार अवरोही क्रम में क्रमबद्ध",
+      "LIVE_TELEMETRY": "लाइव टेलीमेट्री",
+      "SUPERADMIN_SCOPE": "सुपर एडमिन स्कोप",
+      "HERO_SUBTITLE": "मल्टी-टेनेंट बुनियादी ढांचे, सक्रिय सदस्यताओं, राजस्व मेट्रिक्स और सिस्टम सुरक्षा की निगरानी के लिए वैश्विक प्रबंधन कंसोल।",
+      "BTN_REFRESH": "रीफ़्रेश",
+      "BTN_ONBOARD_TENANT": "टेनेंट जोड़ें",
+      "BTN_RETRY_TELEMETRY": "टेलीमेट्री पुनः प्रयास करें",
+      "SECTION_ERROR_TITLE": "अनुभाग प्रदर्शित नहीं हो सका",
+      "SECTION_ERROR_MESSAGE": "इस टेलीमेट्री अनुभाग में अनपेक्षित रेंडर त्रुटि हुई। कृपया पुनः प्रयास करें।",
+      "TABLE_CLEAR_SEARCH": "खोज साफ़ करें",
+      "TABLE_SEARCH_PLACEHOLDER": "रिकॉर्ड खोजें...",
+      "ACTION_LABEL": "कार्रवाई",
+      "MANAGE_LABEL": "प्रबंधित करें"
     }
   }
 }

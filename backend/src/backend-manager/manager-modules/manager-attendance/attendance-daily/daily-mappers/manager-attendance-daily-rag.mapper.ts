@@ -1,5 +1,5 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-daily (Rule 117).
-// FLOW: ManagerAttendanceDailyCommandController | ManagerAttendanceDailyQueryController -> manager-attendance-daily-rag.mapper.ts -> mapped output
+// FLOW: ManagerAttendanceDailyQueryController -> manager-attendance-daily-rag.mapper.ts -> PII-stripped RAG output
 
 export interface ManagerAttendanceDailyRagDocument {
   readonly id: string;
@@ -11,29 +11,37 @@ export interface ManagerAttendanceDailyRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id',
 ]);
 
+/**
+ * Projects a single daily attendance record into a token-lean, PII-stripped RAG document.
+ */
 export function mapManagerAttendanceDailyToRag(item: unknown, index = 0): ManagerAttendanceDailyRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-attendance-daily-' + String(index);
+  const id = typeof rec.id === 'string' ? rec.id : `manager-attendance-daily-${String(index)}`;
   const title =
+    (typeof rec.studentName === 'string' && rec.studentName) ||
     (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.smartId === 'string' && rec.smartId) ||
     id;
+  const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {
     id,
     source: 'manager-attendance-daily',
     title,
-    summary: 'manager-attendance-daily record ' + title,
+    summary: `daily attendance ${title}${statusPart}`,
     metadata,
   };
 }
 
+/**
+ * Projects a list, single item, or ApiSuccess envelope into RAG projection format.
+ */
 export function mapManagerAttendanceDailyListToRag(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     return payload.map((item, idx) => mapManagerAttendanceDailyToRag(item, idx));

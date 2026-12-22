@@ -1,4 +1,5 @@
 'use client';
+
 import { reportAdminError } from '@/lib/errorMonitoring';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
@@ -20,21 +21,23 @@ export default function FeatureError({
   }, [error]);
 
   return (
-    <div role="alert" className="flex min-h-64 flex-col items-center justify-center gap-4 p-8 text-center">
-      <h2 className="text-section-title font-semibold text-text-primary">
+    <div
+      role="alert"
+      className="flex min-h-64 flex-col items-center justify-center gap-4 p-8 text-center"
+    >
+      <h2 className="text-base font-semibold text-text-primary">
         {t('ROUTE_ERROR_TITLE')}
       </h2>
-      <p className="text-body text-text-secondary">
+      <p className="text-sm text-text-secondary">
         {t('ROUTE_ERROR_DESCRIPTION')}
       </p>
       <button
         type="button"
         onClick={reset}
-        className="min-h-11 rounded-md bg-primary px-4 py-2 text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
+        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
       >
         {t('ROUTE_ERROR_RETRY')}
       </button>
     </div>
   );
 }
-

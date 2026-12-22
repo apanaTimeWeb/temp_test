@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { Users, UserCheck, GitBranch, HardDrive, Cpu, MessageSquare } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { UsageReportsKpiData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import { formatUsageNumber, formatStorageSize } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/utils/SuperadminAnalyticsUsageReportsFormatters';
 
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
+  const t = useTranslations('SUPERADMIN_ANALYTICS_USAGE_REPORTS');
+  const locale = useLocale();
   const data = kpis ?? {
     totalMembers: 0,
     totalStaff: 0,
@@ -25,9 +28,9 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
 
   const cards = [
     {
-      title: 'Total Members',
-      value: formatUsageNumber(data.totalMembers),
-      subtitle: 'Enrolled across libraries',
+      title: t('KPI_MEMBERS'),
+      value: formatUsageNumber(data.totalMembers, locale),
+      subtitle: t('KPI_MEMBERS_SUB'),
       icon: Users,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-info-bg border-border text-info-text shadow-card',
@@ -36,9 +39,9 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-info',
     },
     {
-      title: 'Active Staff & Operators',
-      value: formatUsageNumber(data.totalStaff),
-      subtitle: 'Managers & clerks',
+      title: t('KPI_STAFF'),
+      value: formatUsageNumber(data.totalStaff, locale),
+      subtitle: t('KPI_STAFF_SUB'),
       icon: UserCheck,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-primary-subtle border-border text-primary-text shadow-card',
@@ -47,9 +50,9 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-primary',
     },
     {
-      title: 'Operating Branches',
-      value: formatUsageNumber(data.activeBranches),
-      subtitle: 'Provisioned nodes',
+      title: t('KPI_BRANCHES'),
+      value: formatUsageNumber(data.activeBranches, locale),
+      subtitle: t('KPI_BRANCHES_SUB'),
       icon: GitBranch,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-success-bg border-border text-success-text shadow-card',
@@ -58,9 +61,9 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-success motion-safe:animate-pulse',
     },
     {
-      title: 'Cloud Storage Used',
+      title: t('KPI_STORAGE'),
       value: formatStorageSize(data.storageUsedGb * 1024),
-      subtitle: `Quota: ${data.storageQuotaGb} GB`,
+      subtitle: t('KPI_STORAGE_SUB', { quota: data.storageQuotaGb }),
       icon: HardDrive,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-purple-bg border-border text-purple-text shadow-card',
@@ -69,9 +72,9 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-purple-text',
     },
     {
-      title: 'API Calls Volume',
-      value: formatUsageNumber(data.apiCallsCount),
-      subtitle: 'Monthly REST ingress',
+      title: t('KPI_API'),
+      value: formatUsageNumber(data.apiCallsCount, locale),
+      subtitle: t('KPI_API_SUB'),
       icon: Cpu,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-warning-bg border-border text-warning-text shadow-card',
@@ -80,9 +83,9 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       dotColor: 'bg-warning',
     },
     {
-      title: 'SMS & WhatsApp Consumption',
-      value: `${formatUsageNumber(data.smsConsumed)} / ${formatUsageNumber(data.whatsappConsumed)}`,
-      subtitle: 'Transactional dispatch',
+      title: t('KPI_MESSAGING'),
+      value: `${formatUsageNumber(data.smsConsumed, locale)} / ${formatUsageNumber(data.whatsappConsumed, locale)}`,
+      subtitle: t('KPI_MESSAGING_SUB'),
       icon: MessageSquare,
       cardBg: 'bg-card border-border hover:border-border-focus shadow-card',
       iconStyle: 'bg-success-bg border-border text-success-text shadow-card',
@@ -113,7 +116,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
               </div>
             </div>
             <div className="relative mt-2.5">
-              <p className={`text-2xl font-black tracking-tight ${card.valueColor}`}>{card.value}</p>
+              <p className={`text-2xl font-black tracking-tight tabular-nums ${card.valueColor}`}>{card.value}</p>
               <div className="mt-2 flex items-center gap-1.5 text-xs">
                 <span className={`inline-flex items-center gap-1.5 font-semibold rounded-full px-2 py-0.5 border text-xs ${card.badgeStyle}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${card.dotColor}`} />

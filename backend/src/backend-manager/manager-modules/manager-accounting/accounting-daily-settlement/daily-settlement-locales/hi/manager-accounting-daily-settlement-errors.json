@@ -1,5 +1,13 @@
 {
   "errors": {
-    "manager_accounting_daily_settlement": {}
+    "manager_accounting_daily_settlement": {
+      "validationFailed": "Daily settlement request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch settlement ko access karne ki permission nahi hai.",
+      "notFound": "Daily settlement ya branch nahi mili.",
+      "alreadyApproved": "Approve ho chuka daily settlement overwrite nahi ho sakta.",
+      "conflict": "Is shift aur date ka settlement pehle se conflict mein hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Daily settlement request abhi process nahi ho paayi."
+    }
   }
 }

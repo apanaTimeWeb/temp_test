@@ -1,15 +1,17 @@
-// RESPONSIBILITY: Command controller for manager security deposits (Rule 48).
-// FLOW: HTTP request -> ManagerFinanceSecurityDepositsCommandController -> ManagerFinanceSecurityDepositsService -> response envelope
+// RESPONSIBILITY: Thin command controller for security deposits with verified actor context and idempotency (Rule 48, 103).
+// FLOW: HTTP POST -> ManagerFinanceSecurityDepositsCommandController -> ManagerFinanceSecurityDepositsService -> ApiSuccess envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
 import { MANAGER_SECURITY_DEPOSITS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
   DeductManagerSecurityDepositDto,
@@ -19,6 +21,23 @@ import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
+import type { ManagerDepositActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerDepositActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Finance - Security Deposits')
 @ApiBearerAuth()
@@ -34,12 +53,15 @@ export class ManagerFinanceSecurityDepositsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_DEPOSITS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Record a deduction against a security deposit' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Updated deposit envelope' })
   deductDeposit(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: DeductManagerSecurityDepositDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    return this.service.deductDeposit(libraryId, id, dto);
+    return this.service.deductDeposit(libraryId, id, dto, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -48,11 +70,14 @@ export class ManagerFinanceSecurityDepositsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_DEPOSITS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Refund remaining security deposit balance and create refund record' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Refunded deposit envelope' })
   refundDeposit(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: RefundManagerSecurityDepositDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    return this.service.refundDeposit(libraryId, id, dto);
+    return this.service.refundDeposit(libraryId, id, dto, extractVerifiedActor(req));
   }
 }

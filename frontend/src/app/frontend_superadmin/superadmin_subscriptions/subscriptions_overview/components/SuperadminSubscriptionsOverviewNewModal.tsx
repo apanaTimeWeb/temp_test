@@ -1,332 +1,295 @@
+// RESPONSIBILITY: Pure View layer for provisioning a new SaaS subscription (RHF v7 + Zod, live plans, promo quote, WCAG 2.2 AA).
+// DATA FLOW: PageClient -> NewModal -> useSuperadminSubscriptionsOverviewNewModal -> onCreate mutation.
 'use client';
 
-import { useEffect, useState } from 'react';
-import { PlusCircle, X, Check } from 'lucide-react';
-import { validateSubscriptionPromotion } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
-import type { SubscriptionOverviewPromotionQuoteDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
-import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { useEffect } from 'react';
+import { Controller } from 'react-hook-form';
+import { useLocale, useTranslations } from 'next-intl';
+import { Check, Loader2, PlusCircle, X } from 'lucide-react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import type {
+  SubscriptionLibraryCatalogItem,
+  SubscriptionPlanCatalogItem,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
+import { useSuperadminSubscriptionsOverviewNewModal } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewNewModal';
+import SuperadminSubscriptionsOverviewLibraryField from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewLibraryField';
+import SuperadminSubscriptionsOverviewPromoField from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewPromoField';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
+import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 
 interface SuperadminSubscriptionsOverviewNewModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreate: (record: SuperadminSubscriptionRecord) => void;
-  planCatalog?: Array<{ name: string; price: number; branches: number }>;
+  isCreating?: boolean;
+  planCatalog?: SubscriptionPlanCatalogItem[];
   plansLoading?: boolean;
+  plansError?: boolean;
+  libraryCatalog?: SubscriptionLibraryCatalogItem[];
+  librariesLoading?: boolean;
+  librariesError?: boolean;
 }
 
 export default function SuperadminSubscriptionsOverviewNewModal({
   isOpen,
   onClose,
   onCreate,
+  isCreating = false,
   planCatalog = [],
   plansLoading = false,
+  plansError = false,
+  libraryCatalog = [],
+  librariesLoading = false,
+  librariesError = false,
 }: SuperadminSubscriptionsOverviewNewModalProps) {
-  const [tenantName, setTenantName] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState('');
-  const [cycle, setCycle] = useState<'Monthly' | 'Yearly'>('Monthly');
-  const [isTrial, setIsTrial] = useState(false);
-  const [customPrice, setCustomPrice] = useState(0);
-  const [couponCode, setCouponCode] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<SubscriptionOverviewPromotionQuoteDto | null>(null);
-  const [promoStatus, setPromoStatus] = useState<'idle' | 'applying' | 'applied' | 'invalid'>('idle');
-  const [promoMessage, setPromoMessage] = useState<string | null>(null);
-  const [branchesCount, setBranchesCount] = useState(1);
-  const [tenantError, setTenantError] = useState('');
-  const [emailError, setEmailError] = useState('');
+  const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
+  const locale = useLocale();
+  const {
+    form,
+    appliedPromo,
+    promoStatus,
+    promoMessage,
+    resetPromo,
+    handleApplyPromo,
+    handleClearPromo,
+    handleRequestClose,
+    submitForm,
+  } = useSuperadminSubscriptionsOverviewNewModal({ isOpen, onClose, onCreate, planCatalog });
 
+  const {
+    register,
+    control,
+    getValues,
+    setValue,
+    watch,
+    formState: { errors },
+  } = form;
+
+  const couponCode = watch('couponCode') ?? '';
+
+  // Effect contract: close modal safely via Escape key while open.
   useEffect(() => {
-    if (!isOpen || planCatalog.length === 0) return;
-    setSelectedPlan((prev) => prev || planCatalog[0].name);
-    setCustomPrice((prev) => (prev > 0 ? prev : planCatalog[0].price));
-    setBranchesCount((prev) => (prev > 1 ? prev : planCatalog[0].branches));
-  }, [isOpen, planCatalog]);
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') void handleRequestClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, handleRequestClose]);
 
   if (!isOpen) return null;
 
-  const basePrice = Math.max(0, Number(customPrice) || 0);
-  const computedPromoDiscount = !appliedPromo || basePrice <= 0
-    ? 0
-    : appliedPromo.discountKind === 'PERCENT'
-      ? Math.min(basePrice, Math.round((basePrice * (appliedPromo.discountPercent ?? 0)) / 100))
-      : Math.min(basePrice, Math.round(Number(appliedPromo.discountAmountMinor ?? '0') / 100));
-  const effectivePercent = !appliedPromo
-    ? 0
-    : appliedPromo.discountKind === 'PERCENT'
-      ? (appliedPromo.discountPercent ?? 0)
-      : basePrice > 0
-        ? Math.round((computedPromoDiscount / basePrice) * 10000) / 100
-        : 0;
-  const previewFinalMrr = isTrial ? 0 : Math.max(0, Math.round(basePrice - computedPromoDiscount));
-
-  const handleApplyPromo = async () => {
-    const normalized = couponCode.trim().toUpperCase();
-    if (!normalized) {
-      setAppliedPromo(null);
-      setPromoStatus('idle');
-      setPromoMessage(null);
-      return;
-    }
-    setPromoStatus('applying');
-    setPromoMessage(null);
-    const res = await validateSubscriptionPromotion(normalized, basePrice);
-    if (!res.success) {
-      setAppliedPromo(null);
-      setPromoStatus('invalid');
-      setPromoMessage(res.message || 'Invalid or expired promo code.');
-      return;
-    }
-    setAppliedPromo(res.data);
-    setCouponCode(res.data.code);
-    setPromoStatus('applied');
-    setPromoMessage(
-      `Promo ${res.data.code} applied (-₹${res.data.computedDiscountRupees.toLocaleString('en-IN')}, Net MRR ₹${res.data.finalAmountRupees.toLocaleString('en-IN')})`,
-    );
-  };
-
-  const handleClearPromo = () => {
-    setAppliedPromo(null);
-    setCouponCode('');
-    setPromoStatus('idle');
-    setPromoMessage(null);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!tenantName.trim()) {
-      setTenantError('Please enter Library / Organization Name.');
-      return;
-    }
-    if (!adminEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) {
-      setEmailError('Please enter a valid Admin Billing Email.');
-      return;
-    }
-
-    const normalizedCoupon = appliedPromo?.code || (couponCode.trim() ? couponCode.trim().toUpperCase() : undefined);
-    const finalMrr = previewFinalMrr;
-
-    const newSub: SuperadminSubscriptionRecord = {
-      id: `sub-${Date.now()}`,
-      tenant: tenantName.trim(),
-      plan: selectedPlan,
-      cycle,
-      customPrice: basePrice,
-      mrr: finalMrr,
-      status: isTrial ? 'Trial' : 'Active',
-      startDate: new Date().toISOString().split('T')[0],
-      renewalDate: new Date(Date.now() + (isTrial ? 14 : cycle === 'Yearly' ? 365 : 30) * 86400000).toISOString().split('T')[0],
-      gracePeriodDays: 7,
-      autoRenewal: !isTrial,
-      discountPercent: effectivePercent,
-      couponCode: normalizedCoupon,
-      branchesCount,
-      email: adminEmail.trim(),
-      history: [
-        {
-          id: `h-${Date.now()}`,
-          date: new Date().toISOString().split('T')[0],
-          action: isTrial ? 'Trial Provisioned' : 'SaaS Subscription Initialized',
-          note: `Plan: ${selectedPlan}, Branches: ${branchesCount}, MRR: ₹${finalMrr}`,
-          actor: 'SuperAdmin',
-        },
-      ],
-    };
-
-    onCreate(newSub);
-    onClose();
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+      onClick={() => void handleRequestClose()}
+    >
       <div
-        className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog space-y-4"
+        className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-5 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
+        aria-labelledby="new-sub-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <div className="flex items-center gap-2">
-            <PlusCircle size={20} className="text-primary-text" />
-            <h2 className="text-base sm:text-lg font-bold text-text-primary">Provision SaaS Subscription</h2>
+        <div className="flex items-center justify-between pb-3 border-b border-border gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <PlusCircle size={20} className="text-primary-text shrink-0" aria-hidden="true" />
+            <h2 id="new-sub-modal-title" className="text-base sm:text-lg font-bold text-text-primary truncate">
+              {t('COPY.NEW_MODAL_TITLE')}
+            </h2>
           </div>
-          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary p-1">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={() => void handleRequestClose()}
+            aria-label={t('COPY.MODAL_CLOSE')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
-          <div>
-            <label htmlFor="new-sub-tenant-name" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
-              Library / Organization Name *
-            </label>
-            <input id="new-sub-tenant-name" maxLength={100}
-              type="text"
-              required
-              placeholder="e.g. Apex Central Library"
-              value={tenantName}
-              aria-invalid={Boolean(tenantError)}
-              aria-describedby={tenantError ? 'new-sub-tenant-name-error' : undefined}
-              onChange={(e) => { setTenantName(e.target.value); if (tenantError) setTenantError(''); }}
-              className={`w-full rounded-xl border bg-surface px-3 py-2 text-text-primary ${tenantError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
-            />
-            {tenantError && <p id="new-sub-tenant-name-error" role="alert" className="text-danger-text text-xs mt-1">{tenantError}</p>}
-          </div>
+        <form onSubmit={submitForm} noValidate className="space-y-4 text-xs">
+          <SuperadminSubscriptionsOverviewLibraryField
+            control={control}
+            errors={errors}
+            getValues={getValues}
+            setValue={setValue}
+            libraryCatalog={libraryCatalog}
+            librariesLoading={librariesLoading}
+            librariesError={librariesError}
+          />
 
           <div>
             <label htmlFor="new-sub-admin-email" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
-              Admin Billing Email *
+              {t('COPY.NEW_MODAL_EMAIL_LABEL')} *
             </label>
-            <input id="new-sub-admin-email" maxLength={254}
+            <input
+              id="new-sub-admin-email"
               type="email"
+              maxLength={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_EMAIL_LENGTH}
               required
-              placeholder="e.g. billing@apexlib.org"
-              value={adminEmail}
-              aria-invalid={Boolean(emailError)}
-              aria-describedby={emailError ? 'new-sub-admin-email-error' : undefined}
-              onChange={(e) => { setEmailError(''); setAdminEmail(e.target.value); }}
-              className={`w-full rounded-xl border bg-surface px-3 py-2 text-text-primary ${emailError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
+              placeholder={t('COPY.NEW_MODAL_EMAIL_PLACEHOLDER')}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'new-sub-admin-email-error' : undefined}
+              {...register('email')}
+              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.email ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
             />
-            {emailError && <p id="new-sub-admin-email-error" role="alert" className="text-danger-text text-xs mt-1">{emailError}</p>}
+            {errors.email && (
+              <p id="new-sub-admin-email-error" role="alert" className="text-danger-text text-xs mt-1">
+                {errors.email.message}
+              </p>
+            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-text-primary mb-1">Select SaaS Plan</label>
-              <SearchableCombobox
-                options={planCatalog.map<ComboboxOption>((p) => ({
-                  value: p.name,
-                  label: `${p.name} (${p.branches} ${p.branches === 1 ? 'Branch' : 'Branches'} · ₹${p.price.toLocaleString('en-IN')}/mo)`,
-                }))}
-                value={selectedPlan}
-                onChange={(val) => {
-                  setSelectedPlan(val);
-                  const found = planCatalog.find((p) => p.name === val);
-                  if (found) {
-                    setCustomPrice(found.price);
-                    setBranchesCount(found.branches);
-                  }
-                }}
-                placeholder={plansLoading ? 'Loading SaaS plans...' : planCatalog.length === 0 ? 'No SaaS plans found' : 'Select SaaS Plan...'}
-                searchPlaceholder="Search plan..."
-                disabled={plansLoading}
-                clearable={false}
-                countLabel="plans"
+              <label htmlFor="new-sub-plan-select" className="block font-semibold text-text-primary mb-1">
+                {t('COPY.NEW_MODAL_PLAN_LABEL')} *
+              </label>
+              <Controller
+                control={control}
+                name="plan"
+                render={({ field }) => (
+                  <SearchableCombobox
+                    id="new-sub-plan-select"
+                    aria-label={t('COPY.NEW_MODAL_PLAN_LABEL')}
+                    aria-invalid={Boolean(errors.plan)}
+                    aria-describedby={errors.plan ? 'new-sub-plan-error' : undefined}
+                    options={planCatalog.map<ComboboxOption>((p) => ({
+                      value: p.name,
+                      label: `${p.name} (${p.branches} · ${formatSuperadminSubscriptionsMajorPreviewCurrency(p.price, 'INR', locale)})`,
+                    }))}
+                    value={field.value}
+                    onChange={(val) => {
+                      field.onChange(val);
+                      const found = planCatalog.find((p) => p.name === val);
+                      if (found) {
+                        if (found.id) setValue('planId', found.id, { shouldDirty: true });
+                        setValue('customPrice', found.price, { shouldDirty: true });
+                        setValue('branchesCount', found.branches, { shouldDirty: true });
+                      }
+                    }}
+                    placeholder={
+                      plansLoading
+                        ? t('COPY.NEW_MODAL_PLANS_LOADING')
+                        : plansError
+                          ? t('COPY.NEW_MODAL_PLANS_ERROR')
+                          : planCatalog.length === 0
+                            ? t('COPY.NEW_MODAL_PLANS_EMPTY')
+                            : t('COPY.NEW_MODAL_PLAN_PLACEHOLDER')
+                    }
+                    searchPlaceholder={t('COPY.NEW_MODAL_PLAN_SEARCH')}
+                    disabled={plansLoading}
+                    clearable={false}
+                    countLabel={t('COPY.NEW_MODAL_PLANS_COUNT_LABEL')}
+                  />
+                )}
               />
+              {errors.plan && (
+                <p id="new-sub-plan-error" role="alert" className="text-danger-text text-xs mt-1">
+                  {errors.plan.message}
+                </p>
+              )}
             </div>
             <div>
-              <label className="block font-semibold text-text-primary mb-1">Allowed Branches</label>
+              <label htmlFor="new-sub-branches" className="block font-semibold text-text-primary mb-1">
+                {t('COPY.NEW_MODAL_BRANCHES_LABEL')}
+              </label>
               <input
+                id="new-sub-branches"
                 type="number"
                 min={1}
-                value={branchesCount}
-                onChange={(e) => setBranchesCount(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary"
+                max={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_BRANCHES_COUNT}
+                step={1}
+                aria-invalid={Boolean(errors.branchesCount)}
+                aria-describedby={errors.branchesCount ? 'new-sub-branches-error' : undefined}
+                {...register('branchesCount', { valueAsNumber: true })}
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-text-primary mb-1">Billing Cadence</label>
-              <select
-                value={cycle}
-                onChange={(e) => setCycle(e.target.value as 'Monthly' | 'Yearly')}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary"
-              >
-                <option value="Monthly">Monthly</option>
-                <option value="Yearly">Yearly (Save ~17%)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block font-semibold text-text-primary mb-1">Monthly Price (₹)</label>
-              <input
-                type="number"
-                min={0}
-                value={customPrice}
-                onChange={(e) => setCustomPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary"
-              />
+              {errors.branchesCount && (
+                <p id="new-sub-branches-error" role="alert" className="text-danger-text text-xs mt-1">
+                  {errors.branchesCount.message}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-text-primary mb-1">Coupon / Promo Code</label>
-              <div className="flex items-center gap-2">
-                <input
-                  maxLength={40}
-                  type="text"
-                  placeholder="e.g. E2EPROMO"
-                  value={couponCode}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setCouponCode(next);
-                    if (appliedPromo && next.trim().toUpperCase() !== appliedPromo.code) {
-                      setAppliedPromo(null);
-                      setPromoStatus('idle');
-                      setPromoMessage(null);
-                    } else if (!next.trim() && promoStatus === 'invalid') {
-                      setPromoStatus('idle');
-                      setPromoMessage(null);
-                    }
-                  }}
-                  className="w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2 text-text-primary uppercase"
-                />
-                <button
-                  type="button"
-                  onClick={() => void handleApplyPromo()}
-                  disabled={promoStatus === 'applying' || !couponCode.trim()}
-                  className="shrink-0 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/15 disabled:opacity-50"
-                >
-                  {promoStatus === 'applying' ? '...' : appliedPromo ? 'Re-apply' : 'Apply'}
-                </button>
-                {appliedPromo && (
-                  <button
-                    type="button"
-                    onClick={handleClearPromo}
-                    className="shrink-0 rounded-xl border border-border bg-surface px-2.5 py-2 text-xs font-semibold text-text-secondary hover:text-danger"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-              {promoMessage && (
-                <p
-                  role="status"
-                  className={`mt-1 text-xs font-medium ${promoStatus === 'applied' ? 'text-success-text' : promoStatus === 'invalid' ? 'text-danger-text' : 'text-text-secondary'}`}
-                >
-                  {promoMessage}
-                </p>
-              )}
+              <label htmlFor="new-sub-cycle" className="block font-semibold text-text-primary mb-1">
+                {t('COPY.NEW_MODAL_CYCLE_LABEL')}
+              </label>
+              <select
+                id="new-sub-cycle"
+                {...register('cycle')}
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
+                <option value="Yearly">{t('COPY.NEW_MODAL_CYCLE_YEARLY')}</option>
+              </select>
             </div>
+            <div>
+              <label htmlFor="new-sub-price" className="block font-semibold text-text-primary mb-1">
+                {t('COPY.PRICE_MO')}
+              </label>
+              <input
+                id="new-sub-price"
+                type="number"
+                min={0}
+                step="0.01"
+                aria-invalid={Boolean(errors.customPrice)}
+                {...register('customPrice', { valueAsNumber: true })}
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <SuperadminSubscriptionsOverviewPromoField
+              couponCode={couponCode}
+              appliedCode={appliedPromo?.code}
+              promoStatus={promoStatus}
+              promoMessage={promoMessage}
+              onChangeCode={(next) => {
+                setValue('couponCode', next, { shouldDirty: true });
+                if (appliedPromo && next.trim().toUpperCase() !== appliedPromo.code) resetPromo();
+                else if (!next.trim() && promoStatus === 'invalid') resetPromo();
+              }}
+              onApply={() => void handleApplyPromo()}
+              onClear={handleClearPromo}
+            />
             <div className="flex items-center pt-2 sm:pt-5">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex items-center gap-2 cursor-pointer min-h-11">
                 <input
                   type="checkbox"
-                  checked={isTrial}
-                  onChange={(e) => setIsTrial(e.target.checked)}
+                  {...register('isTrial')}
                   className="rounded accent-primary h-4 w-4"
                 />
-                <span className="font-semibold text-warning-text">Start with 14-Day Free Trial</span>
+                <span className="font-semibold text-warning-text">{t('COPY.NEW_MODAL_TRIAL_LABEL')}</span>
               </label>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
-              onClick={onClose}
-              className="rounded-xl border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover"
+              onClick={() => void handleRequestClose()}
+              className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              Cancel
+              {t('COPY.CANCEL')}
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 font-semibold text-on-primary shadow-card active:scale-95"
+              disabled={isCreating}
+              className="inline-flex min-h-11 min-w-40 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
             >
-              <Check size={14} />
-              <span>Create Subscription</span>
+              {isCreating ? (
+                <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
+              ) : (
+                <Check size={14} aria-hidden="true" />
+              )}
+              <span>{isCreating ? t('COPY.CREATING_SUBSCRIPTION') : t('COPY.CREATE_SUBSCRIPTION')}</span>
             </button>
           </div>
         </form>

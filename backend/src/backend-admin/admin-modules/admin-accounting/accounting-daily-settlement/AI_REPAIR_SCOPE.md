@@ -5,9 +5,22 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+- Declared in `contracts/required-core-contracts.json` (`7/7` slots):
+  1. `TenantContext` (`AdminTenantContext`, `resolveAuthorizedBranchId`)
+  2. `ApiResponse<T>` (`ApiSuccess`, `ValidationErrorItem`, `PaginationQueryDto`, `buildPaginationMeta`)
+  3. `AuthGuard` (`AdminCoreJwtAuthGuard`)
+  4. `RolesGuard` (`AdminCoreRolesGuard`, `@Roles`)
+  5. `IdempotencyInterceptor` (`AdminCoreIdempotencyInterceptor`)
+  6. `BaseBranchScopedEntity` (shared ORM base entity)
+  7. `EventOutboxTable` (`public.outbox_events` transactional outbox)
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `daily-settlement-tests/fixtures/admin-accounting-daily-settlement-mock-scenarios.ts`
+## 3. Emitted Events (Register in Host `src/core/event-registry.constants.ts`)
+- `ACCOUNTING.DAILY_SETTLEMENT.CREATED` (v1)
+- `ACCOUNTING.DAILY_SETTLEMENT.APPROVED` (v1)
+- `ACCOUNTING.DAILY_SETTLEMENT.DISCREPANCY_FLAGGED` (v1)
+
+## 4. Verification Commands
+- Compile check: `npx tsc --noEmit` (strict, `NodeNext`, zero errors)
+- SQL parity audit: `npm run test:sql-parity`
+- Unit tests: compile with `tsc` + run `node --test` on `daily-settlement-tests/unit/admin-accounting-daily-settlement.spec.ts`
+- Mock scenario catalog: `daily-settlement-tests/fixtures/admin-accounting-daily-settlement-mock-scenarios.ts` (8 states)

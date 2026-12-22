@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_attendance_absentee_report": {}
+    "manager_attendance_absentee_report": {
+      "listed": "Absentee report loaded successfully.",
+      "exported": "Absentee report CSV exported successfully.",
+      "alertsSent": "Absentee parent alerts processed successfully.",
+      "parentNotified": "Parent notification recorded successfully.",
+      "excusedUpdated": "Excused leave status updated successfully."
+    }
   }
 }

@@ -11,7 +11,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Download, FileSpreadsheet, Plus, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface AdminShiftsManagementImportModalProps {
   isOpen: boolean;
@@ -69,7 +69,7 @@ export function AdminShiftsManagementImportModal({
       return;
     }
 
-    const header = lines[0].toLowerCase();
+    const header = (lines[0] ?? '').toLowerCase();
     const cols = header.split(',').map((h) => h.replace(/^["']|["']$/g, '').trim());
     const nameIdx = cols.findIndex((c) => c.includes('name') || c.includes('title') || c.includes('shift'));
     const startIdx = cols.findIndex((c) => c.includes('start') || c.includes('from'));
@@ -80,7 +80,7 @@ export function AdminShiftsManagementImportModal({
 
     const rows: ParsedImportShift[] = [];
     for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
+      const line = (lines[i] ?? '').trim();
       if (!line) continue;
       const values: string[] = [];
       let currentVal = '';
@@ -123,9 +123,28 @@ export function AdminShiftsManagementImportModal({
     toast.success(`Parsed ${rows.length} shifts (${validCount} valid shifts ready).`, { id: 'admin-shifts-import-parsed' });
   };
 
+  const validateShiftCsvFile = (file: File): boolean => {
+    const lower = file.name.toLowerCase();
+    const hasAllowedExt = lower.endsWith('.csv') || lower.endsWith('.txt');
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lower);
+    if (!hasAllowedExt || hasDangerousDoubleExt) {
+      toast.error('Please upload a safe .csv or .txt file.', { id: 'admin-shifts-import-bad-type' });
+      return false;
+    }
+    if (file.size === 0) {
+      toast.error('Selected CSV file is empty (0 bytes).', { id: 'admin-shifts-import-empty' });
+      return false;
+    }
+    return true;
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!validateShiftCsvFile(file)) {
+      e.target.value = '';
+      return;
+    }
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = (ev) => parseCsvContent(ev.target?.result as string);
@@ -137,6 +156,7 @@ export function AdminShiftsManagementImportModal({
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
+    if (!validateShiftCsvFile(file)) return;
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = (ev) => parseCsvContent(ev.target?.result as string);
@@ -175,7 +195,7 @@ export function AdminShiftsManagementImportModal({
       <DialogContent className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <Upload size={20} aria-hidden="true" />
             </div>
             <div>
@@ -199,13 +219,13 @@ export function AdminShiftsManagementImportModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-border-focus bg-primary-subtle p-4">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-primary">Need the exact CSV layout?</span>
+              <span className="text-xs font-semibold text-primary-text">Need the exact CSV layout?</span>
               <p className="text-xs text-text-secondary">Columns: Shift Name, Start Time, End Time, Monthly Fee, Desk Capacity, Branch.</p>
             </div>
             <button
               type="button"
               onClick={downloadSampleTemplate}
-              className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0"
+              className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0"
             >
               <Download size={14} aria-hidden="true" />
               <span>Download Template</span>
@@ -227,7 +247,7 @@ export function AdminShiftsManagementImportModal({
                 onClick={() => fileInputRef.current?.click()}
                 className="flex w-full flex-col items-center justify-center space-y-3 cursor-pointer"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
                   <FileSpreadsheet size={24} aria-hidden="true" />
                 </div>
                 <div>

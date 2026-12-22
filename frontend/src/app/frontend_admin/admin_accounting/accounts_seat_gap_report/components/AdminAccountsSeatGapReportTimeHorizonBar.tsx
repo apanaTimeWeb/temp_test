@@ -15,6 +15,7 @@ interface AdminAccountsSeatGapReportTimeHorizonBarProps {
   setCustomEndDate: (val: string) => void;
   timeRangeLabel: string;
   count: number;
+  isInvalidRange?: boolean;
 }
 
 export function AdminAccountsSeatGapReportTimeHorizonBar({
@@ -26,6 +27,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
   setCustomEndDate,
   timeRangeLabel,
   count,
+  isInvalidRange = false,
 }: AdminAccountsSeatGapReportTimeHorizonBarProps) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
 
@@ -33,7 +35,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-          <Calendar size={14} className="text-primary shrink-0" aria-hidden="true" />
+          <Calendar size={14} className="text-primary-text shrink-0" aria-hidden="true" />
           {t('PERIOD_LABEL')}
         </span>
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-surface-highlight p-1 border border-border">
@@ -49,8 +51,9 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
             <button
               key={item.id}
               type="button"
+              aria-pressed={timeRange === item.id}
               onClick={() => setTimeRange(item.id)}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
                 timeRange === item.id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -63,28 +66,28 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
         {timeRange === 'custom' && (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <input
-              maxLength={100}
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label={t('START_DATE_ARIA')}
-              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              aria-invalid={isInvalidRange || undefined}
+              className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
             />
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
             <input
-              maxLength={100}
               type="date"
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label={t('END_DATE_ARIA')}
-              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              aria-invalid={isInvalidRange || undefined}
+              className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
             />
           </div>
         )}
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
           {t('SCOPE_PREFIX')} {timeRangeLabel}
         </span>
         <span className="text-xs text-text-secondary">{t('GAP_SEATS_COUNT', { count })}</span>

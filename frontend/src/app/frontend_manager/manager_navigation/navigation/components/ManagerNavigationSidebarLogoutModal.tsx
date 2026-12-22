@@ -89,7 +89,7 @@ export function ManagerNavigationSidebarLogoutModal({
       data-testid="manager-logout-overlay"
     >
       <div
-        className="fixed inset-0 bg-overlay-backdrop backdrop-blur-md motion-safe:transition-opacity motion-safe:duration-base"
+        className="fixed inset-0 bg-page/80 backdrop-blur-md motion-safe:transition-opacity motion-safe:duration-base"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -131,7 +131,7 @@ export function ManagerNavigationSidebarLogoutModal({
             type="button"
             data-testid="manager-logout-cancel"
             onClick={onClose}
-            className="border border-border rounded-md px-4 py-2 text-body text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 border border-border rounded-md px-4 py-2 text-body text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {tManagerUi('cancel')}
           </button>
@@ -139,7 +139,7 @@ export function ManagerNavigationSidebarLogoutModal({
             type="button"
             data-testid="manager-logout-confirm"
             onClick={handleConfirmLogout}
-            className="bg-danger text-on-danger rounded-md px-4 py-2 text-body font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 bg-danger text-on-danger rounded-md px-4 py-2 text-body font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <LogOut size={18} strokeWidth={2} aria-hidden="true" />
             <span>{tManagerUi('log_out')}</span>

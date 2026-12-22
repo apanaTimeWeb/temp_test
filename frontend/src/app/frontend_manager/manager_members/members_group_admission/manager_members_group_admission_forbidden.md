@@ -10,7 +10,10 @@
 
 ## Contract and data traps specific to this module
 
-- Do not infer a write endpoint from a UI button, route name, fixture, or sample-data label.
+- Do not shadow `@/components/ui/*` in `contracts/host-stubs.d.ts` (keep only approved infra contracts: `@/lib/api`, `@/lib/logger`, `@/lib/display_value`, and full 7-export `@/lib/browserStorage`).
+- Do not bypass `unwrapManagerApiResponse` on `BRANCH_INFO` or overwrite `batchKeyRef.current` before `onSuccess` on retries.
+- Verified backend endpoints (5 total): `GET /group-admission`, `GET /group-admission/branch-context`, `GET /group-admission/options`, `GET /group-admission/:id`, `POST /group-admission` (`Idempotency-Key` required).
+- `countedBusinessFiles: 26` (>25 soft note) is cohesive to this single group-admission workflow; do not split arbitrarily.
 - Do not describe mock/sample data as persisted backend data.
 - Do not silently change resource IDs, query keys, URL parameters, or route rewrite targets.
 - Do not add schema fields that are not supported by the current module types, form fields or approved API contract.

@@ -11,18 +11,12 @@
     "SuperadminValidationPipe",
     "SuperadminResponseInterceptor"
   ],
-  "emittedEvents": [],
+  "emittedEvents": [
+    "SUPPORT.TICKET.CREATED",
+    "SUPPORT.TICKET.TRANSITIONED"
+  ],
   "consumedEvents": [],
+  "eventRegistryStatus": "PENDING_HOST_REGISTRATION",
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "support-tickets",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

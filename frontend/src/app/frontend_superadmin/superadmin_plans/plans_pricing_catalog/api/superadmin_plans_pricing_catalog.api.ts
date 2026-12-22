@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Define the typed API/query boundary for plans pricing catalog wired to backend-superadmin.
 // FLOW: Feature caller -> superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts -> apiFetch -> backend /api/v1/superadmin/plans/catalog
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  unwrapPlansCatalogArray,
+  unwrapPlansCatalogObject,
+} from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogEnvelope';
 import { SUPERADMIN_PLANS_PRICING_CATALOG_API } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/config/superadmin_plans_pricing_catalog.url_config';
 import {
   PricingCatalogPaginationMetaSchema,
@@ -83,7 +86,7 @@ export async function fetchPricingPlans(
     method: 'GET',
   })) as ApiResponse<SuperadminPlansPricingCatalogPlanDto[]> & { meta?: unknown };
   if (!res.success) return res as ApiResponse<SuperadminPlansPricingCatalogPlanDto[]>;
-  const rawItems = extractSuperadminArray(res) ?? [];
+  const rawItems = unwrapPlansCatalogArray(res) ?? [];
   const parsedItems = rawItems.map((item) => {
     const parsed = PricingCatalogPlanDtoSchema.safeParse(item);
     if (!parsed.success) {
@@ -104,7 +107,7 @@ export async function fetchPricingPlanById(id: string): Promise<ApiResponse<Supe
     method: 'GET',
   });
   if (!res.success) return res;
-  const parsed = PricingCatalogPlanDtoSchema.safeParse(extractSuperadminObject(res) ?? res.data);
+  const parsed = PricingCatalogPlanDtoSchema.safeParse(unwrapPlansCatalogObject(res) ?? res.data);
   if (!parsed.success) {
     throw new Error('Invalid pricing plan detail payload received from catalog API.');
   }
@@ -122,7 +125,7 @@ export async function createPricingPlan(
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
   if (!res.success) return res;
-  const parsed = PricingCatalogPlanDtoSchema.safeParse(extractSuperadminObject(res) ?? res.data);
+  const parsed = PricingCatalogPlanDtoSchema.safeParse(unwrapPlansCatalogObject(res) ?? res.data);
   if (!parsed.success) {
     throw new Error('Invalid created pricing plan response received from catalog API.');
   }
@@ -146,7 +149,7 @@ export async function updatePricingPlan(
     },
   });
   if (!res.success) return res;
-  const parsed = PricingCatalogPlanDtoSchema.safeParse(extractSuperadminObject(res) ?? res.data);
+  const parsed = PricingCatalogPlanDtoSchema.safeParse(unwrapPlansCatalogObject(res) ?? res.data);
   if (!parsed.success) {
     throw new Error('Invalid updated pricing plan response received from catalog API.');
   }

@@ -1,1 +1,9 @@
-{}
+{
+  "USERS.DIRECTORY.LIST_FETCHED": "Users directory safaltapoorvak aa gayi.",
+  "USERS.DIRECTORY.USER_CREATED": "Directory user safaltapoorvak ban gaya.",
+  "USERS.DIRECTORY.USER_UPDATED": "Directory user safaltapoorvak update ho gaya.",
+  "USERS.DIRECTORY.USER_STATUS_UPDATED": "Directory user ka status safaltapoorvak update ho gaya.",
+  "USERS.DIRECTORY.USER_DELETED": "Directory user safaltapoorvak soft-delete ho gaya.",
+  "USERS.DIRECTORY.WHATSAPP_DISPATCHED": "Bulk WhatsApp dispatch safaltapoorvak record ho gaya.",
+  "USERS.DIRECTORY.LIBRARIES_FETCHED": "Library options safaltapoorvak aa gaye."
+}

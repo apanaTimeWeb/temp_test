@@ -1,26 +1,27 @@
 'use client';
-
-import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
+// RESPONSIBILITY: Priority and maintenance-type option selector pills for new work orders.
 import type { ManagerAssetsMaintenanceOrderFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
+import type { MaintenancePriority, MaintenanceType } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { AlertTriangle, CheckCircle2, ClipboardList, Clock, ShieldAlert } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { UseFormSetValue } from 'react-hook-form';
 
-export type PriorityOption = 'routine' | 'urgent' | 'emergency';
-export type TypeOption = 'preventive' | 'breakdown' | 'inspection';
+export type PriorityOption = MaintenancePriority;
+export type TypeOption = MaintenanceType;
 
-const PRIORITY_OPTIONS = [
-  { id: 'routine' as const, label: 'Routine', sub: 'Standard Check', activeClass: 'mm-pill-routine-active', icon: CheckCircle2 },
-  { id: 'urgent' as const, label: 'Urgent', sub: 'Impacting Ops', activeClass: 'mm-pill-urgent-active', icon: Clock },
-  { id: 'emergency' as const, label: 'Emergency', sub: 'Critical Failure', activeClass: 'mm-pill-emergency-active', icon: AlertTriangle },
-];
+const PRIORITY_DEFS = [
+  { id: 'routine' as const, labelKey: 'priority_routine', subKey: 'priority_routine_sub', activeClass: 'bg-success border-success text-on-success', icon: CheckCircle2 },
+  { id: 'urgent' as const, labelKey: 'priority_urgent', subKey: 'priority_urgent_sub', activeClass: 'bg-warning border-warning text-on-warning', icon: Clock },
+  { id: 'emergency' as const, labelKey: 'priority_emergency', subKey: 'priority_emergency_sub', activeClass: 'bg-danger border-danger text-on-danger', icon: AlertTriangle },
+] as const;
 
-const TYPE_OPTIONS = [
-  { id: 'preventive' as const, label: 'Preventive', sub: 'Scheduled Service', activeClass: 'mm-pill-preventive-active' },
-  { id: 'breakdown' as const, label: 'Breakdown', sub: 'Repair Required', activeClass: 'mm-pill-breakdown-active' },
-  { id: 'inspection' as const, label: 'Inspection', sub: 'Safety Audit', activeClass: 'mm-pill-inspection-active' },
-];
+const TYPE_DEFS = [
+  { id: 'preventive' as const, labelKey: 'type_preventive', subKey: 'type_preventive_sub', activeClass: 'bg-info border-info text-on-info' },
+  { id: 'breakdown' as const, labelKey: 'type_breakdown', subKey: 'type_breakdown_sub', activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'inspection' as const, labelKey: 'type_inspection', subKey: 'type_inspection_sub', activeClass: 'bg-info border-info-text text-on-info' },
+] as const;
 
-interface ManagerAssetsMaintenanceOptionSelectorsProps {
+interface Props {
   selectedPriority: PriorityOption;
   setSelectedPriority: (val: PriorityOption) => void;
   selectedType: TypeOption;
@@ -29,42 +30,34 @@ interface ManagerAssetsMaintenanceOptionSelectorsProps {
 }
 
 export function ManagerAssetsMaintenanceOptionSelectors({
-  selectedPriority,
-  setSelectedPriority,
-  selectedType,
-  setSelectedType,
-  setValue,
-}: ManagerAssetsMaintenanceOptionSelectorsProps) {
+  selectedPriority, setSelectedPriority, selectedType, setSelectedType, setValue,
+}: Props) {
+  const tUi = useTranslations('manager.manager_assets_maintenance.ui');
+
   return (
     <>
       <div>
-        <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
-          <ShieldAlert size={14} className="text-warning-text" />
-          Ticket Priority *
-        </label>
-        <div className="grid grid-cols-3 gap-2">
-          {PRIORITY_OPTIONS.map((p) => {
+        <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
+          <ShieldAlert size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" />
+          {tUi('ticket_priority_label')}
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-label={tUi('ticket_priority_label')}>
+          {PRIORITY_DEFS.map((p) => {
             const Icon = p.icon;
             const isSelected = selectedPriority === p.id;
             return (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => {
-                  setSelectedPriority(p.id);
-                  setValue('priority', p.id);
-                }}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                  isSelected
-                    ? `${p.activeClass} font-bold`
-                    : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
+                aria-pressed={isSelected}
+                onClick={() => { setSelectedPriority(p.id); setValue('priority', p.id, { shouldDirty: true }); }}
+                className={`flex min-h-11 flex-col items-center justify-center p-2.5 rounded-xl border text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  isSelected ? `${p.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <Icon size={16} className="mb-1 shrink-0" />
-                <span className="text-xs font-bold leading-tight">{p.label}</span>
-                <span className={`text-micro mt-0.5 ${isSelected && p.id === 'urgent' ? 'text-on-primary' : isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>
-                  {p.sub}
-                </span>
+                <Icon size={18} strokeWidth={2} className="mb-1 shrink-0" aria-hidden="true" />
+                <span className="text-xs font-bold leading-tight">{tUi(p.labelKey)}</span>
+                <span className="text-xs mt-0.5">{tUi(p.subKey)}</span>
               </button>
             );
           })}
@@ -72,29 +65,25 @@ export function ManagerAssetsMaintenanceOptionSelectors({
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
-          <ClipboardList size={14} className="text-info-text" />
-          Maintenance Type *
-        </label>
-        <div className="grid grid-cols-3 gap-2">
-          {TYPE_OPTIONS.map((t) => {
+        <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
+          <ClipboardList size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" />
+          {tUi('maintenance_type_label')}
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-label={tUi('maintenance_type_label')}>
+          {TYPE_DEFS.map((t) => {
             const isSelected = selectedType === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
-                onClick={() => {
-                  setSelectedType(t.id);
-                  setValue('maintenanceType', t.id);
-                }}
-                className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                  isSelected
-                    ? `${t.activeClass} font-bold`
-                    : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
+                aria-pressed={isSelected}
+                onClick={() => { setSelectedType(t.id); setValue('maintenanceType', t.id, { shouldDirty: true }); }}
+                className={`flex min-h-11 flex-col items-center justify-center p-2.5 rounded-xl border text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  isSelected ? `${t.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span className="text-xs font-bold leading-tight">{t.label}</span>
-                <span className={`text-micro mt-0.5 ${isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>{t.sub}</span>
+                <span className="text-xs font-bold leading-tight">{tUi(t.labelKey)}</span>
+                <span className="text-xs mt-0.5">{tUi(t.subKey)}</span>
               </button>
             );
           })}

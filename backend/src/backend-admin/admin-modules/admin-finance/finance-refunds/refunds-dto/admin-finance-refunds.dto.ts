@@ -1,11 +1,18 @@
 // RESPONSIBILITY: Request DTOs for finance refunds (Rule 37, Rule 116).
-// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsQueryController | AdminFinanceRefundsService -> AdminFinanceRefundCreateDto
+// FLOW: AdminFinanceRefundsCommandController | AdminFinanceRefundsQueryController | AdminFinanceRefundsService -> DTOs
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+import {
+  ADMIN_FINANCE_REFUND_FORMATS,
+  ADMIN_FINANCE_REFUND_STATUSES,
+  ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY,
+  REFUND_ISO_DATE_RE,
+} from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-constants/admin-finance-refunds.constants.js';
 
 export class AdminFinanceRefundCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -26,29 +33,33 @@ export class AdminFinanceRefundCreateDto {
   @IsUUID()
   declare securityDepositId?: string;
 
-  @ApiPropertyOptional({ example: '2026-11-10' })
+  @ApiPropertyOptional({ example: '2026-11-10', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(REFUND_ISO_DATE_RE)
   declare exitDate?: string;
 
-  @ApiPropertyOptional({ default: 0, minimum: 0 })
+  @ApiPropertyOptional({ default: 0, minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
   declare depositHeldMinor?: number;
 
-  @ApiPropertyOptional({ default: 0, minimum: 0 })
+  @ApiPropertyOptional({ default: 0, minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
   declare deductionAmountMinor?: number;
 
-  @ApiProperty({ example: 200000 })
+  @ApiProperty({ example: 200000, minimum: 1, maximum: Number.MAX_SAFE_INTEGER })
   @IsInt()
   @Min(1)
+  @Max(Number.MAX_SAFE_INTEGER)
   declare refundAmountMinor: number;
 
-  @ApiPropertyOptional({ default: 'INR' })
+  @ApiPropertyOptional({ default: ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Z]{3}$/)
@@ -68,11 +79,11 @@ export class AdminFinanceRefundCreateDto {
 }
 
 export class AdminFinanceRefundStatusDto {
-  @ApiProperty({ enum: ['PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED', 'REJECTED'] })
-  @IsIn(['PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED', 'REJECTED'])
-  declare status: 'PENDING' | 'REQUESTED' | 'APPROVED' | 'PROCESSED' | 'DISBURSED' | 'REJECTED';
+  @ApiProperty({ enum: ADMIN_FINANCE_REFUND_STATUSES })
+  @IsIn(ADMIN_FINANCE_REFUND_STATUSES)
+  declare status: (typeof ADMIN_FINANCE_REFUND_STATUSES)[number];
 
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: 120, deprecated: true, description: 'Ignored; server uses verified JWT actorId.' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
@@ -97,16 +108,15 @@ export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED', 'REJECTED'] })
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_REFUND_STATUSES })
   @IsOptional()
-  @IsIn(['PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED', 'REJECTED'])
+  @IsIn(ADMIN_FINANCE_REFUND_STATUSES)
   declare status?: string;
 
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_REFUND_FORMATS })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
-  declare format?: string;
+  @IsIn(ADMIN_FINANCE_REFUND_FORMATS)
+  declare format?: (typeof ADMIN_FINANCE_REFUND_FORMATS)[number];
 
   @ApiPropertyOptional({ example: '' })
   @IsOptional()
@@ -114,15 +124,15 @@ export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {
   @MaxLength(120)
   search?: string;
 
-  @ApiPropertyOptional({ example: '2026-04-01' })
+  @ApiPropertyOptional({ example: '2026-04-01', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @Matches(REFUND_ISO_DATE_RE)
   declare dateFrom?: string;
 
-  @ApiPropertyOptional({ example: '2026-04-30' })
+  @ApiPropertyOptional({ example: '2026-04-30', pattern: '^\\d{4}-\\d{2}-\\d{2}$' })
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @Matches(REFUND_ISO_DATE_RE)
   declare dateTo?: string;
 }

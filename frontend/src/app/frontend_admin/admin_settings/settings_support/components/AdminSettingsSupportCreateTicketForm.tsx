@@ -5,7 +5,7 @@ import type { AdminSupportCreateTicketFormProps } from '@/app/frontend_admin/adm
 import { format } from 'date-fns';
 import { enIN,hi } from 'date-fns/locale';
 
-import { ADMIN_SUPPORT_TICKET_CATEGORY_OPTIONS,ADMIN_SUPPORT_TICKET_PRIORITY_OPTIONS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
+import { ADMIN_SUPPORT_TICKET_CATEGORY_OPTIONS, ADMIN_SUPPORT_TICKET_PRIORITY_OPTIONS } from '@/app/frontend_admin/admin_settings/settings_support/constants/admin_settings_support.constants';
 import useAdminSettingsSupportUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportUnsavedChangesGuard';
 import { AdminSupportTicketSchema,type AdminSupportTicketFormValues } from '@/app/frontend_admin/admin_settings/settings_support/schemas/AdminSettingsSupportTicketSchema';
 import { getAdminSupportValidationMessageKey } from '@/app/frontend_admin/admin_settings/settings_support/utils/AdminSettingsSupportValidationUtils';
@@ -101,11 +101,11 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         </dl>
 
         <div className="flex flex-wrap gap-2.5 pt-2">
-          <button type="button" className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer" onClick={() => setCreatedTicket(null)}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer" onClick={() => setCreatedTicket(null)}>
             <Ticket size={14} aria-hidden="true" />
             <span>{t('CREATE_ANOTHER_TICKET')}</span>
           </button>
-          <button type="button" className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer" onClick={requestCancel}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer" onClick={requestCancel}>
             <ArrowLeft size={14} aria-hidden="true" />
             <span>{t('CANCEL')}</span>
           </button>
@@ -119,7 +119,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
       <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 id="admin-support-create-ticket-title" className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <Ticket size={18} className="text-primary" aria-hidden="true" />
+            <Ticket size={18} className="text-primary-text" aria-hidden="true" />
             <span>{t('CREATE_TICKET_TITLE')}</span>
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">{t('CREATE_TICKET_SUBTITLE')}</p>
@@ -127,7 +127,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         <button
           type="button"
           data-testid="admin_support-AdminSettingsSupportMain-control-005"
-          className="rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+          className="min-h-11 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           onClick={requestCancel}
         >
           {t('CANCEL')}
@@ -143,7 +143,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <select
               id="admin-support-ticket-category"
               data-testid="admin_support-AdminSettingsSupportMain-control-007"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
               aria-invalid={Boolean(errors.category)}
               aria-describedby={errors.category ? 'admin-support-ticket-category-error' : undefined}
               {...register('category')}
@@ -169,7 +169,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <select
               id="admin-support-ticket-priority"
               data-testid="admin_support-AdminSettingsSupportMain-control-008"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
               aria-invalid={Boolean(errors.priority)}
               aria-describedby={errors.priority ? 'admin-support-ticket-priority-error' : undefined}
               {...register('priority')}
@@ -196,7 +196,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           <input
             id="admin-support-ticket-subject"
             type="text"
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
             placeholder={t('SUBJECT_PLACEHOLDER')}
             maxLength={160}
             {...register('subject')}
@@ -217,7 +217,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           </label>
           <textarea
             id="admin-support-ticket-description"
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring min-h-28 resize-y"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus min-h-28 resize-y"
             placeholder={t('DESCRIPTION_PLACEHOLDER')}
             maxLength={4000}
             {...register('description')}
@@ -246,7 +246,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
-            className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+            className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             onClick={requestCancel}
           >
             {t('CANCEL')}
@@ -254,7 +254,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           <button
             data-testid="admin_support-AdminSettingsSupportMain-control-009"
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors cursor-pointer"
             disabled={isSubmitting}
           >
             <Send size={14} strokeWidth={2} aria-hidden="true" />
@@ -270,14 +270,14 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           <DialogFooter className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
-              className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
               onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}
             >
               {t('UNSAVED_CHANGES_STAY')}
             </button>
             <button
               type="button"
-              className="rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
               onClick={discardDraft}
             >
               {t('UNSAVED_CHANGES_LEAVE')}

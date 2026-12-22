@@ -1,4 +1,11 @@
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
+
+function minorToMajor(minorUnits: number, currencyCode = 'INR'): number {
+  const currency = /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
+  const fractionDigits = new Intl.NumberFormat('en-IN', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  return minorUnits / (10 ** fractionDigits);
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -58,7 +65,7 @@ export function printAdminMembersRoster(members: readonly AdminMembersMember[], 
                 <td>${escapeHtml(m.branch || '—')}</td>
                 <td>${escapeHtml(m.plan)}</td>
                 <td>${m.seat ? `Seat ${escapeHtml(m.seat)}` : '—'} · ${escapeHtml(m.shift || '—')}</td>
-                <td>${escapeHtml(m.feeStatus || 'Paid')}${m.dueFeeMinor ? ` (Due ${escapeHtml(new Intl.NumberFormat('en-IN', { style: 'currency', currency: m.currencyCode || 'INR', maximumFractionDigits: 0 }).format(m.dueFeeMinor / 100))})` : ''}</td>
+                <td>${escapeHtml(m.feeStatus || 'Paid')}${m.dueFeeMinor ? ` (Due ${escapeHtml(formatAdminMembersDirectoryCurrency(minorToMajor(m.dueFeeMinor, m.currencyCode || 'INR'), 'en', 0, m.currencyCode || 'INR'))})` : ''}</td>
                 <td>${escapeHtml(m.expiryDate || '—')}</td>
                 <td><span class="badge badge-${escapeHtml((m.status || 'Active').toLowerCase())}">${escapeHtml(m.status)}</span></td>
               </tr>

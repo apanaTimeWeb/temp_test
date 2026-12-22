@@ -13,6 +13,8 @@ const PII_KEYS = new Set([
   'email', 'contactEmail', 'contact_email',
   'phone', 'contactPhone', 'contact_phone',
   'mobile', 'ipAddress', 'ip_address',
+  'licenseKey', 'license_key',
+  'address', 'dob', 'documents',
   'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 

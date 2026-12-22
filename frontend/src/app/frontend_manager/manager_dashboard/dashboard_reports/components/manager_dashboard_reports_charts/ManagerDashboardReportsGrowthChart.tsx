@@ -53,7 +53,7 @@ export function ManagerDashboardReportsGrowthChart({ data }: { data: ManagerDash
     <div className="mgr-chart-card">
       <h3 className="mgr-chart-title">{tManagerUi('student_growth_trend')}</h3>
       {data.length === 0 ? (
-        <p className="p-6 text-sm text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
+        <p className="p-6 text-sm text-text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
       ) : (
         <>
           <Chart

@@ -1,1 +1,11 @@
-{}
+{
+  "errors.forbidden": "Insufficient security overview permissions.",
+  "errors.validation_failed": "Invalid security overview query parameters.",
+  "errors.invalid_format": "Supported format values are json or rag.",
+  "errors.library_not_found": "Selected source or target library was not found in PostgreSQL.",
+  "errors.impersonation_reason_too_short": "Mandatory business reason must be at least 10 characters.",
+  "errors.target_admin_not_found": "Selected target admin account was not found in active directory records.",
+  "errors.conflict": "Security overview record conflicts with an existing entry.",
+  "errors.datasource_unavailable": "Authoritative PostgreSQL DataSource is not initialized for security overview.",
+  "errors.internal_error": "Security overview persistence query failed."
+}

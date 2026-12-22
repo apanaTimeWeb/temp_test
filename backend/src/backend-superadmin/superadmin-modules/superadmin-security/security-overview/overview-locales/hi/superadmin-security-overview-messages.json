@@ -1,1 +1,7 @@
-{}
+{
+  "messages.posture_retrieved": "Security overview posture mil gaya.",
+  "messages.libraries_listed": "Registered library tenants ki list mil gayi.",
+  "messages.isolation_probe_completed": "Cross-tenant isolation probe result record ho gaya.",
+  "messages.admins_listed": "Admin directory accounts mil gaye.",
+  "messages.impersonation_started": "Audited impersonation session shuru ho gaya."
+}

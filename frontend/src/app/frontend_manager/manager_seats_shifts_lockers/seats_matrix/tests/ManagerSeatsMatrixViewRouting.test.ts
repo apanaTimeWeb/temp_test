@@ -1,4 +1,5 @@
 import { parseManagerSeatMatrixView } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixMainTypes';
+import { describe, expect, it } from 'vitest';
 
 describe('seats_matrix route view isolation', () => {
   it('accepts only the view key owned by this route', () => {

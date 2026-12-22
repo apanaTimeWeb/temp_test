@@ -1,9 +1,10 @@
 'use client';
+// RESPONSIBILITY: Segmented time horizon selector with custom date range validation.
+import type { ManagerSeatGapTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/constants/ManagerAccountsSeatGapReportConstants';
+import { Calendar, Clock, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-import '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_styles/ManagerAccountsSeatGapReportStyles.css';
-import { Calendar,Clock,X } from 'lucide-react';
-
-export type ManagerSeatGapTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+export type { ManagerSeatGapTimeHorizon };
 
 export interface ManagerAccountsSeatGapReportTimeHorizonBarProps {
   timeHorizon: ManagerSeatGapTimeHorizon;
@@ -15,16 +16,12 @@ export interface ManagerAccountsSeatGapReportTimeHorizonBarProps {
   activeCount: number;
 }
 
-const timeHorizonOptions: Array<{
-  id: ManagerSeatGapTimeHorizon;
-  label: string;
-  activeClass: string;
-}> = [
-  { id: 'all', label: 'All Gap Seats', activeClass: 'sgr-pill-indigo-active' },
-  { id: 'today', label: 'Today', activeClass: 'sgr-pill-emerald-active' },
-  { id: 'this_week', label: 'This Week', activeClass: 'sgr-pill-sky-active' },
-  { id: 'this_month', label: 'This Month', activeClass: 'sgr-pill-purple-active' },
-  { id: 'custom', label: 'Custom Range', activeClass: 'sgr-pill-amber-active' },
+const HORIZON_OPTIONS: Array<{ id: ManagerSeatGapTimeHorizon; labelKey: string; activeClass: string }> = [
+  { id: 'all', labelKey: 'horizon_all_gap_seats', activeClass: 'bg-primary border-primary text-on-primary' },
+  { id: 'today', labelKey: 'horizon_today', activeClass: 'bg-success border-success text-on-success' },
+  { id: 'this_week', labelKey: 'horizon_this_week', activeClass: 'bg-info border-info text-on-info' },
+  { id: 'this_month', labelKey: 'horizon_this_month', activeClass: 'bg-purple-bg border-purple-text text-purple-text' },
+  { id: 'custom', labelKey: 'horizon_custom_range', activeClass: 'bg-warning border-warning text-on-warning' },
 ];
 
 export function ManagerAccountsSeatGapReportTimeHorizonBar({
@@ -36,78 +33,87 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
   onCustomEndDateChange,
   activeCount,
 }: ManagerAccountsSeatGapReportTimeHorizonBarProps) {
+  const tUi = useTranslations('manager.manager_seat_gap_report.ui');
+  const invalidDateRange = Boolean(customStartDate && customEndDate && customEndDate < customStartDate);
+
   return (
-    <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+    <div className="rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-primary-soft text-text-primary border border-primary flex items-center justify-center shrink-0">
-          <Clock size={16} />
+        <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary-text border border-border flex items-center justify-center shrink-0">
+          <Clock size={18} strokeWidth={2} aria-hidden="true" />
         </div>
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block">
-            Seat Gap Analysis Horizon
+            {tUi('time_horizon_title')}
           </span>
-          <span className="text-micro font-semibold text-text-primary">
-            Filtering <strong className="text-text-primary">{activeCount}</strong> matching seats
+          <span className="text-xs font-semibold text-text-primary">
+            {tUi('filtering_matching_seats', { count: activeCount })}
           </span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        {/* Segmented Time Horizon Buttons with Glowing Halos */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-highlight border border-border overflow-x-auto scrollbar-none w-full sm:w-auto">
-          {timeHorizonOptions.map((opt) => {
+        <div
+          className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-highlight border border-border overflow-x-auto w-full sm:w-auto"
+          role="group"
+          aria-label={tUi('time_horizon_title')}
+        >
+          {HORIZON_OPTIONS.map((opt) => {
             const isActive = timeHorizon === opt.id;
             return (
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onChangeTimeHorizon(opt.id)}
-                className={`min-h-8 px-3 py-1 text-xs rounded-lg font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                className={`min-h-11 px-3.5 py-2 text-xs rounded-lg font-semibold whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                   isActive
-                    ? `${opt.activeClass} border shadow-sm font-bold`
+                    ? `${opt.activeClass} border font-bold`
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                {opt.label}
+                {tUi(opt.labelKey)}
               </button>
             );
           })}
         </div>
 
-        {/* Custom Date Range Picker */}
         {timeHorizon === 'custom' && (
-          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-2 rounded-xl border border-border w-full sm:w-auto">
+          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-2 rounded-xl border border-warning w-full sm:w-auto">
             <label className="flex items-center gap-1.5 text-text-secondary">
-              <Calendar size={13} className="text-text-primary" />
-              <span>From:</span>
-              <input maxLength={100}
+              <Calendar size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
+              <span>{tUi('date_from')}</span>
+              <input
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:border-primary"
+                className="min-h-11 px-2.5 py-1.5 bg-input border border-border rounded-lg text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </label>
             <label className="flex items-center gap-1.5 text-text-secondary">
-              <span>To:</span>
-              <input maxLength={100}
+              <span>{tUi('date_to')}</span>
+              <input
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded-lg text-xs text-text-primary outline-none focus:border-primary"
+                className="min-h-11 px-2.5 py-1.5 bg-input border border-border rounded-lg text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               />
             </label>
             {(customStartDate || customEndDate) && (
               <button
                 type="button"
-                onClick={() => {
-                  onCustomStartDateChange('');
-                  onCustomEndDateChange('');
-                }}
-                className="p-1 rounded-md text-text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors"
-                title="Clear custom dates"
+                onClick={() => { onCustomStartDateChange(''); onCustomEndDateChange(''); }}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text hover:bg-danger-bg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                aria-label={tUi('clear_custom_dates')}
+                title={tUi('clear_custom_dates')}
               >
-                <X size={14} />
+                <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
+            )}
+            {invalidDateRange && (
+              <p className="text-xs text-danger-text font-medium w-full" role="alert">
+                {tUi('invalid_custom_date_range')}
+              </p>
             )}
           </div>
         )}

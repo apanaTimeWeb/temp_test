@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.WA_LOGS.VALIDATION_FAILED": "Invalid WhatsApp log request details. Please check all fields and date formats.",
+  "ADMIN.WA_LOGS.UNAUTHORIZED": "Authentication is required to perform this WhatsApp log action.",
+  "ADMIN.WA_LOGS.NOT_FOUND": "Requested WhatsApp log or branch was not found in this library.",
+  "ADMIN.WA_LOGS.CONFLICT": "Conflict while processing the WhatsApp log request.",
+  "ADMIN.WA_LOGS.DATABASE_UNAVAILABLE": "WhatsApp logs database is temporarily unavailable. Please try again later.",
+  "ADMIN.WA_LOGS.TRANSACTION_FAILED": "Could not complete the WhatsApp log operation. Please try again."
+}

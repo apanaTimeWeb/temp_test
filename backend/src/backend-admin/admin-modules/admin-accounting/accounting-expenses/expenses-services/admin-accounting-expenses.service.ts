@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Service orchestrating expense records & categories.
-// FLOW: AdminAccountingExpensesCommandController | AdminAccountingExpensesQueryController -> AdminAccountingExpensesService -> DataSource | AdminAccountingExpensesRepository
+// RESPONSIBILITY: Service orchestrating expense reads, categories, creation, approval, and soft-delete with transactional audit/outbox (Rule 8A.1, Rule 30, Rule 41).
+// FLOW: Query/Command Controllers -> AdminAccountingExpensesService -> DataSource (UnitOfWork) -> Read/Write Repositories
 
 import { randomUUID } from 'node:crypto';
 
@@ -7,26 +7,34 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
-import { validateSync } from 'class-validator';
+import { validateSync, type ValidationError } from 'class-validator';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
+import { ADMIN_ACCOUNTING_EXPENSES_EVENTS } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses-events.constants.js';
 import {
-  AdminAccountingExpenseApprovalDto,
-  AdminAccountingExpenseCreateDto,
-  AdminAccountingExpensesListQueryDto,
-} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses.dto.js';
+  ADMIN_ACCOUNTING_EXPENSES_DEFAULT_CURRENCY,
+  ADMIN_ACCOUNTING_EXPENSES_MESSAGES,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
+import { AdminAccountingExpenseApprovalDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-approval.dto.js';
+import { AdminAccountingExpenseCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-create.dto.js';
+import { AdminAccountingExpensesListQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-query.dto.js';
 import {
+  AdminAccountingExpensesActorRequiredException,
+  AdminAccountingExpensesBranchNotFoundException,
+  AdminAccountingExpensesCategoryNotFoundException,
   AdminAccountingExpensesConflictException,
   AdminAccountingExpensesDatabaseUnavailableException,
+  AdminAccountingExpensesInvalidDateRangeException,
   AdminAccountingExpensesNotFoundException,
   AdminAccountingExpensesTransactionFailedException,
   AdminAccountingExpensesValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-exceptions/admin-accounting-expenses.exceptions.js';
+import { AdminExpenseApprovalStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
 
-import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { DataSource, EntityManager } from 'typeorm';
+import type { ApiSuccess, ValidationErrorItem } from '@/core/types/api-response.types.js';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
@@ -34,15 +42,20 @@ import type {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * admin-accounting-expenses.service implementation.
- */
+function flattenValidationErrors(errors: ValidationError[], prefix = ''): ValidationErrorItem[] {
+  const out: ValidationErrorItem[] = [];
+  for (const err of errors) {
+    const field = prefix ? `${prefix}.${err.property}` : err.property;
+    if (err.constraints) for (const msg of Object.values(err.constraints)) out.push({ field, message: msg });
+    if (err.children && err.children.length > 0) out.push(...flattenValidationErrors(err.children, field));
+  }
+  return out;
+}
+
 @Injectable()
 export class AdminAccountingExpensesService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminAccountingExpensesRepository,
   ) {}
 
@@ -57,26 +70,27 @@ export class AdminAccountingExpensesService {
     return this.dataSource;
   }
 
-  /**
-   * @description Executes listCategories operation.
-   * @returns Promise resolving to the operation result.
-   */
+  private mapUnexpectedError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = (err as { code?: string })?.code;
+    if (code === '23505') throw new AdminAccountingExpensesConflictException();
+    if (code === '22P02') throw new AdminAccountingExpensesValidationException('Invalid identifier or input format');
+    throw new AdminAccountingExpensesTransactionFailedException();
+  }
+
+  /** Lists expense categories scoped to the authenticated library. */
   async listCategories(libraryId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
       const items = await this.repository.listCategories(ds.manager, validLibraryId);
-      return { success: true, message: 'ADMIN.EXPENSE_CATEGORIES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_ACCOUNTING_EXPENSES_MESSAGES.CATEGORIES_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAccountingExpensesTransactionFailedException();
+      this.mapUnexpectedError(err);
     }
   }
 
-  /**
-   * @description Lists operating expenses for a tenant/branch with pagination and filters.
-   * @returns Promise resolving to paginated ApiSuccess payload.
-   */
+  /** Lists operating expenses for a tenant/branch with validated pagination, date range, and filters. */
   async listExpenses(
     libraryId?: string,
     branchId?: string,
@@ -84,97 +98,87 @@ export class AdminAccountingExpensesService {
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const startDate = rawQuery?.startDate?.slice(0, 10);
+    const endDate = rawQuery?.endDate?.slice(0, 10);
+    if (startDate && endDate && startDate > endDate) throw new AdminAccountingExpensesInvalidDateRangeException();
+
     const page = rawQuery?.page && Number.isSafeInteger(Number(rawQuery.page)) && Number(rawQuery.page) >= 1 ? Number(rawQuery.page) : 1;
     const limitRaw = rawQuery?.limit && Number.isSafeInteger(Number(rawQuery.limit)) ? Number(rawQuery.limit) : 50;
     const limit = Math.min(100, Math.max(1, limitRaw));
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listExpenses(ds.manager, validLibraryId, validBranchId, {
-        page,
-        limit,
-        status: rawQuery?.status,
-        categoryId: rawQuery?.categoryId?.toLowerCase(),
-        categoryName: rawQuery?.categoryName?.trim() || undefined,
-        startDate: rawQuery?.startDate?.slice(0, 10),
-        endDate: rawQuery?.endDate?.slice(0, 10),
-        search: rawQuery?.search?.trim() || undefined,
+        page, limit, status: rawQuery?.status, categoryId: rawQuery?.categoryId?.toLowerCase(),
+        categoryName: rawQuery?.categoryName?.trim() || undefined, startDate, endDate, search: rawQuery?.search?.trim() || undefined,
       });
       return {
-        success: true,
-        message: 'ADMIN.EXPENSES_LISTED',
-        data: items,
-        meta: buildPaginationMeta(total, page, limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: ADMIN_ACCOUNTING_EXPENSES_MESSAGES.LISTED, data: items,
+        meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAccountingExpensesTransactionFailedException();
+      this.mapUnexpectedError(err);
     }
   }
 
-  /**
-   * @description Executes createExpense operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createExpense(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
+  /** Records an operating expense atomically with branch/category ownership checks, audit log, and outbox event. */
+  async createExpense(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    trustedActorId?: string,
+    actorRole?: string,
+  ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingExpensesValidationException('Invalid expense payload');
     const dto = plainToInstance(AdminAccountingExpenseCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminAccountingExpensesValidationException('Validation failed');
+    if (errors.length > 0) throw new AdminAccountingExpensesValidationException('Validation failed', flattenValidationErrors(errors));
 
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
-      const branchId = dto.branchId.toLowerCase();
-      const ownsBranch = await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, branchId);
-      if (!ownsBranch) {
-        throw new AdminAccountingExpensesValidationException('Branch not found or does not belong to this library');
-      }
-
-      let resolvedCategoryId: string | null = null;
-      let resolvedCategoryName = dto.categoryName.trim();
-      if (dto.categoryId) {
-        const category = await this.repository.findActiveCategoryById(ds.manager, validLibraryId, dto.categoryId.toLowerCase());
-        if (!category) {
-          throw new AdminAccountingExpensesValidationException('Expense category not found or does not belong to this library');
+      const executeCreate = async (manager: EntityManager): Promise<AdminAccountingExpenseDomain> => {
+        const branchId = dto.branchId.toLowerCase();
+        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, branchId))) {
+          throw new AdminAccountingExpensesBranchNotFoundException();
         }
-        resolvedCategoryId = category.id;
-        resolvedCategoryName = category.name;
-      }
-
-      const created = await this.repository.createExpense(ds.manager, {
-        libraryId: validLibraryId,
-        branchId,
-        expenseDate: dto.expenseDate.slice(0, 10),
-        categoryId: resolvedCategoryId,
-        categoryName: resolvedCategoryName,
-        description: dto.description.trim(),
-        amountMinor: dto.amountMinor,
-        currency: dto.currency ?? 'INR',
-        paidBy: dto.paidBy?.trim() || 'ADMIN',
-        mode: dto.mode === 'BANK_TRANSFER' ? 'BANK' : dto.mode,
-        vendorName: dto.vendorName?.trim() ?? null,
-        receiptUrl: dto.receiptUrl?.trim() ?? null,
-        isPettyCashRequest: dto.isPettyCashRequest ?? false,
-        requestedBy: dto.requestedBy?.trim() ?? null,
-        notes: dto.notes?.trim() ?? null,
-      });
-      return { success: true, message: 'ADMIN.EXPENSE_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+        let resolvedCategoryId: string | null = null;
+        let resolvedCategoryName = dto.categoryName.trim();
+        if (dto.categoryId) {
+          const category = await this.repository.findActiveCategoryById(manager, validLibraryId, dto.categoryId.toLowerCase());
+          if (!category) throw new AdminAccountingExpensesCategoryNotFoundException();
+          resolvedCategoryId = category.id;
+          resolvedCategoryName = category.name;
+        }
+        const created = await this.repository.createExpense(manager, {
+          libraryId: validLibraryId, branchId, expenseDate: dto.expenseDate.slice(0, 10),
+          categoryId: resolvedCategoryId, categoryName: resolvedCategoryName, description: dto.description.trim(),
+          amountMinor: dto.amountMinor, currency: dto.currency ?? ADMIN_ACCOUNTING_EXPENSES_DEFAULT_CURRENCY,
+          paidBy: dto.paidBy?.trim() || 'ADMIN', mode: dto.mode === 'BANK_TRANSFER' ? 'BANK' : dto.mode,
+          vendorName: dto.vendorName?.trim() ?? null, receiptUrl: dto.receiptUrl?.trim() ?? null,
+          isPettyCashRequest: dto.isPettyCashRequest ?? false, requestedBy: dto.requestedBy?.trim() ?? null, notes: dto.notes?.trim() ?? null,
+        });
+        await this.repository.insertAuditLog(manager, {
+          libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
+          operation: 'EXPENSE_CREATED', resourceId: created.id, requestId, oldValue: null,
+          newValue: { branchId: created.branchId, categoryName: created.categoryName, amountMinor: created.amountMinor, currency: created.currency, status: created.status, mode: created.mode },
+          detail: 'Operating expense recorded',
+        });
+        await this.repository.insertOutboxEvent(manager, {
+          eventId: randomUUID(), eventType: ADMIN_ACCOUNTING_EXPENSES_EVENTS.CREATED, aggregateId: created.id,
+          payload: { libraryId: validLibraryId, branchId: created.branchId, expenseId: created.id, amountMinor: created.amountMinor, currency: created.currency, status: created.status },
+        });
+        return created;
+      };
+      const created = typeof ds.transaction === 'function' ? await ds.transaction(executeCreate) : await executeCreate(ds.manager);
+      return { success: true, message: ADMIN_ACCOUNTING_EXPENSES_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAccountingExpensesTransactionFailedException();
+      this.mapUnexpectedError(err);
     }
   }
 
-  /**
-   * @description Loads single expense record by ID for tenant/branch.
-   */
-  async getExpenseById(
-    libraryId: string | undefined,
-    expenseId: string,
-    branchId?: string,
-  ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
+  /** Loads a single expense record by ID within tenant/branch scope. */
+  async getExpenseById(libraryId: string | undefined, expenseId: string, branchId?: string): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(expenseId, 'expenseId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -182,80 +186,94 @@ export class AdminAccountingExpensesService {
     try {
       const expense = await this.repository.getExpenseById(ds.manager, validLibraryId, validId, validBranchId);
       if (!expense) throw new AdminAccountingExpensesNotFoundException();
-      return { success: true, message: 'ADMIN.EXPENSE_RETRIEVED', data: expense, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_ACCOUNTING_EXPENSES_MESSAGES.RETRIEVED, data: expense, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAccountingExpensesTransactionFailedException();
+      this.mapUnexpectedError(err);
     }
   }
 
+  /** Approves or rejects a pending expense under row lock with verified JWT actorId, audit log, and outbox event. */
   async approveOrReject(
     libraryId: string | undefined,
     expenseId: string,
     rawInput: unknown,
     branchId?: string,
     trustedActorId?: string,
+    actorRole?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(expenseId, 'expenseId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
+    if (!trustedActorId?.trim()) throw new AdminAccountingExpensesActorRequiredException();
+    const validActorId = this.assertUuid(trustedActorId, 'actorId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingExpensesValidationException('Invalid approval payload');
     const dto = plainToInstance(AdminAccountingExpenseApprovalDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminAccountingExpensesValidationException('Validation failed');
+    if (errors.length > 0) throw new AdminAccountingExpensesValidationException('Validation failed', flattenValidationErrors(errors));
 
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
-      const executeApproval = async (manager: typeof ds.manager) => {
-        const existing = await this.repository.getExpenseById(manager, validLibraryId, validId, validBranchId);
+      const executeApproval = async (manager: EntityManager): Promise<AdminAccountingExpenseDomain> => {
+        const existing = await this.repository.getExpenseByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingExpensesNotFoundException();
-        if (existing.status !== 'PENDING_APPROVAL') {
-          throw new AdminAccountingExpensesConflictException('Expense request has already been processed');
-        }
-        const updated = await this.repository.approveOrReject(
-          manager,
-          validLibraryId,
-          validId,
-          dto.status,
-          validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
-          dto.rejectionReason?.trim() ?? null,
-          validBranchId,
-        );
-        if (!updated) throw new AdminAccountingExpensesConflictException('Expense request has already been processed');
+        if (existing.status !== AdminExpenseApprovalStatus.PENDING_APPROVAL) throw new AdminAccountingExpensesConflictException();
+        const updated = await this.repository.approveOrReject(manager, validLibraryId, validId, dto.status, validActorId, dto.rejectionReason?.trim() ?? null, validBranchId);
+        if (!updated) throw new AdminAccountingExpensesConflictException();
+        const eventType = dto.status === AdminExpenseApprovalStatus.APPROVED ? ADMIN_ACCOUNTING_EXPENSES_EVENTS.APPROVED : ADMIN_ACCOUNTING_EXPENSES_EVENTS.REJECTED;
+        await this.repository.insertAuditLog(manager, {
+          libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
+          operation: dto.status === AdminExpenseApprovalStatus.APPROVED ? 'EXPENSE_APPROVED' : 'EXPENSE_REJECTED',
+          resourceId: updated.id, requestId, oldValue: { status: existing.status },
+          newValue: { status: updated.status, rejectionReason: updated.rejectionReason },
+          detail: dto.status === AdminExpenseApprovalStatus.APPROVED ? 'Expense request approved' : 'Expense request rejected',
+        });
+        await this.repository.insertOutboxEvent(manager, {
+          eventId: randomUUID(), eventType, aggregateId: updated.id,
+          payload: { libraryId: validLibraryId, branchId: updated.branchId, expenseId: updated.id, status: updated.status, amountMinor: updated.amountMinor, currency: updated.currency },
+        });
         return updated;
       };
       const updated = typeof ds.transaction === 'function' ? await ds.transaction(executeApproval) : await executeApproval(ds.manager);
-      return { success: true, message: 'ADMIN.EXPENSE_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_ACCOUNTING_EXPENSES_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAccountingExpensesTransactionFailedException();
+      this.mapUnexpectedError(err);
     }
   }
 
-  /**
-   * @description Soft-deletes an expense record within tenant/branch scope.
-   */
+  /** Soft-deletes an expense record atomically with audit log and outbox event. */
   async deleteExpense(
     libraryId: string | undefined,
     expenseId: string,
     branchId?: string,
+    trustedActorId?: string,
+    actorRole?: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(expenseId, 'expenseId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null;
+    const requestId = randomUUID();
     const ds = this.assertDb();
     try {
-      const executeDelete = async (manager: typeof ds.manager) => {
+      const executeDelete = async (manager: EntityManager): Promise<{ id: string }> => {
         const deleted = await this.repository.softDeleteExpense(manager, validLibraryId, validId, validBranchId);
         if (!deleted) throw new AdminAccountingExpensesNotFoundException();
+        await this.repository.insertAuditLog(manager, {
+          libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
+          operation: 'EXPENSE_DELETED', resourceId: deleted.id, requestId,
+          oldValue: { deleted: false }, newValue: { deleted: true }, detail: 'Expense record soft-deleted',
+        });
+        await this.repository.insertOutboxEvent(manager, {
+          eventId: randomUUID(), eventType: ADMIN_ACCOUNTING_EXPENSES_EVENTS.DELETED, aggregateId: deleted.id,
+          payload: { libraryId: validLibraryId, branchId: validBranchId ?? null, expenseId: deleted.id },
+        });
         return deleted;
       };
       const deleted = typeof ds.transaction === 'function' ? await ds.transaction(executeDelete) : await executeDelete(ds.manager);
-      return { success: true, message: 'ADMIN.EXPENSE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_ACCOUNTING_EXPENSES_MESSAGES.DELETED, data: deleted, requestId, statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAccountingExpensesTransactionFailedException();
+      this.mapUnexpectedError(err);
     }
   }
 }

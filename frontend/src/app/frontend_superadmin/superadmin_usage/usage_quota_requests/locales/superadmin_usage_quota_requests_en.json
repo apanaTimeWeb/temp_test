@@ -1,0 +1,32 @@
+{
+  "SUPERADMIN_USAGE_QUOTA_REQUESTS": {
+    "error_load": "Failed to load quota upgrade requests.",
+    "retry": "Retry",
+    "back_overview_title": "Back to Usage Overview",
+    "title": "Branch & Quota Upgrade Requests",
+    "badge_gate": "SuperAdmin Approval Gate",
+    "subtitle": "Review and act on 4th branch expansion attempts and resource quota increases",
+    "badge_zero_billing": "Zero Silent Extra Billing Enforced",
+    "boundary_kpis": "Quota Request KPIs",
+    "boundary_table": "Quota Requests Table",
+    "loading": "Loading quota upgrade requests...",
+    "route_error_title": "Quota Requests Unavailable",
+    "route_error_desc": "Unable to retrieve pending quota requests. Please retry.",
+    "route_error_retry": "Retry Loading Requests",
+    "empty_title": "No Quota Upgrade Requests Found",
+    "empty_desc": "No pending or historical branch expansion or resource quota requests match your active search and filter criteria.",
+    "empty_reset": "Reset All Filters",
+    "kpi_pending_title": "Pending Review",
+    "kpi_pending_sub": "{count} branch expansion requests",
+    "kpi_pending_badge": "Action Required",
+    "kpi_branch_title": "Branch Expansions",
+    "kpi_branch_sub": "4th branch creation requests",
+    "kpi_branch_badge": "High Priority",
+    "kpi_approved_title": "Approved Quotas",
+    "kpi_approved_sub": "Active expanded allocations",
+    "kpi_approved_badge": "Active Addons",
+    "kpi_rejected_title": "Rejected Requests",
+    "kpi_rejected_sub": "Capacity or policy denied",
+    "kpi_rejected_badge": "Archived"
+  }
+}

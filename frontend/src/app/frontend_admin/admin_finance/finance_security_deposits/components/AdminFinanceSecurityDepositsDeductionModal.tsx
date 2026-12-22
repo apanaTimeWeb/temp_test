@@ -43,7 +43,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
               <DialogTitle className="text-base font-bold text-text-primary">
                 Log Penalty / Damage Deduction
               </DialogTitle>
-              <p className="text-xs text-text-secondary">Apply deduction from student's active deposit.</p>
+              <p className="text-xs text-text-secondary">Apply deduction from student&apos;s active deposit.</p>
             </div>
           </div>
           <button
@@ -84,7 +84,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 if (r === 'Desk or Chair Damage') onDeductionAmountChange('300');
                 if (r === 'Lost Library RFID Smart ID') onDeductionAmountChange('100');
               }}
-              className="w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              className="w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
             >
               <option value="Locker Key Lost">Locker Key Lost ({formatAdminFinanceSecurityDepositsCurrency(150, 0, currency)})</option>
               <option value="Desk or Chair Damage">Desk or Chair Damage ({formatAdminFinanceSecurityDepositsCurrency(300, 0, currency)})</option>
@@ -112,7 +112,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 required
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
               />
             </div>
           </div>
@@ -127,7 +127,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-primary hover:opacity-90 shadow-card cursor-pointer motion-safe:transition-transform motion-safe:active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer motion-safe:transition-transform motion-safe:active:scale-95"
             >
               <CheckCircle size={14} aria-hidden="true" />
               <span>Apply {formatAdminFinanceSecurityDepositsCurrency(Number(deductionAmount) || 0, 0, currency)} Deduction</span>

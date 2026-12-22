@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_finance_auto_suspend": {}
+    "manager_finance_auto_suspend": {
+      "LISTED": "Auto-suspend queue safaltapoorvak load hui.",
+      "EXPORTED": "Auto-suspend queue safaltapoorvak export hui.",
+      "SUSPENDED": "Member suspend kar diya gaya.",
+      "REINSTATED": "Member dobara active kar diya gaya."
+    }
   }
 }

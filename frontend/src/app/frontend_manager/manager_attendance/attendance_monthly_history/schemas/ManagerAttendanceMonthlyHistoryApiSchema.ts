@@ -1,3 +1,5 @@
+// RESPONSIBILITY: Zod boundary validation schemas matching the backend monthly attendance history DTOs and domain.
+
 import type { StudentMonthlyAttendanceSummary } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
 import { z } from 'zod';
 
@@ -16,11 +18,11 @@ const DailyLogItemSchema = z.object({
 const RawMonthlyHistoryItemSchema = z.object({
   id: z.string().optional(),
   studentId: z.string().optional(),
-  smartId: z.string().optional().default('—'),
+  smartId: z.string().optional(),
   name: z.string().optional(),
   studentName: z.string().optional(),
   initials: z.string().optional(),
-  shift: z.string().optional().default('Morning'),
+  shift: z.string().optional(),
   seat: z.string().optional(),
   month: z.string().optional(),
   monthLabel: z.string().optional(),
@@ -36,20 +38,31 @@ const RawMonthlyHistoryItemSchema = z.object({
   consecutiveAbsent: z.number().optional(),
 }).passthrough();
 
+function deriveInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+}
+
 export const ManagerAttendanceMonthlyHistoryItemSchema = RawMonthlyHistoryItemSchema.refine(
   (r) => Boolean(r.id ?? r.studentId) && Boolean(r.name ?? r.studentName),
   { message: 'Monthly history item requires id/studentId and name/studentName' },
 ).transform((r) => {
   const id = r.id ?? r.studentId ?? '';
-  const name = r.name ?? r.studentName ?? 'Student';
+  const name = r.name ?? r.studentName ?? '';
+  const smartId = r.smartId ?? '';
+  const shift = r.shift ?? '';
+  const seat = r.seat ?? '';
+
   const monthlySummary: StudentMonthlyAttendanceSummary | undefined =
     Array.isArray(r.dailyLogs) && typeof r.month === 'string'
       ? {
           studentId: r.studentId ?? id,
           studentName: r.studentName ?? name,
-          smartId: r.smartId,
-          shift: r.shift,
-          seat: r.seat ?? 'Unassigned',
+          smartId,
+          shift,
+          seat,
           month: r.month,
           monthLabel: r.monthLabel ?? r.month,
           totalDays: r.totalDays ?? r.dailyLogs.length,
@@ -67,11 +80,14 @@ export const ManagerAttendanceMonthlyHistoryItemSchema = RawMonthlyHistoryItemSc
   return {
     ...r,
     id,
-    smartId: r.smartId,
+    smartId,
     name,
-    initials: r.initials ?? (name.trim().slice(0, 2).toUpperCase() || 'ST'),
-    shift: r.shift,
+    initials: r.initials ?? deriveInitials(name),
+    shift,
     seat: r.seat,
+    status: null,
+    inTime: '',
+    outTime: '',
     consecutiveAbsent: r.consecutiveAbsent ?? r.absentDays ?? 0,
     ...(monthlySummary ? { monthlySummary } : {}),
   };
@@ -81,3 +97,9 @@ export const ManagerAttendanceMonthlyHistoryListSchema = z.union([
   z.array(ManagerAttendanceMonthlyHistoryItemSchema),
   z.object({ items: z.array(ManagerAttendanceMonthlyHistoryItemSchema) }).passthrough(),
 ]);
+
+export const ManagerAttendanceMonthlyHistoryCsvExportSchema = z.object({
+  filename: z.string().min(1),
+  csv: z.string(),
+  count: z.number().int().min(0),
+});

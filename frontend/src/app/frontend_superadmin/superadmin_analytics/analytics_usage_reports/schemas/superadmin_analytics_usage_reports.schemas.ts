@@ -23,6 +23,9 @@ export const usageReportTableRecordSchema = z.object({
 });
 
 export const usageReportsOverviewSchema = z.object({
+  totalApiCalls30d: z.number().optional(),
+  totalStorageUsedGb: z.number().optional(),
+  generatedAt: z.string().optional(),
   kpis: z.object({
     totalMembers: z.number(),
     totalStaff: z.number(),

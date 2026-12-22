@@ -1,24 +1,41 @@
-// RESPONSIBILITY: Validated DTOs for manager branch asset register.
-// FLOW: ManagerAssetsRegisterCommandController | ManagerAssetsRegisterQueryController | ManagerAssetsRegisterRepository | ManagerAssetsRegisterService -> ManagerAssetsRegisterQueryDto
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live admin_assets PG column widths and enums (Rules 3, 37, 46, 95).
+// FLOW: HTTP payload/query -> DTOs -> Controller -> Service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+import {
+  MANAGER_ASSETS_REGISTER_LIMITS,
+  MANAGER_ASSETS_REGISTER_MAX_COST_MINOR,
+  MANAGER_ASSET_REGISTER_STATUS_INPUTS,
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
+
+import type { ManagerAssetRegisterStatusInput } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
+
+function sanitizeText(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
+function normalizeUpper(value: unknown): unknown {
+  return typeof value === 'string' ? value.trim().toUpperCase().replace(/-/g, '_') : value;
+}
+
 export class ManagerAssetsRegisterQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: MANAGER_ASSET_REGISTER_STATUS_INPUTS })
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  status?: string;
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(MANAGER_ASSET_REGISTER_STATUS_INPUTS)
+  status?: ManagerAssetRegisterStatusInput;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
@@ -28,82 +45,92 @@ export class ManagerAssetsRegisterQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerAssetDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Optional branch UUID for library-scoped admin (JWT branch takes precedence)' })
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   branchId?: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(150)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX)
   name!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX)
   category!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(150)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX)
   locationWithinBranch?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Purchase date (YYYY-MM-DD or ISO-8601)' })
   @IsOptional()
   @IsDateString()
   purchaseDate?: string;
 
-  @ApiProperty({ minimum: 0, maximum: 1000000000 })
+  @ApiProperty({ minimum: 0, maximum: MANAGER_ASSETS_REGISTER_MAX_COST_MINOR })
   @Type(() => Number)
   @IsInt()
   @Min(0)
-  @Max(1000000000)
+  @Max(MANAGER_ASSETS_REGISTER_MAX_COST_MINOR)
   purchaseCostMinor!: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.VENDOR_NAME_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(120)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.VENDOR_NAME_MAX)
   vendorName?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.SERIAL_NUMBER_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.SERIAL_NUMBER_MAX)
   serialNumber?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.NOTES_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.NOTES_MAX)
   notes?: string;
 }
 
 export class UpdateManagerAssetDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(150)
+  @IsNotEmpty()
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX)
   name?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(150)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX)
   locationWithinBranch?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: MANAGER_ASSET_REGISTER_STATUS_INPUTS })
   @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  status?: string;
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(MANAGER_ASSET_REGISTER_STATUS_INPUTS)
+  status?: ManagerAssetRegisterStatusInput;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.NOTES_MAX })
+  @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.NOTES_MAX)
   notes?: string;
 }

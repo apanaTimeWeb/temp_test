@@ -7,6 +7,7 @@ import {
   useAdminSettingsProfileRecord,
   useAdminSettingsProfileSubscription,
 } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { escapeAdminProfileCsvCell } from '@/app/frontend_admin/admin_settings/settings_profile/utils/resolveAdminSettingsProfileErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function formatQuotaNote(used: number, total: number, noun: string): string {
   if (total <= 0) return `${used} active ${noun}`;
@@ -84,17 +85,17 @@ export function AdminSettingsProfileSubscriptionPanel() {
   const handleDownloadStatement = () => {
     const csvLines = [
       'Field,Value',
-      `Plan,"${planName.replace(/"/g, '""')}"`,
-      `Provider,"${provider}"`,
-      `License Key,"${licenseKey}"`,
-      `Status,"${status}"`,
-      `Billing Cycle,"${billingCycle}"`,
-      `Fee,"${priceFormatted}"`,
-      `Expires At,"${expiryDate}"`,
-      `Branches Used,${quotas.branches.used}/${quotas.branches.total}`,
-      `Seats Used,${quotas.seats.used}/${quotas.seats.total}`,
-      `Staff Accounts,${quotas.staff.used}/${quotas.staff.total}`,
-      `Messages Sent,${quotas.messages.used}/${quotas.messages.total}`,
+      `Plan,${escapeAdminProfileCsvCell(planName)}`,
+      `Provider,${escapeAdminProfileCsvCell(provider)}`,
+      `License Key,${escapeAdminProfileCsvCell(licenseKey)}`,
+      `Status,${escapeAdminProfileCsvCell(status)}`,
+      `Billing Cycle,${escapeAdminProfileCsvCell(billingCycle)}`,
+      `Fee,${escapeAdminProfileCsvCell(priceFormatted)}`,
+      `Expires At,${escapeAdminProfileCsvCell(expiryDate)}`,
+      `Branches Used,${escapeAdminProfileCsvCell(`${quotas.branches.used}/${quotas.branches.total}`)}`,
+      `Seats Used,${escapeAdminProfileCsvCell(`${quotas.seats.used}/${quotas.seats.total}`)}`,
+      `Staff Accounts,${escapeAdminProfileCsvCell(`${quotas.staff.used}/${quotas.staff.total}`)}`,
+      `Messages Sent,${escapeAdminProfileCsvCell(`${quotas.messages.used}/${quotas.messages.total}`)}`,
     ];
     if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
       const blob = new Blob([`\uFEFF${csvLines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
@@ -116,7 +117,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
           <button
             type="button"
             onClick={() => { void reload(); }}
-            className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text"
+            className="min-h-11 cursor-pointer rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text"
           >
             Retry
           </button>
@@ -136,7 +137,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-micro font-bold uppercase tracking-wider text-primary bg-primary-subtle border border-border-focus px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary-text bg-primary-subtle border border-border-focus px-2.5 py-0.5 rounded-full">
                   SuperAdmin SaaS License
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
@@ -148,7 +149,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
                 {isLoading && !subscription ? 'Loading Subscription...' : planName}
               </h2>
               <p className="text-xs sm:text-sm text-text-secondary">
-                Issued by <strong className="text-primary font-semibold">{provider}</strong>
+                Issued by <strong className="text-primary-text font-semibold">{provider}</strong>
               </p>
             </div>
           </div>
@@ -156,7 +157,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
           <div className="flex flex-col sm:items-end gap-1 shrink-0 rounded-xl bg-surface-highlight border border-border p-3.5">
             <span className="text-xs text-text-secondary font-medium">Subscription Fee</span>
             <span className="text-lg sm:text-xl font-extrabold text-text-primary font-mono">{priceFormatted}</span>
-            <span className="text-micro font-medium text-warning-text flex items-center gap-1">
+            <span className="text-xs font-medium text-warning-text flex items-center gap-1">
               <Clock size={12} aria-hidden="true" /> Valid till {expiryDate} ({daysRemaining} days left)
             </span>
           </div>
@@ -164,11 +165,11 @@ export function AdminSettingsProfileSubscriptionPanel() {
 
         <div className="relative mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-xl border border-border bg-surface-highlight p-3.5 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-lg bg-primary-subtle text-primary-text flex items-center justify-center shrink-0">
               <ShieldCheck size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-micro text-text-secondary uppercase font-semibold">License Key</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">License Key</p>
               <p className="text-xs font-mono font-bold text-text-primary truncate">{licenseKey}</p>
             </div>
           </div>
@@ -178,7 +179,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
               <CheckCircle2 size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-micro text-text-secondary uppercase font-semibold">Support Tier</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">Support Tier</p>
               <p className="text-xs font-semibold text-text-primary truncate">{supportLevel} Support</p>
             </div>
           </div>
@@ -188,7 +189,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
               <Zap size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-micro text-text-secondary uppercase font-semibold">Billing Mode</p>
+              <p className="text-xs text-text-secondary uppercase font-semibold">Billing Mode</p>
               <p className="text-xs font-semibold text-text-primary truncate">{billingCycle} • {status}</p>
             </div>
           </div>
@@ -196,13 +197,13 @@ export function AdminSettingsProfileSubscriptionPanel() {
 
         <div className="relative mt-6">
           <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3 flex items-center gap-2">
-            <Layers size={14} className="text-primary" aria-hidden="true" />
+            <Layers size={14} className="text-primary-text" aria-hidden="true" />
             Resource Usage &amp; Quotas
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[
-              { label: 'Branch Licenses', Icon: Building2, used: quotas.branches.used, total: quotas.branches.total, note: formatQuotaNote(quotas.branches.used, quotas.branches.total, 'branch slots'), fmt: `${quotas.branches.used}/${quotas.branches.total}`, accent: 'text-primary' },
+              { label: 'Branch Licenses', Icon: Building2, used: quotas.branches.used, total: quotas.branches.total, note: formatQuotaNote(quotas.branches.used, quotas.branches.total, 'branch slots'), fmt: `${quotas.branches.used}/${quotas.branches.total}`, accent: 'text-primary-text' },
               { label: 'Total Seats Allotted', Icon: Armchair, used: quotas.seats.used, total: quotas.seats.total, note: formatQuotaNote(quotas.seats.used, quotas.seats.total, 'seats'), fmt: `${quotas.seats.used}/${quotas.seats.total}`, accent: 'text-info-text' },
               { label: 'WhatsApp / SMS API', Icon: MessageSquare, used: quotas.messages.used, total: quotas.messages.total, note: formatQuotaNote(quotas.messages.used, quotas.messages.total, 'messages'), fmt: `${quotas.messages.used.toLocaleString()}/${quotas.messages.total.toLocaleString()}`, accent: 'text-success-text' },
               { label: 'Staff & Managers', Icon: Users, used: quotas.staff.used, total: quotas.staff.total, note: formatQuotaNote(quotas.staff.used, quotas.staff.total, 'account slots'), fmt: `${quotas.staff.used}/${quotas.staff.total}`, accent: 'text-purple' },
@@ -219,7 +220,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
                     <div className={`h-full bg-primary rounded-full admin-dynamic-width-${q.total > 0 ? Math.min(100, Math.max(0, Math.round((q.used / q.total) * 100))) : 0}`} />
                   </div>
                 </div>
-                <p className="text-micro text-text-secondary mt-2">{q.note}</p>
+                <p className="text-xs text-text-secondary mt-2">{q.note}</p>
               </div>
             ))}
           </div>

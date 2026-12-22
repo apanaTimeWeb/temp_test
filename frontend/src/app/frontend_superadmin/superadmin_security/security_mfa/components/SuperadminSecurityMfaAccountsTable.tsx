@@ -1,6 +1,6 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminSecurityMfaPagination from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaPagination';
 import { ShieldAlert, Search, CheckCircle2, Clock } from 'lucide-react';
 import type { MfaEnrollmentAccount } from '@/app/frontend_superadmin/superadmin_security/security_mfa/types/SuperadminSecurityMfaPolicyPanelsComponentTypes';
 
@@ -38,7 +38,7 @@ export default function SuperadminSecurityMfaAccountsTable({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div className="min-w-0">
           <h3 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-            <ShieldAlert size={18} className="shrink-0 text-success-text" />
+            <ShieldAlert size={18} className="shrink-0 text-success-text" aria-hidden="true" />
             <span>Administrator MFA Enrollment &amp; Compliance Status</span>
           </h3>
           <p className="text-xs text-text-secondary mt-0.5">
@@ -48,7 +48,7 @@ export default function SuperadminSecurityMfaAccountsTable({
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <Search size={14} className="absolute left-3 top-2.5 text-text-secondary" />
+            <Search size={14} className="absolute left-3 top-2.5 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}
               type="search"
@@ -76,13 +76,13 @@ export default function SuperadminSecurityMfaAccountsTable({
         <table className="w-full text-left text-xs text-text-primary">
           <thead className="bg-card text-text-secondary font-semibold uppercase tracking-wider border-b border-border whitespace-nowrap">
             <tr>
-              <th className="py-2.5 px-3">Administrator Account</th>
-              <th className="py-2.5 px-3">Role Scope</th>
-              <th className="py-2.5 px-3">MFA Method</th>
-              <th className="py-2.5 px-3">Enrolled At</th>
-              <th className="py-2.5 px-3">Last Verified</th>
-              <th className="py-2.5 px-3">Status</th>
-              <th className="py-2.5 px-3 text-right">Actions</th>
+              <th scope="col" className="py-2.5 px-3">Administrator Account</th>
+              <th scope="col" className="py-2.5 px-3">Role Scope</th>
+              <th scope="col" className="py-2.5 px-3">MFA Method</th>
+              <th scope="col" className="py-2.5 px-3">Enrolled At</th>
+              <th scope="col" className="py-2.5 px-3">Last Verified</th>
+              <th scope="col" className="py-2.5 px-3">Status</th>
+              <th scope="col" className="py-2.5 px-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border font-mono">
@@ -100,7 +100,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
                         isSuper
-                          ? 'bg-danger-bg border border-danger text-danger-text'
+                          ? 'bg-danger-bg border border-danger-border text-danger-text'
                           : 'bg-primary-subtle border border-border text-primary-text'
                       }`}
                     >
@@ -114,13 +114,13 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                         isEnforced
-                          ? 'bg-success-bg text-success-text border border-success'
+                          ? 'bg-success-bg text-success-text border border-success-border'
                           : acc.status === 'Active'
                           ? 'bg-info-bg text-info-text border border-border'
-                          : 'bg-warning-bg text-warning-text border border-warning'
+                          : 'bg-warning-bg text-warning-text border border-warning-border'
                       }`}
                     >
-                      {isEnforced ? <CheckCircle2 size={11} /> : <Clock size={11} />}
+                      {isEnforced ? <CheckCircle2 size={11} aria-hidden="true" /> : <Clock size={11} aria-hidden="true" />}
                       {acc.status}
                     </span>
                   </td>
@@ -129,7 +129,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                       type="button"
                       disabled={isTesting}
                       onClick={() => onTestAuth(acc.id)}
-                      className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                      className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                     >
                       {isTesting ? 'Sending...' : 'Test Auth'}
                     </button>
@@ -147,7 +147,7 @@ export default function SuperadminSecurityMfaAccountsTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminSecurityMfaPagination
         page={Math.max(0, page - 1)}
         pageSize={pageSize}
         totalItems={totalItems}

@@ -1,1 +1,5 @@
-{}
+{
+  "INTEGRATIONS.OVERVIEW.SUMMARY_FETCHED": "Integrations overview summary retrieved successfully.",
+  "INTEGRATIONS.OVERVIEW.LIBRARIES_FETCHED": "Platform libraries retrieved successfully.",
+  "INTEGRATIONS.OVERVIEW.PROBE_EVALUATED": "API guard probe evaluated successfully."
+}

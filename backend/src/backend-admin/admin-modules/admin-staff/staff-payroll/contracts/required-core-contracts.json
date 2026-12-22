@@ -5,12 +5,12 @@
   "externalDependencyBudget": 7,
   "consumedHostContracts": [],
   "emittedEvents": [
-    "admin.staff.payroll.created",
-    "admin.staff.payroll.disbursed"
+    "ADMIN.STAFF_PAYROLL.CREATED",
+    "ADMIN.STAFF_PAYROLL.DISBURSED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
+  "offlineTestable": true,
   "maxContracts": 7,
   "contracts": []
 }

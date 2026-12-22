@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Constants, events, and error codes for manager seats matrix.
-// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController | ManagerSeatsMatrixValidationException -> manager-seats-matrix.constants.ts
+// RESPONSIBILITY: Constants, registered events, error codes, and enum sets for manager seats matrix.
+// FLOW: controllers | services | repositories | exceptions -> manager-seats-matrix.constants.ts
 
 export const MANAGER_SEATS_MATRIX_RATE_TIERS = {
   READ: 'MANAGER_SEATS_READ',
@@ -7,34 +7,50 @@ export const MANAGER_SEATS_MATRIX_RATE_TIERS = {
 } as const;
 
 export const MANAGER_SEATS_MATRIX_EVENTS = {
-  ALLOCATED: 'manager.seats.matrix.allocated',
-  RELEASED: 'manager.seats.matrix.released',
+  SEAT_CREATED: 'ADMIN.SEATS_MATRIX.SEAT_CREATED',
+  SEAT_ALLOCATED: 'ADMIN.SEATS_MATRIX.SEAT_ALLOCATED',
+  SEAT_VACATED: 'ADMIN.SEATS_MATRIX.SEAT_VACATED',
+  SHIFT_UPDATED: 'ADMIN.SEATS_MATRIX.SHIFT_UPDATED',
+  STATUS_UPDATED: 'ADMIN.SEATS_MATRIX.STATUS_UPDATED',
+  MEMBER_UPDATED: 'ADMIN.MEMBERS_DIRECTORY.UPDATED',
 } as const;
+
+export const MANAGER_SEATS_MATRIX_WRITE_STATUSES = ['FREE', 'MAINTENANCE'] as const;
+export type ManagerSeatMatrixWriteStatus = (typeof MANAGER_SEATS_MATRIX_WRITE_STATUSES)[number];
+
+export const MANAGER_SEATS_MATRIX_DEFAULT_TIMEZONE = 'Asia/Kolkata';
+export const MANAGER_SEATS_MATRIX_MAX_REASON_LEN = 120;
+export const MANAGER_SEATS_MATRIX_MAX_CANDIDATES = 200;
 
 export const MANAGER_SEATS_MATRIX_ERRORS = {
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
-    errorCode: 'MANAGER_SEATS_MATRIX_VALIDATION_FAILED',
+    errorCode: 'MANAGER.SEATS_MATRIX.VALIDATION_FAILED',
     messageKey: 'MANAGER.SEATS_MATRIX.VALIDATION_FAILED',
+  },
+  FORBIDDEN: {
+    error: 'FORBIDDEN',
+    errorCode: 'MANAGER.SEATS_MATRIX.FORBIDDEN',
+    messageKey: 'MANAGER.SEATS_MATRIX.FORBIDDEN',
   },
   CONFLICT: {
     error: 'CONFLICT',
-    errorCode: 'MANAGER_SEATS_MATRIX_CONFLICT',
+    errorCode: 'MANAGER.SEATS_MATRIX.CONFLICT',
     messageKey: 'MANAGER.SEATS_MATRIX.CONFLICT',
   },
   NOT_FOUND: {
     error: 'NOT_FOUND',
-    errorCode: 'MANAGER_SEATS_MATRIX_NOT_FOUND',
+    errorCode: 'MANAGER.SEATS_MATRIX.NOT_FOUND',
     messageKey: 'MANAGER.SEATS_MATRIX.NOT_FOUND',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
-    errorCode: 'MANAGER_SEATS_MATRIX_DB_UNAVAILABLE',
+    errorCode: 'MANAGER.SEATS_MATRIX.DB_UNAVAILABLE',
     messageKey: 'MANAGER.SEATS_MATRIX.DATABASE_UNAVAILABLE',
   },
   TRANSACTION_FAILED: {
     error: 'INTERNAL_SERVER_ERROR',
-    errorCode: 'MANAGER_SEATS_MATRIX_TX_FAILED',
+    errorCode: 'MANAGER.SEATS_MATRIX.TX_FAILED',
     messageKey: 'MANAGER.SEATS_MATRIX.TRANSACTION_FAILED',
   },
 } as const;

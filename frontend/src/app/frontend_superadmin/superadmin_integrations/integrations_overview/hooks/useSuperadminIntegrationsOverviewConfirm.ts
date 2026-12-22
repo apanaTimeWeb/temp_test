@@ -1,5 +1,5 @@
 // hooks/useSuperadminIntegrationsOverviewConfirm.ts
-// Accessible double-verification confirm modal hook complying with Rule 71.
+// Accessible double-verification confirm modal hook complying with design system & WCAG 2.2 AA.
 'use client';
 
 import { useCallback } from 'react';
@@ -19,24 +19,30 @@ export function useSuperadminIntegrationsOverviewConfirm() {
         return;
       }
 
+      const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const id = `sa-int-confirm-${Date.now()}`;
       const dialog = document.createElement('dialog');
       dialog.className =
-        'm-auto max-w-md rounded-2xl border border-border bg-card p-0 text-text-primary shadow-dialog backdrop:bg-overlay-backdrop backdrop:backdrop-blur-xs';
+        'm-auto max-w-md rounded-2xl border border-border bg-overlay p-0 text-text-primary shadow-dialog backdrop:bg-overlay-backdrop backdrop:backdrop-blur-xs';
       dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-labelledby', `${id}-title`);
+      dialog.setAttribute('aria-describedby', `${id}-desc`);
 
       const panel = document.createElement('div');
       panel.className = 'p-6 space-y-4';
 
       const title = document.createElement('h3');
+      title.id = `${id}-title`;
       title.className = 'text-base font-bold text-text-primary';
       title.textContent = options.title || 'Confirm Action';
 
       const desc = document.createElement('p');
+      desc.id = `${id}-desc`;
       desc.className = 'text-xs text-text-secondary leading-relaxed';
       desc.textContent = message;
 
       const btnGroup = document.createElement('div');
-      btnGroup.className = 'flex items-center justify-end gap-3 pt-3 border-t border-border/80';
+      btnGroup.className = 'flex items-center justify-end gap-3 pt-3 border-t border-border';
 
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
@@ -52,30 +58,14 @@ export function useSuperadminIntegrationsOverviewConfirm() {
       confirmBtn.textContent = options.confirmLabel || 'Proceed';
 
       const cleanup = () => {
-        try {
-          dialog.close();
-        } catch {
-          // Dialog might already be closed
-        }
-        if (dialog.parentNode) {
-          dialog.parentNode.removeChild(dialog);
-        }
+        try { dialog.close(); } catch { /* already closed */ }
+        if (dialog.parentNode) dialog.parentNode.removeChild(dialog);
+        if (previousFocus?.isConnected) previousFocus.focus();
       };
 
-      cancelBtn.onclick = () => {
-        cleanup();
-        resolve(false);
-      };
-
-      confirmBtn.onclick = () => {
-        cleanup();
-        resolve(true);
-      };
-
-      dialog.oncancel = () => {
-        cleanup();
-        resolve(false);
-      };
+      cancelBtn.onclick = () => { cleanup(); resolve(false); };
+      confirmBtn.onclick = () => { cleanup(); resolve(true); };
+      dialog.oncancel = () => { cleanup(); resolve(false); };
 
       btnGroup.appendChild(cancelBtn);
       btnGroup.appendChild(confirmBtn);

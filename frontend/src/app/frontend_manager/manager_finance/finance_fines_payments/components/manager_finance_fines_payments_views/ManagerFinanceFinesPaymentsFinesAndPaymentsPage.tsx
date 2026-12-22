@@ -14,6 +14,7 @@ import ManagerFinanceFinesPaymentsTabsBar from '@/app/frontend_manager/manager_f
 import ManagerFinanceFinesPaymentsTimeHorizonBar, {
   type ManagerFinanceTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
+import { MANAGER_FINANCE_FINES_PAYMENTS_ROUTES } from '@/app/frontend_manager/manager_finance/finance_fines_payments/config/manager_finance_fines_payments.url_config';
 import { useManagerFinesPaymentsFormatting } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/ManagerFinanceFinesPaymentsFormattingHook';
 import { useManagerFinanceFinesPaymentsPageData } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/useManagerFinanceFinesPaymentsPageData';
 import type { ManagerFinanceFinesPaymentsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_fines_payments/types/ManagerFinanceFinesPaymentsComponentTypes';
@@ -50,7 +51,7 @@ const TABS = [
 ] as const;
 
 export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQuery: ManagerFinanceFinesPaymentsRouteQueryProps) {
-  useRouter();
+  const router = useRouter();
   const tManagerUi = useTranslations('manager.manager_fines_payments.ui');
   const { formatCurrency } = useManagerFinesPaymentsFormatting();
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -74,34 +75,36 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
   const handleSyncLedger = useCallback(async () => {
     const res = await refetch();
     if (!res.error) {
-      toast.success('Financial ledger synchronized successfully', { id: 'fines-sync-ledger-success' });
+      toast.success(tManagerUi('toast_ledger_synced'), { id: 'fines-sync-ledger-success' });
     }
-  }, [refetch]);
+  }, [refetch, tManagerUi]);
 
   const handleAddToRenewal = useCallback((fine: { id: string; member: string; amount: number }) => {
     setRenewalAddedFines((prev) => new Set(prev).add(fine.id));
-    toast.success(`Fine ${fine.id} (${formatCurrency(fine.amount)}) attached! Will be auto-added to next renewal bill for ${fine.member}.`, {
-      id: 'fines-add-renewal-success',
+    const qs = new URLSearchParams({ name: fine.member, fineId: fine.id });
+    toast.info(`Opening Renewals for ${fine.member} with fine ${fine.id} (${formatCurrency(fine.amount)}).`, {
+      id: 'fines-add-renewal-nav',
     });
-  }, [formatCurrency]);
+    router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);
+  }, [formatCurrency, router]);
 
   const handleCollectFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
     try {
       await collectFine({ id: fine.id, amountPaidMinor: fine.amount, paymentMode: 'CASH' });
-      toast.success(`Fine collected (${formatCurrency(fine.amount)}) for ${fine.member}`, { id: 'fines-collect-success' });
+      toast.success(tManagerUi('toast_fine_collected', { amount: formatCurrency(fine.amount), member: fine.member }), { id: 'fines-collect-success' });
     } catch {
       // Handled by hook onError toast
     }
-  }, [collectFine, formatCurrency]);
+  }, [collectFine, formatCurrency, tManagerUi]);
 
   const handleWaiveFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
     try {
       await waiveFine({ id: fine.id, waiveAmountMinor: fine.amount, reason: 'Waived by branch manager' });
-      toast.success(`Fine waived for ${fine.member}`, { id: 'fines-waive-success' });
+      toast.success(tManagerUi('toast_fine_waived', { member: fine.member }), { id: 'fines-waive-success' });
     } catch {
       // Handled by hook onError toast
     }
-  }, [waiveFine]);
+  }, [waiveFine, tManagerUi]);
 
   const pendingCols = useMemo(
     () =>
@@ -170,7 +173,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
 
   return (
     <div
-      className="mgr-page-animate relative pb-12 space-y-6"
+      className="fin-fines-theme mgr-page-animate relative pb-12 space-y-6"
       data-testid="manager-finance-fines-and-payments-page"
       data-route-view={_routeQuery.view}
       data-route-id={_routeQuery.id}
@@ -190,14 +193,14 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
       />
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text" role="alert">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+            className="min-h-11 px-4 py-1.5 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            Retry
+            {tManagerUi('retry')}
           </button>
         </div>
       )}
@@ -225,10 +228,11 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
         {activeTab === 'dashboard' && (
           <ManagerFinanceFinesPaymentsDashboardTab
             overviewTitle={tManagerUi('fine_collection_overview')}
-            timeHorizonSubtitle={`Synchronized with ${timeHorizonLabel}`}
+            timeHorizonSubtitle={tManagerUi('synchronized_with_horizon', { horizon: timeHorizonLabel })}
             timeHorizonLabel={timeHorizonLabel}
             kpis={dashboardKpis}
             getKpiLabel={(k) => tManagerUi(k)}
+            receipts={receiptRows}
             onSelectKpi={(targetTab, filterType) => {
               setActiveTab(targetTab);
               setFineTypeFilter(filterType);

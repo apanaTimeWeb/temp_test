@@ -27,16 +27,15 @@ export default function SuperadminSystemHealthOverviewRestartModal({
         id: `superadmin:system_health:restart:${service.id}`,
       });
       onClose();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : `Failed to restart ${service.name}`;
-      toast.error(msg, { id: `superadmin:system_health:restart-err:${service.id}` });
+    } catch {
+      toast.error(`Failed to restart ${service.name}. Please retry.`, { id: `superadmin:system_health:restart-err:${service.id}` });
     } finally {
       setRestarting(false);
     }
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-md rounded-2xl border border-warning-border bg-card p-6 shadow-card text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for finance refunds.
-// FLOW: AdminFinanceRefundsService -> AdminFinanceRefundsValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions for finance refunds with canonical errorCode and messageKey.
+// FLOW: AdminFinanceRefundsService | repositories -> admin-finance-refunds.exceptions.ts -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -7,35 +7,72 @@ import { ADMIN_FINANCE_REFUNDS_ERRORS } from '@/backend-admin/admin-modules/admi
 
 export class AdminFinanceRefundsValidationException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.VALIDATION_FAILED.errorCode;
-  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
-    super({ error: ADMIN_FINANCE_REFUNDS_ERRORS.VALIDATION_FAILED.error, errorCode: ADMIN_FINANCE_REFUNDS_ERRORS.VALIDATION_FAILED.errorCode, message: detail ?? ADMIN_FINANCE_REFUNDS_ERRORS.VALIDATION_FAILED.messageKey, ...(fieldErrors ? { fieldErrors } : {}) }, HttpStatus.BAD_REQUEST);
+  constructor(detail?: string, validationErrors?: Array<{ field: string; message: string }>) {
+    const spec = ADMIN_FINANCE_REFUNDS_ERRORS.VALIDATION_FAILED;
+    super(
+      {
+        error: spec.error,
+        errorCode: spec.errorCode,
+        messageKey: spec.messageKey,
+        message: detail ?? spec.messageKey,
+        ...(validationErrors && validationErrors.length > 0 ? { validationErrors } : {}),
+      },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class AdminFinanceRefundsUnauthorizedException extends HttpException {
+  readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.UNAUTHORIZED.errorCode;
+  constructor(detail?: string) {
+    const spec = ADMIN_FINANCE_REFUNDS_ERRORS.UNAUTHORIZED;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey },
+      HttpStatus.UNAUTHORIZED,
+    );
   }
 }
 
 export class AdminFinanceRefundsNotFoundException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.NOT_FOUND.errorCode;
-  constructor() {
-    super({ error: ADMIN_FINANCE_REFUNDS_ERRORS.NOT_FOUND.error, errorCode: ADMIN_FINANCE_REFUNDS_ERRORS.NOT_FOUND.errorCode, message: 'ADMIN.FINANCE_REFUNDS.NOT_FOUND' }, HttpStatus.NOT_FOUND);
+  constructor(detail?: string) {
+    const spec = ADMIN_FINANCE_REFUNDS_ERRORS.NOT_FOUND;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey },
+      HttpStatus.NOT_FOUND,
+    );
   }
 }
 
 export class AdminFinanceRefundsConflictException extends HttpException {
-  readonly errorCode = 'ADMIN_FINANCE_REFUNDS_CONFLICT';
+  readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.CONFLICT.errorCode;
   constructor(detail?: string) {
-    super({ error: 'CONFLICT', errorCode: 'ADMIN_FINANCE_REFUNDS_CONFLICT', message: detail ?? 'ADMIN.FINANCE_REFUNDS.CONFLICT' }, HttpStatus.CONFLICT);
+    const spec = ADMIN_FINANCE_REFUNDS_ERRORS.CONFLICT;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey },
+      HttpStatus.CONFLICT,
+    );
   }
 }
 
 export class AdminFinanceRefundsDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {
-    super({ error: ADMIN_FINANCE_REFUNDS_ERRORS.DATABASE_UNAVAILABLE.error, errorCode: ADMIN_FINANCE_REFUNDS_ERRORS.DATABASE_UNAVAILABLE.errorCode, message: 'ADMIN.FINANCE_REFUNDS.DATABASE_UNAVAILABLE' }, HttpStatus.SERVICE_UNAVAILABLE);
+    const spec = ADMIN_FINANCE_REFUNDS_ERRORS.DATABASE_UNAVAILABLE;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey },
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
   }
 }
 
 export class AdminFinanceRefundsTransactionFailedException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_REFUNDS_ERRORS.TRANSACTION_FAILED.errorCode;
   constructor() {
-    super({ error: ADMIN_FINANCE_REFUNDS_ERRORS.TRANSACTION_FAILED.error, errorCode: ADMIN_FINANCE_REFUNDS_ERRORS.TRANSACTION_FAILED.errorCode, message: 'ADMIN.FINANCE_REFUNDS.TRANSACTION_FAILED' }, HttpStatus.INTERNAL_SERVER_ERROR);
+    const spec = ADMIN_FINANCE_REFUNDS_ERRORS.TRANSACTION_FAILED;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey },
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
   }
 }

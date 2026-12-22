@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-seats-history (Rule 117).
-// FLOW: ManagerSeatsHistoryQueryController -> manager-seats-history-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: Envelope-preserving AI/RAG mapper stripping member PII (Rule 117).
+// FLOW: controller -> manager-seats-history-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerSeatsHistoryRagDocument {
   readonly id: string;
@@ -10,26 +10,31 @@ export interface ManagerSeatsHistoryRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'studentName', 'name', 'smartId',
+  'libraryId', 'library_id', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
 
-export function mapManagerSeatsHistoryToRag(item: unknown, index = 0): ManagerSeatsHistoryRagDocument {
+export function mapManagerSeatsHistoryToRag(
+  item: unknown,
+  index = 0,
+): ManagerSeatsHistoryRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-seats-history-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-seats-history-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.seatNo === 'string' && rec.seatNo.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-seats-history',
     title,
-    summary: 'manager-seats-history record ' + title,
+    summary: `manager-seats-history record ${title}`,
     metadata,
   };
 }

@@ -3,10 +3,10 @@ feature: "manager_members_group_admission"
 owner_role: "manager"
 module_version: 1
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-28"
-last_verified_commit: "host-unavailable"
+last_verified_date: "2026-12-19"
+last_verified_commit: "source-audited-unit-27"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED (host runtime unavailable)"
+portability_score: "SOURCE_VERIFIED (live host runtime waived by user)"
 ---
 # manager_members_group_admission — Feature Contract
 
@@ -14,7 +14,7 @@ portability_score: "NOT_VERIFIED (host runtime unavailable)"
 
 This module is the autonomous primary sidebar owner for **Group Admission**. Its canonical route is `/frontend_manager/manager_members/members_group_admission`. The module-root `page.tsx` delegates to `ManagerGroupAdmissionMain`; the Main renders only this leaf’s assigned screen; query-string values cannot switch to sibling sidebar destinations. Legacy grouped and aggregate route owners are not shipped as active routes. This leaf is the sole owner of its canonical route.
 
-Terminal owner: `members_group_admission`. Current physical inventory: 62 files total (56 non-Markdown, 6 Markdown). Components: 9; API implementations: 1; query-key registries: 1; hooks: 9; schemas: 2; tests: 10; mock/fixture/scenario files: 4; host stubs: 1.
+Terminal owner: `members_group_admission`. Current physical inventory: 55 files total, 26 counted business files (cohesive single group-admission workflow: 1 page entry, 1 URL config, modals/forms/table/states kept internal). Architecture sizing exception noted: `countedBusinessFiles: 26` (>25 soft threshold) because bulk CSV import, manual multi-row admission, adjacent seat cluster allocation, and recent-batches listing belong to the single group-admission workflow.
 
 Non-scope: backend implementation, backend authorization enforcement, database persistence and undocumented endpoint invention are outside this supplied frontend ZIP.
 
@@ -50,7 +50,15 @@ Current component inventory (source paths):
 
 ## 4. API Contract
 
-- `api/manager_members_group_admission.api.ts` exports: `fetchManagerGroupAdmission`, `fetchManagerStudentById`, `createManagerStudent`.
+- `api/manager_members_group_admission.api.ts` exports: `fetchManagerGroupAdmissionBatches`, `fetchManagerGroupAdmissionOptions`, `createManagerGroupAdmissionBatch`, `fetchManagerGroupAdmission`, `fetchManagerStudentById`.
+- Verified backend endpoints (READ-ONLY controllers `manager-members-group-admission-query.controller.ts` & `manager-members-group-admission-command.controller.ts`, 5 total):
+  1. `GET /api/v1/manager/members/group-admission` (`LIST` / `GROUPS`)
+  2. `GET /api/v1/manager/members/group-admission/branch-context` (`BRANCH_INFO`)
+  3. `GET /api/v1/manager/members/group-admission/options` (`OPTIONS`)
+  4. `GET /api/v1/manager/members/group-admission/:id` (`DETAIL`)
+  5. `POST /api/v1/manager/members/group-admission` (`GROUPS`, mandatory `Idempotency-Key` header)
+- `fetchManagerGroupAdmissionOptions()` fails closed via `unwrapManagerApiResponse(branchRes, ...)` before querying `/options`.
+- Retry-safe `Idempotency-Key` lifecycle in `useManagerMembersGroupAdmissionData.ts`: generated lazily via `batchKeyRef.current ??= createIdempotencyKey()`, retained across failed retries, and cleared only in `onSuccess`.
 
 - Exact URL config source: `config/manager_members_group_admission.url_config.ts`.
 - If this module has only a folder-contract note, the backend endpoint, method, payload, and response shape are **not supplied**; do not invent them.
@@ -71,9 +79,8 @@ Only API behavior supported by current source artifacts is described. Backend co
 ## 6. Mutation Inventory
 
 - Module-owned API files: 1.
-- MSW write handlers (`POST`/`PUT`/`PATCH`/`DELETE`) observed in this submodule: 0.
-- Unverified write actions must remain disabled/fail-closed until an authoritative contract is supplied.
-- Backend idempotency, ownership checks and persistence are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- MSW v2 handlers (`mocks/manager_members_group_admission_handlers/ManagerMembersGroupAdmissionHandlers.ts`): covers all 5 verified backend endpoints (4 GET + 1 POST with mandatory `Idempotency-Key`).
+- Backend idempotency, ownership checks and persistence remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
 
 ## 7. Permissions and Role Rules
 
@@ -167,14 +174,15 @@ No explicit query-cache invalidation/update reference was identified in this mod
 ## 16. Test Coverage Map
 
 Module tests (physical source inventory):
+- `tests/ManagerMembersGroupAdmissionMswHandlers.test.ts` (all 5 verified endpoints + `Idempotency-Key` retry safety + error scenarios)
+- `tests/ManagerMembersGroupAdmissionApiContract.test.ts`
 - `tests/ManagerMembersGroupAdmissionAdmissionContractGuard.test.ts`
+- `tests/ManagerMembersGroupAdmissionAuditRegression.test.ts`
+- `tests/ManagerMembersGroupAdmissionAdjacentSeats.test.ts`
 - `tests/ManagerMembersGroupAdmissionConfirmLocale.test.ts`
 - `tests/ManagerMembersGroupAdmissionCsv.test.ts`
-- `tests/ManagerMembersGroupAdmissionCurrencyFormatting.test.ts`
 - `tests/ManagerMembersGroupAdmissionFixtures.test.ts`
-- `tests/ManagerMembersGroupAdmissionListUrlState.test.ts`
-- `tests/ManagerMembersGroupAdmissionMutationContractGuard.test.ts`
-- `tests/ManagerMembersGroupAdmissionSeatFilter.test.ts`
+- `tests/ManagerMembersGroupAdmissionQueryKeys.test.ts`
 - `tests/ManagerMembersGroupAdmissionShellPrintBoundary.test.ts`
 - `tests/ManagerMembersGroupAdmissionUnsavedConfirmGuard.test.ts`
 

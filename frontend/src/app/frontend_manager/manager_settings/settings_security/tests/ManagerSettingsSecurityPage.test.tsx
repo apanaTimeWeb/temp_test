@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { ManagerSettingsSecurityMain } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain';
@@ -9,7 +10,7 @@ const TEST_PROFILE: ManagerProfileInfo = {
   name: 'Rajesh Kumar',
   role: 'Library Branch Manager',
   email: 'rajesh.kumar@smartlibrary.in',
-  phone: '+91 98765 43210',
+  phone: '+91 90000 00001',
   branchName: 'Central Library · Main Branch',
   branchCode: 'LIB-MAIN-01',
   accountCreated: '15 Jan 2025',

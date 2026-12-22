@@ -348,7 +348,13 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error"
+        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage lockers in this branch.",
+        "NOT_FOUND": "The requested locker or member was not found.",
+        "CONFLICT": "This locker action conflicts with the current locker or deposit state.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Lockers service is temporarily unavailable. Please try again."
       }
     }
   }

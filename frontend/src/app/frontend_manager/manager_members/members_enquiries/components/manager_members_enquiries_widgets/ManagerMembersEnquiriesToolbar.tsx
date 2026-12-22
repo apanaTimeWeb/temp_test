@@ -41,7 +41,7 @@ export function ManagerMembersEnquiriesToolbar({
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none z-10" />
           <input maxLength={100}
             type="text"
-            className="menq-dark-input w-full !pl-10 pr-8 py-2 border rounded-xl text-sm text-primary placeholder:text-text-secondary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
+            className="menq-dark-input w-full !pl-10 !pr-11 py-2 border rounded-xl text-sm text-primary placeholder:text-text-secondary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
             placeholder={tManagerUi('search_by_name_or_phone')}
             aria-label={tManagerUi('search_by_name_or_phone')}
             value={search}
@@ -51,10 +51,11 @@ export function ManagerMembersEnquiriesToolbar({
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-danger p-0.5 rounded motion-safe:transition-colors cursor-pointer"
+              aria-label="Clear search"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full text-text-secondary hover:text-danger motion-safe:transition-colors cursor-pointer"
               title="Clear search"
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>

@@ -1,1 +1,10 @@
-{}
+{
+  "errors": {
+    "forbidden": "Aapko archival retention settings dekhne ya badalne ki permission nahi hai.",
+    "validationFailed": "Diya gaya retention policy, rule, filter, ya legal hold payload valid nahi hai.",
+    "notFound": "Maanga gaya retention policy, rule, ya archive record nahi mila.",
+    "conflict": "Retention rule ya archive record update maujooda state se conflict kar raha hai.",
+    "legalHoldActive": "Statutory legal hold active hone ke karan record unarchive nahi ho sakta.",
+    "internalError": "Archival retention data process karte samay internal error aa gaya."
+  }
+}

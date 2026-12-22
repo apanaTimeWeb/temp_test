@@ -5,9 +5,20 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+- Declared in `contracts/required-core-contracts.json` (`7/7`):
+  - `AdminJwtAuthGuard`
+  - `AdminRolesGuard`
+  - `AdminIdempotencyInterceptor`
+  - `normalize-pg-rows`
+  - `pagination.utils`
+  - `api-response.types`
+  - `base-branch-scoped.entity`
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `branches-tests/fixtures/admin-settings-branches-mock-scenarios.ts`
+## 3. Emitted Events (Rule 50 Outbox)
+- `ADMIN.SETTINGS_BRANCHES.UPDATED`
+
+## 4. Verification Commands
+- Isolated TS check: `npx tsc -p scratch/tsconfig.unit26.json`
+- Compiled unit suite: `node --test` on `unit26-dist/.../admin-settings-branches.spec.js`
+- SQL parity check: `npm run test:sql-parity`
+- Live PG rollback test against `public.admin_branch_settings`, `public.audit_logs`, `public.outbox_events`

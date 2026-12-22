@@ -1,1 +1,8 @@
-{}
+{
+  "ADMIN.NOTIF.VALIDATION_FAILED": "Notification details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
+  "ADMIN.NOTIF.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
+  "ADMIN.NOTIF.NOT_FOUND": "Requested notification ya branch is library mein nahi mila.",
+  "ADMIN.NOTIF.CONFLICT": "Notification request process karte waqt conflict aaya.",
+  "ADMIN.NOTIF.DATABASE_UNAVAILABLE": "Notifications database abhi unavailable hai. Kripya thodi der baad try karein.",
+  "ADMIN.NOTIF.TRANSACTION_FAILED": "Notification operation save nahi ho saka. Kripya dobara koshish karein."
+}

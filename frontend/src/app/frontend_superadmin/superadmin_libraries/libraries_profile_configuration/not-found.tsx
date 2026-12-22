@@ -17,10 +17,10 @@ export default function SuperadminModuleNotFound() {
       </div>
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       </div>
       <div>
-        <Link className="sa-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer" href={SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_ROUTES.SUPERADMIN_SYSTEM_PROFILE_URLS.DASHBOARD_OVERVIEW} data-testid="superadmin-libraries-profile-configuration-not-found-dashboard-link">
+        <Link className="sa-btn-primary inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer" href={SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_ROUTES.SUPERADMIN_SYSTEM_PROFILE_URLS.DASHBOARD_OVERVIEW} data-testid="superadmin-libraries-profile-configuration-not-found-dashboard-link">
           <ArrowLeft size={16} />
           {t('COPY.BACK_TO_DASHBOARD')}
         </Link>

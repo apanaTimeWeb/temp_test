@@ -13,4 +13,6 @@ export const MANAGER_FINANCE_RENEWALS_API = {
   RELEASE_SEAT: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/release-seat` as const,
   AUTO_RELEASE_SEATS: '/api/v1/manager/finance/renewals/release-seats/auto' as const,
   EXPORT_CSV: '/api/v1/manager/finance/renewals/export-csv' as const,
+  IMPORT_CSV: '/api/v1/manager/finance/renewals/import-csv' as const,
+  BULK_NOTIFY: '/api/v1/manager/finance/renewals/bulk-notify' as const,
 } as const;

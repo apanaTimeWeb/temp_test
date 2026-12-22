@@ -1,16 +1,16 @@
 # admin_communication_whatsapp_logs — Forbidden Patterns
 
 ## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
+- This submodule may import its own local files, canonical `@/lib/api` / `@/lib/apiSchema` / `@/lib/display_value` / `@/lib/errorMonitoring`, approved `frontend_admin` UI primitives (`AdminErrorBoundary`, `DataGrid`, `Dialog`), `useAdminApplicationInfrastructureUrlQueryState`, `AdminBranchProvider`, and documented host contracts.
 - Sibling submodules must not be imported or runtime-coupled.
 
 ## Prohibitions
-- Do not reintroduce unstyled legacy presentation hooks `mgr-table-wrapper`. Use semantic Tailwind utility classes and the global token contract; the feature-style checker rejects those hooks.
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
-- **V43 / RBG 31–35 — Forbidden regression:** Do not remove or weaken the module-local `useAdminCommunicationWhatsappLogsUnsavedChangesGuard` hook, its co-located test, the localized discard/keep-editing copy, or the confirmation flow. A `beforeunload` listener by itself is not sufficient to protect in-app same-origin navigation. Preserve draft reset only after explicitly confirmed discard.
+- Do not import business code from sibling submodules.
+- Do not invent or call unbacked API endpoints, DTO fields, role names, or query parameters outside `admin-communication-whatsapp-logs-{query,command}.controller.ts`.
+- Do not omit `role`, `libraryId`, `branchId`, or `userId` from query keys or re-enable unconditional `keepPreviousData` across scope changes.
+- Do not expose raw backend/internal/stack error messages in UI; always route errors through `resolveAdminCommunicationWhatsappLogsErrorMessage`.
+- Do not export unescaped CSV/Excel cells without formula-injection neutralization (`escapeWhatsappCsvCell` / `escapeWhatsappExcelCell`).
+- Do not bypass `ADMIN_COMMUNICATION_WHATSAPP_LOGS_ROUTES.ROOT` in `not-found.tsx`.
+- Do not use invalid Tailwind v4 `@theme` aliases (`border-border-input`, `focus-visible:ring-focus-ring`, `focus-visible:ring-primary`, `text-body`, `text-section-title`) or raw hex colors in app UI components.
+- Do not remove `retryMutation.isPending` double-submit guards, per-intent `Idempotency-Key` retention, `min-h-11` touch targets, or `motion-safe:` guards.
+- Do not use wildcard ambient stubs in `contracts/host-stubs.d.ts`.

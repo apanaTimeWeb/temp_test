@@ -1,11 +1,19 @@
-import {
-  ADMIN_ACCOUNTING_EXPENSE_CATEGORIES,
-  ADMIN_ACCOUNTS_EXPENSES_API,
-} from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTS_EXPENSES_API } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import { AdminAccountingExpenseRecordSchema } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError, type ApiFailure } from '@/lib/apiSchema';
 import { z } from 'zod';
+
+function throwExpenseApiError(res: ApiFailure, fallback: string): never {
+  throw new ApiResponseError(res.message || fallback, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+    validationErrors: res.validationErrors,
+  });
+}
 
 const RawBackendExpenseRowSchema = z.record(z.unknown());
 const RawBackendExpenseListPayloadSchema = z.union([
@@ -29,7 +37,7 @@ function normalizeMode(raw: unknown): AdminAccountingExpense['mode'] {
 
 function normalizeDate(raw: unknown): string {
   const iso = String(raw ?? '').slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : new Date().toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : '';
 }
 
 export interface NormalizedExpenseRowResult {
@@ -95,9 +103,7 @@ export async function fetchAdminExpenses(params?: {
   const qs = sp.toString() ? `?${sp.toString()}` : '';
 
   const res = await apiFetch<unknown>(`${ADMIN_ACCOUNTS_EXPENSES_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load expenses');
-  }
+  if (!res.success) throwExpenseApiError(res, 'Failed to load expenses');
 
   const parsedPayload = RawBackendExpenseListPayloadSchema.safeParse(res.data);
   if (!parsedPayload.success) {
@@ -143,9 +149,7 @@ export async function createAdminExpense(
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to save expense');
-  }
+  if (!res.success) throwExpenseApiError(res, 'Failed to save expense');
   return res.data;
 }
 
@@ -159,9 +163,7 @@ export async function updateAdminExpenseApproval(
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to update expense approval');
-  }
+  if (!res.success) throwExpenseApiError(res, 'Failed to update expense approval');
   return res.data;
 }
 
@@ -173,9 +175,7 @@ export async function deleteAdminExpense(
     method: 'DELETE',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to delete expense');
-  }
+  if (!res.success) throwExpenseApiError(res, 'Failed to delete expense');
   return res.data;
 }
 
@@ -184,8 +184,6 @@ export async function fetchAdminExpenseCategories(): Promise<Array<{ id: string;
     ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES,
     { method: 'GET' },
   );
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load expense categories');
-  }
+  if (!res.success) throwExpenseApiError(res, 'Failed to load expense categories');
   return Array.isArray(res.data) ? res.data : [];
 }

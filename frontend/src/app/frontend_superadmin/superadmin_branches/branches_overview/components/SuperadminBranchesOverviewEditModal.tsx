@@ -5,6 +5,10 @@ import { createPortal } from 'react-dom';
 import { X, Edit2, Check } from 'lucide-react';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import SuperadminBranchesOverviewEditModalFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewEditModalFields';
+import {
+  isValidBranchWeeklyHolidays,
+  isValidBranchWorkingHours,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_schedule_utils';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface SuperadminBranchesOverviewEditModalProps {
@@ -80,6 +84,11 @@ export default function SuperadminBranchesOverviewEditModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !city.trim() || !managerName.trim()) return;
+    const normalizedWorkingHours = workingHours.trim();
+    const normalizedWeeklyHolidays = weeklyHolidays.trim() || 'None';
+    if (!isValidBranchWorkingHours(normalizedWorkingHours) || !isValidBranchWeeklyHolidays(normalizedWeeklyHolidays)) {
+      return;
+    }
 
     onSave(branch.id, {
       name: name.trim(),
@@ -93,8 +102,8 @@ export default function SuperadminBranchesOverviewEditModal({
       managerEmail: managerEmail.trim(),
       managerPhone: managerPhone.trim(),
       capacity,
-      workingHours,
-      weeklyHolidays,
+      workingHours: normalizedWorkingHours,
+      weeklyHolidays: normalizedWeeklyHolidays,
       allowedModules: modules,
     });
     onClose();
@@ -102,7 +111,7 @@ export default function SuperadminBranchesOverviewEditModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
     >
       <div
@@ -121,7 +130,7 @@ export default function SuperadminBranchesOverviewEditModal({
 
         {/* Header */}
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary border border-border">
+          <div className="p-2.5 rounded-xl bg-primary-subtle text-primary-text border border-border">
             <Edit2 size={22} />
           </div>
           <div>
@@ -131,7 +140,7 @@ export default function SuperadminBranchesOverviewEditModal({
                 {branch.code}
               </span>
             </div>
-            <p className="text-xs text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
+            <p className="text-xs text-text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
           </div>
         </div>
 
@@ -139,7 +148,7 @@ export default function SuperadminBranchesOverviewEditModal({
           {/* Branch Identity */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl border border-border bg-card">
-              <label className="block text-xs font-semibold text-secondary mb-1">Branch Name *</label>
+              <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Name *</label>
               <input
                 maxLength={100}
                 type="text"
@@ -150,7 +159,7 @@ export default function SuperadminBranchesOverviewEditModal({
               />
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
-              <label className="block text-xs font-semibold text-secondary mb-1">Branch Code (Fixed System Identifier)</label>
+              <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Code (Fixed System Identifier)</label>
               <input
                 maxLength={30}
                 type="text"
@@ -196,13 +205,13 @@ export default function SuperadminBranchesOverviewEditModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-sm active:scale-95 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
             >
               <Check size={14} />
               <span>Save Branch Changes</span>

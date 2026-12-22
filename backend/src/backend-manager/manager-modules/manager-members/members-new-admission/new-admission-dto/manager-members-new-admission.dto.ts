@@ -1,61 +1,77 @@
-// RESPONSIBILITY: Validated DTOs for manager new member admission.
-// FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController | ManagerMembersNewAdmissionRepository | ManagerMembersNewAdmissionRepositoryBase | +1 more -> CreateManagerNewAdmissionDto
+// RESPONSIBILITY: Sanitized DTOs aligned with live PG admin_members column widths and enum paymentMode.
+// FLOW: CommandController -> ValidationPipe -> CreateManagerNewAdmissionDto -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
-  ArrayMaxSize,
-  IsArray,
-  IsDateString,
-  IsEmail,
-  IsIn,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-  ValidateNested,
+  ArrayMaxSize, IsArray, IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional,
+  IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested,
 } from 'class-validator';
 
-import { ManagerAdmissionDocumentDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-base.dto.js';
+import {
+  MANAGER_NEW_ADMISSION_LIMITS,
+  MANAGER_NEW_ADMISSION_PAYMENT_MODES,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
+import {
+  ManagerAdmissionDocumentDto,
+  UploadMemberDocumentMetaDto,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-base.dto.js';
 
-export { ManagerAdmissionDocumentDto };
+export { ManagerAdmissionDocumentDto, UploadMemberDocumentMetaDto };
+
+function sanitizeOptional(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const clean = value.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replaceAll(/<[^>]*>/g, '').trim();
+  return clean.length > 0 ? clean : undefined;
+}
+
+function normalizeUpper(value: unknown): unknown {
+  const clean = sanitizeOptional(value);
+  return typeof clean === 'string' ? clean.toUpperCase() : clean;
+}
 
 export class CreateManagerNewAdmissionDto {
-  @ApiProperty() @IsUUID('4') branchId!: string;
-  @ApiProperty({ maxLength: 120 }) @IsString() @IsNotEmpty() @MaxLength(120) fullName!: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() branchId!: string;
+  @ApiProperty({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @IsNotEmpty() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX) fullName!: string;
   @ApiProperty() @IsString() @Matches(/^[6-9]\d{9}$/, { message: 'Must be a valid 10-digit mobile number starting with 6-9' }) phone!: string;
-  @ApiPropertyOptional({ maxLength: 160 }) @IsOptional() @IsEmail() @MaxLength(160) email?: string;
-  @ApiPropertyOptional({ maxLength: 32 }) @IsOptional() @IsString() @MaxLength(32) gender?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.EMAIL_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsEmail() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.EMAIL_MAX) email?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.GENDER_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.GENDER_MAX) gender?: string;
   @ApiPropertyOptional() @IsOptional() @IsDateString() dob?: string;
-  @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) address?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.ADDRESS_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.ADDRESS_MAX) address?: string;
   @ApiPropertyOptional() @IsOptional() @Matches(/^[6-9]\d{9}$/, { message: 'Parent phone must be a valid 10-digit mobile number' }) parentPhone?: string;
-  @ApiPropertyOptional({ maxLength: 160 }) @IsOptional() @IsEmail() @MaxLength(160) parentEmail?: string;
-  @ApiPropertyOptional({ maxLength: 64 }) @IsOptional() @IsString() @MaxLength(64) category?: string;
-  @ApiPropertyOptional({ maxLength: 100 }) @IsOptional() @IsString() @MaxLength(100) department?: string;
-  @ApiProperty() @IsUUID('4') shiftId!: string;
-  @ApiProperty() @IsUUID('4') seatId!: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID('4') lockerId?: string;
-  @ApiProperty() @IsUUID('4') planId!: string;
-  @ApiProperty({ minimum: 1, maximum: 1000000000 }) @Type(() => Number) @IsInt() @Min(1) @Max(1000000000) amountPaidMinor!: number;
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(1000000000) dueFeeMinor?: number;
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(1000000000) securityDepositMinor?: number;
-  @ApiProperty({ maxLength: 32 }) @IsString() @IsNotEmpty() @MaxLength(32) paymentMode!: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.EMAIL_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsEmail() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.EMAIL_MAX) parentEmail?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.CATEGORY_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.CATEGORY_MAX) category?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX) department?: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() shiftId!: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() seatId!: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() lockerId?: string;
+  @ApiProperty({ format: 'uuid' }) @IsUUID() planId!: string;
+  @ApiProperty({ minimum: 1, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsInt() @Min(1) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) amountPaidMinor!: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) dueFeeMinor?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) securityDepositMinor?: number;
+  @ApiProperty({ enum: MANAGER_NEW_ADMISSION_PAYMENT_MODES })
+  @Transform(({ value }) => normalizeUpper(value)) @IsIn(MANAGER_NEW_ADMISSION_PAYMENT_MODES) paymentMode!: string;
   @ApiPropertyOptional({ enum: ['full', 'partial'] }) @IsOptional() @IsIn(['full', 'partial']) paymentType?: 'full' | 'partial';
   @ApiPropertyOptional() @IsOptional() @IsDateString() promiseDueDate?: string;
-  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID('4') couponId?: string;
-  @ApiPropertyOptional({ maxLength: 40 }) @IsOptional() @IsString() @MaxLength(40) couponCode?: string;
-  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(1000000000) discountMinor?: number;
-  @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) promiseRemarks?: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID('4') referredByMemberId?: string;
-  @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) referredBy?: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID('4') enquiryId?: string;
-  @ApiPropertyOptional({ type: [ManagerAdmissionDocumentDto] }) @IsOptional() @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => ManagerAdmissionDocumentDto) documents?: ManagerAdmissionDocumentDto[];
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() couponId?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.COUPON_CODE_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.COUPON_CODE_MAX) couponCode?: string;
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) discountMinor?: number;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.REMARK_MAX) promiseRemarks?: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() referredByMemberId?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.NAME_MAX) referredBy?: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() enquiryId?: string;
+  @ApiPropertyOptional({ type: [ManagerAdmissionDocumentDto] }) @IsOptional() @IsArray() @ArrayMaxSize(MANAGER_NEW_ADMISSION_LIMITS.DOCS_MAX) @ValidateNested({ each: true }) @Type(() => ManagerAdmissionDocumentDto) documents?: ManagerAdmissionDocumentDto[];
 }
 
 export {

@@ -26,7 +26,7 @@ export default function SuperadminSettingsGeneralWorkflowNavigation({ currentVie
           const active = currentView === item.view || currentView === `${item.view}_detail`;
           return (
             <li key={item.view} className="min-w-0">
-              <Link href={item.href} aria-current={active ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? 'border-focus bg-primary-subtle text-primary' : 'border-transparent text-secondary hover:bg-surface-hover hover:text-primary'}`} data-testid={`superadmin-settings_general-workflow-${item.view}`}>
+              <Link href={item.href} aria-current={active ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${active ? 'border-focus bg-primary-subtle text-primary-text' : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'}`} data-testid={`superadmin-settings_general-workflow-${item.view}`}>
                 {t(`COPY.${item.labelKey}`)}
               </Link>
             </li>

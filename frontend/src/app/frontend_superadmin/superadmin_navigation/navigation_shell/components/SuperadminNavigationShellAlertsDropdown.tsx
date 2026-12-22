@@ -43,14 +43,14 @@ export default function SuperadminNavigationShellAlertsDropdown({
       {/* Header */}
       <div className="sa-notif-dropdown-header flex items-center justify-between p-3.5 border-b border-border bg-card">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-xs uppercase tracking-wider text-text-primary">Platform Alerts</span>
+          <span className="font-bold text-xs uppercase tracking-wider text-text-primary">{t('COPY.PLATFORM_ALERTS')}</span>
           {unreadAlertsCount > 0 ? (
             <span className="rounded-full bg-primary-subtle border border-border px-2 py-0.5 text-xs font-semibold text-primary-text">
-              {unreadAlertsCount} New
+              {unreadAlertsCount} {t('COPY.NEW_COUNT_SUFFIX')}
             </span>
           ) : (
             <span className="rounded-full bg-surface border border-border px-2 py-0.5 text-xs font-medium text-text-secondary">
-              All caught up
+              {t('COPY.ALL_CAUGHT_UP')}
             </span>
           )}
         </div>
@@ -60,12 +60,12 @@ export default function SuperadminNavigationShellAlertsDropdown({
               type="button"
               onClick={onRefresh}
               disabled={isLoading}
-              aria-label="Refresh notifications"
-              title="Refresh notifications"
+              aria-label={t('COPY.REFRESH_NOTIFICATIONS')}
+              title={t('COPY.REFRESH_NOTIFICATIONS')}
               className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
               data-testid="superadmin-navigation-header-alerts-refresh"
             >
-              <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
+              <RefreshCw size={12} aria-hidden="true" className={isLoading ? 'motion-safe:animate-spin' : ''} />
             </button>
           )}
           {unreadAlertsCount > 0 && (
@@ -75,7 +75,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary-text hover:underline motion-safe:transition-colors cursor-pointer"
               data-testid="superadmin-navigation-header-mark-read-9"
             >
-              <CheckCircle size={12} />
+              <CheckCircle size={12} aria-hidden="true" />
               {t('COPY.MARK_READ')}
             </button>
           )}
@@ -90,7 +90,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
           </div>
         ) : alerts.length === 0 ? (
           <div className="p-6 text-center text-xs text-text-secondary">
-            {isLoading ? 'Loading platform notifications...' : 'No active notifications'}
+            {isLoading ? t('COPY.LOADING_PLATFORM_NOTIFICATIONS') : t('COPY.NO_ACTIVE_NOTIFICATIONS')}
           </div>
         ) : (
           alerts.map((alert) => {
@@ -111,7 +111,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
                 }`}
               >
                 <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border mt-0.5 ${toneColors}`}>
-                  <Icon size={15} />
+                  <Icon size={15} aria-hidden="true" />
                 </div>
                 <div className="sa-notif-item-content min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1 mb-0.5">

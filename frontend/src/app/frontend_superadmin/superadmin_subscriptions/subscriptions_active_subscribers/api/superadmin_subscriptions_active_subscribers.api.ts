@@ -2,7 +2,10 @@
 // FLOW: Hooks -> api.ts -> apiFetch -> Zod -> backend ActiveSubscribers controller
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import {
+  unwrapActiveSubscribersArray,
+  unwrapActiveSubscribersObject,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersEnvelope';
 import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/config/superadmin_subscriptions_active_subscribers.url_config';
 import {
   ActiveSubscriberRecordSchema,
@@ -33,8 +36,7 @@ export interface FetchActiveSubscribersQuery {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
@@ -57,7 +59,7 @@ export async function fetchActiveSubscribers(
   const response = await apiFetch<unknown>(url, { method: 'GET' });
   assertApiOk(response, 'Failed to load active subscribers.');
 
-  const obj = extractSuperadminObject(response);
+  const obj = unwrapActiveSubscribersObject(response);
   if (obj && Array.isArray(obj.items)) {
     const parsed = ActiveSubscribersListPayloadSchema.safeParse(obj);
     if (parsed.success) {
@@ -65,7 +67,7 @@ export async function fetchActiveSubscribers(
     }
   }
 
-  const fallbackArr = extractSuperadminArray<unknown>(response) ?? [];
+  const fallbackArr = unwrapActiveSubscribersArray<unknown>(response) ?? [];
   const items = fallbackArr
     .map((entry) => ActiveSubscriberRecordSchema.safeParse(entry))
     .filter((entry): entry is { success: true; data: ActiveSubscriberRecordDto } => entry.success)
@@ -92,7 +94,7 @@ export async function dispatchSubscribersWhatsapp(
   });
   assertApiOk(response, 'Failed to record WhatsApp dispatch batch.');
 
-  const obj = extractSuperadminObject(response);
+  const obj = unwrapActiveSubscribersObject(response);
   const parsed = BulkWhatsappDispatchResponseSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected response from WhatsApp dispatch endpoint.');

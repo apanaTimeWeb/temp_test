@@ -9,11 +9,17 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
-export function ManagerCommunicationComplaintsHarness({ children }: { children: ReactNode }) {
+export function ManagerCommunicationComplaintsHarness({
+  children,
+  locale = 'en',
+}: {
+  children: ReactNode;
+  locale?: 'en' | 'hi';
+}) {
   const [queryClient] = useState(() => createTestQueryClient());
   return (
     <QueryClientProvider client={queryClient}>
-      <NextIntlClientProvider locale="en" messages={complaintsTestMessages}>
+      <NextIntlClientProvider locale={locale} messages={complaintsTestMessages[locale]}>
         {children}
       </NextIntlClientProvider>
     </QueryClientProvider>

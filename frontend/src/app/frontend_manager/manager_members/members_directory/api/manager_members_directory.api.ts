@@ -131,7 +131,7 @@ export async function exportManagerMembersDirectoryReport(
 
 export interface ManagerMembersDirectoryEditOptionsResult {
   plans: Array<{ id?: string; name: string; priceMinor?: number; durationDays?: number }>;
-  shifts?: Array<{ id?: string; name: string }>;
+  shifts?: Array<{ id?: string; name: string; startTime?: string | null; endTime?: string | null }>;
   availableSeats?: Array<{ id?: string; seatCode: string }>;
   availableLockers?: Array<{ id?: string; lockerCode: string }>;
 }

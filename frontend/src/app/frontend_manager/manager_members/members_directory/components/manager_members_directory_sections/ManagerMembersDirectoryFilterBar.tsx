@@ -47,9 +47,7 @@ export function ManagerMembersDirectoryFilterBar({
   shiftOptions,
 }: ManagerMembersDirectoryFilterBarProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
-  const resolvedShiftOptions = shiftOptions && shiftOptions.length > 0
-    ? shiftOptions
-    : ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'];
+  const resolvedShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [];
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 mb-5 p-3 rounded-xl bg-surface border border-border w-full max-w-full min-w-0">
@@ -62,7 +60,7 @@ export function ManagerMembersDirectoryFilterBar({
         <input maxLength={100}
           id="manager-members-search"
           type="search"
-          className="mgr-input !pl-10 text-xs w-full"
+          className="mgr-input !pl-10 !pr-11 text-xs w-full"
           placeholder="Search by name, ID, phone, email, seat..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -71,10 +69,11 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5"
+            aria-label="Clear search"
+            className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
             title="Clear search"
           >
-            <X size={13} />
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -84,7 +83,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by membership plan"
         value={planFilter}
         onChange={(e) => setPlanFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Plans</option>
         {planOptions && planOptions.length > 0
@@ -105,7 +104,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by shift"
         value={shiftFilter}
         onChange={(e) => setShiftFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Shifts</option>
         {resolvedShiftOptions.map((shiftName) => (
@@ -120,7 +119,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by gender"
         value={genderFilter}
         onChange={(e) => setGenderFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Genders</option>
         {MANAGER_MEMBERS_GENDER_OPTIONS.map((opt) => (
@@ -135,7 +134,7 @@ export function ManagerMembersDirectoryFilterBar({
         aria-label="Filter by validity expiration"
         value={expiryFilter}
         onChange={(e) => setExpiryFilter(e.target.value)}
-        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-sm cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Expiry Dates</option>
         <option value="7days">Expiring within 7 Days</option>

@@ -1,17 +1,17 @@
-// RESPONSIBILITY: Query & command controllers for security deposits (Rule 48).
+// RESPONSIBILITY: Query controller for listing security deposits with optional RAG projection (Rule 48).
 // FLOW: HTTP request -> AdminFinanceSecurityDepositsQueryController -> AdminFinanceSecurityDepositsService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits-rag.mapper.js';
 import { ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
 import { AdminFinanceSecurityDepositsListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-dto/admin-finance-security-deposits.dto.js';
+import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits-rag.mapper.js';
 import { AdminFinanceSecurityDepositsService } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-services/admin-finance-security-deposits.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -28,7 +28,10 @@ export class AdminFinanceSecurityDepositsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)
   @ApiOperation({ summary: 'List member security deposits' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Security deposits listed' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
@@ -52,6 +55,6 @@ export class AdminFinanceSecurityDepositsQueryController {
       query.dateFrom,
       query.dateTo,
     );
-    return query.format === 'rag' ? mapAdminFinanceSecurityDepositsListToRag(res.data) : res;
+    return query.format === 'rag' ? mapAdminFinanceSecurityDepositsListToRag(res) : res;
   }
 }

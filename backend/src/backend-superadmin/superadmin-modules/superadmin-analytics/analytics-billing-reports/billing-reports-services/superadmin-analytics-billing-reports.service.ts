@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for analytics-billing-reports: orchestrates SuperadminAnalyticsBillingReportsReadRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminAnalyticsBillingReportsCommandController | SuperadminAnalyticsBillingReportsController -> SuperadminAnalyticsBillingReportsService -> SuperadminAnalyticsBillingReportsReadRepository
+// RESPONSIBILITY: Application service for analytics-billing-reports: enforces RBAC, validates filters, orchestrates Read/Analytics/Write repositories (Rule 7, Rule 89).
+// FLOW: QueryController | CommandController -> SuperadminAnalyticsBillingReportsService -> ReadRepository | AnalyticsRepository | WriteRepository
 
 import { Injectable, Optional } from '@nestjs/common';
 
@@ -7,116 +7,116 @@ import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/supe
 
 import {
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_PERMISSIONS,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES,
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
-import { SuperadminAnalyticsBillingReportsValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-exceptions/superadmin-analytics-billing-reports-exceptions.js';
 import {
-  SuperadminAnalyticsBillingReportsReadRepository,
-  type BillingInvoiceTotalsFilter,
-  type BillingReportOverviewAggregateResult,
-} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-read.repository.js';
+  buildExportSummaryMessage,
+  computeBillingSummaryMetrics,
+  normalizeFilterSentinel,
+  resolveDateBounds,
+  resolveExportFormat,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-domain/superadmin-analytics-billing-reports.domain.js';
+import {
+  SuperadminAnalyticsBillingReportsInternalException,
+  SuperadminAnalyticsBillingReportsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-exceptions/superadmin-analytics-billing-reports-exceptions.js';
+import { SuperadminAnalyticsBillingReportsAnalyticsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-analytics.repository.js';
+import { SuperadminAnalyticsBillingReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-read.repository.js';
+import { SuperadminAnalyticsBillingReportsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-write.repository.js';
 
-export interface BillingAnalyticsActorContext {
-  readonly actorId: string;
-  readonly roleId: string;
-  readonly permissions: readonly string[];
-}
-
-export interface BillingAnalyticsFilterInput {
-  readonly libraryId?: string;
-  readonly branchId?: string;
-  readonly plan?: string;
-  readonly status?: string;
-  readonly adminId?: string;
-  readonly paymentStatus?: string;
-  readonly dateRange?: 'today' | 'last_7_days' | 'last_30_days' | 'last_90_days' | 'this_year' | 'all_time';
-  readonly searchQuery?: string;
-  readonly page?: number;
-  readonly limit?: number;
-  readonly sortBy?: string;
-  readonly sortOrder?: 'asc' | 'desc';
-  readonly startDate?: string;
-  readonly endDate?: string;
-}
-
-export interface BillingAnalyticsExportInput extends BillingAnalyticsFilterInput {
-  readonly exportFormat?: 'CSV' | 'JSON';
-  readonly format?: 'excel' | 'pdf' | 'csv' | 'print' | 'download' | 'json';
-  readonly filters?: BillingAnalyticsFilterInput;
-}
-
-export interface BillingAnalyticsReportOverview {
-  readonly mrrInr: number;
-  readonly arrInr: number;
-  readonly paidMinor: string;
-  readonly totalMinor: string;
-  readonly currency: 'INR';
-  readonly collectionEfficiencyPercent: number;
-  readonly generatedAt: string;
-  readonly kpis: BillingReportOverviewAggregateResult['kpis'];
-  readonly revenueTrend: BillingReportOverviewAggregateResult['revenueTrend'];
-  readonly items: BillingReportOverviewAggregateResult['items'];
-  readonly totalCount: number;
-  readonly filterOptions: BillingReportOverviewAggregateResult['filterOptions'];
-}
-
-export interface BillingAnalyticsExportResult {
-  readonly exportedAt: string;
-  readonly format: 'CSV' | 'JSON';
-  readonly message: string;
-  readonly report: BillingAnalyticsReportOverview;
-}
-
-function normalizeSentinel(value?: string): string | undefined {
-  if (!value || value === 'ALL' || value.trim() === '') return undefined;
-  return value.trim();
-}
-
-function resolveDateBounds(filter: BillingAnalyticsFilterInput): { startDate?: string; endDate?: string } {
-  if (filter.startDate || filter.endDate) {
-    return { startDate: filter.startDate, endDate: filter.endDate };
-  }
-  const now = new Date();
-  switch (filter.dateRange) {
-    case 'today': {
-      const start = new Date(now);
-      start.setUTCHours(0, 0, 0, 0);
-      return { startDate: start.toISOString(), endDate: now.toISOString() };
-    }
-    case 'last_7_days':
-      return { startDate: new Date(now.getTime() - 7 * 86_400_000).toISOString(), endDate: now.toISOString() };
-    case 'last_30_days':
-      return { startDate: new Date(now.getTime() - 30 * 86_400_000).toISOString(), endDate: now.toISOString() };
-    case 'last_90_days':
-      return { startDate: new Date(now.getTime() - 90 * 86_400_000).toISOString(), endDate: now.toISOString() };
-    case 'this_year': {
-      const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 1, 0, 0, 0, 0));
-      return { startDate: start.toISOString(), endDate: now.toISOString() };
-    }
-    case 'all_time':
-    default:
-      return {};
-  }
-}
+import type {
+  BillingAnalyticsActorContext,
+  BillingAnalyticsExportInput,
+  BillingAnalyticsExportResult,
+  BillingAnalyticsFilterInput,
+  BillingAnalyticsReportOverview,
+  BillingInvoiceTotalsFilter,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-types/superadmin-analytics-billing-reports.types.js';
 
 /**
  * Application service for superadmin billing analytics reports and exports.
- * Intent: Enforce actor authorization, validate filter ranges, and compute BIGINT-safe billing KPIs + table overview.
- * Edge Cases: Returns 0% collection efficiency when totalMinor is 0; rejects inverted date ranges.
- * Side Effects: None (read-only analytics computation).
- * AI Notes: Never imports TypeORM entities directly (Rule 89).
+ * Intent: Enforce actor authorization, validate ISO date bounds, and compute BIGINT-safe billing KPIs + paginated ledger.
+ * Edge Cases: Fails fast on missing repositories, invalid/inverted dates, or DB errors; never substitutes fake zero revenue.
+ * Side Effects: exportReport persists transactional audit_logs + outbox_events via WriteRepository.
+ * AI Notes: Zero SQL or ORM entity imports (Rule 7, Rule 89).
  */
 @Injectable()
 export class SuperadminAnalyticsBillingReportsService {
-  constructor(@Optional() private readonly readRepository?: SuperadminAnalyticsBillingReportsReadRepository) {}
+  constructor(
+    @Optional() private readonly readRepository?: SuperadminAnalyticsBillingReportsReadRepository,
+    @Optional() private readonly analyticsRepository?: SuperadminAnalyticsBillingReportsAnalyticsRepository,
+    @Optional() private readonly writeRepository?: SuperadminAnalyticsBillingReportsWriteRepository,
+  ) {}
+
+  private validateDateBounds(filter: BillingAnalyticsFilterInput): void {
+    const startMs = filter.startDate !== undefined ? Date.parse(filter.startDate) : undefined;
+    const endMs = filter.endDate !== undefined ? Date.parse(filter.endDate) : undefined;
+    if (startMs !== undefined && Number.isNaN(startMs)) {
+      throw new SuperadminAnalyticsBillingReportsValidationException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.VALIDATION_FAILED,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.INVALID_START_DATE,
+        'errors.billing_reports.invalidStartDate',
+      );
+    }
+    if (endMs !== undefined && Number.isNaN(endMs)) {
+      throw new SuperadminAnalyticsBillingReportsValidationException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.VALIDATION_FAILED,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.INVALID_END_DATE,
+        'errors.billing_reports.invalidEndDate',
+      );
+    }
+    if (startMs !== undefined && endMs !== undefined && startMs > endMs) {
+      throw new SuperadminAnalyticsBillingReportsValidationException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.VALIDATION_FAILED,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.INVALID_DATE_RANGE,
+        'errors.billing_reports.invalidDateRange',
+      );
+    }
+  }
+
+  private toRepoFilter(filter: BillingAnalyticsFilterInput): BillingInvoiceTotalsFilter {
+    const { startDate, endDate } = resolveDateBounds(filter);
+    return {
+      libraryId: normalizeFilterSentinel(filter.libraryId),
+      branchId: normalizeFilterSentinel(filter.branchId),
+      status: normalizeFilterSentinel(filter.status),
+      adminId: normalizeFilterSentinel(filter.adminId),
+      startDate,
+      endDate,
+      paymentStatus: normalizeFilterSentinel(filter.paymentStatus),
+      plan: normalizeFilterSentinel(filter.plan),
+      searchQuery: filter.searchQuery?.trim() || undefined,
+      page: filter.page ?? SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_PAGE,
+      limit: filter.limit ?? SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_LIMIT,
+      sortBy: filter.sortBy ?? 'invoiceDate',
+      sortOrder: filter.sortOrder ?? 'desc',
+    };
+  }
+
+  private assertReadDependencies(): {
+    readonly readRepo: SuperadminAnalyticsBillingReportsReadRepository;
+    readonly analyticsRepo: SuperadminAnalyticsBillingReportsAnalyticsRepository;
+  } {
+    if (!this.readRepository || !this.analyticsRepository) {
+      throw new SuperadminAnalyticsBillingReportsInternalException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.SERVICE_UNAVAILABLE,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.REPO_NOT_INITIALIZED,
+        'errors.billing_reports.serviceUnavailable',
+      );
+    }
+    return { readRepo: this.readRepository, analyticsRepo: this.analyticsRepository };
+  }
 
   /**
-   * @description Computes billing analytics overview metrics and paginated invoice ledger from authoritative PostgreSQL aggregates.
+   * @description Computes billing analytics overview metrics and paginated invoice ledger from PostgreSQL.
    * @param actor - Verified superadmin actor context.
-   * @param filter - Optional libraryId, dateRange/ISO-8601 date bounds, status/plan/search filters, and pagination.
+   * @param filter - Optional libraryId, dateRange/ISO-8601 bounds, status/plan/search filters, and pagination.
    * @returns Promise resolving to BillingAnalyticsReportOverview.
-   * @throws SuperadminCoreForbiddenException if actor lacks `superadmin.analytics.view`.
-   * @throws SuperadminAnalyticsBillingReportsValidationException if startDate > endDate.
+   * @throws ForbiddenException if actor lacks `superadmin.analytics.view`.
+   * @throws SuperadminAnalyticsBillingReportsValidationException if dates are invalid or inverted.
+   * @throws SuperadminAnalyticsBillingReportsInternalException if repositories/DB are unavailable or query fails.
    */
   async getReport(
     actor: BillingAnalyticsActorContext,
@@ -127,91 +127,58 @@ export class SuperadminAnalyticsBillingReportsService {
       SUPERADMIN_ANALYTICS_BILLING_REPORTS_PERMISSIONS.VIEW,
       SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.FORBIDDEN,
     );
+    this.validateDateBounds(filter);
+    const { readRepo, analyticsRepo } = this.assertReadDependencies();
+    const repoFilter = this.toRepoFilter(filter);
 
-    if (filter.startDate && filter.endDate && Date.parse(filter.startDate) > Date.parse(filter.endDate)) {
-      throw new SuperadminAnalyticsBillingReportsValidationException(
-        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.VALIDATION_FAILED,
-        'startDate must not be later than endDate.',
-      );
-    }
-
-    const { startDate, endDate } = resolveDateBounds(filter);
-    const repoFilter: BillingInvoiceTotalsFilter = {
-      libraryId: normalizeSentinel(filter.libraryId),
-      branchId: normalizeSentinel(filter.branchId),
-      status: normalizeSentinel(filter.status),
-      adminId: normalizeSentinel(filter.adminId),
-      startDate,
-      endDate,
-      paymentStatus: normalizeSentinel(filter.paymentStatus),
-      plan: normalizeSentinel(filter.plan),
-      searchQuery: filter.searchQuery?.trim() || undefined,
-      page: filter.page ?? 1,
-      limit: filter.limit ?? 10,
-      sortBy: filter.sortBy ?? 'invoiceDate',
-      sortOrder: filter.sortOrder ?? 'desc',
-    };
-
-    const aggregate: BillingReportOverviewAggregateResult | undefined = this.readRepository
-      ? typeof this.readRepository.getBillingOverviewData === 'function'
-        ? await this.readRepository.getBillingOverviewData(repoFilter)
-        : undefined
-      : undefined;
-
-    const totals = aggregate?.totals ?? (await this.readRepository?.getInvoiceTotals(repoFilter)) ?? {
-      paidMinor: '0',
-      totalMinor: '0',
-    };
-    const paidMinorBig = BigInt(totals.paidMinor);
-    const totalMinorBig = BigInt(totals.totalMinor);
-
-    const mrrInr = Number((paidMinorBig + 50n) / 100n);
-    const collectionEfficiencyPercent =
-      totalMinorBig > 0n ? Number(((paidMinorBig * 1000n) / totalMinorBig)) / 10 : 0;
+    const [breakdown, ledger, filterOptions] = await Promise.all([
+      analyticsRepo.getKpiAndBreakdown(repoFilter),
+      readRepo.getInvoiceItemsAndCount(repoFilter),
+      analyticsRepo.getFilterOptions(),
+    ]);
+    const summary = computeBillingSummaryMetrics(breakdown.totals.paidMinor, breakdown.totals.totalMinor);
 
     return {
-      mrrInr,
-      arrInr: mrrInr * 12,
-      paidMinor: paidMinorBig.toString(),
-      totalMinor: totalMinorBig.toString(),
-      currency: 'INR',
-      collectionEfficiencyPercent,
+      mrrInr: summary.mrrInr,
+      arrInr: summary.arrInr,
+      paidMinor: summary.paidMinorBig.toString(),
+      totalMinor: summary.totalMinorBig.toString(),
+      currency: breakdown.currency || 'INR',
+      collectionEfficiencyPercent: summary.collectionEfficiencyPercent,
       generatedAt: new Date().toISOString(),
-      kpis: aggregate?.kpis ?? {
-        totalRevenueMinor: Number(paidMinorBig),
-        mrrMinor: Number(paidMinorBig),
-        yrrMinor: Number(paidMinorBig * 12n),
-        pendingInvoicesCount: 0,
-        pendingAmountMinor: 0,
-        failedPaymentsCount: 0,
-        failedAmountMinor: 0,
-        refundsCount: 0,
-        refundAmountMinor: 0,
-        planWiseIncome: [],
-      },
-      revenueTrend: aggregate?.revenueTrend ?? [],
-      items: aggregate?.items ?? [],
-      totalCount: aggregate?.totalCount ?? 0,
-      filterOptions: aggregate?.filterOptions ?? {
-        libraries: [],
-        branches: [],
-        plans: [],
-        paymentStatuses: ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'],
-        admins: [],
-      },
+      kpis: breakdown.kpis,
+      revenueTrend: breakdown.revenueTrend,
+      items: ledger.items,
+      totalCount: ledger.totalCount,
+      filterOptions,
     };
   }
 
   /**
-   * @description Generates a structured export payload for the requested billing analytics report.
+   * @description Generates a structured export payload and records an atomic audit log + outbox event.
    * @param actor - Verified superadmin actor context.
-   * @param input - Export format and optional report filters.
-   * @returns Promise resolving to BillingAnalyticsExportResult with awaited report snapshot.
+   * @param input - Export format aliases and optional direct or nested filters.
+   * @returns Promise resolving to BillingAnalyticsExportResult with honest truncation reporting.
+   * @throws ForbiddenException if actor lacks export permission.
+   * @throws SuperadminAnalyticsBillingReportsInternalException if audit write fails or dependencies are missing.
    */
   async exportReport(
     actor: BillingAnalyticsActorContext,
     input: BillingAnalyticsExportInput = {},
   ): Promise<BillingAnalyticsExportResult> {
+    assertSuperadminActor(
+      actor,
+      SUPERADMIN_ANALYTICS_BILLING_REPORTS_PERMISSIONS.EXPORT,
+      SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.FORBIDDEN,
+    );
+    if (!this.writeRepository) {
+      throw new SuperadminAnalyticsBillingReportsInternalException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.SERVICE_UNAVAILABLE,
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES.REPO_NOT_INITIALIZED,
+        'errors.billing_reports.serviceUnavailable',
+      );
+    }
+
     const mergedFilter: BillingAnalyticsFilterInput = {
       ...(input.filters ?? {}),
       libraryId: input.libraryId ?? input.filters?.libraryId,
@@ -224,25 +191,27 @@ export class SuperadminAnalyticsBillingReportsService {
       paymentStatus: input.paymentStatus ?? input.filters?.paymentStatus,
       plan: input.plan ?? input.filters?.plan,
       searchQuery: input.searchQuery ?? input.filters?.searchQuery,
+      sortBy: input.sortBy ?? input.filters?.sortBy,
+      sortOrder: input.sortOrder ?? input.filters?.sortOrder,
       page: 1,
-      limit: 100,
+      limit: SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_LIMIT,
     };
     const report = await this.getReport(actor, mergedFilter);
-    const resolvedFormat: 'CSV' | 'JSON' =
-      input.exportFormat ?? (input.format === 'json' || input.format === 'download' ? 'JSON' : 'CSV');
+    const resolvedFormat = resolveExportFormat(input);
+    const message = buildExportSummaryMessage(report.items.length, report.totalCount, resolvedFormat);
 
-    await this.readRepository?.recordExportAudit({
+    await this.writeRepository.recordExportAudit({
       actorId: actor.actorId,
-      libraryId: normalizeSentinel(mergedFilter.libraryId),
+      actorRole: actor.roleId,
+      requestId: actor.requestId,
+      ipAddress: actor.ipAddress,
+      libraryId: normalizeFilterSentinel(mergedFilter.libraryId),
       format: resolvedFormat,
       recordCount: report.items.length,
+      totalCount: report.totalCount,
+      reason: message,
     });
 
-    return {
-      exportedAt: new Date().toISOString(),
-      format: resolvedFormat,
-      message: `Exported ${report.items.length} billing records as ${resolvedFormat}`,
-      report,
-    };
+    return { exportedAt: new Date().toISOString(), format: resolvedFormat, message, report };
   }
 }

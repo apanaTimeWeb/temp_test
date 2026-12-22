@@ -11,7 +11,8 @@ interface AdminMembersDirectoryKpiGridProps {
 
 export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: AdminMembersDirectoryKpiGridProps) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const now = new Date();
+  const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const joinedThisMonth = dummyMembers.filter((member) => member.joinDate?.startsWith(currentMonthPrefix)).length;
 
   const kpis = [
@@ -40,9 +41,9 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       value: String(joinedThisMonth),
       icon: UserPlus,
       cardSurface: 'admin-kpi-surface--primary',
-      iconBox: 'bg-purple-bg border-border text-purple',
+      iconBox: 'bg-purple-bg border-border text-purple-text',
       strokeColor: 'var(--chart-primary)',
-      badgeBg: 'bg-purple-bg border-border text-purple',
+      badgeBg: 'bg-purple-bg border-border text-purple-text',
       trend: 'Current Cycle',
     },
     {
@@ -74,7 +75,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
             </div>
             <div className="relative z-10 mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-text-primary tabular-nums">{kpi.value}</div>
             <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${kpi.badgeBg}`}>{kpi.trend}</span>
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${kpi.badgeBg}`}>{kpi.trend}</span>
             </div>
           </div>
         ))}

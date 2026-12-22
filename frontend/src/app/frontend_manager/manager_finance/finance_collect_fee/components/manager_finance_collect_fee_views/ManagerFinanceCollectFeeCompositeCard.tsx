@@ -64,7 +64,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
               <div
                 key={item.id}
                 className={`flex items-center justify-between gap-3 p-3 rounded-xl border motion-safe:transition-all ${
-                  item.enabled ? 'border-primary bg-primary-subtle shadow-xs' : 'border-border bg-card opacity-60'
+                  item.enabled ? 'border-primary bg-primary-subtle shadow-sm' : 'border-border bg-card opacity-60'
                 }`}
               >
                 <label className="flex items-center gap-2.5 cursor-pointer flex-1 select-none">

@@ -1,7 +1,10 @@
 'use client';
+
 import { ManagerFinanceTrustScoresEmptyState } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_empty_states/ManagerFinanceTrustScoresEmptyState';
-import { ArrowDown,ArrowUp,ArrowUpDown,ShieldAlert,ShieldCheck,ShieldX } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
+
 export interface ManagerTrustScoreStudent {
   rank: number;
   studentName: string;
@@ -28,26 +31,19 @@ const BADGE_ICON: Record<string, typeof ShieldCheck> = {
   low: ShieldX,
 };
 
-function TrustGauge({ score }: { score: number }) {
-  const colorText = score >= 70 ? 'text-success' : score >= 40 ? 'text-warning' : 'text-danger';
-  const colorBg = score >= 70 ? 'bg-success' : score >= 40 ? 'bg-warning' : 'bg-danger';
-  const label = score >= 70 ? 'Reliable' : score >= 40 ? 'Moderate' : 'Low';
+function TrustGauge({ score, label }: { score: number; label: string }) {
   const clampedScore = Math.min(100, Math.max(0, score));
+  const colorText = score >= 70 ? 'text-success-text' : score >= 40 ? 'text-warning-text' : 'text-danger-text';
+  const progressMod = score >= 70 ? 'fin-trust-progress--success' : score >= 40 ? 'fin-trust-progress--warning' : 'fin-trust-progress--danger';
 
   return (
-    <div className="flex items-center gap-2.5 min-w-[110px]" title={`Trust Score: ${score}/100 (${label})`}>
-      <div
-        className="fin-trust-track flex-1"
-        role="progressbar"
-        aria-valuenow={score}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`Trust score: ${score} out of 100, ${label}`}
-      >
-        <div
-          className={`fin-trust-fill motion-safe:transition-all motion-safe:duration-normal mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(clampedScore)))} ${colorBg}`}
-        />
-      </div>
+    <div className="flex items-center gap-2.5 min-w-[110px]" title={`${score}/100 (${label})`}>
+      <progress
+        value={clampedScore}
+        max={100}
+        aria-label={`${clampedScore}/100 (${label})`}
+        className={`fin-trust-progress flex-1 ${progressMod}`}
+      />
       <span className={`text-xs font-bold ${colorText} shrink-0 w-7 text-right`}>{score}</span>
     </div>
   );
@@ -85,22 +81,25 @@ export function ManagerFinanceTrustScoresTable({
   onPageSizeChange,
 }: ManagerFinanceTrustScoresTableProps) {
   const tManagerUi = useTranslations('manager.manager_trust_scores.ui');
+  const rowsPerPageId = useId();
   const effectivePage = Math.min(page, pageCount - 1);
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
   const renderSortableHeader = (field: TrustSortField, label: string, align: 'left' | 'center' | 'right' = 'left') => {
     const isActive = sortField === field;
+    const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
+    const btnAlign = align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : '';
     return (
       <th
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-        className={`py-3 px-4 ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'}`}
+        className={`py-2 px-4 ${alignClass}`}
       >
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${btnAlign}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -111,12 +110,18 @@ export function ManagerFinanceTrustScoresTable({
               <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
     );
   };
+
+  const badgeText = (badge: string) =>
+    badge === 'reliable' ? tManagerUi('reliable_9ad75f') : badge === 'moderate' ? tManagerUi('moderate') : tManagerUi('low_trust');
+
+  const gaugeLabel = (score: number) =>
+    score >= 70 ? tManagerUi('reliable_9ad75f') : score >= 40 ? tManagerUi('moderate') : tManagerUi('low_trust');
 
   return (
     <div className="w-full fin-card overflow-x-auto">
@@ -138,9 +143,11 @@ export function ManagerFinanceTrustScoresTable({
             <tr>
               <td colSpan={8}>
                 <ManagerFinanceTrustScoresEmptyState className="fin-empty-state">
-                  <div className="fin-empty-state__icon">🛡️</div>
+                  <div className="fin-empty-state__icon">
+                    <ShieldCheck size={32} aria-hidden="true" />
+                  </div>
                   <p className="fin-empty-state__title">
-                    {searchQuery ? 'No students found matching your search query.' : tManagerUi('start_recording_payment_promises_to_build_trust_scores')}
+                    {searchQuery ? tManagerUi('empty_search_results') : tManagerUi('start_recording_payment_promises_to_build_trust_scores')}
                   </p>
                 </ManagerFinanceTrustScoresEmptyState>
               </td>
@@ -149,7 +156,7 @@ export function ManagerFinanceTrustScoresTable({
             paginated.map((s) => {
               const Icon = BADGE_ICON[s.badge] || ShieldCheck;
               return (
-                <tr key={s.smartId} className="fin-table-hover-row fin-table-row border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12">
+                <tr key={s.smartId || `${s.rank}-${s.studentName}`} className="fin-table-hover-row fin-table-row border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12">
                   <td className="py-3 px-4 fin-mono">#{s.rank}</td>
                   <td className="py-3 px-4">
                     <div className="fin-cell-name font-medium">{s.studentName}</div>
@@ -159,7 +166,7 @@ export function ManagerFinanceTrustScoresTable({
                     <span className="fin-badge fin-badge--neutral">{shiftLabels[s.shift] ?? s.shift}</span>
                   </td>
                   <td className="py-3 px-4">
-                    <TrustGauge score={s.trustScore} />
+                    <TrustGauge score={s.trustScore} label={gaugeLabel(s.trustScore)} />
                   </td>
                   <td className="py-3 px-4 text-center fin-text-body">{s.totalPromises}</td>
                   <td className="py-3 px-4 text-center">
@@ -172,8 +179,8 @@ export function ManagerFinanceTrustScoresTable({
                   <td className="py-3 px-4 text-center fin-text-body">{s.fulfilledCount}</td>
                   <td className="py-3 px-4">
                     <span className={`${BADGE_CLASS[s.badge] || 'fin-badge'} flex items-center gap-1 w-fit`}>
-                      <Icon size={11} />
-                      {s.badge === 'reliable' ? tManagerUi('reliable_9ad75f') : s.badge === 'moderate' ? tManagerUi('moderate') : tManagerUi('low_trust')}
+                      <Icon size={11} aria-hidden="true" />
+                      {badgeText(s.badge)}
                     </span>
                   </td>
                 </tr>
@@ -184,21 +191,21 @@ export function ManagerFinanceTrustScoresTable({
       </table>
 
       {totalRows > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:text-sm text-text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:text-sm text-text-secondary print:hidden">
           <span className="text-xs text-center sm:text-left">
-            Showing {startItem}–{endItem} of {totalRows} results
+            {tManagerUi('pagination_showing', { start: startItem, end: endItem, total: totalRows })}
           </span>
           <div className="flex items-center justify-center sm:justify-end gap-3 sm:gap-4 flex-wrap w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="rows-per-page-finance-trust-scores" className="text-xs text-text-secondary whitespace-nowrap">
-                Rows per page:
+              <label htmlFor={rowsPerPageId} className="text-xs text-text-secondary whitespace-nowrap">
+                {tManagerUi('rows_per_page_label')}
               </label>
               <select
-                id="rows-per-page-finance-trust-scores"
+                id={rowsPerPageId}
                 name="pageSize"
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
+                className="min-h-11 rounded-lg border border-border bg-card px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-sm"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -208,24 +215,24 @@ export function ManagerFinanceTrustScoresTable({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed text-xs"
+                className="mgr-btn-ghost mgr-btn-sm min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed text-xs"
                 disabled={effectivePage <= 0}
                 aria-disabled={effectivePage <= 0}
                 onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
               >
-                Previous
+                {tManagerUi('previous_label')}
               </button>
               <span className="text-xs text-text-secondary px-1" aria-current="page">
-                Page {effectivePage + 1} of {pageCount}
+                {tManagerUi('pagination_page_of', { current: effectivePage + 1, total: pageCount })}
               </span>
               <button
                 type="button"
-                className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed text-xs"
+                className="mgr-btn-ghost mgr-btn-sm min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed text-xs"
                 disabled={effectivePage >= pageCount - 1}
                 aria-disabled={effectivePage >= pageCount - 1}
                 onClick={() => onPageChange(Math.min(pageCount - 1, effectivePage + 1))}
               >
-                Next
+                {tManagerUi('next_label')}
               </button>
             </div>
           </div>
@@ -234,4 +241,3 @@ export function ManagerFinanceTrustScoresTable({
     </div>
   );
 }
-

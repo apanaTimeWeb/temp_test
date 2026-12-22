@@ -1,83 +1,13 @@
 # Admin staff-payroll Frozen API & Event Contract
 
-Base path: `/api/v1/admin/staff_payroll` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base paths: `/api/v1/admin/staff_payroll` and `/api/v1/admin/staff/payroll` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/staff_payroll`
-- **Handler**: `AdminStaffPayrollCommandController.createPayroll` → `AdminStaffPayrollService.createPayroll()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffPayrollAttendanceStatsDto` (admin-staff-payroll.dto.ts): `totalWorkingDays`, `presentDays`, `absentDays`, `leavesTaken`
-  - `AdminStaffPayrollCreateDto` (admin-staff-payroll.dto.ts): `allowancesMinor`, `deductionsMinor`, `advanceSalaryDeductionMinor`, `currency`, `attendanceStats`
-  - `AdminStaffPayrollDisburseDto` (admin-staff-payroll.dto.ts): `transactionRef`
-  - `AdminStaffPayrollListQueryDto` (admin-staff-payroll.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (4 routes)
+1. `GET /` — `listPayrolls` (optional `x-library-id`, `branchId`, `payrollMonth` `YYYY-MM`, `status`, pagination, `?format=json|rag` envelope-preserving RAG, PG enum cast, ordered `payroll_month DESC, created_at DESC, id DESC`).
+2. `GET /:id/slip` — `getSlip` (optional `x-library-id`, UUID param, PG enum projection, joins branch/staff read-only).
+3. `POST /` — `createPayroll` (`Idempotency-Key` required, verified actor `401`, BigInt minor-unit calculation `net = gross + allowances - deductions - advance >= 0`, staff-branch ownership check, duplicate check incl. soft-deleted rows for non-partial `UQ_adm_stf_pay_staff_mo` `409`, `audit_logs` + `outbox_events`).
+4. `POST /disburse` — `disbursePayroll` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE` lock, `PENDING` transition only `409`, balanced immutable double-entry `public.ledger_entries` `DEBIT STAFF_PAYROLL_EXPENSE` / `CREDIT CASH_RECEIPTS`, `audit_logs` + `outbox_events`).
 
-### 2. `POST /api/v1/admin/staff_payroll/disburse`
-- **Handler**: `AdminStaffPayrollCommandController.disbursePayroll` → `AdminStaffPayrollService.disbursePayroll()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffPayrollAttendanceStatsDto` (admin-staff-payroll.dto.ts): `totalWorkingDays`, `presentDays`, `absentDays`, `leavesTaken`
-  - `AdminStaffPayrollCreateDto` (admin-staff-payroll.dto.ts): `allowancesMinor`, `deductionsMinor`, `advanceSalaryDeductionMinor`, `currency`, `attendanceStats`
-  - `AdminStaffPayrollDisburseDto` (admin-staff-payroll.dto.ts): `transactionRef`
-  - `AdminStaffPayrollListQueryDto` (admin-staff-payroll.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 3. `GET /api/v1/admin/staff_payroll`
-- **Handler**: `AdminStaffPayrollQueryController.listPayrolls` → `AdminStaffPayrollService.listPayrolls()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffPayrollAttendanceStatsDto` (admin-staff-payroll.dto.ts): `totalWorkingDays`, `presentDays`, `absentDays`, `leavesTaken`
-  - `AdminStaffPayrollCreateDto` (admin-staff-payroll.dto.ts): `allowancesMinor`, `deductionsMinor`, `advanceSalaryDeductionMinor`, `currency`, `attendanceStats`
-  - `AdminStaffPayrollDisburseDto` (admin-staff-payroll.dto.ts): `transactionRef`
-  - `AdminStaffPayrollListQueryDto` (admin-staff-payroll.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 4. `GET /api/v1/admin/staff_payroll/:id/slip`
-- **Handler**: `AdminStaffPayrollQueryController.getSlip` → `AdminStaffPayrollService.getSlip()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffPayrollAttendanceStatsDto` (admin-staff-payroll.dto.ts): `totalWorkingDays`, `presentDays`, `absentDays`, `leavesTaken`
-  - `AdminStaffPayrollCreateDto` (admin-staff-payroll.dto.ts): `allowancesMinor`, `deductionsMinor`, `advanceSalaryDeductionMinor`, `currency`, `attendanceStats`
-  - `AdminStaffPayrollDisburseDto` (admin-staff-payroll.dto.ts): `transactionRef`
-  - `AdminStaffPayrollListQueryDto` (admin-staff-payroll.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-## Emitted Domain Events
-### `admin.staff.payroll.created`
-- Constant: `CREATED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.payroll.disbursed`
-- Constant: `DISBURSED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-## Consumed Events
-None declared.
+## Emitted Domain Events (`public.outbox_events`, Rule 50)
+- `ADMIN.STAFF_PAYROLL.CREATED`
+- `ADMIN.STAFF_PAYROLL.DISBURSED`

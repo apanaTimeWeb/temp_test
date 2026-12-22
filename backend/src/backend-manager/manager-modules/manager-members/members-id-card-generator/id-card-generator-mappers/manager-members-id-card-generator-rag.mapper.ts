@@ -1,5 +1,5 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper for manager-members-id-card-generator (Rule 117).
-// FLOW: ManagerMembersIdCardGeneratorCommandController | ManagerMembersIdCardGeneratorQueryController -> manager-members-id-card-generator-rag.mapper.ts -> mapped output
+// RESPONSIBILITY: Envelope-preserving AI/RAG mapper stripping member, QR, and Wi-Fi PII (Rule 117).
+// FLOW: QueryController -> manager-members-id-card-generator-rag.mapper.ts -> RAG response envelope
 
 export interface ManagerMembersIdCardGeneratorRagDocument {
   readonly id: string;
@@ -10,26 +10,33 @@ export interface ManagerMembersIdCardGeneratorRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'memberName', 'name', 'studentName', 'smartId',
+  'qrPayload', 'qr_payload', 'wifiSsid', 'wifiPassword', 'helpdeskPhone', 'emergencyPhone',
+  'libraryId', 'library_id', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
 
-export function mapManagerMembersIdCardGeneratorToRag(item: unknown, index = 0): ManagerMembersIdCardGeneratorRagDocument {
+export function mapManagerMembersIdCardGeneratorToRag(
+  item: unknown,
+  index = 0,
+): ManagerMembersIdCardGeneratorRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'manager-members-id-card-generator-' + String(index);
+  const id = typeof rec.id === 'string' && rec.id.trim()
+    ? rec.id
+    : `manager-members-id-card-generator-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
-    (typeof rec.code === 'string' && rec.code) ||
+    (typeof rec.cardNumber === 'string' && rec.cardNumber.trim()) ||
+    (typeof rec.templateCode === 'string' && rec.templateCode.trim()) ||
+    (typeof rec.status === 'string' && rec.status.trim()) ||
     id;
   return {
     id,
     source: 'manager-members-id-card-generator',
     title,
-    summary: 'manager-members-id-card-generator record ' + title,
+    summary: `manager-members-id-card-generator record ${title}`,
     metadata,
   };
 }

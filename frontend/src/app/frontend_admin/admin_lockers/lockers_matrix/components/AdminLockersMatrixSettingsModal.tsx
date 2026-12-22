@@ -11,7 +11,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AlertCircle, KeyRound, Save, ShieldCheck, Wallet, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface LockerPricingPolicy {
   monthlyRent: number;
@@ -84,7 +84,7 @@ export function AdminLockersMatrixSettingsModal({
       <DialogContent className="relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
               <KeyRound size={20} aria-hidden="true" />
             </div>
             <div>
@@ -100,7 +100,7 @@ export function AdminLockersMatrixSettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -137,7 +137,7 @@ export function AdminLockersMatrixSettingsModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="locker-monthly-rent" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Wallet size={13} className="text-primary" aria-hidden="true" />
+                <Wallet size={13} className="text-primary-text" aria-hidden="true" />
                 <span>{t('monthlyLockerRentLabel', { currency: currencySymbol })}</span>
               </label>
               <input
@@ -147,10 +147,10 @@ export function AdminLockersMatrixSettingsModal({
                 max={10000}
                 value={monthlyRent}
                 onChange={(e) => setMonthlyRent(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
-              <span className="text-micro text-text-secondary">Added to student&apos;s monthly desk subscription</span>
+              <span className="text-xs text-text-secondary">Added to student&apos;s monthly desk subscription</span>
             </div>
 
             <div className="space-y-1.5">
@@ -165,10 +165,10 @@ export function AdminLockersMatrixSettingsModal({
                 max={10000}
                 value={securityDeposit}
                 onChange={(e) => setSecurityDeposit(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
-              <span className="text-micro text-text-secondary">Returned upon locker key surrender at exit</span>
+              <span className="text-xs text-text-secondary">Returned upon locker key surrender at exit</span>
             </div>
 
             <div className="space-y-1.5">
@@ -183,10 +183,10 @@ export function AdminLockersMatrixSettingsModal({
                 max={5000}
                 value={lostKeyFee}
                 onChange={(e) => setLostKeyFee(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
-              <span className="text-micro text-text-secondary">Deducted if key is damaged or mislaid</span>
+              <span className="text-xs text-text-secondary">Deducted if key is damaged or mislaid</span>
             </div>
 
             <div className="space-y-1.5">
@@ -201,22 +201,22 @@ export function AdminLockersMatrixSettingsModal({
                 max={1000}
                 value={lateFeePerDay}
                 onChange={(e) => setLateFeePerDay(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
                 required
               />
-              <span className="text-micro text-text-secondary">Charged per day after membership expiry</span>
+              <span className="text-xs text-text-secondary">Charged per day after membership expiry</span>
             </div>
           </div>
 
           <div className="rounded-xl border border-border-focus bg-primary-subtle p-4 space-y-2">
-            <span className="text-xs font-semibold text-primary flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-primary-text flex items-center gap-1.5">
               <KeyRound size={13} aria-hidden="true" /> Admission Receipt Formula
             </span>
             <div className="text-xs text-text-primary flex items-center justify-between border-t border-border pt-2">
               <span>{t('firstAllotmentDueLabel')}</span>
               <strong className="text-success-text font-mono text-sm">{formatAdminLockersMatrixCurrency(monthlyRent + securityDeposit, locale)}</strong>
             </div>
-            <div className="text-micro text-text-secondary">
+            <div className="text-xs text-text-secondary">
               {t('cautionMoneyTrackedNote', { amount: formatAdminLockersMatrixCurrency(securityDeposit, locale) })}
             </div>
           </div>
@@ -231,7 +231,7 @@ export function AdminLockersMatrixSettingsModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
             >
               <Save size={15} aria-hidden="true" />
               <span>Save Policy Settings</span>

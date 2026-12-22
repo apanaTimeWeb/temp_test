@@ -67,7 +67,7 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
               <ShieldAlert size={20} aria-hidden="true" />
             </div>
             <div>
-              <DialogTitle className="text-section-title font-semibold text-text-primary">{t('FORM_TITLE')}</DialogTitle>
+              <DialogTitle className="text-base font-semibold text-text-primary">{t('FORM_TITLE')}</DialogTitle>
               <p className="text-xs text-text-secondary mt-0.5">Network-Wide Disciplinary Expulsion & Blacklist Record</p>
             </div>
           </div>

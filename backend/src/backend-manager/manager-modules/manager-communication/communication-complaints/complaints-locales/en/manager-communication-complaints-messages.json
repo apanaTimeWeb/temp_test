@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_communication_complaints": {}
+    "manager_communication_complaints": {
+      "listed": "Complaints loaded successfully.",
+      "memberOptionsListed": "Member options loaded successfully.",
+      "created": "Complaint submitted successfully.",
+      "updated": "Complaint status updated successfully."
+    }
   }
 }

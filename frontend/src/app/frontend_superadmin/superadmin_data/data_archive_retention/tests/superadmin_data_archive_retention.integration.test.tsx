@@ -7,6 +7,8 @@
 
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/locales/superadmin_data_archive_retention_en.json';
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@/app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.api', async () => {
@@ -27,9 +29,11 @@ import { SuperadminDataArchiveRetentionMain } from '@/app/frontend_superadmin/su
 describe('SuperadminDataArchiveRetention Integration Tests', () => {
   it('renders Data Retention & Auto-Purge Policies table (Feature 8)', async () => {
     render(
-      <SuperadminDataArchiveRetentionHarness>
-        <SuperadminDataArchiveRetentionMain />
-      </SuperadminDataArchiveRetentionHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataArchiveRetentionHarness>
+          <SuperadminDataArchiveRetentionMain />
+        </SuperadminDataArchiveRetentionHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {
@@ -42,9 +46,11 @@ describe('SuperadminDataArchiveRetention Integration Tests', () => {
 
   it('renders Cold Storage Data Archive Catalog (Feature 7)', async () => {
     render(
-      <SuperadminDataArchiveRetentionHarness>
-        <SuperadminDataArchiveRetentionMain />
-      </SuperadminDataArchiveRetentionHarness>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminDataArchiveRetentionHarness>
+          <SuperadminDataArchiveRetentionMain />
+        </SuperadminDataArchiveRetentionHarness>
+      </NextIntlClientProvider>
     );
 
     await waitFor(() => {

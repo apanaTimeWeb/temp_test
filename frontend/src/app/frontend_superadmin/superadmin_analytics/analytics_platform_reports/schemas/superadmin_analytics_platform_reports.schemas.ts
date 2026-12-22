@@ -20,6 +20,10 @@ export const platformReportTableRecordSchema = z.object({
 });
 
 export const platformReportsOverviewSchema = z.object({
+  activeLibraries: z.number().optional(),
+  netRetentionPercent: z.number().optional(),
+  churnRatePercent: z.number().optional(),
+  generatedAt: z.string().optional(),
   kpis: z.object({
     totalLibraries: z.number(),
     totalBranches: z.number(),

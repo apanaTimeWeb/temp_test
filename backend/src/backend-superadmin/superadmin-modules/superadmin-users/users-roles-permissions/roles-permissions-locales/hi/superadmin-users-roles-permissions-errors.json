@@ -1,7 +1,19 @@
 {
-  "USERS.ROLES.FORBIDDEN": "आपको भूमिकाएँ और अनुमतियाँ प्रबंधित करने की अनुमति नहीं है।",
-  "USERS.ROLES.NOT_FOUND": "अनुरोधित भूमिका परिभाषा नहीं मिली।",
-  "USERS.ROLES.VALIDATION_FAILED": "अमान्य भूमिका या अनुमति मैट्रिक्स पेलोड।",
-  "USERS.ROLES.CONFLICT": "इस कुंजी वाली भूमिका पहले से मौजूद है।",
-  "USERS.ROLES.INTERNAL_ERROR": "भूमिकाएँ और अनुमतियाँ अनुरोध संसाधित करने में विफल।"
+  "USERS.ROLES.FORBIDDEN": "Aapko roles aur permissions manage karne ki anumati nahi hai.",
+  "USERS.ROLES.ROLE_MISSING": "Authenticated actor ka role missing hai.",
+  "USERS.ROLES.NOT_FOUND": "Maangi gayi role definition nahi mili.",
+  "USERS.ROLES.ALREADY_EXISTS": "Is key wala role pehle se maujood hai.",
+  "USERS.ROLES.VALIDATION_FAILED": "Role ya permission matrix payload galat hai.",
+  "USERS.ROLES.INVALID_ROLE_NAME": "Role name mein letters ya numbers hona zaroori hai.",
+  "USERS.ROLES.ROLE_KEY_REQUIRED": "Role key dena zaroori hai.",
+  "USERS.ROLES.SYSTEM_ROLE_IMMUTABLE": "System roles ko delete nahi kiya ja sakta.",
+  "USERS.ROLES.INVALID_INPUT_FORMAT": "Input ka format sahi nahi hai.",
+  "USERS.ROLES.INVALID_REFERENCE": "Reference kiya gaya record maujood nahi hai.",
+  "USERS.ROLES.CONFLICT": "Is key wala role pehle se maujood hai.",
+  "USERS.ROLES.DATASOURCE_UNAVAILABLE": "Database connection abhi available nahi hai.",
+  "USERS.ROLES.QUERY_FAILED": "Roles aur permissions query karne mein galti hui.",
+  "USERS.ROLES.USERS_QUERY_FAILED": "Security users directory query karne mein galti hui.",
+  "USERS.ROLES.PERSIST_FAILED": "Role changes save karne mein galti hui.",
+  "USERS.ROLES.DELETE_FAILED": "Role definition delete karne mein galti hui.",
+  "USERS.ROLES.INTERNAL_ERROR": "Roles aur permissions request process karne mein galti hui."
 }

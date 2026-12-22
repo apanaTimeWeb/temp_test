@@ -1,8 +1,6 @@
-import {
-  ATTENDANCE_DAY_NAMES,
-  ATTENDANCE_SHIFT_TIMINGS,
-  pseudoAttendanceHash,
-} from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
+// RESPONSIBILITY: Pure monthly attendance summary lookup, month label formatting, and honest empty fallback (zero synthetic punch data).
+
+import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_MONTH_REGEX } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
 import type {
   AttendanceMonthlyHistoryDayRecord,
   AttendanceMonthlyHistoryMonthStatus,
@@ -16,78 +14,63 @@ export type {
   StudentMonthlyAttendanceSummary,
 };
 
+function parseYearMonth(monthKey: string): { year: number; monthIndex: number } | null {
+  if (!MANAGER_ATTENDANCE_MONTHLY_HISTORY_MONTH_REGEX.test(monthKey)) return null;
+  const [yearStr, monthStr] = monthKey.split('-');
+  const year = Number(yearStr);
+  const monthIndex = Number(monthStr) - 1;
+  if (!Number.isInteger(year) || !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11) {
+    return null;
+  }
+  return { year, monthIndex };
+}
+
+export function formatMonthLabel(monthKey: string, locale: string = 'en'): string {
+  const parsed = parseYearMonth(monthKey);
+  if (!parsed) return monthKey;
+  const safeLocale = locale.toLowerCase().startsWith('hi') ? 'hi-IN' : 'en-US';
+  return new Date(parsed.year, parsed.monthIndex, 1).toLocaleDateString(safeLocale, {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function hasAuthoritativeMonthlySummary(student: Student, monthKey: string): boolean {
+  return Boolean(student.monthlySummary && student.monthlySummary.month === monthKey);
+}
+
+/**
+ * Returns the backend-supplied monthly summary when present for the requested month.
+ * Never fabricates daily punches, statuses, study hours, or verification methods when absent.
+ */
 export function getStudentMonthlyAttendance(
   student: Student,
-  monthKey: string = '2026-11'
+  monthKey: string,
+  locale: string = 'en',
 ): StudentMonthlyAttendanceSummary {
   if (student.monthlySummary && student.monthlySummary.month === monthKey) {
     return student.monthlySummary;
   }
-  const [yearStr, monthStr] = monthKey.split('-');
-  const year = parseInt(yearStr || '2026', 10);
-  const monthIndex = parseInt(monthStr || '11', 10) - 1;
-  const totalDays = new Date(year, monthIndex + 1, 0).getDate();
-  const monthLabel = new Date(year, monthIndex, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const defaultTiming = ATTENDANCE_SHIFT_TIMINGS[student.shift] || { in: '08:00', out: '17:00', hours: 9.0 };
 
-  const dailyLogs: AttendanceMonthlyHistoryDayRecord[] = [];
-  let presentDays = 0;
-  let absentDays = 0;
-  let lateDays = 0;
-  let holidayDays = 0;
-  let totalStudyHours = 0;
-
-  for (let d = 1; d <= totalDays; d++) {
-    const dStr = String(d).padStart(2, '0');
-    const dayOfWeek = ATTENDANCE_DAY_NAMES[new Date(year, monthIndex, d).getDay()];
-    const dateFormatted = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${dStr}`;
-
-    if (dayOfWeek === 'Sun') {
-      holidayDays++;
-      dailyLogs.push({ dayNumber: d, dateStr: dateFormatted, dayOfWeek, isSunday: true, status: 'holiday', inTime: '—', outTime: '—', studyHours: 0, verificationMethod: 'Weekly Off / Sunday' });
-      continue;
-    }
-
-    const hash = pseudoAttendanceHash(`${student.id}-${student.smartId}-${monthKey}-${d}`);
-    const hashMod = hash % 100;
-    const isConsecutiveAbsentWindow = student.consecutiveAbsent > 0 && d > totalDays - student.consecutiveAbsent - 2 && monthKey === '2026-11';
-
-    let status: AttendanceMonthlyHistoryMonthStatus = 'present';
-    let inTime = defaultTiming.in;
-    const outTime = defaultTiming.out;
-    let studyHours = defaultTiming.hours;
-
-    if (isConsecutiveAbsentWindow || hashMod < 6) {
-      status = 'absent';
-      absentDays++;
-      inTime = '—';
-      studyHours = 0;
-      dailyLogs.push({ dayNumber: d, dateStr: dateFormatted, dayOfWeek, isSunday: false, status, inTime, outTime: '—', studyHours: 0, verificationMethod: 'Unmarked / Absent' });
-      continue;
-    } else if (hashMod < 14) {
-      status = 'late';
-      lateDays++;
-      presentDays++;
-      const [h, m] = defaultTiming.in.split(':').map(Number);
-      inTime = `${String(h).padStart(2, '0')}:${String((m + 35) % 60).padStart(2, '0')}`;
-      studyHours = Math.max(1, defaultTiming.hours - 0.75);
-      totalStudyHours += studyHours;
-    } else {
-      presentDays++;
-      totalStudyHours += studyHours;
-    }
-
-    const methods = ['Biometric Turnstile', 'QR Kiosk Scan', 'Manager Roll Check'];
-    const verificationMethod = methods[hash % 3];
-    dailyLogs.push({ dayNumber: d, dateStr: dateFormatted, dayOfWeek, isSunday: false, status, inTime, outTime, studyHours: Math.round(studyHours * 10) / 10, verificationMethod });
-  }
-
-  const totalWorkingDays = totalDays - holidayDays;
-  const attendanceRate = totalWorkingDays > 0 ? Math.round((presentDays / totalWorkingDays) * 1000) / 10 : 0;
+  const parsed = parseYearMonth(monthKey);
+  const totalDays = parsed ? new Date(parsed.year, parsed.monthIndex + 1, 0).getDate() : 0;
 
   return {
-    studentId: student.id, studentName: student.name, smartId: student.smartId, shift: student.shift,
-    seat: student.seat || 'General Floor', month: monthKey, monthLabel, totalDays, totalWorkingDays,
-    presentDays, absentDays, lateDays, holidayDays, attendanceRate, totalStudyHours: Math.round(totalStudyHours), dailyLogs,
+    studentId: student.id,
+    studentName: student.name,
+    smartId: student.smartId,
+    shift: student.shift,
+    seat: student.seat ?? '',
+    month: monthKey,
+    monthLabel: formatMonthLabel(monthKey, locale),
+    totalDays,
+    totalWorkingDays: 0,
+    presentDays: 0,
+    absentDays: 0,
+    lateDays: 0,
+    holidayDays: 0,
+    attendanceRate: 0,
+    totalStudyHours: 0,
+    dailyLogs: [],
   };
 }

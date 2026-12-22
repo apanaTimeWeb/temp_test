@@ -278,7 +278,13 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load group admission data. Please try again.",
         "OPTIONS_INSUFFICIENT": "Insufficient branch options: need branch, plan, shift, and enough free seats.",
-        "CREATE_FAILED": "Unable to create group admission batch. Please try again."
+        "CREATE_FAILED": "Unable to create group admission batch. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to create group admissions for this branch.",
+        "NOT_FOUND": "Selected branch, plan, shift, seat, or locker was not found.",
+        "CONFLICT": "Duplicate seat, locker, phone, or unavailable resource. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while creating the group admission batch."
       }
     }
   }

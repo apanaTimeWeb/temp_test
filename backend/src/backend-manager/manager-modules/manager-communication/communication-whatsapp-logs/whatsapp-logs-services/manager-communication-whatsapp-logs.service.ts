@@ -1,28 +1,37 @@
-// RESPONSIBILITY: Service orchestrating manager WhatsApp delivery logs, CSV export, and resend.
-// FLOW: ManagerCommunicationWhatsappLogsCommandController | ManagerCommunicationWhatsappLogsQueryController -> ManagerCommunicationWhatsappLogsService -> DataSource | ManagerCommunicationWhatsappLogsRepository
+// RESPONSIBILITY: Service orchestrating tenant/branch-scoped WhatsApp log reads, bounded CSV export, and resend transactions.
+// FLOW: controllers -> ManagerCommunicationWhatsappLogsService -> DataSource | read/write repositories
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerCommunicationWhatsappLogsDatabaseUnavailableException,
-  ManagerCommunicationWhatsappLogsTransactionFailedException,
-  ManagerCommunicationWhatsappLogsValidationException,
-} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+  MANAGER_WHATSAPP_LOGS_LIMITS,
+  MANAGER_WHATSAPP_LOGS_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
+import { ManagerCommunicationWhatsappLogsForbiddenException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+import { ManagerCommunicationWhatsappLogsReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-read.repository.js';
 import { ManagerCommunicationWhatsappLogsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs.repository.js';
+import {
+  assertWaDb,
+  assertWaUuid,
+  escapeCsvCell,
+  normalizeWaStatusFilter,
+  resolveScopedWaBranch,
+  resolveWaRequestId,
+  runWaOp,
+  sanitizeWaSearch,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-services/manager-communication-whatsapp-logs-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
 import type { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
+import type {
+  ManagerWhatsappLogsActorContext,
+  ManagerWhatsappLogsCsvResult,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-communication-whatsapp-logs.service implementation.
- */
 @Injectable()
 export class ManagerCommunicationWhatsappLogsService {
   constructor(
@@ -30,104 +39,117 @@ export class ManagerCommunicationWhatsappLogsService {
     @InjectDataSource()
     private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerCommunicationWhatsappLogsRepository,
+    private readonly readRepository: ManagerCommunicationWhatsappLogsReadRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerCommunicationWhatsappLogsValidationException(`Valid ${field} UUID is required`);
+  private async ensureBranchAccess(manager: EntityManager, libraryId: string, branchId?: string): Promise<void> {
+    if (!branchId) return;
+    const owned = await this.readRepository.branchBelongsToLibrary(manager, libraryId, branchId);
+    if (!owned) {
+      throw new ManagerCommunicationWhatsappLogsForbiddenException('Branch does not belong to this library');
     }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerCommunicationWhatsappLogsDatabaseUnavailableException();
-    }
-    return this.dataSource;
   }
 
   async listLogs(
     libraryId: string | undefined,
     query: ManagerWhatsappLogsQueryDto,
+    actor: ManagerWhatsappLogsActorContext = {},
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+    const validLibraryId = assertWaUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedWaBranch(query.branchId, actor);
+    const status = normalizeWaStatusFilter(query.status);
+    const search = sanitizeWaSearch(query.search);
+    const ds = assertWaDb(this.dataSource);
 
-    try {
-      const data = await this.repository.listLogs(ds.manager, validLibraryId, query);
+    return runWaOp(async () => {
+      await this.ensureBranchAccess(ds.manager, validLibraryId, scopedBranchId);
+      const res = await this.readRepository.listLogs(ds.manager, validLibraryId, {
+        branchId: scopedBranchId,
+        status,
+        search,
+        page: query.page,
+        limit: query.limit,
+      });
       return {
         success: true,
-        message: 'MANAGER.WHATSAPP_LOGS_LISTED',
-        data,
-        requestId: randomUUID(),
+        message: MANAGER_WHATSAPP_LOGS_MESSAGES.LISTED,
+        data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveWaRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerCommunicationWhatsappLogsTransactionFailedException();
-    }
+    });
   }
 
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerWhatsappLogsQueryDto,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
+    actor: ManagerWhatsappLogsActorContext = {},
+  ): Promise<ApiSuccess<ManagerWhatsappLogsCsvResult>> {
+    const validLibraryId = assertWaUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedWaBranch(query.branchId, actor);
+    const status = normalizeWaStatusFilter(query.status);
+    const search = sanitizeWaSearch(query.search);
+    const ds = assertWaDb(this.dataSource);
 
-    try {
-      const rows = await this.repository.listLogs(ds.manager, validLibraryId, query);
-      const escape = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    return runWaOp(async () => {
+      await this.ensureBranchAccess(ds.manager, validLibraryId, scopedBranchId);
+      const collected: ManagerWhatsappLogDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_WHATSAPP_LOGS_LIMITS.CSV_MAX_ROWS) {
+        const res = await this.readRepository.listLogs(ds.manager, validLibraryId, {
+          branchId: scopedBranchId,
+          status,
+          search,
+          page,
+          limit: MANAGER_WHATSAPP_LOGS_LIMITS.CSV_PAGE_SIZE,
+        });
+        collected.push(...res.items);
+        if (collected.length >= res.total || res.items.length === 0) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_WHATSAPP_LOGS_LIMITS.CSV_MAX_ROWS);
+      const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
       const header = ['Recipient', 'Phone', 'Type', 'Mode', 'Status', 'Created At'].join(',');
       const lines = rows.map((r) =>
         [
-          escape(r.studentName ?? ''),
-          escape(r.recipientPhone),
-          escape(r.messageType),
-          escape(r.dispatchMode),
-          escape(r.status),
-          escape(r.createdAt),
+          escapeCsvCell(r.studentName ?? ''),
+          escapeCsvCell(r.recipientPhone),
+          escapeCsvCell(r.messageType),
+          escapeCsvCell(r.dispatchMode),
+          escapeCsvCell(r.status),
+          escapeCsvCell(r.createdAt),
         ].join(','),
       );
       return {
         success: true,
-        message: 'MANAGER.WHATSAPP_LOGS_EXPORTED',
+        message: MANAGER_WHATSAPP_LOGS_MESSAGES.EXPORTED,
         data: {
-          filename: `manager-whatsapp-logs-${new Date().toISOString().slice(0, 10)}.csv`,
+          filename: `manager-whatsapp-logs-${businessDate}.csv`,
           csv: [header, ...lines].join('\n'),
           count: rows.length,
         },
-        requestId: randomUUID(),
+        requestId: resolveWaRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerCommunicationWhatsappLogsTransactionFailedException();
-    }
+    });
   }
 
-  /**
-   * @description Executes resendMessage operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async resendMessage(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
+  async resendMessage(
+    libraryId: string | undefined,
+    id: string,
+    actor: ManagerWhatsappLogsActorContext = {},
+  ): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
+    const validLibraryId = assertWaUuid(libraryId, 'libraryId');
+    const validId = assertWaUuid(id, 'id');
+    const ds = assertWaDb(this.dataSource);
 
-    try {
-      const data = await ds.transaction((em) => this.repository.resendMessage(em, validLibraryId, validId));
-      return {
-        success: true,
-        message: 'MANAGER.WHATSAPP_MESSAGE_QUEUED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerCommunicationWhatsappLogsTransactionFailedException();
-    }
+    return runWaOp(async () => ({
+      success: true,
+      message: MANAGER_WHATSAPP_LOGS_MESSAGES.QUEUED,
+      data: await ds.transaction((em) => this.repository.resendMessage(em, validLibraryId, validId, actor)),
+      requestId: resolveWaRequestId(actor),
+      statusCode: HttpStatus.CREATED,
+    }));
   }
 }

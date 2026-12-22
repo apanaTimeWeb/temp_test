@@ -3,6 +3,7 @@
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -22,6 +23,12 @@ export class SuperadminUsersSecurityAccountsNotFoundException extends NotFoundEx
 
 export class SuperadminUsersSecurityAccountsValidationException extends BadRequestException {
   constructor(message = 'USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED') {
+    super(message);
+  }
+}
+
+export class SuperadminUsersSecurityAccountsConflictException extends ConflictException {
+  constructor(message = 'USERS.SECURITY_ACCOUNTS.CONFLICT') {
     super(message);
   }
 }

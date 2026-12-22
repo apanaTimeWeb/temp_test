@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "admin_members_blacklist": {
+      "listed": "Blacklist records loaded successfully.",
+      "created": "Member added to blacklist successfully.",
+      "revoked": "Blacklist ban revoked successfully."
+    }
+  }
+}

@@ -1,17 +1,18 @@
-// RESPONSIBILITY: Service orchestrating manager seats matrix reads, allocations, and releases.
-// FLOW: ManagerSeatsMatrixCommandController | ManagerSeatsMatrixQueryController -> ManagerSeatsMatrixService -> DataSource | ManagerSeatsMatrixRepository
+// RESPONSIBILITY: Service orchestrating manager seats matrix reads, allocations, swaps, and releases.
+// FLOW: controllers -> ManagerSeatsMatrixService -> guard helper | ManagerSeatsMatrixRepository
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import {
-  ManagerSeatsMatrixDatabaseUnavailableException,
-  ManagerSeatsMatrixTransactionFailedException,
-  ManagerSeatsMatrixValidationException,
-} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-exceptions/manager-seats-matrix.exceptions.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix.repository.js';
+import {
+  assertMatDb,
+  assertMatUuid,
+  resolveMatRequestId,
+  resolveScopedMatBranch,
+  runMatOp,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-services/manager-seats-matrix-guard.helper.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -26,12 +27,14 @@ import type {
   SwapManagerMatrixSeatsDto,
   UpdateManagerMatrixSeatDto,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
+import type {
+  ManagerSeatsMatrixActorContext,
+  SeatMatrixCandidateRow,
+  SeatMatrixHistoryItem,
+  SeatMatrixShiftRow,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-types/manager-seats-matrix.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-seats-matrix.service implementation.
- */
+/** Orchestrates tenant- and branch-scoped seats matrix operations. */
 @Injectable()
 export class ManagerSeatsMatrixService {
   constructor(
@@ -41,208 +44,196 @@ export class ManagerSeatsMatrixService {
     private readonly repository: ManagerSeatsMatrixRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerSeatsMatrixValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerSeatsMatrixDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
   async getSeatMatrix(
     libraryId: string | undefined,
     query: ManagerSeatsMatrixQueryDto,
+    actor: ManagerSeatsMatrixActorContext = {},
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.getSeatMatrix(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const branchId = resolveScopedMatBranch(query.branchId, actor);
+    const shiftId = query.shiftId?.trim() ? assertMatUuid(query.shiftId, 'shiftId') : undefined;
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const { items, total, page, limit } = await this.repository.getSeatMatrix(ds.manager, validLibraryId, {
+        ...query,
+        ...(branchId ? { branchId } : {}),
+        ...(shiftId ? { shiftId } : {}),
+      });
       return {
         success: true,
-        message: 'MANAGER.SEAT_MATRIX_LOADED',
+        message: 'MANAGER.SEATS_MATRIX.LOADED',
         data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: resolveMatRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
+    });
   }
 
   async listAllocations(
     libraryId: string | undefined,
     query: ManagerSeatsMatrixQueryDto = {},
+    actor: ManagerSeatsMatrixActorContext = {},
   ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-
-    try {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const branchId = resolveScopedMatBranch(query.branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
       const { items, total, page, limit } = await this.repository.listAllocations(ds.manager, validLibraryId, {
         ...query,
-        ...(validBranchId ? { branchId: validBranchId } : {}),
+        ...(branchId ? { branchId } : {}),
       });
-      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
-        message: 'MANAGER.SEAT_ALLOCATIONS_LISTED',
+        message: 'MANAGER.SEATS_MATRIX.ALLOCATIONS_LISTED',
         data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: resolveMatRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
+    });
   }
 
-  async allocateSeat(
+  async listCandidates(
+    libraryId?: string,
+    branchId?: string,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<SeatMatrixCandidateRow[]>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedMatBranch(branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await this.repository.listCandidates(ds.manager, validLibraryId, scopedBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.SEATS_MATRIX.CANDIDATES_LISTED',
+        data,
+        requestId: resolveMatRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async listBranchShifts(
+    libraryId?: string,
+    branchId?: string,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<SeatMatrixShiftRow[]>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedMatBranch(branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await this.repository.listBranchShifts(ds.manager, validLibraryId, scopedBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.SEATS_MATRIX.SHIFTS_LISTED',
+        data,
+        requestId: resolveMatRequestId(actor),
+        statusCode: HttpStatus.OK,
+      };
+    });
+  }
+
+  async listSeatHistory(
     libraryId: string | undefined,
-    dto: AllocateManagerSeatDto,
-  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.allocateSeat(em, validLibraryId, dto));
+    seatId: string,
+    branchId?: string,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<SeatMatrixHistoryItem[]>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const validSeatId = assertMatUuid(seatId, 'seatId');
+    const scopedBranchId = resolveScopedMatBranch(branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await this.repository.listSeatHistory(ds.manager, validLibraryId, validSeatId, scopedBranchId);
       return {
         success: true,
-        message: 'MANAGER.SEAT_ALLOCATED',
+        message: 'MANAGER.SEATS_MATRIX.HISTORY_LISTED',
         data,
-        requestId: randomUUID(),
+        requestId: resolveMatRequestId(actor),
         statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
-  }
-
-  /**
-   * @description Executes releaseSeat operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async releaseSeat(libraryId: string | undefined, seatId: string): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validSeatId = this.assertUuid(seatId, 'seatId');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validSeatId));
-      return {
-        success: true,
-        message: 'MANAGER.SEAT_RELEASED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
-  }
-
-  async listCandidates(libraryId?: string, branchId?: string) {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-    try {
-      const data = await this.repository.listCandidates(ds.manager, validLibraryId, validBranchId);
-      return { success: true as const, message: 'MANAGER.SEAT_MATRIX_CANDIDATES_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
+    });
   }
 
   async createSeat(
     libraryId: string | undefined,
     dto: CreateManagerMatrixSeatDto,
+    actor: ManagerSeatsMatrixActorContext = {},
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-    try {
-      const data = await ds.transaction((em) => this.repository.createSeat(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SEAT_CREATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedMatBranch(dto.branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await ds.transaction((em) => this.repository.createSeat(em, validLibraryId, dto, scopedBranchId, actor));
+      return { success: true, message: 'MANAGER.SEATS_MATRIX.CREATED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.CREATED };
+    });
+  }
+
+  async allocateSeat(
+    libraryId: string | undefined,
+    dto: AllocateManagerSeatDto,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const validSeatId = assertMatUuid(dto.seatId, 'seatId');
+    const validMemberId = assertMatUuid(dto.memberId, 'memberId');
+    const scopedBranchId = resolveScopedMatBranch(dto.branchId, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await ds.transaction((em) =>
+        this.repository.allocateSeat(em, validLibraryId, { ...dto, seatId: validSeatId, memberId: validMemberId }, scopedBranchId, actor),
+      );
+      return { success: true, message: 'MANAGER.SEATS_MATRIX.ALLOCATED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.OK };
+    });
+  }
+
+  async swapSeats(
+    libraryId: string | undefined,
+    dto: SwapManagerMatrixSeatsDto,
+    actor: ManagerSeatsMatrixActorContext = {},
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const sourceSeatId = assertMatUuid(dto.sourceSeatId, 'sourceSeatId');
+    const targetSeatId = assertMatUuid(dto.targetSeatId, 'targetSeatId');
+    const scopedBranchId = resolveScopedMatBranch(undefined, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await ds.transaction((em) =>
+        this.repository.swapSeats(em, validLibraryId, { ...dto, sourceSeatId, targetSeatId }, scopedBranchId, actor),
+      );
+      return { success: true, message: 'MANAGER.SEATS_MATRIX.SWAPPED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async updateSeat(
     libraryId: string | undefined,
     seatId: string,
     dto: UpdateManagerMatrixSeatDto,
+    actor: ManagerSeatsMatrixActorContext = {},
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validSeatId = this.assertUuid(seatId, 'seatId');
-    const ds = this.assertDb();
-    try {
-      const data = await ds.transaction((em) => this.repository.updateSeat(em, validLibraryId, validSeatId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SEAT_UPDATED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const validSeatId = assertMatUuid(seatId, 'seatId');
+    const scopedBranchId = resolveScopedMatBranch(undefined, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await ds.transaction((em) => this.repository.updateSeat(em, validLibraryId, validSeatId, dto, scopedBranchId, actor));
+      return { success: true, message: 'MANAGER.SEATS_MATRIX.UPDATED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
-  async swapSeats(
+  async releaseSeat(
     libraryId: string | undefined,
-    dto: SwapManagerMatrixSeatsDto,
+    seatId: string,
+    actor: ManagerSeatsMatrixActorContext = {},
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-    try {
-      const data = await ds.transaction((em) => this.repository.swapSeats(em, validLibraryId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SEATS_SWAPPED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerSeatsMatrixTransactionFailedException();
-    }
+    const validLibraryId = assertMatUuid(libraryId, 'libraryId');
+    const validSeatId = assertMatUuid(seatId, 'seatId');
+    const scopedBranchId = resolveScopedMatBranch(undefined, actor);
+    const ds = assertMatDb(this.dataSource);
+    return runMatOp(async () => {
+      const data = await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validSeatId, scopedBranchId, actor));
+      return { success: true, message: 'MANAGER.SEATS_MATRIX.RELEASED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 }

@@ -1,7 +1,7 @@
 // components/SuperadminUsageQuotaRequestsTable.tsx
 // RESPONSIBILITY: Display interactive table of quota expansion requests with 1-click review action buttons.
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import { SuperadminUsageQuotaRequestsPagination } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/components/SuperadminUsageQuotaRequestsPagination';
 import {
   Building2,
   HardDrive,
@@ -83,13 +83,13 @@ export function SuperadminUsageQuotaRequestsTable({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-bold">
-              <th className="py-3.5 px-4 whitespace-nowrap">Library & Plan</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Resource Type</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Current → Requested</th>
-              <th className="py-3.5 px-4">Business Justification</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Submitted By</th>
-              <th className="py-3.5 px-4 whitespace-nowrap">Status</th>
-              <th className="py-3.5 px-4 whitespace-nowrap text-right">SuperAdmin Action</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Library & Plan</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Resource Type</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Current → Requested</th>
+              <th scope="col" className="py-3.5 px-4">Business Justification</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Submitted By</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Status</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap text-right">SuperAdmin Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -178,14 +178,14 @@ export function SuperadminUsageQuotaRequestsTable({
                         <button
                           type="button"
                           onClick={() => onApprove(req)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:bg-surface-hover border border-success-border text-xs font-bold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:bg-surface-hover border border-success-border text-xs font-bold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                         </button>
                         <button
                           type="button"
                           onClick={() => onReject(req)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:bg-surface-hover border border-danger-border text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:bg-surface-hover border border-danger-border text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
                         >
                           <XCircle className="h-3.5 w-3.5" /> Reject
                         </button>
@@ -200,7 +200,7 @@ export function SuperadminUsageQuotaRequestsTable({
           </tbody>
         </table>
       </div>
-      <SuperadminTablePagination
+      <SuperadminUsageQuotaRequestsPagination
         page={activePage}
         pageSize={activePageSize}
         totalItems={activeTotal}

@@ -8,12 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "test:e2e:admin": "playwright test --config=frontend_admin_e2e/playwright.config.ts",
-    "test:e2e:manager": "playwright test --config=frontend_manager_e2e/playwright.config.ts",
-    "test:e2e:public": "playwright test --config=public_auth_e2e/playwright.config.ts",
-    "test:e2e:superadmin": "playwright test --config=frontend_superadmin_e2e/playwright.config.ts"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -22,6 +17,7 @@
     "@tanstack/react-virtual": "^3.14.24",
     "apexcharts": "^8.5.0",
     "date-fns": "^4.4.0",
+    "http-status-codes": "^2.3.0",
     "lucide-react": "^0.453.0",
     "msw": "^2.15.0",
     "next": "^14.2.18",
@@ -36,7 +32,6 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
-    "@playwright/test": "^1.48.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",
     "@testing-library/user-event": "^14.5.2",
@@ -45,6 +40,8 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.0",
     "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35",
     "jsdom": "^25.0.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",

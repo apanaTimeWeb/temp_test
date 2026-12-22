@@ -7,7 +7,7 @@
         "daily_attendance_trend": "Daily Attendance Trend",
         "complaints_status": "Complaints Status",
         "student_growth_trend": "Student Growth Trend",
-        "loading_reports": "Loading reports...",
+        "loading_reports": "Loading branch performance reports",
         "unable_to_load_reports": "Unable to load reports.",
         "retry": "Retry",
         "manager_reports": "Manager › Reports",
@@ -89,7 +89,20 @@
         "col_monthly_fee": "Monthly Fee",
         "col_gross_monthly_revenue": "Gross Monthly Revenue",
         "col_collection_rate": "Collection Rate",
-        "loading_reports": "Loading branch performance reports"
+        "period_monthly": "Monthly",
+        "period_weekly": "Weekly",
+        "period_yearly": "Yearly",
+        "period_daily": "Daily",
+        "attendance_trend_titled": "{period} Attendance Trend",
+        "col_profitability_margin": "Profitability Margin",
+        "margin_high": "High Margin",
+        "margin_good": "Good Margin",
+        "margin_moderate": "Moderate Margin",
+        "shift_profitability_title": "Shift-wise Profitability & Revenue Breakdown ({scope})",
+        "sort_ascending": "ascending",
+        "sort_descending": "descending",
+        "sort_unsorted": "unsorted",
+        "sort_by_column": "Sort by {column}, currently {state}"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -98,7 +111,13 @@
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "network": "Connection failed. Please check your internet.",
         "timeout": "Request timed out. Please try again.",
-        "unexpected": "An unexpected error occurred."
+        "unexpected": "An unexpected error occurred.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to view dashboard reports.",
+        "SERVICE_UNAVAILABLE": "Reports service is temporarily unavailable. Please retry.",
+        "ERR_INTERNAL_500": "The server encountered an error while generating reports.",
+        "ERR_TIMEOUT": "Reports request timed out. Please retry.",
+        "LOAD_FAILED": "Unable to load dashboard reports right now. Please retry."
       }
     }
   }

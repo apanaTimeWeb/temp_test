@@ -1,1 +1,8 @@
-{}
+{
+  "messages": {
+    "listSuccess": "IP firewall rules retrieved successfully.",
+    "createSuccess": "IP firewall rule created successfully.",
+    "deleteSuccess": "IP firewall rule removed successfully.",
+    "emptyList": "No IP firewall rules matched the current filter."
+  }
+}

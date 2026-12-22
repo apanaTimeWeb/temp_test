@@ -1,27 +1,45 @@
-// RESPONSIBILITY: Service orchestrating admin profile settings queries and updates.
-// FLOW: AdminSettingsProfileCommandController | AdminSettingsProfileQueryController -> AdminSettingsProfileService -> DataSource | AdminSettingsProfileReadRepository | AdminSettingsProfileWriteRepository | AdminSettingsProfileMapper
+// RESPONSIBILITY: Service orchestrating admin profile settings queries, password changes, session revocation, audit logs, and outbox events.
+// FLOW: AdminSettingsProfileCommandController | AdminSettingsProfileQueryController -> AdminSettingsProfileService -> Repositories | Mapper
 
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { z } from 'zod';
 
-import { AdminSettingsProfileUpdateRequestDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
+import { ADMIN_SETTINGS_PROFILE_EVENTS } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile-events.constants.js';
 import {
+  ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY,
+  ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE,
+  ADMIN_SETTINGS_PROFILE_MESSAGES,
+  ADMIN_SETTINGS_PROFILE_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
+import {
+  deriveProfileInitials,
+  extractPgErrorCode,
+  hashScryptPassword,
+  verifyScryptPassword,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile-password.helper.js';
+import {
+  AdminSettingsProfileChangePasswordDto,
+  AdminSettingsProfileUpdateRequestDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
+import {
+  AdminSettingsProfileConflictException,
   AdminSettingsProfileDatabaseUnavailableException,
   AdminSettingsProfileNotFoundException,
   AdminSettingsProfileTransactionFailedException,
+  AdminSettingsProfileUnauthorizedException,
   AdminSettingsProfileValidationException,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-exceptions/admin-settings-profile.exceptions.js';
 import { AdminSettingsProfileMapper } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
 import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
+import { AdminSettingsProfileSubscriptionRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-subscription.repository.js';
 import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-write.repository.js';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminSettingsProfileLoginHistoryDomain,
@@ -29,318 +47,253 @@ import type {
   AdminSettingsProfileSubscriptionDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
+import type { AdminSettingsProfileActor } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const AdminChangePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z
-      .string()
-      .min(8, 'New password must be at least 8 characters')
-      .max(128)
-      .regex(/[A-Z]/, 'New password must contain at least one uppercase letter')
-      .regex(/[0-9]/, 'New password must contain at least one number'),
-    confirmPassword: z.string().min(1, 'Confirm password is required'),
-  })
-  .refine((d) => d.newPassword === d.confirmPassword, {
-    message: 'New password and confirm password do not match',
-    path: ['confirmPassword'],
-  })
-  .refine((d) => d.newPassword !== d.currentPassword, {
-    message: 'New password must be different from current password',
-    path: ['newPassword'],
-  });
-
-function verifyScryptPassword(password: string, storedHash: string): boolean {
-  const [salt, expectedHex] = storedHash.split(':');
-  if (!salt || !expectedHex) return false;
-  const actual = scryptSync(password, salt, 64);
-  const expected = Buffer.from(expectedHex, 'hex');
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
-
-function deriveInitials(libraryName: string): string {
-  return libraryName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'LA';
-}
-
-/**
- * admin-settings-profile.service implementation.
- */
 @Injectable()
 export class AdminSettingsProfileService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsProfileReadRepository,
     private readonly writeRepository: AdminSettingsProfileWriteRepository,
     private readonly mapper: AdminSettingsProfileMapper,
+    private readonly subscriptionRepository: AdminSettingsProfileSubscriptionRepository,
   ) {}
 
-  private assertLibraryId(libraryId?: string): string {
-    const trimmed = libraryId?.trim();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new AdminSettingsProfileValidationException('Valid x-library-id UUID header is required', {
-        libraryId: ['Valid x-library-id UUID header is required'],
-      });
+  private assertUuid(value: string | undefined, message: string, field: string): string {
+    const trimmed = value?.trim();
+    if (!trimmed || !ADMIN_SETTINGS_PROFILE_UUID_RE.test(trimmed)) {
+      throw new AdminSettingsProfileValidationException(message, { [field]: [message] });
     }
     return trimmed.toLowerCase();
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new AdminSettingsProfileDatabaseUnavailableException();
+  private assertLibraryId(libraryId?: string): string {
+    return this.assertUuid(libraryId, 'Valid x-library-id UUID header is required', 'libraryId');
+  }
+
+  private optionalLibraryId(libraryId?: string): string | null {
+    const trimmed = libraryId?.trim();
+    return trimmed && ADMIN_SETTINGS_PROFILE_UUID_RE.test(trimmed) ? trimmed.toLowerCase() : null;
+  }
+
+  private assertActor(actor?: AdminSettingsProfileActor): { actorId: string; actorRole: string } {
+    const actorId = actor?.actorId?.trim();
+    if (!actorId || !ADMIN_SETTINGS_PROFILE_UUID_RE.test(actorId)) {
+      throw new AdminSettingsProfileUnauthorizedException();
     }
+    return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsProfileDatabaseUnavailableException();
     return this.dataSource;
   }
 
-  /**
-   * @description Executes getProfile operation.
-   * @returns Promise resolving to the operation result.
-   */
+  private mapPgError(err: unknown): never {
+    if (err instanceof HttpException) throw err;
+    const code = extractPgErrorCode(err);
+    if (code === '23505') throw new AdminSettingsProfileConflictException('Profile settings record conflict');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+      throw new AdminSettingsProfileValidationException('Invalid database input or reference constraint');
+    }
+    throw new AdminSettingsProfileTransactionFailedException();
+  }
+
+  private ok<T>(message: string, data: T, requestId = randomUUID()): ApiSuccess<T> {
+    return { success: true, message, data, requestId, statusCode: HttpStatus.OK };
+  }
+
+  private validateDto<T extends object>(cls: new () => T, rawInput: unknown, fallbackMessage: string): T {
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSettingsProfileValidationException(fallbackMessage);
+    const dto = plainToInstance(cls, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length === 0) return dto;
+    const validationErrors: Record<string, string[]> = {};
+    for (const err of errors) validationErrors[err.property] = Object.values(err.constraints ?? {});
+    throw new AdminSettingsProfileValidationException('Validation failed', validationErrors);
+  }
+
+  private async recordMutation(
+    manager: EntityManager,
+    params: {
+      libraryId: string | null;
+      actor: { actorId: string; actorRole: string };
+      eventType: string;
+      resourceType: string;
+      resourceId: string;
+      requestId: string;
+      oldValue?: Record<string, unknown> | null;
+      newValue: Record<string, unknown>;
+      payload: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    await this.writeRepository.writeAuditLog(manager, {
+      libraryId: params.libraryId, actorId: params.actor.actorId, actorRole: params.actor.actorRole,
+      operation: params.eventType, resourceType: params.resourceType, resourceId: params.resourceId,
+      requestId: params.requestId, oldValue: params.oldValue ?? null, newValue: params.newValue,
+    });
+    await this.writeRepository.writeOutboxEvent(manager, {
+      eventType: params.eventType, aggregateId: params.resourceId, payload: params.payload,
+    });
+  }
+
+  /** Fetches active tenant profile settings with library metadata fallback when uninitialized. */
   async getProfile(libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     const validLibraryId = this.assertLibraryId(libraryId);
     const ds = this.assertDb();
-
     try {
       const domain = await this.readRepository.findByLibraryId(ds.manager, validLibraryId);
-      if (!domain) {
-        const lib = await this.readRepository.findLibraryFallback(ds.manager, validLibraryId);
-        const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
-        const initials = deriveInitials(libraryName);
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_PROFILE_RETRIEVED',
-          data: {
-            id: validLibraryId,
-            libraryId: validLibraryId,
-            libraryName,
-            initials,
-            contactEmail: lib?.contact_email ?? '—',
-            contactPhone: lib?.contact_phone ?? '—',
-            businessTimezone: 'Asia/Kolkata',
-            currencyCode: 'INR',
-            logoUrl: null,
-            bio: null,
-            licenseKey: null,
-            saasSubscriptionStatus: 'ACTIVE',
-            saasPlanId: null,
-            saasSubscriptionId: null,
-            platformConfigDefaultId: null,
-            updatedAt: new Date().toISOString(),
-          },
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
-      }
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_PROFILE_RETRIEVED',
-        data: this.mapper.toResponseDto(domain),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      if (domain) return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, this.mapper.toResponseDto(domain));
+      const lib = await this.readRepository.findLibraryFallback(ds.manager, validLibraryId);
+      const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
+      return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, {
+        id: validLibraryId, libraryId: validLibraryId, libraryName, initials: deriveProfileInitials(libraryName),
+        contactEmail: lib?.contact_email ?? '—', contactPhone: lib?.contact_phone ?? '—',
+        businessTimezone: ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
+        saasSubscriptionStatus: 'ACTIVE', saasPlanId: null, saasSubscriptionId: null,
+        platformConfigDefaultId: null, updatedAt: new Date().toISOString(),
+      });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Updates tenant profile settings atomically with FOR UPDATE lock, audit log, and outbox event. */
   async updateProfile(
     libraryId: string | undefined,
     rawInput: unknown,
+    actor?: AdminSettingsProfileActor,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+    const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertLibraryId(libraryId);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminSettingsProfileValidationException('Invalid profile update payload');
-    }
-
-    const dto = plainToInstance(AdminSettingsProfileUpdateRequestDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) {
-        fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      }
-      throw new AdminSettingsProfileValidationException('Validation failed', fieldErrors);
-    }
-
+    const dto = this.validateDto(AdminSettingsProfileUpdateRequestDto, rawInput, 'Invalid profile update payload');
     const ds = this.assertDb();
+    const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
-        const existing = await this.readRepository.findByLibraryId(manager, validLibraryId);
+        const existing = await this.readRepository.findForUpdate(manager, validLibraryId);
         const libraryName = (dto.libraryName ?? existing?.libraryName ?? '').trim();
         const contactEmail = (dto.contactEmail ?? dto.email ?? existing?.contactEmail ?? '').trim().toLowerCase();
         const contactPhone = (dto.contactPhone ?? dto.phone ?? existing?.contactPhone ?? '').replace(/\s+/g, '');
-
         if (!libraryName || !contactEmail || !contactPhone) {
           throw new AdminSettingsProfileValidationException('libraryName, contactEmail, and contactPhone are required');
         }
-
-        const derivedInitials = deriveInitials(libraryName);
+        const derivedInitials = deriveProfileInitials(libraryName);
         const initials = dto.initials !== undefined
           ? dto.initials.trim()
           : (libraryName !== existing?.libraryName ? derivedInitials : (existing?.initials ?? derivedInitials));
-
         const updated = await this.writeRepository.upsertProfile(manager, {
-          libraryId: validLibraryId,
-          libraryName,
-          contactEmail,
-          contactPhone,
-          businessTimezone: (dto.businessTimezone ?? existing?.businessTimezone ?? 'Asia/Kolkata').trim(),
-          currencyCode: dto.currencyCode ?? existing?.currencyCode ?? 'INR',
-          initials,
+          libraryId: validLibraryId, libraryName, contactEmail, contactPhone,
+          businessTimezone: (dto.businessTimezone ?? existing?.businessTimezone ?? ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE).trim(),
+          currencyCode: dto.currencyCode ?? existing?.currencyCode ?? ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, initials,
           logoUrl: dto.logoUrl !== undefined ? dto.logoUrl.trim() : existing?.logoUrl,
           bio: dto.bio !== undefined ? dto.bio.trim() : existing?.bio,
         });
-
-        return {
-          success: true,
-          message: 'ADMIN.SETTINGS_PROFILE_UPDATED',
-          data: this.mapper.toResponseDto(updated),
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
+        await this.recordMutation(manager, {
+          libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_PROFILE_EVENTS.UPDATED,
+          resourceType: 'admin_profile_settings', resourceId: updated.id, requestId,
+          oldValue: existing ? { libraryName: existing.libraryName, businessTimezone: existing.businessTimezone, currencyCode: existing.currencyCode } : null,
+          newValue: { libraryName: updated.libraryName, businessTimezone: updated.businessTimezone, currencyCode: updated.currencyCode, initials: updated.initials },
+          payload: { libraryId: validLibraryId, profileId: updated.id, actorId: verifiedActor.actorId, requestId },
+        });
+        return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.UPDATED, this.mapper.toResponseDto(updated), requestId);
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Changes authenticated admin password atomically with scrypt verification, audit log, and outbox event. */
   async changePassword(
-    userId: string | undefined,
+    actor: AdminSettingsProfileActor | undefined,
     rawInput: unknown,
+    libraryId?: string,
   ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
-    const trimmedUserId = userId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    const verifiedActor = this.assertActor(actor);
+    const dto = this.validateDto(AdminSettingsProfileChangePasswordDto, rawInput, 'Invalid password payload');
+    if (dto.newPassword !== dto.confirmPassword) {
+      throw new AdminSettingsProfileValidationException('New password and confirm password do not match', { confirmPassword: ['New password and confirm password do not match'] });
     }
-
-    const parsed = AdminChangePasswordSchema.safeParse(rawInput);
-    if (!parsed.success) {
-      throw new AdminSettingsProfileValidationException(parsed.error.issues[0]?.message ?? 'Invalid password payload');
+    if (dto.newPassword === dto.currentPassword) {
+      throw new AdminSettingsProfileValidationException('New password must be different from current password', { newPassword: ['New password must be different from current password'] });
     }
-
     const ds = this.assertDb();
+    const requestId = randomUUID();
+    const scopedLibraryId = this.optionalLibraryId(libraryId);
     try {
       return await ds.transaction(async (manager) => {
-        const user = await this.readRepository.findUserForPasswordChange(manager, trimmedUserId);
-        if (!user || !user.password_hash || !verifyScryptPassword(parsed.data.currentPassword, user.password_hash)) {
-          throw new AdminSettingsProfileValidationException('Current password is incorrect', {
-            currentPassword: ['Current password is incorrect'],
-          });
+        const user = await this.readRepository.findUserForPasswordChange(manager, verifiedActor.actorId);
+        if (!user || !user.password_hash || !verifyScryptPassword(dto.currentPassword, user.password_hash)) {
+          throw new AdminSettingsProfileValidationException('Current password is incorrect', { currentPassword: ['Current password is incorrect'] });
         }
-
-        const salt = randomBytes(16).toString('hex');
-        const derived = scryptSync(parsed.data.newPassword, salt, 64).toString('hex');
-        const newHash = `${salt}:${derived}`;
-
-        await this.writeRepository.updateUserPassword(manager, trimmedUserId, user.email, newHash);
-
-        return {
-          success: true,
-          message: 'ADMIN.PASSWORD_UPDATED',
-          data: { updated: true, mustChangePassword: false },
-          requestId: randomUUID(),
-          statusCode: HttpStatus.OK,
-        };
+        await this.writeRepository.updateUserPassword(manager, verifiedActor.actorId, hashScryptPassword(dto.newPassword));
+        await this.recordMutation(manager, {
+          libraryId: scopedLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_PROFILE_EVENTS.PASSWORD_CHANGED,
+          resourceType: 'users', resourceId: verifiedActor.actorId, requestId,
+          newValue: { mustChangePassword: false },
+          payload: { userId: verifiedActor.actorId, libraryId: scopedLibraryId, mustChangePassword: false, requestId },
+        });
+        return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.PASSWORD_UPDATED, { updated: true, mustChangePassword: false }, requestId);
       });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async listSessions(
-    userId?: string,
-    currentSessionId?: string,
-  ): Promise<ApiSuccess<AdminSettingsProfileSessionDomain[]>> {
-    const trimmedUserId = userId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
-    }
+  /** Lists active device sessions for the authenticated admin user. */
+  async listSessions(userId?: string, currentSessionId?: string): Promise<ApiSuccess<AdminSettingsProfileSessionDomain[]>> {
+    const { actorId } = this.assertActor({ actorId: userId });
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listUserSessions(ds.manager, trimmedUserId.toLowerCase(), currentSessionId);
-      return {
-        success: true,
-        message: 'ADMIN.PROFILE_SESSIONS_LISTED',
-        data: items,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.SESSIONS_LISTED, await this.readRepository.listUserSessions(ds.manager, actorId, currentSessionId));
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
-  async revokeSession(userId: string | undefined, sessionId: string): Promise<ApiSuccess<{ id: string }>> {
-    const trimmedUserId = userId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
-    }
-    const trimmedSessionId = sessionId?.trim().toLowerCase();
-    if (!trimmedSessionId || !UUID_RE.test(trimmedSessionId)) {
-      throw new AdminSettingsProfileValidationException('Valid sessionId UUID is required');
-    }
+  /** Revokes a session owned by the authenticated user atomically with audit log and outbox event. */
+  async revokeSession(actor: AdminSettingsProfileActor | undefined, sessionId: string, libraryId?: string): Promise<ApiSuccess<{ id: string }>> {
+    const verifiedActor = this.assertActor(actor);
+    const trimmedSessionId = this.assertUuid(sessionId, 'Valid sessionId UUID is required', 'sessionId');
     const ds = this.assertDb();
+    const requestId = randomUUID();
+    const scopedLibraryId = this.optionalLibraryId(libraryId);
     try {
-      const revoked = await this.writeRepository.revokeUserSession(ds.manager, trimmedUserId.toLowerCase(), trimmedSessionId);
-      if (!revoked) {
-        throw new AdminSettingsProfileNotFoundException();
-      }
-      return {
-        success: true,
-        message: 'ADMIN.PROFILE_SESSION_REVOKED',
-        data: revoked,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return await ds.transaction(async (manager) => {
+        const revoked = await this.writeRepository.revokeUserSession(manager, verifiedActor.actorId, trimmedSessionId);
+        if (!revoked) throw new AdminSettingsProfileNotFoundException();
+        await this.recordMutation(manager, {
+          libraryId: scopedLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_PROFILE_EVENTS.SESSION_REVOKED,
+          resourceType: 'user_sessions', resourceId: revoked.id, requestId,
+          newValue: { status: 'REVOKED' },
+          payload: { userId: verifiedActor.actorId, sessionId: revoked.id, libraryId: scopedLibraryId, requestId },
+        });
+        return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.SESSION_REVOKED, revoked, requestId);
+      });
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Lists recent authentication history for the authenticated admin user. */
   async listLoginHistory(userId?: string): Promise<ApiSuccess<AdminSettingsProfileLoginHistoryDomain[]>> {
-    const trimmedUserId = userId?.trim();
-    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
-      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
-    }
+    const { actorId } = this.assertActor({ actorId: userId });
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listUserLoginHistory(ds.manager, trimmedUserId.toLowerCase());
-      return {
-        success: true,
-        message: 'ADMIN.PROFILE_HISTORY_LISTED',
-        data: items,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.HISTORY_LISTED, await this.readRepository.listUserLoginHistory(ds.manager, actorId));
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 
+  /** Retrieves active SaaS subscription summary and real tenant quota usage. */
   async getSubscription(libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileSubscriptionDomain>> {
     const validLibraryId = this.assertLibraryId(libraryId);
     const ds = this.assertDb();
     try {
-      const summary = await this.readRepository.findSubscriptionSummary(ds.manager, validLibraryId);
-      return {
-        success: true,
-        message: 'ADMIN.PROFILE_SUBSCRIPTION_RETRIEVED',
-        data: summary,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.SUBSCRIPTION_RETRIEVED, await this.subscriptionRepository.findSubscriptionSummary(ds.manager, validLibraryId));
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminSettingsProfileTransactionFailedException();
+      this.mapPgError(err);
     }
   }
 }

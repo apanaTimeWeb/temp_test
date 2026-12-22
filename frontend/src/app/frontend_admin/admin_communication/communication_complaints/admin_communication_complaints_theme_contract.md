@@ -1,16 +1,8 @@
-# admin_communication_complaints — Theme Contract
+# Admin Communication Complaints — Theme Contract
 
-## Source-derived tokens
-bg-info-bg, bg-warning-bg, border-border, border-dashed, border-info, border-warning-bg, text-center, text-danger, text-info, text-primary, text-secondary, text-sm, text-warning
-
-## Responsive contract
-- Preserve the existing responsive classes and breakpoints in the local component closure.
-- Tables/data grids must retain their existing small-screen overflow or card-stack behavior; do not introduce horizontal page overflow.
-- Keep translated strings able to wrap; no fixed-width assumptions are added by this move.
-
-## Accessibility contract
-- Preserve programmatic labels, keyboard navigation, focus restoration, accessible status/error messages, and reduced-motion safeguards present in the source.
-- Color must not be the sole indicator of state.
-
-## Host theme boundary
-- Use the shared semantic design tokens already consumed by this source. Do not invent colors, raw hex values, or new token names.
+- **Tailwind Version:** v3.4 (`frontend/tailwind.config.js`).
+- **Approved Surface & Border Tokens:** `bg-page`, `bg-card`, `bg-overlay`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `bg-danger-bg`, `bg-warning-bg`, `bg-success-bg`, `bg-info-bg`, `bg-purple-bg`, `border-border`, `border-border-focus`, `border-danger`, `border-warning`, `border-success`, `border-info`, `border-purple-text`.
+- **Approved Text & Focus Tokens:** `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`, `text-danger-text`, `text-warning-text`, `text-success-text`, `text-info-text`, `text-purple-text`, `focus-visible:ring-border-focus`.
+- **Approved Typography Scale:** `text-xs`, `text-sm`, `text-base`, `text-2xl`, `text-3xl`.
+- **Documented Hex Exception:** Standalone printable complaints audit report & Excel `.xls` export (`utils/adminCommunicationComplaintsFiles.ts`) contain inline hex colors solely because detached print windows and exported `.xls` files do not load app theme CSS variables.
+- **Motion & Touch Targets:** All interactive controls maintain `min-h-11` (≥ 44px) and wrap animations/transitions with `motion-safe:`.

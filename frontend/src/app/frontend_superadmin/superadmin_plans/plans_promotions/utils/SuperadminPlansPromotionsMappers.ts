@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Map between backend promotion DTOs and frontend form/view models with strict backend contract parity.
+// FLOW: Hooks/API -> SuperadminPlansPromotionsMappers -> DTO payload or localized view record.
+
 import type {
   SuperadminPlansPromotionsCreatePayload,
   SuperadminPlansPromotionsItemDto,
@@ -12,7 +15,22 @@ function formatPercentDisplay(rawPercent: string | number | null): string {
   return `${Number(num.toFixed(2))}%`;
 }
 
-export function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto, locale: string): SuperadminBillingPromoSample {
+function clampPercentInt(raw: string | number | null): number {
+  const num = Number(raw ?? 0);
+  if (!Number.isFinite(num)) return 1;
+  return Math.min(100, Math.max(1, Math.round(num)));
+}
+
+function clampMaxUses(raw: number | null | undefined): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return 100;
+  return Math.min(1_000_000, Math.max(1, Math.round(raw)));
+}
+
+export function mapPromoDtoToView(
+  dto: SuperadminPlansPromotionsItemDto,
+  locale: string,
+  noExpiryLabel = '—',
+): SuperadminBillingPromoSample {
   const isPercent = dto.discountKind === 'PERCENT' || dto.discountKind === 'PERCENTAGE';
   const minorNum = dto.discountAmountMinor !== null ? Number(dto.discountAmountMinor) : NaN;
   const currencyCode = dto.currency ?? 'INR';
@@ -25,6 +43,11 @@ export function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto, locale:
       ? Date.parse(String(dto.expiresAt)) <= Date.now()
       : false;
 
+  const formattedExpiry =
+    dto.expiresAt && !Number.isNaN(Date.parse(dto.expiresAt))
+      ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(dto.expiresAt))
+      : noExpiryLabel;
+
   return {
     id: dto.id,
     code: dto.code,
@@ -34,7 +57,7 @@ export function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto, locale:
       : {}),
     uses: dto.usesCount ?? 0,
     maxUses: dto.maxUses ?? 0,
-    expiry: dto.expiresAt ? new Date(dto.expiresAt).toLocaleDateString('en-IN') : 'No Expiry',
+    expiry: formattedExpiry,
     status: dto.active && !isExpiredByDate ? 'Active' : 'Expired',
   };
 }
@@ -42,14 +65,14 @@ export function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto, locale:
 export function mapPromoDtoToFormValues(dto: SuperadminPlansPromotionsItemDto): SuperadminBillingPromoFormValues {
   const isPercent = dto.discountKind === 'PERCENT' || dto.discountKind === 'PERCENTAGE';
   const discount = isPercent
-    ? `${Number(Number(dto.discountPercent ?? 0).toFixed(2))}%`
+    ? `${clampPercentInt(dto.discountPercent)}%`
     : `${Math.max(1, Math.round(Number(dto.discountAmountMinor ?? 0) / 100))} flat`;
   const expiry = dto.expiresAt ? String(dto.expiresAt).slice(0, 10) : '';
   return {
     code: dto.code,
     discount,
     expiry,
-    maxUses: dto.maxUses ?? 100,
+    maxUses: clampMaxUses(dto.maxUses),
   };
 }
 
@@ -65,9 +88,9 @@ export function buildPromoTogglePayload(
     discountKind: isPercent ? 'PERCENT' : 'FIXED',
     discountAmountMinor: isPercent ? null : String(dto.discountAmountMinor ?? '100'),
     currency: isPercent ? null : (dto.currency ?? 'INR'),
-    discountPercent: isPercent ? Number(dto.discountPercent ?? 0).toFixed(4) : null,
+    discountPercent: isPercent ? clampPercentInt(dto.discountPercent) : null,
     expiresAt: dto.expiresAt ?? null,
-    maxUses: dto.maxUses ?? null,
+    maxUses: clampMaxUses(dto.maxUses),
   };
 }
 
@@ -78,19 +101,18 @@ export function buildPromoCreatePayload(
   const rawDiscount = values.discount.trim();
   const isPercent = rawDiscount.includes('%');
   const numericDiscount = Number(rawDiscount.replace(/[^0-9.]/g, '')) || 0;
-  const clampedPercent = Math.min(100, Math.max(0.0001, numericDiscount));
   const fixedMinor = Math.max(1, Math.round(numericDiscount * 100));
   const normalizedExpiry = values.expiry ? `${values.expiry}T23:59:59.000Z` : null;
 
   return {
     code: values.code.trim().toUpperCase(),
-    description: existing?.description ?? 'Managed from Superadmin Promotions console',
+    description: existing?.description ?? null,
     active: existing ? existing.active : true,
     discountKind: isPercent ? 'PERCENT' : 'FIXED',
     discountAmountMinor: isPercent ? null : String(fixedMinor),
     currency: isPercent ? null : (existing?.currency ?? 'INR'),
-    discountPercent: isPercent ? clampedPercent.toFixed(4) : null,
+    discountPercent: isPercent ? clampPercentInt(numericDiscount) : null,
     expiresAt: normalizedExpiry,
-    maxUses: Number(values.maxUses) || 100,
+    maxUses: clampMaxUses(Number(values.maxUses)),
   };
 }

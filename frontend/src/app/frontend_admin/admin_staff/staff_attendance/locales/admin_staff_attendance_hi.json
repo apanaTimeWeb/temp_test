@@ -89,5 +89,11 @@
   "PAGINATION_ROWS_PER_PAGE": "प्रति पृष्ठ पंक्तियाँ:",
   "PAGINATION_PREVIOUS": "पिछला",
   "PAGINATION_NEXT": "अगला",
-  "PAGINATION_PAGE": "पृष्ठ"
+  "PAGINATION_PAGE": "पृष्ठ",
+  "ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+  "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+  "TOAST_REGULARIZE_ERROR": "उपस्थिति नियमित करने में विफल। कृपया पुनः प्रयास करें।",
+  "TOAST_LEAVE_APPROVED": "{name} के लिए अवकाश स्वीकृत किया गया।",
+  "TOAST_LEAVE_REJECTED": "{name} के लिए अवकाश अस्वीकृत किया गया।",
+  "TOAST_LEAVE_ERROR": "अवकाश निर्णय अपडेट करने में विफल। कृपया पुनः प्रयास करें।"
 }

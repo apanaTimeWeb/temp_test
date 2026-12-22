@@ -1,5 +1,9 @@
 'use client';
+// RESPONSIBILITY: Orchestrates daily settlement views, URL-synced filters, async states, and section error boundaries.
 
+import { ManagerAccountsDailySettlementEmptyState } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/ManagerAccountsDailySettlementEmptyState';
+import { ManagerAccountsDailySettlementLoadingState } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/ManagerAccountsDailySettlementLoadingState';
+import { ManagerAccountsDailySettlementSectionErrorBoundary } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/ManagerAccountsDailySettlementSectionErrorBoundary';
 import ManagerAccountsDailySettlementConfirmModal from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementConfirmModal';
 import { ManagerAccountsDailySettlementDenominationAndHandoverModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationAndHandoverModal';
 import { createManagerAccountsDailySettlementColumns } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_table_parts/ManagerAccountsDailySettlementColumns';
@@ -7,272 +11,203 @@ import ManagerAccountsDailySettlementNativeTable from '@/app/frontend_manager/ma
 import { ManagerAccountsDailySettlementDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementDetailsModal';
 import { ManagerAccountsDailySettlementHeader } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementHeader';
 import { ManagerAccountsDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementKpis';
-import ManagerAccountsDailySettlementTimeHorizonBar, {
-  type ManagerDailySettlementTimeHorizon,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementTimeHorizonBar';
+import ManagerAccountsDailySettlementTimeHorizonBar from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementTimeHorizonBar';
 import { ManagerAccountsDailySettlementToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_views/ManagerAccountsDailySettlementToolbar';
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { useManagerAccountsDailySettlementData } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementData';
+import {
+  isWithinSettlementHorizon,
+  useManagerAccountsDailySettlementFilters,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementFilters';
 import { useManagerDailySettlementCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementFormattingHook';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementMainTypes';
-import { formatInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
-import { exportDailySettlementsCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
+import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-function toLocalDateInputValue(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 export default function ManagerAccountsDailySettlementPage({ view, id }: ManagerAccountsDailySettlementMainProps) {
-  const tManagerUi = useTranslations('manager.manager_daily_settlement.ui');
-  const formatManagerDailySettlementCurrency = useManagerDailySettlementCurrencyFormatter();
+  const tUi = useTranslations('manager.manager_daily_settlement.ui');
+  const tErrors = useTranslations('manager.manager_daily_settlement.errors');
+  const formatCurrency = useManagerDailySettlementCurrencyFormatter();
+  const filters = useManagerAccountsDailySettlementFilters();
 
-  const [settlementDate, setSettlementDate] = useState(() => toLocalDateInputValue(new Date()));
-  const [timeHorizon, setTimeHorizon] = useState<ManagerDailySettlementTimeHorizon>('today');
-
-  const effectiveDate = useMemo(() => {
-    if (timeHorizon === 'all') return '';
-    if (timeHorizon === 'yesterday') {
-      const d = new Date();
-      d.setDate(d.getDate() - 1);
-      return toLocalDateInputValue(d);
-    }
-    if (timeHorizon === 'today') return toLocalDateInputValue(new Date());
-    return settlementDate;
-  }, [timeHorizon, settlementDate]);
-
-  const { entries, kpis, confirmSettleShift, syncBalances } = useManagerAccountsDailySettlementData(effectiveDate);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [shiftFilter, setShiftFilter] = useState('all');
   const [isSyncing, setIsSyncing] = useState(false);
   const [pendingSettlementShift, setPendingSettlementShift] = useState<string | null>(null);
   const [selectedAuditEntry, setSelectedAuditEntry] = useState<Entry | null>(null);
   const [isDenominationModalOpen, setIsDenominationModalOpen] = useState(false);
   const [activeDenominationEntry, setActiveDenominationEntry] = useState<Entry | null>(null);
 
-  const dateScopeLabel = useMemo(() => {
-    switch (timeHorizon) {
-      case 'all': return 'All Dates';
-      case 'today': return 'Today';
-      case 'yesterday': return 'Yesterday';
-      case 'this_week': return 'This Week';
-      case 'this_month': return 'This Month';
-      case 'custom': return settlementDate;
-      default: return 'All Dates';
-    }
-  }, [timeHorizon, settlementDate]);
+  const data = useManagerAccountsDailySettlementData(filters.queryDate);
 
-  const handleSyncBalances = async () => {
+  const dateScopeLabel = useMemo(() => {
+    const map: Record<string, string> = {
+      all: tUi('horizon_all'), today: tUi('horizon_today'), yesterday: tUi('horizon_yesterday'),
+      this_week: tUi('horizon_this_week'), this_month: tUi('horizon_this_month'), custom: filters.settlementDate,
+    };
+    return map[filters.timeHorizon] ?? tUi('horizon_all');
+  }, [filters.timeHorizon, filters.settlementDate, tUi]);
+
+  const horizonEntries = useMemo(
+    () => data.entries.filter((e) => isWithinSettlementHorizon(e.settlementDate, filters.timeHorizon)),
+    [data.entries, filters.timeHorizon],
+  );
+
+  const filteredEntries = useMemo(() => {
+    const q = filters.debouncedSearch.trim().toLowerCase();
+    return horizonEntries.filter((e) => {
+      const matchStatus = filters.statusFilter === 'all' || e.status === filters.statusFilter;
+      const matchShift = filters.shiftFilter === 'all' || e.shift.toLowerCase().includes(filters.shiftFilter.toLowerCase());
+      const matchQ = !q || e.shift.toLowerCase().includes(q) || e.settledBy.toLowerCase().includes(q) || e.status.toLowerCase().includes(q);
+      return matchStatus && matchShift && matchQ;
+    });
+  }, [horizonEntries, filters.debouncedSearch, filters.statusFilter, filters.shiftFilter]);
+
+  const settledCount = horizonEntries.filter((e) => e.status === 'settled').length;
+  const pendingCount = horizonEntries.filter((e) => e.status === 'pending').length;
+  const varianceCount = horizonEntries.filter((e) => e.status === 'variance').length;
+  const isRangeView = filters.timeHorizon === 'this_week' || filters.timeHorizon === 'this_month';
+  const totalCash = !isRangeView && data.kpis ? data.kpis.totalCashCollected : horizonEntries.reduce((s, e) => s + e.cashCollected, 0);
+  const totalUpi = !isRangeView && data.kpis ? data.kpis.totalUpiCollected : horizonEntries.reduce((s, e) => s + e.upiCollected, 0);
+  const totalExp = !isRangeView && data.kpis ? data.kpis.totalExpenses : horizonEntries.reduce((s, e) => s + e.expenses, 0);
+  const netSurplus = !isRangeView && data.kpis ? data.kpis.netClosingBalance : horizonEntries.reduce((s, e) => s + e.closingBalance, 0);
+
+  const handleSyncBalances = useCallback(async () => {
     setIsSyncing(true);
     try {
-      await syncBalances();
-      toast.success('Shift balances and KPIs synchronized from live ledger', {
-        id: 'manager-settlement-sync-balances',
-      });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to synchronize balances', {
-        id: 'manager-settlement-sync-balances',
-      });
+      await data.syncBalances();
+      toast.success(tUi('toast_sync_success'), { id: 'manager-settlement-sync-balances' });
+    } catch {
+      toast.error(tErrors('LOAD_FAILED'), { id: 'manager-settlement-sync-balances' });
     } finally {
       setIsSyncing(false);
     }
-  };
+  }, [data, tUi, tErrors]);
 
-  const filteredEntries = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return entries.filter((e) => {
-      const matchStatus = statusFilter === 'all' || e.status.toLowerCase() === statusFilter.toLowerCase();
-      const matchShift = shiftFilter === 'all' || e.shift.toLowerCase().includes(shiftFilter.toLowerCase());
-      const matchQ =
-        !q ||
-        e.shift.toLowerCase().includes(q) ||
-        (e.settledBy && e.settledBy.toLowerCase().includes(q)) ||
-        e.status.toLowerCase().includes(q);
-      return matchStatus && matchShift && matchQ;
-    });
-  }, [entries, searchQuery, statusFilter, shiftFilter]);
-
-  const hasActiveFilters = Boolean(searchQuery.trim() !== '' || statusFilter !== 'all' || shiftFilter !== 'all');
-  const settledCount = entries.filter((e) => e.status.toLowerCase() === 'settled').length;
-  const pendingCount = entries.filter((e) => e.status.toLowerCase() === 'pending').length;
-
-  const handleRequestSettleShift = (shiftName: string) => setPendingSettlementShift(shiftName);
-
-  const handleConfirmSettleShift = async () => {
+  const handleConfirmSettleShift = useCallback(async () => {
     if (!pendingSettlementShift) return;
-    const shiftToSettle = pendingSettlementShift;
-    const settled = await confirmSettleShift(shiftToSettle);
+    const settled = await data.confirmSettleShift(pendingSettlementShift);
     if (!settled) return;
-    if (selectedAuditEntry && selectedAuditEntry.shift === shiftToSettle) {
-      setSelectedAuditEntry(settled);
-    }
+    if (selectedAuditEntry && selectedAuditEntry.shift === pendingSettlementShift) setSelectedAuditEntry(settled);
     setPendingSettlementShift(null);
-  };
-
-  const handleExportCsv = () => {
-    exportDailySettlementsCsv(filteredEntries, dateScopeLabel);
-    toast.success('Daily settlement exported to CSV successfully', { id: 'manager-settlement-export-csv' });
-  };
-
-  const totalCash = kpis?.totalCashCollected ?? entries.reduce((s, e) => s + e.cashCollected, 0);
-  const totalUpi = kpis?.totalUpiCollected ?? entries.reduce((s, e) => s + e.upiCollected, 0);
-  const totalExp = kpis?.totalExpenses ?? entries.reduce((s, e) => s + e.expenses, 0);
-  const netSurplus = kpis?.netClosingBalance ?? (totalCash + totalUpi - totalExp);
+  }, [pendingSettlementShift, data, selectedAuditEntry]);
 
   const colDefs = useMemo(
     () =>
       createManagerAccountsDailySettlementColumns({
         labels: {
-          shift: tManagerUi('shift'),
-          opening: tManagerUi('opening_inr'),
-          cash: tManagerUi('cash_inr'),
-          upi: tManagerUi('upi_inr'),
-          expenses: tManagerUi('expenses_inr'),
-          closing: tManagerUi('closing_inr'),
-          settledBy: tManagerUi('settled_by'),
-          status: tManagerUi('status'),
-          completed: tManagerUi('completed'),
-          pending: tManagerUi('pending'),
-          action: tManagerUi('action'),
+          shift: tUi('shift'), opening: tUi('opening_inr'), cash: tUi('cash_inr'), upi: tUi('upi_inr'),
+          expenses: tUi('expenses_inr'), closing: tUi('closing_inr'), settledBy: tUi('settled_by'),
+          status: tUi('status'), completed: tUi('completed'), pending: tUi('pending'), variance: tUi('status_variance'),
+          action: tUi('action'), settleShift: tUi('settle_shift'), verified: tUi('verified'),
+          settleShiftTitle: (shift) => tUi('settle_shift_title', { shift }),
+          viewAuditTitle: (shift) => tUi('view_audit_details_title', { shift }),
+          viewAuditAria: (shift) => tUi('view_audit_details', { shift }),
         },
-        formatCurrency: formatManagerDailySettlementCurrency,
-        onSettleShift: handleRequestSettleShift,
+        formatCurrency,
+        onSettleShift: (shiftName) => setPendingSettlementShift(shiftName),
         onViewDetails: (entry) => setSelectedAuditEntry(entry),
       }),
-    [tManagerUi, formatManagerDailySettlementCurrency]
+    [tUi, formatCurrency],
   );
 
+  if (data.isLoading && data.entries.length === 0) {
+    return <div data-route-view={view} data-route-id={id}><ManagerAccountsDailySettlementLoadingState /></div>;
+  }
+
   return (
-    <div className="space-y-6" data-route-view={view} data-route-id={id}>
+    <div className="space-y-6 min-w-0" data-route-view={view} data-route-id={id}>
       <ManagerAccountsDailySettlementHeader
-        title={tManagerUi('daily_settlement')}
-        subtitle={tManagerUi('shift_wise_cash_upi_reconciliation')}
-        filteredCount={filteredEntries.length}
-        dateScopeLabel={dateScopeLabel}
-        isSyncing={isSyncing}
-        onSyncBalances={handleSyncBalances}
-        onExportCsv={handleExportCsv}
-        onOpenDenomination={() => {
-          setActiveDenominationEntry(filteredEntries[0] || entries[0] || null);
-          setIsDenominationModalOpen(true);
-        }}
+        title={tUi('daily_settlement')} subtitle={tUi('shift_wise_cash_upi_reconciliation')}
+        filteredCount={filteredEntries.length} dateScopeLabel={dateScopeLabel}
+        isSyncing={isSyncing} isExporting={data.isExporting}
+        onSyncBalances={() => { void handleSyncBalances(); }}
+        onExportCsv={() => { void data.exportServerCsv(); }}
+        onOpenDenomination={() => { setActiveDenominationEntry(filteredEntries[0] || horizonEntries[0] || null); setIsDenominationModalOpen(true); }}
       />
 
       <ManagerAccountsDailySettlementTimeHorizonBar
-        timeHorizon={timeHorizon}
-        onChangeTimeHorizon={setTimeHorizon}
-        settlementDate={settlementDate}
-        onSettlementDateChange={setSettlementDate}
-        sampleDateLabel={tManagerUi('sample_settlement_date')}
+        timeHorizon={filters.timeHorizon} onChangeTimeHorizon={filters.setTimeHorizon}
+        settlementDate={filters.settlementDate} onSettlementDateChange={filters.setSettlementDate}
+        sampleDateLabel={tUi('sample_settlement_date')}
       />
 
-      <ManagerAccountsDailySettlementKpis
-        totalCash={totalCash}
-        totalUpi={totalUpi}
-        totalExp={totalExp}
-        netSurplus={netSurplus}
-        dateScopeLabel={dateScopeLabel}
-        formatCurrency={formatManagerDailySettlementCurrency}
-        labels={{
-          cashCollected: tManagerUi('cash_collected'),
-          upiCollected: tManagerUi('upi_collected'),
-          expenses: tManagerUi('expenses'),
-          net: tManagerUi('net'),
-        }}
-      />
-
-      <div className="fin-card p-4 sm:p-5 space-y-4 rounded-2xl border border-border bg-card shadow-sm">
-        <ManagerAccountsDailySettlementToolbar
-          filteredCount={filteredEntries.length}
-          totalCount={entries.length}
-          dateScopeLabel={dateScopeLabel}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-          shiftFilter={shiftFilter}
-          setShiftFilter={setShiftFilter}
-          hasActiveFilters={hasActiveFilters}
-          onResetFilters={() => {
-            setSearchQuery('');
-            setStatusFilter('all');
-            setShiftFilter('all');
-          }}
-          onExportCsv={handleExportCsv}
-          counts={{ all: entries.length, settled: settledCount, pending: pendingCount }}
+      <ManagerAccountsDailySettlementSectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('KPI_SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        {data.isKpisError ? (
+          <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning-text">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+              <span>{data.kpisError || tErrors('KPI_LOAD_FAILED')}</span>
+            </div>
+            <button type="button" onClick={() => { void handleSyncBalances(); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-card px-3 py-1 font-semibold text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <RotateCcw size={18} strokeWidth={2} aria-hidden="true" /><span>{tErrors('RETRY')}</span>
+            </button>
+          </div>
+        ) : null}
+        <ManagerAccountsDailySettlementKpis
+          totalCash={totalCash} totalUpi={totalUpi} totalExp={totalExp} netSurplus={netSurplus}
+          dateScopeLabel={dateScopeLabel} formatCurrency={formatCurrency}
+          pendingCount={!isRangeView && data.kpis != null ? data.kpis.pendingCount : pendingCount}
+          settledCount={!isRangeView && data.kpis != null ? data.kpis.settledCount : settledCount}
+          activeStatusFilter={filters.statusFilter} onSelectStatusFilter={filters.setStatusFilter}
+          labels={{ cashCollected: tUi('cash_collected'), upiCollected: tUi('upi_collected'), expenses: tUi('expenses'), net: tUi('net') }}
         />
+      </ManagerAccountsDailySettlementSectionErrorBoundary>
 
-        {filteredEntries.length === 0 ? (
-          <div className="fin-empty-state py-12 text-center space-y-2">
-            <div className="text-3xl" aria-hidden="true">📋</div>
-            <p className="font-semibold text-text-primary text-sm">
-              {searchQuery ? 'No settlement entries matching your search query.' : `No settlement entries recorded for ${dateScopeLabel}.`}
-            </p>
-            {(hasActiveFilters || timeHorizon !== 'all') && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setStatusFilter('all');
-                  setShiftFilter('all');
-                  setTimeHorizon('all');
-                }}
-                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
-              >
-                Reset All Filters
+      <ManagerAccountsDailySettlementSectionErrorBoundary sectionName="table" fallbackTitle={tErrors('TABLE_SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
+        <div className="p-4 sm:p-5 space-y-4 rounded-2xl border border-border bg-card shadow-card">
+          <ManagerAccountsDailySettlementToolbar
+            filteredCount={filteredEntries.length} totalCount={horizonEntries.length} dateScopeLabel={dateScopeLabel}
+            searchQuery={filters.searchQuery} setSearchQuery={filters.setSearchQuery}
+            statusFilter={filters.statusFilter} setStatusFilter={filters.setStatusFilter}
+            shiftFilter={filters.shiftFilter} setShiftFilter={filters.setShiftFilter}
+            hasActiveFilters={filters.hasActiveFilters} onResetFilters={filters.resetFilters}
+            onExportCsv={() => { void data.exportServerCsv(); }} isExporting={data.isExporting}
+            counts={{ all: horizonEntries.length, settled: settledCount, pending: pendingCount, variance: varianceCount }}
+          />
+          {data.isError ? (
+            <div role="alert" className="flex flex-col items-center justify-center gap-3 rounded-xl border border-danger bg-danger-bg p-8 text-center">
+              <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
+              <p className="text-sm font-semibold text-danger-text">{data.error || tErrors('LOAD_FAILED')}</p>
+              <button type="button" onClick={() => { void handleSyncBalances(); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+                <RotateCcw size={18} strokeWidth={2} aria-hidden="true" /><span>{tErrors('RETRY')}</span>
               </button>
-            )}
-          </div>
-        ) : (
-          <div className="mgr-table-wrapper">
-            <ManagerAccountsDailySettlementNativeTable
-              getRowKey={(row) => String(row.id)}
-              rows={filteredEntries}
-              columns={colDefs}
-              labels={{ previous: tManagerUi('previous_page'), next: tManagerUi('next_page') }}
+            </div>
+          ) : filteredEntries.length === 0 ? (
+            <ManagerAccountsDailySettlementEmptyState
+              title={filters.debouncedSearch.trim() ? tUi('empty_search_title') : tUi('empty_date_title', { scope: dateScopeLabel })}
+              subtitle={tUi('empty_subtext')}
+              resetLabel={filters.hasActiveFilters || filters.timeHorizon !== 'all' ? tUi('reset_all_filters') : undefined}
+              onReset={filters.hasActiveFilters || filters.timeHorizon !== 'all' ? () => { filters.resetFilters(); filters.setTimeHorizon('all'); } : undefined}
             />
-          </div>
-        )}
-      </div>
+          ) : (
+            <ManagerAccountsDailySettlementNativeTable
+              getRowKey={(row) => String(row.id)} rows={filteredEntries} columns={colDefs}
+              labels={{
+                previous: tUi('previous_page'), next: tUi('next_page'), rowsPerPage: tUi('rows_per_page'),
+                range: (start, end, total) => tUi('showing_results', { start, end, total }),
+                pageOf: (current, total) => tUi('page_of', { current, total }),
+                sortBy: (column, direction) => tUi('sort_by_aria', { column, direction }),
+                ascending: tUi('sort_ascending'), descending: tUi('sort_descending'), unsorted: tUi('sort_unsorted'),
+              }}
+            />
+          )}
+        </div>
+      </ManagerAccountsDailySettlementSectionErrorBoundary>
 
-      <ManagerAccountsDailySettlementConfirmModal
-        isOpen={Boolean(pendingSettlementShift)}
-        shiftName={pendingSettlementShift}
-        onConfirm={handleConfirmSettleShift}
-        onCancel={() => setPendingSettlementShift(null)}
-      />
-
-      <ManagerAccountsDailySettlementDetailsModal
-        isOpen={Boolean(selectedAuditEntry)}
-        entry={selectedAuditEntry}
-        dateScopeLabel={dateScopeLabel}
-        formatCurrency={formatManagerDailySettlementCurrency}
-        onClose={() => setSelectedAuditEntry(null)}
-        onSettleShift={handleRequestSettleShift}
-      />
-
+      <ManagerAccountsDailySettlementConfirmModal isOpen={Boolean(pendingSettlementShift)} shiftName={pendingSettlementShift} isSubmitting={data.isSettling} onConfirm={() => { void handleConfirmSettleShift(); }} onCancel={() => { if (!data.isSettling) setPendingSettlementShift(null); }} />
+      <ManagerAccountsDailySettlementDetailsModal isOpen={Boolean(selectedAuditEntry)} entry={selectedAuditEntry} dateScopeLabel={dateScopeLabel} formatCurrency={formatCurrency} onClose={() => setSelectedAuditEntry(null)} onSettleShift={(shiftName) => setPendingSettlementShift(shiftName)} />
       <ManagerAccountsDailySettlementDenominationAndHandoverModal
-        isOpen={isDenominationModalOpen}
-        entry={activeDenominationEntry}
-        formatCurrency={formatManagerDailySettlementCurrency}
-        onClose={() => setIsDenominationModalOpen(false)}
-        onConfirmSettlement={async ({ handoverToOwner, ownerName }) => {
-          const targetShift = activeDenominationEntry?.shift || 'Morning';
-          const settled = await confirmSettleShift(targetShift, {
+        isOpen={isDenominationModalOpen} entry={activeDenominationEntry} branchLabel={data.branchLabel} defaultManagerName={data.sessionManagerName}
+        formatCurrency={formatCurrency} onClose={() => setIsDenominationModalOpen(false)}
+        onConfirmSettlement={async ({ handoverToOwner, ownerName, managerName, bankReferenceNumber, managerNotes }) => {
+          const targetShift = activeDenominationEntry?.shift;
+          if (!targetShift) { toast.error(tUi('denom_no_entry_warning'), { id: 'manager-settlement-missing-shift' }); return false; }
+          const settled = await data.confirmSettleShift(targetShift, {
             actualHandoverCashMinor: Math.max(0, Math.round(handoverToOwner * 100)),
-            managerName: ownerName,
+            managerName: managerName || ownerName, bankReferenceNumber, managerNotes,
           });
-          if (!settled) return;
-          toast.success(`Handover of ${formatInrRupees(handoverToOwner)} to ${ownerName} confirmed!`, {
-            id: 'manager-settlement-handover-modal-confirm',
-          });
-          setIsDenominationModalOpen(false);
+          return Boolean(settled);
         }}
       />
     </div>

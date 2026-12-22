@@ -63,6 +63,13 @@ export interface BillingReportTableRecord {
 }
 
 export interface BillingReportsOverviewData {
+  mrrInr?: number;
+  arrInr?: number;
+  paidMinor?: string;
+  totalMinor?: string;
+  currency?: string;
+  collectionEfficiencyPercent?: number;
+  generatedAt?: string;
   kpis: BillingReportsKpiData;
   revenueTrend: BillingRevenueTrendPoint[];
   items: BillingReportTableRecord[];

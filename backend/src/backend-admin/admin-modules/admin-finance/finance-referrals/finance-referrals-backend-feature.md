@@ -1,216 +1,138 @@
 ---
 feature: "admin-finance-referrals"
 owner_role: "admin"
-module_version: "1.0.0"
+module_version: "1.2.0"
 api_contract_source: "finance-referrals-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-20"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
-portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
+documentation_status: "UPDATED_AFTER_UNIT15_AUDIT"
+portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 ---
 
 # Admin finance-referrals Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/admin/finance/referrals`: `POST /api/v1/admin/finance/referrals`, `POST /api/v1/admin/finance/referrals/:id/vouchers`, `GET /api/v1/admin/finance/referrals`
-- **In-Scope**: Business services `AdminFinanceReferralsService` and repositories `AdminFinanceReferralsRepository`; owned tables `admin_referral_payout_vouchers`, `admin_referrals`.
-- **In-Scope**: Permission codes none.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/admin-core concerns; sibling sub-modules `finance-auto-suspend`, `finance-payments`, `finance-refunds`, `finance-security-deposits` are never imported (events only, Rule 0A.2).
+- **In-Scope**: 3 HTTP routes under `/api/v1/admin/finance/referrals`: `GET /`, `POST /`, `POST /:id/vouchers`.
+- **Owned Tables**: `public.admin_referrals` and `public.admin_referral_payout_vouchers` (migration `1796500000011`).
+- **Authorized Same-DB Targets**: `public.libraries` (tz), `public.admin_members` (ownership + read join), `public.branches` (read join), `public.ledger_entries` (balanced double-entry postings), `public.audit_logs`, `public.outbox_events`.
+- **Non-Scope / Delegated**: Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), durable idempotency store, global exception filter, outbox relay; sibling submodules never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
-| Directory / File | Type | Responsibility |
-|---|---|---|
-| `finance-referrals.module.ts` | module | Autonomous NestJS sub-module definition for finance-referrals. |
-| `referrals-constants/admin-finance-referrals.constants.ts` | constants | Constants and error codes for finance referrals. |
-| `referrals-controllers/admin-finance-referrals-command.controller.ts` | controller | Query & command controllers for finance referrals (Rule 48). |
-| `referrals-controllers/admin-finance-referrals-query.controller.ts` | controller | Query & command controllers for finance referrals (Rule 48). |
-| `referrals-domain/admin-finance-referrals.domain.ts` | domain | Pure domain models for referrals and payout vouchers (Rule 89). |
-| `referrals-dto/admin-finance-referrals.dto.ts` | dto | Request DTOs for referrals and payout vouchers (Rule 37, Rule 116). |
-| `referrals-exceptions/admin-finance-referrals.exceptions.ts` | exception | Typed exceptions for finance referrals. |
-| `referrals-mappers/admin-finance-referrals-rag.mapper.ts` | mapper | AI/RAG structured projection mapper for admin-finance-referrals (Rule 117). |
-| `referrals-mappers/admin-finance-referrals.mapper.ts` | mapper | Pure domain-persistence mapper for admin-finance-referrals (Rule 89). |
-| `referrals-repositories/admin-finance-referrals-payout-voucher.entity.ts` | entity | TENANT_DB entity for referral payout vouchers. |
-| `referrals-repositories/admin-finance-referrals-referral.entity.ts` | entity | TENANT_DB entity for member referral bonuses. |
-| `referrals-repositories/admin-finance-referrals.repository.ts` | repository | Repository for TENANT_DB admin_referrals & admin_referral_vouchers (Rule 7). |
-| `referrals-services/admin-finance-referrals.service.ts` | service | Service orchestrating referral bonus tracking & voucher issuance. |
+- `finance-referrals.module.ts`
+- `contracts/core-contracts.stub.ts` & `contracts/required-core-contracts.json` (7/7 host slots)
+- `referrals-constants/admin-finance-referrals.constants.ts`
+- `referrals-controllers/admin-finance-referrals-{command,query}.controller.ts`
+- `referrals-domain/admin-finance-referrals.domain.ts`
+- `referrals-dto/admin-finance-referrals.dto.ts`
+- `referrals-exceptions/admin-finance-referrals.exceptions.ts`
+- `referrals-locales/{en,hi}/admin-finance-referrals-{errors,messages}.json` (English + Roman Hinglish)
+- `referrals-mappers/admin-finance-referrals.mapper.ts`
+- `referrals-mappers/admin-finance-referrals-rag.mapper.ts`
+- `referrals-migrations/1796500000011-AdminFinanceReferrals-CreateTables.ts` (applied, untouched per Rule 24)
+- `referrals-repositories/admin-finance-referrals-{referral,payout-voucher}.entity.ts`
+- `referrals-repositories/admin-finance-referrals-{read,write}.repository.ts`
+- `referrals-repositories/admin-finance-referrals.repository.ts`
+- `referrals-services/admin-finance-referrals.service.ts`
+- `referrals-types/admin-finance-referrals.types.ts`
+- `referrals-tests/{fixtures,harness,unit}/*`
 
-Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **1** files.
+Non-test, non-migration TypeScript source files: **16** (Rule 0I target `5–20`).
 
 ## 3. Controller & Endpoint Inventory
-| Controller | Method | Path | Purpose | Auth Guards | Roles |
-|---|---|---|---|---|---|
-| `AdminFinanceReferralsCommandController.createReferral` | POST | `/api/v1/admin/finance/referrals` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminFinanceReferralsCommandController.issueVoucher` | POST | `/api/v1/admin/finance/referrals/:id/vouchers` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
-| `AdminFinanceReferralsQueryController.listReferrals` | GET | `/api/v1/admin/finance/referrals` | — | JwtAuthGuard, RolesGuard | AdminRole.ADMIN, AdminRole.LIBRARY_OWNER |
+See `finance-referrals-backend-contract.md` for all 3 routes, headers, guards, and status codes.
 
 ## 4. Frozen API Contract
-### Request Shapes
-| Endpoint | Validated input (from DTO schemas imported by the handling service) | Idempotency |
-|---|---|---|
-| `POST /api/v1/admin/finance/referrals` | body: AdminFinanceReferralCreateDto(); AdminFinanceReferralVoucherCreateDto(); AdminFinanceReferralsListQueryDto() | `Idempotency-Key`/`X-Idempotency-Key` header read |
-| `POST /api/v1/admin/finance/referrals/:id/vouchers` | body: AdminFinanceReferralCreateDto(); AdminFinanceReferralVoucherCreateDto(); AdminFinanceReferralsListQueryDto() | — |
-| `GET /api/v1/admin/finance/referrals` | query: AdminFinanceReferralCreateDto(); AdminFinanceReferralVoucherCreateDto(); AdminFinanceReferralsListQueryDto() | — |
-
-### Response Shapes
-Response bodies are produced by mapper classes `admin-finance-referrals-rag.mapper.ts`, `admin-finance-referrals.mapper.ts`; no standalone response DTO interface was detected.
+See `finance-referrals-backend-contract.md`.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-- Frontend feature documentation (`[role]_[submodule]_features.md`) is **OUTSIDE_SUPPLIED_SCOPE** for this backend folder, so field-by-field UI parity is NOT_VERIFIED here.
-- Fields the backend currently returns (from response DTO/mapper source): see mapper files above.
-- Filter/search/pagination inputs accepted by query routes: `GET /api/v1/admin/finance/referrals` (accept @Query parameters validated in the service).
+Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/finance_referrals/`:
+- `url_config.ts` & `admin_finance_referrals.api.ts`: exact match on `GET /api/v1/admin/finance/referrals` and `POST /api/v1/admin/finance/referrals/:id/vouchers` (all query params & response fields match).
 
 ## 6. Query & Mutation Flow / Key Sequences
-**POST /api/v1/admin/finance/referrals**
-1. AdminFinanceReferralsCommandController.createReferral runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminFinanceReferralsService.createReferral().
-3. AdminFinanceReferralsRepository reads/writes `admin_referrals`, `ledger_entries`, `admin_referral_payout_vouchers`.
-
-**POST /api/v1/admin/finance/referrals/:id/vouchers**
-1. AdminFinanceReferralsCommandController.issueVoucher runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminFinanceReferralsService.issueVoucher().
-3. AdminFinanceReferralsRepository reads/writes `admin_referrals`, `ledger_entries`, `admin_referral_payout_vouchers`.
-
-**GET /api/v1/admin/finance/referrals**
-1. AdminFinanceReferralsQueryController.listReferrals runs guards (JwtAuthGuard, RolesGuard) and resolves the verified actor.
-2. delegates to AdminFinanceReferralsService.listReferrals().
-3. AdminFinanceReferralsRepository reads/writes `admin_referrals`, `ledger_entries`, `admin_referral_payout_vouchers`.
+- `GET /`: strict calendar `dateFrom`/`dateTo` (`dateFrom <= dateTo`) → tenant-tz CTE (`libraries.timezone`, bound `$2::text` default `ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE`) + `ESCAPE '\\'` + `, ar.id DESC` / `, v.id DESC` → `ApiSuccess` + `PaginationMeta` (or PII-redacted RAG).
+- `POST /`: verified JWT `actorId` (`401`) → tx → member ownership (`404`) → insert referral → balanced `ledger_entries` journal → `audit_logs` + `outbox_events` (`FINANCE.REFERRAL.CREATED` v1).
+- `POST /:id/vouchers`: verified JWT `actorId` (`401`, ignores spoofed `dto.authorizedBy`) → tx → guarded debit (`404` missing vs `409` insufficient balance) → insert voucher (`::public.admin_referral_payout_vouchers_mode_enum`) → balanced `ledger_entries` journal → `audit_logs` + `outbox_events` (`FINANCE.REFERRAL.VOUCHER_ISSUED` v1).
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-No permission constants declared.
-
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
-- Tenant scope: platform-scoped (admin) data; any `libraryId` input must be validated by the service/repository, never trusted from the client for authorization.
+- Guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- `@AdminTenantId()` / `@AdminTenantScope()` / `resolveAuthorizedBranchId` enforce tenant & branch boundaries.
 
 ## 8. Data and State Architecture
-- **DB Entities**: `AdminFinanceReferralsPayoutVoucherEntity` → `admin_referral_payout_vouchers`, `AdminFinanceReferralsReferralEntity` → `admin_referrals`.
-- **Tables referenced by repository SQL**: `admin_referrals`, `ledger_entries`, `admin_referral_payout_vouchers`.
-- **Migrations**: none.
-- **Soft-Delete Policy**: 1/1 repositories reference `deleted_at` (Rule 29).
+- `public.admin_referrals`: non-negative `CHECK` constraint `CHK_adm_refr_bal_nonneg`.
+- `public.admin_referral_payout_vouchers`: positive `CHECK` constraint `CHK_adm_ref_vch_amt_pos`, FK `FK_adm_ref_vch_referral_id`, live enum `admin_referral_payout_vouchers_mode_enum`.
 
 ## 9. Repository Layer & Query Methods
-| Repository | Tables | Public methods | FOR UPDATE | In-memory fallback Map |
-|---|---|---|---|---|
-| `AdminFinanceReferralsRepository` | `admin_referrals`, `ledger_entries`, `admin_referral_payout_vouchers` | `listByLibraryId`, `createReferral`, `issueVoucher` | no | no |
+- `read.repository.ts`: `queryReferralsList`, `memberExistsForReferralBranch`, `findReferralBalance`.
+- `write.repository.ts`: `insertReferralAndLedger`, `debitAndIssueVoucher`, `insertReferralAuditLog`, `insertReferralOutboxEvent`.
+- `repository.ts`: thin Injectable facade.
 
 ## 10. Caching Strategy & Redis Key Registry
-- No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
+- Not applicable (no Redis/cache layer in submodule).
 
 ## 11. Event Emitter & Consumer Registry
-- Emits no domain events (no `*EVENTS` constant with entries).
-
-- Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
+- `FINANCE.REFERRAL.CREATED` (v1)
+- `FINANCE.REFERRAL.VOUCHER_ISSUED` (v1)
+- Host registry sync verified: `FINANCE.REFERRAL.CREATED` and `FINANCE.REFERRAL.VOUCHER_ISSUED` are registered in `backend/src/core/event-registry.constants.ts` (lines 225–226).
 
 ## 12. Background Jobs & Distributed Queue Tasks
-- No BullMQ queue, @Cron job or DLQ is defined in this sub-module (source scan); Rules 23/42/61 are NOT_APPLICABLE here.
+- Not applicable (no BullMQ queue or cron job in submodule).
 
 ## 13. Concurrency, Locks & Idempotency Rules
-- Pessimistic locks: none (no FOR UPDATE in repositories).
-- Idempotency-handling services: none.
-- Mutating routes: `POST /api/v1/admin/finance/referrals [idem]`, `POST /api/v1/admin/finance/referrals/:id/vouchers [no idem header read]`.
+- Atomic guarded `UPDATE ... WHERE balance_minor >= $3::bigint` prevents overdraft race conditions.
+- `IdempotencyInterceptor` (`required: true`) on both `POST` mutations, backed by durable PostgreSQL `public.idempotency_keys` (12 columns verified live; SHA-256 fingerprint + `409` mismatch).
 
 ## 14. Error & Exception Registry
-| Exception | Error code |
-|---|---|
-| `AdminFinanceReferralsValidationException` | `ADMIN.FINANCE_REFERRALS.NOT_FOUND` |
-| `AdminFinanceReferralsValidationException` | `ADMIN.FINANCE_REFERRALS.CONFLICT` |
-| `AdminFinanceReferralsValidationException` | `ADMIN.FINANCE_REFERRALS.DATABASE_UNAVAILABLE` |
-| `AdminFinanceReferralsValidationException` | `ADMIN.FINANCE_REFERRALS.TRANSACTION_FAILED` |
+- `ADMIN.FINANCE_REFERRALS.UNAUTHORIZED` (`401`)
+- `VALIDATION.DTO.FAILED` (`400`, with optional `validationErrors`)
+- `ADMIN.FINANCE_REFERRALS.NOT_FOUND` (`404`)
+- `ADMIN.FINANCE_REFERRALS.CONFLICT` (`409`)
+- `ADMIN.FINANCE_REFERRALS.DATABASE_UNAVAILABLE` (`503`)
+- `ADMIN.FINANCE_REFERRALS.TRANSACTION_FAILED` (`500`, safe public message)
 
 ## 15. Security, PII & Audit Logging Requirements
-- Audit logging: no audit port dependency detected; mutations here are not audit-logged by this sub-module itself.
-- PII: never log request bodies containing phone/email/financial identifiers (Rule 35).
+- `public.audit_logs` records summary only (no phone/names list).
+- RAG mapper redacts `referrerPhone`, `referrerEmail`, `referrerCode`, `referredMemberNames`, `phone`, `email`, and secrets.
 
 ## 16. Approved External & Infrastructure Dependencies
-- **External packages imported**: `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `class-transformer`, `class-validator`, `node:crypto`, `typeorm`.
-- **Core contracts imported**: `@/backend-admin/admin-core/admin-decorators/admin-roles.decorator`, `@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator`, `@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard`, `@/backend-admin/admin-core/admin-guards/admin-roles.guard`, `@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor`, `@/backend-admin/admin-core/admin-utils/normalize-pg-rows`, `@/core/dto/pagination-query.dto`, `@/core/entities/base-branch-scoped.entity`, `@/core/types/api-response.types`, `@/core/utils/pagination.utils`.
-- **Declared host contracts**: none.
-- **Sibling Sub-Module Dependencies**: NONE (Rule 0A.2).
+- 7/7 host slots declared in `contracts/required-core-contracts.json`.
+- Sibling submodule imports: **0** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
-- Every non-spec file starts with `// RESPONSIBILITY:` then `// FLOW:` (Rules 76/79); see Section 2 for the per-file responsibility text.
-- Architecture exceptions: none recorded.
+- Every non-spec TS file carries `// RESPONSIBILITY:` and `// FLOW:` headers (Rules 76/79).
+- All source files stay under Rule 75 line limits (`repository.ts` 280L → split cleanly).
 
-## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-- **ADR-001**: Request validation uses zod schemas inside services/DTO files instead of class-validator decorators; class-validator/class-transformer are not installed in `backend/package.json` (status OUTSIDE_SUPPLIED_SCOPE for the package registry, Rule 0G-A).
-- **Known Contract Gaps** (from the checklist below):
-  - Rule 103 — Idempotency-Key handled on mutating routes: PARTIALLY_COMPLIANT — Mutating routes without idempotency handling in controller block: POST /api/v1/admin/finance/referrals/:id/vouchers (PUT replace may be naturally idempotent — owner decision).
-  - Rule 12/116 — Swagger @ApiTags + @ApiOperation on all routes: NON_COMPLIANT — Checked via decorator presence per controller/route.
-  - Rule 76/79 — Every non-spec file starts with RESPONSIBILITY + FLOW: NON_COMPLIANT — 1 files lack the two-line header.
-  - Rule 3/98 — DTO validation library: PARTIALLY_COMPLIANT — DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE).
+## 18. ADR & Known Contract Gaps
+- `⚠️` Live `admin_referral_payout_vouchers.mode` is PG enum vs migration `varchar(24)` (applied migration `1796500000011` untouched per Rule 24).
+- `⚠️` Host follow-ups: global filter forwarding, BullMQ relay (`REDIS_ENABLED=false`), CI scanners.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Evidence is a static source scan run on 2026-12-10; items that cannot be proven this way are NOT_VERIFIED, never COMPLIANT.
-
-| Rule | Check | Status | Evidence |
-|---|---|---|---|
-| 0A.2 | Universal 4-tier hierarchy (backend-admin/admin-modules/admin-finance/finance-referrals/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: finance-auto-suspend, finance-payments, finance-refunds, finance-security-deposits) | COMPLIANT | 0 sibling-path imports found by static scan. |
-| 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
-| 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
-| 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | COMPLIANT | 18 non-spec .ts files (target 5-20; >25 is a mega-module). |
-| 7 | No SQL inside services | COMPLIANT | 0 services contain SQL keywords. |
-| 89 | Services do not import ORM entities | COMPLIANT | 0 service files import *.entity. |
-| 9 | No raw numeric HTTP status codes | COMPLIANT | 0 files use numeric status literals in @HttpCode/status(). |
-| 13 | No process.env in feature code | COMPLIANT | 0 files. |
-| 14 | No console.* logging | COMPLIANT | 0 files. |
-| 18/69/70 | No require/any/@ts-ignore | COMPLIANT | 0 files with any, 0 with ts-ignore. |
-| 24 | No inline CREATE TABLE IF NOT EXISTS in repositories | COMPLIANT | 0 repositories contain inline DDL. |
-| 29 | Soft-delete filter referenced in repositories | COMPLIANT | 1/1 repositories reference deleted_at (tables without that column are not distinguishable by this scan). |
-| 41 | Pessimistic locking where concurrent mutation exists | NOT_VERIFIED | No FOR UPDATE found; need concurrency analysis per mutation. |
-| 48 | Command and query endpoints in separate controllers | COMPLIANT | No controller mixes GET and mutation routes. |
-| 83 | RBAC enforced at controller layer (guards + @Roles) | COMPLIANT | 2/2 controllers carry @UseGuards + @Roles. |
-| 103 | Idempotency-Key handled on mutating routes | PARTIALLY_COMPLIANT | Mutating routes without idempotency handling in controller block: POST /api/v1/admin/finance/referrals/:id/vouchers (PUT replace may be naturally idempotent — owner decision). |
-| 117 | RAG projection for query routes | COMPLIANT | rag mapper present: true; GET routes with rag/format handling: 2/1. |
-| 12/116 | Swagger @ApiTags + @ApiOperation on all routes | NON_COMPLIANT | Checked via decorator presence per controller/route. |
-| 76/79 | Every non-spec file starts with RESPONSIBILITY + FLOW | NON_COMPLIANT | 1 files lack the two-line header. |
-| 80 | JSDoc on all service/repository methods | COMPLIANT | 0/3 single-line-signature methods have no preceding JSDoc block (static scan). |
-| 62 | Explicit return types on service/repository methods | COMPLIANT | 0/3 detected single-line signatures lack a return type. |
-| 88 | Import order (7 groups, type-only last) | COMPLIANT | 0 files out of order. |
-| 11/101 | Real unit tests present (not only scaffolds) | COMPLIANT | 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY. |
-| 20/Gate 9 | Standard 8-state mock scenario catalog | COMPLIANT | Fixture files: `admin-finance-referrals-8states.fixture.ts`, `admin-finance-referrals-mock-scenarios.ts`. |
-| 20/Gate 8 | Standalone harness present | COMPLIANT | Harness files: `admin-finance-referrals.harness.ts`, `finance-referrals.seed.ts`. |
-| 19 | Documentation trio present | COMPLIANT | finance-referrals-backend-feature.md, finance-referrals-backend-forbidden.md, finance-referrals-backend-contract.md in the sub-module root. |
-| 0A.2/Gate 10 | contracts/ stub + manifest within budget (<=7) | COMPLIANT | 0 contracts declared. |
-| 60/66 | Table names plural snake_case | COMPLIANT | Tables: `admin_referral_payout_vouchers`, `admin_referrals`. |
-| 23 | Background work uses BullMQ | NOT_APPLICABLE | No queue/cron usage in this sub-module. |
-| 0G | Tenant isolation negative tests | NOT_VERIFIED | Cross-tenant negative tests are not asserted by this documentation scan. |
-| 82A | Frontend UI data contract parity | NOT_VERIFIED | Frontend [role]_[submodule]_features.md is outside the supplied scope. |
-| 85/87 | Nesting <=2 and 20-line soft ceiling | NOT_VERIFIED | Not measured by this documentation scan. |
-| 86 | Verb-contract method naming | NOT_VERIFIED | Service entry points are named none; mapping to the verb table not verified. |
-| 92 | Orderby/where allowlists | NOT_VERIFIED | Not measured by this documentation scan. |
-| 3/98 | DTO validation library | PARTIALLY_COMPLIANT | DTO validation uses zod schemas (0 DTO files with z.object); class-validator is not in backend/package.json (Rule 0G-A registry: OUTSIDE_SUPPLIED_SCOPE). |
+## 19. Rule Compliance Checklist
+- Rule 0A.2 (isolation & no sibling imports): PASS
+- Rule 0I (16 non-test non-migration TS files, target 5–20): PASS
+- Rule 7 / 75 / 89 (split repo <=200L, real mappers): PASS
+- Rule 29 (soft-delete filtering): PASS
+- Rule 48 (command/query controller split): PASS
+- Rule 49 / 50 (`audit_logs` + Rule 50 `outbox_events`): PASS
+- Rule 71 / 124 (tenant-timezone `TENANT_TZ_CTE` date filter): PASS
+- Rule 82A (read-only FE parity 1:1): PASS
+- Rule 83 (RBAC + verified JWT `actorId` `401` + `authorizedBy` spoofing blocked): PASS
+- Rule 103 (`Idempotency-Key` `required: true` on both mutations; durable PG `public.idempotency_keys`): PASS
+- Rule 109 (balanced `BigInt` double-entry `ledger_entries`): PASS
+- Rule 117 (RAG PII redaction): PASS
 
 ## 20. Standalone Run, Mock & Test Harness
-### How to Run this Sub-Module Standalone
-1. **Harness Location**: `admin-finance-referrals.harness.ts`, `finance-referrals.seed.ts` in `referrals-tests/harness/`.
-2. **Fixtures**: `admin-finance-referrals-8states.fixture.ts`, `admin-finance-referrals-mock-scenarios.ts` in `referrals-tests/fixtures/`.
-3. **Execution Command**: `npm test -- src/backend-admin/admin-modules/admin-finance/finance-referrals/` (runner availability is host-dependent; use Rule 113 DEFERRED_TO_HOST_RUNTIME if not runnable).
-4. **Tests**: 1 real spec/test files, 0 STRUCTURAL_SCAFFOLD_ONLY placeholders.
-5. **Standard 8-State Mock Scenario Catalog**: present (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT).
+- Fixtures: `referrals-tests/fixtures/` (8 canonical states + mock catalog).
+- Harness: `referrals-tests/harness/`.
+- Unit suite: `referrals-tests/unit/admin-finance-referrals.spec.ts`.
 
 ## 21. Module Portability & Host Integration Guide
-### 4-Step Host Monolith Integration
-1. Copy `finance-referrals/` into `src/backend-admin/admin-modules/admin-finance/`.
-2. Import `FinanceReferralsModule` in `admin-finance.module.ts` (already wired in this repository).
-3. Run migrations: none.
-4. Verify host ConfigService/TypeORM DataSource and the declared host contracts (none).
+1. Keep folder at `src/backend-admin/admin-modules/admin-finance/finance-referrals/`.
+2. Register `FinanceReferralsModule` in `admin-finance.module.ts` (already wired).
+3. Register `AdminFinanceReferralsCreateTables1796500000011` in host migration registry (already wired).
+4. Provide 7 host contracts declared in `contracts/required-core-contracts.json`.
 
 ## 22. Deliverables & Version History
-### Sub-Module Self-Audit & ZIP Compliance Gate
-| Gate item | Status |
-|---|---|
-| 1. Autonomous directory structure | COMPLIANT |
-| 2. Zero cross-submodule imports | COMPLIANT |
-| 3. Standalone test harness | COMPLIANT |
-| 4. DTO & validation isolation (WET) | COMPLIANT |
-| 5. Repository & query isolation | COMPLIANT |
-| 6. Documentation trio present | COMPLIANT |
-| 7. Frozen API contract / UI parity | NOT_VERIFIED |
-| 8. Ambient stubs & manifest | COMPLIANT |
-| 9. 8-state mock catalog | COMPLIANT |
-| 10. AI portability (tsc standalone) | NOT_VERIFIED |
-
-### Version Changelog
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0.0 | 2026-12-10 | AI Architect | Documentation regenerated from a static source scan; replaces earlier boilerplate. Not a release certification. |
+| 1.0.0 | 2026-12-10 | AI Architect | Initial static-scan documentation. |
+| 1.1.0 | 2026-12-20 | AI Auditor | Unit 15 audit & fixes: enforced JWT `actorId` (`401`) & blocked spoofed `authorizedBy`, `404` vs `409` distinction on voucher debit, tenant-tz `dateFrom`/`dateTo` + strict calendar checks, `ESCAPE '\\'`, `, ar.id DESC`/`, v.id DESC`, explicit enum cast, atomic `audit_logs` + Rule 50 `outbox_events`, Rule 7/75 repo split (`280L` → `read`/`write`/facade + `types`), real mappers, expanded RAG `PII_KEYS`, EN/HI Roman Hinglish locales, `7/7` contracts, expanded tests, live PG rollback verification. |
+| 1.2.0 | 2026-12-20 | AI Auditor | Unit 15 re-audit fixes: `ParseUUIDPipe` on `POST :id/vouchers`, bound `$2::text` `ADMIN_FINANCE_REFERRALS_DEFAULT_TIMEZONE` in `TENANT_TZ_CTE`, `ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY` replacing raw `'INR'` literals in DTO/service, removed stray empty `@nestjs/common` import and bound `ADMIN_FINANCE_REFERRALS_EVENT_SCHEMA_VERSION` in `write.repository.ts`, aligned `test-admin-finance-referrals-e2e.py` missing-referral check (`409` → `404`), corrected stale RAM-Map/event-registry notes (`idempotency_keys` 12 cols & `event-registry.constants.ts:225-226` verified), updated unit specs. |

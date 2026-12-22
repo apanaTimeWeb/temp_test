@@ -109,6 +109,14 @@
     "UNSAVED_CHANGES_DESCRIPTION": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
     "UNSAVED_CHANGES_STAY": "Stay on this page",
     "UNSAVED_CHANGES_LEAVE": "Discard and leave",
-    "ERROR_PHONE_INVALID": "Enter a valid phone number."
+    "ERROR_PHONE_INVALID": "Enter a valid phone number.",
+    "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TOAST_SAVE_ERROR": "Failed to save profile settings. Please retry.",
+    "TOAST_PASSWORD_ERROR": "Failed to update password. Please retry.",
+    "TOAST_REVOKE_ERROR": "Failed to revoke session. Please retry.",
+    "ERROR_LOAD_HISTORY": "Failed to load login history.",
+    "ERROR_LOAD_SESSIONS": "Failed to load active sessions.",
+    "ERROR_LOAD_SUBSCRIPTION": "Unable to load live SaaS subscription usage quotas."
   }
 }

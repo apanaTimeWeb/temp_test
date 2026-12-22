@@ -3,13 +3,23 @@
   "role": "admin",
   "domain": "admin-settings",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
+  "consumedHostContracts": [
+    "CoreAuthorizationContextService"
+  ],
   "emittedEvents": [
-    "ADMIN.SETTINGS_PROFILE.UPDATED"
+    "ADMIN.SETTINGS_PROFILE.UPDATED",
+    "ADMIN.SETTINGS_PROFILE.PASSWORD_CHANGED",
+    "ADMIN.SETTINGS_PROFILE.SESSION_REVOKED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
+  "offlineTestable": true,
   "maxContracts": 7,
-  "contracts": []
+  "contracts": [
+    {
+      "name": "CoreAuthorizationContextService",
+      "importPath": "@/core/authorization/services/core-authorization-context.service.js",
+      "usage": "Optional session cache invalidation on DELETE /sessions/:sessionId"
+    }
+  ]
 }

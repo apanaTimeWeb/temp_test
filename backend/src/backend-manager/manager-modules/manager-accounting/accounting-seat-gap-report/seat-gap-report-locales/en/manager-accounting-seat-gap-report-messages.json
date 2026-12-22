@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_accounting_seat_gap_report": {}
+    "manager_accounting_seat_gap_report": {
+      "reportLoaded": "Seat gap revenue report loaded successfully.",
+      "leadsLoaded": "Matching waitlist leads loaded successfully.",
+      "exported": "Seat gap report CSV exported successfully.",
+      "statusUpdated": "Seat gap status updated successfully."
+    }
   }
 }

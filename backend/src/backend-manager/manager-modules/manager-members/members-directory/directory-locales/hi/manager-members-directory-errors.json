@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_members_directory": {}
+    "manager_members_directory": {
+      "MANAGER.MEMBERS_DIR.VALIDATION_FAILED": "Member directory request ka input sahi nahi hai.",
+      "MANAGER.MEMBERS_DIR.FORBIDDEN": "Doosri branch ke member ka access mana hai.",
+      "MANAGER.MEMBERS_DIR.CONFLICT": "Target seat pehle se occupied hai ya conflict hai.",
+      "MANAGER.MEMBERS_DIR.NOT_FOUND": "Member record nahi mila.",
+      "MANAGER.MEMBERS_DIR.DATABASE_UNAVAILABLE": "Members directory database abhi uplabdh nahi hai.",
+      "MANAGER.MEMBERS_DIR.TRANSACTION_FAILED": "Member directory action poora nahi ho saka."
+    }
   }
 }

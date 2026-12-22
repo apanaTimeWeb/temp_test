@@ -1,156 +1,23 @@
 # Admin staff-attendance Frozen API & Event Contract
 
-Base path: `/api/v1/admin/staff_attendance` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base paths: `/api/v1/admin/staff_attendance` and `/api/v1/admin/staff/attendance` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/staff_attendance`
-- **Handler**: `AdminStaffAttendanceCommandController.markAttendance` → `AdminStaffAttendanceService.markAttendance()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+## Public HTTP Endpoints (8 routes)
+1. `GET /` — `listAttendance` (optional `x-library-id`, `branchId`, `staffId`, `attendanceDate`, `status`, pagination, `?format=json|rag` envelope-preserving RAG, PG enum cast, ordered `attendance_date DESC, created_at DESC, id DESC`).
+2. `GET /roster` — `listRoster` (optional `x-library-id`, `branchId`, pagination, ordered `created_at DESC, id DESC`).
+3. `GET /leaves` — `listLeaves` (optional `x-library-id`, `branchId`, `status`, pagination, PG enum cast, ordered `created_at DESC, id DESC`).
+4. `POST /` — `markAttendance` (`Idempotency-Key` required, verified actor `401`, staff-branch ownership check, valid calendar date, `totalHours <= 24`, `checkOutAt >= checkInAt`, upsert restoring soft-deleted row on live non-partial `UQ_adm_stf_att_staff_dt`, `audit_logs` + `outbox_events`).
+5. `POST /regularize` — `regularizeAttendance` (`Idempotency-Key` required, verified actor `401`, staff-branch ownership check, non-blank `regularizationNote`, `audit_logs` + `outbox_events`).
+6. `POST /roster` — `createRosterSlot` (`Idempotency-Key` required, verified actor `401`, staff-branch ownership check, non-blank `shiftType`/`timing`/`daysActive`, max 7 days, `audit_logs` + `outbox_events`).
+7. `POST /leaves` — `createLeaveRequest` (`Idempotency-Key` required, verified actor `401`, staff-branch ownership check, `fromDate <= toDate`, `daysCount` `1..366`, `audit_logs` + `outbox_events`).
+8. `PATCH /leaves/:id/decision` — `decideLeaveRequest` (`Idempotency-Key` required, verified actor `401`, `FOR UPDATE` lock, `PENDING` transition only `409`, `audit_logs` + `outbox_events`).
 
-### 2. `POST /api/v1/admin/staff_attendance/regularize`
-- **Handler**: `AdminStaffAttendanceCommandController.regularizeAttendance` → `AdminStaffAttendanceService.regularizeAttendance()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 3. `POST /api/v1/admin/staff_attendance/roster`
-- **Handler**: `AdminStaffAttendanceCommandController.createRosterSlot` → `AdminStaffAttendanceService.createRosterSlot()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-  - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 4. `POST /api/v1/admin/staff_attendance/leaves`
-- **Handler**: `AdminStaffAttendanceCommandController.createLeaveRequest` → `AdminStaffAttendanceService.createLeaveRequest()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 5. `PATCH /api/v1/admin/staff_attendance/leaves/:id/decision`
-- **Handler**: `AdminStaffAttendanceCommandController.decideLeaveRequest` → `AdminStaffAttendanceService.decideLeaveRequest()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 6. `GET /api/v1/admin/staff_attendance`
-- **Handler**: `AdminStaffAttendanceQueryController.listAttendance` → `AdminStaffAttendanceService.listAttendance()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-### 7. `GET /api/v1/admin/staff_attendance/roster`
-- **Handler**: `AdminStaffAttendanceQueryController.listRoster` → `AdminStaffAttendanceService.listRoster()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-### 8. `GET /api/v1/admin/staff_attendance/leaves`
-- **Handler**: `AdminStaffAttendanceQueryController.listLeaves` → `AdminStaffAttendanceService.listLeaves()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminStaffAttendanceMarkDto` (admin-staff-attendance.dto.ts): `shiftName`, `shiftType`, `shiftTiming`, `totalHours`, `checkInAt`, `checkOutAt`
-  - `AdminStaffAttendanceRegularizeDto` (admin-staff-attendance.dto.ts): `totalHours`
-  - `AdminStaffRosterUpsertDto` (admin-staff-attendance.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
-
-## Emitted Domain Events
-### `admin.staff.attendance.marked`
-- Constant: `MARKED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.attendance.regularized`
-- Constant: `REGULARIZED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.roster.saved`
-- Constant: `ROSTER_SAVED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.leave.requested`
-- Constant: `LEAVE_REQUESTED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
-
-### `admin.staff.leave.decided`
-- Constant: `LEAVE_DECIDED`
-- Emitting service(s): none
-- Transport: via the outbox port declared in the module contracts.
+## Emitted Domain Events (`public.outbox_events`, Rule 50)
+- `ADMIN.STAFF_ATTENDANCE.MARKED`
+- `ADMIN.STAFF_ATTENDANCE.REGULARIZED`
+- `ADMIN.STAFF_ATTENDANCE.ROSTER_SAVED`
+- `ADMIN.STAFF_ATTENDANCE.LEAVE_REQUESTED`
+- `ADMIN.STAFF_ATTENDANCE.LEAVE_DECIDED`
 
 ## Consumed Events
 None declared.

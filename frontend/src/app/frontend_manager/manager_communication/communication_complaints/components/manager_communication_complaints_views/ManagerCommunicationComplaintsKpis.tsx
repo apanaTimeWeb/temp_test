@@ -1,6 +1,8 @@
 'use client';
+// RESPONSIBILITY: Render localized 4-card complaint summary KPI strip.
 
 import { AlertCircle, CheckCircle2, Clock, Layers } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ManagerCommunicationComplaintsKpisProps {
   stats: {
@@ -12,66 +14,75 @@ interface ManagerCommunicationComplaintsKpisProps {
   };
 }
 
-/** 4-card complaint summary metrics strip (Total, Open, In-Progress, Resolved). */
 export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicationComplaintsKpisProps) {
+  const tUi = useTranslations('manager.manager_complaints.ui');
+
+  const cards = [
+    {
+      key: 'total',
+      surface: 'bg-primary-subtle border-primary',
+      iconWrap: 'bg-card text-primary border-primary',
+      textClass: 'text-text-secondary',
+      valClass: 'text-text-primary',
+      label: tUi('kpi_total_lodged'),
+      value: stats.total,
+      Icon: Layers,
+      pulse: false,
+    },
+    {
+      key: 'open',
+      surface: 'bg-danger-bg border-danger',
+      iconWrap: 'bg-card text-danger-text border-danger',
+      textClass: 'text-danger-text',
+      valClass: 'text-danger-text',
+      label: tUi('kpi_pending_open'),
+      value: stats.openCount,
+      Icon: AlertCircle,
+      pulse: stats.openCount > 0,
+    },
+    {
+      key: 'in_progress',
+      surface: 'bg-warning-bg border-warning',
+      iconWrap: 'bg-card text-warning-text border-warning',
+      textClass: 'text-warning-text',
+      valClass: 'text-warning-text',
+      label: tUi('in_progress'),
+      value: stats.inProgressCount,
+      Icon: Clock,
+      pulse: false,
+    },
+    {
+      key: 'resolved',
+      surface: 'bg-success-bg border-success',
+      iconWrap: 'bg-card text-success-text border-success',
+      textClass: 'text-success-text',
+      valClass: 'text-success-text',
+      label: tUi('kpi_resolved_rate', { rate: stats.resolutionRate }),
+      value: stats.resolvedCount,
+      Icon: CheckCircle2,
+      pulse: false,
+    },
+  ];
+
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div className="mgr-card mc-kpi-indigo group relative overflow-hidden p-4 rounded-2xl border border-primary shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-primary hover:shadow-xl flex items-center gap-3.5 select-none">
-        <svg aria-hidden="true" className="absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none text-text-primary" viewBox="0 0 150 45">
-          <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="w-10 h-10 rounded-xl bg-primary-soft text-text-primary border border-primary flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
-          <Layers size={20} />
+      {cards.map(({ key, surface, iconWrap, textClass, valClass, label, value, Icon, pulse }) => (
+        <div
+          key={key}
+          className={`${surface} relative overflow-hidden p-4 rounded-2xl border shadow-card flex items-center gap-3.5 select-none`}
+        >
+          <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 shadow-sm ${iconWrap}`}>
+            <Icon size={20} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <span className={`text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 ${textClass}`}>
+              <span className="truncate">{label}</span>
+              {pulse && <span className="w-2 h-2 rounded-full bg-danger motion-safe:animate-pulse shrink-0" aria-hidden="true" />}
+            </span>
+            <span className={`text-xl sm:text-2xl font-extrabold tracking-tight font-mono ${valClass}`}>{value}</span>
+          </div>
         </div>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">Total Lodged</span>
-          <span className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight font-sans">{stats.total}</span>
-        </div>
-      </div>
-
-      <div className="mgr-card mc-kpi-rose group relative overflow-hidden p-4 rounded-2xl border border-danger shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-danger hover:shadow-xl flex items-center gap-3.5 select-none">
-        <svg aria-hidden="true" className="absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none text-danger" viewBox="0 0 150 45">
-          <path d="M0,30 Q20,10 45,22 T90,12 T130,18 T150,8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="w-10 h-10 rounded-xl bg-danger-bg text-danger border border-danger flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
-          <AlertCircle size={20} />
-        </div>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-danger flex items-center gap-1.5">
-            <span>Pending Open</span>
-            {stats.openCount > 0 && <span className="w-2 h-2 rounded-full bg-danger motion-safe:animate-pulse" />}
-          </span>
-          <span className="text-xl sm:text-2xl font-extrabold text-danger tracking-tight font-sans">{stats.openCount}</span>
-        </div>
-      </div>
-
-      <div className="mgr-card mc-kpi-amber group relative overflow-hidden p-4 rounded-2xl border border-warning shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-warning hover:shadow-xl flex items-center gap-3.5 select-none">
-        <svg aria-hidden="true" className="absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none text-warning" viewBox="0 0 150 45">
-          <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning border border-warning flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
-          <Clock size={20} />
-        </div>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-warning block">In-Progress</span>
-          <span className="text-xl sm:text-2xl font-extrabold text-warning tracking-tight font-sans">{stats.inProgressCount}</span>
-        </div>
-      </div>
-
-      <div className="mgr-card mc-kpi-emerald group relative overflow-hidden p-4 rounded-2xl border border-success shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-success hover:shadow-xl flex items-center gap-3.5 select-none">
-        <svg aria-hidden="true" className="absolute bottom-0 right-0 w-24 h-12 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none text-success" viewBox="0 0 150 45">
-          <path d="M0,34 Q25,18 55,20 T105,8 T150,14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-        <div className="w-10 h-10 rounded-xl bg-success-bg text-success border border-success flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs relative z-10">
-          <CheckCircle2 size={20} />
-        </div>
-        <div className="relative z-10">
-          <span className="text-micro font-semibold uppercase tracking-wider text-success block">
-            Resolved ({stats.resolutionRate}%)
-          </span>
-          <span className="text-xl sm:text-2xl font-extrabold text-success tracking-tight font-sans">{stats.resolvedCount}</span>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

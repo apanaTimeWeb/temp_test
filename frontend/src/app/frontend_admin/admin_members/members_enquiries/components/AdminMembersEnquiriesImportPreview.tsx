@@ -37,7 +37,7 @@ export function AdminMembersEnquiriesImportPreview({
           </div>
           <div>
             <p className="text-xs font-semibold text-text-primary truncate max-w-xs">{fileName || 'Leads File'}</p>
-            <p className="text-micro text-text-secondary">Total detected: {parsedRows.length} prospects</p>
+            <p className="text-xs text-text-secondary">Total detected: {parsedRows.length} prospects</p>
           </div>
         </div>
 
@@ -78,11 +78,11 @@ export function AdminMembersEnquiriesImportPreview({
               <tr key={`enq-import-row-${idx}`} className={`hover:bg-surface-hover ${!row.isValid ? 'bg-danger-bg' : ''}`}>
                 <td className="px-3.5 py-2">
                   {row.isValid ? (
-                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text">
                       <Check size={13} aria-hidden="true" /> Ready
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-danger-text" title={row.validationError}>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger-text" title={row.validationError}>
                       <AlertTriangle size={13} aria-hidden="true" /> {row.validationError}
                     </span>
                   )}
@@ -90,11 +90,11 @@ export function AdminMembersEnquiriesImportPreview({
                 <td className="px-3.5 py-2 font-medium text-text-primary">{row.name || '—'}</td>
                 <td className="px-3.5 py-2 font-mono text-text-secondary">{row.phone || '—'}</td>
                 <td className="px-3.5 py-2">
-                  <span className="inline-flex items-center rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-micro font-medium text-warning-text">
+                  <span className="inline-flex items-center rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text">
                     {row.source}
                   </span>
                 </td>
-                <td className="px-3.5 py-2 text-primary">{row.shift}</td>
+                <td className="px-3.5 py-2 text-primary-text">{row.shift}</td>
                 <td className="px-3.5 py-2 text-text-secondary">{row.preferredBranch}</td>
                 <td className="px-3.5 py-2 text-text-secondary truncate max-w-xs">{row.notes || '—'}</td>
               </tr>

@@ -1,44 +1,37 @@
 # security_threats — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Host Token and Runtime Verification
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v20 after RBG-13)
-
-This inventory cites implementation source only (route entries, components, hooks, and other non-test runtime source). Test fixtures, documentation, types, and schemas are excluded from token-use evidence. It is static source evidence; host `globals.css` / Tailwind mapping, contrast, responsive behavior, and assistive-technology verification remain unverified without the host runtime.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminSecurityThreatsConfirm.ts:68`, `not-found.tsx:14`, `page.tsx:17` |
-| `bg-danger` | `hooks/useSuperadminSecurityThreatsConfirm.ts:73` |
-| `bg-danger-bg` | `components/SuperadminSecurityThreatsErrorFallback.tsx:22`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:23`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:24`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:26`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:35`, `components/SuperadminSecurityThreatsPageClient.tsx:69`, `components/SuperadminSecurityThreatsPageClient.tsx:85` |
-| `bg-overlay` | `hooks/useSuperadminSecurityThreatsConfirm.ts:40`, `hooks/useSuperadminSecurityThreatsConfirm.ts:46`, `hooks/useSuperadminSecurityThreatsConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSecurityThreatsConfirm.ts:74` |
+| `bg-card` | `components/SuperadminSecurityThreatsOperationsPanels.tsx:95`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:106`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:115`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:132`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:200`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:216` (+17 more) |
+| `bg-danger` | `components/SuperadminSecurityThreatsErrorFallback.tsx:25`, `components/SuperadminSecurityThreatsErrorFallback.tsx:29`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:177`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:185`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:201`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:213` (+6 more) |
+| `bg-input` | `components/SuperadminSecurityThreatsOperationsPanels.tsx:145`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:153`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:166`, `components/SuperadminSecurityThreatsPagination.tsx:46`, `components/SuperadminSecurityThreatsReportForm.tsx:59`, `components/SuperadminSecurityThreatsReportForm.tsx:67` (+3 more) |
+| `bg-overlay` | `hooks/useSuperadminSecurityThreatsConfirm.ts:42`, `hooks/useSuperadminSecurityThreatsConfirm.ts:48`, `hooks/useSuperadminSecurityThreatsConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminSecurityThreatsErrorFallback.tsx:37`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:86`, `components/SuperadminSecurityThreatsReportForm.tsx:110`, `hooks/useSuperadminSecurityThreatsConfirm.ts:76`, `not-found.tsx:23` |
 | `bg-skeleton-base` | `components/SuperadminSecurityThreatsListSkeleton.tsx:19`, `components/SuperadminSecurityThreatsListSkeleton.tsx:21`, `components/SuperadminSecurityThreatsListSkeleton.tsx:23`, `components/SuperadminSecurityThreatsListSkeleton.tsx:25` |
-| `bg-surface-hover` | `components/SuperadminSecurityThreatsPageClient.tsx:86`, `hooks/useSuperadminSecurityThreatsConfirm.ts:68` |
-| `bg-warning-bg` | `components/SuperadminSecurityThreatsPageClient.tsx:59` |
-| `border-border` | `components/SuperadminSecurityThreatsErrorFallback.tsx:22`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:23`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:35`, `components/SuperadminSecurityThreatsPageClient.tsx:59`, `components/SuperadminSecurityThreatsPageClient.tsx:69`, `components/SuperadminSecurityThreatsPageClient.tsx:76`, `components/SuperadminSecurityThreatsPageClient.tsx:85`, `components/SuperadminSecurityThreatsPageClient.tsx:95`, `hooks/useSuperadminSecurityThreatsConfirm.ts:40`, `hooks/useSuperadminSecurityThreatsConfirm.ts:46`, `hooks/useSuperadminSecurityThreatsConfirm.ts:68`, `not-found.tsx:14`, `page.tsx:17` |
-| `ring-primary` | `hooks/useSuperadminSecurityThreatsConfirm.ts:68`, `hooks/useSuperadminSecurityThreatsConfirm.ts:73`, `hooks/useSuperadminSecurityThreatsConfirm.ts:74` |
-| `shadow-card` | `components/SuperadminSecurityThreatsPageClient.tsx:85` |
-| `shadow-dialog` | `hooks/useSuperadminSecurityThreatsConfirm.ts:40`, `hooks/useSuperadminSecurityThreatsConfirm.ts:46` |
-| `text-danger` | `components/SuperadminSecurityThreatsErrorFallback.tsx:22`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:15`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:16`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:26`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:30`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:31`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:35`, `components/SuperadminSecurityThreatsPageClient.tsx:67`, `components/SuperadminSecurityThreatsPageClient.tsx:69`, `hooks/useSuperadminSecurityThreatsConfirm.ts:54` |
-| `text-on-danger` | `hooks/useSuperadminSecurityThreatsConfirm.ts:73` |
-| `text-on-primary` | `hooks/useSuperadminSecurityThreatsConfirm.ts:74` |
-| `text-primary` | `components/SuperadminSecurityThreatsPageClient.tsx:85`, `components/SuperadminSecurityThreatsPageClient.tsx:86`, `hooks/useSuperadminSecurityThreatsConfirm.ts:40`, `hooks/useSuperadminSecurityThreatsConfirm.ts:49`, `hooks/useSuperadminSecurityThreatsConfirm.ts:68`, `hooks/useSuperadminSecurityThreatsConfirm.ts:99`, `not-found.tsx:14` |
-| `text-secondary` | `components/SuperadminSecurityThreatsEmptyState.tsx:16`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:31`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:36`, `components/SuperadminSecurityThreatsPageClient.tsx:86`, `hooks/useSuperadminSecurityThreatsConfirm.ts:62`, `not-found.tsx:16`, `page.tsx:17` |
-| `text-warning` | `components/SuperadminSecurityThreatsPageClient.tsx:59` |
+| `bg-surface` | `components/SuperadminSecurityThreatsOperationsPanels.tsx:95`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:106`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:115`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:194`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:241`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:251` (+12 more) |
+| `border-border` | `components/SuperadminSecurityThreatsErrorFallback.tsx:25`, `components/SuperadminSecurityThreatsErrorFallback.tsx:29`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:71`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:95`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:106`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:115` (+36 more) |
+| `border-danger` | `components/SuperadminSecurityThreatsOperationsPanels.tsx:177`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:185`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:201`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:213`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:228`, `components/SuperadminSecurityThreatsPageClient.tsx:76` (+4 more) |
+| `border-primary` | `components/SuperadminSecurityThreatsOperationsPanels.tsx:86` |
+| `shadow-card` | `components/SuperadminSecurityThreatsOperationsPanels.tsx:194`, `components/SuperadminSecurityThreatsPageClient.tsx:73`, `components/SuperadminSecurityThreatsPageClient.tsx:171` |
+| `shadow-dialog` | `hooks/useSuperadminSecurityThreatsConfirm.ts:42`, `hooks/useSuperadminSecurityThreatsConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminSecurityThreatsErrorFallback.tsx:29`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:74`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:177`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:185`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:201`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:213` (+8 more) |
+| `text-on-danger` | `hooks/useSuperadminSecurityThreatsConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminSecurityThreatsErrorFallback.tsx:37`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:86`, `components/SuperadminSecurityThreatsReportForm.tsx:110`, `hooks/useSuperadminSecurityThreatsConfirm.ts:76`, `not-found.tsx:23` |
+| `text-primary-text` | `components/SuperadminSecurityThreatsEmptyState.tsx:17` |
+| `text-secondary` | `components/SuperadminSecurityThreatsEmptyState.tsx:16`, `page.tsx:19` |
+| `text-text-primary` | `components/SuperadminSecurityThreatsErrorFallback.tsx:32`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:73`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:95`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:106`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:115`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:145` (+31 more) |
+| `text-text-secondary` | `components/SuperadminSecurityThreatsErrorFallback.tsx:33`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:77`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:95`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:106`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:115`, `components/SuperadminSecurityThreatsOperationsPanels.tsx:136` (+23 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

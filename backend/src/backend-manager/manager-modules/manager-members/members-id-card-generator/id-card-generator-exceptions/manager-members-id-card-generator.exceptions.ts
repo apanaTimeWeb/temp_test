@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager member ID card generator.
-// FLOW: ManagerMembersIdCardGeneratorRepository | ManagerMembersIdCardGeneratorService -> ManagerMembersIdCardValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions with dotted Rule 64 error codes for member ID cards.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerMembersIdCardValidationException extends HttpException {
         message: detail ?? MANAGER_ID_CARD_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerMembersIdCardForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_ID_CARD_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_ID_CARD_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_ID_CARD_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_ID_CARD_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerMembersIdCardConflictException extends HttpException {
+  readonly errorCode = MANAGER_ID_CARD_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_ID_CARD_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_ID_CARD_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_ID_CARD_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

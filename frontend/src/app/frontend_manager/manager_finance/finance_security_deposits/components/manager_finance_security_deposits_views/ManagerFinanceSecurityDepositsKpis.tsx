@@ -24,9 +24,9 @@ export function ManagerFinanceSecurityDepositsKpis({
       key: 'escrow',
       variant: 'cyan',
       label: 'Active Escrow Pool',
-      labelCls: 'text-info',
+      labelCls: 'text-info-text',
       val: formatDepositInr(totalEscrow),
-      valCls: 'text-info',
+      valCls: 'text-info-text',
       chip: isScopedHorizon ? timeHorizonLabel : 'In Escrow',
       sub: 'Secured caution funds in vault',
       subCls: 'text-text-secondary',
@@ -38,7 +38,7 @@ export function ManagerFinanceSecurityDepositsKpis({
       label: 'Forfeited Deposits',
       labelCls: 'text-text-secondary',
       val: String(forfeitedCount),
-      valCls: 'text-warning',
+      valCls: 'text-warning-text',
       chip: 'Forfeited',
       sub: 'Policy violation retentions',
       subCls: 'text-text-secondary',
@@ -50,7 +50,7 @@ export function ManagerFinanceSecurityDepositsKpis({
       label: 'Damages / Deductions',
       labelCls: 'text-text-secondary',
       val: formatDepositInr(totalDeductions),
-      valCls: 'text-danger',
+      valCls: 'text-danger-text',
       chip: 'Damage Recovery',
       sub: 'Penalty forfeitures applied',
       subCls: 'text-text-secondary',
@@ -62,7 +62,7 @@ export function ManagerFinanceSecurityDepositsKpis({
       label: 'Disbursed Refunds',
       labelCls: 'text-text-secondary',
       val: String(refundedCount),
-      valCls: 'text-success',
+      valCls: 'text-success-text',
       chip: 'Disbursed',
       sub: 'Returned to checkout students',
       subCls: 'text-text-secondary',
@@ -87,14 +87,14 @@ export function ManagerFinanceSecurityDepositsKpis({
           <div className="relative z-10">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-semibold uppercase tracking-wider ${labelCls}`}>{label}</span>
-              <div className="fin-deposit-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+              <div className="fin-deposit-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-sm">
                 <Icon size={20} />
               </div>
             </div>
             <div className="mt-3">
               <div className="flex items-center justify-between gap-2">
                 <div className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${valCls}`}>{val}</div>
-                <span className="fin-deposit-kpi-chip text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border">
+                <span className="fin-deposit-kpi-chip text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border">
                   {chip}
                 </span>
               </div>

@@ -32,7 +32,7 @@ export function AdminFinanceRefundsTimeHorizonBar({
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-          <Calendar size={14} className="text-primary shrink-0" aria-hidden="true" />
+          <Calendar size={14} className="text-primary-text shrink-0" aria-hidden="true" />
           {t('PERIOD_LABEL')}
         </span>
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-surface-highlight p-1 border border-border">
@@ -67,7 +67,7 @@ export function AdminFinanceRefundsTimeHorizonBar({
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label={t('START_DATE')}
-              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
             />
             <span className="text-text-secondary">{t('DATE_TO')}</span>
             <input
@@ -76,14 +76,14 @@ export function AdminFinanceRefundsTimeHorizonBar({
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label={t('END_DATE')}
-              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
             />
           </div>
         )}
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
           {t('SCOPE_LABEL')} {timeRangeLabel}
         </span>
         <span className="text-xs text-text-secondary">{t('RECORDS_COUNT', { count })}</span>

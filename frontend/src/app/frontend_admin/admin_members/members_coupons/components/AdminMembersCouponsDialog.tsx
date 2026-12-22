@@ -17,7 +17,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const COUPON_PRESETS = [
   { label: 'WELCOME50', code: 'WELCOME50', discount: 50, type: 'Percent' as const, maxUses: 100, desc: '50% First Admission' },
@@ -28,14 +28,8 @@ const COUPON_PRESETS = [
 ];
 
 export function AdminCouponsDialog({
-  open,
-  intent,
-  onOpenChange,
-  onCreateDemoCoupon,
-  deleteOpen = false,
-  couponCode = '',
-  onDeleteOpenChange = () => undefined,
-  onConfirmDelete = () => undefined,
+  open, intent, onOpenChange, onCreateDemoCoupon,
+  deleteOpen = false, couponCode = '', onDeleteOpenChange = () => undefined, onConfirmDelete = () => undefined,
 }: AdminCouponsCreateDialogProps) {
   const t = useTranslations('ADMIN_COUPONS');
   const router = useRouter();
@@ -142,7 +136,7 @@ export function AdminCouponsDialog({
         <DialogContent className="max-w-2xl rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-5 max-h-[90vh] overflow-y-auto">
           <div className="border-b border-border pb-3">
             <DialogTitle className="text-lg font-bold text-text-primary flex items-center gap-2">
-              <Building2 size={18} className="text-primary" aria-hidden="true" />
+              <Building2 size={18} className="text-primary-text" aria-hidden="true" />
               {intent === 'create' ? t('CREATE_DIALOG_TITLE') : 'Edit Coupon'}
             </DialogTitle>
             <DialogDescription className="text-xs text-text-secondary mt-1">{t('CREATE_DIALOG_DESCRIPTION')}</DialogDescription>
@@ -151,7 +145,7 @@ export function AdminCouponsDialog({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Quick Campaign Presets</span>
-              <span className="text-micro text-text-secondary">1-click fill code & discount</span>
+              <span className="text-xs text-text-secondary">1-click fill code & discount</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {COUPON_PRESETS.map((p) => {
@@ -159,8 +153,8 @@ export function AdminCouponsDialog({
                 const desc = p.type === 'Flat' ? `${currencySymbol}${p.desc}` : p.desc;
                 return (
                   <button key={p.code} type="button" onClick={() => applyPreset(p)}
-                    className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-micro font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
-                    <span className="font-mono font-bold text-primary">{label}</span>
+                    className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
+                    <span className="font-mono font-bold text-primary-text">{label}</span>
                     <span className="text-text-secondary ml-1.5 font-normal">({desc})</span>
                   </button>
                 );
@@ -185,7 +179,7 @@ export function AdminCouponsDialog({
               </div>
               <input maxLength={30} id="admin-coupon-code" {...codeRegistration} ref={codeRegistration.ref}
                 onChange={(e) => { e.target.value = e.target.value.toUpperCase(); void codeRegistration.onChange(e); }}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm font-mono tracking-wider font-bold text-primary uppercase placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm font-mono tracking-wider font-bold text-primary-text uppercase placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
                 placeholder="e.g. WELCOME50, DIWALI25" aria-invalid={Boolean(errors.code)} aria-describedby={errors.code ? 'admin-coupon-code-error' : undefined} autoComplete="off" />
               {typeof errors.code?.message === 'string' && <p id="admin-coupon-code-error" role="alert" className="text-xs text-danger-text font-medium">{errors.code.message}</p>}
             </div>
@@ -193,26 +187,26 @@ export function AdminCouponsDialog({
             <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('TARGET_BRANCH_TITLE')}</span>
-                <span className="text-micro text-primary font-medium">{t('ACTIVE_BRANCH_LABEL', { branch: watchedBranch })}</span>
+                <span className="text-xs text-primary-text font-medium">{t('ACTIVE_BRANCH_LABEL', { branch: watchedBranch })}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {branchOptions.map((b) => {
                   const isSelected = watchedBranch === b.value;
                   return (
                     <button key={b.value} type="button" onClick={() => form.setValue('branchApplicability', b.value, { shouldDirty: true })}
-                      className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle text-primary shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
+                      className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
                       <div className="flex items-center justify-between w-full">
                         <span className="text-xs font-bold leading-tight">{b.label}</span>
-                        <span className="text-micro font-semibold px-1.5 py-0.5 rounded bg-surface-highlight text-text-secondary">{b.code}</span>
+                        <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-surface-highlight text-text-secondary">{b.code}</span>
                       </div>
-                      <span className="text-micro text-text-secondary mt-1">{b.desc}</span>
+                      <span className="text-xs text-text-secondary mt-1">{b.desc}</span>
                     </button>
                   );
                 })}
               </div>
               <div className="rounded-lg border border-border-focus bg-primary-subtle p-2.5 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-primary text-micro"><Building2 size={12} aria-hidden="true" /> <span>{t('BRANCH_POLICY_TITLE')}</span></div>
-                <p className="text-text-secondary text-micro leading-relaxed mt-1">
+                <div className="flex items-center gap-1.5 font-semibold text-primary-text text-xs"><Building2 size={12} aria-hidden="true" /> <span>{t('BRANCH_POLICY_TITLE')}</span></div>
+                <p className="text-text-secondary text-xs leading-relaxed mt-1">
                   {watchedBranch === 'All Branches' ? t('BRANCH_POLICY_ALL') : t('BRANCH_POLICY_SINGLE', { branch: watchedBranch })}
                 </p>
               </div>
@@ -265,7 +259,7 @@ export function AdminCouponsDialog({
 
             <DialogFooter className="border-t border-border pt-4 flex items-center justify-end gap-2.5">
               <button type="button" className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" onClick={requestClose}>{t('CANCEL')}</button>
-              <button type="submit" aria-label={intent === 'create' ? t('CREATE_COUPON') : t('VALIDATE_DRAFT')} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="submit" aria-label={intent === 'create' ? t('CREATE_COUPON') : t('VALIDATE_DRAFT')} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                 <CheckCircle size={15} strokeWidth={2} aria-hidden="true" />
                 <span>{intent === 'create' ? t('CREATE_COUPON') : t('VALIDATE_DRAFT')}</span>
               </button>
@@ -289,8 +283,8 @@ export function AdminCouponsDialog({
         <DialogContent className="space-y-5">
           <div className="space-y-2"><DialogTitle>{t('DELETE_DIALOG_TITLE')}</DialogTitle><DialogDescription>{t('DELETE_DIALOG_DESCRIPTION', { code: couponCode })}</DialogDescription></div>
           <DialogFooter className="border-t border-border pt-4">
-            <button type="button" className="min-h-11 rounded-md border border-border px-4 py-2 text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onDeleteOpenChange(false)}>{t('CANCEL')}</button>
-            <button type="button" aria-label={t('CONFIRM_DEMO_DELETE')} className="min-h-11 rounded-md bg-danger px-4 py-2 font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={onConfirmDelete}>
+            <button type="button" className="min-h-11 rounded-md border border-border px-4 py-2 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onDeleteOpenChange(false)}>{t('CANCEL')}</button>
+            <button type="button" aria-label={t('CONFIRM_DEMO_DELETE')} className="min-h-11 rounded-md bg-danger px-4 py-2 font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={onConfirmDelete}>
               Delete Coupon
             </button>
           </DialogFooter>

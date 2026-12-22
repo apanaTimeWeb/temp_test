@@ -25,11 +25,11 @@ describe('Finance contract-dependent interaction closure — finance_security_de
     expect(api).not.toMatch(/['"]\/api\//);
   });
 
-  it('marks the canonical page as sample/contract limited and keeps mutations disabled', () => {
+  it('keeps the canonical page wired to live hooks with truthful status semantics and no raw fetch calls', () => {
     const pageSource = readSource('components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsPage.tsx');
+    expect(pageSource).toMatch(/useManagerFinanceSecurityDepositsData/);
     expect(pageSource).toMatch(/role="status"/);
-    expect(pageSource).toMatch(/sample|contract|unavailable/i);
-    expect(pageSource).toMatch(/<button[\s\S]*?disabled/);
+    expect(pageSource).not.toMatch(/Export Unavailable/i);
     expect(pageSource).not.toMatch(/onClick=\{\s*async\s*\(\)\s*=>\s*(?:apiFetch|fetch)\(/);
   });
 

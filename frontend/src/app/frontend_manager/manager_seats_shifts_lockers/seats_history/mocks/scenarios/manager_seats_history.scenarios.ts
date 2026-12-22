@@ -1,4 +1,4 @@
-import type { ManagerSeatsHistoryRow } from '../../types/ManagerSeatsHistoryTypes';
+import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 
 export const MANAGER_SEATS_HISTORY_SCENARIOS = {
   history: [

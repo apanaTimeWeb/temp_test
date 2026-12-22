@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { Check, Clock, PauseCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,8 +30,8 @@ export function ManagerMembersDirectoryFreezeModal({
   onConfirmFreeze,
 }: ManagerMembersDirectoryFreezeModalProps) {
   const [mounted, setMounted] = useState(false);
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const defaultEndStr = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const todayStr = formatDirectoryLocalIsoDate();
+  const defaultEndStr = formatDirectoryLocalIsoDate(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000));
 
   const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState(defaultEndStr);
@@ -78,7 +79,7 @@ export function ManagerMembersDirectoryFreezeModal({
       aria-labelledby="freeze-modal-title"
       className="fixed inset-0 md-modal-shell flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
-      <div className="fixed inset-0 bg-overlay backdrop-blur-sm motion-safe:transition-opacity" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity" onClick={onClose} aria-hidden="true" />
       <div className="relative z-10 w-full max-w-2xl md-modal-card border border-warning rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto text-primary">
         <div className="px-6 py-4 md-freeze-header border-b border-warning flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -109,7 +110,7 @@ export function ManagerMembersDirectoryFreezeModal({
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary">Seat: {member.seat || 'General'}</span>
-            <span className="px-2 py-0.5 rounded-md bg-accent-subtle border border-accent text-accent">Shift: {member.shift || 'Morning'}</span>
+            <span className="px-2 py-0.5 rounded-md bg-primary-subtle border border-primary text-primary-text">Shift: {member.shift || 'Morning'}</span>
             <span className="px-2 py-0.5 rounded-md bg-success-bg border border-success text-success font-semibold">Current Expiry: {member.expiryDate}</span>
           </div>
         </div>
@@ -148,7 +149,7 @@ export function ManagerMembersDirectoryFreezeModal({
                     <input type="radio" name="leaveReason" value={r.label} checked={isSelected} onChange={() => setSelectedReason(r.label)} className="mt-0.5 text-warning focus:ring-warning h-3.5 w-3.5 cursor-pointer" />
                     <div className="flex-1 min-w-0">
                       <span className="font-bold text-text-primary block">{r.label}</span>
-                      <span className="text-micro text-text-secondary leading-tight block mt-0.5">{r.desc}</span>
+                      <span className="text-xs text-text-secondary leading-tight block mt-0.5">{r.desc}</span>
                     </div>
                     {isSelected && <Check size={14} className="text-warning shrink-0 mt-0.5" />}
                   </label>
@@ -162,14 +163,14 @@ export function ManagerMembersDirectoryFreezeModal({
               <input type="checkbox" checked={extendExpiry} onChange={(e) => setExtendExpiry(e.target.checked)} className="mt-0.5 rounded border-border md-surface-sub text-warning focus:ring-warning h-4 w-4 cursor-pointer" />
               <div>
                 <span className="font-semibold text-primary">Auto-Extend Plan Expiry by {calculatedDays} Days (Recommended)</span>
-                <p className="text-micro text-text-secondary">The student will not lose days they have paid for. Plan expiry date moves forward automatically.</p>
+                <p className="text-xs text-text-secondary">The student will not lose days they have paid for. Plan expiry date moves forward automatically.</p>
               </div>
             </label>
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input type="checkbox" checked={releaseSeatBuffer} onChange={(e) => setReleaseSeatBuffer(e.target.checked)} className="mt-0.5 rounded border-border md-surface-sub text-warning focus:ring-warning h-4 w-4 cursor-pointer" />
               <div>
                 <span className="font-semibold text-primary">Temporary Seat Buffer Release ({member.seat || 'Assigned Seat'})</span>
-                <p className="text-micro text-text-secondary">Allows manager to allocate this seat for 1-day demo passes while student is on leave. The original student retains rights upon return.</p>
+                <p className="text-xs text-text-secondary">Allows manager to allocate this seat for 1-day demo passes while student is on leave. The original student retains rights upon return.</p>
               </div>
             </label>
           </div>
@@ -181,7 +182,7 @@ export function ManagerMembersDirectoryFreezeModal({
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer">Cancel</button>
-            <button type="submit" className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-warning hover:opacity-90 text-on-primary font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer">
+            <button type="submit" className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer">
               <PauseCircle size={15} />
               Confirm & Pause Membership
             </button>

@@ -273,6 +273,8 @@
       "MORNING": "Morning",
       "AFTERNOON": "Afternoon",
       "NIGHT": "Night",
+      "TWENTY_FOUR_HOUR": "24-Hour",
+      "UNASSIGNED": "Unassigned",
       "STATUS": "Status",
       "ALL_STATUS": "All Status",
       "VACANT": "Vacant",
@@ -304,7 +306,9 @@
       "END_DATE_ARIA": "End date",
       "RANGE_TO": "to",
       "SCOPE_PREFIX": "Scope:",
-      "GAP_SEATS_COUNT": "({count} gap seats)"
+      "GAP_SEATS_COUNT": "({count} gap seats)",
+      "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+      "ERROR_TIMEOUT": "Request timed out. Please try again."
     },
     "SHIFT_GAP": {
       "TITLE": "Shift Gap Analyzer",

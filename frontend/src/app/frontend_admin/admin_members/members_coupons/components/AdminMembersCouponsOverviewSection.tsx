@@ -113,9 +113,9 @@ export default function AdminCouponsOverviewSection({
     results = (
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-64">
+            <div className="relative flex-1 min-w-48 max-w-sm">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
@@ -126,7 +126,7 @@ export default function AdminCouponsOverviewSection({
                 }}
                 placeholder="Search coupons by code, branch, status..."
                 aria-label="Search coupons"
-                className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
             <select
@@ -136,7 +136,7 @@ export default function AdminCouponsOverviewSection({
                 setUrlTablePage0(0);
               }}
               aria-label="Filter coupons by status"
-              className="min-h-11 px-3 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              className="min-h-11 px-3 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active Only</option>
@@ -146,7 +146,7 @@ export default function AdminCouponsOverviewSection({
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setIsFlyerModalOpen(true)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Generate & Print Coupon Flyers">
+            <button type="button" onClick={() => setIsFlyerModalOpen(true)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Generate & Print Coupon Flyers">
               <Tag size={14} aria-hidden="true" />
               <span>Coupon Flyers</span>
             </button>
@@ -158,7 +158,7 @@ export default function AdminCouponsOverviewSection({
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" />
               <span>Excel</span>
             </button>
-            <button type="button" onClick={() => printCouponsRosterHtml(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Print Coupons Roster">
+            <button type="button" onClick={() => printCouponsRosterHtml(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Print Coupons Roster">
               <Printer size={14} strokeWidth={2} aria-hidden="true" />
               <span>Print</span>
             </button>
@@ -172,7 +172,7 @@ export default function AdminCouponsOverviewSection({
                   <div className="font-mono font-bold text-text-primary">{coupon.code}</div>
                   <div className="text-xs text-text-secondary">{displayValue(coupon.branchApplicability)}</div>
                 </div>
-                <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-micro font-semibold text-text-primary">
+                <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-text-primary">
                   {displayValue(coupon.status)}
                 </span>
               </div>
@@ -227,7 +227,7 @@ export default function AdminCouponsOverviewSection({
             </button>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               onClick={onValidateDraft}
             >
               {t('VALIDATE_DRAFT')}
@@ -257,7 +257,7 @@ export default function AdminCouponsOverviewSection({
               </div>
             </div>
             <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${metric.badgeBg}`}>
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-bold shadow-card ${metric.badgeBg}`}>
                 {metric.trend}
               </span>
             </div>

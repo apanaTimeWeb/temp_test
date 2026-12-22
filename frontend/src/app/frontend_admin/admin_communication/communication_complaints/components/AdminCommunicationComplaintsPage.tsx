@@ -6,7 +6,9 @@ import { AdminCommunicationComplaintsBranchBar } from '@/app/frontend_admin/admi
 import AdminCommunicationComplaintAddModal from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsComplaintAddModal';
 import { AdminCommunicationComplaintsKpiGrid } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsKpiGrid';
 import { AdminCommunicationComplaintsTable } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsTable';
-import { ADMIN_COMMUNICATION_COMPLAINT_STATUS, getAdminCommunicationComplaintStatus } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
+import { ADMIN_COMMUNICATION_COMPLAINT_STATUS, getAdminCommunicationComplaintStatus } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
+import { resolveAdminCommunicationComplaintsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/resolveAdminCommunicationComplaintsErrorMessage';
+import { getCurrentUser } from '@/lib/auth';
 import { useAdminCommunicationComplaintsMutations } from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsMutations';
 import useAdminCommunicationComplaintsQuery from '@/app/frontend_admin/admin_communication/communication_complaints/hooks/useAdminCommunicationComplaintsQuery';
 import { createAdminCommunicationComplaintSchema, type AdminCommunicationComplaintFormValues } from '@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema';
@@ -15,7 +17,7 @@ import {
   exportComplaintsCsv,
   exportComplaintsExcel,
   printComplaintsReport,
-} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsExports';
+} from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsFiles';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -53,10 +55,8 @@ export function AdminCommunicationComplaintsPage() {
   const [tab, setTab] = useState<CStatus | 'All'>(rawTab && TABS.includes(rawTab) ? rawTab : 'All');
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
-  const branchScope = useMemo(() => ({
-    libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null,
-    branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null,
-  }), [selectedBranch, isAllBranches]);
+  const currentUser = getCurrentUser('admin');
+  const branchScope = useMemo(() => ({ role: currentUser?.role ?? 'admin', libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null, userId: currentUser?.userId ?? null }), [selectedBranch, isAllBranches, currentUser?.role, currentUser?.libraryId, currentUser?.userId]);
   const complaintsQuery = useAdminCommunicationComplaintsQuery(true, branchScope, {
     status: tab,
     search: debouncedSearch,
@@ -76,6 +76,8 @@ export function AdminCommunicationComplaintsPage() {
     branchName: c.branchName ?? undefined,
     seatNumber: c.seatNumber ?? undefined,
     studentPhone: c.studentPhone ?? undefined,
+    category: c.category ?? undefined,
+    priority: c.priority === 'URGENT' || c.priority === 'HIGH' || c.priority === 'MEDIUM' || c.priority === 'LOW' ? c.priority : undefined,
     isEscalatedToHq: Boolean(c.isEscalatedToHq),
   })), [complaintsQuery.data, t]);
   const [showAdd, setShowAdd] = useState(false);
@@ -100,7 +102,7 @@ export function AdminCommunicationComplaintsPage() {
   }, [tab, debouncedSearch, pathname, router, searchParams]);
 
   const isLoading = complaintsQuery.isPending;
-  const errorMessage = complaintsQuery.isError ? t('COMPLAINT_UNKNOWN_ERROR') : null;
+  const errorMessage = complaintsQuery.isError ? resolveAdminCommunicationComplaintsErrorMessage(complaintsQuery.error, { network: t('COMPLAINT_ERROR_NETWORK'), timeout: t('COMPLAINT_ERROR_TIMEOUT'), generic: t('COMPLAINT_UNKNOWN_ERROR') }) : null;
   const [toast, setToast] = useState('');
   const toastTimeoutRef = useRef<number | null>(null);
   useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
@@ -167,7 +169,7 @@ export function AdminCommunicationComplaintsPage() {
       complaintForm.reset({ student: '', anonymous: false, title: '', description: '' });
       showToast(t('COMPLAINT_CREATED', { title: values.title.trim() }));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('COMPLAINT_SUBMISSION_BLOCKED'));
+      showToast(resolveAdminCommunicationComplaintsErrorMessage(err, { network: t('COMPLAINT_ERROR_NETWORK'), timeout: t('COMPLAINT_ERROR_TIMEOUT'), generic: t('COMPLAINT_SUBMISSION_BLOCKED') }));
     }
   };
 
@@ -177,26 +179,20 @@ export function AdminCommunicationComplaintsPage() {
       await complaintsQuery.refetch();
       showToast(t('COMPLAINT_STATUS_UPDATED'));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('COMPLAINT_STATUS_UPDATE_BLOCKED'));
+      showToast(resolveAdminCommunicationComplaintsErrorMessage(err, { network: t('COMPLAINT_ERROR_NETWORK'), timeout: t('COMPLAINT_ERROR_TIMEOUT'), generic: t('COMPLAINT_STATUS_UPDATE_BLOCKED') }));
     }
   };
 
   const handleResolve = async () => {
     if (!resolveItem || !resolveNote.trim()) return;
     try {
-      await updateComplaintStatus({
-        id: resolveItem.id,
-        body: {
-          status: 'RESOLVED',
-          resolvedNote: resolveNote.trim(),
-        },
-      });
+      await updateComplaintStatus({ id: resolveItem.id, body: { status: 'RESOLVED', resolvedNote: resolveNote.trim() } });
       await complaintsQuery.refetch();
       showToast(t('COMPLAINT_RESOLVED', { title: resolveItem.title }));
       setResolveItem(null);
       setResolveNote('');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('COMPLAINT_RESOLUTION_BLOCKED'));
+      showToast(resolveAdminCommunicationComplaintsErrorMessage(err, { network: t('COMPLAINT_ERROR_NETWORK'), timeout: t('COMPLAINT_ERROR_TIMEOUT'), generic: t('COMPLAINT_RESOLUTION_BLOCKED') }));
     }
   };
 
@@ -204,7 +200,7 @@ export function AdminCommunicationComplaintsPage() {
     if (s === ADMIN_COMMUNICATION_COMPLAINT_STATUS.OPEN) return <span data-testid="admin_communication-page-state-001" className="inline-flex min-h-6 items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-2.5 py-0.5 text-xs font-semibold text-danger-text whitespace-nowrap"><span className="h-1.5 w-1.5 rounded-full bg-danger motion-safe:animate-pulse" />{t('COMPLAINT_STATUS_OPEN')}</span>;
     if (s === ADMIN_COMMUNICATION_COMPLAINT_STATUS.IN_PROGRESS) return <span data-testid="admin_communication-page-state-002" className="inline-flex min-h-6 items-center gap-1.5 rounded-full border border-warning bg-warning-bg px-2.5 py-0.5 text-xs font-semibold text-warning-text whitespace-nowrap"><span className="h-1.5 w-1.5 rounded-full bg-warning" />{t('COMPLAINT_STATUS_IN_PROGRESS')}</span>;
     if (s === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED) return <span data-testid="admin_communication-page-state-003" className="inline-flex min-h-6 items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text whitespace-nowrap"><span className="h-1.5 w-1.5 rounded-full bg-success" />{t('COMPLAINT_STATUS_RESOLVED')}</span>;
-    return <span className="inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-1 text-badge font-semibold whitespace-nowrap bg-transparent text-text-secondary border-border">{t('COMPLAINT_STATUS_UNKNOWN')}</span>;
+    return <span className="inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-1 text-xs font-semibold whitespace-nowrap bg-transparent text-text-secondary border-border">{t('COMPLAINT_STATUS_UNKNOWN')}</span>;
   };
 
   return (
@@ -221,14 +217,14 @@ export function AdminCommunicationComplaintsPage() {
           <button
             type="button"
             onClick={() => { void complaintsQuery.refetch(); }}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('COMPLAINT_RETRY_SHORT')}</span>
           </button>
         </div>
       )}
-      {toast && <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-ui font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>}
+      {toast && <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-xs font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>}
 
       {showAdd && <AdminCommunicationComplaintAddModal form={complaintForm} onClose={() => setShowAdd(false)} onSubmit={handleAdd} isDemoMode={false} />}
 
@@ -248,7 +244,7 @@ export function AdminCommunicationComplaintsPage() {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
-            <MessageSquare className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <MessageSquare className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
             <span>{t('COMPLAINT_SUPPORT_BADGE')}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('COMPLAINTS_TITLE')}</h1>
@@ -258,7 +254,7 @@ export function AdminCommunicationComplaintsPage() {
           type="button"
           data-testid="admin_communication-page-control-014"
           onClick={openAdd}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors shadow-card"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors shadow-card"
         >
           <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t('COMPLAINTS_ADD_BUTTON')}
         </button>

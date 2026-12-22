@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for manager member subscriptions.
-// FLOW: ManagerFinanceSubscriptionsRepository | ManagerFinanceSubscriptionsService -> ManagerFinanceSubscriptionsValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed NestJS HTTP exceptions for manager member subscriptions.
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -16,6 +16,36 @@ export class ManagerFinanceSubscriptionsValidationException extends HttpExceptio
         message: detail ?? MANAGER_SUBSCRIPTIONS_ERRORS.VALIDATION_FAILED.messageKey,
       },
       HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinanceSubscriptionsForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_SUBSCRIPTIONS_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SUBSCRIPTIONS_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_SUBSCRIPTIONS_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_SUBSCRIPTIONS_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
+export class ManagerFinanceSubscriptionsConflictException extends HttpException {
+  readonly errorCode = MANAGER_SUBSCRIPTIONS_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SUBSCRIPTIONS_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_SUBSCRIPTIONS_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_SUBSCRIPTIONS_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

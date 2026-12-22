@@ -85,7 +85,7 @@ export default function SuperadminLibrariesCreateStepOrganization({
             onChange={(e) => onChange({ ...data, libraryCode: e.target.value.toUpperCase() })}
             className={`w-full rounded-xl border px-3.5 py-2 text-xs font-mono font-bold focus:outline-none focus:ring-1 ${
               isDuplicateCode
-                ? 'border-danger bg-danger-bg text-danger-text focus:ring-focus-ring'
+                ? 'border-danger-border bg-danger-bg text-danger-text focus:ring-focus-ring'
                 : 'border-border bg-input text-primary-text focus:border-border-focus focus:ring-focus-ring'
             }`}
           />

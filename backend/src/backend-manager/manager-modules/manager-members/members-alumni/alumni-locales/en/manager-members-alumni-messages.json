@@ -1,5 +1,10 @@
 {
   "messages": {
-    "manager_members_alumni": {}
+    "manager_members_alumni": {
+      "MANAGER.ALUMNI.LISTED": "Alumni records loaded successfully.",
+      "MANAGER.ALUMNI.ACTIVE_MEMBERS_LISTED": "Eligible active members loaded successfully.",
+      "MANAGER.ALUMNI.RECORDED": "Member archived as alumni successfully.",
+      "MANAGER.ALUMNI.DELETED": "Alumni record deleted successfully."
+    }
   }
 }

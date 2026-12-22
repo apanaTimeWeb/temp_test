@@ -15,6 +15,7 @@ import {
   Webhook,
 } from 'lucide-react';
 import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { IntegrationTabId } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/constants/superadmin_integrations_overview.constants';
 import { useSuperadminIntegrationsOverview } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/hooks/useSuperadminIntegrationsOverview';
 import { useSuperadminIntegrationsOverviewConfirm } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/hooks/useSuperadminIntegrationsOverviewConfirm';
@@ -30,8 +31,10 @@ import { SuperadminIntegrationsOverviewListSkeleton } from '@/app/frontend_super
 import { SuperadminIntegrationsOverviewLogsPanel } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewLogsPanel';
 import { SuperadminIntegrationsOverviewWebhooksPanel } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewWebhooksPanel';
 import { SuperadminIntegrationsOverviewKpis } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewKpis';
+import { SuperadminIntegrationsOverviewSectionBoundary } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewSectionBoundary';
 
 export const SuperadminIntegrationsOverviewMain: React.FC = () => {
+  const t = useTranslations('SUPERADMIN_INTEGRATIONS');
   const {
     activeTab,
     selectedCategory,
@@ -100,19 +103,19 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="p-3 rounded-2xl bg-purple-bg text-purple-text border border-border shrink-0">
-              <Cable size={26} strokeWidth={2.2} />
+              <Cable size={26} strokeWidth={2.2} aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2">
-                  13. Integration & API Management
+                  {t('COPY.HEADER_TITLE')}
                 </h1>
                 <span className="text-xs px-2.5 py-0.5 rounded-full border border-border bg-purple-bg text-purple-text font-semibold">
-                  SaaS Enterprise Hub
+                  {t('COPY.HEADER_BADGE')}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-text-secondary mt-1 max-w-2xl leading-relaxed">
-                Control payment gateways, SMS, WhatsApp, Email, Cloud Storage, Barcode/QR, Biometrics, Webhooks & API keys.
+                {t('COPY.HEADER_SUBTITLE')}
               </p>
             </div>
           </div>
@@ -123,11 +126,11 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
             role="tablist"
           >
             {[
-              { id: 'gateways', label: 'Providers', icon: Layers },
-              { id: 'webhooks', label: 'Webhooks', icon: Webhook, badge: summary?.failedWebhooksCount ? `${summary.failedWebhooksCount}` : undefined },
-              { id: 'api-keys', label: 'API Keys', icon: Key },
-              { id: 'logs', label: 'Live Logs', icon: Activity },
-              { id: 'entitlements', label: 'Plan Access', icon: ShieldCheck },
+              { id: 'gateways', label: t('COPY.TAB_PROVIDERS'), icon: Layers },
+              { id: 'webhooks', label: t('COPY.TAB_WEBHOOKS'), icon: Webhook, badge: summary?.failedWebhooksCount ? `${summary.failedWebhooksCount}` : undefined },
+              { id: 'api-keys', label: t('COPY.TAB_API_KEYS'), icon: Key },
+              { id: 'logs', label: t('COPY.TAB_LIVE_LOGS'), icon: Activity },
+              { id: 'entitlements', label: t('COPY.TAB_PLAN_ACCESS'), icon: ShieldCheck },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
               const Icon = tab.icon;
@@ -144,7 +147,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
                       : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
-                  <Icon size={14} />
+                  <Icon size={14} aria-hidden="true" />
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span className="px-1.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-border text-xs font-bold">
@@ -160,8 +163,8 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
               onClick={refetchAll}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-primary motion-safe:transition-all cursor-pointer whitespace-nowrap"
             >
-              <RefreshCw size={14} />
-              <span>Refresh</span>
+              <RefreshCw size={14} aria-hidden="true" />
+              <span>{t('COPY.REFRESH')}</span>
             </button>
 
             <button
@@ -169,8 +172,8 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
               onClick={() => setIsApiGuardOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-info-bg hover:opacity-90 border border-border text-info-text motion-safe:transition-all cursor-pointer whitespace-nowrap motion-safe:active:scale-95"
             >
-              <Terminal size={14} />
-              <span>API Guard Probe</span>
+              <Terminal size={14} aria-hidden="true" />
+              <span>{t('COPY.API_GUARD_PROBE')}</span>
             </button>
           </div>
         </div>
@@ -181,11 +184,12 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
 
       {/* Provider Cost Protection Banner */}
       <div className="flex items-start sm:items-center gap-2 rounded-xl border border-border bg-purple-bg px-3.5 py-2 text-xs font-medium text-purple-text">
-        <ShieldCheck className="h-4 w-4 text-purple-text shrink-0 mt-0.5 sm:mt-0" />
-        <span><strong>Provider Cost Protection:</strong> Server API gateways (Meta WhatsApp Cloud API, MSG91 SMS, Twilio) charge per outbound message to platform provider billing. Automated 1x single dispatches are reserved for critical events; tenant duplicate alerts utilize free client channels.</span>
+        <ShieldCheck className="h-4 w-4 text-purple-text shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+        <span><strong>{t('COPY.COST_BANNER_TITLE')}</strong> {t('COPY.COST_BANNER_BODY')}</span>
       </div>
 
       {/* ── Active Tab Panel Views ── */}
+      <SuperadminIntegrationsOverviewSectionBoundary sectionName={`Integrations ${activeTab}`}>
       {activeTab === 'gateways' && (
         <SuperadminIntegrationsOverviewGatewayGrid
           gateways={gateways}
@@ -210,7 +214,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
           onDeleteWebhook={(id) => mutations.deleteWebhook.mutate(id)}
           onTestPingWebhook={(id) => mutations.testWebhook.mutate(id)}
           onRetryDelivery={(id) => mutations.retryWebhook.mutate(id)}
-          onConfirmDelete={(msg) => confirmAction(msg, { destructive: true, title: 'Delete Webhook' })}
+          onConfirmDelete={(msg) => confirmAction(msg, { destructive: true, title: t('COPY.CONFIRM_DELETE_WEBHOOK') })}
           isCreating={mutations.createWebhook.isPending}
           isRetryingDeliveryId={mutations.retryWebhook.isPending ? (mutations.retryWebhook.variables ?? null) : null}
         />
@@ -226,7 +230,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
           onRotateKey={(id) => mutations.rotateKey.mutate(id, { onSuccess: (res) => setNewlyCreatedKeyResult(res.data) })}
           onRevokeKey={(id) => mutations.revokeKey.mutate(id)}
           onSaveRateLimits={(p) => mutations.saveRateLimits.mutate(p)}
-          onConfirmRevoke={(msg) => confirmAction(msg, { destructive: true, title: 'Revoke API Key' })}
+          onConfirmRevoke={(msg) => confirmAction(msg, { destructive: true, title: t('COPY.CONFIRM_REVOKE_KEY') })}
           isGenerating={mutations.generateKey.isPending}
           isSavingLimits={mutations.saveRateLimits.isPending}
         />
@@ -249,6 +253,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
           isUpdating={mutations.toggleEntitlement.isPending}
         />
       )}
+      </SuperadminIntegrationsOverviewSectionBoundary>
 
       {/* ── Modals ── */}
       <SuperadminIntegrationsOverviewGatewayConfigModal

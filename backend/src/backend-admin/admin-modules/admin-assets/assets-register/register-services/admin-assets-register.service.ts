@@ -1,53 +1,65 @@
-// RESPONSIBILITY: Service orchestrating assets register CRUD, AMC tracking, and KPI summary.
-// FLOW: AdminAssetsRegisterCommandController | AdminAssetsRegisterQueryController -> AdminAssetsRegisterService -> DataSource | AdminAssetsRegisterRepository
+// RESPONSIBILITY: Read service and facade delegating assets register mutations to AdminAssetsRegisterCommandService.
+// FLOW: controllers -> AdminAssetsRegisterService -> DataSource | Repository | CommandService
 
 import { randomUUID } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { plainToInstance } from 'class-transformer';
-import { validateSync } from 'class-validator';
-
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import {
-  AdminAssetsRegisterCreateDto,
-  AdminAssetsRegisterUpdateAmcDto,
-  AdminAssetsRegisterUpdateDto,
-} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register.dto.js';
+  ADMIN_ASSETS_REGISTER_MESSAGES,
+  ADMIN_ASSETS_REGISTER_UUID_RE,
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 import {
   AdminAssetsRegisterConflictException,
   AdminAssetsRegisterDatabaseUnavailableException,
+  AdminAssetsRegisterNotFoundException,
   AdminAssetsRegisterTransactionFailedException,
   AdminAssetsRegisterValidationException,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
 import { AdminAssetsRegisterRepository } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register.repository.js';
+import {
+  AdminAssetsRegisterCommandService,
+  type AdminAssetActorMeta,
+  type AssetServiceGuards,
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-services/admin-assets-register-command.service.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  AdminAssetAmcStatus,
+  AdminAssetCategory,
   AdminAssetDomain,
   AdminAssetsRegisterKpisDomain,
+  AdminAssetStatus,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * admin-assets-register.service implementation.
- */
+/** Thin read service + command facade for admin-assets-register. */
 @Injectable()
 export class AdminAssetsRegisterService {
+  private readonly commandService: AdminAssetsRegisterCommandService;
+  private readonly guards: AssetServiceGuards;
+
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminAssetsRegisterRepository,
-  ) {}
+    @Optional() commandService?: AdminAssetsRegisterCommandService,
+  ) {
+    this.commandService = commandService ?? new AdminAssetsRegisterCommandService(dataSource, repository);
+    this.guards = {
+      assertUuid: (v, f) => this.assertUuid(v, f),
+      assertDb: () => this.assertDb(),
+      handleDbError: (e, m) => this.handleDbError(e, m),
+    };
+  }
 
   private assertUuid(val: string | undefined, field: string): string {
     const t = val?.trim().toLowerCase();
-    if (!t || !UUID_RE.test(t)) throw new AdminAssetsRegisterValidationException(`Valid ${field} UUID is required`);
+    if (!t || !ADMIN_ASSETS_REGISTER_UUID_RE.test(t)) {
+      throw new AdminAssetsRegisterValidationException(`Valid ${field} UUID is required`, [{ field, message: `Valid ${field} UUID is required` }]);
+    }
     return t;
   }
 
@@ -58,12 +70,23 @@ export class AdminAssetsRegisterService {
     return this.dataSource;
   }
 
+  private handleDbError(err: unknown, conflictMsg: string): never {
+    if (err instanceof HttpException) throw err;
+    const e = err as { code?: string; driverError?: { code?: string } };
+    const code = e?.code ?? e?.driverError?.code;
+    if (code === '23505') throw new AdminAssetsRegisterConflictException(conflictMsg);
+    if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
+      throw new AdminAssetsRegisterValidationException('Invalid input value or reference');
+    }
+    throw new AdminAssetsRegisterTransactionFailedException();
+  }
+
   async listAssets(
     libraryId?: string,
     branchId?: string,
-    category?: string,
-    status?: string,
-    amcStatus?: string,
+    category?: AdminAssetCategory,
+    status?: AdminAssetStatus,
+    amcStatus?: AdminAssetAmcStatus,
     page = 1,
     limit = 50,
     search?: string,
@@ -74,52 +97,41 @@ export class AdminAssetsRegisterService {
     const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 50;
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listAssets(
-        ds.manager,
-        validLibraryId,
-        validBranchId,
-        category?.trim() || undefined,
-        status?.trim() || undefined,
-        amcStatus?.trim() || undefined,
-        safePage,
-        safeLimit,
-        search?.trim() || undefined,
-      );
+      const { items, total } = await this.repository.listAssets(ds.manager, {
+        libraryId: validLibraryId,
+        branchId: validBranchId,
+        category,
+        status,
+        amcStatus,
+        page: safePage,
+        limit: safeLimit,
+        search: search?.trim() || undefined,
+      });
       return {
         success: true,
-        message: 'ADMIN.ASSETS_LISTED',
+        message: ADMIN_ASSETS_REGISTER_MESSAGES.LISTED,
         data: items,
         meta: buildPaginationMeta(total, safePage, safeLimit),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAssetsRegisterTransactionFailedException();
+      this.handleDbError(err, 'Conflict while listing assets');
     }
   }
 
-  /**
-   * @description Executes getKpis operation.
-   * @returns Promise resolving to the operation result.
-   */
   async getKpis(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const kpis = await this.repository.getKpis(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.ASSETS_KPIS_RETRIEVED', data: kpis, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_ASSETS_REGISTER_MESSAGES.KPIS_RETRIEVED, data: kpis, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAssetsRegisterTransactionFailedException();
+      this.handleDbError(err, 'Conflict while retrieving KPIs');
     }
   }
 
-  /**
-   * @description Executes getAssetById operation.
-   * @returns Promise resolving to the operation result.
-   */
   async getAssetById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
@@ -127,164 +139,26 @@ export class AdminAssetsRegisterService {
     const ds = this.assertDb();
     try {
       const asset = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
-      return { success: true, message: 'ADMIN.ASSET_RETRIEVED', data: asset, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      if (!asset) throw new AdminAssetsRegisterNotFoundException();
+      return { success: true, message: ADMIN_ASSETS_REGISTER_MESSAGES.RETRIEVED, data: asset, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAssetsRegisterTransactionFailedException();
+      this.handleDbError(err, 'Conflict while retrieving asset');
     }
   }
 
-  /**
-   * @description Executes createAsset operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async createAsset(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminAssetsRegisterValidationException('Invalid asset payload');
-    }
-    const dto = plainToInstance(AdminAssetsRegisterCreateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminAssetsRegisterValidationException('Validation failed');
-
-    const assetCode = dto.assetCode.trim();
-    const name = dto.name.trim();
-    if (!assetCode || !name) {
-      throw new AdminAssetsRegisterValidationException('assetCode and name cannot be blank');
-    }
-
-    const ds = this.assertDb();
-    try {
-      const executeCreate = (manager: typeof ds.manager) =>
-        this.repository.createAsset(manager, {
-          libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
-          assetCode,
-          name,
-          category: dto.category,
-          locationWithinBranch: dto.locationWithinBranch?.trim() || 'Main Floor',
-          purchaseDate: dto.purchaseDate ? dto.purchaseDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
-          purchaseCostMinor: dto.purchaseCostMinor,
-          currentBookValueMinor: dto.currentBookValueMinor ?? dto.purchaseCostMinor,
-          currency: dto.currency ?? 'INR',
-          vendorName: dto.vendorName?.trim() || 'Direct',
-          vendorContact: dto.vendorContact?.trim() || null,
-          warrantyExpiryDate: dto.warrantyExpiryDate ? dto.warrantyExpiryDate.slice(0, 10) : null,
-          amcStatus: dto.amcStatus ?? 'NOT_APPLICABLE',
-          amcVendorName: dto.amcVendorName?.trim() || null,
-          amcVendorContact: dto.amcVendorContact?.trim() || null,
-          amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : null,
-          lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : null,
-          nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : null,
-          status: dto.status ?? 'OPERATIONAL',
-          serialNumber: dto.serialNumber?.trim() || null,
-          notes: dto.notes?.trim() || null,
-        });
-      const created = typeof ds.transaction === 'function' ? await ds.transaction(executeCreate) : await executeCreate(ds.manager);
-      return { success: true, message: 'ADMIN.ASSET_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '23505') {
-        throw new AdminAssetsRegisterConflictException('Asset code already exists for this gym');
-      }
-      throw new AdminAssetsRegisterTransactionFailedException();
-    }
+  createAsset(libraryId: string | undefined, rawInput: unknown, actor?: AdminAssetActorMeta): Promise<ApiSuccess<AdminAssetDomain>> {
+    return this.commandService.createAsset(this.guards, libraryId, rawInput, actor);
   }
 
-  /**
-   * @description Executes updateAsset operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async updateAsset(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminAssetsRegisterValidationException('Invalid asset update payload');
-    }
-    const dto = plainToInstance(AdminAssetsRegisterUpdateDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminAssetsRegisterValidationException('Validation failed');
-    if (dto.name !== undefined && dto.name.trim().length === 0) {
-      throw new AdminAssetsRegisterValidationException('name cannot be blank');
-    }
-
-    const ds = this.assertDb();
-    try {
-      const updated = await this.repository.updateAsset(
-        ds.manager,
-        validLibraryId,
-        validId,
-        {
-          name: dto.name?.trim(),
-          category: dto.category,
-          locationWithinBranch: dto.locationWithinBranch?.trim(),
-          currentBookValueMinor: dto.currentBookValueMinor,
-          status: dto.status,
-          lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
-          nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
-          serialNumber: dto.serialNumber?.trim(),
-          notes: dto.notes?.trim(),
-        },
-        validBranchId,
-      );
-      return { success: true, message: 'ADMIN.ASSET_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAssetsRegisterTransactionFailedException();
-    }
+  updateAsset(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string, actor?: AdminAssetActorMeta): Promise<ApiSuccess<AdminAssetDomain>> {
+    return this.commandService.updateAsset(this.guards, libraryId, id, rawInput, branchId, actor);
   }
 
-  /**
-   * @description Executes updateAmc operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async updateAmc(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new AdminAssetsRegisterValidationException('Invalid AMC update payload');
-    }
-    const dto = plainToInstance(AdminAssetsRegisterUpdateAmcDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) throw new AdminAssetsRegisterValidationException('Validation failed');
-
-    const ds = this.assertDb();
-    try {
-      const updated = await this.repository.updateAmc(
-        ds.manager,
-        validLibraryId,
-        validId,
-        {
-          amcStatus: dto.amcStatus,
-          amcVendorName: dto.amcVendorName?.trim(),
-          amcVendorContact: dto.amcVendorContact?.trim(),
-          amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : undefined,
-          lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
-          nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
-          notes: dto.notes?.trim() || undefined,
-        },
-        validBranchId,
-      );
-      return { success: true, message: 'ADMIN.ASSET_AMC_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAssetsRegisterTransactionFailedException();
-    }
+  updateAmc(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string, actor?: AdminAssetActorMeta): Promise<ApiSuccess<AdminAssetDomain>> {
+    return this.commandService.updateAmc(this.guards, libraryId, id, rawInput, branchId, actor);
   }
 
-  async deleteAsset(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-    try {
-      const deleted = await this.repository.softDeleteAsset(ds.manager, validLibraryId, validId, validBranchId);
-      return { success: true, message: 'ADMIN.ASSET_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new AdminAssetsRegisterTransactionFailedException();
-    }
+  deleteAsset(libraryId: string | undefined, id: string, branchId?: string, actor?: AdminAssetActorMeta): Promise<ApiSuccess<{ id: string }>> {
+    return this.commandService.deleteAsset(this.guards, libraryId, id, branchId, actor);
   }
 }

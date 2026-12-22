@@ -1,12 +1,20 @@
 'use client';
+// RESPONSIBILITY: Render one localized complaint desktop table row with masked phone and safe WhatsApp dispatch.
 
+import { MANAGER_COMMUNICATION_COMPLAINTS_LIMITS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import type {
   ManagerCommunicationComplaintsComplaint,
   ManagerCommunicationComplaintsComplaintStatus,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
+import {
+  buildSafeComplaintWhatsAppUrl,
+  maskComplaintPhone,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
+import { displayValue } from '@/lib/display_value';
 import { Armchair, CheckCircle, Eye, MessageSquare, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import type React from 'react';
+import { toast } from 'sonner';
 
 interface ManagerCommunicationComplaintsTableRowProps {
   complaint: ManagerCommunicationComplaintsComplaint;
@@ -31,57 +39,73 @@ export function ManagerCommunicationComplaintsTableRow({
   onStatusChange,
   onResolveClick,
 }: ManagerCommunicationComplaintsTableRowProps) {
-  const tManagerUi = useTranslations('manager.manager_complaints.ui');
-  const long = complaint.description.length > 60;
-  const locationTag = complaint.seatTag || 'General Area';
+  const tUi = useTranslations('manager.manager_complaints.ui');
+  const long = complaint.description.length > MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_PREVIEW_LEN;
+  const locationTag = complaint.seatTag || tUi('general_area');
+  const maskedPhone = maskComplaintPhone(complaint.phone);
+
+  const handleWhatsApp = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const text = tUi('whatsapp_status_message', {
+      name: complaint.student || tUi('anonymous'),
+      id: complaint.id,
+      title: complaint.title,
+      location: locationTag,
+      status: complaint.status,
+      note: complaint.resolvedNote ? `\n${tUi('resolution')} ${complaint.resolvedNote}` : '',
+    });
+    const url = buildSafeComplaintWhatsAppUrl(complaint.phone, text);
+    if (!url) {
+      toast.error(tUi('toast_no_phone'), { id: `complaints-no-phone-${complaint.id}` });
+      return;
+    }
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (popup) popup.opener = null;
+  };
 
   return (
-    <tr className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12">
-      <td className="mc-td-mono px-3 py-3 align-middle">{rowNumber}</td>
-      <td className="mc-td-bold px-3 py-3 align-middle">
+    <tr className="border-b border-border last:border-0 hover:bg-surface-hover h-12">
+      <td className="font-mono text-xs text-text-secondary px-3 py-3 align-middle">{rowNumber}</td>
+      <td className="font-semibold px-3 py-3 align-middle">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span>{complaint.title}</span>
+            <span>{displayValue(complaint.title)}</span>
             {complaint.priority === 'Urgent' && (
-              <span className="text-micro font-bold px-1.5 py-0.5 rounded-sm bg-danger-bg text-danger border border-danger">
-                URGENT
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded-sm bg-danger-bg text-danger-text border border-danger">
+                {tUi('priority_urgent_badge')}
               </span>
             )}
           </div>
-          <div>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-warning-bg text-warning border border-warning font-mono text-micro font-bold">
-              <Armchair size={10} className="text-warning shrink-0" />
-              <span>{locationTag}</span>
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-warning-bg text-warning-text border border-warning font-mono text-xs font-bold">
+            <Armchair size={11} aria-hidden="true" />
+            <span>{locationTag}</span>
+          </span>
         </div>
       </td>
       <td className="px-3 py-3 align-middle">
         <div className="space-y-0.5">
-          <span className="font-semibold block text-text-primary">{complaint.student ?? 'Anonymous'}</span>
-          {complaint.phone && (
-            <span className="text-micro text-text-secondary font-mono block">+91 {complaint.phone}</span>
+          <span className="font-semibold block text-text-primary">{complaint.student || tUi('anonymous')}</span>
+          {maskedPhone && (
+            <span className="text-xs text-text-secondary font-mono block">{maskedPhone}</span>
           )}
         </div>
       </td>
       <td className="px-3 py-3 align-middle">
         <span>
-          {long && !expanded ? `${complaint.description.slice(0, 60)}…` : complaint.description}
+          {long && !expanded
+            ? `${complaint.description.slice(0, MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_PREVIEW_LEN)}…`
+            : complaint.description}
         </span>
         {long && (
-          <button
-            type="button"
-            onClick={() => toggleDesc(complaint.id)}
-            className="mc-link-btn ml-1 cursor-pointer"
-          >
-            {expanded ? tManagerUi('less') : tManagerUi('more')}
+          <button type="button" onClick={() => toggleDesc(complaint.id)} className="bg-transparent border-0 text-primary text-xs underline ml-1 cursor-pointer">
+            {expanded ? tUi('less') : tUi('more')}
           </button>
         )}
       </td>
       <td className="px-3 py-3 align-middle">{statusBadge(complaint.status)}</td>
-      <td className="mc-td-muted px-3 py-3 align-middle">{formatDate(complaint.date)}</td>
-      <td className="mc-td-muted px-3 py-3 align-middle">{complaint.resolvedBy ?? '—'}</td>
-      <td className="mc-td-muted px-3 py-3 align-middle">
+      <td className="text-text-secondary px-3 py-3 align-middle">{formatDate(complaint.date)}</td>
+      <td className="text-text-secondary px-3 py-3 align-middle">{displayValue(complaint.resolvedBy)}</td>
+      <td className="text-text-secondary px-3 py-3 align-middle">
         {complaint.resolvedDate ? formatDate(complaint.resolvedDate) : '—'}
       </td>
       <td className="px-3 py-3 align-middle">
@@ -89,11 +113,11 @@ export function ManagerCommunicationComplaintsTableRow({
           <button
             type="button"
             onClick={() => onViewItem(complaint)}
-            className="p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-            title={tManagerUi('view')}
-            aria-label={tManagerUi('view_complaint')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
+            title={tUi('view')}
+            aria-label={tUi('view_complaint')}
           >
-            <Eye size={13} />
+            <Eye size={14} aria-hidden="true" />
           </button>
 
           {complaint.status === 'Open' && (
@@ -101,11 +125,11 @@ export function ManagerCommunicationComplaintsTableRow({
               type="button"
               onClick={onStatusChange ? () => onStatusChange(complaint.id, 'In-Progress') : undefined}
               disabled={!onStatusChange}
-              className="p-1.5 rounded-lg border border-warning bg-warning-bg text-warning hover:bg-warning-bg motion-safe:transition-colors cursor-pointer"
-              title="Mark as In-Progress"
-              aria-label={`Mark #${complaint.id} in progress`}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-warning bg-warning-bg text-warning-text cursor-pointer disabled:opacity-50"
+              title={tUi('action_mark_in_progress')}
+              aria-label={tUi('aria_mark_in_progress', { id: complaint.id })}
             >
-              <RefreshCw size={13} />
+              <RefreshCw size={14} aria-hidden="true" />
             </button>
           )}
 
@@ -119,33 +143,22 @@ export function ManagerCommunicationComplaintsTableRow({
                     ? () => onStatusChange(complaint.id, 'Resolved')
                     : undefined
               }
-              className="p-1.5 rounded-lg border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
-              title="Resolve & Send WhatsApp"
-              aria-label={`Mark #${complaint.id} resolved`}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text cursor-pointer"
+              title={tUi('action_resolve_whatsapp')}
+              aria-label={tUi('aria_mark_resolved', { id: complaint.id })}
             >
-              <CheckCircle size={13} />
+              <CheckCircle size={14} aria-hidden="true" />
             </button>
           )}
 
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              const studentName = complaint.student || 'Student';
-              let cleanPhone = (complaint.phone || '9876543210').replace(/\D/g, '');
-              if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-              const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-              const resolutionText = complaint.resolvedNote ? `\nResolution: ${complaint.resolvedNote}` : '';
-              const text = encodeURIComponent(
-                `Hello ${studentName},\nRegarding your query #${complaint.id} ("${complaint.title}") at [${locationTag}]:\nCurrent status is: ${complaint.status}.${resolutionText}\n— Central Library Team`
-              );
-              window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
-            }}
-            className="p-1.5 rounded-lg border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
-            title="Open WhatsApp chat with student"
-            aria-label="WhatsApp student"
+            onClick={handleWhatsApp}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text cursor-pointer"
+            title={tUi('action_whatsapp_student')}
+            aria-label={tUi('action_whatsapp_student')}
           >
-            <MessageSquare size={13} />
+            <MessageSquare size={14} aria-hidden="true" />
           </button>
         </div>
       </td>

@@ -2,7 +2,18 @@ import { ADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_admin/admin_comm
 import { AdminCommunicationNoticeListSchema } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import type { NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
-import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+
+function throwNoticeApiError(res: unknown, fallback: string): void {
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    const fail = res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string };
+    throw new ApiResponseError(fail.message || fallback, {
+      errorCode: fail.errorCode,
+      statusCode: fail.statusCode,
+      requestId: fail.requestId,
+    });
+  }
+}
 
 export interface FetchAdminCommunicationNoticesParams {
   branchId?: string;
@@ -55,9 +66,7 @@ export async function createAdminCommunicationNotice(
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to create notice');
-  }
+  throwNoticeApiError(res, 'Failed to create notice');
   return res;
 }
 
@@ -78,9 +87,7 @@ export async function updateAdminCommunicationNotice(
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to update notice');
-  }
+  throwNoticeApiError(res, 'Failed to update notice');
   return res;
 }
 
@@ -93,9 +100,7 @@ export async function broadcastAdminCommunicationNotice(id: string, idempotencyK
     method: 'POST',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to broadcast notice');
-  }
+  throwNoticeApiError(res, 'Failed to broadcast notice');
   return res;
 }
 
@@ -104,8 +109,6 @@ export async function deleteAdminCommunicationNotice(id: string, idempotencyKey?
     method: 'DELETE',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to delete notice');
-  }
+  throwNoticeApiError(res, 'Failed to delete notice');
   return res;
 }

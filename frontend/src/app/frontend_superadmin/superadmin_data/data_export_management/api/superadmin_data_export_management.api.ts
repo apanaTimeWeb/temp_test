@@ -5,7 +5,7 @@
  */
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractExportManagementArray } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementEnvelope';
 import { EXPORT_MANAGEMENT_URLS } from '@/app/frontend_superadmin/superadmin_data/data_export_management/config/superadmin_data_export_management.url_config';
 import {
   BranchOptionResponseSchema,
@@ -23,9 +23,15 @@ import type {
   ExportFormat,
 } from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 
+const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
+function safeApiError(res: unknown, fallback: string): string {
+  const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
+  return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
+
 function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+    throw new Error(safeApiError(res, 'Request failed'));
   }
 }
 
@@ -66,7 +72,7 @@ function normalizeJobRecord(raw: unknown): ExportJobRecord {
 export async function fetchExportOverview(): Promise<ExportManagementOverview> {
   const res = await apiFetch<unknown>(EXPORT_MANAGEMENT_URLS.OVERVIEW);
   assertNotExplicitFailure(res);
-  const items = extractSuperadminArray(res);
+  const items = extractExportManagementArray(res);
   if (items) {
     return {
       activeJobsCount: items.length,
@@ -102,48 +108,37 @@ export async function fetchExportJobs(filters?: {
 
   const res = await apiFetch<unknown>(endpoint);
   assertNotExplicitFailure(res);
-  const items = extractSuperadminArray(res);
+  const items = extractExportManagementArray(res);
   if (items) return items.map(normalizeJobRecord);
   const payload = res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
-  return Array.isArray(payload) ? payload.map(normalizeJobRecord) : [];
+  if (!Array.isArray(payload)) {
+    throw new Error('Unexpected response from export jobs endpoint');
+  }
+  return payload.map(normalizeJobRecord);
 }
 
 export async function fetchExportTenants(): Promise<TenantOption[]> {
   const res = await apiFetch<unknown>(EXPORT_MANAGEMENT_URLS.TENANTS_LIST);
   assertNotExplicitFailure(res);
-  const items = extractSuperadminArray(res);
-  const rawList = items ?? [];
-  return rawList.map((item) => {
-    const parsed = TenantOptionResponseSchema.parse(item);
-    return {
-      id: parsed.id ?? parsed.libraryId ?? '',
-      name: parsed.name,
-      code: parsed.code,
-      totalBranches: parsed.totalBranches,
-      recordCount: parsed.recordCount,
-    };
+  const items = extractExportManagementArray(res);
+  if (!items) {
+    throw new Error('Unexpected response from export tenants endpoint');
+  }
+  return items.map((item) => {
+    const p = TenantOptionResponseSchema.parse(item);
+    return { id: p.id ?? p.libraryId ?? '', name: p.name, code: p.code, totalBranches: p.totalBranches, recordCount: p.recordCount };
   });
 }
 
 export async function fetchExportBranches(tenantId?: string): Promise<BranchOption[]> {
-  const searchParams = new URLSearchParams();
-  if (tenantId) searchParams.set('tenantId', tenantId);
-  const qs = searchParams.toString();
-  const endpoint = `${EXPORT_MANAGEMENT_URLS.BRANCHES_LIST}${qs ? `?${qs}` : ''}`;
-
-  const res = await apiFetch<unknown>(endpoint);
+  const qs = tenantId ? `?${new URLSearchParams({ tenantId }).toString()}` : '';
+  const res = await apiFetch<unknown>(`${EXPORT_MANAGEMENT_URLS.BRANCHES_LIST}${qs}`);
   assertNotExplicitFailure(res);
-  const items = extractSuperadminArray(res);
-  const rawList = items ?? [];
-  return rawList.map((item) => {
-    const parsed = BranchOptionResponseSchema.parse(item);
-    return {
-      id: parsed.id ?? parsed.branchId ?? '',
-      tenantId: parsed.tenantId ?? parsed.libraryId ?? '',
-      name: parsed.name,
-      code: parsed.code,
-      recordCount: parsed.recordCount,
-    };
+  const items = extractExportManagementArray(res);
+  if (!items) throw new Error('Unexpected response from export branches endpoint');
+  return items.map((item) => {
+    const p = BranchOptionResponseSchema.parse(item);
+    return { id: p.id ?? p.branchId ?? '', tenantId: p.tenantId ?? p.libraryId ?? '', name: p.name, code: p.code, recordCount: p.recordCount };
   });
 }
 

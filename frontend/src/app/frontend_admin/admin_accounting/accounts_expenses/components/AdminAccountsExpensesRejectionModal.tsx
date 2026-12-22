@@ -1,4 +1,5 @@
 'use client';
+// RESPONSIBILITY: RHF + Zod modal for rejecting pending expense requests with localized audit reason.
 import type { AdminAccountsExpensesRejectionModalProps } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -10,15 +11,11 @@ import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const RejectionReasonSchema = z.object({
-  reason: z.string().trim().min(5, 'Please provide a specific rejection reason (min 5 characters).').max(1000),
-});
-
-type RejectionReasonValues = z.infer<typeof RejectionReasonSchema>;
+type RejectionReasonValues = { reason: string };
 
 export function AdminAccountsExpensesRejectionModal({
   expense,
@@ -28,13 +25,20 @@ export function AdminAccountsExpensesRejectionModal({
   onCancel,
 }: AdminAccountsExpensesRejectionModalProps) {
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
+  const rejectionSchema = useMemo(
+    () =>
+      z.object({
+        reason: z.string().trim().min(5, t('REJECTION_REASON_MIN')).max(1000, t('REJECTION_REASON_MAX')),
+      }),
+    [t],
+  );
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isDirty },
   } = useForm<RejectionReasonValues>({
-    resolver: zodResolver(RejectionReasonSchema),
+    resolver: zodResolver(rejectionSchema),
     defaultValues: { reason: '' },
   });
 
@@ -94,7 +98,9 @@ export function AdminAccountsExpensesRejectionModal({
               aria-describedby={errors.reason ? 'rejection-reason-error' : undefined}
               {...register('reason')}
               placeholder={t('REJECTION_REASON_PLACEHOLDER')}
-              className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={`w-full rounded-md border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                errors.reason ? 'border-danger' : 'border-border-input'
+              }`}
             />
             {errors.reason?.message && <p id="rejection-reason-error" role="alert" className="text-xs text-danger-text font-medium">{errors.reason.message}</p>}
           </div>
@@ -104,14 +110,14 @@ export function AdminAccountsExpensesRejectionModal({
               type="button"
               disabled={isSubmitting}
               onClick={onCancel}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-opacity disabled:opacity-60"
+              className="inline-flex min-h-11 min-w-28 items-center justify-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
               <span>{t('REJECT')}</span>

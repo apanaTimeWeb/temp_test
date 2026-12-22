@@ -13,16 +13,9 @@
   ],
   "emittedEvents": [],
   "consumedEvents": [],
+  "tableOwnershipDebt": [
+    "Read-only access to core host append-only table public.audit_logs (137 rows; zero writes, zero sibling TS imports)."
+  ],
   "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "system-audit-logs",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "offlineTestable": true
 }

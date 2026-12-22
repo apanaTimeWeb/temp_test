@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "admin_finance_refunds": {
+      "listed": "Refunds list mil gayi.",
+      "created": "Refund request ban gayi.",
+      "updated": "Refund status update ho gaya."
+    }
+  }
+}

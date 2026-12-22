@@ -3,14 +3,19 @@
 
 import { Module } from '@nestjs/common';
 
-import { ManagerFinanceSubscriptionsQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions-query.controller.js';
 import { ManagerFinanceSubscriptionsCommandController } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions-command.controller.js';
+import { ManagerFinanceSubscriptionsQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions-query.controller.js';
+import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
 import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions.repository.js';
 import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
 
 @Module({
   controllers: [ManagerFinanceSubscriptionsQueryController, ManagerFinanceSubscriptionsCommandController],
-  providers: [ManagerFinanceSubscriptionsRepository, ManagerFinanceSubscriptionsService],
+  providers: [
+    ManagerFinanceSubscriptionsReadRepository,
+    ManagerFinanceSubscriptionsRepository,
+    ManagerFinanceSubscriptionsService,
+  ],
   exports: [ManagerFinanceSubscriptionsService],
 })
 export class FinanceSubscriptionsModule {}

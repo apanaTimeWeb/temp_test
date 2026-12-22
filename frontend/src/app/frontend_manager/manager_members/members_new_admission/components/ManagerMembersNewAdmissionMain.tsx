@@ -1,5 +1,5 @@
 'use client';
-import { LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { Loader2 } from 'lucide-react';
 import ManagerMembersNewAdmissionAdmissionForm from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm';
 import { ManagerMembersNewAdmissionErrorBoundary } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_states/ManagerMembersNewAdmissionErrorBoundary';
 import type { ManagerMembersNewAdmissionMainProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionMainTypes';
@@ -21,7 +21,7 @@ export function ManagerMembersNewAdmissionMain(props: ManagerMembersNewAdmission
         <Suspense
           fallback={
             <div className="flex items-center justify-center p-16" role="status">
-              <LibraryLoader size="md" icon="user-check" variant="contra" />
+              <Loader2 className="w-8 h-8 text-primary-text motion-safe:animate-spin" aria-hidden="true" />
             </div>
           }
         >

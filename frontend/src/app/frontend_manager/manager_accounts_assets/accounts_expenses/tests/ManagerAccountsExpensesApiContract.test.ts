@@ -37,6 +37,7 @@ describe('manager_accounts_expenses.api contracts', () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data[0].id).toBe(401);
+      expect(res.data[0].backendId).toBe('401');
       expect(res.data[0].date).toBe('2026-04-12');
       expect(res.data[0].category).toBe('Maintenance');
       expect(res.data[0].amount).toBe(1500);
@@ -44,7 +45,7 @@ describe('manager_accounts_expenses.api contracts', () => {
     }
   });
 
-  it('returns invalidContractResponse when payload fails Zod validation', async () => {
+  it('returns INVALID_RESPONSE_SCHEMA when payload fails Zod validation', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
@@ -59,6 +60,23 @@ describe('manager_accounts_expenses.api contracts', () => {
     }
   });
 
+  it('normalizes thrown ApiResponseError without uncaught rejection', async () => {
+    mockApiFetch.mockRejectedValueOnce(
+      new apiModule.ApiResponseError('Unauthorized', {
+        errorCode: 'UNAUTHORIZED',
+        statusCode: 401,
+        requestId: 'req-401',
+      }),
+    );
+
+    const res = await fetchManagerExpenses();
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.statusCode).toBe(401);
+      expect(res.errorCode).toBe('UNAUTHORIZED');
+    }
+  });
+
   it('forwards mandatory idempotencyKey on createManagerExpense and deleteManagerExpense', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
@@ -66,7 +84,16 @@ describe('manager_accounts_expenses.api contracts', () => {
       requestId: 'req-2',
       data: MANAGER_ACCOUNTS_EXPENSES_SCENARIOS.backendRows[0],
     });
-    const created = await createManagerExpense({ description: 'AC Filter Service' }, 'idem-exp-create-1');
+    const created = await createManagerExpense(
+      {
+        categoryName: 'Maintenance',
+        description: 'AC Filter Service',
+        amountMinor: 1500,
+        mode: 'CASH',
+        voucherNo: 'V-401',
+      },
+      'idem-exp-create-1',
+    );
     expect(created.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_ACCOUNTS_EXPENSES_API.CREATE,
@@ -77,17 +104,29 @@ describe('manager_accounts_expenses.api contracts', () => {
       success: true,
       message: 'Deleted',
       requestId: 'req-3',
-      data: { deleted: true },
+      data: { id: '550e8400-e29b-41d4-a716-446655440001', deleted: true },
     });
-    const deleted = await deleteManagerExpense('401', 'idem-exp-del-2');
+    const deleted = await deleteManagerExpense('550e8400-e29b-41d4-a716-446655440001', 'idem-exp-del-2');
     expect(deleted.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
-      MANAGER_ACCOUNTS_EXPENSES_API.DELETE('401'),
+      MANAGER_ACCOUNTS_EXPENSES_API.DELETE('550e8400-e29b-41d4-a716-446655440001'),
       { method: 'DELETE', idempotencyKey: 'idem-exp-del-2' },
     );
   });
 
-  it('validates CSV export payload on exportManagerExpensesReport', async () => {
+  it('validates CSV export payload and clamps query limit <= 100', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-limit',
+      data: [],
+    });
+    await fetchManagerExpenses({ limit: 500 });
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      `${MANAGER_ACCOUNTS_EXPENSES_API.LIST}?limit=100`,
+      { method: 'GET' },
+    );
+
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
@@ -103,7 +142,7 @@ describe('manager_accounts_expenses.api contracts', () => {
     }
   });
 
-  it('derives bank_direct source from isPettyCashRequest=false and accepts nullable branchId', async () => {
+  it('derives bank_direct source, preserves empty paidBy instead of inventing Manager, and accepts nullable branchId', async () => {
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'OK',
@@ -125,7 +164,8 @@ describe('manager_accounts_expenses.api contracts', () => {
     expect(listRes.success).toBe(true);
     if (listRes.success) {
       expect(listRes.data[0].source).toBe('bank_direct');
-      expect(listRes.data[0].paidBy).toBe('Manager');
+      expect(listRes.data[0].paidBy).toBe('');
+      expect(listRes.data[0].backendId).toBe('550e8400-e29b-41d4-a716-446655440001');
     }
 
     mockApiFetch.mockResolvedValueOnce({

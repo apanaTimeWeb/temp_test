@@ -1,41 +1,108 @@
-// RESPONSIBILITY: Typed exceptions for admin seats management (Rule 6, Rule 64).
-// FLOW: AdminSeatsManagementService -> AdminSeatsManagementValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed exceptions with messageKey and validationErrors for admin seats management.
+// FLOW: AdminSeatsManagementService | repositories -> typed exceptions -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 import { ADMIN_SEATS_MANAGEMENT_ERRORS } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
 
+export interface SeatValidationErrorItem {
+  readonly field: string;
+  readonly message: string;
+}
+
 export class AdminSeatsManagementValidationException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.errorCode;
-  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
-    super({ error: ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.error, errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.errorCode, message: detail ?? ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.messageKey, ...(fieldErrors ? { fieldErrors } : {}) }, HttpStatus.BAD_REQUEST);
+  readonly messageKey = ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.messageKey;
+  constructor(detail?: string, validationErrors?: SeatValidationErrorItem[]) {
+    super(
+      {
+        error: ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.error,
+        errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.errorCode,
+        messageKey: ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.messageKey,
+        message: detail ?? ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.messageKey,
+        ...(validationErrors ? { validationErrors } : {}),
+      },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class AdminSeatsManagementUnauthorizedException extends HttpException {
+  readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.UNAUTHORIZED.errorCode;
+  readonly messageKey = ADMIN_SEATS_MANAGEMENT_ERRORS.UNAUTHORIZED.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_SEATS_MANAGEMENT_ERRORS.UNAUTHORIZED.error,
+        errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.UNAUTHORIZED.errorCode,
+        messageKey: ADMIN_SEATS_MANAGEMENT_ERRORS.UNAUTHORIZED.messageKey,
+        message: detail ?? ADMIN_SEATS_MANAGEMENT_ERRORS.UNAUTHORIZED.messageKey,
+      },
+      HttpStatus.UNAUTHORIZED,
+    );
   }
 }
 
 export class AdminSeatsManagementNotFoundException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.errorCode;
-  constructor() {
-    super({ error: ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.error, errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.errorCode, message: 'ADMIN.SEATS_MANAGEMENT.NOT_FOUND' }, HttpStatus.NOT_FOUND);
+  readonly messageKey = ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.error,
+        errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.errorCode,
+        messageKey: ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.messageKey,
+        message: detail ?? ADMIN_SEATS_MANAGEMENT_ERRORS.NOT_FOUND.messageKey,
+      },
+      HttpStatus.NOT_FOUND,
+    );
   }
 }
 
 export class AdminSeatsManagementConflictException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.errorCode;
-  constructor() {
-    super({ error: ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.error, errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.errorCode, message: 'ADMIN.SEATS_MANAGEMENT.CONFLICT' }, HttpStatus.CONFLICT);
+  readonly messageKey = ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.error,
+        errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.errorCode,
+        messageKey: ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.messageKey,
+        message: detail ?? ADMIN_SEATS_MANAGEMENT_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
+    );
   }
 }
 
 export class AdminSeatsManagementDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.errorCode;
+  readonly messageKey = ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.messageKey;
   constructor() {
-    super({ error: ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.error, errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.errorCode, message: 'ADMIN.SEATS_MANAGEMENT.DATABASE_UNAVAILABLE' }, HttpStatus.SERVICE_UNAVAILABLE);
+    super(
+      {
+        error: ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.error,
+        errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.errorCode,
+        messageKey: ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.messageKey,
+        message: ADMIN_SEATS_MANAGEMENT_ERRORS.DATABASE_UNAVAILABLE.messageKey,
+      },
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
   }
 }
 
 export class AdminSeatsManagementTransactionFailedException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.errorCode;
+  readonly messageKey = ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.messageKey;
   constructor() {
-    super({ error: ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.error, errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.errorCode, message: 'ADMIN.SEATS_MANAGEMENT.TRANSACTION_FAILED' }, HttpStatus.INTERNAL_SERVER_ERROR);
+    super(
+      {
+        error: ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.error,
+        errorCode: ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.errorCode,
+        messageKey: ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.messageKey,
+        message: ADMIN_SEATS_MANAGEMENT_ERRORS.TRANSACTION_FAILED.messageKey,
+      },
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
   }
 }

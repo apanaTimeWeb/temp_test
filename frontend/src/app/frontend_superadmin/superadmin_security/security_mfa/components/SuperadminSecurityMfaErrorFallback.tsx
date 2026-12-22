@@ -26,19 +26,19 @@ export default function SuperadminSecurityMfaErrorFallback({ reset }: Superadmin
         role="alert"
         data-testid="superadmin_security_mfa-security_mfa-error-fallback"
       >
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-danger-bg text-danger">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-danger-bg text-danger-text">
           <AlertCircle size={28} aria-hidden="true" />
         </div>
-        <h2 className="text-lg sm:text-xl font-bold text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
-        <p className="mt-2 text-xs sm:text-sm text-secondary leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
+        <h2 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
+        <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
         <div className="mt-6 flex justify-center">
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
             onClick={reset}
             data-testid="superadmin_security_mfa-security_mfa-error-retry"
           >
-            <RotateCcw size={15} />
+            <RotateCcw size={15} aria-hidden="true" />
             <span>{t('COPY.RETRY_MODULE_ROUTE')}</span>
           </button>
         </div>

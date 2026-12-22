@@ -1,17 +1,23 @@
-// RESPONSIBILITY: Query & command controllers for accounting expenses (Rule 48).
-// FLOW: HTTP request -> AdminAccountingExpensesQueryController -> AdminAccountingExpensesService -> response envelope
+// RESPONSIBILITY: Query controller handling expense lists, categories, and detail reads with RAG projections (Rule 48, Rule 117).
+// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> AdminAccountingExpensesQueryController -> Service
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
+import {
+  ADMIN_ACCOUNTING_EXPENSES_RATE_TIER,
+  ADMIN_ACCOUNTING_EXPENSE_STATUSES,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
+import {
+  AdminAccountingExpensesFormatQueryDto,
+  AdminAccountingExpensesListQueryDto,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-query.dto.js';
 import { mapAdminAccountingExpensesListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-mappers/admin-accounting-expenses-rag.mapper.js';
-import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
-import { AdminAccountingExpensesListQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses.dto.js';
 import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -31,9 +37,12 @@ export class AdminAccountingExpensesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'List branch operating expenses' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expenses listed successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter or UUID.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @ApiQuery({ name: 'branchId', required: false })
-  @ApiQuery({ name: 'status', required: false, enum: ['PENDING_APPROVAL', 'APPROVED', 'REJECTED'] })
+  @ApiQuery({ name: 'status', required: false, enum: ADMIN_ACCOUNTING_EXPENSE_STATUSES })
   @ApiQuery({ name: 'categoryId', required: false })
   @ApiQuery({ name: 'categoryName', required: false })
   @ApiQuery({ name: 'search', required: false })
@@ -47,34 +56,45 @@ export class AdminAccountingExpensesQueryController {
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminAccountingExpensesListQueryDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain[]> | unknown> {
-    const res = await this.service.listExpenses(
-      libraryId,
-      resolveAuthorizedBranchId(tenantContext, query?.branchId),
-      query,
-    );
-    return query?.format === 'rag' ? mapAdminAccountingExpensesListToRag(res.data) : res;
+    const res = await this.service.listExpenses(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
+    return query?.format === 'rag' ? mapAdminAccountingExpensesListToRag(res) : res;
   }
 
   @Get('categories')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'List expense categories' })
-  @ApiHeader({ name: 'x-library-id', required: true })
-  listCategories(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
-    return this.service.listCategories(libraryId);
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense categories listed successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid libraryId UUID.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listCategories(
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminAccountingExpensesFormatQueryDto,
+  ): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]> | unknown> {
+    const res = await this.service.listCategories(libraryId);
+    return query?.format === 'rag' ? mapAdminAccountingExpensesListToRag(res) : res;
   }
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'Get single expense record by ID' })
-  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense record retrieved.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid expense UUID.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Expense not found.' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  getExpenseById(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async getExpenseById(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
-    @Param('id') id: string,
-  ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
-    return this.service.getExpenseById(libraryId, id, tenantContext?.branchId);
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query?: AdminAccountingExpensesFormatQueryDto,
+  ): Promise<ApiSuccess<AdminAccountingExpenseDomain> | unknown> {
+    const res = await this.service.getExpenseById(libraryId, id, tenantContext?.branchId);
+    return query?.format === 'rag' ? mapAdminAccountingExpensesListToRag(res) : res;
   }
 }

@@ -1,1 +1,10 @@
-{}
+{
+  "errors.admin_accounting_settlement.validationFailed": "Settlement request validation failed.",
+  "errors.admin_accounting_settlement.branchNotFound": "Authorized branch was not found for this library.",
+  "errors.admin_accounting_settlement.actorRequired": "Verified actor identity is required for settlement verification.",
+  "errors.admin_accounting_settlement.notFound": "Daily settlement record not found.",
+  "errors.admin_accounting_settlement.conflict": "Daily settlement already exists or has already been approved.",
+  "errors.admin_accounting_settlement.invalidDateRange": "startDate must be on or before endDate.",
+  "errors.admin_accounting_settlement.databaseUnavailable": "Database service is temporarily unavailable.",
+  "errors.admin_accounting_settlement.transactionFailed": "Unable to complete settlement operation. Please try again."
+}

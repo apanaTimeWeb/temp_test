@@ -2,7 +2,7 @@
 // FLOW: SuperadminUsageQuotaRequestsQuotaRequestRejectService -> SuperadminUsageQuotaRequestsQuotaRequestRejectRequestDto
 
 import { ApiProperty } from '@nestjs/swagger';
-
+import { IsString, MaxLength, MinLength } from 'class-validator';
 import { z } from 'zod';
 
 export const SuperadminUsageQuotaRequestRejectSchema = z
@@ -14,7 +14,13 @@ export const SuperadminUsageQuotaRequestRejectSchema = z
 
 export class SuperadminUsageQuotaRequestsQuotaRequestRejectRequestDto {
   @ApiProperty()
+  @IsString()
+  @MinLength(1)
   declare requestId: string;
-  @ApiProperty()
+
+  @ApiProperty({ minLength: 5, maxLength: 500 })
+  @IsString()
+  @MinLength(5)
+  @MaxLength(500)
   declare rejectionReason: string;
 }

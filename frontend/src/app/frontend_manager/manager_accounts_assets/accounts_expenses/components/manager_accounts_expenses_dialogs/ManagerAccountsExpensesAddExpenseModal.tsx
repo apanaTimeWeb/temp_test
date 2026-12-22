@@ -1,89 +1,115 @@
 'use client';
-
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+// RESPONSIBILITY: RHF v7 + Zod expense creation dialog with dirty-exit guard and DTO-aligned limits.
 import { ManagerAccountsExpensesPaymentModeSelector } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_dialogs/ManagerAccountsExpensesPaymentModeSelector';
-import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
+import {
+  MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as CATEGORIES,
+  MANAGER_EXPENSES_LIMITS,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
+import { useManagerAccountsExpensesDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesDialogA11y';
 import {
   managerAccountsExpensesAddExpenseModalSchema,
   type ManagerAccountsExpensesAddExpenseModalFormData,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/schemas/ManagerAccountsExpensesExpenseDraftSchema';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle, IndianRupee, Receipt, X } from 'lucide-react';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { CheckCircle, IndianRupee, Loader2, Receipt, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
-interface ManagerAccountsExpensesAddExpenseModalProps {
+interface Props {
   isOpen: boolean;
+  isCreating?: boolean;
   onClose: () => void;
   onAddExpense: (expense: Expense, amount: number) => Promise<boolean> | boolean | void;
 }
 
-export function ManagerAccountsExpensesAddExpenseModal({
-  isOpen,
-  onClose,
-  onAddExpense,
-}: ManagerAccountsExpensesAddExpenseModalProps) {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<ManagerAccountsExpensesAddExpenseModalFormData>({
-    resolver: zodResolver(managerAccountsExpensesAddExpenseModalSchema),
-    defaultValues: {
-      category: CATEGORIES[0] || 'Utilities',
-      description: '',
-      amount: '',
-      mode: 'cash',
-      source: 'petty_cash',
-      paidBy: 'Manager Counter',
-      voucherNo: '',
-    },
-  });
+const DEFAULT_VALUES: ManagerAccountsExpensesAddExpenseModalFormData = {
+  category: CATEGORIES[0], description: '', amount: '', mode: 'cash', source: 'petty_cash', paidBy: '', voucherNo: '',
+};
 
+const FIELD_ORDER: Array<{ name: keyof ManagerAccountsExpensesAddExpenseModalFormData; id: string }> = [
+  { name: 'category', id: 'expense-category-select' },
+  { name: 'description', id: 'expense-description-input' },
+  { name: 'amount', id: 'expense-amount-input' },
+  { name: 'voucherNo', id: 'expense-voucher-input' },
+  { name: 'paidBy', id: 'expense-paidby-input' },
+];
+
+const INPUT_CLASS =
+  'w-full min-h-11 px-3.5 py-2.5 bg-input border border-border rounded-xl text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-focus focus:ring-2 focus:ring-border-focus';
+
+export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = false, onClose, onAddExpense }: Props) {
+  const tUi = useTranslations('manager.manager_expenses.ui');
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+
+  const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting, isDirty } } =
+    useForm<ManagerAccountsExpensesAddExpenseModalFormData>({
+      resolver: zodResolver(managerAccountsExpensesAddExpenseModalSchema),
+      defaultValues: DEFAULT_VALUES,
+    });
+
+  const busy = isSubmitting || isCreating;
   const selectedMode = useWatch({ control, name: 'mode' });
   const selectedSource = useWatch({ control, name: 'source' }) || (selectedMode === 'cash' ? 'petty_cash' : 'bank_direct');
 
+  const requestClose = useCallback(() => {
+    if (busy) return;
+    if (isDirty) { setShowDiscardConfirm(true); return; }
+    setShowDiscardConfirm(false);
+    reset(DEFAULT_VALUES);
+    onClose();
+  }, [busy, isDirty, reset, onClose]);
+
+  const confirmDiscard = useCallback(() => {
+    setShowDiscardConfirm(false);
+    reset(DEFAULT_VALUES);
+    onClose();
+  }, [reset, onClose]);
+
+  useModalScrollLock(isOpen);
+  const dialogRef = useManagerAccountsExpensesDialogA11y(isOpen, requestClose, busy);
+
   useEffect(() => {
-    if (!isOpen) {
-      reset();
-      return;
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, reset, onClose]);
+    if (!isOpen) { setShowDiscardConfirm(false); reset(DEFAULT_VALUES); }
+  }, [isOpen, reset]);
+
+  useEffect(() => {
+    if (!isOpen || !isDirty) return undefined;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isOpen, isDirty]);
 
   if (!isOpen) return null;
 
+  const translateErr = (msg?: string) => (!msg ? tUi('validation_field_invalid') : msg.startsWith('validation_') ? tUi(msg) : msg);
+
+  const handleInvalid = (fieldErrors: FieldErrors<ManagerAccountsExpensesAddExpenseModalFormData>) => {
+    const first = FIELD_ORDER.find((entry) => Boolean(fieldErrors[entry.name]));
+    const el = first ? document.getElementById(first.id) : null;
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.focus();
+  };
+
   const onSubmit = async (data: ManagerAccountsExpensesAddExpenseModalFormData) => {
     const amt = Number(data.amount);
+    const trimmedVoucher = data.voucherNo?.trim() ?? '';
     const newExpense: Expense = {
       id: Date.now(),
-      date: new Date().toISOString().slice(0, 10),
+      date: new Intl.DateTimeFormat('en-CA').format(new Date()),
       category: data.category,
-      description: data.voucherNo?.trim()
-        ? `${data.description.trim()} (Bill #${data.voucherNo.trim()})`
-        : data.description.trim(),
+      description: data.description.trim(),
       amount: Math.round(amt * 100),
       mode: data.mode,
       source: data.source || (data.mode === 'cash' ? 'petty_cash' : 'bank_direct'),
-      paidBy: data.paidBy?.trim() || 'Manager Counter',
+      paidBy: data.paidBy?.trim() ?? '',
+      ...(trimmedVoucher ? { voucherNo: trimmedVoucher } : {}),
     };
-
     const ok = await onAddExpense(newExpense, amt);
-    if (ok !== false) {
-      reset();
-      onClose();
-    }
+    if (ok !== false) { setShowDiscardConfirm(false); reset(DEFAULT_VALUES); onClose(); }
   };
 
   return (
@@ -91,152 +117,133 @@ export function ManagerAccountsExpensesAddExpenseModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-add-expense-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
+      onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
     >
-      <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-fast">
+      <div ref={dialogRef} tabIndex={-1} className="bg-overlay border border-border rounded-2xl shadow-dialog max-w-lg w-full max-h-[90vh] overflow-y-auto focus:outline-none">
         <div className="flex items-center justify-between p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-text-primary border border-border flex items-center justify-center">
-              <Receipt size={18} />
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text border border-border flex items-center justify-center shrink-0">
+              <Receipt size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div>
-              <h3 id="modal-add-expense-title" className="font-bold text-text-primary text-base">
-                Record Operational Expense
-              </h3>
-              <p className="text-micro text-text-secondary">Log branch disbursement voucher into general ledger</p>
+              <h3 id="modal-add-expense-title" className="font-bold text-text-primary text-base">{tUi('record_operational_expense')}</h3>
+              <p className="text-xs text-text-secondary">{tUi('log_branch_disbursement_voucher')}</p>
             </div>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
-            aria-label="Close dialog"
+            disabled={busy}
+            onClick={requestClose}
+            aria-label={tUi('close_dialog')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-5 sm:p-6 space-y-4" noValidate>
+        {showDiscardConfirm && (
+          <div role="alert" className="mx-5 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-warning bg-warning-bg p-3">
+            <span className="text-xs font-medium text-warning-text">{tUi('confirm_leave_with_unsaved_changes')}</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button type="button" onClick={() => setShowDiscardConfirm(false)} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover">
+                {tUi('keep_editing')}
+              </button>
+              <button type="button" onClick={confirmDiscard} className="min-h-11 rounded-lg bg-danger px-3 text-xs font-semibold text-on-danger hover:opacity-90">
+                {tUi('discard_changes')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit, handleInvalid)} className="p-5 sm:p-6 space-y-4" noValidate>
           <div>
             <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
-              Expense Category <span className="text-destructive">*</span>
+              {tUi('expense_category')} <span className="text-danger-text">*</span>
             </label>
-            <select
-              id="expense-category-select"
-              {...register('category')}
-              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring cursor-pointer"
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+            <select id="expense-category-select" {...register('category')} className={`${INPUT_CLASS} cursor-pointer`}>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{tUi(`category_${c.toLowerCase()}`)}</option>)}
             </select>
-            {errors.category && (
-              <p className="text-xs text-destructive mt-1" role="alert">
-                {errors.category.message}
-              </p>
-            )}
+            {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
           </div>
 
           <div>
             <label htmlFor="expense-description-input" className="text-xs font-semibold text-text-secondary block mb-1">
-              Description / Purpose <span className="text-destructive">*</span>
+              {tUi('description_purpose')} <span className="text-danger-text">*</span>
             </label>
             <input
-              maxLength={250}
+              maxLength={MANAGER_EXPENSES_LIMITS.DESCRIPTION_MAX}
               id="expense-description-input"
               type="text"
-              placeholder="e.g. Broadband recharge, RO filter service, Study hall cleaning..."
+              placeholder={tUi('expense_description_placeholder')}
               {...register('description')}
               aria-invalid={Boolean(errors.description)}
-              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring"
+              className={INPUT_CLASS}
             />
-            {errors.description && (
-              <p className="text-xs text-destructive mt-1" role="alert">
-                {errors.description.message}
-              </p>
-            )}
+            {errors.description && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.description.message)}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="expense-amount-input" className="text-xs font-semibold text-text-secondary block mb-1">
-                Amount (INR) <span className="text-destructive">*</span>
+                {tUi('amount_inr')} <span className="text-danger-text">*</span>
               </label>
               <div className="relative">
-                <IndianRupee size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+                <IndianRupee size={18} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
                 <input
                   id="expense-amount-input"
                   type="number"
-                  step="any"
-                  min="1"
+                  step="0.01"
+                  min="0.01"
                   placeholder="0.00"
                   {...register('amount')}
                   aria-invalid={Boolean(errors.amount)}
-                  className="w-full pl-8 pr-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary font-bold font-mono"
+                  className={`${INPUT_CLASS} pl-10 font-bold font-mono`}
                 />
               </div>
-              {errors.amount && (
-                <p className="text-xs text-destructive mt-1" role="alert">
-                  {errors.amount.message}
-                </p>
-              )}
+              {errors.amount && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.amount.message)}</p>}
             </div>
 
             <div>
               <label htmlFor="expense-voucher-input" className="text-xs font-semibold text-text-secondary block mb-1">
-                Bill / Voucher # <span className="font-normal text-xs text-text-secondary">(Optional)</span>
+                {tUi('voucher_number')} <span className="font-normal">({tUi('optional')})</span>
               </label>
               <input
-                maxLength={50}
+                maxLength={MANAGER_EXPENSES_LIMITS.VOUCHER_NO_MAX}
                 id="expense-voucher-input"
                 type="text"
-                placeholder="e.g. V-9901, REC-441"
+                placeholder={tUi('voucher_placeholder')}
                 {...register('voucherNo')}
-                className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary"
+                className={INPUT_CLASS}
               />
+              {errors.voucherNo && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.voucherNo.message)}</p>}
             </div>
           </div>
 
-          <ManagerAccountsExpensesPaymentModeSelector
-            selectedMode={selectedMode}
-            selectedSource={selectedSource}
-            setValue={setValue}
-          />
+          <ManagerAccountsExpensesPaymentModeSelector selectedMode={selectedMode} selectedSource={selectedSource} setValue={setValue} />
 
           <div>
             <label htmlFor="expense-paidby-input" className="text-xs font-semibold text-text-secondary block mb-1">
-              Disbursed By (Staff / Manager Name)
+              {tUi('disbursed_by_label')}
             </label>
             <input
-              maxLength={100}
+              maxLength={MANAGER_EXPENSES_LIMITS.PAID_BY_MAX}
               id="expense-paidby-input"
               type="text"
-              placeholder="e.g. Branch Manager Satyam"
+              placeholder={tUi('disbursed_by_placeholder')}
               {...register('paidBy')}
-              className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-xs text-text-primary outline-none focus:border-primary"
+              className={INPUT_CLASS}
             />
+            {errors.paidBy && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.paidBy.message)}</p>}
           </div>
 
-          <div className="pt-3 border-t border-border flex justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer shadow-xs motion-safe:transition-colors"
-            >
-              Cancel
+          <div className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+            <button type="button" disabled={busy} onClick={requestClose} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50">
+              {tUi('cancel')}
             </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
-            >
-              {isSubmitting ? <ButtonLoader icon="receipt" /> : <CheckCircle size={14} />}
-              <span>{isSubmitting ? 'Recording...' : 'Record Expense'}</span>
+            <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer disabled:opacity-60">
+              {busy ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle size={18} strokeWidth={2} aria-hidden="true" />}
+              <span>{busy ? tUi('recording') : tUi('record_expense')}</span>
             </button>
           </div>
         </form>

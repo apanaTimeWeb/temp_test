@@ -8,6 +8,10 @@ import {
   type SubscriptionOverviewPromotionQuoteDto,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 
+const HTTP_STATUS = {
+  BAD_GATEWAY: 502,
+} as const;
+
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
   source: 'BACKEND_SUPERADMIN_SUBSCRIPTIONS_OVERVIEW',
@@ -39,6 +43,10 @@ export async function fetchSubscriptionPlansCatalog(): Promise<ApiResponse<unkno
   return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.plansCatalog, { method: 'GET' });
 }
 
+export async function fetchSubscriptionLibrariesCatalog(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.librariesCatalog, { method: 'GET' });
+}
+
 export async function validateSubscriptionPromotion(
   code: string,
   amount?: number,
@@ -54,7 +62,7 @@ export async function validateSubscriptionPromotion(
       data: null,
       message: 'Unexpected response format from promotion validation service.',
       errorCode: 'INVALID_RESPONSE_SCHEMA',
-      statusCode: 502,
+      statusCode: HTTP_STATUS.BAD_GATEWAY,
       requestId: res.requestId,
     };
   }

@@ -449,7 +449,18 @@
         "transaction_reference_required": "Transaction reference required.",
         "validation_field_required": "This field is required.",
         "confirm_leave_with_unsaved_changes": "You have unsaved fee-collection changes. Leave this page and discard them?",
-        "no_records_found": "No records available."
+        "no_records_found": "No records available.",
+        "retry_label": "Retry",
+        "dismiss_label": "Dismiss",
+        "reset_filters_label": "Reset",
+        "load_failed_notice": "Unable to load subscriptions from server.",
+        "exported_csv_notice": "Subscriptions CSV exported successfully.",
+        "print_notice": "Subscription summary report sent to printer.",
+        "synced_notice": "Subscription directory synced: {count} member subscription records verified.",
+        "whatsapp_broadcast_opened": "WhatsApp subscription reminder broadcast opened.",
+        "sms_unavailable_notice": "Bulk SMS dispatch is unavailable until a verified backend endpoint is configured.",
+        "email_unavailable_notice": "Bulk email dispatch is unavailable until a verified backend endpoint is configured.",
+        "subscriptions_loaded_status": "{count} subscriptions loaded."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -457,7 +468,16 @@
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "MODULE_ERROR_TITLE": "Finance module error",
-        "LOAD_FAILED": "Unable to load subscriptions. Please try again."
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage subscriptions.",
+        "NOT_FOUND": "The requested subscription record was not found.",
+        "CONFLICT": "This subscription is already cancelled or updated. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing subscriptions.",
+        "LOAD_FAILED": "Unable to load subscriptions. Please try again.",
+        "RENEW_FAILED": "Unable to renew subscription. Please try again.",
+        "UPGRADE_FAILED": "Unable to upgrade subscription. Please try again.",
+        "CANCEL_FAILED": "Unable to cancel subscription. Please try again."
       }
     }
   }

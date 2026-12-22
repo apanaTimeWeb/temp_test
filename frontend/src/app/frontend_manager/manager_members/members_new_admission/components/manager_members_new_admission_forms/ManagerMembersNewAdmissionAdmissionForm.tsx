@@ -2,6 +2,11 @@
 // RESPONSIBILITY: Render the members new admission admission form component with dynamic shift & tenure pricing.
 import { useTranslations } from 'next-intl';
 
+import {
+  fetchManagerNewAdmissionEnquiryPrefill,
+  uploadManagerNewAdmissionDocument,
+  uploadManagerNewAdmissionPhoto,
+} from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { ManagerMembersNewAdmissionPageHeader } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_forms/ManagerMembersNewAdmissionPageHeader';
 import { ManagerMembersNewAdmissionAdmissionDocumentSection } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionAdmissionDocumentSection';
 import { ManagerMembersNewAdmissionAdmissionEnrollmentSection } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionAdmissionEnrollmentSection';
@@ -11,10 +16,11 @@ import { ManagerMembersNewAdmissionAdmissionSummary } from '@/app/frontend_manag
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
 import { useManagerNewAdmissionAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionAdmission';
 import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionConfirm';
-import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
-import { consumeEnquiryConversionPrefill, formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { useManagerMembersNewAdmissionCoupon } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionCoupon';
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
+import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
 import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
+import { formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -28,6 +34,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const [admittedStudent, setAdmittedStudent] = useState<AdmittedStudentInfo | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [kycDocFile, setKycDocFile] = useState<File | null>(null);
 
   const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
   const router = useRouter();
@@ -36,36 +44,38 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
   const { liveBranchName, liveOptions, validateCoupon, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
-  const [appliedCoupon, setAppliedCoupon] = useState<{
-    couponId: string;
-    code: string;
-    discountType: 'FLAT' | 'PERCENT';
-    discountValue: number;
-    discountMinor: number;
-  } | null>(null);
-  const [couponStatus, setCouponStatus] = useState<'idle' | 'applying' | 'applied' | 'invalid'>('idle');
-  const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const urlEnquiryId = searchParams.get('enquiryId')?.trim() || '';
   const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
   useEffect(() => {
-    const parsed = consumeEnquiryConversionPrefill();
-    if (parsed) {
-      if (parsed.name) setValue('fullName', parsed.name, { shouldValidate: true, shouldDirty: true });
-      if (parsed.phone) setValue('phone', parsed.phone, { shouldValidate: true, shouldDirty: true });
-      if (parsed.shift && parsed.shift !== 'Not specified') {
-        setValue('shift', parsed.shift, { shouldValidate: true, shouldDirty: true });
-      }
-      if (parsed.notes) {
-        setValue('remarks', `Converted from Enquiry: ${parsed.notes}`, { shouldValidate: false, shouldDirty: true });
-      }
-      setConversionOrigin({ enquiryId: parsed.enquiryId || urlEnquiryId || 'ENQ', name: parsed.name || urlEnquiryName || 'Candidate' });
-      return;
-    }
-    if (urlEnquiryId) {
+    if (!urlEnquiryId) return;
+    if (!UUID_REGEX.test(urlEnquiryId)) {
       if (urlEnquiryName) setValue('fullName', urlEnquiryName, { shouldValidate: true, shouldDirty: false });
       setConversionOrigin({ enquiryId: urlEnquiryId, name: urlEnquiryName || 'Enquiry Lead' });
+      return;
     }
+    let cancelled = false;
+    void fetchManagerNewAdmissionEnquiryPrefill(urlEnquiryId).then((res) => {
+      if (cancelled) return;
+      if (res.success) {
+        const parsed = res.data;
+        if (parsed.name) setValue('fullName', parsed.name, { shouldValidate: true, shouldDirty: true });
+        if (parsed.phone) setValue('phone', parsed.phone, { shouldValidate: true, shouldDirty: true });
+        if (parsed.preferredShift && parsed.preferredShift !== 'Not specified') {
+          setValue('shift', parsed.preferredShift, { shouldValidate: true, shouldDirty: true });
+        }
+        if (parsed.notes) {
+          setValue('remarks', `Converted from Enquiry: ${parsed.notes}`, { shouldValidate: false, shouldDirty: true });
+        }
+        setConversionOrigin({ enquiryId: parsed.id, name: parsed.name || urlEnquiryName || 'Enquiry Lead' });
+        return;
+      }
+      if (urlEnquiryName) setValue('fullName', urlEnquiryName, { shouldValidate: true, shouldDirty: false });
+      setConversionOrigin({ enquiryId: urlEnquiryId, name: urlEnquiryName || 'Enquiry Lead' });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [setValue, urlEnquiryId, urlEnquiryName]);
 
   const watchedPlan = watch('plan');
@@ -83,7 +93,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const selectedShifts = useMemo(() => {
     if (!watchedShift) return [];
     if (watchedShift.includes('+')) {
-      return watchedShift.split('+').map(s => s.trim().replace(/\(.*\)/, '').trim());
+      return watchedShift.split('+').map((s) => s.trim().replace(/\(.*\)/, '').trim());
     }
     return [watchedShift.replace(/\(.*\)/, '').trim()].filter(Boolean);
   }, [watchedShift]);
@@ -93,12 +103,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       ? selectedShifts.filter((s) => s !== shiftId)
       : [...selectedShifts, shiftId];
     const consolidated =
-      nextShifts.length === 0
-        ? ''
-        : nextShifts.length === 1
-          ? nextShifts[0]
-          : `${nextShifts.join(' + ')} (Multi-Shift)`;
-
+      nextShifts.length === 0 ? '' : nextShifts.length === 1 ? nextShifts[0] : `${nextShifts.join(' + ')} (Multi-Shift)`;
     setValue('shift', consolidated, { shouldValidate: true, shouldDirty: true });
   };
 
@@ -119,25 +124,15 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
   );
 
-  const preCouponPayableRupees = baseDerived.calcResult.finalPayable;
-  const couponDiscountRupees = useMemo(() => {
-    if (!appliedCoupon || preCouponPayableRupees <= 0) return 0;
-    const rawRupees =
-      appliedCoupon.discountType === 'PERCENT'
-        ? Math.round((preCouponPayableRupees * appliedCoupon.discountValue) / 100)
-        : Math.round(appliedCoupon.discountMinor / 100);
-    return Math.min(preCouponPayableRupees, Math.max(0, rawRupees));
-  }, [appliedCoupon, preCouponPayableRupees]);
+  const { appliedCoupon, couponStatus, couponMessage, couponDiscountRupees, handleApplyCoupon, handleClearCoupon, resetCouponState } =
+    useManagerMembersNewAdmissionCoupon({
+      watchedCouponCode: watchedCouponCode ?? '',
+      preCouponPayableRupees: baseDerived.calcResult.finalPayable,
+      setValue,
+      validateCoupon,
+    });
 
-  const {
-    floorOptions,
-    seatOptions,
-    lockerOptions,
-    referrerOptions,
-    liveShifts,
-    planOptions,
-    calcResult,
-  } = useMemo(
+  const { floorOptions, seatOptions, lockerOptions, referrerOptions, liveShifts, planOptions, calcResult } = useMemo(
     () =>
       couponDiscountRupees > 0
         ? buildLiveAdmissionDerivedData({
@@ -157,67 +152,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   );
 
   useEffect(() => {
-    const normalizedInput = (watchedCouponCode ?? '').trim().toUpperCase();
-    if (appliedCoupon && normalizedInput !== appliedCoupon.code) {
-      setAppliedCoupon(null);
-      setCouponStatus('idle');
-      setCouponMessage(null);
-    } else if (!normalizedInput && couponStatus === 'invalid') {
-      setCouponStatus('idle');
-      setCouponMessage(null);
-    }
-  }, [watchedCouponCode, appliedCoupon, couponStatus]);
-
-  const handleApplyCoupon = async () => {
-    const normalized = (watchedCouponCode ?? '').trim().toUpperCase();
-    if (!normalized) {
-      setAppliedCoupon(null);
-      setCouponStatus('idle');
-      setCouponMessage(null);
-      return;
-    }
-    setCouponStatus('applying');
-    setCouponMessage(null);
-    const res = await validateCoupon(normalized, Math.max(0, Math.round(preCouponPayableRupees * 100)));
-    if (!res.success) {
-      setAppliedCoupon(null);
-      setCouponStatus('invalid');
-      setCouponMessage(res.message);
-      toast.error(res.message, { id: 'new-admission-coupon-error' });
-      return;
-    }
-    const savedRupees = Math.min(
-      preCouponPayableRupees,
-      Math.max(0, Math.round(res.data.discountMinor / 100)),
-    );
-    setAppliedCoupon({
-      couponId: res.data.couponId,
-      code: res.data.code,
-      discountType: res.data.discountType,
-      discountValue: res.data.discountValue,
-      discountMinor: res.data.discountMinor,
-    });
-    setValue('couponCode', res.data.code, { shouldDirty: true });
-    setCouponStatus('applied');
-    const successText = `Coupon ${res.data.code} applied (-${formatAdmissionInr(savedRupees)})`;
-    setCouponMessage(successText);
-    toast.success(successText, { id: 'new-admission-coupon-applied' });
-  };
-
-  const handleClearCoupon = () => {
-    setAppliedCoupon(null);
-    setCouponStatus('idle');
-    setCouponMessage(null);
-    setValue('couponCode', '', { shouldDirty: true });
-  };
-
-  // Sync default plan and auto-fill amountPaid
-  useEffect(() => {
-    if (!watchedPlan && planOptions.length > 0) {
-      const firstOption = planOptions[0];
-      if (firstOption) {
-        setValue('plan', firstOption.label, { shouldDirty: false });
-      }
+    if (!watchedPlan && planOptions.length > 0 && planOptions[0]) {
+      setValue('plan', planOptions[0].label, { shouldDirty: false });
     }
   }, [watchedPlan, planOptions, setValue]);
 
@@ -234,51 +170,76 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const handleResetAdmission = () => {
     reset();
-    setAppliedCoupon(null);
-    setCouponStatus('idle');
-    setCouponMessage(null);
+    resetCouponState();
+    setPhotoFile(null);
+    setKycDocFile(null);
     setAdmittedStudent(null);
     setDraftFeedback(null);
   };
 
-  const submit = form.handleSubmit(async (values) => {
-    setIsSubmitting(true);
-    const finalPayable = calcResult.finalPayable;
-    const amountPaidNum = Number(values.amountPaid) || finalPayable;
-    const balanceDue = Math.max(0, finalPayable - amountPaidNum);
-    const isPartial = balanceDue > 0;
-    const secDepositNum = Number(values.securityDeposit) || 0;
-    const expectedDueDate = values.promiseDueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const submit = form.handleSubmit(
+    async (values) => {
+      setIsSubmitting(true);
+      const finalPayable = calcResult.finalPayable;
+      const amountPaidNum = Number(values.amountPaid) || finalPayable;
+      const balanceDue = Math.max(0, finalPayable - amountPaidNum);
+      const isPartial = balanceDue > 0;
+      const secDepositNum = Number(values.securityDeposit) || 0;
+      const expectedDueDate = values.promiseDueDate || formatAdmissionLocalIsoDate(new Date(Date.now() + 7 * 24 * 3600 * 1000));
 
-    const studentData = await submitLiveAdmission(values, {
-      selectedShifts,
-      finalPayable,
-      amountPaidNum,
-      balanceDue,
-      isPartial,
-      expectedDueDate,
-      secDepositNum,
-      enquiryId: UUID_REGEX.test(conversionOrigin?.enquiryId ?? '') ? conversionOrigin?.enquiryId : undefined,
-      couponId: appliedCoupon?.couponId,
-      couponCode: appliedCoupon?.code ?? (values.couponCode?.trim() ? values.couponCode.trim().toUpperCase() : undefined),
-      discountMinor: discountMinor > 0 ? discountMinor : undefined,
-    });
-    setIsSubmitting(false);
-    if (!studentData) return;
-    setAdmittedStudent(studentData);
-    setDraftFeedback(
-      isPartial
+      const studentData = await submitLiveAdmission(values, {
+        selectedShifts,
+        finalPayable,
+        amountPaidNum,
+        balanceDue,
+        isPartial,
+        expectedDueDate,
+        secDepositNum,
+        enquiryId: UUID_REGEX.test(conversionOrigin?.enquiryId ?? '') ? conversionOrigin?.enquiryId : undefined,
+        couponId: appliedCoupon?.couponId,
+        couponCode: appliedCoupon?.code ?? (values.couponCode?.trim() ? values.couponCode.trim().toUpperCase() : undefined),
+        discountMinor: discountMinor > 0 ? discountMinor : undefined,
+      });
+      setIsSubmitting(false);
+      if (!studentData) return;
+      const uploadWarnings: string[] = [];
+      if (studentData.memberId && UUID_REGEX.test(studentData.memberId)) {
+        if (photoFile) {
+          const photoRes = await uploadManagerNewAdmissionPhoto(studentData.memberId, photoFile);
+          if (!photoRes.success) uploadWarnings.push('member photo');
+        }
+        if (kycDocFile) {
+          const primaryDoc = values.documents?.[0];
+          const docRes = await uploadManagerNewAdmissionDocument(studentData.memberId, kycDocFile, {
+            id: primaryDoc?.id,
+            type: primaryDoc?.type,
+            number: primaryDoc?.number,
+          });
+          if (!docRes.success) uploadWarnings.push('KYC document');
+        }
+      }
+      setPhotoFile(null);
+      setKycDocFile(null);
+      setAdmittedStudent(studentData);
+      const baseMsg = isPartial
         ? `Admission registered successfully for ${values.fullName}! Token Advance: ${formatAdmissionInr(amountPaidNum)}, Balance Due: ${formatAdmissionInr(balanceDue)}.`
-        : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
-    );
-    toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
-  }, (validationErrors) => {
-    const firstError = Object.values(validationErrors).find((item) => Boolean(item?.message));
-    const message = typeof firstError?.message === 'string' && firstError.message.trim()
-      ? firstError.message
-      : 'Please complete all required admission fields highlighted below.';
-    toast.error(message, { id: 'new-admission-validation-error' });
-  });
+        : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`;
+      setDraftFeedback(uploadWarnings.length > 0 ? `${baseMsg} (Note: failed to upload ${uploadWarnings.join(' and ')}; please retry from profile.)` : baseMsg);
+      if (uploadWarnings.length > 0) {
+        toast.warning(`Member admitted, but ${uploadWarnings.join(' & ')} upload failed.`, { id: 'new-admission-upload-warning' });
+      } else {
+        toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
+      }
+    },
+    (validationErrors) => {
+      const firstValidation = Object.values(validationErrors).find((item) => Boolean(item?.message));
+      const text =
+        typeof firstValidation?.message === 'string' && firstValidation.message.trim()
+          ? firstValidation.message
+          : 'Please complete all required admission fields highlighted below.';
+      toast.error(text, { id: 'new-admission-validation-error' });
+    },
+  );
 
   return (
     <>
@@ -296,13 +257,13 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
         {isOptionsError ? (
           <div
             role="alert"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
           >
             <span>Failed to load live admission options (plans, shifts, seats, lockers).</span>
             <button
               type="button"
               onClick={() => void refetchOptions()}
-              className="rounded-md border border-destructive/40 bg-background px-3 py-1 text-xs font-medium text-foreground hover:bg-muted"
+              className="min-h-11 rounded-md border border-danger bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover"
             >
               Retry
             </button>
@@ -319,6 +280,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 watch={watch}
                 branchName={liveBranchName}
                 referrerOptions={referrerOptions}
+                onPhotoFileChange={setPhotoFile}
               />
               <ManagerMembersNewAdmissionAdmissionEnrollmentSection
                 register={register}
@@ -334,8 +296,11 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 seatOptions={seatOptions}
                 lockerOptions={lockerOptions}
               />
-              {/* BUG-14: Pass setValue and watch for RHF KYC document integration */}
-              <ManagerMembersNewAdmissionAdmissionDocumentSection setValue={setValue} watch={watch} />
+              <ManagerMembersNewAdmissionAdmissionDocumentSection
+                setValue={setValue}
+                watch={watch}
+                onDocumentFileChange={setKycDocFile}
+              />
               <ManagerMembersNewAdmissionAdmissionPaymentSection
                 register={register}
                 errors={errors}
@@ -353,10 +318,21 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
               />
             </div>
             <ManagerMembersNewAdmissionAdmissionSummary
-              smartIdPreview="LIB-NEW" plan={watchedPlan} shift={watchedShift} seat={watchedSeat || ''} locker={watchedLocker || ''}
-              baseAmountMinor={baseAmountMinor} discountMinor={discountMinor} totalPayableMinor={totalPayableMinor} amountPaidMinor={amountPaidMinor}
-              currency="INR" pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)}
-              isSubmitting={isSubmitting} canSubmit={isValid && !isSubmitting} hasUnsavedChanges={isDirty} breakdown={calcResult.breakdown}
+              smartIdPreview="LIB-NEW"
+              plan={watchedPlan}
+              shift={watchedShift}
+              seat={watchedSeat || ''}
+              locker={watchedLocker || ''}
+              baseAmountMinor={baseAmountMinor}
+              discountMinor={discountMinor}
+              totalPayableMinor={totalPayableMinor}
+              amountPaidMinor={amountPaidMinor}
+              currency="INR"
+              pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)}
+              isSubmitting={isSubmitting}
+              canSubmit={isValid && !isSubmitting}
+              hasUnsavedChanges={isDirty}
+              breakdown={calcResult.breakdown}
             />
           </div>
         </form>

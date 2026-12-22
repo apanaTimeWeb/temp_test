@@ -9,10 +9,10 @@ import { SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES } from '@/app/frontend_superadmin/s
 export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_AUDIT_LOGS');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card p-6 text-primary" role="status">
+    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-card p-6 text-text-primary" role="status">
       <h1 className="text-xl font-semibold">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-      <p className="mt-2 text-sm text-secondary">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
-      <Link className="sa-btn-primary mt-4 inline-flex" href={SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES.SUPERADMIN_AUDIT_LOGS_OVERVIEW_URLS.DASHBOARD_OVERVIEW} data-testid="superadmin-audit-logs-not-found-dashboard-link">{t('COPY.BACK_TO_DASHBOARD')}</Link>
+      <p className="mt-2 text-sm text-text-secondary">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+      <Link className="sa-btn-primary mt-4 inline-flex min-h-11 items-center" href={SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES.SUPERADMIN_AUDIT_LOGS_OVERVIEW_URLS.DASHBOARD_OVERVIEW} data-testid="superadmin-audit-logs-not-found-dashboard-link">{t('COPY.BACK_TO_DASHBOARD')}</Link>
     </section>
   );
 }

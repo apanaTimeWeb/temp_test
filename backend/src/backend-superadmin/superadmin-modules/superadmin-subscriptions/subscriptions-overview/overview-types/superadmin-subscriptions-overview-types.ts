@@ -78,6 +78,8 @@ export interface SuperadminSubscriptionsKpiSummary {
   readonly cancelledOrExpiredCount: number;
   readonly totalMrr: number;
   readonly totalArr: number;
+  readonly autoRenewalEnabledCount?: number;
+  readonly averageDiscountPercent?: number;
 }
 
 export interface CoreIdempotencyPort {
@@ -104,6 +106,7 @@ export interface OverviewMutationCommitParams {
   readonly operation: string;
   readonly eventType: string;
   readonly auditPayload: Record<string, unknown>;
+  readonly expectedRevision?: number;
 }
 
 export interface SuperadminSubscriptionPromotionQuote {
@@ -142,5 +145,6 @@ export interface OverviewQueryStoragePort {
   findById(id: string): Promise<SuperadminSubscriptionViewRecord | null>;
   listHistory(subscriptionId: string, limit: number): Promise<readonly SuperadminSubscriptionHistoryEntry[]>;
   listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
+  listLibrariesCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
   validatePromotionAsync?(code: string, basePriceMajor?: number): Promise<SuperadminSubscriptionPromotionQuote>;
 }

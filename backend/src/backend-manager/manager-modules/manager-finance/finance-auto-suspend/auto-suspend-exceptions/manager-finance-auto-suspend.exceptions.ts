@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Typed exceptions for manager finance auto-suspend.
-// FLOW: ManagerFinanceAutoSuspendRepository | ManagerFinanceAutoSuspendService -> ManagerFinanceAutoSuspendValidationException -> HTTP error mapping
+// FLOW: repository | service -> typed HTTP exceptions -> global exception filter
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -20,6 +20,21 @@ export class ManagerFinanceAutoSuspendValidationException extends HttpException 
   }
 }
 
+export class ManagerFinanceAutoSuspendForbiddenException extends HttpException {
+  readonly errorCode = MANAGER_AUTO_SUSPEND_ERRORS.FORBIDDEN.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_AUTO_SUSPEND_ERRORS.FORBIDDEN.error,
+        errorCode: MANAGER_AUTO_SUSPEND_ERRORS.FORBIDDEN.errorCode,
+        message: detail ?? MANAGER_AUTO_SUSPEND_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class ManagerFinanceAutoSuspendNotFoundException extends HttpException {
   readonly errorCode = MANAGER_AUTO_SUSPEND_ERRORS.NOT_FOUND.errorCode;
 
@@ -31,6 +46,21 @@ export class ManagerFinanceAutoSuspendNotFoundException extends HttpException {
         message: detail ?? MANAGER_AUTO_SUSPEND_ERRORS.NOT_FOUND.messageKey,
       },
       HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerFinanceAutoSuspendConflictException extends HttpException {
+  readonly errorCode = MANAGER_AUTO_SUSPEND_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_AUTO_SUSPEND_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_AUTO_SUSPEND_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_AUTO_SUSPEND_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
     );
   }
 }

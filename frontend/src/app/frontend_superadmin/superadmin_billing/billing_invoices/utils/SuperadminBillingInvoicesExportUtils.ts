@@ -1,12 +1,13 @@
 'use client';
 
+// RESPONSIBILITY: Export billing invoices as formula-safe CSV and HTML-escaped Excel (.xls). Zero barrel re-exports.
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
-export { printSuperadminInvoicesRoster } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesPrintUtils';
 
 /**
  * Downloads invoices as an Excel (.xls) spreadsheet with HTML formatting.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const escapeExcelCell = (v: unknown) => { const s = String(v ?? ''); return escapeHtml(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s); };
 const escapeCsvCell = (v: unknown) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
 
 export function downloadSuperadminInvoicesExcel(
@@ -19,13 +20,13 @@ export function downloadSuperadminInvoicesExcel(
       const statusColor = isPaid ? 'rgb(5, 150, 105)' : 'rgb(225, 29, 72)';
       return `
       <tr style="background-color: ${idx % 2 === 0 ? 'rgb(255, 255, 255)' : 'rgb(248, 250, 252)'};">
-        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-weight: bold; font-family: monospace;">${escapeHtml(inv.id)}</td>
-        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(inv.tenant)}</td>
-        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeHtml(inv.date)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-weight: bold; font-family: monospace;">${escapeExcelCell(inv.id)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeExcelCell(inv.tenant)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeExcelCell(inv.date)}</td>
         <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: bold;">₹${inv.amount.toLocaleString('en-IN')}</td>
-        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center; color: ${statusColor}; font-weight: bold;">${escapeHtml(inv.status)}</td>
-        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeHtml(inv.method)}</td>
-        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-size: 10pt;">${escapeHtml(inv.gst)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center; color: ${statusColor}; font-weight: bold;">${escapeExcelCell(inv.status)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeExcelCell(inv.method)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-size: 10pt;">${escapeExcelCell(inv.gst)}</td>
       </tr>`;
     })
     .join('');
@@ -43,17 +44,17 @@ export function downloadSuperadminInvoicesExcel(
   </head>
   <body>
     <h2>Smart Library SaaS - Invoices & Billing Statement</h2>
-    <p>Export Date: ${new Date().toLocaleString('en-IN')} | Total Invoices: ${invoices.length}</p>
+    <p>Export Date: ${escapeHtml(new Date().toLocaleString('en-IN'))} | Total Invoices: ${invoices.length}</p>
     <table>
       <thead>
         <tr>
-          <th>Invoice ID</th>
-          <th>Tenant / Library</th>
-          <th>Invoice Date</th>
-          <th>Amount (INR)</th>
-          <th>Status</th>
-          <th>Payment Method</th>
-          <th>GST Identification</th>
+          <th scope="col">Invoice ID</th>
+          <th scope="col">Tenant / Library</th>
+          <th scope="col">Invoice Date</th>
+          <th scope="col">Amount (INR)</th>
+          <th scope="col">Status</th>
+          <th scope="col">Payment Method</th>
+          <th scope="col">GST Identification</th>
         </tr>
       </thead>
       <tbody>

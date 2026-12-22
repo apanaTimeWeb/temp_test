@@ -2,30 +2,32 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (no siblings today) from assets-register.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: assets-register can no longer be compiled/repaired in isolation and a change in a sibling silently alters assets-register behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, helpers, or `@Module` from sibling or other-role sub-modules.**
+   Consequence: Breaks Rule 0A.2 isolation and standalone repair guarantee.
 
-2. **Never create `admin-assets/common/`, `admin-assets/shared/` or loose business files at the admin-assets root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never leave `RETURNING` subqueries unqualified (`b.library_id = library_id` or `b.id = branch_id`).**
+   Consequence: PostgreSQL resolves unqualified names to inner table `b`, causing cross-tenant branch name leaks. Always qualify with `public.admin_assets.branch_id` and `public.admin_assets.library_id`.
 
-3. **Never call AdminAssetsRegisterRepositoryBase (tables admin_assets, branches) from controllers such as AdminAssetsRegisterCommandController; only services of assets-register may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never write `'NOT_APPLICABLE'` directly into PostgreSQL `admin_assets_amc_status_enum`.**
+   Consequence: Live DB crashes with `22P02` (HTTP 500). Always pass through `toDbAmcStatus` (`'NOT_APPLICABLE' -> 'NONE'`) and `fromDbAmcStatus` (`'NONE' -> 'NOT_APPLICABLE'`).
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside assets-register's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never place SQL, ORM query builders, or RAM business state inside controllers or services.**
+   Consequence: Bypasses Rule 7 repository concern-split, parameterization, and `ESCAPE '\\'` checks.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never accept client-spoofed `libraryId`, `actorId`, or `actorRole` from body/query/headers for authorization.**
+   Consequence: P0 tenant-isolation or audit-identity spoofing vulnerability.
 
-6. **Never emit event names as inline strings; use the constants (`admin.assets.created`, `admin.assets.updated`, `admin.assets.amc_updated`, `admin.assets.deleted`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+6. **Never emit event names as inline strings; use `ADMIN_ASSETS_REGISTER_EVENTS` (`ASSETS.REGISTER.*` Rule 50 format).**
+   Consequence: Breaks outbox relay and event-registry contracts.
 
-7. **Never return ORM entities (`AdminAssetsRegisterAssetEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+7. **Never mutate `public.admin_assets` without `FOR UPDATE OF a` (for updates/deletes), `public.audit_logs`, and `public.outbox_events` inside one transaction.**
+   Consequence: Lost updates, missing audit trail, or dropped domain events.
+
+8. **Never rewrite applied migration `1796500000003-AdminAssetsRegister-CreateTable.ts` (Rule 24).**
+   Consequence: Breaks migration checksum/history across live environments; use forward migrations instead.
+
+9. **Never return raw ORM entities, raw PostgreSQL errors, stack traces, or PII (`vendorContact`, `amcVendorContact`, `serialNumber`) in `?format=rag`.**
+   Consequence: Contract drift, information disclosure, or RAG PII leakage.
+
+10. **Never create barrel re-exports in DTO files or exceed Rule 75 line limits without documented approval.**
+    Consequence: Breaks Rule 0H/07/75 maintainability rules.

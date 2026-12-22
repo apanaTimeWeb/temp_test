@@ -1,17 +1,31 @@
-// RESPONSIBILITY: Service orchestrating manager security deposits reads, CSV export, deduction, and refund.
-// FLOW: ManagerFinanceSecurityDepositsCommandController | ManagerFinanceSecurityDepositsQueryController -> ManagerFinanceSecurityDepositsService -> DataSource | ManagerFinanceSecurityDepositsRepository
+// RESPONSIBILITY: Service orchestrating security deposits reads, bounded formula-safe CSV export, deduct, and refund.
+// FLOW: controllers -> ManagerFinanceSecurityDepositsService -> read/write repositories -> ApiSuccess envelope
 
-import { randomUUID } from 'node:crypto';
-
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
-  ManagerFinanceSecurityDepositsDatabaseUnavailableException,
-  ManagerFinanceSecurityDepositsTransactionFailedException,
+  MANAGER_SECURITY_DEPOSITS_LIMITS,
+  MANAGER_SECURITY_DEPOSITS_MESSAGES,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
+import {
+  ManagerFinanceSecurityDepositsNotFoundException,
   ManagerFinanceSecurityDepositsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
+import { ManagerFinanceSecurityDepositsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits-read.repository.js';
 import { ManagerFinanceSecurityDepositsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits.repository.js';
+import {
+  assertDepositsDb,
+  assertDepositsUuid,
+  escapeDepositsCsvCell,
+  normalizeDepositRefundMode,
+  normalizeDepositStatusFilter,
+  resolveDepositsRequestId,
+  resolveScopedDepositsBranch,
+  runDepositsOp,
+  sanitizeDepositsText,
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits-guard.helper.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -21,151 +35,123 @@ import type {
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
+import type { ManagerDepositActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * manager-finance-security-deposits.service implementation.
- */
 @Injectable()
 export class ManagerFinanceSecurityDepositsService {
   constructor(
-    @Optional()
-    @InjectDataSource()
-    private readonly dataSource: DataSource | undefined,
+    @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
+    private readonly readRepo: ManagerFinanceSecurityDepositsReadRepository,
     private readonly repository: ManagerFinanceSecurityDepositsRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerFinanceSecurityDepositsValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerFinanceSecurityDepositsDatabaseUnavailableException();
-    }
-    return this.dataSource;
-  }
-
+  /** Lists security deposits within tenant and branch scope with canonical PaginationMeta. */
   async listDeposits(
     libraryId: string | undefined,
     query: ManagerSecurityDepositsQueryDto,
+    actor: ManagerDepositActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const { items, total, page, limit } = await this.repository.listDeposits(ds.manager, validLibraryId, query);
-      const totalPages = Math.max(1, Math.ceil(total / limit));
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedDepositsBranch(query.branchId, actor);
+    const status = normalizeDepositStatusFilter(query.status);
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceSecurityDepositsNotFoundException('Branch not found');
+      }
+      const res = await this.readRepo.listDeposits(ds.manager, validLibraryId, {
+        branchId: scopedBranchId, status,
+        search: sanitizeDepositsText(query.search, MANAGER_SECURITY_DEPOSITS_LIMITS.SEARCH_MAX),
+        page: query.page, limit: query.limit,
+      });
       return {
-        success: true,
-        message: 'MANAGER.SECURITY_DEPOSITS_LISTED',
-        data: items,
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPrevPage: page > 1,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSITS_LISTED, data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSecurityDepositsTransactionFailedException();
-    }
+    });
   }
 
+  /** Exports bounded multi-page formula-safe CSV using tenant library business date. */
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerSecurityDepositsQueryDto,
+    actor: ManagerDepositActorContext = {},
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const ds = this.assertDb();
-
-    try {
-      const rows = await this.repository.listDepositsForExport(ds.manager, validLibraryId, query);
-      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedDepositsBranch(query.branchId, actor);
+    const status = normalizeDepositStatusFilter(query.status);
+    const search = sanitizeDepositsText(query.search, MANAGER_SECURITY_DEPOSITS_LIMITS.SEARCH_MAX);
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => {
+      if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
+        throw new ManagerFinanceSecurityDepositsNotFoundException('Branch not found');
+      }
+      const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const collected: ManagerFinanceSecurityDepositDomain[] = [];
+      let page = 1;
+      while (collected.length < MANAGER_SECURITY_DEPOSITS_LIMITS.EXPORT_MAX_ROWS) {
+        const chunk = await this.readRepo.listDeposits(ds.manager, validLibraryId, {
+          branchId: scopedBranchId, status, search, page, limit: MANAGER_SECURITY_DEPOSITS_LIMITS.LIST_LIMIT_MAX,
+        });
+        collected.push(...chunk.items);
+        if (chunk.items.length < MANAGER_SECURITY_DEPOSITS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
+        page += 1;
+      }
+      const rows = collected.slice(0, MANAGER_SECURITY_DEPOSITS_LIMITS.EXPORT_MAX_ROWS);
       const header = ['Smart ID', 'Name', 'Deposit', 'Deduction', 'Refundable', 'Seat', 'Status'].join(',');
-      const lines = rows.map((r) =>
-        [
-          escape(r.smartId),
-          escape(r.studentName),
-          String(r.depositAmountMinor),
-          String(r.deductionAmountMinor),
-          String(r.refundableMinor),
-          escape(r.seatCode ?? ''),
-          escape(r.status),
-        ].join(','),
-      );
+      const lines = rows.map((r) => [
+        escapeDepositsCsvCell(r.smartId), escapeDepositsCsvCell(r.studentName),
+        String(r.depositAmountMinor), String(r.deductionAmountMinor), String(r.refundableMinor),
+        escapeDepositsCsvCell(r.seatCode ?? ''), escapeDepositsCsvCell(r.status),
+      ].join(','));
       return {
-        success: true,
-        message: 'MANAGER.SECURITY_DEPOSITS_EXPORTED',
-        data: {
-          filename: `manager-security-deposits-${new Date().toISOString().slice(0, 10)}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: rows.length,
-        },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSITS_EXPORTED,
+        data: { filename: `manager-security-deposits-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSecurityDepositsTransactionFailedException();
-    }
+    });
   }
 
+  /** Records a deduction inside a transaction with sanitized reason and audit logging. */
   async deductDeposit(
     libraryId: string | undefined,
     id: string,
     dto: DeductManagerSecurityDepositDto,
+    actor: ManagerDepositActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.deductDeposit(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SECURITY_DEPOSIT_DEDUCTED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSecurityDepositsTransactionFailedException();
-    }
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const validId = assertDepositsUuid(id, 'id');
+    const reason = sanitizeDepositsText(dto.reason, MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX);
+    if (!reason) throw new ManagerFinanceSecurityDepositsValidationException('Valid deduction reason is required');
+    const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => ({
+      success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_DEDUCTED,
+      data: await ds.transaction((em) => this.repository.deductDeposit(em, validLibraryId, validId, { deductionAmountMinor: dto.deductionAmountMinor, reason }, scopedActor)),
+      requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK,
+    }));
   }
 
+  /** Refunds remaining deposit balance inside a transaction using tenant business date. */
   async refundDeposit(
     libraryId: string | undefined,
     id: string,
     dto: RefundManagerSecurityDepositDto,
+    actor: ManagerDepositActorContext = {},
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validId = this.assertUuid(id, 'id');
-    const ds = this.assertDb();
-
-    try {
-      const data = await ds.transaction((em) => this.repository.refundDeposit(em, validLibraryId, validId, dto));
-      return {
-        success: true,
-        message: 'MANAGER.SECURITY_DEPOSIT_REFUNDED',
-        data,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new ManagerFinanceSecurityDepositsTransactionFailedException();
-    }
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const validId = assertDepositsUuid(id, 'id');
+    const mode = normalizeDepositRefundMode(dto.mode);
+    const reason = sanitizeDepositsText(dto.reason, MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX) ?? 'Security deposit refund';
+    const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.refundDeposit(em, validLibraryId, validId, { mode, reason, businessDate }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_REFUNDED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 }

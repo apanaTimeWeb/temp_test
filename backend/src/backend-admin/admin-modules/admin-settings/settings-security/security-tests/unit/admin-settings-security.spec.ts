@@ -1,28 +1,40 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, and RAG projection for admin-settings-security (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Unit specification covering 8 states, RAG envelope, actor auth, PG 42P08 casts, targeted cache invalidation, audit/outbox, and error mapping for admin-settings-security.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { ADMINSETTINGSSECURITY_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-tests/fixtures/admin-settings-security-8states.fixture.js';
 import { createAdminSettingsSecurityHarness } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-tests/harness/admin-settings-security.harness.js';
+import { AdminSettingsSecurityQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-controllers/admin-settings-security-query.controller.js';
 import { mapAdminSettingsSecurityListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-rag.mapper.js';
+import { AdminSettingsSecurityEventMapper } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-event.mapper.js';
+import { AdminSettingsSecurityMapper } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
 import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
+import { AdminSettingsSecuritySessionReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-session-read.repository.js';
+import { AdminSettingsSecuritySessionWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-session-write.repository.js';
 import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
 import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-services/admin-settings-security.service.js';
-import { AdminSettingsSecurityValidationException } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
+import {
+  AdminSettingsSecurityConflictException,
+  AdminSettingsSecurityNotFoundException,
+  AdminSettingsSecurityUnauthorizedException,
+  AdminSettingsSecurityValidationException,
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
+import type { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const SESSION_ID = '33333333-3333-4333-8333-333333333333';
+const USER_ID = '44444444-4444-4444-8444-444444444444';
+const ACTOR_ID = '55555555-5555-4555-8555-555555555555';
+const ACTOR = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
 
 describe('AdminSettingsSecurity unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+  it('provides all 8 canonical fixture states and pagination metadata', () => {
     assert.equal(Object.keys(ADMINSETTINGSSECURITY_8_STATES).length, 8);
     assert.equal(ADMINSETTINGSSECURITY_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
     const harness = createAdminSettingsSecurityHarness();
     const meta = harness.buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
@@ -30,124 +42,172 @@ describe('AdminSettingsSecurity unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminSettingsSecurityListToRag(ADMINSETTINGSSECURITY_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
-    assert.equal(rag[0].source, 'admin-settings-security');
-    assert.equal('email' in rag[0].metadata, false);
+  it('redacts extended PII/ipAllowlist and preserves envelope on GET /policy?format=rag', async () => {
+    const rag = mapAdminSettingsSecurityListToRag([
+      {
+        id: LIB_ID, actionTitle: 'MFA Policy Update', userEmail: 'm@lib.org', actorEmail: 'a@lib.org',
+        account: 'm@lib.org', ipAddress: '203.0.113.5', ipAllowlist: ['203.0.113.0/24'], mfaRequired: true,
+      },
+    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+    assert.equal(rag[0].title, 'MFA Policy Update');
+    for (const k of ['userEmail', 'actorEmail', 'account', 'ipAddress', 'ipAllowlist']) assert.equal(k in rag[0].metadata, false);
+    assert.equal(rag[0].metadata.mfaRequired, true);
+
+    const ctrl = new AdminSettingsSecurityQueryController({
+      getPolicy: async () => ({
+        success: true, statusCode: 200, message: 'OK', requestId: ACTOR_ID,
+        data: { id: LIB_ID, libraryId: LIB_ID, mfaRequired: true, ipAllowlist: ['10.0.0.1'], sessionTimeoutMinutes: 60 },
+      }),
+    } as unknown as AdminSettingsSecurityService);
+    const envRes = (await ctrl.getPolicy(LIB_ID, { format: 'rag' })) as { success: boolean; format: string; data: { metadata: Record<string, unknown> } };
+    assert.equal(envRes.success, true);
+    assert.equal(envRes.format, 'rag');
+    assert.equal('ipAllowlist' in envRes.data.metadata, false);
   });
 
-  it('getPolicy returns default policy when none persisted and upsertPolicy merges existing values', async () => {
-    let existingPolicy: Record<string, unknown> | null = null;
+  it('upsertPolicy enforces actor, FOR UPDATE lock, IP/CIDR validation, audit/outbox, and maps PG 23505 to 409', async () => {
+    let locked = false;
+    const events: string[] = [];
+    let audits = 0;
     const readRepo = {
-      findPolicyByLibraryId: async () => existingPolicy,
+      findPolicyByLibraryId: async () => null,
+      findPolicyForUpdate: async () => {
+        locked = true;
+        return { id: LIB_ID, libraryId: LIB_ID, mfaRequired: true, sessionTimeoutMinutes: 30, maxFailedAttempts: 3, ipAllowlist: ['10.0.0.1'], updatedAt: new Date().toISOString() };
+      },
     } as unknown as AdminSettingsSecurityReadRepository;
     const writeRepo = {
-      upsertPolicy: async (_m: EntityManager, input: Record<string, unknown>) => ({
-        id: LIB_ID,
-        ...input,
-        updatedAt: new Date().toISOString(),
-      }),
+      upsertPolicy: async (_m: EntityManager, input: Record<string, unknown>) => ({ id: LIB_ID, ...input, updatedAt: new Date().toISOString() }),
+      writeAuditLog: async () => { audits += 1; },
+      writeOutboxEvent: async (_m: EntityManager, e: { eventType: string }) => { events.push(e.eventType); },
     } as unknown as AdminSettingsSecurityWriteRepository;
-    const ds = {
-      isInitialized: true,
-      manager: {},
-      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
-    } as unknown as DataSource;
-    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo);
+    const ds = { isInitialized: true, manager: {}, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager) } as unknown as DataSource;
+    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo, {} as AdminSettingsSecuritySessionReadRepository, {} as AdminSettingsSecuritySessionWriteRepository);
 
     const def = await service.getPolicy(LIB_ID);
     assert.equal(def.data.sessionTimeoutMinutes, 60);
-    assert.equal(def.data.mfaRequired, false);
 
-    existingPolicy = {
-      id: LIB_ID,
-      libraryId: LIB_ID,
-      mfaRequired: true,
-      sessionTimeoutMinutes: 30,
-      maxFailedAttempts: 3,
-      ipAllowlist: ['10.0.0.1'],
-      updatedAt: new Date().toISOString(),
-    };
-    const updated = await service.upsertPolicy(LIB_ID, { sessionTimeoutMinutes: 45 });
+    await assert.rejects(() => service.upsertPolicy(LIB_ID, { sessionTimeoutMinutes: 45 }), AdminSettingsSecurityUnauthorizedException);
+    await assert.rejects(() => service.upsertPolicy(LIB_ID, { ipAllowlist: ['not-an-ip!'] }, ACTOR), AdminSettingsSecurityValidationException);
+
+    const updated = await service.upsertPolicy(LIB_ID, { sessionTimeoutMinutes: 45 }, ACTOR);
+    assert.equal(locked, true);
     assert.equal(updated.data.mfaRequired, true);
-    assert.equal(updated.data.sessionTimeoutMinutes, 45);
-    assert.deepEqual(updated.data.ipAllowlist, ['10.0.0.1']);
+    assert.equal(audits, 1);
+    assert.deepEqual(events, ['ADMIN.SETTINGS_SECURITY.POLICY_UPDATED']);
+
+    const conflictService = new AdminSettingsSecurityService(
+      ds, readRepo, { ...writeRepo, upsertPolicy: async () => { throw { driverError: { code: '23505' } }; } } as unknown as AdminSettingsSecurityWriteRepository,
+      {} as AdminSettingsSecuritySessionReadRepository, {} as AdminSettingsSecuritySessionWriteRepository,
+    );
+    await assert.rejects(() => conflictService.upsertPolicy(LIB_ID, { sessionTimeoutMinutes: 45 }, ACTOR), AdminSettingsSecurityConflictException);
   });
 
-  it('listFraudAlerts validates UUID/pagination and returns canonical meta', async () => {
-    const readRepo = {
-      listFraudAlerts: async () => ({ items: [], total: 0 }),
-    } as unknown as AdminSettingsSecurityReadRepository;
-    const writeRepo = {} as AdminSettingsSecurityWriteRepository;
-    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
-    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo);
-
+  it('listFraudAlerts validates UUID and pagination bounds', async () => {
+    const readRepo = { listFraudAlerts: async () => ({ items: [], total: 0 }) } as unknown as AdminSettingsSecurityReadRepository;
+    const service = new AdminSettingsSecurityService(
+      { isInitialized: true, manager: {} } as unknown as DataSource,
+      readRepo, {} as AdminSettingsSecurityWriteRepository, {} as AdminSettingsSecuritySessionReadRepository, {} as AdminSettingsSecuritySessionWriteRepository,
+    );
     await assert.rejects(() => service.listFraudAlerts('bad'), AdminSettingsSecurityValidationException);
     await assert.rejects(() => service.listFraudAlerts(LIB_ID, BRANCH_ID, { limit: 500 }), AdminSettingsSecurityValidationException);
-
     const res = await service.listFraudAlerts(LIB_ID, BRANCH_ID, { page: 1, limit: 25 });
-    assert.equal(res.success, true);
     assert.equal(res.meta?.total, 0);
     assert.equal(res.meta?.limit, 25);
   });
 
-  it('redacts extended PII keys and IP allowlist in RAG projection', () => {
-    const rag = mapAdminSettingsSecurityListToRag([
-      {
-        id: LIB_ID,
-        actionTitle: 'MFA Policy Update',
-        userEmail: 'manager@library.org',
-        actorEmail: 'admin@library.org',
-        account: 'manager@library.org',
-        ipAddress: '203.0.113.5',
-        ipAllowlist: ['203.0.113.0/24'],
-        mfaRequired: true,
-      },
-    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+  it('enforces actor, self-lockout guard, 404 on missing session, and emits audit/outbox on revoke & lock', async () => {
+    const events: string[] = [];
+    let audits = 0;
+    const writeRepo = {
+      updateUserLockStatus: async (_m: EntityManager, input: { targetUserId: string; status: 'ACTIVE' | 'LOCKED' }) => ({
+        id: input.targetUserId, displayName: 'Branch Manager', email: 'bm@lib.org', role: 'Manager',
+        status: input.status, lockedAt: input.status === 'LOCKED' ? new Date().toISOString() : null, lockReason: 'Compromised',
+      }),
+      writeAuditLog: async () => { audits += 1; },
+      writeOutboxEvent: async (_m: EntityManager, e: { eventType: string }) => { events.push(e.eventType); },
+    } as unknown as AdminSettingsSecurityWriteRepository;
+    const ds = { isInitialized: true, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager) } as unknown as DataSource;
+    const missingSessSvc = new AdminSettingsSecurityService(
+      ds, {} as AdminSettingsSecurityReadRepository, writeRepo, {} as AdminSettingsSecuritySessionReadRepository,
+      { revokeSession: async () => null } as unknown as AdminSettingsSecuritySessionWriteRepository,
+    );
+    await assert.rejects(() => missingSessSvc.revokeSession(LIB_ID, SESSION_ID), AdminSettingsSecurityUnauthorizedException);
+    await assert.rejects(() => missingSessSvc.revokeSession(LIB_ID, SESSION_ID, ACTOR), AdminSettingsSecurityNotFoundException);
+    await assert.rejects(() => missingSessSvc.updateUserStatus(LIB_ID, USER_ID, { actorId: USER_ID }, { status: 'LOCKED' }), AdminSettingsSecurityValidationException);
 
-    assert.equal(rag[0].title, 'MFA Policy Update');
-    assert.equal('userEmail' in rag[0].metadata, false);
-    assert.equal('actorEmail' in rag[0].metadata, false);
-    assert.equal('account' in rag[0].metadata, false);
-    assert.equal('ipAddress' in rag[0].metadata, false);
-    assert.equal('ipAllowlist' in rag[0].metadata, false);
-    assert.equal(rag[0].metadata.mfaRequired, true);
+    const okSvc = new AdminSettingsSecurityService(
+      ds, {} as AdminSettingsSecurityReadRepository, writeRepo, {} as AdminSettingsSecuritySessionReadRepository,
+      {
+        revokeSession: async () => ({ id: SESSION_ID, userId: USER_ID }),
+        revokeOtherSessions: async () => ({ revokedCount: 2 }),
+      } as unknown as AdminSettingsSecuritySessionWriteRepository,
+    );
+    await okSvc.revokeSession(LIB_ID, SESSION_ID, ACTOR);
+    await okSvc.revokeOtherSessions(LIB_ID, undefined, ACTOR);
+    await okSvc.updateUserStatus(LIB_ID, USER_ID, ACTOR, { status: 'LOCKED', reason: 'Compromised' });
+    assert.equal(audits, 3);
+    assert.deepEqual(events, [
+      'ADMIN.SETTINGS_SECURITY.SESSION_REVOKED',
+      'ADMIN.SETTINGS_SECURITY.OTHER_SESSIONS_REVOKED',
+      'ADMIN.SETTINGS_SECURITY.USER_STATUS_UPDATED',
+    ]);
   });
 
-  it('enforces self-lockout guard in updateUserStatus and validates revokeSession existence', async () => {
-    const SESSION_ID = '33333333-3333-4333-8333-333333333333';
-    const USER_ID = '44444444-4444-4444-8444-444444444444';
-    const readRepo = {} as AdminSettingsSecurityReadRepository;
-    const writeRepo = {
-      revokeSession: async () => null,
-      updateUserLockStatus: async (_m: EntityManager, input: { targetUserId: string; status: 'ACTIVE' | 'LOCKED' }) => ({
-        id: input.targetUserId,
-        displayName: 'Branch Manager',
-        email: 'bm@library.org',
-        role: 'Branch Manager',
-        status: input.status,
-        lockedAt: input.status === 'LOCKED' ? new Date().toISOString() : null,
-        lockReason: null,
-      }),
-    } as unknown as AdminSettingsSecurityWriteRepository;
-    const ds = {
-      isInitialized: true,
-      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
-    } as unknown as DataSource;
-    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo);
+  it('SQL uses explicit PG 42P08 casts, ON CONFLICT (library_id), severity::text, tie-breakers, and targeted invalidateSession', async () => {
+    const sqls: string[] = [];
+    const invalidated: string[] = [];
+    let globalWipeCalled = false;
+    const authCtx = {
+      invalidateSession: async (u: string, s: string) => { invalidated.push(`${u}:${s}`); },
+      invalidateAllSessions: async () => { globalWipeCalled = true; },
+      invalidateUser: async () => {},
+    } as unknown as CoreAuthorizationContextService;
+    const manager = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('INSERT INTO public.admin_security_policies')) {
+          return [{ id: LIB_ID, library_id: LIB_ID, mfa_required: true, session_timeout_minutes: 60, max_failed_attempts: 5, ip_allowlist: [], updated_at: new Date().toISOString() }];
+        }
+        if (sql.includes('UPDATE public.user_sessions s')) {
+          return [{ id: SESSION_ID, user_id: USER_ID }];
+        }
+        if (sql.includes('UPDATE public.users u')) {
+          return [{ id: USER_ID, display_name: 'BM', email: 'bm@lib.org', user_role: 'Manager', status: 'LOCKED', locked_at: new Date().toISOString(), lock_reason: 'x' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
 
-    await assert.rejects(() => service.revokeSession(LIB_ID, SESSION_ID, USER_ID), { name: 'AdminSettingsSecurityNotFoundException' });
-    await assert.rejects(
-      () => service.updateUserStatus(LIB_ID, USER_ID, USER_ID, { status: 'LOCKED', reason: 'Self lock test' }),
-      AdminSettingsSecurityValidationException,
-    );
+    const mapper = new AdminSettingsSecurityMapper();
+    const eventMapper = new AdminSettingsSecurityEventMapper();
+    const readRepo = new AdminSettingsSecurityReadRepository(mapper, eventMapper);
+    const writeRepo = new AdminSettingsSecurityWriteRepository(mapper, authCtx);
+    const sessWriteRepo = new AdminSettingsSecuritySessionWriteRepository(authCtx);
 
-    const lockedOther = await service.updateUserStatus(LIB_ID, USER_ID, '55555555-5555-4555-8555-555555555555', {
-      status: 'LOCKED',
-      reason: 'Compromised credentials',
-    });
-    assert.equal(lockedOther.success, true);
-    assert.equal(lockedOther.data.status, 'LOCKED');
+    await writeRepo.upsertPolicy(manager, { libraryId: LIB_ID, mfaRequired: true, sessionTimeoutMinutes: 60, maxFailedAttempts: 5, ipAllowlist: [] });
+    await writeRepo.updateUserLockStatus(manager, { libraryId: LIB_ID, targetUserId: USER_ID, status: 'LOCKED', reason: 'x' });
+    await sessWriteRepo.revokeOtherSessions(manager, LIB_ID);
+    await readRepo.listFraudAlerts(manager, LIB_ID);
+    await readRepo.listSecurityEvents(manager, LIB_ID, 'account');
+
+    assert.ok(sqls[0].includes('ON CONFLICT (library_id)'));
+    assert.equal(sqls[0].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'), false);
+    assert.ok(sqls[1].includes('$3::text') && sqls[1].includes('$4::text'));
+    assert.equal(globalWipeCalled, false);
+    assert.deepEqual(invalidated, [`${USER_ID}:${SESSION_ID}`]);
+    assert.ok(sqls.some((s) => s.includes('fa.severity::text') && s.includes('b.library_id = fa.library_id') && s.includes('fa.created_at DESC, fa.id DESC')));
+    const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const outboxMgr = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('outbox_events')) outboxCalls.push({ sql, params });
+        return [];
+      },
+    } as unknown as EntityManager;
+    await writeRepo.writeOutboxEvent(outboxMgr, { eventType: 'ADMIN.SETTINGS_SECURITY.POLICY_UPDATED', aggregateId: LIB_ID, payload: { libraryId: LIB_ID } });
+    assert.equal(outboxCalls.length, 1);
+    assert.equal(outboxCalls[0].sql.includes('$6::int'), true);
+    assert.equal(outboxCalls[0].params[5], 1);
+    assert.ok(sqls.some((s) => s.includes("NOT ILIKE '%TWO_FACTOR%'") && s.includes("NOT ILIKE '%POLICY%'") && s.includes('a.occurred_at DESC, a.id DESC')));
   });
 });

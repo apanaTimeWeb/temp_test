@@ -21,6 +21,7 @@ import { SuperadminSettingsBrandingLogoUpload } from '@/app/frontend_superadmin/
 import { SuperadminSettingsBrandingHeaderBanner } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingHeaderBanner';
 import { SuperadminSettingsBrandingThemePresets } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingThemePresets';
 import SuperadminSettingsBrandingLivePreviewSection from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLivePreviewSection';
+import SuperadminSettingsBrandingSectionBoundary from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingSectionBoundary';
 
 export default function SuperadminSettingsBrandingPageClient() {
   const translateValidationMessage = useSuperadminSettingsBrandingValidationMessage();
@@ -52,15 +53,15 @@ export default function SuperadminSettingsBrandingPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-8 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <div className="flex items-start gap-3 min-w-0">
             <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+            <p className="min-w-0 flex-1 leading-relaxed">{tCopy('COPY.BRANDING_LOAD_ERROR')}</p>
           </div>
           <Button type="button" variant="ghost" onClick={() => void refetch()}>
-            Retry
+            {tCopy('COPY.RETRY_MODULE_ROUTE')}
           </Button>
         </div>
       )}
@@ -73,6 +74,7 @@ export default function SuperadminSettingsBrandingPageClient() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
         {/* Left Column — Settings Form */}
         <div className="xl:col-span-5 space-y-6">
+          <SuperadminSettingsBrandingSectionBoundary sectionName="branding_form">
           <Card>
             <CardHeader>
               <CardTitle>{tCopy('COPY.BRANDING_SETTINGS')}</CardTitle>
@@ -201,7 +203,7 @@ export default function SuperadminSettingsBrandingPageClient() {
               </form>
 
               {validationMessage && (
-                <div className="rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-warning-text flex items-start gap-2.5 shadow-sm" role="status">
+                <div className="rounded-xl border border-warning-border bg-warning-bg p-3.5 text-xs text-warning-text flex items-start gap-2.5 shadow-sm" role="status">
                   <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
                   <span>{validationMessage}</span>
                 </div>
@@ -217,7 +219,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                 data-testid="superadmin_settings_branding-save-branding-page-btn"
               >
                 <CheckCircle2 size={15} />
-                <span>{isSaving ? 'Saving...' : 'Save Branding'}</span>
+                <span>{isSaving ? tCopy('COPY.BRANDING_SAVING_LABEL') : tCopy('COPY.BRANDING_SAVE_LABEL')}</span>
               </Button>
               <Button
                 type="button"
@@ -231,8 +233,10 @@ export default function SuperadminSettingsBrandingPageClient() {
               </Button>
             </CardFooter>
           </Card>
+          </SuperadminSettingsBrandingSectionBoundary>
         </div>
 
+        <SuperadminSettingsBrandingSectionBoundary sectionName="live_preview">
         <SuperadminSettingsBrandingLivePreviewSection
           containerRef={containerRef}
           activePreviewTab={activePreviewTab}
@@ -242,6 +246,7 @@ export default function SuperadminSettingsBrandingPageClient() {
           logoUrl={form.logoUrl ?? null}
           tCopy={tCopy}
         />
+        </SuperadminSettingsBrandingSectionBoundary>
       </div>
     </div>
   );

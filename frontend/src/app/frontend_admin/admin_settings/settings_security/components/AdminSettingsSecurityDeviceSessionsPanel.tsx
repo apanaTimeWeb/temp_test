@@ -3,13 +3,14 @@
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecuritySessions -> DELETE /api/v1/admin/settings/security/sessions.
 
 import { useAdminSecuritySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecuritySessions';
+import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
 import { ArrowDown, ArrowUp, ArrowUpDown, Loader2, LogOut, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 type DeviceSortField = 'userName' | 'device' | 'ipAddress' | 'lastSeenAt';
 
@@ -60,9 +61,14 @@ export default function AdminSecurityDeviceSessionsPanel() {
         id: `admin-security-device-revoke-${sessionId}`,
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke device session', {
-        id: `admin-security-device-revoke-error-${sessionId}`,
-      });
+      toast.error(
+        resolveAdminSettingsSecurityErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('TOAST_REVOKE_DEVICE_ERROR'),
+        }),
+        { id: `admin-security-device-revoke-error-${sessionId}` },
+      );
     }
   };
 
@@ -74,9 +80,14 @@ export default function AdminSecurityDeviceSessionsPanel() {
         id: 'admin-security-device-revoke-all',
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to terminate device sessions', {
-        id: 'admin-security-device-revoke-all-error',
-      });
+      toast.error(
+        resolveAdminSettingsSecurityErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('TOAST_TERMINATE_SESSIONS_ERROR'),
+        }),
+        { id: 'admin-security-device-revoke-all-error' },
+      );
     }
   };
 
@@ -87,15 +98,15 @@ export default function AdminSecurityDeviceSessionsPanel() {
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             ) : (
-              <ArrowDown className="text-primary font-bold shrink-0" size={14} aria-hidden="true" />
+              <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />
@@ -109,7 +120,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
     <section className="admin-card p-6" aria-labelledby="admin-security-device-sessions-title">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 id="admin-security-device-sessions-title" className="text-section-title font-semibold text-text-primary">
+          <h2 id="admin-security-device-sessions-title" className="text-base font-semibold text-text-primary">
             {t('DEVICE_SESSIONS_TITLE')}
           </h2>
           <p className="mt-1 text-sm text-text-secondary">
@@ -132,9 +143,9 @@ export default function AdminSecurityDeviceSessionsPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load device sessions'}</span>
-          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+          <span>{resolveAdminSettingsSecurityErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_DEVICE_SESSIONS') })}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            {t('RETRY')}
           </button>
         </div>
       )}
@@ -215,17 +226,17 @@ export default function AdminSecurityDeviceSessionsPanel() {
                 ))}
               </tbody>
             </table>
-            <AdminTablePagination
-              page={page}
-              pageSize={pageSize}
-              totalCount={sortedDevices.length}
-              onPageChange={setPage}
-              onPageSizeChange={(newSize: number) => {
-                setPageSize(newSize);
-                setPage(0);
-              }}
-            />
           </div>
+          <AdminTablePagination
+            page={page}
+            pageSize={pageSize}
+            totalCount={sortedDevices.length}
+            onPageChange={setPage}
+            onPageSizeChange={(newSize: number) => {
+              setPageSize(newSize);
+              setPage(0);
+            }}
+          />
         </>
       )}
     </section>

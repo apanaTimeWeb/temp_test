@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for users-directory listing, creation, updates, status changes, and library lookup.
+// RESPONSIBILITY: Application service for users-directory listing, creation, updates, status changes, soft-delete, and library lookup.
 // FLOW: Controllers -> SuperadminUsersDirectoryUserCreateService -> UsersDirectoryRepositoryPort | Mappers
 
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
@@ -26,18 +26,27 @@ import type {
   UsersDirectoryRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
-const SuperadminUsersDirectoryUserUpdatePayloadSchema = z.object({
-  name: z.string().trim().min(1).max(120).optional(),
-  username: z.string().trim().min(3).max(64).optional(),
-  email: z.string().trim().email().max(254).optional(),
-  role: z.enum(['SuperAdmin', 'Admin', 'Manager']).optional(),
-  branch: z.string().trim().min(1).max(120).optional(),
-  twoFactor: z.boolean().optional(),
-});
+const SuperadminUsersDirectoryUserUpdatePayloadSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    username: z.string().trim().min(3).max(64).optional(),
+    email: z.string().trim().email().max(254).optional(),
+    role: z.enum(['SuperAdmin', 'Admin', 'Manager']).optional(),
+    branch: z.string().trim().min(1).max(120).optional(),
+    twoFactor: z.boolean().optional(),
+  })
+  .strict();
 
-const SuperadminUsersDirectoryStatusPayloadSchema = z.object({
-  status: z.enum(['Active', 'Suspended']),
-});
+const SuperadminUsersDirectoryStatusPayloadSchema = z
+  .object({
+    status: z.enum(['Active', 'Suspended']),
+  })
+  .strict();
+
+function formatZodIssueFields(issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
+  const fields = issues.map((i) => (i.path.length > 0 ? i.path.join('.') : 'payload'));
+  return Array.from(new Set(fields)).join(',') || 'payload';
+}
 
 @Injectable()
 export class SuperadminUsersDirectoryUserCreateService {
@@ -53,7 +62,9 @@ export class SuperadminUsersDirectoryUserCreateService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW);
     const parsed = SuperadminUsersDirectoryFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
+      throw new SuperadminUsersDirectoryValidationException(
+        `USERS.DIRECTORY.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
     const pageResult = await this.repository.listAsync({
       search: parsed.data.search,
@@ -84,7 +95,9 @@ export class SuperadminUsersDirectoryUserCreateService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
     const parsed = SuperadminUsersDirectoryUserCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
+      throw new SuperadminUsersDirectoryValidationException(
+        `USERS.DIRECTORY.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
 
     if (await this.repository.findByUsernameOrEmailAsync(parsed.data.username, parsed.data.email)) {
@@ -139,19 +152,22 @@ export class SuperadminUsersDirectoryUserCreateService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
     const parsed = SuperadminUsersDirectoryUserUpdatePayloadSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
+      throw new SuperadminUsersDirectoryValidationException(
+        `USERS.DIRECTORY.VALIDATION_FAILED:${formatZodIssueFields(parsed.error.issues)}`,
+      );
     }
-    const updated = await this.repository.updateByIdAsync(
-      id,
-      parsed.data,
-      actor,
-      'UPDATE_DIRECTORY_USER',
-    );
+    const updated = await this.repository.updateByIdAsync(id, parsed.data, actor, 'UPDATE_DIRECTORY_USER');
     if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
+    await this.audit?.record({
+      actor,
+      operation: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_UPDATED,
+      resourceId: updated.id,
+      payload: { username: updated.username, role: updated.role },
+    });
     return this.responseMapper.toCommandResponse({
       operation: 'update',
       user: updated,
-      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
+      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_UPDATED,
     });
   }
 
@@ -163,32 +179,30 @@ export class SuperadminUsersDirectoryUserCreateService {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
     const parsed = SuperadminUsersDirectoryStatusPayloadSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminUsersDirectoryValidationException('status must be Active or Suspended');
+      throw new SuperadminUsersDirectoryValidationException('USERS.DIRECTORY.INVALID_STATUS');
     }
-    const updated = await this.repository.updateByIdAsync(
-      id,
-      { status: parsed.data.status },
-      actor,
-      'UPDATE_DIRECTORY_USER_STATUS',
-    );
+    const updated = await this.repository.updateByIdAsync(id, { status: parsed.data.status }, actor, 'UPDATE_DIRECTORY_USER_STATUS');
     if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
+    await this.audit?.record({
+      actor,
+      operation: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_UPDATED,
+      resourceId: updated.id,
+      payload: { status: updated.status },
+    });
     return this.responseMapper.toCommandResponse({
       operation: 'status',
       user: updated,
-      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
+      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_UPDATED,
     });
   }
 
-  /**
-   * Soft-deletes a directory user while blocking self-deletion of the calling Superadmin account.
-   */
   async softDelete(
     actor: UsersDirectoryActorContext,
     id: string,
   ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
     if (!id || id.trim().length === 0) {
-      throw new SuperadminUsersDirectoryValidationException('User identifier is required');
+      throw new SuperadminUsersDirectoryValidationException('USERS.DIRECTORY.USER_ID_REQUIRED');
     }
     if (actor.actorId && actor.actorId.toLowerCase() === id.trim().toLowerCase()) {
       throw new SuperadminUsersDirectoryValidationException('You cannot delete your own active account');

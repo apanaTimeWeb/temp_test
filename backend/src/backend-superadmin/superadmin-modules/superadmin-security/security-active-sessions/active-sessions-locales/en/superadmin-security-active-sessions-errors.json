@@ -1,1 +1,12 @@
-{}
+{
+  "errors": {
+    "forbidden": "Insufficient active session management permissions.",
+    "validationFailed": "Invalid active session request parameter.",
+    "invalidQuery": "Invalid active sessions query parameters.",
+    "invalidSessionId": "sessionId must be a non-empty string up to 128 characters.",
+    "invalidFormat": "Query parameter format must be either \"json\" or \"rag\".",
+    "notFound": "Active session was not found.",
+    "conflict": "Active session conflict detected.",
+    "internalError": "Active sessions persistence query failed."
+  }
+}

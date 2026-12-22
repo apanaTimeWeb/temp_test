@@ -4,6 +4,7 @@ import type {
   AdminAccountingFinancialReportPeriodRow,
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { z } from 'zod';
 
 const RawMonthlyRowSchema = z.object({
@@ -63,7 +64,12 @@ export async function fetchAdminFinancialReports(params?: {
 
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load financial reports');
+    throw new ApiResponseError(res.message || 'Failed to load financial reports', {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+      validationErrors: res.validationErrors,
+    });
   }
 
   const parsed = RawFinancialReportPayloadSchema.safeParse(res.data);

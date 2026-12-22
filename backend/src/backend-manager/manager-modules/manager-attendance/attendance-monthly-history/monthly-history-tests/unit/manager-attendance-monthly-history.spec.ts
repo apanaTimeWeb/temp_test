@@ -1,68 +1,143 @@
-// RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG projection, and module contract guards for manager-attendance-monthly-history (Rule 11, Gate 8-9).
+// RESPONSIBILITY: Behavioral unit tests covering 8 states, EXCUSED status fix, UTC calendar math, branch isolation, CSV safety, and RAG PII stripping.
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { MANAGERATTENDANCEMONTHLYHISTORY_8_STATES } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-tests/fixtures/manager-attendance-monthly-history-8states.fixture.js';
-import { createManagerAttendanceMonthlyHistoryHarness } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-tests/harness/manager-attendance-monthly-history.harness.js';
-import { mapManagerAttendanceMonthlyHistoryListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history-rag.mapper.js';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
+import { ManagerAttendanceMonthlyHistoryQueryController } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-controllers/manager-attendance-monthly-history.controller.js';
+import { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-dto/manager-attendance-monthly-history.dto.js';
 import {
   ManagerAttendanceMonthlyHistoryDatabaseUnavailableException,
+  ManagerAttendanceMonthlyHistoryForbiddenException,
   ManagerAttendanceMonthlyHistoryValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-exceptions/manager-attendance-monthly-history.exceptions.js';
+import {
+  computeStudyHours,
+  escapeCsvCell,
+  mapMonthlyDayStatus,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history.mapper.js';
+import { mapManagerAttendanceMonthlyHistoryListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history-rag.mapper.js';
+import { ManagerAttendanceMonthlyHistoryRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-repositories/manager-attendance-monthly-history.repository.js';
+import { ManagerAttendanceMonthlyHistoryService } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-services/manager-attendance-monthly-history.service.js';
+import { MANAGERATTENDANCEMONTHLYHISTORY_8_STATES } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-tests/fixtures/manager-attendance-monthly-history-8states.fixture.js';
+import { createManagerAttendanceMonthlyHistoryHarness } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-tests/harness/manager-attendance-monthly-history.harness.js';
 
-const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
+import type { DataSource, EntityManager } from 'typeorm';
 
-describe('ManagerAttendanceMonthlyHistory unit suite', () => {
-  it('provides all 8 canonical fixture states', () => {
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const OTHER_BRANCH_ID = '33333333-3333-4333-8333-333333333333';
+const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
+const MEMBER_ID = '55555555-5555-4555-8555-555555555555';
+
+function makeService(em: EntityManager): ManagerAttendanceMonthlyHistoryService {
+  const ds = { isInitialized: true, manager: em } as unknown as DataSource;
+  return new ManagerAttendanceMonthlyHistoryService(ds, new ManagerAttendanceMonthlyHistoryRepository());
+}
+
+describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
+  it('provides 8 canonical states, harness pagination, and strips PII/libraryId in RAG', () => {
     assert.equal(Object.keys(MANAGERATTENDANCEMONTHLYHISTORY_8_STATES).length, 8);
-    assert.equal(MANAGERATTENDANCEMONTHLYHISTORY_8_STATES.empty.total, 0);
-  });
-
-  it('builds canonical pagination metadata via harness', () => {
-    const harness = createManagerAttendanceMonthlyHistoryHarness();
-    const meta = harness.buildMeta(50, 2, 25);
-    assert.equal(meta.totalPages, 2);
-    assert.equal(meta.hasNextPage, false);
-    assert.equal(meta.hasPrevPage, true);
-  });
-
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapManagerAttendanceMonthlyHistoryListToRag(MANAGERATTENDANCEMONTHLYHISTORY_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
-    assert.equal(rag.length, 1);
+    assert.equal(createManagerAttendanceMonthlyHistoryHarness().buildMeta(50, 2, 25).totalPages, 2);
+    const rag = mapManagerAttendanceMonthlyHistoryListToRag([
+      { studentId: MEMBER_ID, studentName: 'Ananya', email: 'a@x.com', phone: '999', libraryId: LIB_ID, attendanceRate: 85 },
+    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-attendance-monthly-history');
     assert.equal('email' in rag[0].metadata, false);
+    assert.equal('libraryId' in rag[0].metadata, false);
   });
 
-  it('exposes typed validation and database-unavailable exceptions', () => {
-    const valErr = new ManagerAttendanceMonthlyHistoryValidationException('Invalid libraryId');
-    const dbErr = new ManagerAttendanceMonthlyHistoryDatabaseUnavailableException();
-    assert.equal(valErr instanceof Error, true);
-    assert.equal(dbErr instanceof Error, true);
+  it('maps EXCUSED -> holiday (never present), computes strict HH:mm study hours, and sanitizes CSV/DTO', async () => {
+    assert.equal(mapMonthlyDayStatus('EXCUSED'), 'holiday');
+    assert.equal(mapMonthlyDayStatus('ON_LEAVE'), 'holiday');
+    assert.equal(mapMonthlyDayStatus('LATE'), 'late');
+    assert.equal(mapMonthlyDayStatus('ABSENT'), 'absent');
+    assert.equal(mapMonthlyDayStatus('PRESENT'), 'present');
+    assert.equal(computeStudyHours('08:30', '14:00'), 5.5);
+    assert.equal(computeStudyHours('—', '14:00'), 0);
+    assert.equal(computeStudyHours('99:00', '14:00'), 0);
+    assert.equal(escapeCsvCell('=EVIL()'), `"'=EVIL()"`);
+    assert.equal(escapeCsvCell('  =EVIL()'), `"'  =EVIL()"`);
+
+    const bad = plainToInstance(ManagerAttendanceMonthlyHistoryQueryDto, { month: '2026-13' });
+    assert.equal((await validate(bad)).length, 1);
+    const good = plainToInstance(ManagerAttendanceMonthlyHistoryQueryDto, { smartId: '<b>LIB-1</b>', month: '2026-12' });
+    assert.equal(good.smartId, 'LIB-1');
+    assert.equal((await validate(good)).length, 0);
   });
 
-  it('enforces fail-closed tenant UUID guard, tenant joins, SQL pagination, ?format=rag wiring, and bearer auth', () => {
-    const svcSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'monthly-history-services/manager-attendance-monthly-history.service.ts'),
-      'utf8',
-    );
-    const repoSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'monthly-history-repositories/manager-attendance-monthly-history.repository.ts'),
-      'utf8',
-    );
-    const ctrlSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'monthly-history-controllers/manager-attendance-monthly-history.controller.ts'),
-      'utf8',
-    );
+  it('enforces branch-scoped joins, returns totalPages=0 when empty, rejects invalid month/branch spoof, and fails closed', async () => {
+    const sqls: string[] = [];
+    const em = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('businessMonth')) return [{ businessMonth: '2026-12' }];
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ctrl = new ManagerAttendanceMonthlyHistoryQueryController(makeService(em));
+    const empty = (await ctrl.getMonthlySummaries(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { page: 1, limit: 20 },
+    )) as { meta: { totalPages: number }; data: unknown[] };
+    assert.equal(empty.meta.totalPages, 0);
+    assert.match(sqls[2], /sh\.branch_id = m\.branch_id/);
+    assert.match(sqls[2], /s\.branch_id = m\.branch_id/);
 
-    assert.match(svcSrc, /UUID_RE\.test\(trimmed\)/);
-    assert.match(svcSrc, /DatabaseUnavailableException/);
-    assert.match(repoSrc, /sh\.library_id\s*=\s*m\.library_id/);
-    assert.match(repoSrc, /s\.library_id\s*=\s*m\.library_id/);
-    assert.match(repoSrc, /LIMIT\s+\$\$\{params\.length - 1\}::int\s+OFFSET\s+\$\$\{params\.length\}::int/);
-    assert.match(ctrlSrc, /format\s*===\s*'rag'/);
-    assert.match(ctrlSrc, /@ApiBearerAuth\(\)/);
+    await assert.rejects(
+      () => makeService(em).getMonthlySummaries(LIB_ID, { branchId: OTHER_BRANCH_ID }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAttendanceMonthlyHistoryForbiddenException,
+    );
+    await assert.rejects(
+      () => makeService(em).getMonthlySummaries(LIB_ID, { month: 'bad' }, { actorId: ACTOR_ID }),
+      ManagerAttendanceMonthlyHistoryValidationException,
+    );
+    await assert.rejects(
+      () => new ManagerAttendanceMonthlyHistoryService(undefined, new ManagerAttendanceMonthlyHistoryRepository()).getMonthlySummaries(LIB_ID, {}, { actorId: ACTOR_ID }),
+      ManagerAttendanceMonthlyHistoryDatabaseUnavailableException,
+    );
+  });
+
+  it('aggregates EXCUSED as holiday, calculates attendanceRate accurately, and exports bounded formula-safe CSV + RAG', async () => {
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        if (sql.includes('FROM public.admin_members m')) {
+          return [{ id: MEMBER_ID, name: '=EVIL()', member_code: 'LIB-101', shift_name: 'Morning', seat_code: 'A-1' }];
+        }
+        if (sql.includes('FROM public.manager_member_attendances')) {
+          assert.match(sql, /branch_id = \$5::uuid/);
+          assert.equal(params[4], BRANCH_ID);
+          return [
+            { member_id: MEMBER_ID, attendance_date: '2026-12-01', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'QR_SCANNER' },
+            { member_id: MEMBER_ID, attendance_date: '2026-12-02', status: 'EXCUSED', in_time: null, out_time: null, check_in_method: 'MANUAL' },
+            { member_id: MEMBER_ID, attendance_date: '2026-12-03', status: 'LATE', in_time: '09:30', out_time: '11:30', check_in_method: 'MANUAL' },
+          ];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ctrl = new ManagerAttendanceMonthlyHistoryQueryController(makeService(em));
+    const res = (await ctrl.getMonthlySummaries(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { month: '2026-12' },
+    )) as { data: Array<{ presentDays: number; lateDays: number; holidayDays: number; totalStudyHours: number }> };
+    assert.equal(res.data[0].presentDays, 1);
+    assert.equal(res.data[0].lateDays, 1);
+    // Dec 2026 has 4 Sundays (6, 13, 20, 27) + 1 EXCUSED (Dec 2) = 5 holidayDays
+    assert.equal(res.data[0].holidayDays, 5);
+    assert.equal(res.data[0].totalStudyHours, 6);
+
+    const csv = (await ctrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { month: '2026-12' })) as { data: { count: number; csv: string } };
+    assert.equal(csv.data.count, 1);
+    assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
+
+    const rag = (await ctrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { month: '2026-12', format: 'rag' })) as { format: string };
+    assert.equal(rag.format, 'rag');
   });
 });

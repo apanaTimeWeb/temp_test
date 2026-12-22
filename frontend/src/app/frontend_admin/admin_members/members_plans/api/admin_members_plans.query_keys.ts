@@ -1,15 +1,29 @@
-/** Dedicated query-key registry for this autonomous submodule. */
+/** Dedicated tenant-, branch-, role-, and user-scoped query-key registry for admin_members/members_plans. */
 
 export interface AdminMembersPlansQueryScope {
-  libraryId?: string | null;
-  branchId?: string | null;
+  readonly libraryId?: string | null;
+  readonly branchId?: string | null;
+  readonly userId?: string;
+  readonly role?: string;
 }
 
 function normalizeScope(scope?: AdminMembersPlansQueryScope) {
-  return {
+  const base = {
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? 'all',
   };
+  if (scope?.userId !== undefined || scope?.role !== undefined) {
+    return {
+      ...base,
+      userId: scope?.userId ?? 'anon',
+      role: scope?.role ?? 'admin',
+    } as const;
+  }
+  return base;
+}
+
+export function buildPlansScopeKey(scope?: AdminMembersPlansQueryScope): string {
+  return `${scope?.role ?? 'admin'}|${scope?.userId ?? 'anon'}|${scope?.libraryId ?? 'all'}|${scope?.branchId ?? 'all'}`;
 }
 
 export const ADMIN_PLANS_QUERY_KEYS = {

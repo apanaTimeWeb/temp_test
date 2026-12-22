@@ -19,11 +19,20 @@ const SUPERADMIN_SETTINGS_GENERAL_WORKFLOW_URLS = {
   SETTINGS_LIBRARY_CONFIGURATION: '/superadmin/superadmin_settings/settings_general?view=settings_library_configuration',
 } as const;
 
+const SUPERADMIN_NAVIGATION_ROUTES = {
+  settings_appearance: '/superadmin/superadmin_settings/settings_branding',
+  settings_general: '/superadmin/superadmin_settings/settings_general',
+  settings_branding: '/superadmin/superadmin_settings/settings_branding',
+  settings_integrations: '/superadmin/superadmin_integrations/integrations_overview',
+  settings_storage: '/superadmin/superadmin_data/data_overview',
+} as const;
+
 /** Canonical route contract; every value is retained from a pre-existing verified route constant. */
 export const SUPERADMIN_SETTINGS_GENERAL_ROUTES = {
   SUPERADMIN_SETTINGS_GENERAL_URLS,
   SUPERADMIN_SETTINGS_GENERAL_SETTINGS_LIBRARY_CONFIGURATION_SYSTEM_SETTINGS_URLS,
   SUPERADMIN_SETTINGS_GENERAL_WORKFLOW_URLS,
+  SUPERADMIN_NAVIGATION_ROUTES,
   root: '/superadmin/superadmin_settings/settings_general' as const,
   branding: '/superadmin/superadmin_settings/settings_branding' as const,
   libraryConfiguration: '/superadmin/superadmin_settings/settings_library_configuration' as const,
@@ -38,13 +47,4 @@ export const SUPERADMIN_SETTINGS_GENERAL_API = {
   get: '/api/v1/superadmin/settings/general' as const,
   update: '/api/v1/superadmin/settings/general' as const,
   reset: '/api/v1/superadmin/settings/general/reset' as const,
-} as const;
-
-/** Leaf-local navigation route map. */
-export const SUPERADMIN_NAVIGATION_ROUTES = {
-  settings_appearance: '/superadmin/superadmin_settings/settings_branding',
-  settings_general: '/superadmin/superadmin_settings/settings_general',
-  settings_branding: '/superadmin/superadmin_settings/settings_branding',
-  settings_integrations: '/superadmin/superadmin_integrations/integrations_overview',
-  settings_storage: '/superadmin/superadmin_data/data_overview',
 } as const;

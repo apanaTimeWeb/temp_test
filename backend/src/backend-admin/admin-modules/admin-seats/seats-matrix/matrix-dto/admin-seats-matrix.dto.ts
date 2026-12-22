@@ -1,13 +1,17 @@
-// RESPONSIBILITY: Request DTO for updating seat status from matrix view.
-// FLOW: AdminSeatsMatrixCommandController | AdminSeatsMatrixQueryController | AdminSeatsMatrixService -> AdminSeatsMatrixStatusUpdateDto
+// RESPONSIBILITY: Request DTOs for seat matrix queries, status toggles, allocation, and shifts.
+// FLOW: controllers | services -> admin-seats-matrix.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
-const SEAT_MATRIX_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
+import {
+  SEAT_MATRIX_CREATE_STATUS_VALUES,
+  SEAT_MATRIX_ISO_DATE_RE,
+  SEAT_MATRIX_STATUS_VALUES,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 
 export class AdminSeatsMatrixStatusUpdateDto {
   @ApiProperty({ enum: SEAT_MATRIX_STATUS_VALUES })
@@ -33,10 +37,10 @@ export class AdminSeatsMatrixCreateSeatDto {
   @MaxLength(60)
   declare zoneLabel?: string;
 
-  @ApiPropertyOptional({ enum: ['FREE', 'MAINTENANCE', 'BROKEN'] })
+  @ApiPropertyOptional({ enum: SEAT_MATRIX_CREATE_STATUS_VALUES })
   @IsOptional()
-  @IsIn(['FREE', 'MAINTENANCE', 'BROKEN'])
-  declare status?: 'FREE' | 'MAINTENANCE' | 'BROKEN';
+  @IsIn(SEAT_MATRIX_CREATE_STATUS_VALUES)
+  declare status?: (typeof SEAT_MATRIX_CREATE_STATUS_VALUES)[number];
 }
 
 export class AdminSeatsMatrixAllocateSeatDto {
@@ -86,10 +90,9 @@ export class AdminSeatsMatrixAllocateSeatDto {
   @MaxLength(32)
   declare lockerCode?: string;
 
-  @ApiPropertyOptional({ maxLength: 16 })
+  @ApiPropertyOptional({ example: '2026-12-31' })
   @IsOptional()
-  @IsString()
-  @MaxLength(16)
+  @Matches(SEAT_MATRIX_ISO_DATE_RE, { message: 'expiryDate must be YYYY-MM-DD' })
   declare expiryDate?: string;
 }
 
@@ -112,8 +115,8 @@ export class AdminSeatsMatrixListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['rag'] })
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
-  @IsIn(['rag'])
-  declare format?: 'rag';
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }

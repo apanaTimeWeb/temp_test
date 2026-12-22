@@ -19,7 +19,7 @@ describe('superadmin_libraries/libraries_overview async-state source contract', 
     const source = readFileSync(resolve(components, 'SuperadminLibrariesOverviewErrorFallback.tsx'), 'utf8');
     expect(source).toContain('role="alert"');
     expect(source).toContain('onClick={onRetry}');
-    expect(source).toContain("typeof responseMessage === 'string'");
+    expect(source).not.toContain('response?.data?.message');
     expect(source).toContain('COPY.MODULE_ROUTE_ERROR_MESSAGE');
     expect(source).not.toContain('error.stack');
   });

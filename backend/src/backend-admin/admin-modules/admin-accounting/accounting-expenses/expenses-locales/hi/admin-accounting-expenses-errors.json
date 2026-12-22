@@ -1,1 +1,11 @@
-{}
+{
+  "errors.admin_accounting_expenses.validationFailed": "Expense request mein validation galti hai.",
+  "errors.admin_accounting_expenses.branchNotFound": "Is library ke liye authorized branch nahi mili.",
+  "errors.admin_accounting_expenses.categoryNotFound": "Is library ke liye expense category nahi mili.",
+  "errors.admin_accounting_expenses.actorRequired": "Expense approve ya reject karne ke liye verified actor identity zaroori hai.",
+  "errors.admin_accounting_expenses.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
+  "errors.admin_accounting_expenses.notFound": "Expense record nahi mila.",
+  "errors.admin_accounting_expenses.conflict": "Expense request pehle hi process ho chuki hai.",
+  "errors.admin_accounting_expenses.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+  "errors.admin_accounting_expenses.transactionFailed": "Expense kaam poora nahi ho saka. Kripya dobara koshish karein."
+}

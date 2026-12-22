@@ -21,7 +21,7 @@ export default async function SuperadminDashboardOverviewRoutePage({ searchParam
   const tCopy = await getTranslations("SUPERADMIN_DASHBOARD");
   return (
     <div className="min-w-0" data-feature-module="superadmin_dashboard" data-feature-route="dashboard_overview">
-      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+      <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
         <SuperadminDashboardOverviewScreen id={id} />
       </Suspense>
     </div>

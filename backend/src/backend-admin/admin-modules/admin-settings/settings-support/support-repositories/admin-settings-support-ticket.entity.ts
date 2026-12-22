@@ -49,4 +49,16 @@ export class AdminSettingsSupportTicketEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'status', type: 'enum', enum: AdminSupportTicketStatus, default: AdminSupportTicketStatus.OPEN, comment: 'Ticket lifecycle status.' })
   declare status: AdminSupportTicketStatus;
+
+  @Column({ name: 'attachment_storage_key', type: 'varchar', length: 128, nullable: true, select: false, comment: 'Private server-side UUID filename for uploaded support attachment.' })
+  declare attachmentStorageKey: string | null;
+
+  @Column({ name: 'attachment_name', type: 'varchar', length: 255, nullable: true, comment: 'Sanitized original display name of uploaded support attachment.' })
+  declare attachmentName: string | null;
+
+  @Column({ name: 'attachment_mime', type: 'varchar', length: 64, nullable: true, comment: 'Verified MIME type of uploaded support attachment.' })
+  declare attachmentMime: string | null;
+
+  @Column({ name: 'attachment_size_bytes', type: 'integer', nullable: true, comment: 'Size in bytes of uploaded support attachment.' })
+  declare attachmentSizeBytes: number | null;
 }

@@ -10,7 +10,7 @@ export interface AdminSettingsBranchesRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'supportPhone', 'supportEmail', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'supportPhone', 'supportEmail', 'address', 'managerName', 'manager', 'wifiPassword', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminSettingsBranchesToRag(item: unknown, index = 0): AdminSettingsBranchesRagDocument {

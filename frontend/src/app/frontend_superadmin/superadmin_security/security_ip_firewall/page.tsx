@@ -16,7 +16,7 @@ export default async function SuperadminSecurityIpFirewallRoutePage({ searchPara
   const id = firstValue(query.id);
   const tCopy = await getTranslations("SUPERADMIN_SECURITY");
   return <div className="min-w-0" data-feature-module="superadmin_security" data-feature-route="security_ip_firewall">
-    <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
+    <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy("COPY.MODULE_ROUTE_LOADING")}</div>}>
       <SuperadminSecurityIpFirewallScreen id={id} />
     </Suspense>
   </div>;

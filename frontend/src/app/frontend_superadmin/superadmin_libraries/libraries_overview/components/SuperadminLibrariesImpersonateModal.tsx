@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 import { SUPERADMIN_LIBRARIES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
 import { SUPERADMIN_LIBRARIES_IMPERSONATION_SCHEMA } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema';
+import { displayValue } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewDisplayValue';
 
 interface SuperadminLibrariesImpersonateModalProps {
   library: SuperadminLibrariesLibrary;
@@ -53,8 +54,8 @@ export default function SuperadminLibrariesImpersonateModal({
         id: `superadmin:libraries_overview:impersonate-success:${library.id}`,
       });
       onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to launch impersonated admin session.', {
+    } catch {
+      toast.error('Unable to launch impersonated admin session.', {
         id: 'superadmin:libraries_overview:impersonate-error',
       });
     } finally {
@@ -67,7 +68,7 @@ export default function SuperadminLibrariesImpersonateModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="impersonate-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
     >
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-dialog text-text-primary">
         <button
@@ -104,7 +105,7 @@ export default function SuperadminLibrariesImpersonateModal({
             </div>
             <div className="flex justify-between items-center gap-2">
               <span className="text-text-secondary">Admin Email:</span>
-              <span className="font-mono text-text-primary text-right break-all">{library.email || '—'}</span>
+              <span className="font-mono text-text-primary text-right break-all">{displayValue(library.email)}</span>
             </div>
           </div>
 
@@ -127,7 +128,7 @@ export default function SuperadminLibrariesImpersonateModal({
                 setReason(e.target.value);
                 if (validationError?.field === 'reason') setValidationError(null);
               }}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger focus:ring-danger' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
             {validationError?.field === 'reason' && (
@@ -148,7 +149,7 @@ export default function SuperadminLibrariesImpersonateModal({
                 setTicketRef(e.target.value);
                 if (validationError?.field === 'ticketRef') setValidationError(null);
               }}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger focus:ring-danger' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
             {validationError?.field === 'ticketRef' && (

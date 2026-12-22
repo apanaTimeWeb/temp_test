@@ -1,22 +1,49 @@
-// RESPONSIBILITY: Typed exception classes and error codes for data-resilience-posture.
+// RESPONSIBILITY: Typed structured exception classes and error codes for data-overview (data-resilience-posture).
 // FLOW: Service / Repository -> SuperadminDataResilience*Exception -> NestJS global exception filter
 
-import { BadRequestException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 
 export class SuperadminDataResilienceForbiddenException extends ForbiddenException {
-  constructor(message = 'DATA_RESILIENCE.FORBIDDEN') {
-    super(message);
+  constructor(
+    errorCode = 'DATA_RESILIENCE.FORBIDDEN',
+    message = 'Insufficient data resilience permissions.',
+    messageKey = errorCode,
+  ) {
+    super({ errorCode, messageKey, message });
   }
 }
 
 export class SuperadminDataResilienceValidationException extends BadRequestException {
-  constructor(message = 'DATA_RESILIENCE.VALIDATION_FAILED') {
-    super(message);
+  constructor(
+    errorCode = 'DATA_RESILIENCE.VALIDATION_FAILED',
+    message = 'Invalid data overview request.',
+    messageKey = errorCode,
+  ) {
+    super({ errorCode, messageKey, message });
+  }
+}
+
+export class SuperadminDataResilienceConflictException extends ConflictException {
+  constructor(
+    errorCode = 'DATA_RESILIENCE.CONFLICT',
+    message = 'Data overview record conflict.',
+    messageKey = errorCode,
+  ) {
+    super({ errorCode, messageKey, message });
   }
 }
 
 export class SuperadminDataResilienceInternalException extends InternalServerErrorException {
-  constructor(message = 'DATA_RESILIENCE.INTERNAL_ERROR') {
-    super(message);
+  constructor(
+    message = 'Data resilience persistence operation failed.',
+    errorCode = 'DATA_RESILIENCE.INTERNAL_ERROR',
+    messageKey = errorCode,
+  ) {
+    super({ errorCode, messageKey, message });
   }
 }

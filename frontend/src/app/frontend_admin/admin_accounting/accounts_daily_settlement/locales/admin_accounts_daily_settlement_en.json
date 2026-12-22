@@ -13,6 +13,12 @@
     "DIRECT_COUNTER": "Direct Counter",
     "REAUDIT_CLEAR": "Re-audit & Clear",
     "PRINT_SUMMARY": "Print Summary",
+    "EXPORT_CSV_TITLE": "Export daily settlement history to CSV",
+    "EXPORT_EXCEL_TITLE": "Export daily settlement history to Excel (.xls)",
+    "PRINT_VOUCHER_TITLE": "Print Cash Handover Voucher",
+    "PRINT_VOUCHER_ARIA": "Print settlement voucher for {branch} on {date}",
+    "CASH_LABEL": "Cash",
+    "UPI_LABEL": "UPI",
     "LIVE_UNAVAILABLE": "Unable to connect to the live settlement service right now.",
     "TABS": {
       "ALL": "All Settlements",
@@ -28,7 +34,9 @@
       "SUB_EXPECTED": "Across all active branch shifts today",
       "SUB_CLEARED": "Verified deposits & transfers",
       "SUB_PENDING": "Awaiting admin clearance",
-      "SUB_DISCREPANCY": "Shortages flagged for audit"
+      "SUB_DISCREPANCY": "Shortages flagged for audit",
+      "SHIFTS_PENDING_SUB": "{count} shifts · Awaiting admin clearance",
+      "SHIFTS_FLAGGED_SUB": "{count} shifts · Shortages flagged for audit"
     },
     "FILTERS": {
       "BRANCH_PLACEHOLDER": "Filter by Branch",
@@ -48,7 +56,15 @@
       "HANDOVER_CASH": "Actual Handover",
       "VARIANCE": "Variance",
       "STATUS": "Audit Status",
-      "ACTIONS": "Actions"
+      "ACTIONS": "Actions",
+      "SORT_ASC_ARIA": "{label}, sort ascending",
+      "SORT_DESC_ARIA": "{label}, sort descending"
+    },
+    "RESOLUTION": {
+      "DEDUCT_SALARY": "Deduct: Salary",
+      "CARRY_FORWARD": "Carry Forward",
+      "IMMEDIATE_DEPOSIT": "Paid On-Spot",
+      "WRITE_OFF": "Waived / Loss"
     },
     "STATUS": {
       "PENDING_APPROVAL": "Pending Clearance",
@@ -70,13 +86,18 @@
       "EXPECTED": "Expected Drawer Cash",
       "ACTUAL": "Manager Reported Cash",
       "BANK_REF": "Bank Deposit / IMPS Reference",
+      "VIEW_SLIP": "View Deposit Slip",
       "NO_SLIP": "No bank deposit slip attached (Direct cash counter handover)",
       "VERIFIED_AMOUNT_LABEL": "Physically Verified Cash Amount (₹)",
       "ADMIN_NOTES_LABEL": "Admin Audit Notes (Optional)",
       "ADMIN_NOTES_PLACEHOLDER": "e.g., Verified in SBI statement / Cash received physically by Satyam",
       "SUBMIT": "Confirm Clearance & Mark Approved",
       "CANCEL": "Cancel",
-      "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared."
+      "SUCCESS_TOAST": "Settlement {id} approved successfully and cash drawer cleared.",
+      "VALIDATION_AMOUNT_REQUIRED": "Verified cash amount is required.",
+      "VALIDATION_AMOUNT_INVALID": "Please enter a valid non-negative cash amount.",
+      "VALIDATION_AMOUNT_DECIMALS": "Enter at most 2 decimal places.",
+      "VALIDATION_NOTES_MAX": "Notes cannot exceed 2000 characters."
     },
     "MODAL_FLAG": {
       "TITLE": "Flag Settlement Discrepancy",
@@ -93,12 +114,32 @@
       "NOTES_PLACEHOLDER": "Explain discrepancy details, CCTV verification notes, or manager explanation...",
       "SUBMIT": "Flag Discrepancy & Alert Manager",
       "CANCEL": "Dismiss",
-      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified."
+      "SUBMITTING": "Flagging...",
+      "BRANCH": "Branch",
+      "MANAGER": "Manager",
+      "EXPECTED": "Expected",
+      "REPORTED_HANDOVER": "Reported Handover",
+      "CALCULATED_VARIANCE": "Calculated Variance",
+      "RESOLUTION_LABEL": "Recovery & Adjustment Action *",
+      "RESOLUTION_CARDS": {
+        "DEDUCT_SALARY_TITLE": "Deduct from Salary",
+        "DEDUCT_SALARY_DESC": "Debit shortage from {manager}'s next monthly payroll disbursement.",
+        "CARRY_FORWARD_TITLE": "Carry-Forward Deficit",
+        "CARRY_FORWARD_DESC": "Carry forward liability to tomorrow's shift opening cash balance.",
+        "IMMEDIATE_DEPOSIT_TITLE": "Immediate Deposit",
+        "IMMEDIATE_DEPOSIT_DESC": "Manager deposited the cash shortage difference at counter immediately.",
+        "WRITE_OFF_TITLE": "Waive / Loss Absorption",
+        "WRITE_OFF_DESC": "Waive deficit as authorized operational variance / library expense."
+      },
+      "SUCCESS_TOAST": "Discrepancy flagged on settlement {id}. Manager notified.",
+      "VALIDATION_NOTES_MIN": "Audit notes must be at least 5 characters long.",
+      "VALIDATION_NOTES_MAX": "Notes cannot exceed 1000 characters."
     },
     "EMPTY": {
       "TITLE": "No Settlement Records Found",
       "DESCRIPTION": "No daily settlements match your active filters or date criteria."
-    }
+    },
+    "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+    "ERROR_TIMEOUT": "Request timed out. Please try again."
   }
 }
-

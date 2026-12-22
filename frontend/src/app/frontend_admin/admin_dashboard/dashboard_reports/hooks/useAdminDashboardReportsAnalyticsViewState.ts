@@ -1,23 +1,33 @@
 'use client';
-// DATA FLOW: dashboard_reports route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
-
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+// RESPONSIBILITY: Manage URL-synced range state, tenant/branch/user-scoped reports query, and filtered branch view state.
+// DATA FLOW: AdminDashboardReportsAnalyticsPanel -> useAdminDashboardReportsAnalyticsViewState -> TanStack Query -> admin_dashboard_reports.api -> backend controller.
 import { fetchAdminDashboardReportsAnalytics } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/api/admin_dashboard_reports.api';
-import { ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/api/admin_dashboard_reports.query_keys';
-import { ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/constants/admin_dashboard_reports.constants';
+import {
+  ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS,
+  buildReportsScopeKey,
+  type AdminDashboardReportsQueryTenantScope,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_reports/api/admin_dashboard_reports.query_keys';
+import {
+  ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL,
+  ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA,
+  ADMIN_DASHBOARD_REPORTS_DEFAULT_RANGE,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_reports/constants/admin_dashboard_reports.constants';
 import type {
   AdminDashboardReportsAnalyticsDataset,
   AdminDashboardReportsAnalyticsRange,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 import { mapAdminDashboardReportRecordToDataset } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsMapper';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { getCurrentUser } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 function isValidReportRange(value: string | null): value is AdminDashboardReportsAnalyticsRange {
   return value === 'thisMonth' || value === 'last3Months' || value === 'thisYear';
 }
 
+/** Coordinates URL-synced date range, scope-gated reports query, and branch filter synchronization. */
 export default function useAdminDashboardReportsAnalyticsViewState() {
   const router = useRouter();
   const pathname = usePathname();
@@ -25,12 +35,12 @@ export default function useAdminDashboardReportsAnalyticsViewState() {
   const urlRangeParam = searchParams?.get('range') ?? null;
 
   const [range, setRangeState] = useState<AdminDashboardReportsAnalyticsRange>(
-    isValidReportRange(urlRangeParam) ? urlRangeParam : 'last3Months',
+    isValidReportRange(urlRangeParam) ? urlRangeParam : ADMIN_DASHBOARD_REPORTS_DEFAULT_RANGE,
   );
-  const [branch, setBranch] = useState('All Branches');
+  const [branch, setBranch] = useState(ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
-  // Effect contract: keep local range synchronized when URL searchParams change externally (e.g. browser back/forward).
+  // Keep local range synchronized when URL searchParams change externally (e.g. browser back/forward).
   useEffect(() => {
     if (isValidReportRange(urlRangeParam) && urlRangeParam !== range) {
       setRangeState(urlRangeParam);
@@ -52,11 +62,22 @@ export default function useAdminDashboardReportsAnalyticsViewState() {
     !isAllBranches && selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL'
       ? selectedBranchId
       : undefined;
+  const sessionUser = getCurrentUser('admin');
+  const libraryId =
+    (selectedBranch as { libraryId?: string } | null)?.libraryId ??
+    (typeof sessionUser?.libraryId === 'string' ? sessionUser.libraryId : null);
+  const userId = typeof sessionUser?.userId === 'string' ? sessionUser.userId : 'anon';
+  const role = typeof sessionUser?.role === 'string' ? sessionUser.role : 'admin';
+
+  const scope = useMemo<AdminDashboardReportsQueryTenantScope>(
+    () => ({ libraryId, branchId: normalizedBranchId ?? 'all', userId, role }),
+    [libraryId, normalizedBranchId, role, userId],
+  );
+  const scopeKey = buildReportsScopeKey(scope);
+  const prevScopeKeyRef = useRef<string>(scopeKey);
+
   const query = useQuery<AdminDashboardReportsAnalyticsDataset>({
-    queryKey: ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list(
-      { branchId: normalizedBranchId ?? 'all' },
-      { range },
-    ),
+    queryKey: ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list(scope, { range }),
     queryFn: async () => {
       const records = await fetchAdminDashboardReportsAnalytics({
         range,
@@ -68,28 +89,37 @@ export default function useAdminDashboardReportsAnalyticsViewState() {
       }
       return ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA;
     },
-    placeholderData: keepPreviousData,
+    // Prevent stale cross-branch/tenant/user charts from flashing on scope changes.
+    placeholderData: (previousData) =>
+      prevScopeKeyRef.current === scopeKey ? previousData : undefined,
   });
+
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
 
   const data = query.data ?? ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA;
   const branchOptions = useMemo(() => data.branchSummary.map((row) => row.branch), [data.branchSummary]);
 
-  // Effect contract: synchronize selected branch label with global AdminBranchProvider context.
+  // Synchronize selected branch label with global AdminBranchProvider context.
   useEffect(() => {
     if (isAllBranches || !selectedBranch) {
-      setBranch('All Branches');
+      setBranch(ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
     } else {
       const matched = branchOptions.find(
         (b) =>
           b.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
           selectedBranch.name.toLowerCase().includes(b.toLowerCase()),
       );
-      setBranch(matched ?? 'All Branches');
+      setBranch(matched ?? ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
     }
   }, [selectedBranch, isAllBranches, branchOptions]);
 
   const filteredBranches = useMemo(
-    () => (branch === 'All Branches' ? data.branchSummary : data.branchSummary.filter((row) => row.branch === branch)),
+    () =>
+      branch === ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL
+        ? data.branchSummary
+        : data.branchSummary.filter((row) => row.branch === branch),
     [branch, data.branchSummary],
   );
 

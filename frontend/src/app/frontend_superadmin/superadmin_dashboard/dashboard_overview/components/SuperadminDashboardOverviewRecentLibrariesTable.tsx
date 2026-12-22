@@ -3,6 +3,7 @@
 import type { SemanticCellParams as ICellRendererParams, SemanticColumnDef as ColDef } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/SuperadminDashboardOverviewSemanticTable';
 import SuperadminDashboardOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/SuperadminDashboardOverviewSemanticTable';
 import { useMemo } from 'react';
+import { displayValue } from '@/lib/display_value';
 import Link from 'next/link';
 import type { SuperadminDashboardRecentLibrariesTableProps, SuperadminDashboardRecentLibrary as Library } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
 import { ExternalLink, Building2 } from 'lucide-react';
@@ -131,11 +132,11 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       minWidth: 100,
       cellRenderer: (p: ICellRendererParams<Library>) => {
         const value = p.data?.joinedAt ?? '';
-        return <span className="text-xs text-text-secondary">{value || '—'}</span>;
+        return <span className="text-xs text-text-secondary">{displayValue(value)}</span>;
       },
     },
     {
-      headerName: 'Action',
+      headerName: t('COPY.ACTION_LABEL'),
       field: 'name',
       flex: 0.8,
       minWidth: 90,
@@ -144,10 +145,10 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       cellRenderer: (p: ICellRendererParams<Library>) => (
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES}
-          className="inline-flex min-h-8 px-2.5 items-center justify-center rounded-lg border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-xs"
-          title={`Manage ${p.data?.name}`}
+          className="inline-flex min-h-11 px-2.5 items-center justify-center rounded-lg border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-xs"
+          title={`${t('COPY.MANAGE_LABEL')} ${p.data?.name ?? ''}`}
         >
-          <span>Manage</span>
+          <span>{t('COPY.MANAGE_LABEL')}</span>
         </Link>
       ),
     },

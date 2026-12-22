@@ -89,5 +89,11 @@
   "PAGINATION_ROWS_PER_PAGE": "Rows per page:",
   "PAGINATION_PREVIOUS": "Previous",
   "PAGINATION_NEXT": "Next",
-  "PAGINATION_PAGE": "Page"
+  "PAGINATION_PAGE": "Page",
+  "ERROR_NETWORK": "Network error. Please check your connection and try again.",
+  "ERROR_TIMEOUT": "Request timed out. Please try again.",
+  "TOAST_REGULARIZE_ERROR": "Failed to regularize attendance. Please try again.",
+  "TOAST_LEAVE_APPROVED": "Leave approved for {name}.",
+  "TOAST_LEAVE_REJECTED": "Leave rejected for {name}.",
+  "TOAST_LEAVE_ERROR": "Failed to update leave decision. Please try again."
 }

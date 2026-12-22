@@ -11,8 +11,11 @@ import { parseDirectoryCommand } from '@/backend-superadmin/superadmin-modules/s
 import { buildLibrariesOverviewKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-read-model.domain.js';
 import { mapLibrariesOverviewToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-rag.mapper.js';
 import { SuperadminLibrariesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-authorization.service.js';
+import { SuperadminLibrariesOverviewAdminAccountRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-admin-account.repository.js';
 import { LIBRARIES_OVERVIEW_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/harness/libraries-overview.seed.js';
 import { SUPERADMIN_LIBRARIES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/fixtures/superadmin-libraries-overview-mock-scenarios.js';
+import { ConflictException } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
 
 test('8-state mock scenario catalog defines all required canonical states', () => {
   assert.equal(Object.keys(SUPERADMIN_LIBRARIES_OVERVIEW_MOCK_SCENARIOS).length, 8);
@@ -77,5 +80,50 @@ test('KPI projection, PII-safe RAG markdown, and expired session guard behave de
   assert.throws(
     () => auth.assertAuthorized({ actorId: 'a', sessionId: 's', requestId: 'r', expiresAtMs: Date.now() - 10 }),
     /expired/i,
+  );
+});
+
+test('provisionMainAdmin blocks taking over an existing public.users email and blocks soft-deleted directory conflicts', async () => {
+  const repo = new SuperadminLibrariesOverviewAdminAccountRepository();
+  const libId = '33333333-3333-4333-8333-333333333301';
+
+  const existingUserManager = {
+    query: async (sql: string) => {
+      if (sql.includes('FROM public.libraries')) return [{ id: libId, name: 'Vidya Library' }];
+      if (sql.includes('FROM public.superadmin_users_directory_records')) return [];
+      if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) return [{ id: '44444444-4444-4444-8444-444444444401' }];
+      if (sql.includes('FROM public.users WHERE lower(email)')) return [{ id: '55555555-5555-4555-8555-555555555501' }];
+      throw new Error(`Unexpected SQL: ${sql}`);
+    },
+  } as unknown as EntityManager;
+
+  await assert.rejects(
+    () =>
+      repo.provisionMainAdmin(existingUserManager, libId, {
+        name: 'Takeover Attempt',
+        username: 'takeover_admin',
+        email: 'existing-superadmin@example.com',
+        password: 'NewPassword#123',
+      }),
+    ConflictException,
+  );
+
+  const softDeletedDirManager = {
+    query: async (sql: string) => {
+      if (sql.includes('FROM public.libraries')) return [{ id: libId, name: 'Vidya Library' }];
+      if (sql.includes('FROM public.superadmin_users_directory_records')) return [];
+      if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) return [];
+      throw new Error(`Unexpected SQL: ${sql}`);
+    },
+  } as unknown as EntityManager;
+
+  await assert.rejects(
+    () =>
+      repo.provisionMainAdmin(softDeletedDirManager, libId, {
+        name: 'Archived Dir User',
+        username: 'archived_admin',
+        email: 'archived@example.com',
+      }),
+    ConflictException,
   );
 });

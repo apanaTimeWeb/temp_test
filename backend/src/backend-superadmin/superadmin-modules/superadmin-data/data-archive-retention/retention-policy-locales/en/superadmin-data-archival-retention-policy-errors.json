@@ -1,1 +1,10 @@
-{}
+{
+  "errors": {
+    "forbidden": "You do not have permission to access or modify archival retention settings.",
+    "validationFailed": "The provided retention policy, rule, filter, or legal hold payload is invalid.",
+    "notFound": "The requested retention policy, rule, or archive record was not found.",
+    "conflict": "The retention rule or archive record update conflicts with existing state.",
+    "legalHoldActive": "Cannot unarchive record while statutory legal hold is active.",
+    "internalError": "An internal error occurred while processing archival retention data."
+  }
+}

@@ -15,6 +15,7 @@ import { ManagerSeatsMatrixModalHistoryTab } from '@/app/frontend_manager/manage
 export function ManagerSeatsMatrixModal({
   selectedSeat,
   candidates = [],
+  shifts = [],
   onClose,
   onUpdateSeat,
   onOpenStudentProfile,
@@ -26,7 +27,7 @@ export function ManagerSeatsMatrixModal({
   const [activeModalTab, setActiveModalTab] = useState<'actions' | 'config' | 'history'>('actions');
   const [isAssigning, setIsAssigning] = useState(false);
   const [studentName, setStudentName] = useState('');
-  const [studentShift, setStudentShift] = useState<ShiftType>('Morning');
+  const [studentShift, setStudentShift] = useState<ShiftType>(shifts[0]?.name ?? '');
   const [feedback, setFeedback] = useState<string | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
 
@@ -52,11 +53,7 @@ export function ManagerSeatsMatrixModal({
     if (!studentName.trim()) return;
     const candidate = candidates.find((s) => s.name === studentName.trim());
     const studentSmartId = candidate ? candidate.smartId : `SM-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-    const studentGender = candidate
-      ? candidate.gender
-      : /priya|neha|ritu|pooja|shweta|anita|kavita|sunita|sneha|aditi/i.test(studentName)
-      ? 'Female'
-      : 'Male';
+    const studentGender = candidate ? candidate.gender : undefined;
 
     if (onUpdateSeat) {
       onUpdateSeat(selectedSeat.id, {
@@ -133,7 +130,7 @@ export function ManagerSeatsMatrixModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-seat-modal-title"
@@ -157,20 +154,20 @@ export function ManagerSeatsMatrixModal({
                   {tManagerUi('seat_b90b32')} {selectedSeat.id}
                 </h2>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-micro font-bold uppercase tracking-wider ${
+                  className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
                     selectedSeat.status === 'free'
-                      ? 'bg-success-bg text-success border border-success-border'
+                      ? 'bg-success-bg text-success border border-success'
                       : selectedSeat.status === 'occupied'
-                      ? 'bg-danger-bg text-danger border border-danger-border'
+                      ? 'bg-danger-bg text-danger border border-danger'
                       : selectedSeat.status === 'expiring'
-                      ? 'bg-warning-bg text-warning border border-warning-border'
+                      ? 'bg-warning-bg text-warning border border-warning'
                       : 'bg-surface text-text-secondary border border-border'
                   }`}
                 >
                   {selectedSeat.status}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Ground Floor — AC Silent Reading Hall'}</p>
+              <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Unassigned Zone'}</p>
             </div>
           </div>
 
@@ -205,7 +202,7 @@ export function ManagerSeatsMatrixModal({
 
           {activeModalTab === 'actions' && (
             <ManagerSeatsMatrixModalActionsTab
-              selectedSeat={selectedSeat} candidates={candidates} isAssigning={isAssigning} setIsAssigning={setIsAssigning}
+              selectedSeat={selectedSeat} candidates={candidates} shifts={shifts} isAssigning={isAssigning} setIsAssigning={setIsAssigning}
               studentName={studentName} setStudentName={setStudentName} studentShift={studentShift} setStudentShift={setStudentShift}
               handleQuickAssign={handleQuickAssign} handleToggleMaintenance={handleToggleMaintenance} handleVacateSeat={handleVacateSeat}
               onClose={onClose} router={router} shiftLabel={shiftLabel}

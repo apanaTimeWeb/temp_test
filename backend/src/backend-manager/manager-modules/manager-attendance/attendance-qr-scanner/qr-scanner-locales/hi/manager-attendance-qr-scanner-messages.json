@@ -1,5 +1,9 @@
 {
   "messages": {
-    "manager_attendance_qr_scanner": {}
+    "manager_attendance_qr_scanner": {
+      "listed": "Recent QR scans safalta se load ho gaye.",
+      "checkedIn": "Member QR scanner se check-in ho gaya.",
+      "checkedOut": "Member QR scanner se check-out ho gaya."
+    }
   }
 }

@@ -1,13 +1,42 @@
-# Theme Contract — Superadmin Analytics Usage Reports
+# analytics_usage_reports — Theme Contract
 
-## Consumed Design Tokens
-- Backgrounds: `bg-background`, `bg-card`, `bg-muted`
-- Text: `text-foreground`, `text-muted-foreground`
-- Borders: `border-border`
-- Status Accents:
-  - Emerald (Usage Primary): `text-emerald-400`, `bg-emerald-500/10`, `border-emerald-500/20`
-  - Sky (Members/API): `text-sky-400`, `bg-sky-500/10`
-  - Purple (Storage): `text-purple-400`, `bg-purple-500/10`
-  - Amber (Warning Quota): `text-amber-400`, `bg-amber-500/10`
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-No arbitrary hex codes or raw RGB values.
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
+
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
+
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:26`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:80`, `components/SuperadminAnalyticsUsageReportsEmptyState.tsx:10`, `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:47`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:32`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:43` (+14 more) |
+| `bg-danger` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:95`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:160`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:207`, `components/SuperadminAnalyticsUsageReportsMain.tsx:85`, `components/SuperadminAnalyticsUsageReportsSectionBoundary.tsx:40`, `components/SuperadminAnalyticsUsageReportsTable.tsx:115` (+2 more) |
+| `bg-info` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:34`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:66`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:190`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:33`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:35`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:36` |
+| `bg-input` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:64`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:106`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:85`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:99`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:111`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:123` (+17 more) |
+| `bg-overlay` | `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:40`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:47`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:133`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:141` |
+| `bg-popover` | `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:98`, `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:145`, `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:147`, `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:160`, `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:162`, `components/SuperadminAnalyticsUsageReportsFilterBar.tsx:192` (+1 more) |
+| `bg-primary` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:69`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:188`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:241`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:44`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:46`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:47` (+4 more) |
+| `bg-purple-bg` | `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:66`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:68` |
+| `bg-success` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:95`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:53`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:61`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:159`, `components/SuperadminAnalyticsUsageReportsEmptyState.tsx:13`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:173` (+10 more) |
+| `bg-surface` | `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:75`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:157`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:171`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:188`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:205`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:222` (+13 more) |
+| `bg-warning` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:95`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:224`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:77`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:79`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:80`, `components/SuperadminAnalyticsUsageReportsTable.tsx:116` |
+| `border-border` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:26`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:64`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:80`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:106`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:117`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:47` (+77 more) |
+| `border-danger` | `components/SuperadminAnalyticsUsageReportsSectionBoundary.tsx:40`, `components/SuperadminAnalyticsUsageReportsSectionBoundary.tsx:48` |
+| `shadow-card` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:26`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:80`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:53`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:188`, `components/SuperadminAnalyticsUsageReportsEmptyState.tsx:10`, `components/SuperadminAnalyticsUsageReportsEmptyState.tsx:13` (+28 more) |
+| `shadow-dialog` | `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:47`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:141` |
+| `text-danger-text` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:96`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:160`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:168`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:207`, `components/SuperadminAnalyticsUsageReportsMain.tsx:85`, `components/SuperadminAnalyticsUsageReportsSectionBoundary.tsx:40` (+3 more) |
+| `text-info-text` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:61`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:86`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:153`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:190`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:33`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:34` (+1 more) |
+| `text-on-primary` | `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:188`, `components/SuperadminAnalyticsUsageReportsMain.tsx:74`, `error.tsx:33`, `not-found.tsx:21` |
+| `text-primary-text` | `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:139`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:241`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:44`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:45`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:46`, `components/SuperadminAnalyticsUsageReportsTable.tsx:169` |
+| `text-purple-text` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:60`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:100`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:104`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:66`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:67`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:68` (+1 more) |
+| `text-success-text` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:96`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:119`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:53`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:61`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:124`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:128` (+17 more) |
+| `text-text-primary` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:29`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:57`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:82`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:101`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:47`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:58` (+42 more) |
+| `text-text-secondary` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:30`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:32`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:46`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:59`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:83`, `components/SuperadminAnalyticsUsageReportsCharts.tsx:88` (+38 more) |
+| `text-warning-text` | `components/SuperadminAnalyticsUsageReportsCharts.tsx:96`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:112`, `components/SuperadminAnalyticsUsageReportsDetailModal.tsx:116`, `components/SuperadminAnalyticsUsageReportsExportModal.tsx:224`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:77`, `components/SuperadminAnalyticsUsageReportsKpiGrid.tsx:78` (+2 more) |
+
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

@@ -12,8 +12,8 @@ export default function SuperadminAnalyticsRootError({
 }) {
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center">
-      <div className="w-full max-w-md rounded-xl border border-danger bg-card p-6 backdrop-blur">
-        <h2 className="text-xl font-bold text-danger">Analytics Domain Error</h2>
+      <div className="w-full max-w-md rounded-xl border border-danger-border bg-card p-6 backdrop-blur">
+        <h2 className="text-xl font-bold text-danger-text">Analytics Domain Error</h2>
         <p className="mt-2 text-sm text-text-secondary">
           An error occurred in the Superadmin Analytics workspace.
         </p>
@@ -21,7 +21,7 @@ export default function SuperadminAnalyticsRootError({
           <button
             type="button"
             onClick={reset}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:opacity-90 cursor-pointer"
+            className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:opacity-90 cursor-pointer"
           >
             Try Again
           </button>

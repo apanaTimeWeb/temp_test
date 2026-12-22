@@ -1,5 +1,6 @@
 'use client';
 
+import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import type { ShiftGapAuditRecord } from '@/app/frontend_admin/admin_shifts/shifts_gap/types/AdminShiftsGapTypes';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
@@ -10,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 function getBranchBadgeClass(branch: string) {
   const lower = branch.toLowerCase();
-  if (lower.includes('downtown')) return 'border-border-focus bg-primary-subtle text-primary';
+  if (lower.includes('downtown')) return 'border-border-focus bg-primary-subtle text-primary-text';
   if (lower.includes('westside')) return 'border-success bg-success-bg text-success-text';
   if (lower.includes('north')) return 'border-purple-text bg-purple-bg text-purple-text';
   return 'border-info bg-info-bg text-info-text';
@@ -40,9 +41,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
       const matchBranch =
         isAllBranches || !selectedBranch
           ? true
-          : r.branchId
-            ? r.branchId === selectedBranch.id
-            : r.branchName.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase();
+          : Boolean(r.branchId) && r.branchId === selectedBranch.id;
       const q = searchQuery.trim().toLowerCase();
       const recText = getLocalizedRecommendation(r).toLowerCase();
       const matchSearch =
@@ -66,7 +65,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
     return filteredRecords.reduce((acc, r) => acc + r.monthlyLeakage, 0);
   }, [filteredRecords]);
 
-  const tableCurrency = filteredRecords[0]?.currency ?? records[0]?.currency ?? 'INR';
+  const tableCurrency = filteredRecords[0]?.currency ?? records[0]?.currency ?? ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
@@ -102,7 +101,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
         </div>
 
         {!isAllBranches && selectedBranch && (
-          <div className="flex items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs text-primary font-semibold">
+          <div className="flex items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs text-primary-text font-semibold">
             <Building2 size={13} aria-hidden="true" />
             <span>{t('branchScopeLabel', { branch: selectedBranch.name })}</span>
           </div>
@@ -118,10 +117,10 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
               <th className="py-3 px-3 text-center">{t('colCapacity')}</th>
               <th className="py-3 px-3 text-center">{t('colFilled')}</th>
               <th className="py-3 px-3 text-center">{t('colIdleGap')}</th>
-              <th className="py-3 px-3.5 min-w-[130px]">{t('colGapPercent')}</th>
+              <th className="py-3 px-3.5 min-w-36">{t('colGapPercent')}</th>
               <th className="py-3 px-3.5 text-right">{t('colDailyLoss')}</th>
               <th className="py-3 px-3.5 text-right">{t('colMonthlyLeakage')}</th>
-              <th className="py-3 px-4 min-w-[220px]">{t('colMonetizationStrategy')}</th>
+              <th className="py-3 px-4 min-w-56">{t('colMonetizationStrategy')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-text-primary">
@@ -138,14 +137,14 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
                 return (
                   <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                     <td className="py-3 px-3.5 font-medium whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold text-micro ${branchBadge}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold text-xs ${branchBadge}`}>
                         <Building2 size={11} className="shrink-0" aria-hidden="true" />
                         <span>{r.branchName}</span>
                       </span>
                     </td>
                     <td className="py-3 px-3.5 whitespace-nowrap">
                       <div className="font-bold text-text-primary">{r.shiftName}</div>
-                      <div className="text-micro text-text-secondary font-mono flex items-center gap-1 mt-0.5">
+                      <div className="text-xs text-text-secondary font-mono flex items-center gap-1 mt-0.5">
                         <Clock size={11} className="text-info-text" aria-hidden="true" />
                         <span>{r.timings}</span>
                       </div>
@@ -153,24 +152,29 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
                     <td className="py-3 px-3 text-center font-mono font-semibold text-text-secondary">{r.totalSeats}</td>
                     <td className="py-3 px-3 text-center font-mono font-bold text-success-text">{r.assignedSeats}</td>
                     <td className="py-3 px-3 text-center font-mono font-extrabold text-danger-text">{r.gapSeats}</td>
-                    <td className="py-3 px-3.5 min-w-[130px]">
+                    <td className="py-3 px-3.5 min-w-36">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-2 rounded-full bg-card border border-border overflow-hidden">
-                          <div
-                            className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-300 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(r.gapPercent)))} ${
-                              r.gapPercent > 40 ? 'bg-danger-text' : r.gapPercent > 25 ? 'bg-warning-text' : 'bg-success-text'
-                            }`}
-                          />
+                        <div className="flex-1 h-2 rounded-full bg-card border border-border overflow-hidden" role="progressbar" aria-valuenow={Math.min(100, Math.max(0, Math.round(r.gapPercent)))} aria-valuemin={0} aria-valuemax={100}>
+                          <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" className="h-full w-full block">
+                            <rect
+                              x={0}
+                              y={0}
+                              width={Math.min(100, Math.max(0, Math.round(r.gapPercent)))}
+                              height={8}
+                              rx={4}
+                              className={r.gapPercent > 40 ? 'fill-danger' : r.gapPercent > 25 ? 'fill-warning' : 'fill-success'}
+                            />
+                          </svg>
                         </div>
-                        <span className="font-mono text-micro text-text-secondary shrink-0 font-bold">{r.gapPercent}%</span>
+                        <span className="font-mono text-xs text-text-secondary shrink-0 font-bold">{r.gapPercent}%</span>
                       </div>
                     </td>
                     <td className="py-3 px-3.5 text-right font-mono text-text-secondary font-medium">{formatAdminShiftsGapCurrency(r.dailyGapLoss, locale, rowCurrency)}</td>
                     <td className="py-3 px-3.5 text-right font-mono font-extrabold text-danger-text">
                       {formatAdminShiftsGapCurrency(r.monthlyLeakage, locale, rowCurrency)}
                     </td>
-                    <td className="py-3 px-4 min-w-[220px]">
-                      <div className="flex items-start gap-1.5 text-micro text-text-secondary leading-snug">
+                    <td className="py-3 px-4 min-w-56">
+                      <div className="flex items-start gap-1.5 text-xs text-text-secondary leading-snug">
                         <Lightbulb size={13} className="text-warning-text shrink-0 mt-0.5" aria-hidden="true" />
                         <span>{getLocalizedRecommendation(r)}</span>
                       </div>

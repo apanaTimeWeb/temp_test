@@ -1,5 +1,11 @@
 {
   "messages": {
-    "manager_assets_register": {}
+    "manager_assets_register": {
+      "listed": "Assets loaded successfully.",
+      "exported": "Assets CSV exported successfully.",
+      "created": "Asset registered successfully.",
+      "updated": "Asset updated successfully.",
+      "deleted": "Asset soft-deleted successfully."
+    }
   }
 }

@@ -12,7 +12,10 @@ import {
   AdminSeatsMatrixSeatDetailModal,
   type SeatAllocationInput,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixSeatDetailModal';
-import { ADMIN_SEAT_MATRIX_SHIFTS } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
+import {
+  ADMIN_SEAT_MATRIX_SHIFTS,
+  ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS,
+} from '@/app/frontend_admin/admin_seats/seats_matrix/constants/admin_seats_matrix.constants';
 import { useAdminSeatsMatrixMutations } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixMutations';
 import { useAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
@@ -21,6 +24,7 @@ import {
   exportSeatMatrixCsvFile,
   exportSeatMatrixExcelFile,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
+import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { format } from 'date-fns';
@@ -28,21 +32,20 @@ import { Clock, Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
-const STATUS_FILTER_OPTIONS = ['all', 'free', 'occupied', 'expiring', 'maintenance'] as const;
-type SeatStatusFilter = (typeof STATUS_FILTER_OPTIONS)[number];
+type SeatStatusFilter = (typeof ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS)[number];
 
 function parseStatusFilter(value: string): SeatStatusFilter {
-  return STATUS_FILTER_OPTIONS.find((item) => item === value) ?? 'all';
+  return ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS.find((item) => item === value) ?? 'all';
 }
 
 export function AdminSeatMatrixSeatMatrixPage() {
-  useTranslations('ADMIN_SEAT_MATRIX');
+  const t = useTranslations('ADMIN_SEAT_MATRIX');
   const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats, isMutating } = useAdminSeatsMatrixMutations();
 
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
   const [activeTab, setActiveTab] = useAdminApplicationInfrastructureUrlQueryState<(typeof ADMIN_SEAT_MATRIX_SHIFTS)[number]>('shift', 'All', { validValues: ADMIN_SEAT_MATRIX_SHIFTS });
-  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<SeatStatusFilter>('status', 'all', { validValues: STATUS_FILTER_OPTIONS });
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<SeatStatusFilter>('status', 'all', { validValues: ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS });
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [viewMode, setViewMode] = useAdminApplicationInfrastructureUrlQueryState<'grid' | 'table'>('view', 'grid', { validValues: ['grid', 'table'] });
   const [selectedSeat, setSelectedSeat] = useState<AdminSeatMatrixSeatMatrixViewModel | null>(null);
@@ -58,14 +61,13 @@ export function AdminSeatMatrixSeatMatrixPage() {
   }, [isAllBranches, selectedBranch]);
 
   const branchFilteredSeats = useMemo(() => {
-    if (activeBranchFilter === 'All Branches') return rawSeats;
-    const filterLower = activeBranchFilter.toLowerCase();
+    if (isAllBranches || activeBranchFilter === 'All Branches') return rawSeats;
+    const filterLower = activeBranchFilter.trim().toLowerCase();
     return rawSeats.filter((seat) => {
-      const bName = (seat.branchName || '').toLowerCase();
-      const bId = (seat.branchId || '').toLowerCase();
-      return bName.includes(filterLower) || filterLower.includes(bName) || bId.includes(filterLower);
+      if (selectedBranch && seat.branchId) return seat.branchId === selectedBranch.id;
+      return (seat.branchName || '').trim().toLowerCase() === filterLower;
     });
-  }, [rawSeats, activeBranchFilter]);
+  }, [rawSeats, activeBranchFilter, isAllBranches, selectedBranch]);
 
   const visible = useMemo(() => {
     return branchFilteredSeats.filter((seat) => {
@@ -172,7 +174,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
             })}
           </div>
           <div className="text-xs text-text-secondary font-medium flex items-center gap-2">
-            <Clock size={14} className="text-primary" aria-hidden="true" />
+            <Clock size={14} className="text-primary-text" aria-hidden="true" />
             <span>Shift Timings: M (08–12) • A (12–16) • E (16–20) • N (20–06)</span>
           </div>
         </div>
@@ -185,7 +187,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(parseStatusFilter(e.target.value))}
                 aria-label="Filter seats by status"
-                className="min-h-11 w-full sm:w-auto pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                className="min-h-11 w-full sm:w-auto pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus cursor-pointer"
               >
                 <option value="all">All Statuses ({branchFilteredSeats.length})</option>
                 <option value="free">Available Free ({branchFilteredSeats.filter((s) => s.status === 'free').length})</option>
@@ -195,15 +197,15 @@ export function AdminSeatMatrixSeatMatrixPage() {
               </select>
             </div>
 
-            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px] sm:max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" aria-hidden="true" />
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-52 sm:max-w-sm">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
                 placeholder="Search seat (S-01), student, phone, plan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 w-full pl-8 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
+                className="min-h-11 w-full pl-8 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
               />
               {searchQuery && (
                 <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="inline-flex h-11 w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
@@ -221,7 +223,13 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
       {seatMatrixQuery.isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{seatMatrixQuery.error instanceof Error ? seatMatrixQuery.error.message : 'Failed to load seat matrix'}</span>
+          <span>
+            {resolveAdminSeatsMatrixErrorMessage(seatMatrixQuery.error, {
+              network: t('errorNetwork'),
+              timeout: t('errorTimeout'),
+              generic: t('seatMatrixLoadError'),
+            })}
+          </span>
           <button type="button" onClick={() => void seatMatrixQuery.refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             Retry
           </button>

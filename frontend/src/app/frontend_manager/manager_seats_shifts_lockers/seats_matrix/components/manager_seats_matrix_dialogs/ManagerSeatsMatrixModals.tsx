@@ -5,11 +5,12 @@ import { ManagerSeatsMatrixModal } from '@/app/frontend_manager/manager_seats_sh
 import { ManagerSeatsMatrixStudentProfileModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileModal';
 import { ManagerSeatsMatrixSwapModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixSwapModal';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { RegisteredStudentCandidate, SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 
 export interface ManagerSeatsMatrixModalsProps {
   visible: SeatData[];
   candidates?: RegisteredStudentCandidate[];
+  shifts?: SeatMatrixBranchShift[];
   selectedSeat: SeatData | null;
   setSelectedSeat: (seat: SeatData | null) => void;
   updateSeat: (seatId: string, patch: Partial<SeatData>) => void;
@@ -30,6 +31,7 @@ export interface ManagerSeatsMatrixModalsProps {
 export function ManagerSeatsMatrixModals({
   visible,
   candidates = [],
+  shifts = [],
   selectedSeat,
   setSelectedSeat,
   updateSeat,
@@ -56,6 +58,7 @@ export function ManagerSeatsMatrixModals({
       <ManagerSeatsMatrixModal
         selectedSeat={selectedSeat}
         candidates={candidates}
+        shifts={shifts}
         onClose={() => setSelectedSeat(null)}
         onUpdateSeat={updateSeat}
         onOpenStudentProfile={(seat) => {

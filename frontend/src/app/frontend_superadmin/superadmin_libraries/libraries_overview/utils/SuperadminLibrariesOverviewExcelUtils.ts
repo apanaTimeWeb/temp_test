@@ -5,7 +5,16 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 /**
  * Exports libraries to an Excel-compatible (.xls) HTML document with styling.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => {
+  const raw = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return safe
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+};
 
 export function downloadSuperadminLibrariesExcel(
   libraries: SuperadminLibrariesLibrary[],
@@ -47,17 +56,17 @@ export function downloadSuperadminLibrariesExcel(
     <table>
       <thead>
         <tr>
-          <th>Library Name</th>
-          <th>Location</th>
-          <th>Branches</th>
-          <th>Active Students</th>
-          <th>Plan</th>
-          <th>Status</th>
-          <th>LTV Revenue</th>
-          <th>Owner Name</th>
-          <th>Contact Email</th>
-          <th>Contact Phone</th>
-          <th>Next Renewal</th>
+          <th scope="col">Library Name</th>
+          <th scope="col">Location</th>
+          <th scope="col">Branches</th>
+          <th scope="col">Active Students</th>
+          <th scope="col">Plan</th>
+          <th scope="col">Status</th>
+          <th scope="col">LTV Revenue</th>
+          <th scope="col">Owner Name</th>
+          <th scope="col">Contact Email</th>
+          <th scope="col">Contact Phone</th>
+          <th scope="col">Next Renewal</th>
         </tr>
       </thead>
       <tbody>

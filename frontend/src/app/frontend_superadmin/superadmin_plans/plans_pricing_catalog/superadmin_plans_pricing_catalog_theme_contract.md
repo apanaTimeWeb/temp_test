@@ -1,70 +1,46 @@
 # plans_pricing_catalog — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Canonical Global Semantic Token Inventory
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts`, `page.tsx` |
-| `bg-danger` | `--danger` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `bg-danger-bg` | `--danger-bg` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx` |
-| `bg-info` | `--info` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-| `bg-info-bg` | `--info-bg` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-| `bg-overlay` | `--bg-overlay` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminPlansPricingCatalogListSkeleton.tsx` |
-| `bg-surface-hover` | `--surface-hover` | `components/SuperadminPlansPricingCatalogPageClient.tsx`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-| `border-border` | `--border` | `components/SuperadminPlansPricingCatalogPageClient.tsx`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts`, `page.tsx` |
-| `border-focus` | `--border-focus` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-| `ring-primary` | `--focus-ring` | `components/SuperadminPlansPricingCatalogPageClient.tsx`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `shadow-card` | `--shadow-card` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `text-danger` | `--danger-text` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx`, `components/SuperadminPlansPricingCatalogPageClient.tsx`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `text-on-danger` | `--text-on-danger` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `text-on-info` | `--text-on-info` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminPlansPricingCatalogConfirm.ts` |
-| `text-primary` | `--text-primary` | `components/SuperadminPlansPricingCatalogPageClient.tsx`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts`, `not-found.tsx` |
-| `text-secondary` | `--text-secondary` | `components/SuperadminPlansPricingCatalogPageClient.tsx`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts`, `not-found.tsx`, `page.tsx` |
-| `text-warning` | `--warning-text` | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:23`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:43`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:93`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:109`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:127`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:145` (+9 more) |
+| `bg-danger` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:25`, `components/SuperadminPlansPricingCatalogErrorFallback.tsx:33`, `components/SuperadminPlansPricingCatalogModal.tsx:197`, `components/SuperadminPlansPricingCatalogPageClient.tsx:99`, `components/SuperadminPlansPricingCatalogPageClient.tsx:167`, `components/SuperadminPlansPricingCatalogSectionBoundary.tsx:49` (+2 more) |
+| `bg-info` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:96`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:102`, `not-found.tsx:16` |
+| `bg-input` | `components/SuperadminPlansPricingCatalogModal.tsx:26`, `components/SuperadminPlansPricingCatalogModalFeatures.tsx:14`, `components/SuperadminPlansPricingCatalogModalLimits.tsx:14`, `components/SuperadminPlansPricingCatalogPageClient.tsx:144` |
+| `bg-overlay` | `components/SuperadminPlansPricingCatalogModal.tsx:69`, `components/SuperadminPlansPricingCatalogModal.tsx:74`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:42`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:48`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:46`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:58`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:80`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:130`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:138`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:167` (+13 more) |
+| `bg-purple-bg` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:148`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:156`, `components/SuperadminPlansPricingCatalogModal.tsx:108`, `components/SuperadminPlansPricingCatalogTierCards.tsx:187` |
+| `bg-skeleton-base` | `components/SuperadminPlansPricingCatalogListSkeleton.tsx:19`, `components/SuperadminPlansPricingCatalogListSkeleton.tsx:21`, `components/SuperadminPlansPricingCatalogListSkeleton.tsx:23`, `components/SuperadminPlansPricingCatalogListSkeleton.tsx:25` |
+| `bg-success` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:54`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:55`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:112`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:120`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:198`, `components/SuperadminPlansPricingCatalogModal.tsx:105` (+2 more) |
+| `bg-surface` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:72`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:176`, `components/SuperadminPlansPricingCatalogModal.tsx:92`, `components/SuperadminPlansPricingCatalogModal.tsx:102`, `components/SuperadminPlansPricingCatalogModal.tsx:105`, `components/SuperadminPlansPricingCatalogModal.tsx:108` (+12 more) |
+| `bg-warning` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:212` |
+| `border-border` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:23`, `components/SuperadminPlansPricingCatalogErrorFallback.tsx:25`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:43`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:46`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:58`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:72` (+55 more) |
+| `border-danger` | `components/SuperadminPlansPricingCatalogPageClient.tsx:99`, `components/SuperadminPlansPricingCatalogPageClient.tsx:107`, `components/SuperadminPlansPricingCatalogPageClient.tsx:167`, `components/SuperadminPlansPricingCatalogSectionBoundary.tsx:49`, `components/SuperadminPlansPricingCatalogSectionBoundary.tsx:61` |
+| `border-success` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:54` |
+| `ring-focus-ring` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:72`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:80`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:181`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:192`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:206`, `components/SuperadminPlansPricingCatalogModal.tsx:26` (+20 more) |
+| `shadow-card` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:23`, `components/SuperadminPlansPricingCatalogErrorFallback.tsx:33`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:43`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:80`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:93`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:109` (+8 more) |
+| `shadow-dialog` | `components/SuperadminPlansPricingCatalogModal.tsx:74`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:42`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:25`, `components/SuperadminPlansPricingCatalogModal.tsx:128`, `components/SuperadminPlansPricingCatalogModal.tsx:147`, `components/SuperadminPlansPricingCatalogModal.tsx:168`, `components/SuperadminPlansPricingCatalogModal.tsx:186`, `components/SuperadminPlansPricingCatalogModal.tsx:197` (+8 more) |
+| `text-info-text` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:95`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:96`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:102`, `components/SuperadminPlansPricingCatalogTierCards.tsx:152`, `not-found.tsx:16` |
+| `text-on-danger` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:33`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:80`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:182`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:193`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:207`, `components/SuperadminPlansPricingCatalogModal.tsx:214`, `components/SuperadminPlansPricingCatalogPageClient.tsx:156` (+4 more) |
+| `text-primary-text` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:46`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:58`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:129`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:130`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:138`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:167` (+9 more) |
+| `text-purple-text` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:147`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:148`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:156`, `components/SuperadminPlansPricingCatalogModal.tsx:108`, `components/SuperadminPlansPricingCatalogTierCards.tsx:159`, `components/SuperadminPlansPricingCatalogTierCards.tsx:187` |
+| `text-secondary` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:30`, `hooks/useSuperadminPlansPricingCatalogConfirm.ts:64`, `not-found.tsx:21` |
+| `text-success-text` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:54`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:111`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:112`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:120`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:198`, `components/SuperadminPlansPricingCatalogModal.tsx:105` (+3 more) |
+| `text-text-primary` | `components/SuperadminPlansPricingCatalogErrorFallback.tsx:28`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:51`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:72`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:100`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:116`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:134` (+33 more) |
+| `text-text-secondary` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:62`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:105`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:123`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:141`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:159`, `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:172` (+29 more) |
+| `text-warning-text` | `components/SuperadminPlansPricingCatalogHeaderKpis.tsx:212`, `components/SuperadminPlansPricingCatalogTierCards.tsx:131`, `components/SuperadminPlansPricingCatalogTierCards.tsx:166` |
 
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminPlansPricingCatalogErrorFallback.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminPlansPricingCatalogPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
-
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-### Canonical inventory reference
-
-The canonical semantic token inventory is maintained once above under **Canonical Global Semantic Token Inventory**. This section intentionally does not duplicate that table; source observations and any noncanonical semantic-like utilities are recorded in the preceding canonical inventory and its adjacent unverified-utility section.
-
-### Unverified semantic-like classes and source-level hazards
-
-Use the populated **Semantic-like classes without an explicit canonical class-to-variable row** table above as the single source of noncanonical utility evidence. No second empty placeholder inventory is maintained.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
-
-## Active route boundary (preserved in v21)
-
-The immutable local tab is `SaaS Pricing Plans`. Sibling workflow actions navigate to their canonical routes; sibling-only render branches are not locally reachable and were removed without changing the active route view. This source-only repair does not establish backend behavior.
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

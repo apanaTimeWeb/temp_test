@@ -46,13 +46,17 @@ export function buildFinancialReportPdfBlob(spec: FinancialReportExportSpec): Bl
   return new Blob([new TextEncoder().encode(fullPdfString)], { type: 'application/pdf' });
 }
 
+function toLocalCalendarIsoDate(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function downloadFinancialReportPdf(spec: FinancialReportExportSpec): void {
   if (typeof window === 'undefined') return;
   const blob = buildFinancialReportPdfBlob(spec);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `admin-financial-statement-${spec.period}-${new Date().toISOString().slice(0, 10)}.pdf`;
+  link.download = `admin-financial-statement-${spec.period}-${toLocalCalendarIsoDate()}.pdf`;
   link.hidden = true;
   document.body.append(link);
   link.click();

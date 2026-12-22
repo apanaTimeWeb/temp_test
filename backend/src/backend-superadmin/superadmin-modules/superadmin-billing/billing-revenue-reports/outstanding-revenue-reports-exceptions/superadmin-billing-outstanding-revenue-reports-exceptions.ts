@@ -1,28 +1,45 @@
-// RESPONSIBILITY: Typed exception classes and error codes for billing-outstanding-revenue-reports.
-// FLOW: QueryService / ReadRepository -> SuperadminOutstandingRevenueReports*Exception -> HTTP error mapping
+// RESPONSIBILITY: Typed exception classes with errorCode and EN/HI messageKey for billing-outstanding-revenue-reports (Rule 6, Rule 64).
+// FLOW: Services / Repositories -> SuperadminOutstandingRevenueReports*Exception -> HTTP error mapping
 
 import { BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 
+import {
+  SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS,
+  SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
+
 export class SuperadminOutstandingRevenueReportsForbiddenException extends ForbiddenException {
-  constructor(message = 'BILLING.OUTSTANDING_REPORTS.FORBIDDEN') {
+  readonly errorCode = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.FORBIDDEN;
+  readonly messageKey = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS.FORBIDDEN;
+
+  constructor(message: string = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.FORBIDDEN) {
     super(message);
   }
 }
 
 export class SuperadminOutstandingRevenueReportsValidationException extends BadRequestException {
-  constructor(message = 'BILLING.OUTSTANDING_REPORTS.VALIDATION_FAILED') {
+  readonly errorCode = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.VALIDATION;
+  readonly messageKey = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS.VALIDATION;
+
+  constructor(message: string = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.VALIDATION) {
     super(message);
   }
 }
 
 export class SuperadminOutstandingRevenueReportsInternalException extends InternalServerErrorException {
-  constructor(message = 'BILLING.OUTSTANDING_REPORTS.INTERNAL_ERROR') {
+  readonly errorCode = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.INTERNAL;
+  readonly messageKey = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS.INTERNAL;
+
+  constructor(message: string = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.INTERNAL) {
     super(message);
   }
 }
 
 export class SuperadminOutstandingRevenueReportsNotFoundException extends NotFoundException {
-  constructor(message = 'BILLING.OUTSTANDING_REPORTS.NOT_FOUND') {
+  readonly errorCode = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.NOT_FOUND;
+  readonly messageKey = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS.NOT_FOUND;
+
+  constructor(message: string = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.NOT_FOUND) {
     super(message);
   }
 }

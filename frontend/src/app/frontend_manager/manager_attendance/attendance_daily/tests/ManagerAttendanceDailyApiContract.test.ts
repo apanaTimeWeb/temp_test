@@ -1,15 +1,17 @@
 import {
   bulkMarkManagerDailyAttendance,
+  exportManagerDailyAttendanceCsv,
   fetchManagerDailyAttendance,
   markManagerDailyAttendance,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api';
 import { MANAGER_ATTENDANCE_DAILY_SCENARIO_ROSTER } from '@/app/frontend_manager/manager_attendance/attendance_daily/mocks/scenarios/manager_attendance_daily.scenarios';
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
-  createIdempotencyKey: () => 'test-idem-key',
+  createIdempotencyKey: () => '550e8400-e29b-41d4-a716-446655440999',
 }));
 
 const mockedApiFetch = vi.mocked(apiFetch as (path: string, init?: RequestInit) => Promise<ApiResponse<unknown>>);
@@ -19,7 +21,7 @@ describe('ManagerAttendanceDaily API Contract', () => {
     mockedApiFetch.mockReset();
   });
 
-  it('validates daily attendance roster with Zod and passes date query param', async () => {
+  it('validates daily attendance roster with Zod and clamps limit <= 100', async () => {
     mockedApiFetch.mockResolvedValueOnce({
       success: true,
       data: MANAGER_ATTENDANCE_DAILY_SCENARIO_ROSTER,
@@ -27,12 +29,24 @@ describe('ManagerAttendanceDaily API Contract', () => {
       requestId: 'req-1',
     });
 
-    const res = await fetchManagerDailyAttendance('2026-04-01');
+    const res = await fetchManagerDailyAttendance('2026-04-01', { branchId: 'b-1', limit: 500 });
     expect(res.success).toBe(true);
     expect(mockedApiFetch).toHaveBeenCalledWith(
-      '/api/v1/manager/attendance/daily?date=2026-04-01',
+      '/api/v1/manager/attendance/daily?date=2026-04-01&branchId=b-1&limit=100',
       { method: 'GET' },
     );
+  });
+
+  it('normalizes thrown ApiResponseError using .errorCode/.statusCode/.requestId', async () => {
+    mockedApiFetch.mockRejectedValueOnce(
+      new ApiResponseError('Forbidden', { errorCode: 'FORBIDDEN', statusCode: 403, requestId: 'req-403' }),
+    );
+    const res = await fetchManagerDailyAttendance('2026-04-01');
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.statusCode).toBe(403);
+      expect(res.errorCode).toBe('FORBIDDEN');
+    }
   });
 
   it('rejects malformed daily roster payload at boundary', async () => {
@@ -45,52 +59,49 @@ describe('ManagerAttendanceDaily API Contract', () => {
 
     const res = await fetchManagerDailyAttendance('2026-04-01');
     expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
-    }
+    if (!res.success) expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
   });
 
-  it('forwards mandatory idempotencyKey on bulk-mark POST', async () => {
+  it('forwards mandatory idempotencyKey on mark/bulk-mark and validates export CSV', async () => {
     mockedApiFetch.mockResolvedValueOnce({
       success: true,
       data: { updatedCount: 1 },
       message: 'Saved',
       requestId: 'req-3',
     });
-
-    const res = await bulkMarkManagerDailyAttendance(
+    const bulkRes = await bulkMarkManagerDailyAttendance(
       [{ memberId: 'mem-101', date: '2026-04-01', status: 'PRESENT' }],
-      'idem-att-1',
+      '550e8400-e29b-41d4-a716-446655440001',
     );
-    expect(res.success).toBe(true);
+    expect(bulkRes.success).toBe(true);
     expect(mockedApiFetch).toHaveBeenCalledWith(
       '/api/v1/manager/attendance/daily/bulk-mark',
-      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-att-1' }),
+      expect.objectContaining({ method: 'POST', idempotencyKey: '550e8400-e29b-41d4-a716-446655440001' }),
     );
-  });
 
-  it('forwards mandatory idempotencyKey on single mark POST and handles checkout overstay clear', async () => {
     mockedApiFetch.mockResolvedValueOnce({
       success: true,
-      data: {
-        id: 'att-1',
-        memberId: 'mem-101',
-        studentName: 'Aarav Sharma',
-        status: 'CHECKED_OUT',
-        isOverstay: false,
-      },
+      data: { id: 'att-1', memberId: 'mem-101', studentName: 'Aarav Sharma', status: 'CHECKED_OUT', isOverstay: false },
       message: 'Marked',
       requestId: 'req-4',
     });
-
-    const res = await markManagerDailyAttendance(
+    const markRes = await markManagerDailyAttendance(
       { memberId: 'mem-101', date: '2026-04-01', status: 'CHECKED_OUT', outTime: '14:15', isOverstay: false },
-      'idem-att-mark-1',
+      '550e8400-e29b-41d4-a716-446655440002',
     );
-    expect(res.success).toBe(true);
-    expect(mockedApiFetch).toHaveBeenCalledWith(
-      '/api/v1/manager/attendance/daily/mark',
-      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-att-mark-1' }),
+    expect(markRes.success).toBe(true);
+
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: { filename: 'daily.csv', csv: 'a,b\n1,2', count: 1 },
+      message: 'ok',
+      requestId: 'req-csv',
+    });
+    const csvRes = await exportManagerDailyAttendanceCsv({ date: '2026-04-01', branchId: 'b-1' });
+    expect(csvRes.success).toBe(true);
+    expect(mockedApiFetch).toHaveBeenLastCalledWith(
+      '/api/v1/manager/attendance/daily/export-csv?date=2026-04-01&branchId=b-1',
+      { method: 'GET' },
     );
   });
 });

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed API client for superadmin_navigation/navigation_shell wired 1:1 to /api/v1/superadmin/navigation/shell.
 // FLOW: Shell hook/components -> superadmin_navigation_shell.api.ts -> apiFetch -> SuperadminNavigationShell controllers
-import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { extractShellObject } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/utils/SuperadminNavigationShellEnvelope';
 import { SUPERADMIN_NAVIGATION_SHELL_API } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
 import {
   NavigationShellAlertsListSchema,
@@ -23,13 +23,13 @@ export const SUPERADMINNAVIGATIONSHELL_API_CONTRACT_STATUS = {
 } as const;
 
 export async function fetchNavigationShellContext(): Promise<NavigationShellContextPayload> {
-  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_NAVIGATION_SHELL_API.context, {
+  const res = await apiFetch<unknown>(SUPERADMIN_NAVIGATION_SHELL_API.context, {
     method: 'GET',
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load navigation shell context.');
+    throw new Error('Failed to load navigation shell context.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellContextSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid navigation shell context payload from server.');
@@ -42,13 +42,13 @@ export async function fetchNavigationShellAlerts(
   limit = 20,
 ): Promise<NavigationShellAlertsListPayload> {
   const query = `?page=${encodeURIComponent(String(page))}&limit=${encodeURIComponent(String(limit))}`;
-  const res = await apiFetch<ApiResponse<unknown>>(`${SUPERADMIN_NAVIGATION_SHELL_API.alerts}${query}`, {
+  const res = await apiFetch<unknown>(`${SUPERADMIN_NAVIGATION_SHELL_API.alerts}${query}`, {
     method: 'GET',
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load platform alerts.');
+    throw new Error('Failed to load platform alerts.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellAlertsListSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid navigation alerts payload from server.');
@@ -60,16 +60,16 @@ export async function updateNavigationShellPreferences(
   density: SuperadminNavigationDensity,
   idempotencyKey: string = createIdempotencyKey(),
 ): Promise<{ actorId: string; density: SuperadminNavigationDensity }> {
-  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_NAVIGATION_SHELL_API.preferences, {
+  const res = await apiFetch<unknown>(SUPERADMIN_NAVIGATION_SHELL_API.preferences, {
     method: 'PATCH',
     body: JSON.stringify({ density }),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to save display density preference.');
+    throw new Error('Failed to save display density preference.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellPreferencesSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid preferences response payload.');
@@ -81,15 +81,15 @@ export async function markNavigationShellAlertRead(
   alertId: string,
   idempotencyKey: string = createIdempotencyKey(),
 ): Promise<{ id: string; unread: false }> {
-  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_NAVIGATION_SHELL_API.markAlertRead(alertId), {
+  const res = await apiFetch<unknown>(SUPERADMIN_NAVIGATION_SHELL_API.markAlertRead(alertId), {
     method: 'PATCH',
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to mark alert as read.');
+    throw new Error('Failed to mark alert as read.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellMarkReadSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid mark-read response payload.');
@@ -100,15 +100,15 @@ export async function markNavigationShellAlertRead(
 export async function markAllNavigationShellAlertsRead(
   idempotencyKey: string = createIdempotencyKey(),
 ): Promise<{ markedCount: number }> {
-  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_NAVIGATION_SHELL_API.markAllAlertsRead, {
+  const res = await apiFetch<unknown>(SUPERADMIN_NAVIGATION_SHELL_API.markAllAlertsRead, {
     method: 'POST',
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to mark all alerts as read.');
+    throw new Error('Failed to mark all alerts as read.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellMarkAllReadSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid mark-all-read response payload.');
@@ -119,15 +119,15 @@ export async function markAllNavigationShellAlertsRead(
 export async function signOutNavigationShell(
   idempotencyKey: string = createIdempotencyKey(),
 ): Promise<{ signedOut: true }> {
-  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_NAVIGATION_SHELL_API.signOut, {
+  const res = await apiFetch<unknown>(SUPERADMIN_NAVIGATION_SHELL_API.signOut, {
     method: 'POST',
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to sign out.');
+    throw new Error('Failed to sign out.');
   }
-  const obj = extractSuperadminObject(res);
+  const obj = extractShellObject(res);
   const parsed = NavigationShellSignOutSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Invalid sign-out response payload.');

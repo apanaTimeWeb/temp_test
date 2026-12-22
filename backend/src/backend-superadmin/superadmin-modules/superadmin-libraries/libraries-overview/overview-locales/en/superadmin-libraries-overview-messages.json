@@ -1,1 +1,10 @@
-{}
+{
+  "messages.library_created": "Library draft created successfully.",
+  "messages.library_updated": "Library updated successfully.",
+  "messages.library_deleted": "Library soft-deleted cleanly.",
+  "messages.library_directory_loaded": "Library directory retrieved.",
+  "messages.library_plans_loaded": "Library plans retrieved.",
+  "messages.library_organization_loaded": "Library organization retrieved.",
+  "messages.library_admin_provisioned": "Main Library Admin account provisioned.",
+  "messages.library_impersonation_logged": "Impersonation session audit logged."
+}

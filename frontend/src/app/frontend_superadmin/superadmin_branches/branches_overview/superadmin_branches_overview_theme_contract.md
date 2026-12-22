@@ -1,16 +1,45 @@
----
-module: superadmin_branches
-submodule: branches_overview
-title: SuperAdmin Branch Management Theme Contract
-role: superadmin
-status: normative
----
+# branches_overview — Theme Contract
 
-# Theme Contract & Token Mapping
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-- **Primary Accent**: Indigo (`#6366f1` / `from-indigo-600 to-indigo-500`)
-- **Status Operational**: Emerald (`bg-emerald-500/15 text-emerald-300 border-emerald-500/30`)
-- **Status Suspended**: Rose (`bg-rose-500/15 text-rose-300 border-rose-500/30`)
-- **Status Closed/Archived**: Slate / Amber (`bg-amber-500/15 text-amber-300 border-amber-500/30`)
-- **Action Buttons**: Single-line horizontal container with individual action buttons, minimum 32px hit target, rounded-lg.
-- **Card Backgrounds**: Solid dark `#0f172a` and `#0a0d22` with indigo border highlights.
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
+
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
+
+| Semantic Tailwind token | Exact local source evidence |
+|---|---|
+| `bg-card` | `components/SuperadminBranchesOverviewActivityModal.tsx:39`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:95`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:99`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:103`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:113`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:145` (+43 more) |
+| `bg-danger` | `components/SuperadminBranchesOverviewActionButtons.tsx:66`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:74`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:128`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:138`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:162`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:209` (+15 more) |
+| `bg-info` | `components/SuperadminBranchesOverviewActionButtons.tsx:100`, `components/SuperadminBranchesOverviewActionButtons.tsx:112`, `components/SuperadminBranchesOverviewActionButtons.tsx:133`, `components/SuperadminBranchesOverviewHeader.tsx:35`, `components/SuperadminBranchesOverviewReportsModal.tsx:23`, `components/SuperadminBranchesOverviewReportsModal.tsx:46` (+1 more) |
+| `bg-input` | `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:203`, `components/SuperadminBranchesOverviewCreateModal.tsx:125`, `components/SuperadminBranchesOverviewCreateModal.tsx:137`, `components/SuperadminBranchesOverviewCreateModalFields.tsx:85`, `components/SuperadminBranchesOverviewCreateModalFields.tsx:110`, `components/SuperadminBranchesOverviewCreateModalFields.tsx:122` (+27 more) |
+| `bg-overlay` | `components/SuperadminBranchesOverviewActivityModal.tsx:16`, `components/SuperadminBranchesOverviewActivityModal.tsx:17`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:55`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:59`, `components/SuperadminBranchesOverviewCreateModal.tsx:49`, `components/SuperadminBranchesOverviewCreateModal.tsx:55` (+10 more) |
+| `bg-primary` | `components/SuperadminBranchesOverviewActionButtons.tsx:42`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:121`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:153`, `components/SuperadminBranchesOverviewCreateModal.tsx:70`, `components/SuperadminBranchesOverviewCreateModal.tsx:185`, `components/SuperadminBranchesOverviewDetailsModal.tsx:38` (+14 more) |
+| `bg-purple-bg` | `components/SuperadminBranchesOverviewActionButtons.tsx:123`, `components/SuperadminBranchesOverviewActivityModal.tsx:23`, `components/SuperadminBranchesOverviewActivityModal.tsx:41` |
+| `bg-success` | `components/SuperadminBranchesOverviewActionButtons.tsx:53`, `components/SuperadminBranchesOverviewActionButtons.tsx:75`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:128`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:138`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:170`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:185` (+12 more) |
+| `bg-surface` | `components/SuperadminBranchesOverviewActionButtons.tsx:42`, `components/SuperadminBranchesOverviewActionButtons.tsx:144`, `components/SuperadminBranchesOverviewActivityModal.tsx:61`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:67`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:85`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:220` (+38 more) |
+| `bg-warning` | `components/SuperadminBranchesOverviewActionButtons.tsx:88`, `components/SuperadminBranchesOverviewQuotaBlockBanner.tsx:59`, `components/SuperadminBranchesOverviewReportsModal.tsx:34`, `components/SuperadminBranchesOverviewSemanticTable.tsx:53` |
+| `border-border` | `components/SuperadminBranchesOverviewActionButtons.tsx:42`, `components/SuperadminBranchesOverviewActionButtons.tsx:53`, `components/SuperadminBranchesOverviewActionButtons.tsx:66`, `components/SuperadminBranchesOverviewActionButtons.tsx:75`, `components/SuperadminBranchesOverviewActionButtons.tsx:88`, `components/SuperadminBranchesOverviewActionButtons.tsx:100` (+178 more) |
+| `border-danger` | `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:203`, `components/SuperadminBranchesOverviewSectionBoundary.tsx:37`, `components/SuperadminBranchesOverviewSectionBoundary.tsx:48`, `components/SuperadminBranchesOverviewSuspendModal.tsx:81`, `components/SuperadminBranchesOverviewTransferManagerModal.tsx:89`, `components/SuperadminBranchesOverviewTransferManagerModal.tsx:103` (+2 more) |
+| `ring-focus-ring` | `components/SuperadminBranchesOverviewFilterBar.tsx:48`, `components/SuperadminBranchesOverviewFilterBar.tsx:83` |
+| `shadow-card` | `components/SuperadminBranchesOverviewActionButtons.tsx:123`, `components/SuperadminBranchesOverviewErrorFallback.tsx:18`, `components/SuperadminBranchesOverviewFilterBar.tsx:38`, `components/SuperadminBranchesOverviewHeader.tsx:23`, `components/SuperadminBranchesOverviewKpiCards.tsx:20`, `components/SuperadminBranchesOverviewKpiCards.tsx:30` (+10 more) |
+| `shadow-dialog` | `components/SuperadminBranchesOverviewActivityModal.tsx:17`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:59`, `components/SuperadminBranchesOverviewCreateModal.tsx:55`, `components/SuperadminBranchesOverviewDetailsModal.tsx:32`, `components/SuperadminBranchesOverviewEditModal.tsx:109`, `components/SuperadminBranchesOverviewReportsModal.tsx:17` (+2 more) |
+| `text-danger-text` | `components/SuperadminBranchesOverviewActionButtons.tsx:66`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:74`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:162`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:209`, `components/SuperadminBranchesOverviewCreateModal.tsx:85`, `components/SuperadminBranchesOverviewErrorFallback.tsx:20` (+12 more) |
+| `text-info-text` | `components/SuperadminBranchesOverviewActionButtons.tsx:100`, `components/SuperadminBranchesOverviewActionButtons.tsx:112`, `components/SuperadminBranchesOverviewActionButtons.tsx:133`, `components/SuperadminBranchesOverviewDetailsModal.tsx:63`, `components/SuperadminBranchesOverviewHeader.tsx:35`, `components/SuperadminBranchesOverviewReportsModal.tsx:23` (+4 more) |
+| `text-on-danger` | `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:230`, `components/SuperadminBranchesOverviewErrorFallback.tsx:30`, `components/SuperadminBranchesOverviewQuotaBlockBanner.tsx:101`, `components/SuperadminBranchesOverviewSuspendModal.tsx:96` |
+| `text-on-primary` | `components/SuperadminBranchesOverviewCreateModal.tsx:182`, `components/SuperadminBranchesOverviewEditModal.tsx:205`, `components/SuperadminBranchesOverviewHeader.tsx:96`, `components/SuperadminBranchesOverviewHeader.tsx:98`, `components/SuperadminBranchesOverviewSemanticTable.tsx:214`, `components/SuperadminBranchesOverviewTransferManagerModal.tsx:147` (+1 more) |
+| `text-on-warning` | `components/SuperadminBranchesOverviewQuotaBlockBanner.tsx:59` |
+| `text-primary-text` | `components/SuperadminBranchesOverviewActionButtons.tsx:42`, `components/SuperadminBranchesOverviewCreateModalFields.tsx:216`, `components/SuperadminBranchesOverviewDetailsModal.tsx:44`, `components/SuperadminBranchesOverviewDetailsModal.tsx:90`, `components/SuperadminBranchesOverviewDetailsModal.tsx:100`, `components/SuperadminBranchesOverviewEditModal.tsx:130` (+5 more) |
+| `text-purple-text` | `components/SuperadminBranchesOverviewActionButtons.tsx:123`, `components/SuperadminBranchesOverviewActivityModal.tsx:23`, `components/SuperadminBranchesOverviewActivityModal.tsx:41` |
+| `text-success-text` | `components/SuperadminBranchesOverviewActionButtons.tsx:53`, `components/SuperadminBranchesOverviewActionButtons.tsx:75`, `components/SuperadminBranchesOverviewActivityModal.tsx:49`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:176`, `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:185`, `components/SuperadminBranchesOverviewCreateModal.tsx:76` (+14 more) |
+| `text-text-disabled` | `components/SuperadminBranchesOverviewCloseSafetyModal.tsx:231` |
+| `text-text-primary` | `components/SuperadminBranchesOverviewActionButtons.tsx:42`, `components/SuperadminBranchesOverviewActionButtons.tsx:144`, `components/SuperadminBranchesOverviewActivityModal.tsx:17`, `components/SuperadminBranchesOverviewActivityModal.tsx:18`, `components/SuperadminBranchesOverviewActivityModal.tsx:27`, `components/SuperadminBranchesOverviewActivityModal.tsx:46` (+99 more) |
+| `text-text-secondary` | `components/SuperadminBranchesOverviewActionButtons.tsx:144`, `components/SuperadminBranchesOverviewActivityModal.tsx:18`, `components/SuperadminBranchesOverviewActivityModal.tsx:28`, `components/SuperadminBranchesOverviewActivityModal.tsx:34`, `components/SuperadminBranchesOverviewActivityModal.tsx:44`, `components/SuperadminBranchesOverviewActivityModal.tsx:47` (+127 more) |
+| `text-warning-text` | `components/SuperadminBranchesOverviewActionButtons.tsx:88`, `components/SuperadminBranchesOverviewCreateModalFields.tsx:203`, `components/SuperadminBranchesOverviewCreateModalFields.tsx:229`, `components/SuperadminBranchesOverviewDetailsModal.tsx:59`, `components/SuperadminBranchesOverviewEditModalFields.tsx:199`, `components/SuperadminBranchesOverviewEditModalFields.tsx:225` (+4 more) |
+
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

@@ -4,8 +4,10 @@
 import Link from 'next/link';
 import { format, isValid, parseISO } from 'date-fns';
 import { ArrowLeft, Download, RefreshCw, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { SUPERADMIN_SECURITY_AUDIT_LOGS_ROUTES } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/config/superadmin_security_audit_logs.url_config';
 import { useSuperadminSecurityAuditLogs } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/hooks/useSuperadminSecurityAuditLogs';
+import SuperadminSecurityAuditLogsSectionBoundary from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/components/SuperadminSecurityAuditLogsSectionBoundary';
 
 function formatAuditTimestamp(value: string): string {
   if (!value) return '—';
@@ -14,6 +16,7 @@ function formatAuditTimestamp(value: string): string {
 }
 
 export default function SuperadminSecurityAuditLogsMain() {
+  const t = useTranslations('SUPERADMIN_AUDIT_LOGS_COPY');
   const {
     items,
     total,
@@ -32,7 +35,6 @@ export default function SuperadminSecurityAuditLogsMain() {
     isLoading,
     isFetching,
     isError,
-    errorMessage,
     refetch,
   } = useSuperadminSecurityAuditLogs();
 
@@ -41,12 +43,12 @@ export default function SuperadminSecurityAuditLogsMain() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-card">
         <div className="flex items-start gap-3 min-w-0">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-info-bg border border-border text-info-text">
-            <ShieldCheck size={20} />
+            <ShieldCheck size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-text-primary">Security Audit Logs</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-text-primary">{t('title')}</h1>
             <p className="text-xs text-text-secondary mt-0.5">
-              Immutable superadmin security operations, actor trail, and resource mutation log ({total} records)
+              {t('subtitle', { total })}
             </p>
           </div>
         </div>
@@ -56,8 +58,8 @@ export default function SuperadminSecurityAuditLogsMain() {
             href={SUPERADMIN_SECURITY_AUDIT_LOGS_ROUTES.SUPERADMIN_SECURITY_AUDIT_LOGS_URLS.SECURITY_OVERVIEW}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
           >
-            <ArrowLeft size={14} />
-            <span>Security Overview</span>
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>{t('back_overview')}</span>
           </Link>
           <button
             type="button"
@@ -65,8 +67,8 @@ export default function SuperadminSecurityAuditLogsMain() {
             disabled={isFetching}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-60"
           >
-            <RefreshCw size={14} className={isFetching ? 'motion-safe:animate-spin' : ''} />
-            <span>Refresh</span>
+            <RefreshCw size={14} className={isFetching ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+            <span>{t('refresh')}</span>
           </button>
           <button
             type="button"
@@ -74,19 +76,19 @@ export default function SuperadminSecurityAuditLogsMain() {
             disabled={isExporting}
             className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-bold text-on-primary shadow-card motion-safe:transition-colors cursor-pointer disabled:opacity-60"
           >
-            <Download size={14} />
-            <span>{isExporting ? 'Exporting...' : 'Export CSV'}</span>
+            <Download size={14} aria-hidden="true" />
+            <span>{isExporting ? t('exporting') : t('export_csv')}</span>
           </button>
         </div>
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-4 shadow-card grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" aria-hidden="true" />
           <input
             type="text"
-            aria-label="Filter by operation"
-            placeholder="Filter by operation (e.g. ROLE_UPDATE)..."
+            aria-label={t('filter_operation_aria')}
+            placeholder={t('filter_operation_placeholder')}
             value={operationInput}
             onChange={(e) => setOperationInput(e.target.value)}
             maxLength={120}
@@ -94,11 +96,11 @@ export default function SuperadminSecurityAuditLogsMain() {
           />
         </div>
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" aria-hidden="true" />
           <input
             type="text"
-            aria-label="Filter by actor ID"
-            placeholder="Filter by actor ID..."
+            aria-label={t('filter_actor_aria')}
+            placeholder={t('filter_actor_placeholder')}
             value={actorIdInput}
             onChange={(e) => setActorIdInput(e.target.value)}
             maxLength={120}
@@ -111,20 +113,20 @@ export default function SuperadminSecurityAuditLogsMain() {
             onClick={handleResetFilters}
             className="w-full sm:w-auto rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
-            Reset Filters
+            {t('reset_filters')}
           </button>
         </div>
       </div>
 
       {isError && (
-        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3 text-xs text-danger-text">
-          <span>{errorMessage || 'Failed to load security audit logs'}</span>
+        <div role="alert" className="rounded-2xl border border-danger-border bg-danger-bg p-4 flex items-center justify-between gap-3 text-xs text-danger-text">
+          <span>{t('error_load')}</span>
           <button
             type="button"
             onClick={() => void refetch()}
             className="rounded-xl bg-danger px-3 py-1.5 font-semibold text-on-danger hover:opacity-90 cursor-pointer"
           >
-            Retry
+            {t('retry')}
           </button>
         </div>
       )}
@@ -137,25 +139,26 @@ export default function SuperadminSecurityAuditLogsMain() {
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-3 shadow-card">
-          <ShieldAlert size={28} className="mx-auto text-text-muted" />
-          <h2 className="text-sm font-bold text-text-primary">No Security Audit Events Found</h2>
+          <ShieldAlert size={28} className="mx-auto text-text-muted" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-text-primary">{t('empty_title')}</h2>
           <p className="text-xs text-text-secondary max-w-md mx-auto">
-            No audit records match your active filter criteria in PostgreSQL.
+            {t('empty_desc')}
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider">
-                  <th className="py-3 px-4 w-44 font-semibold">Timestamp</th>
-                  <th className="py-3 px-4 font-semibold">Operation</th>
-                  <th className="py-3 px-4 font-semibold">Actor ID</th>
-                  <th className="py-3 px-4 w-36 font-semibold">Resource Type</th>
-                  <th className="py-3 px-4 font-semibold">Resource ID</th>
-                </tr>
-              </thead>
+        <SuperadminSecurityAuditLogsSectionBoundary title={t('boundary_table')}>
+          <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider">
+                    <th scope="col" className="py-3 px-4 w-44 font-semibold">{t('col_timestamp')}</th>
+                    <th scope="col" className="py-3 px-4 font-semibold">{t('col_operation')}</th>
+                    <th scope="col" className="py-3 px-4 font-semibold">{t('col_actor_id')}</th>
+                    <th scope="col" className="py-3 px-4 w-36 font-semibold">{t('col_resource_type')}</th>
+                    <th scope="col" className="py-3 px-4 font-semibold">{t('col_resource_id')}</th>
+                  </tr>
+                </thead>
               <tbody className="divide-y divide-border">
                 {items.map((item) => (
                   <tr key={item.id} className="hover:bg-surface-hover motion-safe:transition-colors">
@@ -187,10 +190,10 @@ export default function SuperadminSecurityAuditLogsMain() {
                 </div>
                 <div className="text-text-secondary font-mono">{formatAuditTimestamp(item.occurredAt)}</div>
                 <div className="text-text-secondary">
-                  Actor: <span className="font-mono text-text-primary">{item.actorId || '—'}</span>
+                  {t('mobile_actor')} <span className="font-mono text-text-primary">{item.actorId || '—'}</span>
                 </div>
                 <div className="text-text-secondary break-all">
-                  Resource: <span className="font-mono text-text-primary">{item.resourceId || '—'}</span>
+                  {t('mobile_resource')} <span className="font-mono text-text-primary">{item.resourceId || '—'}</span>
                 </div>
               </div>
             ))}
@@ -198,7 +201,7 @@ export default function SuperadminSecurityAuditLogsMain() {
 
           <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-surface text-xs text-text-secondary">
             <span>
-              Page {page} of {totalPages} ({total} total)
+              {t('pagination_summary', { page, totalPages, total })}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -207,7 +210,7 @@ export default function SuperadminSecurityAuditLogsMain() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="rounded-lg border border-border bg-card px-3 py-1.5 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 cursor-pointer"
               >
-                Previous
+                {t('previous')}
               </button>
               <button
                 type="button"
@@ -215,11 +218,12 @@ export default function SuperadminSecurityAuditLogsMain() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="rounded-lg border border-border bg-card px-3 py-1.5 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 cursor-pointer"
               >
-                Next
+                {t('next')}
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </SuperadminSecurityAuditLogsSectionBoundary>
       )}
     </div>
   );

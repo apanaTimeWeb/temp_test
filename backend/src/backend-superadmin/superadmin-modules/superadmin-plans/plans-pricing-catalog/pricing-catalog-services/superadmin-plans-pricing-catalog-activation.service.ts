@@ -5,7 +5,7 @@
 
 import {isIP} from 'node:net';
 
-import { InternalServerErrorException } from '@nestjs/common';
+import { HttpStatus, InternalServerErrorException } from '@nestjs/common';
 
 import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 
@@ -63,7 +63,7 @@ export class SuperadminPlansPricingCatalogActivationService {
  }
  private async run(operation:Operation,request:TrustedPlanRequest,key:unknown,input:unknown,id:string|null,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
   const context=readContext(request),{draft,candidate}=parsePlanWireDraft(input),revision=expectedRevision===null?0:expectedRevision+1;
-  const statusCode=operation==='CREATE'?201:200,message=operation==='CREATE'?'Created':'Updated';
+  const statusCode=operation==='CREATE'?HttpStatus.CREATED:HttpStatus.OK,message=operation==='CREATE'?'Created':'Updated';
   const permission=operation==='CREATE'?this.createPermission:this.replacePermission;
   const eventType=operation==='CREATE'?'PLANS.PRICING_PLAN.CREATED':'PLANS.PRICING_PLAN.UPDATED';
   let result:IdempotencyReplay<Readonly<MutationResponse>>|undefined,roleId:string|undefined,persisted:PlanSnapshot|undefined;

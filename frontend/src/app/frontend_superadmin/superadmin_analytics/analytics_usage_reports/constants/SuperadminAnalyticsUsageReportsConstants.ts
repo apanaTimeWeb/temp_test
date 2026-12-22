@@ -2,13 +2,13 @@
 // Constants, lookup tables, and default values for Superadmin Usage Reports
 
 export const USAGE_REPORTS_DATE_RANGES = [
-  { value: 'TODAY', label: 'Today' },
-  { value: 'THIS_WEEK', label: 'This Week' },
-  { value: 'THIS_MONTH', label: 'This Month' },
-  { value: 'LAST_MONTH', label: 'Last Month' },
-  { value: 'LAST_90_DAYS', label: 'Last 90 Days' },
-  { value: 'THIS_YEAR', label: 'This Year' },
-  { value: 'ALL_TIME', label: 'All Time' },
+  { value: 'TODAY', labelKey: 'DATE_RANGE_TODAY' },
+  { value: 'THIS_WEEK', labelKey: 'DATE_RANGE_THIS_WEEK' },
+  { value: 'THIS_MONTH', labelKey: 'DATE_RANGE_THIS_MONTH' },
+  { value: 'LAST_MONTH', labelKey: 'DATE_RANGE_LAST_MONTH' },
+  { value: 'LAST_90_DAYS', labelKey: 'DATE_RANGE_LAST_90_DAYS' },
+  { value: 'THIS_YEAR', labelKey: 'DATE_RANGE_THIS_YEAR' },
+  { value: 'ALL_TIME', labelKey: 'DATE_RANGE_ALL_TIME' },
 ] as const;
 
 export const DEFAULT_USAGE_REPORTS_FILTERS = {
@@ -26,24 +26,14 @@ export const DEFAULT_USAGE_REPORTS_FILTERS = {
   sortOrder: 'desc' as const,
 };
 
-export const USAGE_PLAN_OPTIONS = [
-  'ALL',
-  'Starter Library',
-  'Pro Growth',
-  'Multi-Branch Enterprise',
-  'Custom Academic',
-] as const;
-
-export const USAGE_STATUS_OPTIONS = [
-  'ALL',
+export const USAGE_FALLBACK_STATUSES = [
   'ACTIVE',
   'PROVISIONING',
   'SUSPENDED',
   'DORMANT',
 ] as const;
 
-export const USAGE_PAYMENT_STATUS_OPTIONS = [
-  'ALL',
+export const USAGE_FALLBACK_PAYMENT_STATUSES = [
   'PAID',
   'PENDING',
   'OVERDUE',

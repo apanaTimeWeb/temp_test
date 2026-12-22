@@ -3,8 +3,6 @@
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { CheckCircle2, Wrench } from 'lucide-react';
 
-const DEFAULT_SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
-
 interface AdminSeatsMatrixOccupiedPanelProps {
   selectedSeat: AdminSeatMatrixSeatMatrixViewModel;
   shiftOptions?: readonly string[];
@@ -24,7 +22,7 @@ export function AdminSeatsMatrixOccupiedPanel({
   onToggleMaintenance,
   onQuickShiftChange,
 }: AdminSeatsMatrixOccupiedPanelProps) {
-  const effectiveShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [...DEFAULT_SHIFT_OPTIONS];
+  const effectiveShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [];
   const selectValue = selectedSeat.shift || effectiveShiftOptions[0] || '';
   const allShiftChoices = selectValue && !effectiveShiftOptions.includes(selectValue)
     ? [selectValue, ...effectiveShiftOptions]
@@ -34,7 +32,7 @@ export function AdminSeatsMatrixOccupiedPanel({
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4">
-          <div className="size-11 rounded-full bg-primary-subtle border border-border-focus text-primary flex items-center justify-center font-bold text-sm">
+          <div className="size-11 rounded-full bg-primary-subtle border border-border-focus text-primary-text flex items-center justify-center font-bold text-sm">
             {selectedSeat.student?.slice(0, 2).toUpperCase() || '—'}
           </div>
           <div className="flex-1 min-w-0">
@@ -42,7 +40,7 @@ export function AdminSeatsMatrixOccupiedPanel({
             <p className="font-mono text-xs text-text-secondary mt-0.5">{selectedSeat.smartId || '—'}</p>
           </div>
           {selectedSeat.status === 'expiring' && (
-            <span className="rounded-full bg-warning-bg border border-warning px-2.5 py-0.5 text-micro font-bold text-warning-text uppercase">
+            <span className="rounded-full bg-warning-bg border border-warning px-2.5 py-0.5 text-xs font-bold text-warning-text uppercase">
               Expiring Soon
             </span>
           )}
@@ -50,35 +48,35 @@ export function AdminSeatsMatrixOccupiedPanel({
 
         <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-micro font-semibold uppercase text-text-secondary">Branch</p>
+            <p className="text-xs font-semibold uppercase text-text-secondary">Branch</p>
             <p className="mt-1 font-semibold text-text-primary">{selectedSeat.branchName || '—'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-micro font-semibold uppercase text-text-secondary">Shift Timing</p>
+            <p className="text-xs font-semibold uppercase text-text-secondary">Shift Timing</p>
             <select
               aria-label="Shift Timing"
               disabled={isMutating}
               value={selectValue}
               onChange={(e) => onQuickShiftChange(e.target.value)}
-              className="mt-1 rounded-lg border border-border bg-input px-2 py-0.5 text-xs font-semibold text-primary focus:outline-none disabled:opacity-50"
+              className="mt-1 rounded-lg border border-border bg-input px-2 py-0.5 text-xs font-semibold text-primary-text focus:outline-none disabled:opacity-50"
             >
               {allShiftChoices.map((sh) => (<option key={sh} value={sh}>{sh}</option>))}
             </select>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-micro font-semibold uppercase text-text-secondary">Mobile Phone</p>
+            <p className="text-xs font-semibold uppercase text-text-secondary">Mobile Phone</p>
             <p className="mt-1 font-mono font-semibold text-text-primary">{selectedSeat.phone || '—'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-micro font-semibold uppercase text-text-secondary">Locker Assigned</p>
+            <p className="text-xs font-semibold uppercase text-text-secondary">Locker Assigned</p>
             <p className="mt-1 font-mono font-semibold text-text-primary">{selectedSeat.locker || '—'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-micro font-semibold uppercase text-text-secondary">Plan</p>
+            <p className="text-xs font-semibold uppercase text-text-secondary">Plan</p>
             <p className="mt-1 font-semibold text-text-primary truncate">{selectedSeat.plan || '—'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
-            <p className="text-micro font-semibold uppercase text-text-secondary">Expires</p>
+            <p className="text-xs font-semibold uppercase text-text-secondary">Expires</p>
             <p className="mt-1 font-semibold text-text-primary">{selectedSeat.expiry || '—'}</p>
           </div>
         </div>

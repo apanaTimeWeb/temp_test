@@ -1,67 +1,84 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager CRM enquiries and follow-ups.
-// FLOW: ManagerMembersEnquiriesRepository -> ManagerMembersEnquiriesRepositoryBase -> PostgreSQL (admin_enquiries, admin_enquiry_follow_ups)
+// RESPONSIBILITY: Parameterized read-only SQL base repository for manager CRM enquiries and branch scope.
+// FLOW: ManagerMembersEnquiriesRepository -> ManagerMembersEnquiriesRepositoryBase -> PostgreSQL
 
-import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { MANAGER_MEMBERS_ENQUIRIES_LIMITS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+import {
+  ManagerMembersEnquiriesForbiddenException,
+  ManagerMembersEnquiriesNotFoundException,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { ManagerMembersEnquiriesMapper } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-mappers/manager-members-enquiries.mapper.js';
+import {
+  ENQUIRY_SELECT_SQL,
+  FOLLOW_UP_SELECT_SQL,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
   ManagerEnquiryDomain,
   ManagerEnquiryFollowUpDomain,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
-
-interface EnquiryRow {
-  id: string;
-  branch_id: string;
-  name: string;
-  phone: string;
-  preferred_shift: string | null;
-  source: string | null;
-  handled_by: string | null;
-  status: string;
-  lost_reason: string | null;
-  notes: string | null;
-  enquiry_date: string | null;
-  converted_member_id: string | null;
-  created_at: string;
-}
-
-interface FollowUpRow {
-  id: string;
-  enquiry_id: string;
-  follow_up_date: string;
-  time_label: string;
-  by_staff_name: string | null;
-  remark: string;
-}
+import type {
+  ManagerEnquiryActorContext,
+  ManagerEnquiryFollowUpSqlRow,
+  ManagerEnquiryListFilters,
+  ManagerEnquirySqlRow,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-types/manager-members-enquiries.types.js';
 
 /**
  * [Scope: TENANT_DB] manager-members-enquiries-base.repository implementation.
  */
 export abstract class ManagerMembersEnquiriesRepositoryBase {
-  protected mapEnquiry(row: EnquiryRow, followUps: ManagerEnquiryFollowUpDomain[]): ManagerEnquiryDomain {
-    return {
-      id: row.id,
-      branchId: row.branch_id,
-      name: row.name,
-      phone: row.phone,
-      preferredShift: row.preferred_shift,
-      source: row.source,
-      handledBy: row.handled_by,
-      status: row.status,
-      lostReason: row.lost_reason,
-      notes: row.notes,
-      enquiryDate: row.enquiry_date,
-      convertedMemberId: row.converted_member_id,
-      createdAt: row.created_at,
-      followUps,
-    };
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<{ ok: number }>;
+    return rows.length > 0;
   }
 
+  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId],
+    )) as Array<{ businessDate?: string }>;
+    const raw = rows[0]?.businessDate;
+    return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+      ? raw
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  }
+
+  async getBranchContext(
+    manager: EntityManager,
+    libraryId: string,
+    actor: ManagerEnquiryActorContext = {},
+  ): Promise<{ branchId: string | null }> {
+    if (actor.actorBranchId) {
+      if (!(await this.branchBelongsToLibrary(manager, libraryId, actor.actorBranchId))) {
+        throw new ManagerMembersEnquiriesNotFoundException('Branch not found');
+      }
+      return { branchId: actor.actorBranchId };
+    }
+    const settingsRows = (await manager.query(
+      `SELECT branch_id AS "branchId" FROM public.admin_branch_settings
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC, branch_id ASC LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId };
+    const branchRows = (await manager.query(
+      `SELECT id AS "branchId" FROM public.branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC, id ASC LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    return { branchId: branchRows[0]?.branchId ?? null };
+  }
 
   async listEnquiries(
     manager: EntityManager,
     libraryId: string,
-    filters: { branchId?: string; status?: string; search?: string; page?: number; limit?: number },
+    filters: ManagerEnquiryListFilters,
   ): Promise<{ items: ManagerEnquiryDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
@@ -73,104 +90,98 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       params.push(filters.status);
       where += ` AND status = $${params.length}`;
     }
-    if (filters.search?.trim()) {
-      params.push(`%${filters.search.trim()}%`);
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
       where += ` AND (name ILIKE $${params.length} OR phone ILIKE $${params.length})`;
     }
 
     const page = Math.max(1, Number(filters.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 100)));
+    const limit = Math.min(
+      MANAGER_MEMBERS_ENQUIRIES_LIMITS.LIST_LIMIT_MAX,
+      Math.max(1, Number(filters.limit ?? 25)),
+    );
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total
-         FROM public.admin_enquiries
-        WHERE ${where}`,
+      `SELECT COUNT(*)::int AS total FROM public.admin_enquiries WHERE ${where}`,
       params,
-    )) as Array<{ total: number }>;
-
-    const total = countRows[0]?.total ?? 0;
+    )) as Array<{ total: number | string }>;
+    const total = Number(countRows[0]?.total ?? 0);
 
     const rows = (await manager.query(
-      `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
-              status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
+      `SELECT ${ENQUIRY_SELECT_SQL}
          FROM public.admin_enquiries
         WHERE ${where}
-        ORDER BY created_at DESC
+        ORDER BY created_at DESC, id DESC
         LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, limit, offset],
-    )) as EnquiryRow[];
+    )) as ManagerEnquirySqlRow[];
 
     if (rows.length === 0) return { items: [], total, page, limit };
 
     const enquiryIds = rows.map((r) => r.id);
+    const fuParams: unknown[] = [libraryId, enquiryIds];
+    let fuWhere = `library_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL`;
+    if (filters.branchId) {
+      fuParams.push(filters.branchId);
+      fuWhere += ` AND branch_id = $${fuParams.length}::uuid`;
+    }
+
     const fuRows = (await manager.query(
-      `SELECT id, enquiry_id, follow_up_date::text,
-              COALESCE(TO_CHAR(created_at, 'HH12:MI AM'), '—') AS time_label,
-              by_staff_name, remark
+      `SELECT ${FOLLOW_UP_SELECT_SQL}
          FROM public.admin_enquiry_follow_ups
-        WHERE library_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL
-        ORDER BY follow_up_date DESC, created_at DESC`,
-      [libraryId, enquiryIds],
-    )) as FollowUpRow[];
+        WHERE ${fuWhere}
+        ORDER BY follow_up_date DESC, created_at DESC, id DESC`,
+      fuParams,
+    )) as ManagerEnquiryFollowUpSqlRow[];
 
     const byEnquiry = new Map<string, ManagerEnquiryFollowUpDomain[]>();
     for (const fu of fuRows) {
       const list = byEnquiry.get(fu.enquiry_id) ?? [];
-      list.push({
-        id: fu.id,
-        date: fu.follow_up_date,
-        time: fu.time_label || '—',
-        by: fu.by_staff_name ?? 'Manager',
-        remark: fu.remark,
-      });
+      list.push(ManagerMembersEnquiriesMapper.toFollowUpDomain(fu));
       byEnquiry.set(fu.enquiry_id, list);
     }
 
     return {
-      items: rows.map((r) => this.mapEnquiry(r, byEnquiry.get(r.id) ?? [])),
+      items: rows.map((r) => ManagerMembersEnquiriesMapper.toDomain(r, byEnquiry.get(r.id) ?? [])),
       total,
       page,
       limit,
     };
   }
 
-
   async getEnquiryById(
     manager: EntityManager,
     libraryId: string,
     id: string,
+    actor: ManagerEnquiryActorContext = {},
   ): Promise<ManagerEnquiryDomain> {
     const rows = (await manager.query(
-      `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
-              status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
+      `SELECT ${ENQUIRY_SELECT_SQL}
          FROM public.admin_enquiries
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         LIMIT 1`,
       [libraryId, id],
-    )) as EnquiryRow[];
+    )) as ManagerEnquirySqlRow[];
 
-    if (!rows[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
+    const row = rows[0];
+    if (!row) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
+    if (actor.actorBranchId && row.branch_id !== actor.actorBranchId) {
+      throw new ManagerMembersEnquiriesForbiddenException('Cross-branch access denied');
+    }
 
     const fuRows = (await manager.query(
-      `SELECT id, enquiry_id, follow_up_date::text,
-              COALESCE(TO_CHAR(created_at, 'HH12:MI AM'), '—') AS time_label,
-              by_staff_name, remark
+      `SELECT ${FOLLOW_UP_SELECT_SQL}
          FROM public.admin_enquiry_follow_ups
-        WHERE library_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
-        ORDER BY follow_up_date DESC, created_at DESC`,
-      [libraryId, id],
-    )) as FollowUpRow[];
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid
+          AND enquiry_id = $3::uuid AND deleted_at IS NULL
+        ORDER BY follow_up_date DESC, created_at DESC, id DESC`,
+      [libraryId, row.branch_id, id],
+    )) as ManagerEnquiryFollowUpSqlRow[];
 
-    return this.mapEnquiry(
-      rows[0],
-      fuRows.map((fu) => ({
-        id: fu.id,
-        date: fu.follow_up_date,
-        time: fu.time_label || '—',
-        by: fu.by_staff_name ?? 'Manager',
-        remark: fu.remark,
-      })),
+    return ManagerMembersEnquiriesMapper.toDomain(
+      row,
+      fuRows.map((fu) => ManagerMembersEnquiriesMapper.toFollowUpDomain(fu)),
     );
   }
 }

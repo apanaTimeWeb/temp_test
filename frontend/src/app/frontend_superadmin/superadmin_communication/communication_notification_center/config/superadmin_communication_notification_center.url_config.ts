@@ -34,11 +34,11 @@ export const SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES = {
 export const SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API = {
   list: '/api/v1/superadmin/communication/notifications',
   dispatch: '/api/v1/superadmin/communication/notifications/dispatch',
-  retry: (id: string) => `/api/v1/superadmin/communication/notifications/${id}/retry` as const,
+  retry: (id: string) => `/api/v1/superadmin/communication/notifications/${encodeURIComponent(id)}/retry` as const,
   templates: '/api/v1/superadmin/communication/templates',
-  updateTemplate: (id: string) => `/api/v1/superadmin/communication/templates/${id}` as const,
+  updateTemplate: (id: string) => `/api/v1/superadmin/communication/templates/${encodeURIComponent(id)}` as const,
   usage: '/api/v1/superadmin/communication/usage',
   accounts: '/api/v1/superadmin/communication/accounts',
   wallets: '/api/v1/superadmin/communication/wallets',
-  topUpWallet: (libraryId: string) => `/api/v1/superadmin/communication/wallets/${libraryId}/top-up` as const,
+  topUpWallet: (libraryId: string) => `/api/v1/superadmin/communication/wallets/${encodeURIComponent(libraryId)}/top-up` as const,
 } as const;

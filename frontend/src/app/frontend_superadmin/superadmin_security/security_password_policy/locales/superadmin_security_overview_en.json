@@ -145,7 +145,10 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "PW_POLICY_LOAD_ERROR": "Failed to load password policy. Please try again.",
+      "PW_POLICY_SAVE_SUCCESS": "Password policy saved to PostgreSQL.",
+      "PW_POLICY_SAVE_ERROR": "Failed to save password policy. Please try again."
     }
   }
 }

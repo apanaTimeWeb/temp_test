@@ -1,0 +1,33 @@
+{
+  "SUPERADMIN_FEATURES_OVERVIEW_COPY": {
+    "confirm_remove_title": "Remove Custom Override",
+    "confirm_remove_message": "This will restore default plan and platform governance rules for this library. Continue?",
+    "confirm_remove_label": "Remove Override",
+    "boundary_kpis": "Feature Governance KPIs",
+    "boundary_catalog": "Feature Modules Catalog",
+    "error_title": "Feature Governance Failed to Load",
+    "error_desc": "An unexpected error occurred while resolving module permissions and overrides.",
+    "error_retry": "Retry Loading",
+    "title": "07. Feature & Module Control",
+    "badge": "3-Tier Hierarchy + API Guard",
+    "subtitle": "Platform Default (System-Wide), Plan Entitlement (Tier-Wise), & Account/Branch Overrides with backend API denial enforcement.",
+    "refresh": "Refresh",
+    "kpi_total_title": "Total Library Modules",
+    "kpi_total_sub": "Full SaaS capability catalog",
+    "kpi_enabled_title": "Globally Enabled (L1)",
+    "kpi_enabled_sub": "Platform defaults active",
+    "kpi_killswitch_title": "Platform Killswitch (L1)",
+    "kpi_killswitch_sub": "Globally blocked system-wide",
+    "kpi_overrides_title": "Active Overrides (L3)",
+    "kpi_overrides_sub": "Custom tenant/branch rules",
+    "not_found_title": "Feature Route Not Found",
+    "not_found_desc": "The requested feature governance route could not be found.",
+    "not_found_return": "Return to Feature Control",
+    "toast_load_states_err": "Failed to load feature states",
+    "toast_load_tenants_err": "Failed to load tenant directory",
+    "toast_load_overrides_err": "Failed to load overrides",
+    "toast_op_failed": "Operation failed",
+    "toast_bulk_override_err": "Bulk override persistence failed",
+    "toast_bulk_reset_err": "Bulk reset failed"
+  }
+}

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Typed exceptions for member coupons.
-// FLOW: AdminMembersCouponsService -> AdminMembersCouponsValidationException -> HTTP error mapping
+// RESPONSIBILITY: Typed HTTP exceptions for member coupons with canonical errorCode and messageKey.
+// FLOW: AdminMembersCouponsService -> exceptions -> HTTP error mapping
 
 import { HttpException, HttpStatus } from '@nestjs/common';
 
@@ -7,35 +7,51 @@ import { ADMIN_MEMBERS_COUPONS_ERRORS } from '@/backend-admin/admin-modules/admi
 
 export class AdminMembersCouponsValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.VALIDATION_FAILED.errorCode;
-  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
-    super({ error: ADMIN_MEMBERS_COUPONS_ERRORS.VALIDATION_FAILED.error, errorCode: ADMIN_MEMBERS_COUPONS_ERRORS.VALIDATION_FAILED.errorCode, message: detail ?? ADMIN_MEMBERS_COUPONS_ERRORS.VALIDATION_FAILED.messageKey, ...(fieldErrors ? { fieldErrors } : {}) }, HttpStatus.BAD_REQUEST);
+  constructor(detail?: string, validationErrors?: Array<{ field: string; message: string }>) {
+    const spec = ADMIN_MEMBERS_COUPONS_ERRORS.VALIDATION_FAILED;
+    super(
+      { error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey, ...(validationErrors && validationErrors.length > 0 ? { validationErrors } : {}) },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class AdminMembersCouponsUnauthorizedException extends HttpException {
+  readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.UNAUTHORIZED.errorCode;
+  constructor(detail?: string) {
+    const spec = ADMIN_MEMBERS_COUPONS_ERRORS.UNAUTHORIZED;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.UNAUTHORIZED);
   }
 }
 
 export class AdminMembersCouponsNotFoundException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.NOT_FOUND.errorCode;
-  constructor() {
-    super({ error: ADMIN_MEMBERS_COUPONS_ERRORS.NOT_FOUND.error, errorCode: ADMIN_MEMBERS_COUPONS_ERRORS.NOT_FOUND.errorCode, message: 'ADMIN.MEMBERS_COUPONS.NOT_FOUND' }, HttpStatus.NOT_FOUND);
+  constructor(detail?: string) {
+    const spec = ADMIN_MEMBERS_COUPONS_ERRORS.NOT_FOUND;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.NOT_FOUND);
   }
 }
 
 export class AdminMembersCouponsConflictException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.CONFLICT.errorCode;
-  constructor() {
-    super({ error: ADMIN_MEMBERS_COUPONS_ERRORS.CONFLICT.error, errorCode: ADMIN_MEMBERS_COUPONS_ERRORS.CONFLICT.errorCode, message: 'ADMIN.MEMBERS_COUPONS.CONFLICT' }, HttpStatus.CONFLICT);
+  constructor(detail?: string) {
+    const spec = ADMIN_MEMBERS_COUPONS_ERRORS.CONFLICT;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: detail ?? spec.messageKey }, HttpStatus.CONFLICT);
   }
 }
 
 export class AdminMembersCouponsDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {
-    super({ error: ADMIN_MEMBERS_COUPONS_ERRORS.DATABASE_UNAVAILABLE.error, errorCode: ADMIN_MEMBERS_COUPONS_ERRORS.DATABASE_UNAVAILABLE.errorCode, message: 'ADMIN.MEMBERS_COUPONS.DATABASE_UNAVAILABLE' }, HttpStatus.SERVICE_UNAVAILABLE);
+    const spec = ADMIN_MEMBERS_COUPONS_ERRORS.DATABASE_UNAVAILABLE;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey }, HttpStatus.SERVICE_UNAVAILABLE);
   }
 }
 
 export class AdminMembersCouponsTransactionFailedException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.TRANSACTION_FAILED.errorCode;
   constructor() {
-    super({ error: ADMIN_MEMBERS_COUPONS_ERRORS.TRANSACTION_FAILED.error, errorCode: ADMIN_MEMBERS_COUPONS_ERRORS.TRANSACTION_FAILED.errorCode, message: 'ADMIN.MEMBERS_COUPONS.TRANSACTION_FAILED' }, HttpStatus.INTERNAL_SERVER_ERROR);
+    const spec = ADMIN_MEMBERS_COUPONS_ERRORS.TRANSACTION_FAILED;
+    super({ error: spec.error, errorCode: spec.errorCode, messageKey: spec.messageKey, message: spec.messageKey }, HttpStatus.INTERNAL_SERVER_ERROR);
   }
 }

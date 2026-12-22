@@ -145,7 +145,16 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "MFA_LOAD_ERROR": "MFA कॉन्फ़िगरेशन लोड करने में विफल। कृपया पुनः प्रयास करें।",
+      "MFA_UPDATE_ERROR": "MFA नीति अपडेट करने में विफल।",
+      "MFA_SAVE_SUCCESS": "बहु-कारक प्रमाणीकरण नीति नियम PostgreSQL में सहेजे गए।",
+      "MFA_REGEN_CONFIRM": "क्या 10 आपातकालीन ब्रेक-ग्लास रिकवरी कोड पुनः उत्पन्न करें? पहले जारी किए गए सभी रिकवरी कोड तुरंत अमान्य हो जाएँगे।",
+      "MFA_REGEN_LABEL": "कोड पुनः उत्पन्न करें",
+      "MFA_REGEN_SUCCESS": "10 नए आपातकालीन रिकवरी कोड उत्पन्न किए गए और PostgreSQL में सहेजे गए।",
+      "MFA_REGEN_ERROR": "रिकवरी कोड पुनः उत्पन्न करने में विफल।",
+      "MFA_TEST_AUTH_SUCCESS": "{email} के लिए MFA सत्यापन चुनौती रिकॉर्ड की गई।",
+      "MFA_TEST_AUTH_ERROR": "MFA टेस्ट प्रमाणीकरण भेजने में विफल।"
     }
   }
 }

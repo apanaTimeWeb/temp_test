@@ -2,34 +2,12 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (staff-directory, staff-payroll) from staff-attendance.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: staff-attendance can no longer be compiled/repaired in isolation and a change in a sibling silently alters staff-attendance behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
-
-2. **Never create `admin-staff/common/`, `admin-staff/shared/` or loose business files at the admin-staff root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
-
-3. **Never call AdminStaffAttendanceRepositoryBase (tables admin_staff, admin_staff_attendance, admin_staff_roster_slots) from controllers such as AdminStaffAttendanceCommandController; only services of staff-attendance may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
-
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside staff-attendance's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
-
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
-
-6. **Never drop the Idempotency-Key handling on POST /api/v1/admin/staff_attendance, POST /api/v1/admin/staff_attendance/regularize, POST /api/v1/admin/staff_attendance/roster.**
-   Consequence: Client/network retries will create duplicate invoices/records/side effects.
-   Rule: 103
-
-7. **Never emit event names as inline strings; use the constants (`admin.staff.attendance.marked`, `admin.staff.attendance.regularized`, `admin.staff.roster.saved`, `admin.staff.leave.requested` (+1 more)) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
-
-8. **Never return ORM entities (`AdminStaffAttendanceLeaveRequestEntity`, `AdminStaffAttendanceRecordEntity`, `AdminStaffAttendanceRosterSlotEntity`) from services or controllers; map to domain/response objects first.**
-   Consequence: A column rename or lazy relation leaks into API responses and breaks the frozen contract.
-   Rule: 89
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (`staff-directory`, `staff-payroll`) from `staff-attendance`.** (Rule 0A.2)
+2. **Never create `admin-staff/common/`, `admin-staff/shared/`, barrel re-exports, or loose business files at the `admin-staff` root.** (Rules 0A.2, 84)
+3. **Never call `AdminStaffAttendanceReadRepository` or `AdminStaffAttendanceWriteRepository` directly from controllers; only `AdminStaffAttendanceService` may call them.** (Rules 7, 89)
+4. **Never place SQL, ORM query builders, or `new Map()` business state inside service or controller classes.** (Rules 7, 29, 89)
+5. **Never read acting user, role, or `libraryId` authorization from request body/query; require verified JWT `actorId` (`401`) on all 5 mutations.** (Rules 0G, 83)
+6. **Never drop `Idempotency-Key` protection on any of the 5 mutation routes (`POST /`, `POST /regularize`, `POST /roster`, `POST /leaves`, `PATCH /leaves/:id/decision`).** (Rule 103)
+7. **Never emit inline event strings; always use `ADMIN_STAFF_ATTENDANCE_EVENTS` (`ADMIN.STAFF_ATTENDANCE.*`, Rule 50) inside the DB transaction.**
+8. **Never use `String(pgDate).slice(0, 10)` on `pg` `DATE` values; always use `formatAttendanceDateOnly`.**
+9. **Never return ORM entities directly from services or controllers; map to domain objects first.** (Rule 89)

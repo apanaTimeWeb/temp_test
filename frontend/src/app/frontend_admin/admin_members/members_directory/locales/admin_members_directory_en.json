@@ -198,6 +198,21 @@
     "BULK_IMPORT_CSV_TITLE": "Bulk Import Students from CSV/Excel",
     "BULK_WHATSAPP_COUNT": "Bulk WhatsApp ({count})",
     "SELECT_ALL_MEMBERS": "Select all members",
-    "SELECT_MEMBER": "Select {name}"
+    "SELECT_MEMBER": "Select {name}",
+    "LOADING_DIRECTORY": "Loading members directory",
+    "NOT_FOUND_TITLE": "Member view not found",
+    "NOT_FOUND_DESCRIPTION": "The requested member directory view does not exist or may have moved.",
+    "NOT_FOUND_BACK_TO_DIRECTORY": "Back to members directory",
+    "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
+    "ERRORS_TIMEOUT": "The request timed out. Please try again.",
+    "LOAD_FAILED": "Failed to load members directory. Please try again.",
+    "CREATE_MEMBER_FAILED": "Failed to create member. Please try again.",
+    "MEMBER_DELETE_SUCCESS": "Member removed from directory.",
+    "MEMBER_DELETE_FAILED": "Failed to remove member. Please try again.",
+    "NO_ACTIVE_BRANCH_ENROLL": "No active branch available for member enrollment.",
+    "NO_ACTIVE_BRANCH_IMPORT": "No active branch available for member import.",
+    "BULK_IMPORT_SUCCESS": "Successfully imported {count} students into directory.",
+    "BULK_IMPORT_FAILED_COUNT": "{count} student(s) failed to import.",
+    "RENEWAL_REMINDER_QUEUED": "Renewal reminder queued for {name}."
   }
 }

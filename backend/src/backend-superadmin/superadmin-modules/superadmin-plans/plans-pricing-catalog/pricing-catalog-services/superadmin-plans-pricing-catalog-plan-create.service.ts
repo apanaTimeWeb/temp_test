@@ -18,7 +18,7 @@ export interface PlanCreateExecutor {
  * Use-case command service for `POST /api/v1/superadmin/plans/catalog`.
  * Intent: Authorize actor, validate strict DTO schema, and delegate idempotent plan creation.
  * Edge Cases: Rejects malformed DTO payloads before opening DB transaction (Rule 36).
- * Side Effects: Persists plan row, outbox event `PLANS.PLAN.CREATED`, and audit evidence via ActivationService.
+ * Side Effects: Persists plan row, outbox event `PLANS.PRICING_PLAN.CREATED`, and audit evidence via ActivationService.
  * AI Notes: Never mutates TypeORM entities directly in service (Rule 99).
  */
 @Injectable()
@@ -43,6 +43,7 @@ export class SuperadminPlansPricingCatalogPlanCreateService {
         SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
         'Plan creation payload failed DTO validation.',
         HttpStatus.BAD_REQUEST,
+        'errors.validationFailed',
       );
     }
     return this.commands.create(context, idempotencyKey, parsed.data);

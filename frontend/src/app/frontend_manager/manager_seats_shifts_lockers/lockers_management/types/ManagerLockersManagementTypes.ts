@@ -22,3 +22,14 @@ export interface ManagerLockersManagementSampleLocker {
   lostKeyReported?: boolean;
   lostKeyFine?: number;
 }
+
+export interface ManagerLockerPolicy {
+  id: string;
+  branchId: string | null;
+  source: 'branch' | 'library';
+  monthlyRentMinor: number;
+  securityDepositMinor: number;
+  lostKeyFeeMinor: number;
+  lateFeePerDayMinor: number;
+  currency: string;
+}

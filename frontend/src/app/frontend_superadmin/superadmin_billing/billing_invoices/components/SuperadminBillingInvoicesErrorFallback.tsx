@@ -21,7 +21,7 @@ export default function SuperadminBillingInvoicesErrorFallback({ onRetry }: Supe
   const t = useTranslations('SUPERADMIN_BILLING');
   const message = t('COPY.MODULE_ROUTE_ERROR_MESSAGE');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-danger-bg p-6 text-danger" role="alert" data-testid="superadmin-billing-billing-invoices-error-fallback">
+    <section className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-danger-bg p-6 text-danger-text" role="alert" data-testid="superadmin-billing-billing-invoices-error-fallback">
       <h2 className="text-lg font-semibold">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
       <p className="mt-2 text-sm">{message}</p>
       <button type="button" className="sa-btn-primary mt-4 min-h-11 min-w-28" onClick={onRetry} data-testid="superadmin-billing-billing-invoices-error-retry">{t('COPY.RETRY_MODULE_ROUTE')}</button>

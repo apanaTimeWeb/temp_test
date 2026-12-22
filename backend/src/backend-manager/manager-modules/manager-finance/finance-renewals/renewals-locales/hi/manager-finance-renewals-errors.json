@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_finance_renewals": {}
+    "manager_finance_renewals": {
+      "MANAGER.RENEWALS.VALIDATION_FAILED": "Renewal request ka validation fail ho gaya.",
+      "MANAGER.RENEWALS.FORBIDDEN": "Doosri branch ka data access karna mana hai.",
+      "MANAGER.RENEWALS.CONFLICT": "Renewal operation current record state se conflict kar raha hai.",
+      "MANAGER.RENEWALS.NOT_FOUND": "Maanga gaya member, plan, ya branch nahi mila.",
+      "MANAGER.RENEWALS.DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
+      "MANAGER.RENEWALS.TRANSACTION_FAILED": "Renewal operation poora nahi ho saka."
+    }
   }
 }

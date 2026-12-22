@@ -26,11 +26,12 @@ describe('Finance loading, date, and theme source contracts', () => {
   });
 
   it('keeps fine-receipt rendering in the canonical fines/payments capability', () => {
-    const promises = readSource('manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesPage.tsx');
+    const promisesTable = readSource('manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesTable.tsx');
+    const promisesRowActions = readSource('manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesDesktopRowActions.tsx');
     const subscriptions = readSource('manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsPage.tsx');
     const receipt = readSource('manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsReceiptModal.tsx');
-    expect(promises).toContain('formatDate(p.expectedDate)');
-    expect(promises).toContain(`p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'`);
+    expect(promisesTable).toContain('formatDate(p.expectedDate)');
+    expect(promisesRowActions).toContain(`p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'`);
     expect(subscriptions).toContain('formatDate(s.startDate)');
     expect(subscriptions).toContain('formatDate(s.endDate)');
     expect(receipt).toContain('formatDateTime(receipt.date)');
@@ -39,7 +40,7 @@ describe('Finance loading, date, and theme source contracts', () => {
 
   it('uses design-system motion duration tokens and preserves official WhatsApp green', () => {
     const css = readSource('manager_finance/finance_collect_fee/components/manager_finance_collect_fee_styles/ManagerFinanceCollectFeeManager_collect_fee.css');
-    expect(css).toContain('--receipt-wa-green: theme(--color-success);');
+    expect(css).toContain('--receipt-wa-green: var(--color-success);');
     expect(css).toContain('color: var(--receipt-wa-green);');
     expect(css).toMatch(/transition:\s*[^;]*var\(--animate-duration-fast\)/);
     expect(css).not.toMatch(/transition:\s*[^;]*0\.(?:15|2)s\b/);

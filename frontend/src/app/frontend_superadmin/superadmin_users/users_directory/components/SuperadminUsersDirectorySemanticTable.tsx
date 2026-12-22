@@ -142,7 +142,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-users-users-semantic-table-table-previous-3"
@@ -152,7 +152,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-users-users-semantic-table-table-next-4"

@@ -1,15 +1,10 @@
-# admin_communication_complaints — Forbidden Patterns
+# Admin Communication Complaints — Forbidden Practices
 
-## Allowed dependency boundary
-- This submodule may import its own local files, the parent domain URL config, approved shared UI primitives, and documented host contracts.
-- Sibling submodules must not be imported or runtime-coupled.
-
-## Prohibitions
-- Do not import business code from sibling submodules; duplicate small shared logic locally under the strict WET rule.
-- Do not add or guess API endpoints, DTO fields, permission names, amount units, or pagination envelopes.
-- Do not store server response data as the primary source in a Zustand/UI store.
-- Do not hardcode visible UI text; use the existing `next-intl` namespace and locale keys.
-- Do not bypass the domain URL config or hardcode a new public route.
-- Do not log tokens, credentials, secrets, or unnecessary PII.
-- Do not remove keyboard, focus, reduced-motion, or semantic accessibility behavior.
-- **V43 / RBG 31–35 — Forbidden regression:** Do not remove or weaken the module-local `useAdminCommunicationComplaintsUnsavedChangesGuard` hook, its co-located test, the localized discard/keep-editing copy, or the confirmation flow. A `beforeunload` listener by itself is not sufficient to protect in-app same-origin navigation. Preserve draft reset only after explicitly confirmed discard.
+- **No Cross-Domain / Hardcoded API URLs:** Every API request must use `ADMIN_COMMUNICATION_COMPLAINTS_API` via `@/app/frontend_admin/lib/api` `apiFetch<T>`. No sibling `url_config` imports or host route constants (`ADMIN_ROUTES.*`).
+- **No Missing Idempotency Keys / Double Submits:** All `POST`/`PATCH` mutations must forward per-intent UUIDv4 `Idempotency-Key` and guard against `isPending` re-entry.
+- **No Unescaped Export / Print Values:** CSV cells must use `escapeComplaintCsvCell`, Excel headers/cells must use `escapeComplaintExcelCell`, and print HTML must use `escapeComplaintHtml`.
+- **No Raw Internal Error Leaks:** Never surface raw `err.message`/`error.message` directly; always pass errors through `resolveAdminCommunicationComplaintsErrorMessage`.
+- **No Cross-Scope Stale Data Flash:** Never use unconditional `keepPreviousData`; always gate `placeholderData` by `prevScopeRef` matching `role | libraryId | branchId | userId`.
+- **No Invalid Tailwind v3 Tokens:** Avoid `border-border-input`, `focus-visible:ring-focus-ring`, `focus-visible:ring-primary`, `text-badge`, `text-ui`, `text-body`, `text-section-title`, `text-primary` (use `text-primary-text`), `bg-surface-elevated`, and `text-muted`.
+- **No Wildcard Ambient Stubs:** `contracts/host-stubs.d.ts` must declare exact 1:1 module signatures only.
+- **No Line-Limit Violations:** `.tsx` components ≤ 300 lines, hooks ≤ 150 lines, utils ≤ 120 lines, api/schemas/types ≤ 200 lines.

@@ -1,0 +1,17 @@
+// RESPONSIBILITY: Canonical Rule 50 3-segment domain event names for security-threats.
+// FLOW: helpers/manifest -> superadmin-security-threats-events.constants.ts
+
+export const SUPERADMIN_SECURITY_THREATS_EVENTS = {
+  REPORTED: 'SECURITY.THREATS.REPORTED',
+  MITIGATED: 'SECURITY.THREATS.MITIGATED',
+  REOPENED: 'SECURITY.THREATS.REOPENED',
+} as const;
+
+export type SuperadminSecurityThreatsEventName =
+  (typeof SUPERADMIN_SECURITY_THREATS_EVENTS)[keyof typeof SUPERADMIN_SECURITY_THREATS_EVENTS];
+
+export const THREATS_OPERATION_TO_EVENT: Record<string, SuperadminSecurityThreatsEventName> = {
+  REPORT_THREAT: SUPERADMIN_SECURITY_THREATS_EVENTS.REPORTED,
+  MITIGATE_THREAT: SUPERADMIN_SECURITY_THREATS_EVENTS.MITIGATED,
+  REOPEN_THREAT: SUPERADMIN_SECURITY_THREATS_EVENTS.REOPENED,
+};

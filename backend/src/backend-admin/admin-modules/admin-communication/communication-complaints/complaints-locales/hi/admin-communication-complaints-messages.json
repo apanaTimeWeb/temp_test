@@ -1,1 +1,5 @@
-{}
+{
+  "ADMIN.COMPLAINTS.LISTED": "Complaints list successfully fetch ho gayi.",
+  "ADMIN.COMPLAINTS.CREATED": "Nayi complaint successfully submit ho gayi.",
+  "ADMIN.COMPLAINTS.UPDATED": "Complaint status successfully update ho gaya."
+}

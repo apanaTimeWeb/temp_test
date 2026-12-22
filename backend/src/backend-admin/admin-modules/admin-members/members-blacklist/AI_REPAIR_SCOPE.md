@@ -5,9 +5,13 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json`:
+- Declared in `contracts/required-core-contracts.json` (`7/7` host contracts):
+  `JwtAuthGuard`, `RolesGuard`, `AdminTenantScope`, `IdempotencyInterceptor`, `ApiSuccess`, `buildPaginationMeta`, `extractReturningRows`.
 
-## 3. Host Verification Commands (Deferred to Host Runtime if Runner Unavailable — Rule 113)
-- Execute local test suite: `npm test`
-- Execute local compilation check: `npx tsc --noEmit`
-- Verify with the 8-State Mock Catalog in `blacklist-tests/fixtures/admin-members-blacklist-mock-scenarios.ts`
+## 3. Emitted Outbox Events (Rule 50)
+- `MEMBER.BLACKLISTED`
+- `MEMBER.BLACKLIST_REVOKED`
+
+## 4. Verification Notes
+- Applied migrations `1796500000015-AdminMembersBlacklist-CreateTable.ts` and `1796500000033-AdminMembersBlacklist-AddPardonColumns.ts` are kept untouched (Rule 24).
+- Host-level follow-up: register `MEMBER.BLACKLISTED` / `MEMBER.BLACKLIST_REVOKED` in `core/event-registry.constants.ts` and review duplicate live PG index (`IDX_adm_blk_gym_phone` / `idx_adm_blk_gym_phone`).

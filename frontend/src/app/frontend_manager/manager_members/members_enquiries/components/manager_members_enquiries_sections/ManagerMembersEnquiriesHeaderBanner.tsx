@@ -1,8 +1,7 @@
 'use client';
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { LayoutGrid, List, Loader2, MessageCircle, Plus, RefreshCw } from 'lucide-react';
 import type { ManagerMembersEnquiriesBoardViewMode } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
-import { LayoutGrid,List,MessageCircle,Plus,RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface ManagerMembersEnquiriesHeaderBannerProps {
@@ -36,7 +35,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
         {/* Left: Titles & Meta Chips */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success border border-success">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Active Enquiries
             </span>
@@ -63,7 +62,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             <button
               type="button"
               onClick={onOpenBulkWhatsApp}
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-success hover:opacity-90 text-on-primary text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
               title="Dispatch WhatsApp Queue to filtered leads"
             >
               <MessageCircle size={15} />
@@ -79,7 +78,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             title="Refresh CRM Pipeline"
             className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
           >
-            {isFetching ? <ButtonLoader icon="search" /> : <RefreshCw size={14} />}
+            {isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
             <span className="hidden sm:inline">{isFetching ? 'Syncing...' : 'Sync Pipeline'}</span>
           </button>
 

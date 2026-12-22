@@ -1,7 +1,8 @@
 'use client';
 // RESPONSIBILITY: Owns the add-expense form and protects unsubmitted changes.
 
-import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES,ADMIN_ACCOUNTS_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTS_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import { useAdminAccountsExpensesUnsavedChangesGuard } from '@/app/frontend_admin/admin_accounting/accounts_expenses/hooks/useAdminAccountsExpensesUnsavedChangesGuard';
 import { createAdminAccountingExpenseFormSchema,type AdminAccountingExpense,type AdminAccountingExpenseFormValues,type AdminAccountingExpenseValidationKey } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import type { AdminAccountsExpensesAddPageProps } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
@@ -119,7 +120,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-date">{t('DATE')}</label>
-          <input id="expense-date" type="date" required aria-invalid={Boolean(form.formState.errors.date)} aria-describedby={form.formState.errors.date ? 'expense-date-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('date')} />
+          <input id="expense-date" type="date" required aria-invalid={Boolean(form.formState.errors.date)} aria-describedby={form.formState.errors.date ? 'expense-date-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.date ? 'border-danger' : 'border-border-input'}`} {...form.register('date')} />
           {form.formState.errors.date && <p id="expense-date-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.date.message}</p>}
         </div>
         <div>
@@ -145,16 +146,16 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-description">{t('DESCRIPTION')}</label>
-          <input maxLength={250} id="expense-description" placeholder="e.g. Monthly electricity bill, AC Filter Service" required aria-invalid={Boolean(form.formState.errors.description)} aria-describedby={form.formState.errors.description ? 'expense-description-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('description')} />
+          <input maxLength={250} id="expense-description" placeholder="e.g. Monthly electricity bill, AC Filter Service" required aria-invalid={Boolean(form.formState.errors.description)} aria-describedby={form.formState.errors.description ? 'expense-description-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.description ? 'border-danger' : 'border-border-input'}`} {...form.register('description')} />
           {form.formState.errors.description && <p id="expense-description-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.description.message}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-vendor">{t('VENDOR')}</label>
-          <input maxLength={120} id="expense-vendor" placeholder="e.g. BSES Rajdhani, Local Store, Urban Company" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('vendorName')} />
+          <input maxLength={120} id="expense-vendor" placeholder="e.g. BSES Rajdhani, Local Store, Urban Company" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('vendorName')} />
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-amount">{t('AMOUNT_INR')}</label>
-          <input id="expense-amount" type="number" min="0.01" step="0.01" required aria-invalid={Boolean(form.formState.errors.amount)} aria-describedby={form.formState.errors.amount ? 'expense-amount-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('amount', { valueAsNumber: true })} />
+          <input id="expense-amount" type="number" min="0.01" step="0.01" required aria-invalid={Boolean(form.formState.errors.amount)} aria-describedby={form.formState.errors.amount ? 'expense-amount-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.amount ? 'border-danger' : 'border-border-input'}`} {...form.register('amount', { valueAsNumber: true })} />
           {form.formState.errors.amount && <p id="expense-amount-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.amount.message}</p>}
           {(form.watch('amount') ?? 0) > 2000 && (
             <div className="mt-2.5 flex items-start gap-2.5 rounded-lg border border-warning bg-warning-bg p-3 text-xs text-warning-text">
@@ -170,22 +171,22 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-paid-by">{t('PAID_BY')}</label>
-          <input maxLength={120} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('paidBy')} />
+          <input maxLength={120} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.paidBy ? 'border-danger' : 'border-border-input'}`} {...form.register('paidBy')} />
           {form.formState.errors.paidBy && <p id="expense-paid-by-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.paidBy.message}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-mode">{t('PAYMENT_MODE')}</label>
-          <select id="expense-mode" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('mode')}>
+          <select id="expense-mode" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('mode')}>
             <option value="cash">{t('MODE_CASH')}</option><option value="upi">{t('MODE_UPI')}</option><option value="card">{t('MODE_CARD')}</option><option value="bank">{t('MODE_BANK')}</option>
           </select>
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-notes">{t('NOTES')}</label>
-          <textarea maxLength={1000} id="expense-notes" rows={2} className="mt-1 min-h-20 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('notes')} />
+          <textarea maxLength={1000} id="expense-notes" rows={2} className="mt-1 min-h-20 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('notes')} />
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={requestCancel}>{t('CANCEL')}</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>
+          <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={requestCancel}>{t('CANCEL')}</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
             {form.formState.isSubmitting ? t('SAVING') : t('SAVE_EXPENSE')}
           </button>
@@ -196,8 +197,8 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
           <DialogTitle>{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
           <DialogDescription>{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>
           <DialogFooter>
-            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('KEEP_EDITING')}</button>
-            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={discardAndNavigate}>{t('DISCARD_CHANGES')}</button>
+            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('KEEP_EDITING')}</button>
+            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={discardAndNavigate}>{t('DISCARD_CHANGES')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

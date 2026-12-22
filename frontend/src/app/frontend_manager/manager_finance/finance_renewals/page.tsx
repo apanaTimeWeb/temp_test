@@ -16,6 +16,7 @@ export default async function ManagerFinanceRenewalsPage({ searchParams }: Manag
     name: firstValue(params.name),
     phone: firstValue(params.phone),
     smartId: firstValue(params.smartId),
+    fineId: firstValue(params.fineId),
   };
-  return <ManagerFinanceRenewalsMain view={mainProps.view} id={mainProps.id} name={mainProps.name} phone={mainProps.phone} smartId={mainProps.smartId} />;
+  return <ManagerFinanceRenewalsMain view={mainProps.view} id={mainProps.id} name={mainProps.name} phone={mainProps.phone} smartId={mainProps.smartId} fineId={mainProps.fineId} />;
 }

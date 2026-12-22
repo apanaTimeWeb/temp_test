@@ -3,50 +3,13 @@
 Base path: `/api/v1/admin/members/blacklist` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
-### 1. `POST /api/v1/admin/members/blacklist`
-- **Handler**: `AdminMembersBlacklistCommandController.createEntry` → `AdminMembersBlacklistService.createEntry()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersBlacklistCreateDto` (admin-members-blacklist.dto.ts): fields not statically extractable
-  - `AdminMembersBlacklistListQueryDto` (admin-members-blacklist.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: —
+1. `POST /api/v1/admin/members/blacklist` — `Idempotency-Key` required, JWT `actorId` required (`401`), ignores spoofed `blacklistedBy`, maps legacy `DISCIPLINE -> INDISCIPLINE_MISCONDUCT` & `TEMPORARY -> TEMPORARY_30_DAYS`, fixes `\\D` phone digit lookup, checks branch/member ownership (`404`), blocks linked member (`::public.admin_members_status_enum`), emits `ADMIN.MEMBERS_BLACKLIST.BLACKLISTED` + `audit_logs`.
+2. `PATCH /api/v1/admin/members/blacklist/:id/revoke` — `Idempotency-Key` required, JWT `actorId` required (`401`), ignores spoofed `pardonedBy`, `FOR UPDATE OF bl` (`404` missing, `409` already `REVOKED`), uses tenant timezone for `pardon_date`, restores `BLOCKED -> ACTIVE` if no other active ban remains, emits `ADMIN.MEMBERS_BLACKLIST.REVOKED` + `audit_logs`.
+3. `GET /api/v1/admin/members/blacklist` — escaped LIKE search (`ESCAPE '\\'`), deterministic sort `bl.created_at DESC, bl.id DESC`, `?format=rag` PII-redacted.
 
-### 2. `PATCH /api/v1/admin/members/blacklist/:id/revoke`
-- **Handler**: `AdminMembersBlacklistCommandController.revokeEntry` → `AdminMembersBlacklistService.revokeEntry()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersBlacklistCreateDto` (admin-members-blacklist.dto.ts): fields not statically extractable
-  - `AdminMembersBlacklistListQueryDto` (admin-members-blacklist.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
+## Emitted Outbox Events (Rule 50)
+- `ADMIN.MEMBERS_BLACKLIST.BLACKLISTED`
+- `ADMIN.MEMBERS_BLACKLIST.REVOKED`
 
-### 3. `GET /api/v1/admin/members/blacklist`
-- **Handler**: `AdminMembersBlacklistQueryController.listEntries` → `AdminMembersBlacklistService.listEntries()`
-- **Request Headers**:
-  - `Authorization: Bearer <jwt>` (Required)
-- **Permission**: enforced by role guard (AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-- **Validated input schemas**:
-  - `AdminMembersBlacklistCreateDto` (admin-members-blacklist.dto.ts): fields not statically extractable
-  - `AdminMembersBlacklistListQueryDto` (admin-members-blacklist.dto.ts): fields not statically extractable
-- **Response Body (canonical envelope)**:
-  ```json
-  { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
-  ```
-- **Query formats**: `?format=rag` supported
-
-## Emitted Domain Events
-None.
-
-## Consumed Events
-None declared.
+## Notes
+- Frontend `url_config.ts` declares `DETAIL` helper path (`/:id`), currently unused by `admin_members_blacklist_api.ts`; no `GET /:id` route added without contract request.

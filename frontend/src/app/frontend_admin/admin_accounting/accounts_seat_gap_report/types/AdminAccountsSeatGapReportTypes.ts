@@ -5,12 +5,14 @@ export type AdminAccountsSeatGapReportScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_50
 export type AdminAccountingSeatGapRowStatus = 'vacant' | 'maintenance';
 
 export interface AdminAccountingSeatGapRow {
+  seatId?: string;
   seatNo: string;
   shift: string;
   floor: string;
   lastOccupied: string;
   gapDays: number;
   revenueLoss: number;
+  currency?: string;
   status: AdminAccountingSeatGapRowStatus;
   branch?: string;
 }

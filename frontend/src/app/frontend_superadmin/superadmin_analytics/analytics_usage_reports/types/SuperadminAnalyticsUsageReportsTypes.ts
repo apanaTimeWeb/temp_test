@@ -65,6 +65,9 @@ export interface UsageReportTableRecord {
 }
 
 export interface UsageReportsOverviewData {
+  totalApiCalls30d?: number;
+  totalStorageUsedGb?: number;
+  generatedAt?: string;
   kpis: UsageReportsKpiData;
   usageTrends: UsageTrendPoint[];
   items: UsageReportTableRecord[];

@@ -335,6 +335,12 @@
     "allBranchesLabel": "All Branches",
     "seatCreated": "Seat created",
     "seatUpdated": "Seat updated",
-    "seatDeleted": "Seat deleted"
+    "seatDeleted": "Seat deleted",
+    "notFoundTitle": "Seat management page not found",
+    "notFoundDescription": "The requested seat management view does not exist or has moved.",
+    "notFoundBackToSeats": "Back to Seat Management",
+    "errorNetwork": "Network error. Please check your connection and try again.",
+    "errorTimeout": "Request timed out. Please try again.",
+    "errorGeneric": "Unable to complete this seat request. Please try again."
   }
 }

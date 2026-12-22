@@ -8,7 +8,7 @@ type TicketWithOptionalPhone = SuperadminSupportTicket & { phone?: string };
 /**
  * Downloads support tickets as an Excel (.xls) spreadsheet.
  */
-const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function downloadSuperadminSupportTicketsExcel(
   tickets: SuperadminSupportTicket[],
@@ -47,20 +47,20 @@ export function downloadSuperadminSupportTicketsExcel(
   </head>
   <body>
     <h2>Smart Library SaaS - Helpdesk & Support Tickets</h2>
-    <p>Export Date: ${new Date().toLocaleString('en-IN')} | Total Tickets: ${tickets.length}</p>
+    <p>Export Date: ${escapeHtml(new Date().toLocaleString('en-IN'))} | Total Tickets: ${tickets.length}</p>
     <table>
       <thead>
         <tr>
-          <th>Ticket ID</th>
-          <th>Subject</th>
-          <th>Tenant</th>
-          <th>Category</th>
-          <th>Priority</th>
-          <th>Status</th>
-          <th>Assignee</th>
-          <th>SLA Status</th>
-          <th>Age</th>
-          <th>Phone</th>
+          <th scope="col">Ticket ID</th>
+          <th scope="col">Subject</th>
+          <th scope="col">Tenant</th>
+          <th scope="col">Category</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Status</th>
+          <th scope="col">Assignee</th>
+          <th scope="col">SLA Status</th>
+          <th scope="col">Age</th>
+          <th scope="col">Phone</th>
         </tr>
       </thead>
       <tbody>

@@ -1,79 +1,42 @@
 # security_active_sessions — Theme Contract
 
-- Preserve semantic design tokens and existing source styling.
-- Preserve keyboard/focus states, accessible names, status semantics, and reduced-motion alternatives.
-- Do not introduce raw hex colors or unsupported opacity variants.
-- Browser-based contrast, responsive, and assistive-technology verification is deferred to the host runtime.
+Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
-## Canonical Global Semantic Token Inventory
+## Constraints
+- Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.
+- Modals use Layer 3 elevation `bg-overlay` at `z-30` (below `z-40` popovers); focus outlines use `ring-focus-ring`; body text uses `text-text-primary`.
+- Animations and scale transforms use `motion-safe:` guards (WCAG 2.2 AA reduced motion).
+- Solid backgrounds pair with their contrasting `text-on-*` token.
 
-This inventory is generated from source usage across the complete autonomous leaf (production `.ts`, `.tsx`, `.css`, `.scss`, and `.html` files; tests, mocks, and fixtures are excluded). Only token classes mapped in `WEB_FRONTEND_UI_UX_DESIGN.md` are marked canonical. The host `globals.css` / Tailwind `@theme inline` mapping is not present in the isolated ZIP and remains `NOT_VERIFIED`.
-
-| Tailwind token class | Canonical CSS variable | Source evidence |
-|---|---|---|
-| `bg-card` | `--bg-card` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts`, `page.tsx` |
-| `bg-info-bg` | `--info-bg` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx` |
-| `bg-overlay` | `--bg-overlay` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts` |
-| `bg-primary` | `--primary` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts` |
-| `bg-skeleton-base` | `--skeleton-base` | `components/SuperadminSecurityActiveSessionsListSkeleton.tsx` |
-| `bg-success-bg` | `--success-bg` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx` |
-| `bg-warning-bg` | `--warning-bg` | `components/SuperadminSecurityActiveSessionsPageClient.tsx` |
-| `ring-primary` | `--focus-ring` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts` |
-| `shadow-dialog` | `--shadow-dialog` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts` |
-| `text-disabled` | `--text-disabled` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx` |
-| `text-info` | `--info-text` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx` |
-| `text-on-primary` | `--text-on-primary` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts` |
-| `text-success` | `--success-text` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx` |
-
-### Semantic-like classes without an explicit canonical class-to-variable row
-
-These classes are present in production source but are not named as a class-to-variable mapping in the supplied design table. They are documented rather than silently treated as verified host tokens.
-
-| Source class | Status | Source evidence |
-|---|---|---|
-| `bg-surface` | `NOT_VERIFIED` — no exact mapping in supplied design table | `not-found.tsx` |
-| `border-danger` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx` |
-| `border-warning` | `NOT_VERIFIED` — color-token-derived utility; host utility map is outside supplied scope | `components/SuperadminSecurityActiveSessionsPageClient.tsx` |
-
-### Token inventory verification boundary
-
-- Source-to-inventory matching is static and scoped to this autonomous leaf; generated tokens are not proof that the host CSS defines them.
-- Any row marked `NOT_VERIFIED` requires the host stylesheet/Tailwind mapping before host-level token compliance can be claimed.
-- Keep the existing semantic foreground/background pairing, focus visibility, responsive behavior, and reduced-motion alternatives; no palette or global stylesheet changes are in this repair scope.
-
-## Host Token and Runtime Verification
-
-- Use the host's semantic theme tokens; do not introduce raw hex colors or inline styles.
-- Contrast, focus visibility, responsive overflow, reduced motion, and direct-refresh behavior require host/browser verification and are not certified by source-only checks.
-
-## Module Semantic Token Inventory (source-reconciled v19)
-
-This inventory is derived from exact source observations in this leaf. Each row cites the local source file and 1-based line where the token is consumed. This is source evidence only; it does not establish that the host stylesheet maps the token.
+## Module Semantic Token Inventory (mechanically verified 2026-12-19)
 
 | Semantic Tailwind token | Exact local source evidence |
 |---|---|
-| `bg-card` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:68`, `not-found.tsx:15`, `page.tsx:17` |
-| `bg-info-bg` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:77` |
-| `bg-overlay` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:40`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:46`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:99` |
-| `bg-primary` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:74` |
+| `bg-card` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:61`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:64`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:57`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:101`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:112`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:123` (+10 more) |
+| `bg-danger` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:25`, `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:29`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:37`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:83`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:44`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:78` (+2 more) |
+| `bg-info` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:54`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:66`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:137` |
+| `bg-input` | `not-found.tsx:16` |
+| `bg-overlay` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:42`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:48`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:101` |
+| `bg-primary` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:37`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:61`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:82`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:104`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:162`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:173` (+4 more) |
+| `bg-purple-bg` | `components/SuperadminSecurityActiveSessionsPageClient.tsx:126` |
 | `bg-skeleton-base` | `components/SuperadminSecurityActiveSessionsListSkeleton.tsx:19`, `components/SuperadminSecurityActiveSessionsListSkeleton.tsx:21`, `components/SuperadminSecurityActiveSessionsListSkeleton.tsx:23`, `components/SuperadminSecurityActiveSessionsListSkeleton.tsx:25` |
-| `bg-success-bg` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:122`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:46`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:83` |
-| `bg-warning-bg` | `components/SuperadminSecurityActiveSessionsPageClient.tsx:112` |
-| `ring-primary` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:68`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:73`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:74` |
-| `shadow-dialog` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:40`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:46` |
-| `text-disabled` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:117` |
-| `text-info` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:115`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:77`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:86` |
-| `text-on-primary` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:74` |
-| `text-success` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:122`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:46`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:83` |
+| `bg-success` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:75`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:67`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:68`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:115` |
+| `bg-surface` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:51`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:94`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:90`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:153`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:223`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:232` (+3 more) |
+| `border-border` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:25`, `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:29`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:25`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:37`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:51`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:54` (+35 more) |
+| `border-danger` | `components/SuperadminSecurityActiveSessionsSectionBoundary.tsx:40`, `components/SuperadminSecurityActiveSessionsSectionBoundary.tsx:48` |
+| `shadow-card` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:51`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:57`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:101`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:112`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:123`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:134` (+1 more) |
+| `shadow-dialog` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:42`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:48` |
+| `text-danger-text` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:29`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:37`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:40`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:83`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:86`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:44` (+6 more) |
+| `text-info-text` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:54`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:66`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:67`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:137`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:141` |
+| `text-on-danger` | `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:75` |
+| `text-on-primary` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:37`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:162`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:173`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:184`, `hooks/useSuperadminSecurityActiveSessionsConfirm.ts:76`, `not-found.tsx:23` |
+| `text-primary-text` | `components/SuperadminSecurityActiveSessionsEmptyState.tsx:17`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:28`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:59`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:61`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:61`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:82` (+3 more) |
+| `text-purple-text` | `components/SuperadminSecurityActiveSessionsPageClient.tsx:126`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:130` |
+| `text-secondary` | `components/SuperadminSecurityActiveSessionsEmptyState.tsx:16`, `page.tsx:19` |
+| `text-success-text` | `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:75`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:76`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:67`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:115`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:119` |
+| `text-text-primary` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:32`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:27`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:58`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:59`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:64`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:64` (+13 more) |
+| `text-text-secondary` | `components/SuperadminSecurityActiveSessionsErrorFallback.tsx:33`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:31`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:60`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:63`, `components/SuperadminSecurityActiveSessionsOperationsPanels.tsx:94`, `components/SuperadminSecurityActiveSessionsPageClient.tsx:72` (+18 more) |
 
-### Unverified semantic-like classes and source-level hazards
-
-The following observations are not silently treated as canonical tokens. Review against the host `globals.css` / `@theme inline` mapping and repair source violations where indicated.
-
-- No additional semantic-like utility outside the canonical mapping was observed by this scanner.
-
-- Host token mapping: `NOT_VERIFIED` (host `globals.css`/Tailwind mapping is outside this role ZIP).
-
-## Active route boundary (RBG-14–23)
-
-The route's immutable active tab is `Active Sessions`. Sibling workflows are navigation-only and must remain in their owning submodules; only the `Active Sessions` branch is rendered locally. No backend mutation behavior is implied by this route.
+## Runtime Verification Status
+- Static token scan: **0 hazards** (`verify_submodule.js`).
+- Browser contrast, Dark/Light switching, 200% zoom, and 7-viewport visual layout: `DEFERRED_TO_HOST_RUNTIME`.

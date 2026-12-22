@@ -1,23 +1,24 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for security-audit-logs (Rule 7, Rule 89).
 // FLOW: SuperadminSecurityAuditLogsService -> SuperadminSecurityAuditLogsRepository -> PostgreSQL (superadmin_security_audit_logs_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { HttpException, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
-import { SuperadminSecurityAuditLogsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-exceptions/superadmin-security-audit-logs-exceptions.js';
+import { SUPERADMIN_SECURITY_AUDIT_LOGS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-constants/superadmin-security-audit-logs-constants.js';
+import {
+  SuperadminSecurityAuditLogsInternalException,
+  SuperadminSecurityAuditLogsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-exceptions/superadmin-security-audit-logs-exceptions.js';
+
 import type {
   SuperadminSecurityAuditLogItemDto,
   SuperadminSecurityAuditLogsPaginationMetaDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
+import type { SecurityAuditLogFilter } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-types/superadmin-security-audit-logs-types.js';
 
-export interface SecurityAuditLogFilter {
-  readonly operation?: string;
-  readonly actorId?: string;
-  readonly page?: number;
-  readonly limit?: number;
-}
+export type { SecurityAuditLogFilter };
 
 interface SecurityAuditLogRow {
   readonly id: string;
@@ -28,8 +29,28 @@ interface SecurityAuditLogRow {
   readonly occurred_at: Date | string;
 }
 
+const { ERROR_CODES, MAX_LIMIT, MAX_PAGE, DEFAULT_LIMIT, DEFAULT_PAGE } = SUPERADMIN_SECURITY_AUDIT_LOGS_CONSTANTS;
+
 function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+export function mapAuditLogsPgError(err: unknown): HttpException {
+  if (err instanceof HttpException) return err;
+  const pgCode =
+    err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+  if (pgCode === '22P02' || pgCode === '23503' || pgCode === '23514') {
+    return new SuperadminSecurityAuditLogsValidationException(
+      ERROR_CODES.VALIDATION_FAILED,
+      'Invalid security audit logs query parameters.',
+      'errors.validationFailed',
+    );
+  }
+  return new SuperadminSecurityAuditLogsInternalException(
+    ERROR_CODES.QUERY_FAILED,
+    'Failed to query security audit logs from PostgreSQL.',
+    'errors.queryFailed',
+  );
 }
 
 /**
@@ -44,13 +65,14 @@ export class SuperadminSecurityAuditLogsRepository {
       return this.dataSource;
     }
     throw new SuperadminSecurityAuditLogsInternalException(
-      'SECURITY.AUDIT_LOGS.DATASOURCE_UNAVAILABLE',
+      ERROR_CODES.DATASOURCE_UNAVAILABLE,
       'Authoritative PostgreSQL DataSource is not initialized for security audit logs.',
+      'errors.datasourceUnavailable',
     );
   }
 
   /**
-   * @description Queries security audit logs from PostgreSQL with optional filtering and pagination.
+   * Queries security audit logs from PostgreSQL with optional filtering, deterministic ordering, and pagination.
    */
   async findByFilterAsync(
     filter: SecurityAuditLogFilter = {},
@@ -60,8 +82,17 @@ export class SuperadminSecurityAuditLogsRepository {
     readonly meta: SuperadminSecurityAuditLogsPaginationMetaDto;
   }> {
     const ds = this.assertReadableSource();
-    const page = Math.max(1, filter.page ?? 1);
-    const limit = Math.min(100, Math.max(1, filter.limit ?? 20));
+    const rawPage = filter.page ?? DEFAULT_PAGE;
+    const rawLimit = filter.limit ?? DEFAULT_LIMIT;
+    if (!Number.isInteger(rawPage) || rawPage < 1 || rawPage > MAX_PAGE) {
+      throw new SuperadminSecurityAuditLogsValidationException(
+        ERROR_CODES.VALIDATION_FAILED,
+        `Page must be an integer between 1 and ${MAX_PAGE}.`,
+        'errors.validationFailed',
+      );
+    }
+    const page = rawPage;
+    const limit = Math.min(MAX_LIMIT, Math.max(1, Number.isInteger(rawLimit) ? rawLimit : DEFAULT_LIMIT));
     const offset = (page - 1) * limit;
 
     try {
@@ -78,23 +109,24 @@ export class SuperadminSecurityAuditLogsRepository {
       }
 
       const whereClause = `WHERE ${conditions.join(' AND ')}`;
-      const countRows = (await ds.query(
-        `SELECT COUNT(*)::int AS total FROM public.superadmin_security_audit_logs_records ${whereClause}`,
-        params,
-      )) as Array<{ total: number }>;
+      const queryParams = [...params, limit, offset];
+      const [countRows, rows] = await Promise.all([
+        ds.query(
+          `SELECT COUNT(*)::int AS total FROM public.superadmin_security_audit_logs_records ${whereClause}`,
+          params,
+        ) as Promise<Array<{ total: number }>>,
+        ds.query(
+          `SELECT id, actor_id, operation, resource_type, resource_id, occurred_at
+           FROM public.superadmin_security_audit_logs_records
+           ${whereClause}
+           ORDER BY occurred_at DESC, id DESC
+           LIMIT $${queryParams.length - 1} OFFSET $${queryParams.length}`,
+          queryParams,
+        ) as Promise<SecurityAuditLogRow[]>,
+      ]);
 
       const total = Number(countRows[0]?.total ?? 0);
       const totalPages = Math.max(1, Math.ceil(total / limit));
-      const queryParams = [...params, limit, offset];
-      const rows = (await ds.query(
-        `SELECT id, actor_id, operation, resource_type, resource_id, occurred_at
-         FROM public.superadmin_security_audit_logs_records
-         ${whereClause}
-         ORDER BY occurred_at DESC
-         LIMIT $${queryParams.length - 1} OFFSET $${queryParams.length}`,
-        queryParams,
-      )) as SecurityAuditLogRow[];
-
       const items: SuperadminSecurityAuditLogItemDto[] = rows.map((row) => ({
         id: row.id,
         actorId: row.actor_id,
@@ -102,9 +134,7 @@ export class SuperadminSecurityAuditLogsRepository {
         resourceType: row.resource_type,
         resourceId: row.resource_id,
         occurredAt:
-          row.occurred_at instanceof Date
-            ? row.occurred_at.toISOString()
-            : String(row.occurred_at),
+          row.occurred_at instanceof Date ? row.occurred_at.toISOString() : String(row.occurred_at),
       }));
 
       return {
@@ -120,11 +150,7 @@ export class SuperadminSecurityAuditLogsRepository {
         },
       };
     } catch (err) {
-      if (err instanceof SuperadminSecurityAuditLogsInternalException) throw err;
-      throw new SuperadminSecurityAuditLogsInternalException(
-        'SECURITY.AUDIT_LOGS.QUERY_FAILED',
-        'Failed to query security audit logs from PostgreSQL.',
-      );
+      throw mapAuditLogsPgError(err);
     }
   }
 }

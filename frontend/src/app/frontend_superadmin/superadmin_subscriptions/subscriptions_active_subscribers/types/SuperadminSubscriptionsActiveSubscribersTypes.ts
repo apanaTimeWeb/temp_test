@@ -21,6 +21,5 @@ export interface SuperadminSubscriptionRecord {
   phone?: string;
   email?: string;
   billingContact?: string;
+  renewalDate?: string;
 }
-
-

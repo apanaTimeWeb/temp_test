@@ -1,32 +1,44 @@
 'use client';
+// RESPONSIBILITY: Render notification history table with debounced search, filters, safe CSV export, and resend.
 
 import { ManagerCommunicationNotificationCenterLoadingState } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/ManagerCommunicationNotificationCenterLoadingState';
 import { useNotificationHistoryColumns } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryColumns';
 import { ManagerCommunicationNotificationCenterHistoryInspectModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryInspectModal';
 import { ManagerCommunicationNotificationCenterHistoryToolbar } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryToolbar';
 import ManagerCommunicationNotificationCenterNativeTable from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_table_parts/ManagerCommunicationNotificationCenterNativeTable';
+import { MANAGER_NOTIFICATION_CENTER_LIMITS } from '@/app/frontend_manager/manager_communication/communication_notification_center/constants/ManagerCommunicationNotificationCenterConstants';
+import { useManagerNotificationCenterDebounce } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterDebounce';
 import {
   useManagerNotificationHistoryData,
   useManagerSendNotificationMutation,
-} from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterQueries';
 import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
+import { exportNotificationHistoryCsv } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
 import { AlertCircle, Download, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useMemo, useState } from 'react';
+import type React from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
-  const tManagerUi = useTranslations('manager.manager_notification_center.ui');
-  const { historyRows: historySource, isLoading, isError, error, refetch } = useManagerNotificationHistoryData();
+  const tUi = useTranslations('manager.manager_notification_center.ui');
+  const tErrors = useTranslations('manager.manager_notification_center.errors');
+  const { historyRows: historySource, isLoading, isError, errorKey, refetch } = useManagerNotificationHistoryData();
   const resendMutation = useManagerSendNotificationMutation();
+
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useManagerNotificationCenterDebounce(
+    searchQuery,
+    MANAGER_NOTIFICATION_CENTER_LIMITS.DEBOUNCE_MS,
+  );
   const [channelFilter, setChannelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
-  const [inspectingRow, setInspectingRow] = useState<ManagerCommunicationNotificationCenterNotificationHistoryRow | null>(null);
+  const [inspectingRow, setInspectingRow] =
+    useState<ManagerCommunicationNotificationCenterNotificationHistoryRow | null>(null);
 
   const filteredHistory = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return historySource.filter((h) => {
       const matchChannel = channelFilter === 'all' || h.channel.toLowerCase() === channelFilter.toLowerCase();
       const matchStatus = statusFilter === 'all' || h.status.toLowerCase() === statusFilter.toLowerCase();
@@ -39,34 +51,22 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         h.status.toLowerCase().includes(q);
       return matchChannel && matchStatus && matchType && matchQ;
     });
-  }, [searchQuery, channelFilter, statusFilter, typeFilter, historySource]);
+  }, [debouncedSearch, channelFilter, statusFilter, typeFilter, historySource]);
 
-  const hasActiveFilters = searchQuery.trim() !== '' || channelFilter !== 'all' || statusFilter !== 'all' || typeFilter !== 'all';
+  const hasActiveFilters =
+    searchQuery.trim() !== '' || channelFilter !== 'all' || statusFilter !== 'all' || typeFilter !== 'all';
 
   const handleResetFilters = () => {
     setSearchQuery('');
     setChannelFilter('all');
     setStatusFilter('all');
     setTypeFilter('all');
-    toast.info('Filters reset to default', { id: 'manager-notif-history-reset' });
+    toast.info(tUi('toast_filters_reset'), { id: 'manager-notif-history-reset' });
   };
 
   const handleExportCsv = () => {
-    const escapeCsvCell = (value: unknown): string => {
-      const text = String(value ?? '');
-      const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
-      return `"${safeText.replace(/"/g, '""')}"`;
-    };
-    const headers = ['Recipient', 'Type', 'Channel', 'Date', 'Status'].map(escapeCsvCell).join(',') + '\n';
-    const rows = filteredHistory.map((h) => [h.recipient, h.type, h.channel, h.date, h.status].map(escapeCsvCell).join(',')).join('\n');
-    const blob = new Blob([`\uFEFF${headers}${rows}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `notification_history_${new Date().toISOString().slice(0, 10)}.csv`;
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success('Notification history exported to CSV successfully', { id: 'manager-notif-history-export' });
+    exportNotificationHistoryCsv(filteredHistory);
+    toast.success(tUi('toast_history_exported'), { id: 'manager-notif-history-export' });
   };
 
   const handleResend = useCallback(
@@ -77,16 +77,16 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
           recipient: row.recipient,
           type: row.type,
           channel: row.channel,
-          message: row.message || `${row.type} notification resent to ${row.recipient}`,
+          message: row.message || `${row.type} - ${row.recipient}`,
         });
-        toast.success(`Resent notification to ${row.recipient} via ${row.channel}!`, {
+        toast.success(tUi('toast_notification_resent', { recipient: row.recipient, channel: row.channel }), {
           id: `manager-notif-resend-${row.id}`,
         });
       } catch {
-        // Error toast handled by mutation
+        // Localized error toast handled by mutation onError
       }
     },
-    [resendMutation],
+    [resendMutation, tUi],
   );
 
   const columnDefs = useNotificationHistoryColumns({
@@ -99,32 +99,32 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
   }
 
   return (
-    <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col space-y-4">
+    <div className="h-full flex flex-col space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-text-primary">{tManagerUi('notification_history')}</h2>
-          <p className="text-xs text-text-secondary mt-0.5">{tManagerUi('log_of_all_manual_and_automated_alerts_sent')}</p>
+          <h2 className="text-lg sm:text-xl font-bold text-text-primary">{tUi('notification_history')}</h2>
+          <p className="text-xs text-text-secondary mt-0.5">{tUi('log_of_all_manual_and_automated_alerts_sent')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-            title="Print notification history"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs sm:text-sm"
+            title={tUi('print_history_title')}
           >
-            <Printer size={13} className="text-text-secondary" />
-            <span>Print Report</span>
+            <Printer size={14} className="text-text-secondary" aria-hidden="true" />
+            <span>{tUi('print_report_btn')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-            title="Export Notification History CSV"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs sm:text-sm"
+            title={tUi('export_csv_title')}
           >
-            <Download size={13} className="text-text-secondary" />
-            <span>Export CSV</span>
+            <Download size={14} className="text-text-secondary" aria-hidden="true" />
+            <span>{tUi('export_csv_btn')}</span>
           </button>
         </div>
       </div>
@@ -143,17 +143,20 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
       />
 
       {isError ? (
-        <div className="p-4 rounded-xl border border-danger-border bg-danger-bg/60 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-danger-text">
-            <AlertCircle size={16} />
-            <span>{error instanceof Error ? error.message : 'Unable to load notification history.'}</span>
+        <div
+          role="alert"
+          className="p-4 rounded-xl border border-danger bg-danger-bg flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{tErrors(errorKey ?? 'LOAD_FAILED')}</span>
           </div>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="px-3 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
+            className="inline-flex min-h-11 items-center px-3.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
           >
-            Retry
+            {tErrors('RETRY')}
           </button>
         </div>
       ) : (
@@ -162,7 +165,17 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
             getRowKey={(row) => row.id}
             rows={filteredHistory}
             columns={columnDefs}
-            labels={{ previous: tManagerUi('previous_page'), next: tManagerUi('next_page') }}
+            labels={{
+              previous: tUi('previous_page'),
+              next: tUi('next_page'),
+              rowsPerPage: tUi('rows_per_page'),
+              pageOf: (page, total) => tUi('pagination_page_of', { page, total }),
+              range: (start, end, total) => tUi('pagination_showing', { start, end, total }),
+              sortBy: (label, direction) => tUi('sort_aria', { label, direction }),
+              sortedAsc: tUi('sort_asc'),
+              sortedDesc: tUi('sort_desc'),
+              unsorted: tUi('sort_unsorted'),
+            }}
           />
         </div>
       )}

@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Semantic accessible table listing all roles with single-line horizontal actions and optional server-side pagination.
 import { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import SuperadminUsersRolesPagination from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUsersRolesPagination';
 import { Shield, Copy, Trash2, Edit3, Lock, Users } from 'lucide-react';
 import type { RoleDefinition } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 
@@ -54,24 +54,24 @@ export default function SuperadminRolesListTable({
   const getCategoryBadge = (category: RoleDefinition['roleCategory']) => {
     switch (category) {
       case 'internal_platform':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary border border-primary">Platform Internal</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary-text border border-primary-border">Platform Internal</span>;
       case 'tenant_library':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info border border-info">Tenant / Library</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info-text border border-info-border">Tenant / Library</span>;
       case 'custom_staff':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success border border-success">Custom Staff</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success-text border border-success-border">Custom Staff</span>;
     }
   };
 
   const getScopeBadge = (scope: RoleDefinition['scope']) => {
     switch (scope) {
       case 'platform_wide':
-        return <span className="text-primary font-semibold">Platform-Wide</span>;
+        return <span className="text-primary-text font-semibold">Platform-Wide</span>;
       case 'tenant_all_branches':
-        return <span className="text-primary font-semibold">All Tenant Branches</span>;
+        return <span className="text-primary-text font-semibold">All Tenant Branches</span>;
       case 'single_branch':
-        return <span className="text-success font-semibold">Assigned Branch Desk</span>;
+        return <span className="text-success-text font-semibold">Assigned Branch Desk</span>;
       case 'custom_scope':
-        return <span className="text-warning font-semibold">Custom Defined Scope</span>;
+        return <span className="text-warning-text font-semibold">Custom Defined Scope</span>;
     }
   };
 
@@ -153,7 +153,7 @@ export default function SuperadminRolesListTable({
                             <Lock size={10} /> System
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning-text border border-warning">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning-text border border-warning-border">
                             <Shield size={10} /> Custom
                           </span>
                         )}
@@ -203,7 +203,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Duplicate this role"
                         >
                           <Copy size={12} />
@@ -214,7 +214,7 @@ export default function SuperadminRolesListTable({
                           <button
                             type="button"
                             onClick={() => onDeleteRole(role.id)}
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover motion-safe:transition-all cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover motion-safe:transition-all cursor-pointer shrink-0"
                             title="Delete custom role"
                           >
                             <Trash2 size={12} />
@@ -228,7 +228,7 @@ export default function SuperadminRolesListTable({
             </tbody>
           </table>
         </div>
-        <SuperadminTablePagination
+        <SuperadminUsersRolesPagination
           page={page}
           pageSize={pageSize}
           totalItems={totalItems}

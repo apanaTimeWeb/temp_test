@@ -37,8 +37,8 @@ export function ManagerMembersEnquiriesBulkToolbar({
     >
       {/* Left: Selection Counter & Quick Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success-bg text-success border border-success text-xs font-bold">
-          <CheckSquare size={14} className="text-success" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success-bg text-success-text border border-success text-xs font-bold">
+          <CheckSquare size={14} className="text-success-text" aria-hidden="true" />
           <span>{selectedCount} Leads Selected</span>
         </div>
 
@@ -90,11 +90,11 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('Interested')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-accent hover:bg-accent-subtle text-primary font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-primary hover:bg-primary-subtle text-text-primary font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all interested leads"
             >
               <span className="flex items-center gap-1.5">
-                <Flame size={12} className="text-accent" />
+                <Flame size={12} className="text-primary-text" aria-hidden="true" />
                 Interested ({interestedCount})
               </span>
             </button>
@@ -117,7 +117,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onBulkDelete}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-danger hover:opacity-90 text-on-primary text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
             title="Delete selected leads"
           >
             <Trash2 size={15} />
@@ -127,7 +127,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-success hover:opacity-90 text-on-primary text-xs font-extrabold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+          className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-extrabold shadow-md motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
         >
           <MessageCircle size={16} />
           <span>Launch WhatsApp Queue ({selectedCount})</span>

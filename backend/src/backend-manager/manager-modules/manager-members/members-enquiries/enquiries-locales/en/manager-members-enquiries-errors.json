@@ -1,5 +1,7 @@
 {
-  "errors": {
-    "manager_members_enquiries": {}
-  }
+  "MANAGER.ENQUIRIES.VALIDATION_FAILED": "Enquiry request data is invalid.",
+  "MANAGER.ENQUIRIES.FORBIDDEN": "Cross-branch enquiry access is denied.",
+  "MANAGER.ENQUIRIES.NOT_FOUND": "Enquiry or branch was not found.",
+  "MANAGER.ENQUIRIES.DATABASE_UNAVAILABLE": "Enquiries database connection is unavailable.",
+  "MANAGER.ENQUIRIES.TRANSACTION_FAILED": "Could not complete the enquiry operation."
 }

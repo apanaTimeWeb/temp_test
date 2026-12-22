@@ -67,14 +67,14 @@ export function SuperadminUsageOverviewDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="usage-detail-modal-title"
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border border-border bg-card text-text-primary shadow-card overflow-hidden motion-safe:animate-in zoom-in-95 motion-safe:duration-200"
+        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog overflow-hidden motion-safe:animate-in zoom-in-95 motion-safe:duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Fixed Modal Header (First Content - Always Visible) ── */}
@@ -232,7 +232,7 @@ export function SuperadminUsageOverviewDetailDrawer({
         <div className="shrink-0 p-4 sm:p-5 border-t border-border bg-surface flex items-center justify-between gap-3 shadow-lg z-10">
           <Link
             href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.quotaRequests}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-95"
           >
             Review Quota Requests <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
@@ -240,7 +240,7 @@ export function SuperadminUsageOverviewDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold rounded-xl bg-primary-subtle hover:bg-surface-hover border border-primary-border text-primary-text motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="px-5 py-2 text-xs font-bold rounded-xl bg-primary-subtle hover:bg-surface-hover border border-primary-border text-primary-text motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
           >
             Close
           </button>

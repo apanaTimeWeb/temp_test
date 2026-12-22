@@ -1,8 +1,10 @@
 'use client';
 
+import { importManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
 import { ManagerFinanceRenewalsLoadingState } from '@/app/frontend_manager/manager_finance/finance_renewals/components/ManagerFinanceRenewalsLoadingState';
 import ManagerFinanceRenewalsNativeTable from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_table_parts/ManagerFinanceRenewalsNativeTable';
 import ManagerFinanceRenewalsAlertBanner from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsAlertBanner';
+import { ManagerFinanceRenewalsBulkNotifyModal } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkNotifyModal';
 import { ManagerFinanceRenewalsBulkWhatsAppModal } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
 import ManagerFinanceRenewalsFilterBar from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsFilterBar';
 import ManagerFinanceRenewalsHeader from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsHeader';
@@ -17,7 +19,7 @@ import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/fr
 import { exportManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
 import { CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 const URL_FILTERS = { filter: { defaultValue: 'expiring_7', allowedValues: ['expired', 'expiring_7', 'expiring_15'] } } as const;
 
@@ -31,7 +33,9 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [bulkWhatsAppScope, setBulkWhatsAppScope] = useState<typeof renewalsList>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [bulkNotifyChannel, setBulkNotifyChannel] = useState<'SMS' | 'EMAIL' | null>(null);
+  const [searchQuery, setSearchQuery] = useState(_routeQuery.name ?? _routeQuery.smartId ?? '');
+  const [linkedFineId, setLinkedFineId] = useState<string | undefined>(_routeQuery.fineId);
   const [shiftFilter, setShiftFilter] = useState('all');
   const [planFilter, setPlanFilter] = useState('all');
   const [dueFilter, setDueFilter] = useState('all');
@@ -79,16 +83,16 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     });
   }, [visible, searchQuery, shiftFilter, planFilter, dueFilter]);
 
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() !== '' ||
-    shiftFilter !== 'all' ||
-    planFilter !== 'all' ||
-    dueFilter !== 'all' ||
-    filter !== 'expiring_7'
-  );
+  const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || planFilter !== 'all' || dueFilter !== 'all' || filter !== 'expiring_7');
 
-  const translateShift = (v: string) => v === 'Morning' ? tManagerUi('morning') : v === 'Evening' ? tManagerUi('evening') : v === 'Full Day' ? tManagerUi('full_day') : v;
-  const translatePlanTier = (v: string) => v === 'Basic' ? tManagerUi('basic_tier') : v === 'Premium' ? tManagerUi('premium_tier') : v === 'Elite' ? tManagerUi('elite_tier') : v;
+  const translateShift = useCallback(
+    (v: string) => (v === 'Morning' ? tManagerUi('morning') : v === 'Evening' ? tManagerUi('evening') : v === 'Full Day' ? tManagerUi('full_day') : v),
+    [tManagerUi],
+  );
+  const translatePlanTier = useCallback(
+    (v: string) => (v === 'Basic' ? tManagerUi('basic_tier') : v === 'Premium' ? tManagerUi('premium_tier') : v === 'Elite' ? tManagerUi('elite_tier') : v),
+    [tManagerUi],
+  );
 
   const handleExportCsv = () => {
     exportManagerRenewalsCsv(visible, filter);
@@ -109,42 +113,49 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   };
 
   const { handleAutoReleaseSeats, handleReleaseSingleSeat, handleRenewStudent, handleRemindStudent } = useManagerFinanceRenewalsActions({
-    renewalsList,
-    setRenewalsList,
-    pastGraceList,
-    confirm,
-    setFeedbackMsg,
-    refreshRenewals,
-    tManagerUi,
+    renewalsList, setRenewalsList, pastGraceList, confirm, setFeedbackMsg, refreshRenewals, tManagerUi,
+    linkedFineId, onFineSettled: () => setLinkedFineId(undefined),
   });
 
   const handleImportClick = () => {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setFeedbackMsg(`Imported file "${file.name}" successfully with ${visible.length} renewals records.`);
-      e.target.value = '';
+    e.target.value = '';
+    if (!file) return;
+    const lowerName = file.name.toLowerCase();
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lowerName);
+    if (!lowerName.endsWith('.csv') || hasDangerousDoubleExt) {
+      setFeedbackMsg('Only safe .csv files are allowed for renewal imports.');
+      return;
     }
+    if (file.size === 0) {
+      setFeedbackMsg('Selected CSV file is empty (0 bytes).');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setFeedbackMsg('CSV file exceeds maximum size of 2 MB.');
+      return;
+    }
+    const res = await importManagerRenewalsCsv(file);
+    if (!res.success) {
+      setFeedbackMsg(res.message || 'Bulk CSV renewal import failed.');
+      return;
+    }
+    await refetch();
+    setFeedbackMsg(
+      `CSV import complete: ${res.data.renewedCount} renewed, ${res.data.skippedCount} skipped out of ${res.data.processedCount} rows.`,
+    );
   };
 
   const handleEmailAll = () => {
-    setFeedbackMsg(`Email renewal reminders dispatched to all ${searchedRenewals.length} displayed students.`);
+    setBulkNotifyChannel('EMAIL');
   };
 
-  const handleRemindAll = async () => {
-    const ok = await confirm(
-      `Dispatch Server SMS to ${searchedRenewals.length} members? Note: Bulk SMS consumes paid Server API credits. We recommend Bulk WhatsApp (Free) to avoid third-party API costs.`,
-      'Use Free WhatsApp Instead',
-      'Proceed with Server SMS'
-    );
-    if (!ok) {
-      handleWhatsAppAll();
-      return;
-    }
-    setFeedbackMsg(`SMS renewal alerts dispatched to ${searchedRenewals.length} members via Server API.`);
+  const handleRemindAll = () => {
+    setBulkNotifyChannel('SMS');
   };
 
   const colDefs = useMemo(
@@ -159,7 +170,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         onRemindStudent: handleRemindStudent,
         onReleaseSeat: handleReleaseSingleSeat,
       }),
-    [tManagerUi, formatDate, formatCurrency]
+    [tManagerUi, translateShift, translatePlanTier, formatDate, formatCurrency, handleRenewStudent, handleRemindStudent, handleReleaseSingleSeat]
   );
 
   if (isLoading && renewalsList.length === 0) {
@@ -184,14 +195,14 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
       />
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+            className="min-h-11 px-3 py-1 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer"
           >
-            Retry
+            {tManagerUi('retry_label')}
           </button>
         </div>
       )}
@@ -215,13 +226,19 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         onAutoReleaseSeats={handleAutoReleaseSeats}
       />
 
+      {linkedFineId && (
+        <div role="status" className="p-3 bg-primary-subtle border border-border-focus text-primary-text rounded-lg text-sm flex items-center justify-between gap-2">
+          <span>Linked fine <span className="font-mono font-semibold">{linkedFineId}</span> will be settled automatically when you renew this member.</span>
+          <button type="button" onClick={() => setLinkedFineId(undefined)} className="min-h-11 px-3 py-1 rounded border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer">Clear</button>
+        </div>
+      )}
       {feedbackMsg && (
-        <div role="status" aria-live="polite" className="p-3 bg-success-bg border border-border text-success rounded-lg text-sm flex items-center justify-between">
+        <div role="status" aria-live="polite" className="p-3 bg-success-bg border border-border text-success-text rounded-lg text-sm flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle size={16} />
+            <CheckCircle size={16} aria-hidden="true" />
             <span>{feedbackMsg}</span>
           </div>
-          <button type="button" onClick={() => setFeedbackMsg(null)} className="text-xs font-semibold hover:underline cursor-pointer">Dismiss</button>
+          <button type="button" onClick={() => setFeedbackMsg(null)} className="min-h-11 px-2 text-xs font-semibold hover:underline cursor-pointer">{tManagerUi('dismiss_label')}</button>
         </div>
       )}
 
@@ -266,6 +283,19 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         renewals={bulkWhatsAppScope.length > 0 ? bulkWhatsAppScope : searchedRenewals}
         onComplete={() => setIsBulkWhatsAppOpen(false)}
       />
+
+      {bulkNotifyChannel && (
+        <ManagerFinanceRenewalsBulkNotifyModal
+          isOpen={Boolean(bulkNotifyChannel)}
+          channel={bulkNotifyChannel}
+          renewals={searchedRenewals}
+          onClose={() => setBulkNotifyChannel(null)}
+          onDispatched={(res) => {
+            const modeLabel = res.deliveryMode === 'provider_configured_queued' ? 'provider queued' : 'outbox queued (configure SMTP/SMS gateway env to deliver externally)';
+            setFeedbackMsg(`${res.channel} dispatch: ${res.queuedCount} queued, ${res.skippedCount} skipped — ${modeLabel}.`);
+          }}
+        />
+      )}
     </div>
     </>
   );

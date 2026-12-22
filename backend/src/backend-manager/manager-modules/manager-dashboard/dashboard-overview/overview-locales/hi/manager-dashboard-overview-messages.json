@@ -1,5 +1,7 @@
 {
   "messages": {
-    "manager_dashboard_overview": {}
+    "manager_dashboard_overview": {
+      "LOADED": "Dashboard overview safaltapoorvak load hua."
+    }
   }
 }

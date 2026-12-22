@@ -78,7 +78,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
               <div className={`p-2.5 rounded-xl border motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card ${iconCls}`}>
                 <Icon size={18} aria-hidden="true" />
               </div>
-              <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${chipCls}`}>
+              <span className={`text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${chipCls}`}>
                 {chip}
               </span>
             </div>

@@ -1,3 +1,18 @@
 {
-  "structure_not_implemented": "यह सुविधा अभी लागू नहीं की गई है।"
+  "USERS.SECURITY_ACCOUNTS.FORBIDDEN": "Security account governance tak access ki anumati nahi hai.",
+  "USERS.SECURITY_ACCOUNTS.ROLE_MISSING": "Authenticated actor ka role missing hai.",
+  "USERS.SECURITY_ACCOUNTS.NOT_FOUND": "Target user account nahi mila.",
+  "USERS.SECURITY_ACCOUNTS.VALIDATION_FAILED": "Security account payload validation fail ho gaya.",
+  "USERS.SECURITY_ACCOUNTS.CANNOT_SELF_LOCK": "Aap apna khud ka account lock nahi kar sakte.",
+  "USERS.SECURITY_ACCOUNTS.CANNOT_SELF_ELEVATE": "Aap khud ko temporary elevation nahi de sakte.",
+  "USERS.SECURITY_ACCOUNTS.INVALID_INPUT_FORMAT": "Input ka format sahi nahi hai.",
+  "USERS.SECURITY_ACCOUNTS.INVALID_REFERENCE": "Reference kiya gaya record maujood nahi hai.",
+  "USERS.SECURITY_ACCOUNTS.CONFLICT": "Security account operation current state se conflict kar raha hai.",
+  "USERS.SECURITY_ACCOUNTS.DATASOURCE_UNAVAILABLE": "Database connection abhi available nahi hai.",
+  "USERS.SECURITY_ACCOUNTS.QUERY_FAILED": "Security account query chalane mein galti hui.",
+  "USERS.SECURITY_ACCOUNTS.PASSWORD_RESET_FAILED": "Password reset trigger karne mein galti hui.",
+  "USERS.SECURITY_ACCOUNTS.MFA_RESET_FAILED": "MFA enrollment reset karne mein galti hui.",
+  "USERS.SECURITY_ACCOUNTS.SESSION_REVOKE_FAILED": "User session revoke karne mein galti hui.",
+  "USERS.SECURITY_ACCOUNTS.SESSION_REVOKE_ALL_FAILED": "Sabhi user sessions revoke karne mein galti hui.",
+  "USERS.SECURITY_ACCOUNTS.INTERNAL_ERROR": "Security accounts mein unexpected internal error aaya."
 }

@@ -1,5 +1,12 @@
 {
   "messages": {
-    "manager_finance_subscriptions": {}
+    "manager_finance_subscriptions": {
+      "MANAGER.SUBSCRIPTIONS.LISTED": "Subscriptions safaltapoorvak load ho gaye.",
+      "MANAGER.SUBSCRIPTIONS.EXPORTED": "Subscriptions CSV safaltapoorvak export ho gayi.",
+      "MANAGER.SUBSCRIPTIONS.LOADED": "Subscription ki jankari load ho gayi.",
+      "MANAGER.SUBSCRIPTIONS.CANCELLED": "Subscription safaltapoorvak cancel ho gaya.",
+      "MANAGER.SUBSCRIPTIONS.RENEWED": "Subscription safaltapoorvak renew ho gaya.",
+      "MANAGER.SUBSCRIPTIONS.UPGRADED": "Subscription safaltapoorvak upgrade ho gaya."
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { ADMIN_SUPPORT_TICKET_CATEGORIES,ADMIN_SUPPORT_TICKET_PRIORITIES } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
+import { ADMIN_SUPPORT_TICKET_CATEGORIES, ADMIN_SUPPORT_TICKET_PRIORITIES } from '@/app/frontend_admin/admin_settings/settings_support/constants/admin_settings_support.constants';
 import { z } from 'zod';
 
 export const AdminSupportTicketSchema = z.object({

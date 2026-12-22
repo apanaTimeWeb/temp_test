@@ -2,22 +2,30 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (accounting-daily-settlement, accounting-expenses) from accounting-seat-gap-report.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: accounting-seat-gap-report can no longer be compiled/repaired in isolation and a change in a sibling silently alters accounting-seat-gap-report behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, or `@Module` from sibling sub-modules (`accounting-daily-settlement`, `accounting-expenses`).**
+   Consequence: Breaks autonomous sub-module isolation and ZIP portability.
+   Rule: `0A.2` items 4 & 7, Gate 3.
 
-2. **Never create `manager-accounting/common/`, `manager-accounting/shared/` or loose business files at the manager-accounting root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never toggle an `OCCUPIED` or `EXPIRING` seat directly to `FREE` or `MAINTENANCE`.**
+   Consequence: Corrupts active member seat allocation and causes double-booking.
+   Rule: `41`, `24`.
 
-3. **Never call ManagerAccountingSeatGapReportRepository (tables admin_shifts, admin_members) from controllers such as ManagerAccountingSeatGapReportQueryController; only services of accounting-seat-gap-report may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never omit `m.branch_id = sh.branch_id` when joining `admin_members` onto `admin_shifts`.**
+   Consequence: Cross-branch member occupancy bleed distorts revenue gap calculations.
+   Rule: `0G`, `16`.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside accounting-seat-gap-report's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never pass uncast status parameters against PostgreSQL `admin_seats_status_enum` or ignore JWT `branchId` on `PATCH /:id/status`.**
+   Consequence: Runtime PG enum crash or cross-branch shift/seat sabotage.
+   Rule: `0G`, `95`.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never compute monetary revenue with floating-point `Number` arithmetic.**
+   Consequence: Precision drift on large `BIGINT` minor-unit totals.
+   Rule: `73`, `109`.
+
+6. **Never create competing ORM entities or DDL migrations for `admin_shifts`, `admin_seats`, `admin_members`, or `admin_enquiries` inside `backend-manager`.**
+   Consequence: Violates single authoritative table ownership.
+   Rule: `39A`.
+
+7. **Never expose raw lead `phone` numbers inside `?format=rag` projections or skip `audit_logs`/`outbox_events` on mutations.**
+   Consequence: PII leakage to LLM context and broken audit traceability.
+   Rule: `30`, `35`, `117`.

@@ -4,7 +4,7 @@ import type { SuperadminAuditLogsExportRow } from '@/app/frontend_superadmin/sup
 
 function escapeCell(value: string): string {
   // Prevent spreadsheet formula execution for any user-controlled-looking text.
-  const safe = /^[\s]*[=+@\-]/.test(value) ? `'${value}` : value;
+  const safe = /^[\s]*[=+@\-]|^[\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 

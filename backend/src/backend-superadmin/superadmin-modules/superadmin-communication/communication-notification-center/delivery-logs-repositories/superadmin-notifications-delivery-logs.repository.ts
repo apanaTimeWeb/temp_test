@@ -83,7 +83,7 @@ export class SuperadminNotificationsDeliveryLogsRepository {
         `SELECT id, channel, recipient, status, sent_at
          FROM public.superadmin_notifications_delivery_logs_records
          ${whereClause}
-         ORDER BY sent_at DESC
+         ORDER BY sent_at DESC, id DESC
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, limit, offset],
       )) as DeliveryLogRow[];

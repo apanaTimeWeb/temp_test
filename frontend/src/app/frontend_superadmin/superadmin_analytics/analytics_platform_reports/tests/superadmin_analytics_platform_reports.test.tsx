@@ -5,6 +5,8 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import enMessages from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/locales/superadmin_analytics_platform_reports_en.json';
 import { SuperadminAnalyticsPlatformReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsMain';
 import { SuperadminAnalyticsPlatformReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsKpiGrid';
 import { SuperadminAnalyticsPlatformReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsFilterBar';
@@ -30,7 +32,11 @@ describe('SuperadminAnalyticsPlatformReports', () => {
       churnRate: 0.96,
     };
 
-    render(<SuperadminAnalyticsPlatformReportsKpiGrid kpis={kpis} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsPlatformReportsKpiGrid kpis={kpis} />
+      </NextIntlClientProvider>
+    );
     expect(screen.getByText('Total Libraries')).toBeDefined();
     expect(screen.getByText('Total Branches')).toBeDefined();
     expect(screen.getByText('Active Accounts')).toBeDefined();
@@ -45,9 +51,11 @@ describe('SuperadminAnalyticsPlatformReports', () => {
     });
 
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminAnalyticsPlatformReportsMain />
-      </QueryClientProvider>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminAnalyticsPlatformReportsMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>
     );
 
     expect(screen.getByText('Platform Reports & Growth Metrics')).toBeDefined();
@@ -56,13 +64,15 @@ describe('SuperadminAnalyticsPlatformReports', () => {
 
   it('does not inject hardcoded mock plans before filterOptions load', () => {
     render(
-      <SuperadminAnalyticsPlatformReportsFilterBar
-        filters={DEFAULT_PLATFORM_REPORTS_FILTERS}
-        searchInput=""
-        onSearchChange={() => {}}
-        onFilterChange={() => {}}
-        onResetFilters={() => {}}
-      />
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsPlatformReportsFilterBar
+          filters={DEFAULT_PLATFORM_REPORTS_FILTERS}
+          searchInput=""
+          onSearchChange={() => {}}
+          onFilterChange={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>
     );
     expect(screen.queryByText('Starter Plan')).toBeNull();
     expect(screen.queryByText('Enterprise Elite')).toBeNull();
@@ -74,9 +84,11 @@ describe('SuperadminAnalyticsPlatformReports', () => {
     });
 
     render(
-      <QueryClientProvider client={queryClient}>
-        <SuperadminAnalyticsPlatformReportsMain />
-      </QueryClientProvider>
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <SuperadminAnalyticsPlatformReportsMain />
+        </QueryClientProvider>
+      </NextIntlClientProvider>
     );
 
     const searchInput = screen.getByLabelText('Search platform records') as HTMLInputElement;

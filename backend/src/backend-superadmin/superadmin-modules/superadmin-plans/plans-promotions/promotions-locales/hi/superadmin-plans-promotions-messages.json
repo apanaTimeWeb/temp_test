@@ -1,1 +1,9 @@
-{}
+{
+  "messages": {
+    "listSuccess": "Promotion campaigns safaltapoorvak prapt hue.",
+    "detailSuccess": "Promotion campaign safaltapoorvak prapt hua.",
+    "createSuccess": "Promotion campaign safaltapoorvak ban gaya.",
+    "updateSuccess": "Promotion campaign safaltapoorvak update ho gaya.",
+    "emptyCatalog": "Current filter se koi promotion match nahi hua."
+  }
+}

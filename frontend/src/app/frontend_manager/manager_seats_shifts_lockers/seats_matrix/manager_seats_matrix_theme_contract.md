@@ -58,6 +58,7 @@ Use `WEB_FRONTEND_UI_UX_DESIGN.md` as the visual source of truth and `WEB_FRONTE
 - CSS file location: checked by the source inventory.
 - Token names: listed from CSS `var()` references only; names are not asserted as valid unless defined in the supplied design system/host tokens.
 - Visual/runtime compliance: `DEFERRED_TO_HOST_RUNTIME`.
+- Static CSS migration (2026-12-19): Tailwind v4 `theme(--...)` and `color-mix()` rules converted to Tailwind v3 CSS custom properties (`var(--color-*)`), modal/overlay/header elevation aligned (`z-30` modals/sidebar, `z-20` header, `z-10` sticky footer), `backdrop-blur-xs` → `backdrop-blur-sm`, `bg-overlay-backdrop` → `bg-page/80`, undefined tokens (`border-success-border`, `border-danger-border`, `border-warning-border`, `shadow-xs`, `text-micro`) replaced with host-defined tokens.
 
 
 ## Autonomous Submodule Boundary

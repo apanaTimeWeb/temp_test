@@ -5,9 +5,11 @@ export const SUPERADMIN_USAGE_OVERVIEW_ROUTES = {
   /** Root usage overview page */
   root: '/superadmin/superadmin_usage/usage_overview' as const,
   /** Deep link with library pre-selected */
-  libraryDetail: (libraryId: string) => `/superadmin/superadmin_usage/usage_overview?libraryId=${libraryId}` as const,
+  libraryDetail: (libraryId: string) =>
+    `/superadmin/superadmin_usage/usage_overview?libraryId=${encodeURIComponent(libraryId)}` as const,
   /** Filtered by resource category */
-  byCategory: (category: string) => `/superadmin/superadmin_usage/usage_overview?category=${category}` as const,
+  byCategory: (category: string) =>
+    `/superadmin/superadmin_usage/usage_overview?category=${encodeURIComponent(category)}` as const,
   /** Navigate to Quota Upgrade Requests */
   quotaRequests: '/superadmin/superadmin_usage/usage_quota_requests' as const,
 } as const;

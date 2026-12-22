@@ -1,326 +1,192 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager member subscriptions (manager_member_subscriptions).
-// FLOW: ManagerFinanceSubscriptionsService -> ManagerFinanceSubscriptionsRepository -> PostgreSQL (manager_member_subscriptions, admin_members, admin_membership_plans, admin_shifts)
-
-import { randomUUID } from 'node:crypto';
+// RESPONSIBILITY: Transactional SQL writes for subscription cancel, renew, and upgrade with live PG enums & audit.
+// FLOW: ManagerFinanceSubscriptionsService -> ManagerFinanceSubscriptionsRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerFinanceSubscriptionsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
+import { MANAGER_SUBSCRIPTIONS_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
+import {
+  ManagerFinanceSubscriptionsConflictException,
+  ManagerFinanceSubscriptionsForbiddenException,
+  ManagerFinanceSubscriptionsNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
+import { addCalendarMonthsUtc } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions.mapper.js';
+import {
+  insertSubscriptionPayment,
+  recordSubscriptionAuditAndOutbox,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-audit.helper.js';
+import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
 import type {
-  ManagerFinanceSubscriptionsQueryDto,
-  RenewManagerSubscriptionDto,
-  UpgradeManagerSubscriptionDto,
-} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+  ManagerSubscriptionActorContext,
+  ManagerSubscriptionCancelInput,
+  ManagerSubscriptionLockedRow,
+  ManagerSubscriptionRenewInput,
+  ManagerSubscriptionUpgradeInput,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
-/**
- * [Scope: TENANT_DB] manager-finance-subscriptions.repository implementation.
- */
 @Injectable()
 export class ManagerFinanceSubscriptionsRepository {
-  private buildWhere(
-    libraryId: string,
-    query: ManagerFinanceSubscriptionsQueryDto,
-  ): { where: string; params: unknown[] } {
-    const params: unknown[] = [libraryId];
-    let where = `sub.library_id = $1::uuid AND sub.deleted_at IS NULL`;
-    if (query.branchId) {
-      params.push(query.branchId);
-      where += ` AND sub.branch_id = $${params.length}::uuid`;
-    }
-    if (query.memberId) {
-      params.push(query.memberId);
-      where += ` AND sub.member_id = $${params.length}::uuid`;
-    }
-    if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      where += ` AND sub.status = $${params.length}`;
-    }
-    if (query.search?.trim()) {
-      params.push(`%${query.search.trim()}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(p.name, '') ILIKE $${params.length})`;
-    }
-    return { where, params };
-  }
+  constructor(private readonly readRepo: ManagerFinanceSubscriptionsReadRepository) {}
 
-  async listSubscriptions(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerFinanceSubscriptionsQueryDto,
-  ): Promise<{ items: ManagerFinanceSubscriptionDomain[]; total: number; page: number; limit: number }> {
-    const { where, params } = this.buildWhere(libraryId, query);
-    const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
-    const offset = (page - 1) * limit;
-
-    const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total
-         FROM public.manager_member_subscriptions sub
-         JOIN public.admin_members m
-           ON m.id = sub.member_id
-          AND m.library_id = sub.library_id
-          AND m.deleted_at IS NULL
-        WHERE ${where}`,
-      params,
-    )) as Array<{ total: number }>;
-
-    const rows = (await manager.query(
-      `SELECT
-        sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName",
-        sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
-        COALESCE(sh.name, 'Full Day') AS "shiftName",
-        sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
-        sub.base_amount_minor::int AS "baseAmountMinor",
-        sub.discount_minor::int AS "discountMinor",
-        sub.total_amount_minor::int AS "totalAmountMinor",
-        sub.paid_amount_minor::int AS "paidAmountMinor",
-        sub.due_amount_minor::int AS "dueAmountMinor",
-        sub.currency, sub.status
-       FROM public.manager_member_subscriptions sub
-       JOIN public.admin_members m ON m.id = sub.member_id AND m.library_id = sub.library_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_membership_plans p ON p.id = sub.plan_id AND p.library_id = sub.library_id AND p.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = sub.shift_id AND sh.library_id = sub.library_id AND sh.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY sub.start_date DESC, sub.created_at DESC
-      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, limit, offset],
-    )) as ManagerFinanceSubscriptionDomain[];
-
-    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
-  }
-
-  async listSubscriptionsForExport(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerFinanceSubscriptionsQueryDto,
-  ): Promise<ManagerFinanceSubscriptionDomain[]> {
-    const { where, params } = this.buildWhere(libraryId, query);
-    return (await manager.query(
-      `SELECT
-        sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName",
-        sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
-        COALESCE(sh.name, 'Full Day') AS "shiftName",
-        sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
-        sub.base_amount_minor::int AS "baseAmountMinor",
-        sub.discount_minor::int AS "discountMinor",
-        sub.total_amount_minor::int AS "totalAmountMinor",
-        sub.paid_amount_minor::int AS "paidAmountMinor",
-        sub.due_amount_minor::int AS "dueAmountMinor",
-        sub.currency, sub.status
-       FROM public.manager_member_subscriptions sub
-       JOIN public.admin_members m ON m.id = sub.member_id AND m.library_id = sub.library_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_membership_plans p ON p.id = sub.plan_id AND p.library_id = sub.library_id AND p.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = sub.shift_id AND sh.library_id = sub.library_id AND sh.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY sub.start_date DESC, sub.created_at DESC
-      LIMIT 5000`,
-      params,
-    )) as ManagerFinanceSubscriptionDomain[];
-  }
-
-  async getSubscriptionById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-  ): Promise<ManagerFinanceSubscriptionDomain> {
-    const rows = (await manager.query(
-      `SELECT
-        sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
-        m.member_code AS "smartId", m.name AS "studentName",
-        sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
-        COALESCE(sh.name, 'Full Day') AS "shiftName",
-        sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
-        sub.base_amount_minor::int AS "baseAmountMinor",
-        sub.discount_minor::int AS "discountMinor",
-        sub.total_amount_minor::int AS "totalAmountMinor",
-        sub.paid_amount_minor::int AS "paidAmountMinor",
-        sub.due_amount_minor::int AS "dueAmountMinor",
-        sub.currency, sub.status
-       FROM public.manager_member_subscriptions sub
-       JOIN public.admin_members m ON m.id = sub.member_id AND m.library_id = sub.library_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_membership_plans p ON p.id = sub.plan_id AND p.library_id = sub.library_id AND p.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = sub.shift_id AND sh.library_id = sub.library_id AND sh.deleted_at IS NULL
-      WHERE sub.library_id = $1::uuid AND sub.id = $2::uuid AND sub.deleted_at IS NULL`,
-      [libraryId, id],
-    )) as ManagerFinanceSubscriptionDomain[];
-
-    if (!rows[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
-    return rows[0];
-  }
-
+  /** Cancels a subscription atomically with conflict check, reason audit, and registered event. */
   async cancelSubscription(
     manager: EntityManager,
     libraryId: string,
     id: string,
+    input: ManagerSubscriptionCancelInput,
+    actor: ManagerSubscriptionActorContext,
   ): Promise<ManagerFinanceSubscriptionDomain> {
-    const existing = (await manager.query(
-      `SELECT id
-         FROM public.manager_member_subscriptions
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id],
-    )) as Array<{ id: string }>;
-
-    if (!existing[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
-
+    const sub = await this.lockSubscription(manager, libraryId, id, actor);
+    if (sub.status === 'CANCELLED') {
+      throw new ManagerFinanceSubscriptionsConflictException('Subscription is already CANCELLED');
+    }
+    // Live PG manager_member_subscriptions has no revision column (see ADR-001).
     await manager.query(
       `UPDATE public.manager_member_subscriptions
-          SET status = 'CANCELLED', updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id],
+          SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+      [libraryId, sub.branch_id, id],
     );
-
-    return this.getSubscriptionById(manager, libraryId, id);
+    await recordSubscriptionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: id, operation: 'FINANCE_SUBSCRIPTION_CANCELLED',
+      detail: `Subscription cancelled: ${input.reason}`,
+      oldValue: { status: sub.status }, newValue: { status: 'CANCELLED', reason: input.reason },
+      outboxEvents: [{ eventType: MANAGER_SUBSCRIPTIONS_EVENTS.CANCELLED, aggregateId: id, payload: { memberId: sub.member_id, branchId: sub.branch_id, reason: input.reason } }],
+    });
+    return this.readRepo.getSubscriptionById(manager, libraryId, id, actor);
   }
 
+  /** Renews a subscription atomically with BigInt math, safe UTC months, member revision+1, and payment receipt. */
   async renewSubscription(
     manager: EntityManager,
     libraryId: string,
     id: string,
-    dto: RenewManagerSubscriptionDto,
+    input: ManagerSubscriptionRenewInput,
+    actor: ManagerSubscriptionActorContext,
   ): Promise<ManagerFinanceSubscriptionDomain> {
-    const existing = (await manager.query(
-      `SELECT id, branch_id, member_id, end_date::text, currency
-         FROM public.manager_member_subscriptions
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id],
-    )) as Array<{ id: string; branch_id: string; member_id: string; end_date: string; currency: string }>;
-
-    const sub = existing[0];
-    if (!sub) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
-
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const newStart = sub.end_date > todayStr ? sub.end_date : todayStr;
-    const endDt = new Date(newStart);
-    endDt.setUTCMonth(endDt.getUTCMonth() + dto.months);
-    const newEnd = endDt.toISOString().slice(0, 10);
-
-    const discountMinor = dto.discountMinor ?? 0;
-    const totalMinor = dto.amountPaidMinor;
-    const baseMinor = totalMinor + discountMinor;
-    const receiptNumber = `RCP-SUB-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const sub = await this.lockSubscription(manager, libraryId, id, actor);
+    if (sub.status === 'CANCELLED') {
+      throw new ManagerFinanceSubscriptionsConflictException('Cannot renew a CANCELLED subscription');
+    }
+    const newStart = sub.end_date > input.businessDate ? sub.end_date : input.businessDate;
+    const newEnd = addCalendarMonthsUtc(newStart, input.months);
+    const discountBig = BigInt(input.discountMinor);
+    const totalBig = BigInt(input.amountPaidMinor);
+    const baseBig = totalBig + discountBig;
+    const currency = sub.currency || 'INR';
 
     await manager.query(
       `UPDATE public.manager_member_subscriptions
-          SET start_date = $3::date,
-              end_date = $4::date,
-              base_amount_minor = $5::bigint,
-              discount_minor = $6::bigint,
-              total_amount_minor = $7::bigint,
-              paid_amount_minor = $7::bigint,
-              due_amount_minor = 0,
-              status = 'ACTIVE',
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id, newStart, newEnd, baseMinor, discountMinor, totalMinor],
+          SET start_date = $3::date, end_date = $4::date,
+              base_amount_minor = $5::bigint, discount_minor = $6::bigint,
+              total_amount_minor = $7::bigint, paid_amount_minor = $7::bigint, due_amount_minor = 0,
+              status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $8::uuid AND deleted_at IS NULL`,
+      [libraryId, sub.branch_id, newStart, newEnd, baseBig.toString(), discountBig.toString(), totalBig.toString(), id],
     );
-
     await manager.query(
       `UPDATE public.admin_members
-          SET status = 'ACTIVE',
-              fee_status = 'PAID',
-              expiry_date = $3::date,
-              total_paid_minor = COALESCE(total_paid_minor, 0) + $4::bigint,
-              due_fee_minor = 0,
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, sub.member_id, newEnd, totalMinor],
+          SET status = 'ACTIVE'::public.admin_members_status_enum, fee_status = 'PAID'::public.admin_members_fee_status_enum,
+              expiry_date = $3::date, total_paid_minor = COALESCE(total_paid_minor, 0) + $4::bigint,
+              due_fee_minor = 0, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $5::uuid AND deleted_at IS NULL`,
+      [libraryId, sub.branch_id, newEnd, totalBig.toString(), sub.member_id],
     );
-
-    await manager.query(
-      `INSERT INTO public.admin_payments (
-        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-        late_fee_minor, currency, mode, txn_id, status, remark
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, $9, $10, 'PAID', $11)`,
-      [
-        randomUUID(),
-        libraryId,
-        sub.branch_id,
-        receiptNumber,
-        sub.member_id,
-        todayStr,
-        totalMinor,
-        sub.currency || 'INR',
-        dto.paymentMode.trim().toUpperCase(),
-        dto.referenceNo?.trim() || null,
-        `Subscription renewed (${dto.months} month(s))`,
+    const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
+      libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-SUB',
+      businessDate: input.businessDate, amountMinorText: totalBig.toString(), currency,
+      mode: input.paymentMode, referenceNo: input.referenceNo, receivedBy: actor.actorId?.trim() || 'Manager',
+      remark: `Subscription renewed (${input.months} month(s))`,
+    });
+    await recordSubscriptionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: id, operation: 'FINANCE_SUBSCRIPTION_RENEWED',
+      detail: `Subscription renewed ${input.months}m (${receiptNumber})`,
+      oldValue: { status: sub.status, endDate: sub.end_date },
+      newValue: { status: 'ACTIVE', startDate: newStart, endDate: newEnd, amountPaidMinor: input.amountPaidMinor, receiptNumber },
+      outboxEvents: [
+        { eventType: MANAGER_SUBSCRIPTIONS_EVENTS.RENEWED, aggregateId: id, payload: { memberId: sub.member_id, branchId: sub.branch_id, months: input.months, endDate: newEnd } },
+        { eventType: MANAGER_SUBSCRIPTIONS_EVENTS.PAYMENT_CREATED, aggregateId: paymentId, payload: { memberId: sub.member_id, branchId: sub.branch_id, amountMinor: input.amountPaidMinor, mode: input.paymentMode, receiptNumber, currency } },
       ],
-    );
-
-    return this.getSubscriptionById(manager, libraryId, id);
+    });
+    return this.readRepo.getSubscriptionById(manager, libraryId, id, actor);
   }
 
+  /** Upgrades plan/shift atomically with branch-scoped shift lookup, member revision+1, and optional payment. */
   async upgradeSubscription(
     manager: EntityManager,
     libraryId: string,
     id: string,
-    dto: UpgradeManagerSubscriptionDto,
+    input: ManagerSubscriptionUpgradeInput,
+    actor: ManagerSubscriptionActorContext,
   ): Promise<ManagerFinanceSubscriptionDomain> {
-    const existing = (await manager.query(
-      `SELECT id, branch_id, member_id, shift_id, currency
-         FROM public.manager_member_subscriptions
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id],
-    )) as Array<{ id: string; branch_id: string; member_id: string; shift_id: string | null; currency: string }>;
-
-    const sub = existing[0];
-    if (!sub) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
-
+    const sub = await this.lockSubscription(manager, libraryId, id, actor);
+    if (sub.status === 'CANCELLED') {
+      throw new ManagerFinanceSubscriptionsConflictException('Cannot upgrade a CANCELLED subscription');
+    }
     const shiftRows = (await manager.query(
       `SELECT id FROM public.admin_shifts
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND name ILIKE $2
-        LIMIT 1`,
-      [libraryId, `%${dto.newShiftName.trim()}%`],
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND name ILIKE $3 LIMIT 1`,
+      [libraryId, sub.branch_id, `%${input.newShiftName}%`],
+    )) as Array<{ id: string }>;
+    const planRows = (await manager.query(
+      `SELECT id FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND name ILIKE $2 LIMIT 1`,
+      [libraryId, `%${input.newPlanName}%`],
     )) as Array<{ id: string }>;
     const resolvedShiftId = shiftRows[0]?.id ?? sub.shift_id;
+    const resolvedPlanId = planRows[0]?.id ?? sub.plan_id;
+    const payableBig = BigInt(input.netPayableMinor);
+    const currency = sub.currency || 'INR';
 
     await manager.query(
       `UPDATE public.manager_member_subscriptions
-          SET shift_id = COALESCE($3::uuid, shift_id),
-              total_amount_minor = total_amount_minor + $4::bigint,
-              paid_amount_minor = paid_amount_minor + $4::bigint,
+          SET plan_id = COALESCE($3::uuid, plan_id), shift_id = COALESCE($4::uuid, shift_id),
+              total_amount_minor = total_amount_minor + $5::bigint, paid_amount_minor = paid_amount_minor + $5::bigint,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, id, resolvedShiftId, dto.netPayableMinor],
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
+      [libraryId, sub.branch_id, resolvedPlanId, resolvedShiftId, payableBig.toString(), id],
     );
-
     await manager.query(
       `UPDATE public.admin_members
-          SET shift_id = COALESCE($3::uuid, shift_id),
-              total_paid_minor = COALESCE(total_paid_minor, 0) + $4::bigint,
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, sub.member_id, resolvedShiftId, dto.netPayableMinor],
+          SET plan_id = COALESCE($3::uuid, plan_id), shift_id = COALESCE($4::uuid, shift_id),
+              total_paid_minor = COALESCE(total_paid_minor, 0) + $5::bigint, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
+      [libraryId, sub.branch_id, resolvedPlanId, resolvedShiftId, payableBig.toString(), sub.member_id],
     );
-
-    if (dto.netPayableMinor > 0) {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      await manager.query(
-        `INSERT INTO public.admin_payments (
-          id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-          late_fee_minor, currency, mode, status, remark
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, $9, 'PAID', $10)`,
-        [
-          randomUUID(),
-          libraryId,
-          sub.branch_id,
-          `RCP-UPG-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
-          sub.member_id,
-          todayStr,
-          dto.netPayableMinor,
-          sub.currency || 'INR',
-          (dto.paymentMode || 'UPI').trim().toUpperCase(),
-          `Pro-rata upgrade to ${dto.newPlanName} (${dto.newShiftName})`,
-        ],
-      );
+    const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [
+      { eventType: MANAGER_SUBSCRIPTIONS_EVENTS.UPDATED, aggregateId: id, payload: { memberId: sub.member_id, branchId: sub.branch_id, newPlanName: input.newPlanName, newShiftName: input.newShiftName, netPayableMinor: input.netPayableMinor } },
+    ];
+    if (payableBig > 0n) {
+      const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
+        libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-UPG',
+        businessDate: input.businessDate, amountMinorText: payableBig.toString(), currency,
+        mode: input.paymentMode, referenceNo: null, receivedBy: actor.actorId?.trim() || 'Manager',
+        remark: `Pro-rata upgrade to ${input.newPlanName} (${input.newShiftName})`,
+      });
+      outboxEvents.push({ eventType: MANAGER_SUBSCRIPTIONS_EVENTS.PAYMENT_CREATED, aggregateId: paymentId, payload: { memberId: sub.member_id, branchId: sub.branch_id, amountMinor: input.netPayableMinor, mode: input.paymentMode, receiptNumber, currency } });
     }
+    await recordSubscriptionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: id, operation: 'FINANCE_SUBSCRIPTION_UPGRADED',
+      detail: `Subscription upgraded to ${input.newPlanName} (${input.newShiftName})`.slice(0, 255),
+      oldValue: { planId: sub.plan_id, shiftId: sub.shift_id },
+      newValue: { planId: resolvedPlanId, shiftId: resolvedShiftId, netPayableMinor: input.netPayableMinor },
+      outboxEvents,
+    });
+    return this.readRepo.getSubscriptionById(manager, libraryId, id, actor);
+  }
 
-    return this.getSubscriptionById(manager, libraryId, id);
+  private async lockSubscription(manager: EntityManager, libraryId: string, id: string, actor: ManagerSubscriptionActorContext): Promise<ManagerSubscriptionLockedRow> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id, member_id, plan_id, shift_id, end_date::text AS end_date, currency, status::text AS status
+         FROM public.manager_member_subscriptions
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, id],
+    )) as ManagerSubscriptionLockedRow[];
+    const sub = rows[0];
+    if (!sub) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
+    if (actor.actorBranchId && sub.branch_id !== actor.actorBranchId) throw new ManagerFinanceSubscriptionsForbiddenException('Cross-branch access denied');
+    return sub;
   }
 }

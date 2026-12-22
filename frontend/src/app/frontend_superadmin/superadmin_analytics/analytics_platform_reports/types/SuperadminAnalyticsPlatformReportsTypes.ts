@@ -60,6 +60,10 @@ export interface PlatformReportTableRecord {
 }
 
 export interface PlatformReportsOverviewData {
+  activeLibraries?: number;
+  netRetentionPercent?: number;
+  churnRatePercent?: number;
+  generatedAt?: string;
   kpis: PlatformReportsKpiData;
   growthTimeline: PlatformGrowthTimelinePoint[];
   statusDistribution: PlatformStatusDistributionPoint[];

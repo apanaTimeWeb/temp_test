@@ -16,7 +16,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Calendar, CheckCircle2, CreditCard, Download, FileCheck, Hash, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface AdminFinancePaymentReceiptModalProps {
   payment: AdminFinancePayment | null;
@@ -90,7 +90,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <FileCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Official Receipt
                 </span>
@@ -107,7 +107,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -153,7 +153,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-text-secondary flex items-center gap-1"><CreditCard className="h-3 w-3" aria-hidden="true" /> Payment Mode</span>
-                <span className="inline-flex mt-1 items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-bold uppercase text-primary">
+                <span className="inline-flex mt-1 items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-bold uppercase text-primary-text">
                   {payment.mode}
                 </span>
               </div>
@@ -187,7 +187,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus"
           >
             Close
           </button>
@@ -195,7 +195,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleEmailReceipt}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Send receipt via default email client (Zero API Cost)"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -204,7 +204,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleShareWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Share or resend receipt via WhatsApp Web (Zero API Cost)"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
               title="Download Receipt PDF"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -222,7 +222,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print Receipt (80mm)

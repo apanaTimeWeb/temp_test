@@ -1,75 +1,53 @@
-// RESPONSIBILITY: Parameterized SQL repository for manager seats matrix, allocations, and seat transfer/release.
-// FLOW: ManagerSeatsMatrixRepository -> ManagerSeatsMatrixRepositoryBase -> PostgreSQL (admin_seats, admin_members, manager_seat_allocation_history)
+// RESPONSIBILITY: Read queries and transactional seat allocation repository base for seats-matrix.
+// FLOW: ManagerSeatsMatrixRepository -> ManagerSeatsMatrixRepositoryBase -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
-import { buildSqlQuery1, buildSqlQuery2 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix-base-sql.helper.js';
+import {
+  MANAGER_SEATS_MATRIX_EVENTS,
+  MANAGER_SEATS_MATRIX_MAX_REASON_LEN,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
 import {
   ManagerSeatsMatrixConflictException,
+  ManagerSeatsMatrixForbiddenException,
   ManagerSeatsMatrixNotFoundException,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-exceptions/manager-seats-matrix.exceptions.js';
+import { ManagerSeatsMatrixMapper } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-mappers/manager-seats-matrix.mapper.js';
+import {
+  recordSeatMatrixAuditAndOutbox,
+  resolveTenantBusinessDate,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix-audit.helper.js';
+import {
+  buildSqlQuery1,
+  buildSqlQuery2,
+  resolveBranchShiftForAllocation,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix-base-sql.helper.js';
+import {
+  assertBranchBelongsToLibrary,
+  sanitizeMatText,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-services/manager-seats-matrix-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
-  ManagerAllocationStatus,
   ManagerSeatMatrixItemDomain,
-  ManagerSeatMatrixStatus,
   ManagerSeatsAllocationRowDomain,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-domain/manager-seats-matrix.domain.js';
 import type { AllocateManagerSeatDto } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
+import type {
+  AllocationRow,
+  ManagerSeatsMatrixActorContext,
+  SeatMatrixRow,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-types/manager-seats-matrix.types.js';
 
-interface SeatMatrixRow {
-  uuid: string;
-  seat_code: string;
-  status: string;
-  zone_label: string | null;
-  student_name: string | null;
-  student_gender: string | null;
-  smart_id: string | null;
-  shift_name: string | null;
-  expiry_date: string | null;
-  is_expiring: boolean;
-}
-
-interface AllocationRow {
-  id: string;
-  student_name: string;
-  smart_id: string;
-  seat_no: string;
-  shift_name: string;
-  locker_no: string | null;
-  valid_from: string;
-  valid_till: string | null;
-  days_left: number;
-  member_status: string;
-}
-
-/**
- * [Scope: TENANT_DB] manager-seats-matrix-base.repository implementation.
- */
+/** [Scope: TENANT_DB] Base read and allocation repository for manager seats matrix. */
 export abstract class ManagerSeatsMatrixRepositoryBase {
-  protected mapSeatStatus(raw: string, isExpiring: boolean): ManagerSeatMatrixStatus {
-    if (raw.toUpperCase() === 'MAINTENANCE') return 'maintenance';
-    if (isExpiring) return 'expiring';
-    if (raw.toUpperCase() === 'OCCUPIED' || raw.toUpperCase() === 'ALLOCATED') return 'occupied';
-    return 'free';
-  }
-  protected mapAllocationStatus(raw: string): ManagerAllocationStatus {
-    switch (raw.toUpperCase()) {
-      case 'EXPIRED':
-        return 'Expired';
-      case 'SUSPENDED':
-      case 'BLOCKED':
-        return 'Suspended';
-      default:
-        return 'Active';
-    }
-  }
   async getSeatMatrix(
     manager: EntityManager,
     libraryId: string,
     filters: { branchId?: string; shiftId?: string; page?: number; limit?: number },
   ): Promise<{ items: ManagerSeatMatrixItemDomain[]; total: number; page: number; limit: number }> {
+    if (filters.branchId) await assertBranchBelongsToLibrary(manager, libraryId, filters.branchId);
+    const businessDate = await resolveTenantBusinessDate(manager, libraryId);
     const params: unknown[] = [libraryId];
     let where = `s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (filters.branchId) {
@@ -82,58 +60,30 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     }
     const page = Math.max(1, Number(filters.page ?? 1));
     const limit = Math.min(500, Math.max(1, Number(filters.limit ?? 100)));
-    const offset = (page - 1) * limit;
-
     const countRows = (await manager.query(
       `SELECT COUNT(*)::int AS total FROM public.admin_seats s WHERE ${where}`,
       params,
     )) as Array<{ total: number }>;
-
+    const dateIdx = params.length + 1;
     const rows = (await manager.query(
-      buildSqlQuery1(where, params.length + 1, params.length + 2),
-      [...params, limit, offset],
+      buildSqlQuery1(where, dateIdx, dateIdx + 1, dateIdx + 2),
+      [...params, businessDate, limit, (page - 1) * limit],
     )) as SeatMatrixRow[];
-
-    return {
-      items: rows.map((row) => ({
-        uuid: row.uuid,
-        id: row.seat_code,
-        status: this.mapSeatStatus(row.status, Boolean(row.is_expiring)),
-        ...(row.student_name ? { student: row.student_name } : {}),
-        ...(row.student_gender === 'Male' || row.student_gender === 'Female' ? { studentGender: row.student_gender } : {}),
-        ...(row.smart_id ? { smartId: row.smart_id } : {}),
-        ...(row.shift_name ? { shift: row.shift_name } : {}),
-        ...(row.expiry_date ? { expiry: row.expiry_date } : {}),
-        ...(row.zone_label ? { wing: row.zone_label } : {}),
-      })),
-      total: countRows[0]?.total ?? 0,
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerSeatsMatrixMapper.toSeatMatrixItem(row)), total: countRows[0]?.total ?? 0, page, limit };
   }
 
   protected async getSeatMatrixItemById(
     manager: EntityManager,
     libraryId: string,
     seatId: string,
+    businessDate: string,
   ): Promise<ManagerSeatMatrixItemDomain> {
     const rows = (await manager.query(
-      buildSqlQuery1(`s.library_id = $1::uuid AND s.id = $2::uuid AND s.deleted_at IS NULL`),
-      [libraryId, seatId],
+      buildSqlQuery1(`s.library_id = $1::uuid AND s.id = $2::uuid AND s.deleted_at IS NULL`, 3),
+      [libraryId, seatId, businessDate],
     )) as SeatMatrixRow[];
-    const row = rows[0];
-    if (!row) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
-    return {
-      uuid: row.uuid,
-      id: row.seat_code,
-      status: this.mapSeatStatus(row.status, Boolean(row.is_expiring)),
-      ...(row.student_name ? { student: row.student_name } : {}),
-      ...(row.student_gender === 'Male' || row.student_gender === 'Female' ? { studentGender: row.student_gender } : {}),
-      ...(row.smart_id ? { smartId: row.smart_id } : {}),
-      ...(row.shift_name ? { shift: row.shift_name } : {}),
-      ...(row.expiry_date ? { expiry: row.expiry_date } : {}),
-      ...(row.zone_label ? { wing: row.zone_label } : {}),
-    };
+    if (!rows[0]) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
+    return ManagerSeatsMatrixMapper.toSeatMatrixItem(rows[0]);
   }
 
   async listAllocations(
@@ -141,6 +91,8 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     libraryId: string,
     filters: { branchId?: string; page?: number; limit?: number },
   ): Promise<{ items: ManagerSeatsAllocationRowDomain[]; total: number; page: number; limit: number }> {
+    if (filters.branchId) await assertBranchBelongsToLibrary(manager, libraryId, filters.branchId);
+    const businessDate = await resolveTenantBusinessDate(manager, libraryId);
     const params: unknown[] = [libraryId];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.seat_id IS NOT NULL`;
     if (filters.branchId) {
@@ -149,129 +101,93 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     }
     const page = Math.max(1, Number(filters.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
-    const offset = (page - 1) * limit;
-
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total
-         FROM public.admin_members m
-         JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+      `SELECT COUNT(*)::int AS total FROM public.admin_members m
+         JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
         WHERE ${where}`,
       params,
     )) as Array<{ total: number }>;
-
+    const dateIdx = params.length + 1;
     const rows = (await manager.query(
-      buildSqlQuery2(where, params.length + 1, params.length + 2),
-      [...params, limit, offset],
+      buildSqlQuery2(where, dateIdx, dateIdx + 1, dateIdx + 2),
+      [...params, businessDate, limit, (page - 1) * limit],
     )) as AllocationRow[];
-
-    return {
-      items: rows.map((row) => ({
-        id: row.id,
-        studentName: row.student_name,
-        smartId: row.smart_id,
-        seatNo: row.seat_no,
-        shift: row.shift_name,
-        customSlots: '-',
-        lockerNo: row.locker_no ?? '-',
-        validFrom: row.valid_from,
-        validTill: row.valid_till ?? '',
-        daysLeft: row.days_left,
-        status: this.mapAllocationStatus(row.member_status),
-      })),
-      total: countRows[0]?.total ?? 0,
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerSeatsMatrixMapper.toAllocationRow(row)), total: countRows[0]?.total ?? 0, page, limit };
   }
+
   async allocateSeat(
     manager: EntityManager,
     libraryId: string,
     dto: AllocateManagerSeatDto,
+    scopedBranchId: string | undefined,
+    actor: ManagerSeatsMatrixActorContext,
   ): Promise<ManagerSeatMatrixItemDomain> {
-    const branchClause = dto.branchId ? ' AND branch_id = $3::uuid' : '';
-    const seatParams: unknown[] = dto.branchId ? [libraryId, dto.seatId, dto.branchId] : [libraryId, dto.seatId];
+    if (scopedBranchId) await assertBranchBelongsToLibrary(manager, libraryId, scopedBranchId);
     const seatRows = (await manager.query(
-      `SELECT id, branch_id, status FROM public.admin_seats
-        WHERE library_id = $1::uuid AND id = $2::uuid${branchClause} AND deleted_at IS NULL
-        FOR UPDATE`,
-      seatParams,
+      `SELECT id, branch_id, status FROM public.admin_seats WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, dto.seatId],
     )) as Array<{ id: string; branch_id: string; status: string }>;
     const targetSeat = seatRows[0];
     if (!targetSeat) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
-    if (targetSeat.status !== 'FREE') {
-      throw new ManagerSeatsMatrixConflictException('Target seat is not free for allocation');
-    }
-    const effectiveBranchId = dto.branchId ?? targetSeat.branch_id;
+    if (scopedBranchId && targetSeat.branch_id !== scopedBranchId) throw new ManagerSeatsMatrixForbiddenException('Cross-branch seat allocation denied');
+    if (targetSeat.status !== 'FREE') throw new ManagerSeatsMatrixConflictException('Target seat is not free for allocation');
+
+    const effectiveBranchId = targetSeat.branch_id;
     const memberRows = (await manager.query(
-      `SELECT id, seat_id, locker_id, shift_id FROM public.admin_members
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, effectiveBranchId, dto.memberId],
-    )) as Array<{ id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null }>;
+      `SELECT id, branch_id, seat_id, locker_id, shift_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, dto.memberId],
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null }>;
     const member = memberRows[0];
-    if (!member) throw new ManagerSeatsMatrixNotFoundException('Member not found in branch');
+    if (!member) throw new ManagerSeatsMatrixNotFoundException('Member not found');
+    if (member.branch_id !== effectiveBranchId) throw new ManagerSeatsMatrixForbiddenException('Member belongs to a different branch');
 
-    let effectiveShiftId = dto.shiftId ?? member.shift_id;
-    if (!effectiveShiftId && dto.shiftName?.trim()) {
-      const shiftRows = (await manager.query(
-        `SELECT id FROM public.admin_shifts
-          WHERE library_id = $1::uuid AND LOWER(name) LIKE LOWER($2) AND deleted_at IS NULL
-          ORDER BY created_at ASC LIMIT 1`,
-        [libraryId, `%${dto.shiftName.trim()}%`],
-      )) as Array<{ id: string }>;
-      effectiveShiftId = shiftRows[0]?.id ?? null;
-    }
-    if (!effectiveShiftId) {
-      const fallbackShiftRows = (await manager.query(
-        `SELECT id FROM public.admin_shifts
-          WHERE library_id = $1::uuid AND deleted_at IS NULL
-          ORDER BY created_at ASC LIMIT 1`,
-        [libraryId],
-      )) as Array<{ id: string }>;
-      effectiveShiftId = fallbackShiftRows[0]?.id ?? null;
-    }
+    const effectiveShiftId = await resolveBranchShiftForAllocation(
+      manager,
+      libraryId,
+      effectiveBranchId,
+      dto.shiftId,
+      member.shift_id,
+      dto.shiftName,
+    );
 
-    const today = new Date().toISOString().slice(0, 10);
+    const businessDate = await resolveTenantBusinessDate(manager, libraryId);
+    const reason = sanitizeMatText(dto.reason, MANAGER_SEATS_MATRIX_MAX_REASON_LEN) ?? 'Seat Change';
     if (member.seat_id) {
       await manager.query(
-        `UPDATE public.admin_seats SET status = 'FREE', updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, member.seat_id],
+        `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, effectiveBranchId, member.seat_id],
       );
       await manager.query(
-        `UPDATE public.manager_seat_allocation_history
-            SET status = 'TRANSFERRED', occupied_till = $3::date, updated_at = NOW()
-          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-        [libraryId, member.id, today],
+        `UPDATE public.manager_seat_allocation_history SET status = 'COMPLETED'::public.manager_seat_allocation_history_status_enum, occupied_till = $4::date, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
+        [libraryId, effectiveBranchId, member.id, businessDate],
       );
     }
     await manager.query(
-      `UPDATE public.admin_seats SET status = 'OCCUPIED', shift_id = COALESCE($3::uuid, shift_id), updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.seatId, effectiveShiftId],
+      `UPDATE public.admin_seats SET status = 'OCCUPIED'::public.admin_seats_status_enum, shift_id = COALESCE($4::uuid, shift_id), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+      [libraryId, effectiveBranchId, dto.seatId, effectiveShiftId],
     );
     await manager.query(
-      `UPDATE public.admin_members SET seat_id = $3::uuid, shift_id = COALESCE($4::uuid, shift_id), updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.memberId, dto.seatId, effectiveShiftId],
+      `UPDATE public.admin_members SET seat_id = $4::uuid, shift_id = COALESCE($5::uuid, shift_id), revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+      [libraryId, effectiveBranchId, dto.memberId, dto.seatId, effectiveShiftId],
     );
     await manager.query(
-      `INSERT INTO public.manager_seat_allocation_history (
-        id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8::date, $9, $10, 'ACTIVE')`,
-      [
-        randomUUID(),
-        libraryId,
-        effectiveBranchId,
-        dto.seatId,
-        dto.memberId,
-        effectiveShiftId,
-        member.locker_id,
-        today,
-        dto.durationDays ?? 30,
-        dto.reason?.trim() || 'Seat Change',
+      `INSERT INTO public.manager_seat_allocation_history (id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8::date, $9, $10, 'ACTIVE'::public.manager_seat_allocation_history_status_enum)`,
+      [randomUUID(), libraryId, effectiveBranchId, dto.seatId, dto.memberId, effectiveShiftId, member.locker_id, businessDate, dto.durationDays ?? 30, reason],
+    );
+    await recordSeatMatrixAuditAndOutbox(manager, {
+      actor,
+      libraryId,
+      operation: 'SEAT_ALLOCATED',
+      resourceId: dto.seatId,
+      detail: `Seat allocated to member ${dto.memberId}`,
+      oldValue: { status: targetSeat.status, previousSeatId: member.seat_id },
+      newValue: { status: 'OCCUPIED', memberId: dto.memberId, branchId: effectiveBranchId, shiftId: effectiveShiftId },
+      outboxEvents: [
+        { eventType: MANAGER_SEATS_MATRIX_EVENTS.SEAT_ALLOCATED, aggregateId: dto.seatId, payload: { seatId: dto.seatId, memberId: dto.memberId, branchId: effectiveBranchId, shiftId: effectiveShiftId } },
+        { eventType: MANAGER_SEATS_MATRIX_EVENTS.MEMBER_UPDATED, aggregateId: dto.memberId, payload: { memberId: dto.memberId, seatId: dto.seatId, branchId: effectiveBranchId } },
       ],
-    );
-    return this.getSeatMatrixItemById(manager, libraryId, dto.seatId);
+    });
+    return this.getSeatMatrixItemById(manager, libraryId, dto.seatId, businessDate);
   }
 }

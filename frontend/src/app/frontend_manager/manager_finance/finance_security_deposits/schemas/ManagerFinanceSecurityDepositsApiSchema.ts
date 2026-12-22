@@ -31,10 +31,12 @@ function normalizeRow(row: z.infer<typeof RawSecurityDepositSchema>, fallbackInd
     backendId: String(row.id),
     studentName: row.studentName ?? '',
     smartId: row.smartId ?? '',
-    depositAmount: row.depositAmount ?? row.depositAmountMinor ?? 0,
+    depositAmount:
+      row.depositAmount !== undefined ? row.depositAmount : Math.round(row.depositAmountMinor ?? 0) / 100,
     collectedBy: row.collectedBy ?? 'Manager',
     collectedDate: row.collectedDate ?? '',
-    deductionAmount: row.deductionAmount ?? row.deductionAmountMinor ?? 0,
+    deductionAmount:
+      row.deductionAmount !== undefined ? row.deductionAmount : Math.round(row.deductionAmountMinor ?? 0) / 100,
     deductionReason: row.deductionReason ?? undefined,
     status: normalizeStatus(row.status),
     refundedDate: row.refundedDate ?? undefined,

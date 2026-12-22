@@ -1,21 +1,43 @@
-// RESPONSIBILITY: Query controller for manager members directory (Rule 48).
-// FLOW: HTTP request -> ManagerMembersDirectoryQueryController -> ManagerMembersDirectoryService -> response envelope
+// RESPONSIBILITY: Thin query controller for members directory with verified actor scope, Swagger, and envelope RAG.
+// FLOW: HTTP GET -> ManagerMembersDirectoryQueryController -> ManagerMembersDirectoryService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import {
+  ManagerTenantId,
+  type ManagerTenantContext,
+} from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
-import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
-import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
-
-import { mapManagerMembersDirectoryListToRag } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper.js';
 import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 import { ManagerMembersDirectoryListQueryDto } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
+import { mapManagerMembersDirectoryListToRag } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-mappers/manager-members-directory-rag.mapper.js';
 import { ManagerMembersDirectoryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerMembersDirectoryDomain } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
+import type {
+  ManagerDirectoryActorContext,
+  ManagerDirectoryEditOptions,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types.js';
+
+interface AuthenticatedRequest {
+  readonly tenantContext?: ManagerTenantContext;
+  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly requestId?: string;
+}
+
+function extractVerifiedActor(req: AuthenticatedRequest): ManagerDirectoryActorContext {
+  const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
+  return {
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
+    actorRole: roles[0],
+    requestId: req.requestId,
+  };
+}
 
 @ApiTags('Manager Members - Directory')
 @ApiBearerAuth()
@@ -29,14 +51,14 @@ export class ManagerMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List members in branch directory with optional filters' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated members directory envelope (or RAG projection)' })
   async listMembers(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
-  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]>> {
-    const result = await this.service.listMembers(libraryId, query);
-    if (query.format === 'rag') {
-      return mapManagerMembersDirectoryListToRag(result) as ApiSuccess<ManagerMembersDirectoryDomain[]>;
-    }
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]> | unknown> {
+    const result = await this.service.listMembers(libraryId, query, extractVerifiedActor(req));
+    if (query.format === 'rag') return mapManagerMembersDirectoryListToRag(result);
     return result;
   }
 
@@ -44,32 +66,39 @@ export class ManagerMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get active plans, shifts, seats, and lockers for member profile editing' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Branch edit options envelope' })
   getEditOptions(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
-  ) {
-    return this.service.getEditOptions(libraryId, query.branchId);
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerDirectoryEditOptions>> {
+    return this.service.getEditOptions(libraryId, query.branchId, extractVerifiedActor(req));
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
-  @ApiOperation({ summary: 'Export filtered members directory as CSV' })
+  @ApiOperation({ summary: 'Export filtered members directory as formula-safe CSV' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Formula-safe CSV export payload' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(libraryId, query);
+    return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
   }
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get member profile detail including seat, shift, locker, and KYC documents' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member detail envelope' })
   getMemberById(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    return this.service.getMemberById(libraryId, id);
+    return this.service.getMemberById(libraryId, id, extractVerifiedActor(req));
   }
 }

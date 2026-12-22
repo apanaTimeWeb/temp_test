@@ -12,6 +12,9 @@ export interface ManagerSupportTicketDomain {
   priority: string;
   status: string;
   createdAt: string;
+  attachmentName?: string | null;
+  attachmentMime?: string | null;
+  attachmentSizeBytes?: number | null;
 }
 
 export interface ManagerSupportAnnouncementDomain {

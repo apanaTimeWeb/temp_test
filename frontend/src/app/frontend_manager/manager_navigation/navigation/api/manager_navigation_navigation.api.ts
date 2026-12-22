@@ -12,7 +12,7 @@ const HTTP_STATUS_UNPROCESSABLE = 422;
 export async function fetchManagerHeaderNotifications(): Promise<
   ApiResponse<ManagerNavigationNotificationRawItem[]>
 > {
-  const res = await apiFetch<ApiResponse<unknown>>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_LIST, {
+  const res = await apiFetch<unknown>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_LIST, {
     method: 'GET',
   });
   if (!res.success) return res;
@@ -21,7 +21,7 @@ export async function fetchManagerHeaderNotifications(): Promise<
   if (!parsed.success) {
     return {
       success: false,
-      message: res.message,
+      message: 'Unexpected response format from navigation service.',
       data: null,
       error: 'INVALID_RESPONSE_SHAPE',
       errorCode: 'MANAGER_NAVIGATION.NOTIFICATIONS.INVALID_SCHEMA',
@@ -39,7 +39,7 @@ export async function markManagerHeaderNotificationRead(
   id: string,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATION_READ(id), {
+  return apiFetch<unknown>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATION_READ(id), {
     method: 'PATCH',
     idempotencyKey,
     body: JSON.stringify({}),
@@ -66,7 +66,7 @@ export async function fetchManagerHeaderProfile(): Promise<ApiResponse<ManagerNa
 export async function markAllManagerHeaderNotificationsRead(
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_CLEAR_ALL, {
+  return apiFetch<unknown>(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_CLEAR_ALL, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify({}),

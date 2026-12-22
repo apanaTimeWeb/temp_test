@@ -17,14 +17,13 @@ import { z } from 'zod';
 
 const DailySettlementListResponseSchema = z.array(DailySettlementRecordSchema);
 
-function toNonNegInt(value: unknown): number {
-  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
-  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
-}
-
-function toSignedInt(value: unknown): number {
-  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
-  return Number.isFinite(n) ? Math.trunc(n) : 0;
+function parseStrictInt(value: unknown): unknown {
+  if (typeof value === 'number' && Number.isInteger(value)) return value;
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) {
+    const parsed = Number(value.trim());
+    if (Number.isSafeInteger(parsed)) return parsed;
+  }
+  return value;
 }
 
 function normalizeSettlementItem(item: unknown): unknown {
@@ -35,13 +34,13 @@ function normalizeSettlementItem(item: unknown): unknown {
     date: r.date ?? r.settlementDate ?? '',
     branchName: typeof r.branchName === 'string' ? r.branchName.trim() : '',
     managerName: typeof r.managerName === 'string' ? r.managerName.trim() : '',
-    openingCash: r.openingCash ?? toNonNegInt(r.openingCashMinor),
-    cashCollected: r.cashCollected ?? toNonNegInt(r.cashCollectedMinor),
-    upiCollected: r.upiCollected ?? toNonNegInt(r.upiCollectedMinor),
-    expensesPaid: r.expensesPaid ?? toNonNegInt(r.expensesPaidMinor),
-    expectedClosingCash: r.expectedClosingCash ?? toSignedInt(r.expectedClosingCashMinor),
-    actualHandoverCash: r.actualHandoverCash ?? toNonNegInt(r.actualHandoverCashMinor),
-    difference: r.difference ?? toSignedInt(r.differenceMinor),
+    openingCash: parseStrictInt(r.openingCash ?? r.openingCashMinor),
+    cashCollected: parseStrictInt(r.cashCollected ?? r.cashCollectedMinor),
+    upiCollected: parseStrictInt(r.upiCollected ?? r.upiCollectedMinor),
+    expensesPaid: parseStrictInt(r.expensesPaid ?? r.expensesPaidMinor),
+    expectedClosingCash: parseStrictInt(r.expectedClosingCash ?? r.expectedClosingCashMinor),
+    actualHandoverCash: parseStrictInt(r.actualHandoverCash ?? r.actualHandoverCashMinor),
+    difference: parseStrictInt(r.difference ?? r.differenceMinor),
   };
 }
 
@@ -65,12 +64,12 @@ function normalizeSettlementKpiEnvelope(rawPayload: unknown): unknown {
   return {
     ...env,
     data: {
-      expectedCashToday: k.expectedCashToday ?? toSignedInt(k.expectedCashMinor ?? k.expectedClosingCashMinor),
-      clearedCashToday: k.clearedCashToday ?? toSignedInt(k.clearedCashMinor ?? k.approvedCashMinor),
-      pendingHandoverAmount: k.pendingHandoverAmount ?? toSignedInt(k.pendingHandoverMinor ?? k.pendingAmountMinor),
-      discrepancyShortageAmount: k.discrepancyShortageAmount ?? toSignedInt(k.discrepancyShortageMinor ?? k.shortageAmountMinor),
-      totalPendingCount: toNonNegInt(k.totalPendingCount ?? k.pendingCount),
-      totalFlaggedCount: toNonNegInt(k.totalFlaggedCount ?? k.flaggedCount),
+      expectedCashToday: parseStrictInt(k.expectedCashToday ?? k.expectedCashMinor ?? k.expectedClosingCashMinor),
+      clearedCashToday: parseStrictInt(k.clearedCashToday ?? k.clearedCashMinor ?? k.approvedCashMinor),
+      pendingHandoverAmount: parseStrictInt(k.pendingHandoverAmount ?? k.pendingHandoverMinor ?? k.pendingAmountMinor),
+      discrepancyShortageAmount: parseStrictInt(k.discrepancyShortageAmount ?? k.discrepancyShortageMinor ?? k.shortageAmountMinor),
+      totalPendingCount: parseStrictInt(k.totalPendingCount ?? k.pendingCount),
+      totalFlaggedCount: parseStrictInt(k.totalFlaggedCount ?? k.flaggedCount),
     },
   };
 }
@@ -104,9 +103,10 @@ export async function fetchDailySettlementById(id: string): Promise<DailySettlem
 
 export const fetchDailySettlementDetail = fetchDailySettlementById;
 
-/** Fetches aggregated KPI summary for daily settlements across all branches */
-export async function fetchDailySettlementKpis(): Promise<DailySettlementKpiSummary> {
-  const payload = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.kpis);
+/** Fetches aggregated KPI summary for daily settlements scoped to an optional branchId */
+export async function fetchDailySettlementKpis(branchId?: string): Promise<DailySettlementKpiSummary> {
+  const qs = branchId && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const payload = await apiFetch<unknown>(`${ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.kpis}${qs}`);
   return parseApiResponseData(normalizeSettlementKpiEnvelope(payload), DailySettlementKpiSummarySchema);
 }
 

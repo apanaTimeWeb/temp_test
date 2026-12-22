@@ -1,107 +1,87 @@
 'use client';
 
+// RESPONSIBILITY: Address, GSTIN, email, and sanitized phone fields wired directly to RHF register/errors.
+import { useTranslations } from 'next-intl';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import type { SuperadminCreateInvoiceFormValues } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/schemas/superadmin_billing_invoices.schema';
+
 interface SuperadminBillingCreateInvoiceAddressSectionProps {
-  legalName: string;
-  setLegalName: (v: string) => void;
-  gst: string;
-  setGst: (v: string) => void;
-  billingAddress: string;
-  setBillingAddress: (v: string) => void;
-  cityStatePin: string;
-  setCityStatePin: (v: string) => void;
-  email: string;
-  setEmail: (v: string) => void;
-  phone: string;
-  setPhone: (v: string) => void;
+  register: UseFormRegister<SuperadminCreateInvoiceFormValues>;
+  errors: FieldErrors<SuperadminCreateInvoiceFormValues>;
 }
 
 export default function SuperadminBillingCreateInvoiceAddressSection({
-  legalName,
-  setLegalName,
-  gst,
-  setGst,
-  billingAddress,
-  setBillingAddress,
-  cityStatePin,
-  setCityStatePin,
-  email,
-  setEmail,
-  phone,
-  setPhone,
+  register,
+  errors,
 }: SuperadminBillingCreateInvoiceAddressSectionProps) {
+  const tCopy = useTranslations('SUPERADMIN_BILLING');
+  const inputBase = 'w-full rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring';
+
   return (
     <>
-      {/* Legal Business Name & GSTIN */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block font-semibold text-text-secondary mb-1">Legal / Registered Entity Name</label>
-          <input maxLength={100}
-            type="text"
-            placeholder="e.g. Apex Knowledge Systems Pvt Ltd"
-            value={legalName}
-            onChange={(e) => setLegalName(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus"
-          />
+          <label htmlFor="create-invoice-legal-name" className="block font-semibold text-text-secondary mb-1">
+            {tCopy('INVOICES.LEGAL_NAME_LABEL')}
+          </label>
+          <input id="create-invoice-legal-name" maxLength={120} type="text" placeholder="e.g. Apex Knowledge Systems Pvt Ltd" {...register('legalName')} className={`${inputBase} border-border`} />
         </div>
         <div>
-          <label className="block font-semibold text-text-secondary mb-1">GSTIN (15-Digit Format)</label>
+          <label htmlFor="create-invoice-gstin" className="block font-semibold text-text-secondary mb-1">
+            {tCopy('INVOICES.GSTIN_LABEL')}
+          </label>
           <input
+            id="create-invoice-gstin"
             type="text"
             placeholder="e.g. 27AABCT3518Q1ZV"
             maxLength={15}
-            value={gst}
-            onChange={(e) => setGst(e.target.value.toUpperCase())}
-            className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary uppercase font-mono focus:outline-none focus:border-border-focus"
+            aria-invalid={Boolean(errors.gst)}
+            {...register('gst', {
+              onChange: (e) => { e.target.value = String(e.target.value).toUpperCase(); },
+            })}
+            className={`${inputBase} uppercase font-mono ${errors.gst ? 'border-danger-border' : 'border-border'}`}
           />
+          {errors.gst && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.gst.message}</p>}
         </div>
       </div>
 
-      {/* Billing Address */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block font-semibold text-text-secondary mb-1">Billing Street Address</label>
-          <input maxLength={200}
-            type="text"
-            placeholder="e.g. Plot 15, Knowledge Park"
-            value={billingAddress}
-            onChange={(e) => setBillingAddress(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus"
-          />
+          <label htmlFor="create-invoice-address" className="block font-semibold text-text-secondary mb-1">
+            {tCopy('INVOICES.ADDRESS_LABEL')}
+          </label>
+          <input id="create-invoice-address" maxLength={200} type="text" placeholder="e.g. Plot 15, Knowledge Park" {...register('billingAddress')} className={`${inputBase} border-border`} />
         </div>
         <div>
-          <label className="block font-semibold text-text-secondary mb-1">City, State & PIN</label>
-          <input maxLength={100}
-            type="text"
-            placeholder="e.g. Lucknow, Uttar Pradesh - 226001"
-            value={cityStatePin}
-            onChange={(e) => setCityStatePin(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus"
-          />
+          <label htmlFor="create-invoice-city-pin" className="block font-semibold text-text-secondary mb-1">
+            {tCopy('INVOICES.CITY_PIN_LABEL')}
+          </label>
+          <input id="create-invoice-city-pin" maxLength={100} type="text" placeholder="e.g. Lucknow, Uttar Pradesh - 226001" {...register('cityStatePin')} className={`${inputBase} border-border`} />
         </div>
       </div>
 
-      {/* Email & Phone */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block font-semibold text-text-secondary mb-1">Billing Contact Email</label>
-          <input maxLength={254}
-            type="email"
-            placeholder="e.g. accounts@library.org"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus"
-          />
+          <label htmlFor="create-invoice-email" className="block font-semibold text-text-secondary mb-1">
+            {tCopy('INVOICES.EMAIL_LABEL')}
+          </label>
+          <input id="create-invoice-email" maxLength={254} type="email" placeholder="e.g. accounts@library.org" aria-invalid={Boolean(errors.email)} {...register('email')} className={`${inputBase} ${errors.email ? 'border-danger-border' : 'border-border'}`} />
+          {errors.email && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.email.message}</p>}
         </div>
         <div>
-          <label className="block font-semibold text-text-secondary mb-1">Billing Contact Phone</label>
-          <input maxLength={15}
+          <label htmlFor="create-invoice-phone" className="block font-semibold text-text-secondary mb-1">
+            {tCopy('INVOICES.PHONE_LABEL')}
+          </label>
+          <input
+            id="create-invoice-phone"
+            maxLength={30}
             type="tel"
             inputMode="tel"
-            pattern="^[0-9+\-\s()]{7,15}$"
             placeholder="e.g. +91 98765 43210"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-            className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus"
+            {...register('phone', {
+              onChange: (e) => { e.target.value = String(e.target.value).replace(/[^0-9+\-\s()]/g, ''); },
+            })}
+            className={`${inputBase} border-border`}
           />
         </div>
       </div>

@@ -21,11 +21,11 @@ export default function ManagerFinanceSubscriptionsKpiGrid({
   formatCurrency,
 }: ManagerFinanceSubscriptionsKpiGridProps) {
   const cards = [
-    { key: 'total', variant: 'indigo', label: 'Total Plans', value: String(metrics.total), valCls: 'text-primary', sub: 'total enrolled', subCls: 'text-text-secondary ml-1.5', Icon: Users, span2: false },
-    { key: 'active', variant: 'emerald', label: 'Active Plans', value: String(metrics.active), valCls: 'text-success', sub: 'active now', subCls: 'text-text-secondary ml-1.5', Icon: CheckCircle, span2: false },
-    { key: 'expiring', variant: 'amber', label: 'Expiring Soon', value: String(metrics.expiringSoon), valCls: 'text-warning', sub: 'within 15 days', subCls: 'text-text-secondary ml-1.5', Icon: Clock, span2: false },
-    { key: 'action', variant: 'rose', label: 'Action Needed', value: String(metrics.expiredOrSuspended), valCls: 'text-danger', sub: 'expired or hold', subCls: 'text-text-secondary ml-1.5', Icon: AlertTriangle, span2: false },
-    { key: 'dues', variant: 'purple', label: 'Pending Dues', value: formatCurrency(metrics.totalDuesMinor), valCls: 'text-accent', sub: `${metrics.countWithDues} students pending`, subCls: 'text-danger block font-semibold mt-0.5', Icon: CreditCard, span2: true },
+    { key: 'total', variant: 'indigo', label: 'Total Plans', value: String(metrics.total), valCls: 'text-text-primary', sub: 'total enrolled', subCls: 'text-text-secondary ml-1.5', Icon: Users, span2: false },
+    { key: 'active', variant: 'emerald', label: 'Active Plans', value: String(metrics.active), valCls: 'text-success-text', sub: 'active now', subCls: 'text-text-secondary ml-1.5', Icon: CheckCircle, span2: false },
+    { key: 'expiring', variant: 'amber', label: 'Expiring Soon', value: String(metrics.expiringSoon), valCls: 'text-warning-text', sub: 'within 15 days', subCls: 'text-text-secondary ml-1.5', Icon: Clock, span2: false },
+    { key: 'action', variant: 'rose', label: 'Action Needed', value: String(metrics.expiredOrSuspended), valCls: 'text-danger-text', sub: 'expired or hold', subCls: 'text-text-secondary ml-1.5', Icon: AlertTriangle, span2: false },
+    { key: 'dues', variant: 'purple', label: 'Pending Dues', value: formatCurrency(metrics.totalDuesMinor), valCls: 'text-purple-text', sub: `${metrics.countWithDues} students pending`, subCls: 'text-danger-text block font-semibold mt-0.5', Icon: CreditCard, span2: true },
   ];
 
   return (
@@ -46,7 +46,7 @@ export default function ManagerFinanceSubscriptionsKpiGrid({
           </div>
           <div className="mt-2.5 relative z-10">
             <span className={`text-xl sm:text-2xl font-extrabold tracking-tight font-sans ${valCls}`}>{value}</span>
-            <span className={`text-micro ${subCls}`}>{sub}</span>
+            <span className={`text-xs ${subCls}`}>{sub}</span>
           </div>
         </div>
       ))}

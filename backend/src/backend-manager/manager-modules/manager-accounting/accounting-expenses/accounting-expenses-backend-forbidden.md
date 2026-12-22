@@ -2,26 +2,30 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (accounting-daily-settlement, accounting-seat-gap-report) from accounting-expenses.**
-   Consequence: The Backend Sub-Module ZIP Guarantee breaks: accounting-expenses can no longer be compiled/repaired in isolation and a change in a sibling silently alters accounting-expenses behaviour.
-   Rule: 0A.2 items 4 & 7, Gate 3
+1. **Never import services, repositories, DTOs, or `@Module` from sibling sub-modules (`accounting-daily-settlement`, `accounting-seat-gap-report`).**
+   Consequence: Breaks autonomous sub-module isolation and ZIP portability.
+   Rule: `0A.2` items 4 & 7, Gate 3.
 
-2. **Never create `manager-accounting/common/`, `manager-accounting/shared/` or loose business files at the manager-accounting root.**
-   Consequence: Shared folders re-introduce hidden coupling between sub-modules and make the domain quarantine invalid.
-   Rule: 0A.2 item 3, Critical Structure Gate
+2. **Never cast monetary `amount_minor` to `::double precision` / floats.**
+   Consequence: Floating-point rounding errors corrupt financial totals and receipts.
+   Rule: `73`, `109`.
 
-3. **Never call ManagerAccountingExpensesRepository (tables admin_expenses) from controllers such as ManagerAccountingExpensesCommandController; only services of accounting-expenses may call it.**
-   Consequence: Bypassing the service skips permission checks, idempotency and audit/outbox steps, so writes can happen without authorization or an audit trail.
-   Rule: 7, 8 (Orchestrator/Repository), 89
+3. **Never pass uncast mode/status strings or legacy aliases (`PAID`, `SETTLED`) directly to PostgreSQL enum columns.**
+   Consequence: Runtime PG crash `invalid input value for enum admin_expenses_status_enum` / `admin_expenses_mode_enum`.
+   Rule: `95`.
 
-4. **Never place SQL, ORM query builders or `new Map()` business state inside service or controller classes.**
-   Consequence: Persistence logic outside accounting-expenses's repositories cannot be reviewed for parameterization and soft-delete filtering, and in-memory state is lost/duplicated across instances.
-   Rule: 7, 89, 29
+4. **Never link `categoryId` or `branchId` without verifying ownership inside the authenticated `libraryId`.**
+   Consequence: Cross-tenant FK association or leakage (P0 security vulnerability).
+   Rule: `0G`, `15`.
 
-5. **Never read the acting user, role or `libraryId` used for authorization from the request body/query; use the verified actor from the guard (JwtAuthGuard, RolesGuard).**
-   Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
-   Rule: 0G, 83
+5. **Never hardcode `requested_by = 'Manager'` or ignore JWT `branchId` on delete/list/export/branch-context.**
+   Consequence: Audit trail impersonation and cross-branch deletion/data exposure.
+   Rule: `0G`, `30`, `83`.
 
-6. **Never emit event names as inline strings; use the constants (`manager.accounting.expenses.created`, `manager.accounting.expenses.deleted`) and keep the `DOMAIN.ENTITY.ACTION` format.**
-   Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
-   Rule: 50, 0A.2 item 7
+6. **Never create competing ORM entities or DDL migrations for `admin_expenses` inside `backend-manager`.**
+   Consequence: Violates single authoritative table ownership (`backend-admin/admin-modules/admin-accounting/accounting-expenses`).
+   Rule: `39A`.
+
+7. **Never use `Date.now()` for `voucher_no` generation or emit unregistered lowercase events.**
+   Consequence: Concurrent duplicate voucher collisions and broken event registry validation.
+   Rule: `41`, `50`.

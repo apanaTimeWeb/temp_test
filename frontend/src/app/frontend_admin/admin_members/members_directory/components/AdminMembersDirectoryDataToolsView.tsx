@@ -2,9 +2,8 @@
 // RESPONSIBILITY: AdminMembersDirectoryDataToolsView component owned by admin_members.
 
 import {
-  ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS,
   ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS,
-} from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+} from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import type {
   AdminMembersDirectoryDataToolsViewProps,
   AdminMembersExportStatusFilter,
@@ -19,14 +18,18 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import { DownloadCloud, FileSpreadsheet, FileText, Filter, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function AdminMembersDirectoryDataToolsView({ mode, members }: AdminMembersDirectoryDataToolsViewProps) {
   const t = useTranslations('ADMIN_MEMBERS');
   const locale = useLocale();
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminMembersExportStatusFilter>('statusFilter', 'all', { validValues: ['all', 'Active', 'Expired', 'Suspended', 'Blocked'] });
-  const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Premium' | 'Standard'>('planFilter', 'all', { validValues: ['all', 'Premium', 'Standard'] });
+  const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('planFilter', 'all');
+  const dynamicPlanOptions = useMemo(
+    () => Array.from(new Set(members.map((m) => String(m.plan ?? '').trim()).filter((p) => Boolean(p) && p !== '—'))).sort((a, b) => a.localeCompare(b)),
+    [members],
+  );
 
   const documents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -105,8 +108,8 @@ Smart Library Management System - Confidential Admin Export`;
     return (
       <section className="admin-card space-y-4 p-5" aria-labelledby="admin-members-documents-title">
         <div className="flex items-center gap-2.5">
-          <FileText size={20} className="text-purple" aria-hidden="true" />
-          <h2 id="admin-members-documents-title" className="text-section-title font-semibold text-text-primary">{t('DOCUMENTS_TITLE')}</h2>
+          <FileText size={20} className="text-purple-text" aria-hidden="true" />
+          <h2 id="admin-members-documents-title" className="text-base font-semibold text-text-primary">{t('DOCUMENTS_TITLE')}</h2>
         </div>
         <div className="space-y-1">
           <label htmlFor="admin-members-document-search" className="admin-label flex items-center gap-1.5">
@@ -124,12 +127,12 @@ Smart Library Management System - Confidential Admin Export`;
           ) : (
             documents.map((doc) => (
               <div key={doc.memberId} className="flex flex-wrap items-center gap-3 py-3">
-                <FileText size={18} className="text-purple shrink-0" aria-hidden="true" />
+                <FileText size={18} className="text-purple-text shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-text-primary">{doc.type}</p>
                   <p className="text-sm text-text-secondary">{doc.memberLabel} · {formatDate(doc.date)}</p>
                 </div>
-                <button type="button" onClick={() => handleDownloadDoc(doc)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity shadow-card" title={`Download verified ${doc.type}`}>
+                <button type="button" onClick={() => handleDownloadDoc(doc)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card" title={`Download verified ${doc.type}`}>
                   <DownloadCloud size={14} aria-hidden="true" />
                   <span>Download</span>
                 </button>
@@ -147,7 +150,7 @@ Smart Library Management System - Confidential Admin Export`;
       <div className="flex items-center gap-3">
         <DownloadCloud size={22} className="text-info-text" aria-hidden="true" />
         <div>
-          <h2 id="admin-members-export-title" className="text-section-title font-semibold text-text-primary">{t('EXPORT_TITLE')}</h2>
+          <h2 id="admin-members-export-title" className="text-base font-semibold text-text-primary">{t('EXPORT_TITLE')}</h2>
           <p className="text-sm text-text-secondary">Export directory records matching your selected status and plan filters.</p>
         </div>
       </div>
@@ -165,8 +168,9 @@ Smart Library Management System - Confidential Admin Export`;
           <label className="admin-label flex items-center gap-1.5" htmlFor="admin-members-export-plan">
             <span>{t('EXPORT_FILTER_PLAN')}</span>
           </label>
-          <select id="admin-members-export-plan" className="admin-input" value={planFilter} onChange={(event) => setPlanFilter(event.target.value as typeof planFilter)}>
-            {ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS.map((option) => <option key={option.value} value={option.value}>{t(option.labelKey)}</option>)}
+          <select id="admin-members-export-plan" className="admin-input" value={planFilter} onChange={(event) => setPlanFilter(event.target.value)}>
+            <option value="all">{t('EXPORT_PLAN_ALL')}</option>
+            {dynamicPlanOptions.map((planName) => <option key={planName} value={planName}>{planName}</option>)}
           </select>
         </div>
       </div>
@@ -178,7 +182,7 @@ Smart Library Management System - Confidential Admin Export`;
         <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card min-h-11" onClick={exportExcel}>
           <FileSpreadsheet size={16} aria-hidden="true" /> <span>Export Excel (.xls)</span>
         </button>
-        <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card min-h-11" onClick={printRoster}>
+        <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card min-h-11" onClick={printRoster}>
           <Printer size={16} aria-hidden="true" /> <span>Print Roster</span>
         </button>
       </div>

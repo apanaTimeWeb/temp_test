@@ -1,4 +1,5 @@
 'use client';
+// RESPONSIBILITY: Accessible A4 noticeboard flyer modal with focus trap, scroll lock, safe copy, and print trigger.
 
 import { ManagerCommunicationNotificationCenterFlyerPreview } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerPreview';
 import { ManagerCommunicationNotificationCenterFlyerSidebar } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerSidebar';
@@ -6,7 +7,10 @@ import {
   NOTICEBOARD_PRESET_TEMPLATES,
   type NoticeboardTemplate,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerTemplates';
+import { useManagerNotificationCenterDialogFocus } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterDialogFocus';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Check, Copy, FileText, Printer, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -27,6 +31,12 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
   customDraftTitle,
   customDraftBody,
 }: ManagerCommunicationNotificationCenterFlyerModalProps) {
+  const tUi = useTranslations('manager.manager_notification_center.ui');
+  const locale = useLocale();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const printTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(NOTICEBOARD_PRESET_TEMPLATES[0].id);
   const [noticeTitle, setNoticeTitle] = useState(customDraftTitle || NOTICEBOARD_PRESET_TEMPLATES[0].title);
   const [noticeSubtitle, setNoticeSubtitle] = useState(NOTICEBOARD_PRESET_TEMPLATES[0].subtitle);
@@ -37,8 +47,9 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
   const [instructions, setInstructions] = useState<string[]>(NOTICEBOARD_PRESET_TEMPLATES[0].instructions);
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const printTimerRef = useRef<number | null>(null);
-  const copyTimerRef = useRef<number | null>(null);
+
+  useModalScrollLock(isOpen);
+  useManagerNotificationCenterDialogFocus(dialogRef, onClose, isOpen);
 
   useEffect(() => () => {
     if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current);
@@ -60,80 +71,98 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
   };
 
   const handlePrintFlyer = () => {
-    toast.info('Preparing official A4 noticeboard flyer for printing...', { id: 'manager-flyer-print' });
+    toast.info(tUi('toast_flyer_printing'), { id: 'manager-flyer-print' });
     if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current);
-    printTimerRef.current = window.setTimeout(() => { printTimerRef.current = null; window.print(); }, 150);
+    printTimerRef.current = window.setTimeout(() => {
+      printTimerRef.current = null;
+      window.print();
+    }, 150);
   };
 
-  const handleCopyNotice = () => {
+  const handleCopyNotice = async () => {
     const text = [
-      `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `🏛️ ${branchName} [${branchCode}]`,
-      `📢 ${noticeCategory}`,
-      `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `📌 ${noticeTitle}`,
-      `ℹ️ ${noticeSubtitle}`,
-      ``,
-      `${noticeBody}`,
-      ``,
-      `📅 प्रभावी अवधि: ${effectiveDates}`,
-      `⏰ पुनः संचालन समय: ${reopenTime}`,
-      ``,
-      `निर्देश:`,
+      `${branchName} [${branchCode}]`,
+      noticeCategory,
+      noticeTitle,
+      noticeSubtitle,
+      '',
+      noticeBody,
+      '',
+      `${tUi('flyer_effective_label')} ${effectiveDates}`,
+      `${tUi('flyer_reopen_label')} ${reopenTime}`,
+      '',
+      tUi('flyer_instructions_heading'),
       ...instructions.map((inst, i) => `${i + 1}. ${inst}`),
-      ``,
-      `आदेशानुसार: शाखा प्रबंधक / Branch Facility Manager`,
-      `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      '',
+      `${tUi('flyer_by_order_label')} ${tUi('flyer_branch_manager_label')}`,
     ].join('\n');
 
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('CLIPBOARD_UNAVAILABLE');
+      }
+      setCopied(true);
+      toast.success(tUi('toast_flyer_copied'), { id: 'manager-flyer-copy' });
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
+    } catch {
+      toast.error(tUi('toast_copy_failed'), { id: 'manager-flyer-copy-error' });
     }
-    setCopied(true);
-    toast.success('Notice text copied to clipboard!', { id: 'manager-flyer-copy' });
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2000);
   };
 
-  const currentDate = new Date().toLocaleDateString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  const noticeRefNo = `SL-NOT-${branchCode}-${new Date().getFullYear()}-042`;
+  const safeLocale = locale.toLowerCase().startsWith('hi') ? 'hi-IN' : 'en-US';
+  const currentDate = new Intl.DateTimeFormat(safeLocale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date());
+  const noticeRefNo = `${branchCode}-${new Date().getFullYear()}`;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md overflow-y-auto no-print"
-      onClick={onClose}
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay overflow-y-auto print:hidden"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="A4 Noticeboard Flyer Generator"
-        className="relative w-full max-w-5xl rounded-2xl border border-border bg-card text-text-primary shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
+        aria-labelledby="flyer-modal-title"
+        className="relative w-full max-w-5xl rounded-2xl border border-border bg-card text-text-primary shadow-dialog overflow-hidden my-auto flex flex-col max-h-[92vh]"
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-warning-bg text-warning flex items-center justify-center border border-warning">
-              <FileText size={18} />
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface shrink-0 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-warning-bg text-warning-text flex items-center justify-center border border-warning shrink-0">
+              <FileText size={18} aria-hidden="true" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-text-primary">A4 Noticeboard Flyer Generator</h2>
-                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success">
-                  Printable Notice
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="flyer-modal-title" className="text-base font-bold text-text-primary">
+                  {tUi('flyer_modal_title')}
+                </h2>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-success-bg text-success-text border border-success">
+                  {tUi('flyer_printable_badge')}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary">
-                फिजिकल नोटिस बोर्ड या शीशे पर लगाने के लिए सुंदर A4 साइज का नोटिस प्रिंट करें
-              </p>
+              <p className="text-xs text-text-secondary truncate">{tUi('flyer_modal_subtitle')}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            aria-label={tUi('close')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -174,28 +203,24 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-border bg-surface shrink-0">
           <button
             type="button"
-            onClick={handleCopyNotice}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer"
+            onClick={() => void handleCopyNotice()}
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs"
           >
-            {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
-            <span>{copied ? 'Copied!' : 'Copy Notice Text'}</span>
+            {copied ? (
+              <Check size={13} className="text-success-text" aria-hidden="true" />
+            ) : (
+              <Copy size={13} aria-hidden="true" />
+            )}
+            <span>{copied ? tUi('flyer_copied_btn') : tUi('flyer_copy_btn')}</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
-            >
-              Close
+            <button type="button" onClick={onClose} className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 py-2 rounded-xl font-semibold text-text-primary bg-card border border-border hover:bg-surface-hover hover:border-border-focus cursor-pointer text-xs">
+              {tUi('close')}
             </button>
-            <button
-              type="button"
-              onClick={handlePrintFlyer}
-              className="mgr-btn-primary inline-flex items-center gap-1.5 text-xs font-bold py-2 px-5 rounded-xl shadow-md cursor-pointer"
-            >
-              <Printer size={14} />
-              <span>Print A4 Flyer (प्रिंट नोटिस)</span>
+            <button type="button" onClick={handlePrintFlyer} className="inline-flex items-center justify-center gap-2 min-h-11 py-2.5 rounded-xl font-semibold text-on-primary bg-primary border border-primary hover:opacity-90 cursor-pointer text-xs px-5">
+              <Printer size={14} aria-hidden="true" />
+              <span>{tUi('flyer_print_btn')}</span>
             </button>
           </div>
         </div>

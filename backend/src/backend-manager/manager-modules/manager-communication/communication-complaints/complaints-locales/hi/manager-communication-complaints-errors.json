@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_communication_complaints": {}
+    "manager_communication_complaints": {
+      "validationFailed": "Complaint request ke parameters sahi nahi hain.",
+      "forbidden": "Is branch ke complaints access karne ki permission nahi hai.",
+      "notFound": "Complaint, branch ya member tenant/branch scope mein nahi mila.",
+      "conflict": "Complaint record mein conflict aaya hai.",
+      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
+      "transactionFailed": "Complaint request abhi process nahi ho paayi."
+    }
   }
 }

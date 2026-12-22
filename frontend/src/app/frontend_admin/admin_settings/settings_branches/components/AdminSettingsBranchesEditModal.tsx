@@ -120,7 +120,7 @@ export function AdminSettingsBranchesEditModal({
       <DialogContent className="max-w-xl rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog">
         <DialogHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-border-focus bg-primary-subtle p-2 text-primary">
+            <div className="rounded-xl border border-border-focus bg-primary-subtle p-2 text-primary-text">
               <Building2 size={22} aria-hidden="true" />
             </div>
             <div>
@@ -156,7 +156,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-manager" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('MANAGER_LABEL')}
               </label>
-              <input id="admin-branch-edit-manager" maxLength={100} type="text" {...register('manager')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Vikram Singh" />
+              <input id="admin-branch-edit-manager" maxLength={100} type="text" {...register('manager')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder="e.g. Vikram Singh" />
             </div>
 
             <div>
@@ -174,7 +174,7 @@ export function AdminSettingsBranchesEditModal({
                   },
                 })}
                 aria-invalid={Boolean(errors.phone)}
-                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
                 placeholder="e.g. +91 9876543210"
               />
               {errors.phone && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.phone.message}</p>}
@@ -190,7 +190,7 @@ export function AdminSettingsBranchesEditModal({
                 type="email"
                 {...register('email')}
                 aria-invalid={Boolean(errors.email)}
-                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
                 placeholder="e.g. central@library.org"
               />
               {errors.email && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.email.message}</p>}
@@ -200,21 +200,21 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-timing" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('TIMINGS_LABEL')}
               </label>
-              <input id="admin-branch-edit-timing" maxLength={100} type="text" {...register('timing')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. 06:00 AM - 11:00 PM" />
+              <input id="admin-branch-edit-timing" maxLength={100} type="text" {...register('timing')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder="e.g. 06:00 AM - 11:00 PM" />
             </div>
 
             <div>
               <label htmlFor="admin-branch-edit-capacity" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('CAPACITY_LABEL')}
               </label>
-              <input id="admin-branch-edit-capacity" type="number" min="1" max="1000" {...register('totalCapacity')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. 150" />
+              <input id="admin-branch-edit-capacity" type="number" min="1" max="1000" {...register('totalCapacity')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder="e.g. 150" />
             </div>
 
             <div className="sm:col-span-2">
               <label htmlFor="admin-branch-edit-address" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('ADDRESS_LABEL')}
               </label>
-              <textarea id="admin-branch-edit-address" maxLength={1000} rows={2} {...register('address')} aria-invalid={Boolean(errors.address)} className="w-full resize-none rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. 123 Main Street, Central Plaza, City" />
+              <textarea id="admin-branch-edit-address" maxLength={1000} rows={2} {...register('address')} aria-invalid={Boolean(errors.address)} className="w-full resize-none rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder="e.g. 123 Main Street, Central Plaza, City" />
               {errors.address && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.address.message}</p>}
             </div>
 
@@ -236,10 +236,10 @@ export function AdminSettingsBranchesEditModal({
           </div>
 
           <DialogFooter className="flex items-center justify-end gap-2 border-t border-border pt-4">
-            <button type="button" onClick={onClose} className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors">
+            <button type="button" onClick={onClose} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors">
               {t('CANCEL')}
             </button>
-            <button type="submit" disabled={isSaving} data-testid="admin-save-branch-details-button" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50">
+            <button type="submit" disabled={isSaving} data-testid="admin-save-branch-details-button" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50">
               <Save size={15} aria-hidden="true" />
               <span>{t('SAVE_BRANCH')}</span>
             </button>

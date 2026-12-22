@@ -1,14 +1,23 @@
 'use client';
+// DATA FLOW: AdminShiftsShiftGapPage -> useAdminShiftsGapData -> admin_shifts_gap.api -> backend.
 
-import { ADMIN_SHIFTS_GAP_QUERY_KEYS } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
 import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.api';
+import {
+  ADMIN_SHIFTS_GAP_QUERY_KEYS,
+  buildShiftsGapScopeKey,
+  type AdminShiftsGapQueryScope,
+} from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
+import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import type {
   AdminShiftsShiftGapFixture,
   ShiftGapAuditRecord,
   ShiftGapRecommendationTier,
 } from '@/app/frontend_admin/admin_shifts/shifts_gap/types/AdminShiftsGapTypes';
+import { toShiftsGapApiError } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/resolveAdminShiftsGapErrorMessage';
+import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 function parseHour(timeStr: string, fallback: number): number {
   const m = /^(\d{1,2})/.exec(String(timeStr ?? '').trim());
@@ -46,7 +55,7 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
     name: displayValue(r.shiftName),
     startTime: startTime || undefined,
     endTime: endTime || undefined,
-    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : 'INR',
+    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
     occupied,
     capacity,
     booked: occupied > 0 ? [{ startH, endH, label: String(occupied) }] : [],
@@ -78,20 +87,39 @@ function mapShiftGapAuditRow(raw: unknown): ShiftGapAuditRecord {
     gapPercent,
     dailyGapLoss,
     monthlyLeakage,
-    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : 'INR',
+    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
     recommendationTier: getRecommendationTier(gapPercent),
     recommendation: buildGapRecommendation(gapPercent),
   };
 }
 
+function buildSessionScope(branchId?: string): AdminShiftsGapQueryScope {
+  const user = getCurrentUser('admin');
+  const scope: AdminShiftsGapQueryScope = { branchId };
+  if (user?.libraryId) scope.libraryId = user.libraryId;
+  if (user?.userId) scope.userId = user.userId;
+  if (user?.role) scope.role = user.role;
+  return scope;
+}
+
 export function useAdminShiftsGapData(selectedBranchId: string | undefined) {
+  const scope = buildSessionScope(selectedBranchId);
+  const scopeKey = buildShiftsGapScopeKey(scope);
+  const prevScopeKeyRef = useRef(scopeKey);
+
   const gapsQuery = useQuery({
-    queryKey: ADMIN_SHIFTS_GAP_QUERY_KEYS.list({ branchId: selectedBranchId }),
-    placeholderData: keepPreviousData,
+    queryKey: ADMIN_SHIFTS_GAP_QUERY_KEYS.list(scope),
+    placeholderData: (previousData) => {
+      if (prevScopeKeyRef.current !== scopeKey) {
+        prevScopeKeyRef.current = scopeKey;
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: async () => {
       const res = await fetchAdminShiftsGap(selectedBranchId, 1, 100);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load shift gap analytics');
+        throw toShiftsGapApiError(res, 'Failed to load shift gap analytics');
       }
       const rows = Array.isArray(res.data) ? res.data : [];
       return {

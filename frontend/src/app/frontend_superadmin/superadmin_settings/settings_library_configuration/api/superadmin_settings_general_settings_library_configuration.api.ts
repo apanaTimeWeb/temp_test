@@ -2,7 +2,7 @@
 // FLOW: Feature caller -> api.ts -> apiFetch -> Zod -> backend controller.
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { extractLibraryConfigObject } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/utils/SuperadminSettingsLibraryConfigEnvelope';
 import { SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_API } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/config/settings_library_configuration.url_config';
 import {
   NotificationConnectionStatusSchema,
@@ -22,15 +22,14 @@ export const SUPERADMINSYSTEMSETTINGS_API_CONTRACT_STATUS = {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    const msg = (res as { message?: unknown }).message;
-    throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : fallbackMessage);
+    throw new Error(fallbackMessage);
   }
 }
 
 export async function fetchLibraryConfigurationSettings(): Promise<SuperadminLibraryConfigurationRecordDto> {
   const res = await apiFetch<unknown>(SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_API.GET);
   assertApiOk(res, 'Failed to load library configuration.');
-  const obj = extractSuperadminObject(res);
+  const obj = extractLibraryConfigObject(res);
   const parsed = SuperadminLibraryConfigurationRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected library configuration response from server.');
@@ -49,7 +48,7 @@ export async function updateLibraryConfigurationSettings(
     body: JSON.stringify(validated),
   });
   assertApiOk(res, 'Failed to save library configuration.');
-  const obj = extractSuperadminObject(res);
+  const obj = extractLibraryConfigObject(res);
   const parsed = SuperadminLibraryConfigurationRecordSchema.safeParse(obj);
   if (!parsed.success) {
     throw new Error('Unexpected library configuration update response from server.');
@@ -66,16 +65,14 @@ export async function testLibraryConfigurationConnection(
     body: JSON.stringify({}),
   });
   assertApiOk(res, 'Connection check failed.');
-  const msg =
-    res && typeof res === 'object' && 'message' in res && typeof (res as { message?: unknown }).message === 'string'
-      ? (res as { message: string }).message
-      : 'Notification connection verified.';
-  const obj = extractSuperadminObject(res);
+  const msg = 'Notification connection verified.';
+  const obj = extractLibraryConfigObject(res);
   const parsed = NotificationConnectionStatusSchema.safeParse(obj);
+  if (!parsed.success) {
+    throw new Error('Unexpected notification connection status response from server.');
+  }
   return {
     message: msg,
-    status: parsed.success
-      ? parsed.data
-      : { connected: false, activeProvidersCount: 0, channel: 'EMAIL' },
+    status: parsed.data,
   };
 }

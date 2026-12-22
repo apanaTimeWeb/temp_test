@@ -1,1 +1,17 @@
-{}
+{
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.FORBIDDEN": "Active subscribers dekhne ki permission nahi hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.ACTOR_MISSING": "Login hua superadmin actor nahi mila.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.ROLE_DENIED": "Is kaam ke liye sahi superadmin role zaroori hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.PERMISSION_DENIED": "Zaroori permission nahi mili.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.VALIDATION_FAILED": "Bheja gaya data sahi nahi hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_FILTER": "Active subscribers filter sahi nahi hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_DISPATCH": "Bulk WhatsApp dispatch request sahi nahi hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INVALID_IDENTIFIER": "Identifier ka format galat hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.REFERENCE_INVALID": "Database reference valid nahi mila.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.CONFLICT": "Duplicate batch conflict mila.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.DATASOURCE_UNAVAILABLE": "PostgreSQL database connected nahi hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.QUERY_FAILED": "Active subscribers data padhne mein dikkat aayi.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.WHATSAPP_PORT_UNAVAILABLE": "WhatsApp dispatch port available nahi hai.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.DISPATCH_PERSIST_FAILED": "WhatsApp dispatch batch save nahi ho saka.",
+  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.INTERNAL_ERROR": "Achanak internal dikkat aa gayi."
+}

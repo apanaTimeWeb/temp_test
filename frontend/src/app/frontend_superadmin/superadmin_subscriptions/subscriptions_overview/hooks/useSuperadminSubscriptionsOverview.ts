@@ -1,197 +1,74 @@
-// RESPONSIBILITY: Own TanStack Query subscription list hydration, server pagination/filtering, lifecycle mutations, and modals for subscriptions overview.
-// DATA FLOW: PageClient -> useSuperadminSubscriptionsOverview -> API -> PostgreSQL
+// RESPONSIBILITY: Compose URL state, modal state, queries, and mutations for subscriptions_overview (<= 150 lines).
+// DATA FLOW: PageClient -> useSuperadminSubscriptionsOverview -> Queries/Mutations/URLState hooks -> backend controllers.
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { createIdempotencyKey } from '@/lib/api';
-import {
-  fetchSubscriptionsOverview,
-  fetchSubscriptionPlansCatalog,
-  createSubscription,
-  applySubscriptionAction,
-} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.query_keys';
-import {
-  SubscriptionOverviewSummarySchema,
-  type SubscriptionOverviewSummaryDto,
-} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { getCurrentUser } from '@/lib/auth';
+import type { SubscriptionOverviewSummaryDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
-import {
-  buildSubscriptionActionPayload,
-  buildSubscriptionCreatePayload,
-} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewPayloads';
-
-function normalizeRecord(raw: unknown): SuperadminSubscriptionRecord {
-  const r = (raw ?? {}) as Record<string, unknown>;
-  return {
-    ...(r as unknown as SuperadminSubscriptionRecord),
-    id: String(r.id ?? ''),
-    tenant: String(r.tenant ?? r.libraryName ?? 'Library Account'),
-    plan: String(r.plan ?? r.planName ?? 'Starter'),
-    cycle: (r.displayCycle ?? (String(r.billingCycle ?? '').toUpperCase() === 'YEARLY' ? 'Yearly' : 'Monthly')) as 'Monthly' | 'Yearly',
-    status: (r.displayStatus ?? r.status ?? 'Active') as SuperadminSubscriptionRecord['status'],
-    mrr: Number(r.mrr ?? 0),
-    branchesCount: Number(r.branchesCount ?? 1),
-  };
-}
+import { useSuperadminSubscriptionsOverviewUrlState } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewUrlState';
+import { useSuperadminSubscriptionsOverviewQueries } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
+import { useSuperadminSubscriptionsOverviewMutations } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewMutations';
 
 export function useSuperadminSubscriptionsOverview() {
-  const queryClient = useQueryClient();
-  const [searchQuery, setSearchQueryState] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilterState] = useState<string>('all');
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
+  const urlState = useSuperadminSubscriptionsOverviewUrlState();
   const [selectedSub, setSelectedSub] = useState<SuperadminSubscriptionRecord | null>(null);
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
-  const actionKeyRef = useRef<string | null>(null);
-  const createKeyRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [searchQuery]);
-
-  const setSearchQuery = useCallback((value: string) => {
-    setSearchQueryState(value);
-    setPage(1);
+  const queryScope = useMemo(() => {
+    const user = typeof window !== 'undefined' ? getCurrentUser('superadmin') : null;
+    return {
+      userId: typeof user?.userId === 'string' ? user.userId : typeof user?.id === 'string' ? user.id : undefined,
+      tenantId: typeof user?.tenantId === 'string' ? user.tenantId : 'platform',
+      branchId: typeof user?.branchId === 'string' ? user.branchId : null,
+    };
   }, []);
 
-  const setStatusFilter = useCallback((value: string) => {
-    setStatusFilterState(value);
-    setPage(1);
-  }, []);
-
-  const listParams = {
-    search: debouncedSearch || undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
-    page,
-    limit,
-  } as const;
-
-  const listQuery = useQuery({
-    queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.list(listParams),
-    queryFn: async () => {
-      const res = await fetchSubscriptionsOverview(listParams);
-      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || 'Failed to load subscriptions');
-      }
-      const obj = extractSuperadminObject(res);
-      const rawItems = (obj && Array.isArray(obj.items) ? obj.items : extractSuperadminArray(res)) ?? null;
-      if (!rawItems) {
-        throw new Error('Failed to load subscriptions');
-      }
-      const summaryParsed = obj?.summary ? SubscriptionOverviewSummarySchema.safeParse(obj.summary) : null;
-      return {
-        items: rawItems.map(normalizeRecord),
-        total: obj && typeof obj.total === 'number' ? obj.total : rawItems.length,
-        summary: summaryParsed?.success ? summaryParsed.data : undefined,
-      };
+  const { listQuery, plansQuery, librariesQuery } = useSuperadminSubscriptionsOverviewQueries(
+    {
+      search: urlState.debouncedSearch || undefined,
+      status: urlState.statusFilter !== 'all' ? urlState.statusFilter : undefined,
+      page: urlState.page,
+      limit: urlState.limit,
     },
-    staleTime: 60_000,
-    gcTime: 300_000,
-  });
+    isNewModalOpen || isActionModalOpen,
+    queryScope,
+  );
 
+  const { actionMutation, createMutation, resetActionIntentKey, resetCreateIntentKey } =
+    useSuperadminSubscriptionsOverviewMutations({
+      onActionSuccess: () => setIsActionModalOpen(false),
+      onCreateSuccess: () => setIsNewModalOpen(false),
+    });
+
+  // Effect contract: surface list fetch failures via a single deduplicated toast.
   useEffect(() => {
-    if (listQuery.isError) {
-      const msg = listQuery.error instanceof Error ? listQuery.error.message : 'Failed to load subscriptions';
-      toast.error(msg, { id: 'superadmin-subscriptions-load-error' });
-    }
-  }, [listQuery.isError, listQuery.error]);
+    if (!listQuery.isError) return;
+    const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+    toast.error(isOnline ? t('COPY.ERROR_LOAD_FAILED') : t('COPY.ERROR_NETWORK'), {
+      id: 'superadmin-subscriptions-load-error',
+    });
+  }, [listQuery.isError, t]);
 
-  const plansQuery = useQuery({
-    queryKey: [...SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all, 'plans'],
-    queryFn: async () => {
-      const res = await fetchSubscriptionPlansCatalog();
-      const raw = extractSuperadminArray(res) ?? [];
-      return raw
-        .map((item) => {
-          const rec = (item ?? {}) as Record<string, unknown>;
-          const name = String(rec.name ?? rec.planName ?? rec.title ?? '').trim();
-          if (!name) return null;
-          const price =
-            typeof rec.monthlyPriceMinor === 'number'
-              ? Math.round(rec.monthlyPriceMinor / 100)
-              : Number(rec.monthlyPrice ?? rec.price ?? 0);
-          const branches = Number(rec.maxBranches ?? rec.branchLimit ?? rec.branches ?? 1);
-          return {
-            name,
-            price: Number.isFinite(price) ? price : 0,
-            branches: Number.isFinite(branches) && branches > 0 ? branches : 1,
-          };
-        })
-        .filter((p): p is { name: string; price: number; branches: number } => p !== null);
-    },
-    enabled: isNewModalOpen,
-    staleTime: 120_000,
-  });
-
-  const actionMutation = useMutation({
-    mutationFn: async (updated: SuperadminSubscriptionRecord) => {
-      const key = actionKeyRef.current ?? createIdempotencyKey();
-      actionKeyRef.current = key;
-      const actionPayload = buildSubscriptionActionPayload(updated);
-      const res = await applySubscriptionAction(actionPayload, key);
-      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || 'Failed to update subscription');
-      }
-      return updated;
-    },
-    onSuccess: (updated) => {
-      actionKeyRef.current = null;
-      setIsActionModalOpen(false);
-      toast.message(`Updated subscription lifecycle for ${updated.tenant}`, {
-        id: 'superadmin:superadmin_subscriptions:SuperadminSubscriptionsOverviewPageClient:feedback',
-      });
-      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all });
-    },
-    onError: (err, updated) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update subscription', {
-        id: `superadmin-subscription-update-error:${updated.id}`,
-      });
-    },
-  });
-
-  const createMutation = useMutation({
-    mutationFn: async (newSub: SuperadminSubscriptionRecord) => {
-      const key = createKeyRef.current ?? createIdempotencyKey();
-      createKeyRef.current = key;
-      const createPayload = buildSubscriptionCreatePayload(newSub);
-      const res = await createSubscription(createPayload, key);
-      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error(res.message || 'Failed to provision subscription');
-      }
-      return newSub;
-    },
-    onSuccess: (newSub) => {
-      createKeyRef.current = null;
-      toast.message(`Provisioned new subscription for ${newSub.tenant}`, {
-        id: 'superadmin:superadmin_subscriptions:SuperadminSubscriptionsOverviewPageClient:feedback',
-      });
-      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all });
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to provision subscription', {
-        id: 'superadmin-subscription-create-error',
-      });
-    },
-  });
-
-  const showToast = useCallback((msg: string) => {
-    toast.message(msg, { id: 'superadmin:superadmin_subscriptions:SuperadminSubscriptionsOverviewPageClient:feedback' });
+  const showToast = useCallback((msg: string, id?: string) => {
+    toast.message(msg, { id: id ?? 'superadmin-subscriptions-overview-feedback' });
   }, []);
 
   const handleOpenAction = useCallback((sub: SuperadminSubscriptionRecord) => {
+    resetActionIntentKey();
     setSelectedSub(sub);
     setIsActionModalOpen(true);
-  }, []);
+  }, [resetActionIntentKey]);
+
+  const handleOpenNewModal = useCallback(() => {
+    resetCreateIntentKey();
+    setIsNewModalOpen(true);
+  }, [resetCreateIntentKey]);
 
   const handleOpenHistory = useCallback((sub: SuperadminSubscriptionRecord) => {
     setSelectedSub(sub);
@@ -199,8 +76,8 @@ export function useSuperadminSubscriptionsOverview() {
   }, []);
 
   const handleSaveAction = useCallback(
-    (updated: SuperadminSubscriptionRecord) => {
-      actionMutation.mutate(updated);
+    (updated: SuperadminSubscriptionRecord, reason?: string) => {
+      actionMutation.mutate({ updated, reason });
     },
     [actionMutation],
   );
@@ -215,39 +92,42 @@ export function useSuperadminSubscriptionsOverview() {
   const subscribers = listQuery.data?.items ?? [];
   const total = listQuery.data?.total ?? 0;
   const summary: SubscriptionOverviewSummaryDto | undefined = listQuery.data?.summary;
+  const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
 
   return {
     subscribers,
     filteredSubscribers: subscribers,
     total,
     summary,
-    page,
-    limit,
-    setPage,
-    setLimit: (next: number) => {
-      setLimit(next);
-      setPage(1);
-    },
+    page: urlState.page,
+    limit: urlState.limit,
+    setPage: urlState.setPage,
+    setLimit: urlState.setLimit,
     loading: listQuery.isPending,
     isRefreshing: listQuery.isFetching,
     errorMessage: listQuery.isError
-      ? listQuery.error instanceof Error
-        ? listQuery.error.message
-        : 'Failed to load subscriptions'
+      ? isOnline ? t('COPY.ERROR_LOAD_FAILED') : t('COPY.ERROR_NETWORK')
       : null,
-    searchQuery,
-    setSearchQuery,
-    statusFilter,
-    setStatusFilter,
+    searchQuery: urlState.searchQuery,
+    setSearchQuery: urlState.setSearchQuery,
+    statusFilter: urlState.statusFilter,
+    setStatusFilter: urlState.setStatusFilter,
     selectedSub,
     isActionModalOpen,
     setIsActionModalOpen,
     isNewModalOpen,
     setIsNewModalOpen,
+    handleOpenNewModal,
     isHistoryModalOpen,
     setIsHistoryModalOpen,
     planCatalog: plansQuery.data ?? [],
     plansLoading: plansQuery.isPending,
+    plansError: plansQuery.isError,
+    libraryCatalog: librariesQuery.data ?? [],
+    librariesLoading: librariesQuery.isPending,
+    librariesError: librariesQuery.isError,
+    isCreating: createMutation.isPending,
+    isUpdating: actionMutation.isPending,
     showToast,
     handleOpenAction,
     handleOpenHistory,

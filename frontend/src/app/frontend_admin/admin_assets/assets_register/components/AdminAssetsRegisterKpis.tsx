@@ -1,7 +1,10 @@
 // components/AdminAssetsRegisterKpis.tsx
 'use client';
 
-import type { AdminAssetRecord } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
+import type {
+  AdminAssetRecord,
+  AdminAssetsRegisterKpiSummary,
+} from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import {
   formatPaiseToRupees,
   isExpiringSoon,
@@ -10,17 +13,26 @@ import { AlertTriangle, Building2, IndianRupee, ShieldCheck } from 'lucide-react
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
-interface Props {
+interface AdminAssetsRegisterKpisProps {
   records: AdminAssetRecord[];
+  kpis?: AdminAssetsRegisterKpiSummary | null;
 }
 
 const generateSparkline = (seed: number) =>
   `M0,32 Q${15 + (seed % 10)},${40 - (seed % 12)} ${35 + (seed % 10)},20 T${75 + (seed % 10)},24 T${115 + (seed % 10)},10 T150,4`;
 
-export function AdminAssetsRegisterKpis({ records }: Props) {
+export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKpisProps) {
   const t = useTranslations('ADMIN_ASSETS_REGISTER.KPIS');
 
   const { totalCount, totalCapEx, amcCount, expiringCount } = useMemo(() => {
+    if (kpis) {
+      return {
+        totalCount: kpis.totalAssetsCount,
+        totalCapEx: kpis.totalCapExValue,
+        amcCount: kpis.activeAmcCount,
+        expiringCount: kpis.warrantyExpiringSoonCount,
+      };
+    }
     let capex = 0;
     let amc = 0;
     let expiring = 0;
@@ -37,7 +49,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       amcCount: amc,
       expiringCount: expiring,
     };
-  }, [records]);
+  }, [kpis, records]);
 
   const cards = [
     {
@@ -47,9 +59,9 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       badge: `${records.length} Units Active`,
       icon: Building2,
       surfaceCls: 'admin-kpi-surface--primary',
-      iconBox: 'bg-primary-subtle border-border-focus text-primary',
+      iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
       stroke: 'var(--chart-primary)',
-      badgeClass: 'bg-primary-subtle text-primary border-border-focus',
+      badgeClass: 'bg-primary-subtle text-primary-text border-border-focus',
     },
     {
       title: t('TOTAL_CAPEX'),

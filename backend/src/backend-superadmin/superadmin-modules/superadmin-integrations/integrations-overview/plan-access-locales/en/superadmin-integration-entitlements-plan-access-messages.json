@@ -1,1 +1,4 @@
-{}
+{
+  "INTEGRATION_ENTITLEMENTS.LISTED": "Integration entitlements retrieved successfully.",
+  "INTEGRATION_ENTITLEMENTS.UPDATED": "Integration entitlement updated successfully."
+}

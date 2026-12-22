@@ -1,9 +1,9 @@
 'use client';
 
-import { LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
-import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { Armchair } from 'lucide-react';
+import type { SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { matchesSeatShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
+import { Armchair, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerSeatsMatrixGridViewProps {
@@ -13,36 +13,7 @@ interface ManagerSeatsMatrixGridViewProps {
   onSelectSeat: (seat: SeatData) => void;
   shiftLabel: (val?: string) => string;
   searchQuery?: string;
-}
-
-interface ShiftOccupancy {
-  morning: boolean;
-  afternoon: boolean;
-  evening: boolean;
-  night: boolean;
-}
-
-function computeShiftOccupancy(seat: SeatData): ShiftOccupancy {
-  if ((seat.status !== 'occupied' && seat.status !== 'expiring') || !seat.student) {
-    return { morning: false, afternoon: false, evening: false, night: false };
-  }
-
-  const shiftStr = (seat.shift || '').toLowerCase();
-  if (shiftStr.includes('full') || !seat.shift) {
-    return { morning: true, afternoon: true, evening: true, night: true };
-  }
-
-  const m = shiftStr.includes('morning');
-  const a = shiftStr.includes('afternoon');
-  const e = shiftStr.includes('evening');
-  const n = shiftStr.includes('night');
-
-  return {
-    morning: m || (!a && !e && !n),
-    afternoon: a,
-    evening: e,
-    night: n,
-  };
+  shifts?: SeatMatrixBranchShift[];
 }
 
 export function ManagerSeatsMatrixGridView({
@@ -51,6 +22,7 @@ export function ManagerSeatsMatrixGridView({
   onSelectSeat,
   shiftLabel,
   searchQuery = '',
+  shifts = [],
 }: ManagerSeatsMatrixGridViewProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
   const query = searchQuery.trim().toLowerCase();
@@ -71,10 +43,10 @@ export function ManagerSeatsMatrixGridView({
       {query && (
         <div className="my-3 p-3 rounded-xl bg-primary-subtle border border-primary text-xs text-text-primary flex items-center justify-between">
           <span className="font-medium">
-            Search active: Matched <strong className="font-bold">{matchingSeats.length}</strong> seat(s) for "{searchQuery}"
+            Search active: Matched <strong className="font-bold">{matchingSeats.length}</strong> seat(s) for &quot;{searchQuery}&quot;
           </span>
           {matchingSeats.length > 0 && (
-            <span className="text-micro text-text-secondary">
+            <span className="text-xs text-text-secondary">
               Highlighting: {matchingSeats.map((s) => `S-${s.id}`).join(', ')}
             </span>
           )}
@@ -88,25 +60,28 @@ export function ManagerSeatsMatrixGridView({
               <Armchair size={22} className="text-text-primary shrink-0" /> {tManagerUi('a_wing_floor_plan')}
             </h2>
             <p className="text-xs text-text-secondary mt-0.5">
-              Ground Floor — AC Silent Reading Hall (Interactive Multi-Shift Grid)
+              Interactive Multi-Shift Seat Grid
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface text-text-primary border border-border">
               {visibleGridSeats.length} {visibleGridSeats.length === 1 ? 'seat' : 'seats'}
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success border border-success-border">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success border border-success">
               {visibleGridSeats.filter((s) => s.status === 'free').length} Free
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger-border">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger">
               {visibleGridSeats.filter((s) => s.status === 'occupied' || s.status === 'expiring').length} Booked
+            </span>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-female-bg text-female-text border border-female-border">
+              {visibleGridSeats.filter((s) => s.status === 'occupied' && s.studentGender === 'Female').length} Female
             </span>
           </div>
         </div>
 
         {isPending ? (
-          <div className="flex items-center justify-center py-20" role="status">
-            <LibraryLoader size="md" icon="grid-3x3" variant="contra" />
+          <div className="flex items-center justify-center py-20" role="status" aria-label={tManagerUi('a_wing_floor_plan')}>
+            <Loader2 size={28} className="text-primary motion-safe:animate-spin" aria-hidden="true" />
           </div>
         ) : visibleGridSeats.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
@@ -119,7 +94,6 @@ export function ManagerSeatsMatrixGridView({
         ) : (
           <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5 sm:gap-3">
             {visibleGridSeats.map((seat) => {
-              const shiftDots = computeShiftOccupancy(seat);
               const isMatch =
                 query &&
                 (seat.id.toLowerCase().includes(query) ||
@@ -140,12 +114,14 @@ export function ManagerSeatsMatrixGridView({
                         : 'hover:scale-105 active:scale-95'
                   } ${
                     seat.status === 'free'
-                      ? 'bg-surface border border-success-border text-success hover:bg-success-bg hover:border-success'
-                      : seat.status === 'occupied'
-                        ? 'bg-surface border border-danger-border text-danger hover:bg-danger-bg hover:border-danger'
-                        : seat.status === 'expiring'
-                          ? 'bg-surface border border-warning-border text-warning hover:bg-warning-bg hover:border-warning'
-                          : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
+                      ? 'bg-surface border border-success text-success hover:bg-success-bg hover:border-success'
+                      : seat.status === 'occupied' && seat.studentGender === 'Female'
+                        ? 'bg-female-bg border-2 border-female-border text-female-text hover:opacity-90'
+                        : seat.status === 'occupied'
+                          ? 'bg-surface border border-danger text-danger hover:bg-danger-bg hover:border-danger'
+                          : seat.status === 'expiring'
+                            ? 'bg-surface border border-warning text-warning hover:bg-warning-bg hover:border-warning'
+                            : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={
                     seat.student
@@ -161,56 +137,64 @@ export function ManagerSeatsMatrixGridView({
 
                   {seat.student ? (
                     <span
-                      className={`text-micro truncate max-w-full leading-none px-1 ${
-                        seat.status === 'expiring' ? 'text-warning font-bold' : 'text-text-secondary font-medium'
+                      className={`text-xs truncate max-w-full leading-none px-1 ${
+                        seat.status === 'expiring'
+                          ? 'text-warning font-bold'
+                          : seat.status === 'occupied' && seat.studentGender === 'Female'
+                            ? 'text-female-text font-semibold'
+                            : 'text-text-secondary font-medium'
                       }`}
                     >
                       {seat.student.split(' ')[0]}
                     </span>
                   ) : seat.status === 'maintenance' ? (
-                    <span className="text-micro text-text-secondary italic">Maint.</span>
+                    <span className="text-xs text-text-secondary italic">Maint.</span>
                   ) : seat.status === 'unknown' ? (
-                    <span className="text-micro text-text-secondary italic">Unknown</span>
+                    <span className="text-xs text-text-secondary italic">Unknown</span>
                   ) : (
-                    <span className="text-micro text-success font-bold">Free</span>
+                    <span className="text-xs text-success font-bold">Free</span>
                   )}
 
                   <div className="flex items-center justify-center gap-1 w-full pt-1 border-t border-border">
-                    {(['morning', 'afternoon', 'evening', 'night'] as const).map((shiftKey) => {
-                      const letter = shiftKey[0].toUpperCase();
-                      const isBooked = shiftDots[shiftKey];
-                      const isMaint = seat.status === 'maintenance';
-                      const shiftTitleName =
-                        shiftKey === 'morning'
-                          ? 'Morning (06:00-12:00)'
-                          : shiftKey === 'afternoon'
-                            ? 'Afternoon (12:00-16:00)'
-                            : shiftKey === 'evening'
-                              ? 'Evening (16:00-20:00)'
-                              : 'Night (20:00-06:00)';
+                    {shifts.length > 0 ? (
+                      shifts.slice(0, 4).map((branchShift) => {
+                        const letter = (branchShift.name.trim()[0] || '?').toUpperCase();
+                        const isMaint = seat.status === 'maintenance';
+                        const isBooked =
+                          (seat.status === 'occupied' || seat.status === 'expiring') &&
+                          matchesSeatShift(seat, branchShift.name);
+                        const titleTime =
+                          branchShift.startTime && branchShift.endTime
+                            ? `${branchShift.name} (${branchShift.startTime}–${branchShift.endTime})`
+                            : branchShift.name;
 
-                      return (
-                        <span
-                          key={shiftKey}
-                          title={
-                            isMaint
-                              ? `${shiftTitleName}: Seat Under Maintenance`
-                              : isBooked
-                                ? `${shiftTitleName}: Booked (Occupied)`
-                                : `${shiftTitleName}: Vacant (Available to book)`
-                          }
-                          className={`text-micro font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
-                            isMaint
-                              ? 'bg-surface text-text-secondary border border-border opacity-50'
-                              : isBooked
-                                ? 'bg-danger text-on-danger'
-                                : 'bg-success text-on-success'
-                          }`}
-                        >
-                          {letter}
-                        </span>
-                      );
-                    })}
+                        return (
+                          <span
+                            key={branchShift.id}
+                            title={
+                              isMaint
+                                ? `${titleTime}: Seat Under Maintenance`
+                                : isBooked
+                                  ? `${titleTime}: Booked (Occupied)`
+                                  : `${titleTime}: Vacant (Available to book)`
+                            }
+                            className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
+                              isMaint
+                                ? 'bg-surface text-text-secondary border border-border opacity-50'
+                                : isBooked
+                                  ? 'bg-danger text-on-danger'
+                                  : 'bg-success text-on-success'
+                            }`}
+                          >
+                            {letter}
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="text-xs font-medium text-text-secondary truncate max-w-full">
+                        {seat.shift ? shiftLabel(seat.shift) : '—'}
+                      </span>
+                    )}
                   </div>
                 </button>
               );

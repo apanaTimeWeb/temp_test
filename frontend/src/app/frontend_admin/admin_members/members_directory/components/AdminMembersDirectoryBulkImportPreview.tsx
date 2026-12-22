@@ -33,12 +33,12 @@ export function AdminMembersDirectoryBulkImportPreview({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-highlight p-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text">
             <FileText size={18} aria-hidden="true" />
           </div>
           <div>
             <p className="text-xs font-semibold text-text-primary truncate max-w-xs">{fileName || 'Imported File'}</p>
-            <p className="text-micro text-text-secondary">Total detected: {parsedRows.length} rows</p>
+            <p className="text-xs text-text-secondary">Total detected: {parsedRows.length} rows</p>
           </div>
         </div>
 
@@ -75,11 +75,11 @@ export function AdminMembersDirectoryBulkImportPreview({
               <tr key={`import-row-${idx}`} className={`hover:bg-surface-hover ${!row.isValid ? 'bg-danger-bg' : ''}`}>
                 <td className="px-3.5 py-2">
                   {row.isValid ? (
-                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text">
                       <Check size={13} aria-hidden="true" /> Valid
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-danger-text" title={row.validationError}>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger-text" title={row.validationError}>
                       <AlertTriangle size={13} aria-hidden="true" /> {row.validationError || 'Invalid'}
                     </span>
                   )}
@@ -87,7 +87,7 @@ export function AdminMembersDirectoryBulkImportPreview({
                 <td className="px-3.5 py-2 font-medium text-text-primary">{row.name || '—'}</td>
                 <td className="px-3.5 py-2 font-mono text-text-secondary">{row.phone || '—'}</td>
                 <td className="px-3.5 py-2 font-mono text-text-secondary">{row.email || '—'}</td>
-                <td className="px-3.5 py-2 text-primary">{row.plan}</td>
+                <td className="px-3.5 py-2 text-primary-text">{row.plan}</td>
                 <td className="px-3.5 py-2 text-text-secondary">{row.shift || 'Full Day'}</td>
                 <td className="px-3.5 py-2 text-info-text">{row.seat ? `Seat ${row.seat}` : '—'}</td>
               </tr>

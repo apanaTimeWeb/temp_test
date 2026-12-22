@@ -1,5 +1,12 @@
 {
   "errors": {
-    "manager_members_alumni": {}
+    "manager_members_alumni": {
+      "MANAGER.ALUMNI.VALIDATION_FAILED": "Alumni request ka input sahi nahi hai.",
+      "MANAGER.ALUMNI.FORBIDDEN": "Doosri branch ke alumni record ka access mana hai.",
+      "MANAGER.ALUMNI.CONFLICT": "Ye member pehle se alumni records mein archive hai.",
+      "MANAGER.ALUMNI.NOT_FOUND": "Alumni ya member record nahi mila.",
+      "MANAGER.ALUMNI.DATABASE_UNAVAILABLE": "Alumni database abhi uplabdh nahi hai.",
+      "MANAGER.ALUMNI.TRANSACTION_FAILED": "Alumni action poora nahi ho saka."
+    }
   }
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/lib/toast';
 
 export default function AdminFinanceAutoSuspendLayout({ children }: { children: ReactNode }) {
   return (
@@ -9,7 +9,7 @@ export default function AdminFinanceAutoSuspendLayout({ children }: { children: 
         position="bottom-right"
         richColors
         closeButton
-        toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-body' }}
+        toastOptions={{ className: 'bg-overlay text-text-primary border border-border text-sm' }}
       />
     </div>
   );

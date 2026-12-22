@@ -18,7 +18,7 @@ export default function AdminPlansDeleteDialog({ open, planName, onClose, onConf
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
       <DialogContent
         data-testid="admin_plans-AdminMembersPlansMain-control-012"
-        className="max-w-[400px] rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog"
+        className="max-w-md rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog"
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-danger-text">
