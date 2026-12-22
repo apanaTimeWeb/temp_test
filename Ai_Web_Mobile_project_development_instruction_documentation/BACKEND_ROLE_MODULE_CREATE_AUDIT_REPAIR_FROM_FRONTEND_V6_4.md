@@ -8479,6 +8479,7 @@ Verify:
 - Historical analytics use immutable event history.
 - Operational widgets may use transactional read models where architecture permits;
 - Analytics Metric Provenance Mandate: every dashboard KPI, chart series, and report metric documents its authoritative provenance in `{submodule}-backend-feature.md` (`events_log` vs `ledger_entries` vs operational read model) — zero invented formulas.
+- Single Canonical Financial Reporting Formula (P0): ALL roles/reports share identical predicates — Revenue (`PAID`/`COMPLETED`/`SETTLED`), Expenses (`APPROVED` ONLY; `<> 'REJECTED'` forbidden), finalized Refunds subtracted consistently in top-level totals + branch summaries + every monthly/daily net bucket, and payment methods (`CASH`/`UPI`/`CARD`/`BANK`) tracked separately (never `<> 'CASH'` lumped as UPI).
 
 Valid event name example:
 
@@ -8499,6 +8500,8 @@ Verify:
 - Each transaction guarantees `total_debits == total_credits` (enforced transactionally).
 
 - Corrections require reversal journal entries; ledger rows are immutable (no UPDATE or DELETE).
+
+- All-Role Ledger Parity & Atomic Side-Effects (P0): **Every** money-moving role (operational + admin + platform billing) posts balanced `DEBIT`/`CREDIT` `ledger_entries` in the same DB transaction; renewals carry forward prior unpaid `due_minor` (never overwrite) and close previous `ACTIVE` rows; coupon/promotion checks enforce **all 4 predicates** (`status = 'ACTIVE'`, tenant-date `valid_until`, `used_count < max_uses`, scope) under `FOR UPDATE`; fee/penalty actions persist real `PENDING` rows idempotently (never status-only/UI-only); `reversePayment` reverses principal + attached fee/surcharge `minor`, restores dues, reopens linked penalties (`PARTIAL`/`PENDING`), decrements coupon `used_count`, and posts reversing journal entries.
 
 ---
 
@@ -10512,7 +10515,8 @@ Before producing the final verdict, verify:
 [ ] Rule 106 (Cache Invalidation Strictness) — Cache invalidation strategy is strict and consistent
 [ ] Rule 107 (i18n Co-location) — i18n module-co-located locales (no central dictionary); AI translations generated
 [ ] Rule 108 (Feature Flags Centralization) — Feature flags are centralized
-[ ] Rule 109 (Minor-Unit Currency) — Multi-currency amounts stored as integer minor units; currency code stored separately
+[ ] Rule 109 (Minor-Unit Currency) — Explicit `_minor` suffix, integer minor units + ISO 4217 currency, single-conversion boundary (zero mixed minor/major math), human exports formatted with unit header, zero hardcoded fallback prices, realistic `300000→3000` contract tests
+[ ] Rule 95 (Four-Way Enum Parity) — Live PG enum + `CHECK` + Initial/Drift migrations (`ALTER TYPE ... ADD VALUE IF NOT EXISTS`) + BE constants/DTO + FE filter `<option value>` match 1:1 (zero silent `0`-row filters or invalid-enum crashes)
 [ ] Rule 110 (Data Export & Offboarding) — Tenant data export and offboarding endpoint exists
 [ ] Rule 111 (Persistent WebSockets & Outbox) — Persistent WebSockets for notifications; Transactional outbox/relay; offline recovery via REST
 [ ] Rule 112 (E2E & Selenium Isolation) — E2E and Selenium tests are completely isolated; no cross-module test imports
@@ -10521,10 +10525,10 @@ Before producing the final verdict, verify:
 [ ] Rule 115 (Exhaustive Documentation) — Exhaustive framework-appropriate documentation for classes/methods/DTOs/controllers/services (TypeScript/JavaScript: JSDoc; Python/Django: Python docstrings), database columns (@Column/schema/help_text), and config variables (.env), including Intent + Edge Cases + Side Effects + AI Notes
 [ ] Rule 116 (OpenAPI Annotations) — Endpoints, DTOs, and Response objects/schemas are annotated and strictly typed with OpenAPI
 [ ] Rule 117 (Universal RAG Projections) — Universal `?format=rag` support on all GET query endpoints with token-optimized markdown representation and automated sensitive field masking
-[ ] Rule 118 (Immutable Event Log) — Immutable domain events emitted to a broker and stored in append-only event log/timeseries; CQRS analytics
+[ ] Rule 118 (Immutable Event Log & Canonical P&L Formula) — Immutable `events_log`, CQRS analytics, unified revenue/approved-only expense/refund subtraction (top-level + branch + monthly)/separate payment modes across ALL reports
 [ ] Rule 39A (Single Authoritative Table Ownership) — Sole `(role, domain-module)` owner per PostgreSQL table; `MASTER_DB` vs `TENANT_DB` separation verified
 [ ] Rule 39B (Tenant-Safe Foreign Keys) — Same-DB physical FKs declared cleanly (`FK_[table]_[ref]_[col]`, `<= 63 bytes`); zero cross-DB physical FKs
-[ ] Rule 119 (Immutable Ledger) — Immutable ledger rows, `journal_id`, `account_id`, `direction`, positive `amount_minor_units`, balanced debits/credits, reversal journals; NO direct UPDATEs
+[ ] Rule 119 (Immutable Multi-Role Ledger & Bidirectional Reversal) — ALL money-moving roles post balanced `DEBIT`/`CREDIT` `ledger_entries`; atomic side-effects (renewal dues carry-forward, 4-predicate coupon check, real DB penalty rows, cross-role oversight); `reversePayment` undoes principal+fee, reopens penalties, decrements coupon `used_count`, and posts reversing journal; NO direct balance UPDATEs
 [ ] Rules 120–124 (Mobile Compatibility, Delta Sync & Revisions, Upload State Machine, Push Token Registry, IANA TZ/Minor Units) verified per V1
 [ ] Tests checked for behavioral integrity
 [ ] Rule 19 Documentation Trio verified — every autonomous sub-module contains {submodule}-backend-feature.md (all 22 sections), {submodule}-backend-forbidden.md, {submodule}-backend-contract.md, contracts/, and AI_REPAIR_SCOPE.md

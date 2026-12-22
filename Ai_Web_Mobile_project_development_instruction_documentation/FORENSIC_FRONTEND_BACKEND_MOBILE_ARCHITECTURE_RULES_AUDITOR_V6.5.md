@@ -3251,6 +3251,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 - Backend sends monetary amounts as **integers in smallest units** (cents/paise).
 - Display MUST go through sub-module-local `[role][Submodule]FormatCurrency()` utility using `Intl.NumberFormat` and active locale.
 - Strict ban on raw `/ 100` inline in JSX and hardcoded currency symbols (`₹`, `$`, `€`).
+- **Single-Conversion Boundary, Export Unit Parity & Anti-100x Gate:** Smallest-unit fields MUST carry the `Minor` suffix (even in frontend-first `mocks/` using realistic integers like `300000` for `3000.00`). Convert minor → major **exactly once** (never mix minor and major numbers in one modal/subtraction or double-multiply by `100`). Flag missing/`<= 0` production fallback prices (mock preview prices belong strictly in `mocks/`), raw-paise human CSV exports (missing unit header / decimal formatting), symmetric `3000 → 3000` contract tests, translated UI labels sent as enum filter values, and fake local-only cross-page handoffs (`Set`/`useState` instead of route/query IDs → API/MSW).
 - **Floating Popovers / Comboboxes (Rule 20):** Menus/comboboxes inside cards, tables, scroll containers, or modals MUST mount via `createPortal(..., document.body)` at `z-40` (above `z-30` modals) with viewport clamping, upward/downward auto-flip, capture-phase `scroll`/`resize` reposition, and trigger+portal inside-click handling.
 
 ### 11. En-Dash Nullable Display Fallback & Formatter Boundary (Rule 78, Rule 80)
@@ -6105,7 +6106,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Web: Idempotency-Key Header checked on all mutating API calls (POST/PATCH/PUT/DELETE — strictly `Idempotency-Key`, not `X-Idempotency-Key` in frontend clients)
 [ ] — Web: Rule 59 & MSW Rule 75D Envelope Parity checked (mandatory ApiFailure.error + requestId + 100% UI Data Contract coverage)
 [ ] — Web: Tailwind v4 `@theme inline` (or repo `package.json` Tailwind v3), feature `*.css`/rogue `z-index`/`!important` ban, `overflow-x: clip` + `min-w-0`, & `.dark` Charts/Motion checked (`text-text-primary` vs accent `text-primary` vs accessible `--primary-text: #854D0E`, `border-border-input`, `bg-header-translucent`, `ring-focus-ring`, `z-30`/`z-40`, `--duration-*`/`--transition-duration-*`, all 6 `.dark --chart-*` colors, CLS skeleton rules)
-[ ] — Web: Multi-Currency Minor Unit Contract checked (integer subunit formatting, no raw /100 in JSX)
+[ ] — Web: Multi-Currency Minor Unit, Anti-100x, Enum Filter & Real Handoff Contract checked (explicit `Minor` suffix, single conversion, no mixed minor/major math, decimal exports with unit header, no prod price fallback outside `mocks/`, realistic `300000→3000` tests, exact DB enum filter `<option value>`, real ID handoffs via route/API)
 [ ] — Web: En-Dash Nullable Fallback checked (displayValue() used, zero blank cells)
 [ ] — Web: Unsaved Changes Guard checked on complex forms (browser exit + router navigation)
 [ ] — Web: Module-Co-located Locales, UTF-8 no-BOM/zero mojibake, & `contracts/host-stubs.d.ts` ↔ `src/lib/*` signature parity checked (`[role]_[submodule]_en.json` + active languages in `locales/`)
@@ -6128,8 +6129,8 @@ The audit is complete only when ALL of the following are true:
 [ ] — Backend: Soft-Deletes checked (@DeleteDateColumn() in repository layer, no hard DELETE)
 [ ] — Backend: Redis Responsibility Segregation checked (infra plumbing vs opt-in GET `X-Cache: HIT|MISS|BYPASS` vs `IDEMPOTENCY_HIT`; no prod noop fallback)
 [ ] — Backend: Rule 114 Balanced Dashboard APIs checked (3–6 parallel section APIs; no 1 Mega API without `Promise.allSettled`, no 15–20+ micro-API flood)
-[ ] — Backend: Event Registry & Rule 118 Immutable Analytics checked (`events_log` append-only event log, Redis Streams durability, Analytics Metric Provenance in `{submodule}-backend-feature.md`)
-[ ] — Backend: Rule 109 Minor-Unit Currency & Rule 119 Immutable Double-Entry Ledger checked (no direct balance UPDATEs)
+[ ] — Backend: Event Registry & Rule 118 Immutable Analytics & Canonical P&L checked (`events_log` append-only event log, Redis Streams durability, Analytics Metric Provenance, identical revenue/`APPROVED`-only expense/refund subtraction incl. monthly series/separate payment modes across ALL reports)
+[ ] — Backend: Rule 109 Minor-Unit Currency & Rule 119 Multi-Role Immutable Double-Entry Ledger & Reversal checked (`_minor` suffix, all money-moving roles post balanced `DR`/`CR` `ledger_entries`, renewal dues carry-forward, 4-predicate tenant-date coupon check, real DB penalty rows, `reversePayment` undoes principal+fee + reopens penalties + decrements coupon `used_count` + reversing journal, 4-way enum/CHECK parity)
 [ ] Applicable API E2E and Selenium suite isolation checked independently under Sections 11 and 51B.
 [ ] For web behavior, Section 51E inventory, assertion ledger, required modes and case totals reconciled under Section 85. Rule 19 handoff verified or exact gap recorded. Each applicable Gate 14 assessment is reported, including outstanding production blockers.
 [ ] — Backend: Django: no independent DB connections in feature apps

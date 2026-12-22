@@ -6228,7 +6228,11 @@ Verify:
 - no literal `₹/$/€` symbols in JSX;
 - no formatted string in state/cache;
 - active i18n locale used;
-- module-local formatter where required.
+- module-local formatter where required;
+- explicit `Minor` suffix on smallest-unit fields (even in frontend-first `mocks/`);
+- single-conversion boundary (never mix minor-unit and major-unit values in the same modal/formula, and never double-multiply an already-minor value by `100`);
+- human-readable CSV/Excel exports label currency/unit explicitly (e.g., `Amount (INR)`) and emit decimal major units (not raw minor integers);
+- zero invented fallback prices inside production modals/forms when an API rate is missing/`<= 0` (sample preview prices belong strictly in `mocks/`), and monetary contract tests use realistic minor-unit integers (e.g., `300000` → `3000`, never `3000 → 3000`).
 
 Also audit special-currency subunit cases from the supplied source rather than assuming every currency
 uses exactly two decimals.
@@ -7862,7 +7866,8 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 77 — CI/CD Merge Policy & Branch Protection checked
 [ ] Web Rule 78 — En-Dash Nullable Display Fallback (displayValue()) checked
 [ ] Web Rule 79 — Unsaved-Changes Guard (Browser Exit + Next.js Router) checked
-[ ] Web Rule 80 — Multi-Currency Monetary Contract (Minor Units / Integer Formatter) checked
+[ ] Web Rule 80 — Multi-Currency Monetary Contract (Minor Units, Single-Conversion Boundary, Export Unit Labels, No Prod Fallback Prices, Realistic `300000→3000` Tests) checked
+[ ] Web Enum Filter & Real Handoff Gate — `<option value>` / KPI `filterType` send exact API/DB enums; cross-page handoffs pass real IDs via route/query -> API/MSW (no fake local `Set`/`useState`) checked
 [ ] Web Rule 81 — Button Loading-Width Stability checked
 [ ] Web Rule 82 — Toast Deduplication checked
 [ ] Web Rule 83 — Idempotency Key Generation & Retry Reuse checked
