@@ -79,7 +79,7 @@ export class ManagerFinanceCollectFeeRepository {
          VALUES
            ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
            ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, collectedTotalBig.toString(), currency],
+        [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, collectedTotalBig.toString(), currency, randomUUID()],
       );
     }
 

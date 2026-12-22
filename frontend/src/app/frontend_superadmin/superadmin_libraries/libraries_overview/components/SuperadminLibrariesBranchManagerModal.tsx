@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X, Building2, MapPin, Armchair, Clock, UserCheck, Plus,
   KeyRound, ShieldCheck, AlertCircle, Phone, Mail, Store
@@ -22,6 +22,14 @@ export default function SuperadminLibrariesBranchManagerModal({
   onToggleAdminPanel,
 }: SuperadminLibrariesBranchManagerModalProps) {
   const [showAddForm, setShowAddForm] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const branches = lib.branchList || [
     {

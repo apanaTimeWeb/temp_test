@@ -15,6 +15,23 @@ interface SuperadminSettingsBrandingLogoUploadProps {
 const MAX_LOGO_BYTES = 90 * 1024;
 const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
+const hasValidImageSignature = (bytes: Uint8Array, mimeType: string): boolean => {
+  if (mimeType === 'image/png') {
+    return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+    );
+  }
+  return false;
+};
+
 export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBrandingLogoUploadProps> = ({
   label,
   buttonText,
@@ -28,29 +45,46 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
     const file = e.target.files?.[0];
     if (!file) return;
     if (!ALLOWED_TYPES.has(file.type)) {
+      e.target.value = '';
       toast.error('Only PNG, JPG, or WEBP images are allowed (SVG blocked for security).', { id: 'branding-logo-upload-error' });
       return;
     }
+    if (file.size === 0) {
+      e.target.value = '';
+      toast.error('Selected image file is empty (0 bytes).', { id: 'branding-logo-upload-error' });
+      return;
+    }
     if (file.size > MAX_LOGO_BYTES) {
+      e.target.value = '';
       toast.error('Logo image must be 90 KB or smaller to fit JSON settings payload limit.', {
         id: 'branding-logo-upload-error',
       });
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      if (!result.startsWith('data:image/')) {
-        toast.error('Invalid image file encoding.', { id: 'branding-logo-upload-error' });
+    const headerReader = new FileReader();
+    headerReader.onload = () => {
+      const buf = headerReader.result instanceof ArrayBuffer ? new Uint8Array(headerReader.result) : new Uint8Array();
+      if (!hasValidImageSignature(buf, file.type)) {
+        if (inputRef.current) inputRef.current.value = '';
+        toast.error('File contents do not match a valid PNG, JPG, or WEBP image.', { id: 'branding-logo-upload-error' });
         return;
       }
-      onLogoChange?.(result, file.name);
-      toast.success(`Selected logo: ${file.name}. Click Save Branding to persist.`, {
-        id: 'branding-logo-upload-selected',
-      });
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        if (!result.startsWith('data:image/')) {
+          toast.error('Invalid image file encoding.', { id: 'branding-logo-upload-error' });
+          return;
+        }
+        onLogoChange?.(result, file.name);
+        toast.success(`Selected logo: ${file.name}. Click Save Branding to persist.`, {
+          id: 'branding-logo-upload-selected',
+        });
+      };
+      reader.readAsDataURL(file);
     };
-    reader.readAsDataURL(file);
+    headerReader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   return (
@@ -102,7 +136,7 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
             </button>
           )}
         </div>
-        <span className="text-xs text-text-secondary mt-2">PNG, SVG, WEBP, or JPG (up to 256 KB)</span>
+        <span className="text-xs text-text-secondary mt-2">PNG, JPG, or WEBP (up to 90 KB)</span>
       </div>
     </div>
   );

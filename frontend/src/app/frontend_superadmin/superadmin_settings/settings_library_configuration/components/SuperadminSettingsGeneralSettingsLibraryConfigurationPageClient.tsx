@@ -18,6 +18,23 @@ import SuperadminSettingsLibraryConfigSectionBoundary from '@/app/frontend_super
 const MAX_IMAGE_BYTES = 90 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
+const hasValidImageSignature = (bytes: Uint8Array, mimeType: string): boolean => {
+  if (mimeType === 'image/png') {
+    return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+    );
+  }
+  return false;
+};
+
 export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const [active, setActive] = useState('branding');
@@ -37,17 +54,44 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!ALLOWED_IMAGE_TYPES.has(file.type)) { toast.error(`${label}: only PNG, JPG, or WEBP images are allowed (SVG blocked for security).`); return; }
-    if (file.size > MAX_IMAGE_BYTES) { toast.error(`${label} must be 90 KB or smaller to fit JSON settings payload limit.`); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const encoded = typeof reader.result === 'string' ? reader.result : '';
-      if (!encoded.startsWith('data:image/')) { toast.error('Invalid image file encoding.'); return; }
-      setValue(urlField, encoded, { shouldDirty: true, shouldValidate: true });
-      setValue(nameField, file.name, { shouldDirty: true, shouldValidate: true });
-      toast.success(`Selected ${file.name}. Click Save Settings to persist.`);
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      event.target.value = '';
+      toast.error(`${label}: only PNG, JPG, or WEBP images are allowed (SVG blocked for security).`, { id: `libcfg-upload-${urlField}-error` });
+      return;
+    }
+    if (file.size === 0) {
+      event.target.value = '';
+      toast.error(`${label}: selected image file is empty (0 bytes).`, { id: `libcfg-upload-${urlField}-error` });
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      event.target.value = '';
+      toast.error(`${label} must be 90 KB or smaller to fit JSON settings payload limit.`, { id: `libcfg-upload-${urlField}-error` });
+      return;
+    }
+    const inputEl = event.target;
+    const headerReader = new FileReader();
+    headerReader.onload = () => {
+      const bytes = headerReader.result instanceof ArrayBuffer ? new Uint8Array(headerReader.result) : new Uint8Array();
+      if (!hasValidImageSignature(bytes, file.type)) {
+        inputEl.value = '';
+        toast.error(`${label}: file contents do not match a valid PNG, JPG, or WEBP image.`, { id: `libcfg-upload-${urlField}-error` });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const encoded = typeof reader.result === 'string' ? reader.result : '';
+        if (!encoded.startsWith('data:image/')) {
+          toast.error('Invalid image file encoding.', { id: `libcfg-upload-${urlField}-error` });
+          return;
+        }
+        setValue(urlField, encoded, { shouldDirty: true, shouldValidate: true });
+        setValue(nameField, file.name, { shouldDirty: true, shouldValidate: true });
+        toast.success(`Selected ${file.name}. Click Save Settings to persist.`, { id: `libcfg-upload-${urlField}-ok` });
+      };
+      reader.readAsDataURL(file);
     };
-    reader.readAsDataURL(file);
+    headerReader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   if (loading) return <SuperadminSettingsGeneralSettingsLibraryConfigurationRouteSkeleton />;

@@ -23,6 +23,16 @@ import SuperadminLibrariesProfileSectionBoundary from '@/app/frontend_superadmin
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png']);
 
+const hasValidAvatarSignature = (bytes: Uint8Array, mimeType: string): boolean => {
+  if (mimeType === 'image/png') {
+    return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  return false;
+};
+
 /** Renders the superadmin profile configuration view. */
 export default function SuperadminLibrariesProfileConfigurationPageClient() {
   const translateValidationMessage = useSuperadminLibrariesProfileConfigurationValidationMessage();
@@ -57,17 +67,30 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
       setProfileErrorMessage(tCopy('COPY.PROFILE_AVATAR_INVALID_TYPE'));
       return;
     }
+    if (file.size === 0) {
+      setProfileErrorMessage('Selected avatar file is empty (0 bytes).');
+      return;
+    }
     if (file.size > MAX_AVATAR_BYTES) {
       setProfileErrorMessage(tCopy('COPY.PROFILE_AVATAR_TOO_LARGE'));
       return;
     }
-    const nextUrl = URL.createObjectURL(file);
-    setAvatarPreviewUrl((prev) => {
-      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-      return nextUrl;
-    });
-    setProfileErrorMessage('');
-    setAvatarUploadMessage(`Selected ${file.name} (local preview only — server avatar upload API is not yet wired).`);
+    const headerReader = new FileReader();
+    headerReader.onload = () => {
+      const bytes = headerReader.result instanceof ArrayBuffer ? new Uint8Array(headerReader.result) : new Uint8Array();
+      if (!hasValidAvatarSignature(bytes, file.type)) {
+        setProfileErrorMessage('File contents do not match a valid PNG or JPG image.');
+        return;
+      }
+      const nextUrl = URL.createObjectURL(file);
+      setAvatarPreviewUrl((prev) => {
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return nextUrl;
+      });
+      setProfileErrorMessage('');
+      setAvatarUploadMessage(`Selected ${file.name} (local preview only — server avatar upload API is not yet wired).`);
+    };
+    headerReader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   return (

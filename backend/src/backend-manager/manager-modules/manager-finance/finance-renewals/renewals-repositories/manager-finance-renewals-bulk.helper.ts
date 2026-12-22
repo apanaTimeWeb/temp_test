@@ -186,7 +186,7 @@ export async function importRenewalsCsvTx(
          VALUES
            ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
            ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), row.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${row.paymentMode}_RECEIPTS`, paidBig.toString(), member.currency || 'INR'],
+        [randomUUID(), libraryId, randomUUID(), row.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${row.paymentMode}_RECEIPTS`, paidBig.toString(), member.currency || 'INR', randomUUID()],
       );
     }
     renewedCount += 1;

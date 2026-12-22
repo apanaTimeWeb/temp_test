@@ -96,6 +96,19 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
       } else if (typeof payload === 'string' && SAFE_ERROR_CODE_REGEX.test(payload)) {
         overrideErrorCode = payload;
       }
+    } else if (exception && typeof exception === 'object') {
+      const rec = exception as Record<string, unknown>;
+      const rawStatus =
+        typeof rec.status === 'number'
+          ? rec.status
+          : typeof rec.statusCode === 'number'
+            ? rec.statusCode
+            : null;
+      if (rec.type === 'entity.too.large' || rawStatus === 413) {
+        error = new Error('HTTP.BODY.TOO_LARGE');
+      } else if (rec.type === 'entity.parse.failed') {
+        error = new Error('VALIDATION.DTO.FAILED');
+      }
     }
 
     const baseBody = apiFailure(error, requestId);

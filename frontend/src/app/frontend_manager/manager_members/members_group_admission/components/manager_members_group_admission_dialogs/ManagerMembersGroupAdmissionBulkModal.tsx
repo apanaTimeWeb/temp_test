@@ -52,8 +52,15 @@ export function ManagerMembersGroupAdmissionBulkModal({
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith('.csv')) {
-      toast.error('Only .csv files are supported. Please select a valid CSV file.', { id: 'group-bulk-invalid-ext' });
+    const lowerName = file.name.toLowerCase();
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lowerName);
+    if (!lowerName.endsWith('.csv') || hasDangerousDoubleExt) {
+      toast.error('Only safe .csv files are supported. Please select a valid CSV file.', { id: 'group-bulk-invalid-ext' });
+      event.target.value = '';
+      return;
+    }
+    if (file.size === 0) {
+      toast.error('Selected CSV file is empty (0 bytes).', { id: 'group-bulk-empty-file' });
       event.target.value = '';
       return;
     }

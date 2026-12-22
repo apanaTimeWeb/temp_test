@@ -29,8 +29,8 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         flex: 2,
         minWidth: 200,
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => (
-          <div className="py-1 min-w-0 max-w-[260px] 2xl:max-w-[340px]">
-            <div className="flex items-center gap-1.5 min-w-0">
+          <div className="py-1 min-w-0 max-w-[300px] 2xl:max-w-[360px]">
+            <div className="flex items-start gap-1.5 min-w-0">
               <span className="text-xs font-mono font-bold text-primary-text bg-primary-subtle px-1.5 py-0.5 rounded border border-primary-border shrink-0">
                 {p.data?.id}
               </span>
@@ -41,7 +41,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
               )}
               <button
                 type="button"
-                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left truncate cursor-pointer block min-w-0 flex-1"
+                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left whitespace-normal break-words leading-snug cursor-pointer block min-w-0 flex-1"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (p.data) setSelected(p.data);

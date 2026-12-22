@@ -129,7 +129,7 @@ export class ManagerFinanceFinesPaymentsRepository {
        VALUES
          ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
          ($7::uuid, $2::uuid, $3::uuid, 'FINE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-      [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, paidNowBig.toString(), currency],
+      [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, paidNowBig.toString(), currency, randomUUID()],
     );
 
     await manager.query(

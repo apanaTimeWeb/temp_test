@@ -57,7 +57,7 @@ export async function insertAdmissionFinancialsAndEnquiry(
        VALUES
          ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
          ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-      [randomUUID(), input.libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, input.amountPaidMinor.toString(), input.currency],
+      [randomUUID(), input.libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, input.amountPaidMinor.toString(), input.currency, randomUUID()],
     );
   }
   input.outboxEvents.push({
@@ -76,7 +76,7 @@ export async function insertAdmissionFinancialsAndEnquiry(
        VALUES
          ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
          ($7::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'CREDIT', $5::bigint, $6)`,
-      [randomUUID(), input.libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, input.securityDepositMinor.toString(), input.currency],
+      [randomUUID(), input.libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, input.securityDepositMinor.toString(), input.currency, randomUUID()],
     );
     input.outboxEvents.push({
       eventType: MANAGER_NEW_ADMISSION_EVENTS.DEPOSIT_CREATED, aggregateId: depId,

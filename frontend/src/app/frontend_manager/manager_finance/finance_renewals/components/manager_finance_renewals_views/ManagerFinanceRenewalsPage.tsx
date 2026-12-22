@@ -125,6 +125,16 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const lowerName = file.name.toLowerCase();
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lowerName);
+    if (!lowerName.endsWith('.csv') || hasDangerousDoubleExt) {
+      setFeedbackMsg('Only safe .csv files are allowed for renewal imports.');
+      return;
+    }
+    if (file.size === 0) {
+      setFeedbackMsg('Selected CSV file is empty (0 bytes).');
+      return;
+    }
     if (file.size > 2 * 1024 * 1024) {
       setFeedbackMsg('CSV file exceeds maximum size of 2 MB.');
       return;

@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import type { FC } from 'react';
 import { useFormContext } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { Globe, DollarSign, Clock, Languages, Upload } from 'lucide-react';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 import {
@@ -14,6 +15,9 @@ import {
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
+  const t = useTranslations();
+  const resolveValidation = (msg?: string) =>
+    msg && msg.startsWith('SUPERADMIN_SETTINGS.') ? t(msg) : msg;
   const { register, watch, setValue, formState: { errors } } = useFormContext<SuperadminSettingsFormValues>();
   const timezoneValue = watch('generalConfig.timezone');
   const languageValue = watch('generalConfig.defaultLanguage');
@@ -54,11 +58,13 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             type="text"
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="e.g. Library OS"
+            aria-invalid={Boolean(errors.generalConfig?.platformName?.message)}
+            aria-describedby={errors.generalConfig?.platformName?.message ? 'settings-platform-name-error' : undefined}
             {...register('generalConfig.platformName')}
             data-testid="superadmin-settings-platform-name-input"
           />
           {errors.generalConfig?.platformName?.message && (
-            <p className="text-xs text-danger-text" role="alert">{errors.generalConfig.platformName.message}</p>
+            <p id="settings-platform-name-error" className="text-xs text-danger-text" role="alert">{resolveValidation(errors.generalConfig.platformName.message)}</p>
           )}
         </div>
 
@@ -70,13 +76,15 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
           <input maxLength={254}
             id="settings-support-email"
             type="email"
+            aria-invalid={Boolean(errors.generalConfig?.supportEmail?.message)}
+            aria-describedby={errors.generalConfig?.supportEmail?.message ? 'settings-support-email-error' : undefined}
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="support@example.com"
             {...register('generalConfig.supportEmail')}
             data-testid="superadmin-settings-support-email-input"
           />
           {errors.generalConfig?.supportEmail?.message && (
-            <p className="text-xs text-danger-text" role="alert">{errors.generalConfig.supportEmail.message}</p>
+            <p id="settings-support-email-error" className="text-xs text-danger-text" role="alert">{resolveValidation(errors.generalConfig.supportEmail.message)}</p>
           )}
         </div>
 

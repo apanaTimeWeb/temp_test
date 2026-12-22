@@ -55,9 +55,13 @@ export class AdminAccountingFinancialReportsRepository {
       refDateFilter += ` AND COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date) <= ${idx}`;
     }
 
-    const summaryParams = [
+    const monthlyParams = [
       ...sharedParams,
       ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_TIMEZONE,
+    ];
+    const monthlyTzParam = `$${monthlyParams.length}::text`;
+    const summaryParams = [
+      ...monthlyParams,
       ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_CURRENCY,
     ];
     const tzParam = `$${summaryParams.length - 1}::text`;
@@ -92,7 +96,7 @@ export class AdminAccountingFinancialReportsRepository {
         `WITH tenant_tz AS (
            SELECT COALESCE(
              (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-             ${tzParam}
+             ${monthlyTzParam}
            ) AS tz
          ),
          income_m AS (
@@ -124,7 +128,7 @@ export class AdminAccountingFinancialReportsRepository {
            FULL OUTER JOIN expense_m e ON e.month_key = i.month_key
            FULL OUTER JOIN refund_m r ON r.month_key = COALESCE(i.month_key, e.month_key)
           ORDER BY month_key ASC`,
-        summaryParams,
+        monthlyParams,
       ) as Promise<FinancialReportMonthlyRow[]>,
       manager.query(
         `SELECT COALESCE(NULLIF(TRIM(category_name), ''), 'Miscellaneous') AS category,

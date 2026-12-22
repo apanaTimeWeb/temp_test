@@ -59,9 +59,15 @@ export class LibraryDirectoryQueryService {
   /** Read a numbered page in platform scope using the verified bearer identity. */
   async list(authorization: unknown, peerIp: unknown, requestId: string, query: unknown): Promise<ApiSuccess<readonly LibraryDirectoryRowDto[]>> {
     const operations = await this.operations(authorization, peerIp, requestId);
-    const { page, limit, search } = parseLibraryDirectoryQuery(query);
-    const result = search
-      ? await operations.listEnriched(page, limit, { search, planTier: null, status: null, includeOwner: false })
+    const { page, limit, search, planTier, status } = parseLibraryDirectoryQuery(query);
+    const hasFilter = Boolean(search || planTier || status);
+    const result = hasFilter
+      ? await operations.listEnriched(page, limit, {
+          search: search ?? '',
+          planTier: planTier ?? null,
+          status: status ?? null,
+          includeOwner: false,
+        })
       : await operations.list(page, limit);
     return {
       success: true,

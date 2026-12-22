@@ -37,6 +37,13 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
     };
   }, [photoPreview]);
 
+  const hasValidPhotoSignature = (bytes: Uint8Array, mime: string): boolean => {
+    if (mime === 'image/png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    if (mime === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/webp') return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    return false;
+  };
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -45,17 +52,30 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
       toast.error('Only JPG, PNG, and WEBP photos are allowed (SVG not permitted).', { id: 'admission-photo-type-err' });
       return;
     }
+    if (file.size === 0) {
+      toast.error('Selected photo file is empty (0 bytes).', { id: 'admission-photo-size-err' });
+      return;
+    }
     if (file.size > MAX_PHOTO_BYTES) {
       toast.error('Photo exceeds maximum size of 2 MB.', { id: 'admission-photo-size-err' });
       return;
     }
-    const nextUrl = URL.createObjectURL(file);
-    setPhotoPreview((prev) => {
-      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-      return nextUrl;
-    });
-    onPhotoFileChange?.(file);
-    setValue?.('photoUrl', file.name, { shouldDirty: true, shouldValidate: false });
+    const reader = new FileReader();
+    reader.onload = () => {
+      const bytes = reader.result instanceof ArrayBuffer ? new Uint8Array(reader.result) : new Uint8Array();
+      if (!hasValidPhotoSignature(bytes, file.type)) {
+        toast.error('Photo contents do not match a valid JPG, PNG, or WEBP image.', { id: 'admission-photo-type-err' });
+        return;
+      }
+      const nextUrl = URL.createObjectURL(file);
+      setPhotoPreview((prev) => {
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return nextUrl;
+      });
+      onPhotoFileChange?.(file);
+      setValue?.('photoUrl', file.name, { shouldDirty: true, shouldValidate: false });
+    };
+    reader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   return (

@@ -34,15 +34,24 @@ export function ManagerSettingsHelpSupportAttachmentField({
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const hasValidAttachmentSignature = (bytes: Uint8Array, mime: string): boolean => {
+    if (mime === 'application/pdf') return bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+    if (mime === 'image/png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    if (mime === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/webp') return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    return false;
+  };
+
   const validateAndSelect = (candidate: File | undefined) => {
     if (!candidate) return;
-    if (!ALLOWED_EXTENSIONS.test(candidate.name) && !ALLOWED_MIMES.has(candidate.type)) {
-      setError('Only PNG, JPG, WEBP, or PDF files are allowed (SVG is blocked for security).');
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(candidate.name);
+    if (!ALLOWED_EXTENSIONS.test(candidate.name) || !ALLOWED_MIMES.has(candidate.type) || hasDangerousDoubleExt) {
+      setError('Only safe PNG, JPG, WEBP, or PDF files are allowed (SVG is blocked for security).');
       onFileChange(null);
       return;
     }
     if (candidate.size === 0) {
-      setError('Selected file is empty.');
+      setError('Selected file is empty (0 bytes).');
       onFileChange(null);
       return;
     }
@@ -51,8 +60,18 @@ export function ManagerSettingsHelpSupportAttachmentField({
       onFileChange(null);
       return;
     }
-    setError(null);
-    onFileChange(candidate);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const bytes = reader.result instanceof ArrayBuffer ? new Uint8Array(reader.result) : new Uint8Array();
+      if (!hasValidAttachmentSignature(bytes, candidate.type)) {
+        setError('File contents do not match a valid PNG, JPG, WEBP, or PDF file.');
+        onFileChange(null);
+        return;
+      }
+      setError(null);
+      onFileChange(candidate);
+    };
+    reader.readAsArrayBuffer(candidate.slice(0, 16));
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {

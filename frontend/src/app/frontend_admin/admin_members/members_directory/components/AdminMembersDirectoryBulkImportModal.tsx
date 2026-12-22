@@ -137,7 +137,21 @@ export default function AdminMembersDirectoryBulkImportModal({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) readFile(file, 'Failed to read file. Please ensure it is a valid CSV format.');
+    if (!file) return;
+    const lower = file.name.toLowerCase();
+    const hasAllowedExt = lower.endsWith('.csv') || lower.endsWith('.txt');
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lower);
+    if (!hasAllowedExt || hasDangerousDoubleExt) {
+      e.target.value = '';
+      toast.error('Please upload a safe .csv or .txt file.', { id: 'admin-members-import-bad-type' });
+      return;
+    }
+    if (file.size === 0) {
+      e.target.value = '';
+      toast.error('Selected CSV file is empty (0 bytes).', { id: 'admin-members-import-empty' });
+      return;
+    }
+    readFile(file, 'Failed to read file. Please ensure it is a valid CSV format.');
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {

@@ -33,6 +33,15 @@ export default function SuperadminBranchesOverviewCreateModal({
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const {
     libraryId, libraryOptions, parentLib, isLimitReached, errorMsg,
     code, setCode, name, setName, city, state, setState, address, setAddress,

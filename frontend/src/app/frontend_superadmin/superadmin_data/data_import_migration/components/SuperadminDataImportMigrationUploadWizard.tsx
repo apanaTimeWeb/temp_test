@@ -10,6 +10,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UploadCloud, FileSpreadsheet, Play, ShieldAlert, X } from 'lucide-react';
+import { toast } from 'sonner';
 import type { ImportMigrationLibraryOption } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api';
 import {
   PreflightValidateSchema,
@@ -53,6 +54,23 @@ export function SuperadminDataImportMigrationUploadWizard({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const lowerName = file.name.toLowerCase();
+    const hasAllowedExt = SUPPORTED_IMPORT_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lowerName);
+    if (!hasAllowedExt || hasDangerousDoubleExt) {
+      e.target.value = '';
+      toast.error(`Unsupported or unsafe file type. Allowed: ${SUPPORTED_IMPORT_EXTENSIONS.join(', ')}.`, {
+        id: 'import-migration-file-error',
+      });
+      return;
+    }
+    if (file.size === 0) {
+      e.target.value = '';
+      toast.error('Selected import file is empty (0 bytes).', {
+        id: 'import-migration-file-error',
+      });
+      return;
+    }
     setSelectedFile(file);
     setValue('fileName', file.name, { shouldValidate: true });
     setValue('fileSizeBytes', file.size, { shouldValidate: true });

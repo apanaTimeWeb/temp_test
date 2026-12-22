@@ -52,6 +52,14 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
     }
   };
 
+  const hasValidDocSignature = (bytes: Uint8Array, mime: string): boolean => {
+    if (mime === 'application/pdf') return bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+    if (mime === 'image/png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    if (mime === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/webp') return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    return false;
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -60,13 +68,26 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
       toast.error('Only PDF, JPG, PNG, and WEBP documents are allowed.', { id: 'admission-doc-type-err' });
       return;
     }
+    if (file.size === 0) {
+      toast.error('Selected KYC document is empty (0 bytes).', { id: 'admission-doc-size-err' });
+      return;
+    }
     if (file.size > MAX_DOC_BYTES) {
       toast.error('KYC document exceeds maximum size of 5 MB.', { id: 'admission-doc-size-err' });
       return;
     }
-    setSelectedFileName(file.name);
-    onDocumentFileChange?.(file);
-    syncDocumentToForm(docType, docNumber, file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const bytes = reader.result instanceof ArrayBuffer ? new Uint8Array(reader.result) : new Uint8Array();
+      if (!hasValidDocSignature(bytes, file.type)) {
+        toast.error('Document contents do not match a valid PDF, JPG, PNG, or WEBP file.', { id: 'admission-doc-type-err' });
+        return;
+      }
+      setSelectedFileName(file.name);
+      onDocumentFileChange?.(file);
+      syncDocumentToForm(docType, docNumber, file.name);
+    };
+    reader.readAsArrayBuffer(file.slice(0, 16));
   };
 
   const handleDocNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {

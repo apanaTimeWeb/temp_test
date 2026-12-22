@@ -48,6 +48,8 @@ export function useSuperadminNavigationShellContext() {
 
   const contextQuery = useQuery({ queryKey: contextKey, queryFn: fetchNavigationShellContext, enabled: hasAuthSessionToken(), staleTime: 30_000 });
   const alertsQuery = useQuery({ queryKey: alertsKey, queryFn: () => fetchNavigationShellAlerts(1, 20), enabled: false });
+  const { refetch: refetchContext } = contextQuery;
+  const { refetch: refetchAlerts } = alertsQuery;
 
   useEffect(() => {
     if (contextQuery.data?.density) setDensityState(contextQuery.data.density);
@@ -88,35 +90,39 @@ export function useSuperadminNavigationShellContext() {
     onError: () => setActionError('Failed to mark all notifications read.'),
   });
 
+  const { mutate: mutatePrefs } = prefsMutation;
+  const { mutateAsync: mutateMarkReadAsync } = markReadMutation;
+  const { mutateAsync: mutateMarkAllAsync } = markAllMutation;
+
   const setDensity = useCallback((nextDensity: SuperadminNavigationDensity) => {
     setDensityState(nextDensity);
     writeSuperadminNavigationDensity(nextDensity);
-    if (hasAuthSessionToken()) prefsMutation.mutate(nextDensity);
-  }, [prefsMutation]);
+    if (hasAuthSessionToken()) mutatePrefs(nextDensity);
+  }, [mutatePrefs]);
 
   const refreshShellContext = useCallback(async () => {
     if (!hasAuthSessionToken()) return;
     setActionError('');
-    await contextQuery.refetch();
-  }, [contextQuery]);
+    await refetchContext();
+  }, [refetchContext]);
 
   const refreshAlerts = useCallback(async () => {
     if (!hasAuthSessionToken()) return;
     setActionError('');
-    await alertsQuery.refetch();
-  }, [alertsQuery]);
+    await refetchAlerts();
+  }, [refetchAlerts]);
 
   const handleMarkAlertRead = useCallback(async (alertId: string) => {
     if (!hasAuthSessionToken()) return;
     setActionError('');
-    await markReadMutation.mutateAsync(alertId).catch(() => undefined);
-  }, [markReadMutation]);
+    await mutateMarkReadAsync(alertId).catch(() => undefined);
+  }, [mutateMarkReadAsync]);
 
   const handleMarkAllAlertsRead = useCallback(async () => {
     if (!hasAuthSessionToken()) return;
     setActionError('');
-    await markAllMutation.mutateAsync().catch(() => undefined);
-  }, [markAllMutation]);
+    await mutateMarkAllAsync().catch(() => undefined);
+  }, [mutateMarkAllAsync]);
 
   const alertsError =
     actionError ||
