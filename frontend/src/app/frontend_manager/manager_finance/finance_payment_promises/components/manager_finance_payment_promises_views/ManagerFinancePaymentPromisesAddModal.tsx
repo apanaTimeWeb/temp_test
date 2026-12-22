@@ -7,6 +7,7 @@ import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manage
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 export interface ManagerFinancePaymentPromisesAddModalProps {
   isOpen: boolean;
@@ -107,7 +108,11 @@ export function ManagerFinancePaymentPromisesAddModal({
       return;
     }
 
-    const sanitizedRupees = Math.max(1, Math.round(Number(amount)) || 1000);
+    const sanitizedRupees = Math.round(Number(amount));
+    if (!Number.isFinite(sanitizedRupees) || sanitizedRupees <= 0) {
+      toast.error('Please enter a valid promised amount greater than 0.', { id: 'payment-promise-bad-amount' });
+      return;
+    }
     const sanitizedAmountMinor = sanitizedRupees * 100;
     const normalizedExpectedDate = expectedDate || formatPaymentPromisesLocalIsoDate();
     const trimmedRemarks = remarks.trim() || undefined;

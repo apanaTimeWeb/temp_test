@@ -17,7 +17,7 @@ import type { ManagerMembersEnquiriesDetailPageProps } from '@/app/frontend_mana
 import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl,getManagerEnquiriesLocalDateInputMinimum,getManagerEnquiriesLocationWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { readBrowserSessionStorageItem, writeBrowserSessionStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
+import { writeBrowserSessionStorageItem } from '@/lib/browserStorage';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -82,10 +82,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
         preferredBranch: enquiry.preferredBranch,
       });
       writeBrowserSessionStorageItem('manager_pending_enquiry_conversion', payload);
-      writeBrowserSessionStorageItem('enquiry_conversion_prefill', payload);
-      writeBrowserSessionStorageItem('new_admission_prefill', payload);
-      writeBrowserStorageItem('manager_pending_enquiry_conversion', payload);
-      writeBrowserStorageItem('enquiry_conversion_prefill', payload);
     } catch {
       // Storage fallback
     }

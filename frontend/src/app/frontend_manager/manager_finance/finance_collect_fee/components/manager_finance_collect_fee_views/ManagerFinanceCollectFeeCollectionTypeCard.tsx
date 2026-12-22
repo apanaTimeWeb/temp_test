@@ -128,7 +128,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
 
         {collectionType === 'monthly' && (() => {
           const cycleMonths = Math.max(1, Number(monthsToRenew) || 1);
-          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : (STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200);
+          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : (STANDARD_CYCLE_AMOUNTS[monthsToRenew] ?? 0);
           return (
             <div className="space-y-1">
               <div className="text-text-primary font-medium flex items-center gap-1.5">

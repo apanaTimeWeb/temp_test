@@ -154,7 +154,7 @@ export function ManagerSeatsMatrixClient() {
     const headers = ['Seat No', 'Wing / Hall', 'Shift', 'Status', 'Assigned Student', 'Smart ID', 'Gender'];
     const rows = filteredTableSeats.map((s) => [
       sanitizeManagerSeatMatrixCsvCell(s.id),
-      sanitizeManagerSeatMatrixCsvCell(s.wing ?? 'Ground Floor — AC Silent Reading Hall'),
+      sanitizeManagerSeatMatrixCsvCell(s.wing ?? ''),
       sanitizeManagerSeatMatrixCsvCell(s.shift ?? activeTab),
       sanitizeManagerSeatMatrixCsvCell(s.status),
       sanitizeManagerSeatMatrixCsvCell(s.student ?? '—'),

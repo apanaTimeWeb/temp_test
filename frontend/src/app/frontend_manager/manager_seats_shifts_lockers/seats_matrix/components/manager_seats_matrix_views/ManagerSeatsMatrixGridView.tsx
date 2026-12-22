@@ -60,7 +60,7 @@ export function ManagerSeatsMatrixGridView({
               <Armchair size={22} className="text-text-primary shrink-0" /> {tManagerUi('a_wing_floor_plan')}
             </h2>
             <p className="text-xs text-text-secondary mt-0.5">
-              Ground Floor — AC Silent Reading Hall (Interactive Multi-Shift Grid)
+              Interactive Multi-Shift Seat Grid
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

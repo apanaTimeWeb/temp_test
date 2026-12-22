@@ -38,12 +38,12 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
   referral,
   onApplied,
 }: ManagerMembersReferralBonusApplyRenewalModalProps) {
-  const [discountAmount, setDiscountAmount] = useState<number>(500);
+  const [discountAmount, setDiscountAmount] = useState<number>(0);
   const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (referral) {
-      setDiscountAmount(parseBonusNumber(referral.bonus) || 500);
+      setDiscountAmount(parseBonusNumber(referral.bonus) || 0);
     }
   }, [referral]);
 

@@ -2,7 +2,6 @@
 
 import { StatusCodes } from 'http-status-codes';
 
-export const ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS = ['all', 'Morning', 'Afternoon', 'Night', '24-Hour'] as const;
 export const ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS = ['all', 'vacant', 'maintenance'] as const;
 
 export const ADMIN_ACCOUNTS_SEAT_GAP_REPORT_HTTP_STATUS = {

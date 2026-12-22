@@ -15,7 +15,7 @@ export function ManagerSeatsMatrixAddModal({
   onAddSeat,
 }: ManagerSeatsMatrixAddModalProps) {
   const [newSeatLabel, setNewSeatLabel] = useState('');
-  const [newSeatWing, setNewSeatWing] = useState('Ground Floor — AC Silent Reading Hall');
+  const [newSeatWing, setNewSeatWing] = useState('');
   const [addFeedback, setAddFeedback] = useState<string | null>(null);
   const addTimerRef = useRef<number | null>(null);
 

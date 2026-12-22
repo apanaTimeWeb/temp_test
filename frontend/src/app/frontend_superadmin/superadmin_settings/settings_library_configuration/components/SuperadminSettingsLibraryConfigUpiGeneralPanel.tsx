@@ -48,7 +48,7 @@ export default function SuperadminSettingsLibraryConfigUpiGeneralPanel({
               ) : (
                 <Upload size={24} className="text-text-secondary mb-2" aria-hidden="true" />
               )}
-              <input ref={qrInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => onImageSelected(e, 'upiQrUrl', 'upiQrFileName', 'UPI QR Image')} className="hidden" aria-label={tCopy('COPY.UPI_QR_CODE')} />
+              <input ref={qrInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onImageSelected(e, 'upiQrUrl', 'upiQrFileName', 'UPI QR Image')} className="hidden" aria-label={tCopy('COPY.UPI_QR_CODE')} />
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button type="button" variant="secondary" onClick={() => qrInputRef.current?.click()}>
                   <Upload size={14} aria-hidden="true" />

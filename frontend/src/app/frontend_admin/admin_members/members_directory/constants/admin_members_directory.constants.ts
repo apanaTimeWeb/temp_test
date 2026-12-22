@@ -122,9 +122,3 @@ export const ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS = [
   { labelKey: 'EXPORT_STATUS_SUSPENDED', value: ADMIN_MEMBERS_STATUS_VALUES[2] },
   { labelKey: 'EXPORT_STATUS_BLOCKED', value: ADMIN_MEMBERS_STATUS_VALUES[3] },
 ] as const;
-
-export const ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS = [
-  { labelKey: 'EXPORT_PLAN_ALL', value: 'all' },
-  { labelKey: 'EXPORT_PLAN_PREMIUM', value: 'Premium' },
-  { labelKey: 'EXPORT_PLAN_STANDARD', value: 'Standard' },
-] as const;

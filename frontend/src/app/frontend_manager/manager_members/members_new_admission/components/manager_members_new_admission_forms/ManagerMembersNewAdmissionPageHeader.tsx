@@ -51,7 +51,7 @@ export function ManagerMembersNewAdmissionPageHeader({
       <div className="mgr-smartid-badge self-start sm:self-auto shrink-0 flex items-center gap-2 p-2.5 sm:p-3 rounded-xl bg-card border border-border shadow-card">
         <span className="mgr-smartid-label text-xs text-text-secondary font-medium uppercase tracking-wider">{tManagerUi('smart_id')}</span>
         <span className="mgr-smartid-value font-mono text-sm font-bold text-primary-text">{tManagerUi('lib_new')}</span>
-        <span className="mgr-badge mgr-badge--info text-xs font-semibold px-2 py-0.5 rounded-full bg-info-bg text-info-text border border-border">{tManagerUi('smart_id_preview_only')}</span>
+        <span className="mgr-badge mgr-badge--info text-xs font-semibold px-2 py-0.5 rounded-full bg-info-bg text-info-text border border-border">Auto Smart ID</span>
       </div>
     </div>
   );

@@ -12,7 +12,6 @@ import {
   updateAdminPlan,
 } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
-import { saveLibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { getCurrentUser } from '@/lib/auth';
@@ -112,9 +111,8 @@ export function useAdminPricingRulesMutation() {
       if (saveKeyRef.current?.sig !== sig) saveKeyRef.current = { sig, key: createIdempotencyKey() };
       return saveAdminPricingRules(payload, saveKeyRef.current.key);
     },
-    onSuccess: (saved) => {
+    onSuccess: () => {
       saveKeyRef.current = null;
-      saveLibraryPricingConfig(saved);
       void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
     },
   });

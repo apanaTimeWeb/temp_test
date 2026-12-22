@@ -46,11 +46,11 @@ export default function SuperadminSettingsLibraryConfigBrandingPanel({
             ) : (
               <Upload size={24} className="text-text-secondary group-hover:text-primary-text motion-safe:transition-colors motion-reduce:transition-none mb-2" aria-hidden="true" />
             )}
-            <input ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => onImageSelected(e, 'logoUrl', 'logoFileName', 'Brand Logo')} className="hidden" aria-label={tCopy('COPY.LOGO')} />
+            <input ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onImageSelected(e, 'logoUrl', 'logoFileName', 'Brand Logo')} className="hidden" aria-label={tCopy('COPY.LOGO')} />
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Button type="button" variant="secondary" onClick={() => logoInputRef.current?.click()}>
                 <Upload size={14} aria-hidden="true" />
-                <span>{form.logoFileName ?? 'Upload Logo (PNG/JPG/WEBP/SVG)'}</span>
+                <span>{form.logoFileName ?? 'Upload Logo (PNG/JPG/WEBP, max 90 KB)'}</span>
               </Button>
               {form.logoUrl && (
                 <Button type="button" variant="destructive" onClick={() => {

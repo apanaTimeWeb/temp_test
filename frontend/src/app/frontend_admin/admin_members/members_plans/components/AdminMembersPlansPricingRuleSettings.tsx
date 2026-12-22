@@ -10,7 +10,7 @@ import {
   getAdminMembersPlansCurrencySymbol,
 } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
-import { getLibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
+import { DEFAULT_LIBRARY_PRICING_CONFIG } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import { Armchair, Layers, Loader2, Lock, Percent } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -22,8 +22,7 @@ export function AdminMembersPlansPricingRuleSettings() {
   const currencySymbol = getAdminMembersPlansCurrencySymbol(locale);
   const pricingQuery = useAdminPricingRules(true);
   const saveMutation = useAdminPricingRulesMutation();
-  const [localFallback, setLocalFallback] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
-  const config = pricingQuery.data ?? localFallback;
+  const config = pricingQuery.data ?? DEFAULT_LIBRARY_PRICING_CONFIG;
   const [isEditing, setIsEditing] = useState(false);
   const [draftConfig, setDraftConfig] = useState<LibraryPricingConfig>(config);
 
@@ -33,20 +32,9 @@ export function AdminMembersPlansPricingRuleSettings() {
     }
   }, [config, isEditing]);
 
-  useEffect(() => {
-    const handleUpdate = () => {
-      const current = getLibraryPricingConfig();
-      setLocalFallback(current);
-      if (!isEditing) setDraftConfig(current);
-    };
-    window.addEventListener('library_pricing_updated', handleUpdate);
-    return () => window.removeEventListener('library_pricing_updated', handleUpdate);
-  }, [isEditing]);
-
   const handleSave = () => {
     saveMutation.mutate(draftConfig, {
       onSuccess: (saved) => {
-        setLocalFallback(saved);
         setDraftConfig(saved);
         setIsEditing(false);
         toast.success('Pricing rules saved successfully.', { id: 'admin-plans-pricing-rules-saved' });

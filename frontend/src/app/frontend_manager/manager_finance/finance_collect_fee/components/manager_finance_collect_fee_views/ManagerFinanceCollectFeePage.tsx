@@ -241,7 +241,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
             <ManagerFinanceCollectFeeCompositeCard
               compositeEnabled={compositeEnabled} compositeItems={compositeItems}
-              onToggleEnabled={(checked) => { setCompositeEnabled(checked); setDraftValue('amount', String(checked ? compositeItems.filter((i) => i.enabled).reduce((a, c) => a + c.amount, 0) : STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200)); }}
+              onToggleEnabled={(checked) => { setCompositeEnabled(checked); setDraftValue('amount', String(checked ? compositeItems.filter((i) => i.enabled).reduce((a, c) => a + c.amount, 0) : STANDARD_CYCLE_AMOUNTS[monthsToRenew] ?? 0)); }}
               onToggleItem={(id) => setCompositeItems((prev) => { const next = prev.map((i) => i.id === id ? { ...i, enabled: !i.enabled } : i); setDraftValue('amount', String(next.filter((i) => i.enabled).reduce((s, i) => s + i.amount, 0))); return next; })}
               onUpdateAmount={(id, amt) => setCompositeItems((prev) => { const next = prev.map((i) => i.id === id ? { ...i, amount: amt } : i); setDraftValue('amount', String(next.filter((i) => i.enabled).reduce((s, i) => s + i.amount, 0))); return next; })}
             />

@@ -15,7 +15,7 @@ export function ManagerSeatsMatrixModalConfigTab({
   onBack,
 }: ManagerSeatsMatrixModalConfigTabProps) {
   const [configuredWing, setConfiguredWing] = useState(
-    selectedSeat.wing ?? 'Ground Floor — AC Silent Reading Hall'
+    selectedSeat.wing ?? ''
   );
   const [hasSocket, setHasSocket] = useState(selectedSeat.socketAvailable ?? true);
 

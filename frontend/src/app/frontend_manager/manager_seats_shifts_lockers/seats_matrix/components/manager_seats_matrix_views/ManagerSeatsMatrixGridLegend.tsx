@@ -5,10 +5,10 @@ import { Armchair, Clock, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const SHIFT_CODE_BADGES = [
-  { code: 'M', name: 'Morning', hours: '06:00–12:00' },
-  { code: 'A', name: 'Afternoon', hours: '12:00–16:00' },
-  { code: 'E', name: 'Evening', hours: '16:00–20:00' },
-  { code: 'N', name: 'Night', hours: '20:00–06:00' },
+  { code: 'M', name: 'Morning', hours: 'Branch Shift 1' },
+  { code: 'A', name: 'Afternoon', hours: 'Branch Shift 2' },
+  { code: 'E', name: 'Evening', hours: 'Branch Shift 3' },
+  { code: 'N', name: 'Night', hours: 'Branch Shift 4' },
 ] as const;
 
 /** Desk status and 4-shift LED indicator legend for the interactive Seat Matrix grid. */

@@ -104,7 +104,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
           onClose={requestClose}
           onSavePreview={() => {
             onSave({ ...tkt, status, assignee, priority, messages, internalNotes, attachmentsList: attachments, escalation, resolution, timeLimitedAccess });
-            setOperationMessage(t('COPY.LOCAL_PREVIEW_APPLIED_MESSAGE'));
+            setOperationMessage('Ticket updates saved.');
           }}
           t={t}
         />

@@ -167,7 +167,7 @@ export function ManagerSeatsMatrixModal({
                   {selectedSeat.status}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Ground Floor — AC Silent Reading Hall'}</p>
+              <p className="text-xs text-text-secondary mt-0.5 truncate max-w-xs sm:max-w-sm">{selectedSeat.wing || 'Unassigned Zone'}</p>
             </div>
           </div>
 

@@ -77,7 +77,11 @@ export function ManagerMembersReferralBonusAddModal({
     }
     setValidationError(null);
 
-    const cleanBonus = Math.max(1, parseInt(bonusAmount, 10) || 500);
+    const cleanBonus = parseInt(bonusAmount, 10);
+    if (!Number.isFinite(cleanBonus) || cleanBonus <= 0) {
+      toast.error('Please enter a valid bonus amount greater than 0.', { id: 'referral-add-bad-bonus' });
+      return;
+    }
     const matchedReferrer = candidateStudents.find((s) => `${s.name} (${s.id})` === referrer.trim());
 
     const newRecord: ReferralRow = {

@@ -15,8 +15,8 @@ import SuperadminSettingsLibraryConfigRulesPanel from '@/app/frontend_superadmin
 import SuperadminSettingsLibraryConfigUpiGeneralPanel from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsLibraryConfigUpiGeneralPanel';
 import SuperadminSettingsLibraryConfigSectionBoundary from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsLibraryConfigSectionBoundary';
 
-const MAX_IMAGE_BYTES = 256 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']);
+const MAX_IMAGE_BYTES = 90 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
@@ -37,8 +37,8 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!ALLOWED_IMAGE_TYPES.has(file.type)) { toast.error(`${label}: only PNG, JPG, WEBP, or SVG images are allowed.`); return; }
-    if (file.size > MAX_IMAGE_BYTES) { toast.error(`${label} must be 256 KB or smaller.`); return; }
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) { toast.error(`${label}: only PNG, JPG, or WEBP images are allowed (SVG blocked for security).`); return; }
+    if (file.size > MAX_IMAGE_BYTES) { toast.error(`${label} must be 90 KB or smaller to fit JSON settings payload limit.`); return; }
     const reader = new FileReader();
     reader.onload = () => {
       const encoded = typeof reader.result === 'string' ? reader.result : '';

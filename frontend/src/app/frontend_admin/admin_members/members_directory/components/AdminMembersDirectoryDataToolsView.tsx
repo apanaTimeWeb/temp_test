@@ -2,7 +2,6 @@
 // RESPONSIBILITY: AdminMembersDirectoryDataToolsView component owned by admin_members.
 
 import {
-  ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS,
   ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS,
 } from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import type {
@@ -26,7 +25,11 @@ export default function AdminMembersDirectoryDataToolsView({ mode, members }: Ad
   const locale = useLocale();
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminMembersExportStatusFilter>('statusFilter', 'all', { validValues: ['all', 'Active', 'Expired', 'Suspended', 'Blocked'] });
-  const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Premium' | 'Standard'>('planFilter', 'all', { validValues: ['all', 'Premium', 'Standard'] });
+  const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('planFilter', 'all');
+  const dynamicPlanOptions = useMemo(
+    () => Array.from(new Set(members.map((m) => String(m.plan ?? '').trim()).filter((p) => Boolean(p) && p !== '—'))).sort((a, b) => a.localeCompare(b)),
+    [members],
+  );
 
   const documents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -165,8 +168,9 @@ Smart Library Management System - Confidential Admin Export`;
           <label className="admin-label flex items-center gap-1.5" htmlFor="admin-members-export-plan">
             <span>{t('EXPORT_FILTER_PLAN')}</span>
           </label>
-          <select id="admin-members-export-plan" className="admin-input" value={planFilter} onChange={(event) => setPlanFilter(event.target.value as typeof planFilter)}>
-            {ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS.map((option) => <option key={option.value} value={option.value}>{t(option.labelKey)}</option>)}
+          <select id="admin-members-export-plan" className="admin-input" value={planFilter} onChange={(event) => setPlanFilter(event.target.value)}>
+            <option value="all">{t('EXPORT_PLAN_ALL')}</option>
+            {dynamicPlanOptions.map((planName) => <option key={planName} value={planName}>{planName}</option>)}
           </select>
         </div>
       </div>

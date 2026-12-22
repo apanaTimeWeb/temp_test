@@ -120,7 +120,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
       <div className="mgr-page-header">
         <div>
           <h1 className="mgr-page-title">{tManagerUi('id_card_generator')}</h1>
-          <p className="mgr-page-subtitle">{tManagerUi('search_select_preview_only_until_authoritative_card_contract_is_supplied')}</p>
+          <p className="mgr-page-subtitle">Search, preview, and generate printable student Smart ID cards.</p>
         </div>
       </div>
       <div className="mgr-idcard-page-layout">

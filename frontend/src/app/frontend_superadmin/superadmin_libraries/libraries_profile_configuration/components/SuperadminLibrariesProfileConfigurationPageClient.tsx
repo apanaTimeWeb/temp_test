@@ -2,7 +2,7 @@
 /** Responsibility: Superadmin System Profile Page Client; delegates state to TanStack Query/RHF hook and wraps sections in error boundaries. */
 /** Data-Flow: canonical route -> SuperadminLibrariesProfileConfigurationPageClient -> useSuperadminLibrariesProfileConfigurationForm -> /api/v1/superadmin/libraries/profile. */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSuperadminLibrariesProfileConfigurationValidationMessage } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationValidationMessage';
 import { useSuperadminLibrariesProfileConfigurationForm } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationForm';
 import { SuperadminLibrariesProfileConfigurationCard as Card } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCard';
@@ -41,8 +41,17 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
     retryLabel: tCopy('COPY.PROFILE_SECTION_RETRY'),
   };
 
+  useEffect(() => {
+    return () => {
+      if (avatarPreviewUrl && avatarPreviewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(avatarPreviewUrl);
+      }
+    };
+  }, [avatarPreviewUrl]);
+
   const handleAvatarFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
     if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
       setProfileErrorMessage(tCopy('COPY.PROFILE_AVATAR_INVALID_TYPE'));
@@ -52,15 +61,13 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
       setProfileErrorMessage(tCopy('COPY.PROFILE_AVATAR_TOO_LARGE'));
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatarPreviewUrl(reader.result);
-        setProfileErrorMessage('');
-        setAvatarUploadMessage(tCopy('COPY.PROFILE_AVATAR_SELECTED', { fileName: file.name }));
-      }
-    };
-    reader.readAsDataURL(file);
+    const nextUrl = URL.createObjectURL(file);
+    setAvatarPreviewUrl((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return nextUrl;
+    });
+    setProfileErrorMessage('');
+    setAvatarUploadMessage(`Selected ${file.name} (local preview only — server avatar upload API is not yet wired).`);
   };
 
   return (

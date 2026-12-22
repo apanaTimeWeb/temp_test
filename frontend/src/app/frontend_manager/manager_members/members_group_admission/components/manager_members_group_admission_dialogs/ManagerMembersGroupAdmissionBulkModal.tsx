@@ -78,8 +78,8 @@ export function ManagerMembersGroupAdmissionBulkModal({
             name: parts[0].slice(0, 50),
             phone: cleanPhone,
             email: (parts[2] || '').slice(0, 80),
-            plan: parts[3] || 'Pro Monthly',
-            shift: parts[4] || 'Morning',
+            plan: parts[3] || '',
+            shift: parts[4] || '',
             seat: adjacentSeats[rows.length] || `S-${String(rows.length + 1).padStart(2, '0')}`,
           });
         }

@@ -11,7 +11,6 @@ import { useManagerMembersEnquiriesAdd } from '@/app/frontend_manager/manager_me
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesUnsavedChangesGuard';
 import {
-  MANAGER_CRM_SHIFT_OPTIONS,
   MANAGER_CRM_SOURCE_OPTIONS,
 } from '@/app/frontend_manager/manager_members/members_enquiries/constants/ManagerMembersEnquiriesConstants';
 import { managerCrmAddEnquirySchema,type ManagerMembersEnquiriesAddEnquiryFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
@@ -25,14 +24,6 @@ import { useForm } from 'react-hook-form';
 
 export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembersEnquiriesAddPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
-  const shiftLabel = (name: string) => ({ Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day') } as Record<string, string>)[name] ?? name;
-  const shiftTimeLabel = (time: string) => ({
-    '6 AM – 12 PM': tManagerUi('shift_time_morning'),
-    '12 PM – 5 PM': tManagerUi('shift_time_afternoon'),
-    '5 PM – 10 PM': tManagerUi('shift_time_evening'),
-    '10 PM – 6 AM': tManagerUi('shift_time_night'),
-    '6 AM – 10 PM': tManagerUi('shift_time_full_day'),
-  } as Record<string, string>)[time] ?? time;
   const sourceLabel = (source: string) => ({ 'Walk-in': tManagerUi('source_walk_in'), WhatsApp: tManagerUi('source_whatsapp'), Referral: tManagerUi('source_referral'), 'Social Media': tManagerUi('source_social_media'), 'Phone Call': tManagerUi('source_phone_call'), 'Google Ads': tManagerUi('source_google_ads'), Instagram: tManagerUi('source_instagram'), Facebook: tManagerUi('source_facebook'), Other: tManagerUi('source_other') } as Record<string, string>)[source] ?? source;
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const router = useRouter();
@@ -60,7 +51,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
       });
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
     } catch {
-      setDraftFeedback(tManagerUi('crm_mutations_unavailable_host_contract'));
+      setDraftFeedback('Failed to save enquiry. Please verify connection and retry.');
     }
   });
   const handleClose = () => {
@@ -130,10 +121,14 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div className="crm-field">
               <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
-              <select id="enq-shift" className="mgr-select w-full" {...register('preferredShift')}>
-                <option value="">{tManagerUi('select_a_shift')}</option>
-                {MANAGER_CRM_SHIFT_OPTIONS.map((shift) => <option key={shift.id} value={shift.name}>{shiftLabel(shift.name)} ({shiftTimeLabel(shift.time)})</option>)}
-              </select>
+              <input
+                id="enq-shift"
+                type="text"
+                maxLength={80}
+                className="mgr-input w-full"
+                placeholder="e.g. Morning, Full Day"
+                {...register('preferredShift')}
+              />
             </div>
             <div className="crm-field">
               <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>

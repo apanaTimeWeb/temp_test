@@ -33,8 +33,6 @@ interface AdminLockersMatrixDetailModalProps {
   onSetMaintenance?: (isMaintenance: boolean) => void;
 }
 
-const SHIFT_OPTIONS = ['Full Day Dedicated', 'Morning Shift', 'Afternoon Shift', 'Evening Shift', 'Night Owl'];
-
 function getLocalThirtyDayExpiry(): string {
   const d = new Date();
   d.setDate(d.getDate() + 30);
@@ -47,7 +45,7 @@ function getLocalThirtyDayExpiry(): string {
 export function AdminLockersMatrixDetailModal({
   locker,
   branchName,
-  monthlyRent = 200,
+  monthlyRent = 0,
   onClose,
   onAllocate,
   onVacate,
@@ -56,7 +54,7 @@ export function AdminLockersMatrixDetailModal({
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
   const [phone, setPhone] = useState('');
-  const [shift, setShift] = useState(SHIFT_OPTIONS[0]);
+  const [shift, setShift] = useState('');
   const [monthlyFee, setMonthlyFee] = useState(monthlyRent);
   const [expiryDate, setExpiryDate] = useState(getLocalThirtyDayExpiry);
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,7 +64,7 @@ export function AdminLockersMatrixDetailModal({
       setStudentName('');
       setSmartId('');
       setPhone('');
-      setShift(SHIFT_OPTIONS[0]);
+      setShift('');
       setMonthlyFee(monthlyRent);
       setExpiryDate(getLocalThirtyDayExpiry());
       setFormError(null);
@@ -201,18 +199,15 @@ export function AdminLockersMatrixDetailModal({
                   <label htmlFor="locker-alloc-shift" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
                     Student Shift
                   </label>
-                  <select
+                  <input
                     id="locker-alloc-shift"
+                    type="text"
+                    maxLength={80}
+                    placeholder="e.g. Morning, Full Day"
                     value={shift}
                     onChange={(e) => setShift(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
-                  >
-                    {SHIFT_OPTIONS.map((s) => (
-                      <option key={s} value={s} className="bg-card text-text-primary">
-                        {s}
-                      </option>
-                    ))}
-                  </select>
+                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none"
+                  />
                 </div>
                 <div>
                   <label htmlFor="locker-alloc-fee" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">

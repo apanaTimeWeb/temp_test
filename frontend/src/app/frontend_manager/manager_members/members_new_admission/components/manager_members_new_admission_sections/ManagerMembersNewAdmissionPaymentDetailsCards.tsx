@@ -130,8 +130,9 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           type="button"
           onClick={() => {
             setValue?.('paymentType', 'partial', { shouldValidate: true, shouldDirty: true });
-            const half = Math.round((finalPayable || 1000) / 2);
-            const defaultPaid = (finalPayable || 1000) > 1000 ? '500' : String(half);
+            const basePayable = Math.max(0, Number(finalPayable) || 0);
+            const half = Math.round(basePayable / 2);
+            const defaultPaid = basePayable > 0 ? String(half) : '';
             setValue?.('amountPaid', defaultPaid, { shouldValidate: true, shouldDirty: true });
             const nextWeek = new Date();
             nextWeek.setDate(nextWeek.getDate() + 7);

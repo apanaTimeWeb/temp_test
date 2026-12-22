@@ -199,7 +199,7 @@ export default function SuperadminSupportTicketsDetailHeader({
             </span>
             <div className="flex-1 min-w-0">
               <SearchableCombobox
-                aria-label={t('COPY.TICKET_ASSIGNEE_LOCAL_PREVIEW_ONLY')}
+                aria-label="Ticket Assignee"
                 options={SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS.map((option): ComboboxOption => ({
                   value: option,
                   label: option,
@@ -210,7 +210,7 @@ export default function SuperadminSupportTicketsDetailHeader({
                 searchPlaceholder="Search assignee..."
                 clearable={false}
                 countLabel="assignees"
-                data-testid="superadmin-support-tickets-support-tickets-detail-ticket-assignee-local-preview-only-2"
+                data-testid="superadmin-support-tickets-detail-assignee"
               />
             </div>
           </div>
@@ -221,11 +221,11 @@ export default function SuperadminSupportTicketsDetailHeader({
               <span>{t('COPY.UPDATE_STATUS')}:</span>
             </span>
             <select
-              aria-label={t('COPY.TICKET_STATUS_LOCAL_PREVIEW_ONLY')}
+              aria-label="Ticket Status"
               className="flex-1 rounded-xl border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary outline-none hover:border-border-focus focus:border-border-focus motion-safe:transition-colors cursor-pointer shadow-xs"
               value={status}
               onChange={(e) => setStatus(e.target.value as SuperadminSupportTicketStatus)}
-              data-testid="superadmin-support-tickets-support-tickets-detail-ticket-status-local-preview-only-3"
+              data-testid="superadmin-support-tickets-detail-status"
             >
               <option value="Open">{t('COPY.OPEN')}</option>
               <option value="In-Progress">{t('COPY.IN_PROGRESS')}</option>
@@ -274,10 +274,10 @@ export default function SuperadminSupportTicketsDetailHeader({
               type="button"
               className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary px-3 py-1 text-xs font-bold text-on-primary shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.97] shrink-0"
               onClick={onSavePreview}
-              data-testid="superadmin-support-tickets-support-tickets-detail-apply-local-preview-changes-4"
+              data-testid="superadmin-support-tickets-detail-save-changes"
             >
               <Check size={13} />
-              <span>{t('COPY.APPLY_LOCAL_PREVIEW_CHANGES')}</span>
+              <span>Save Changes</span>
             </button>
           </div>
         </div>

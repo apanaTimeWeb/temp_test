@@ -138,9 +138,9 @@ export default function SuperadminPlansPromotionsPageClient() {
 
       {/* Saved Confirmation Summary */}
       {vm.promoPreview && (
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-card" aria-labelledby="superadmin-promo-local-preview-title" data-testid="superadmin-plans-promotions-local-preview">
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-card" aria-labelledby="superadmin-promo-saved-summary-title" data-testid="superadmin-plans-promotions-saved-summary">
           <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-border">
-            <h2 id="superadmin-promo-local-preview-title" className="text-base font-bold text-text-primary flex items-center gap-2">
+            <h2 id="superadmin-promo-saved-summary-title" className="text-base font-bold text-text-primary flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
               <span>{vm.promoPreview.code}</span>
             </h2>
@@ -149,7 +149,7 @@ export default function SuperadminPlansPromotionsPageClient() {
               className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all"
               onClick={() => vm.setPromoPreview(null)}
               aria-label={vm.tCopy('COPY.CLOSE_PROMO_CODE_DIALOG')}
-              data-testid="superadmin-plans-promotions-dismiss-local-preview"
+              data-testid="superadmin-plans-promotions-dismiss-saved-summary"
             >
               {vm.tCopy('COPY.CANCEL')}
             </button>

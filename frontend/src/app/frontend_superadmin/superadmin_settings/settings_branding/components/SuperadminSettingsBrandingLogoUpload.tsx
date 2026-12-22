@@ -12,8 +12,8 @@ interface SuperadminSettingsBrandingLogoUploadProps {
   onLogoChange?: (logoUrl: string | null, fileName: string | null) => void;
 }
 
-const MAX_LOGO_BYTES = 256 * 1024;
-const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']);
+const MAX_LOGO_BYTES = 90 * 1024;
+const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBrandingLogoUploadProps> = ({
   label,
@@ -28,11 +28,11 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
     const file = e.target.files?.[0];
     if (!file) return;
     if (!ALLOWED_TYPES.has(file.type)) {
-      toast.error('Only PNG, JPG, WEBP, or SVG images are allowed.', { id: 'branding-logo-upload-error' });
+      toast.error('Only PNG, JPG, or WEBP images are allowed (SVG blocked for security).', { id: 'branding-logo-upload-error' });
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      toast.error('Logo image must be 256 KB or smaller for settings persistence.', {
+      toast.error('Logo image must be 90 KB or smaller to fit JSON settings payload limit.', {
         id: 'branding-logo-upload-error',
       });
       return;
@@ -72,14 +72,14 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
           ref={inputRef}
           type="file"
           aria-label={label}
-          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          accept="image/png,image/jpeg,image/webp"
           onChange={handleFileChange}
           className="hidden"
         />
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            title="Upload brand logo (PNG, JPG, WEBP, SVG)"
+            title="Upload brand logo (PNG, JPG, WEBP, max 90 KB)"
             onClick={() => inputRef.current?.click()}
             className="text-xs font-semibold text-text-primary flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-xl bg-card border border-border hover:border-border-focus motion-safe:transition-all"
             data-testid="superadmin-system-system-branding-logo-upload-btn"
