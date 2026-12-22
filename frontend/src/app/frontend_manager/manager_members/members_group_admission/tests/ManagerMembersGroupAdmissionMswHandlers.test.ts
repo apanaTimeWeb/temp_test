@@ -120,6 +120,9 @@ describe('ManagerMembersGroupAdmission MSW v2 Handlers (all 5 verified endpoints
     expect(formatGroupLocalIsoDate(new Date(2026, 11, 21, 0, 30))).toBe('2026-12-21');
     expect(resolveGroupErrorKey(401)).toBe('UNAUTHORIZED');
     expect(resolveGroupErrorKey(403, 'MANAGER.GROUP_ADMISSION.FORBIDDEN')).toBe('FORBIDDEN');
+    expect(resolveGroupErrorKey(403, 'QUOTA.LIMIT.EXCEEDED')).toBe('QUOTA_LIMIT_EXCEEDED');
+    expect(resolveGroupErrorKey(403, 'QUOTA.SUBSCRIPTION.SUSPENDED')).toBe('SUBSCRIPTION_SUSPENDED');
+    expect(resolveGroupErrorKey(403, 'QUOTA.SUBSCRIPTION.EXPIRED')).toBe('SUBSCRIPTION_EXPIRED');
     expect(resolveGroupErrorKey(404, 'MANAGER.GROUP_ADMISSION.NOT_FOUND')).toBe('NOT_FOUND');
     expect(resolveGroupErrorKey(409, 'MANAGER.GROUP_ADMISSION.CONFLICT')).toBe('CONFLICT');
     expect(resolveGroupErrorKey(429)).toBe('RATE_LIMITED');

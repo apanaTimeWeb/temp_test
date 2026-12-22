@@ -44,6 +44,10 @@ export interface AdminSettingsProfileLoginHistoryDomain {
 export interface AdminSettingsProfileQuotaDomain {
   readonly used: number;
   readonly total: number;
+  readonly limit?: number | null;
+  readonly isUnlimited?: boolean;
+  readonly isExceeded?: boolean;
+  readonly overBy?: number;
 }
 
 export interface AdminSettingsProfileSubscriptionDomain {
@@ -51,6 +55,8 @@ export interface AdminSettingsProfileSubscriptionDomain {
   readonly provider: string;
   readonly billingCycle: string;
   readonly status: string;
+  readonly subscriptionExpired?: boolean;
+  readonly hasSubscription?: boolean;
   readonly currency: string;
   readonly recurringAmountMinor: string | null;
   readonly startsAt: string | null;
@@ -62,6 +68,7 @@ export interface AdminSettingsProfileSubscriptionDomain {
   readonly features: string[];
   readonly quotas: {
     readonly branches: AdminSettingsProfileQuotaDomain;
+    readonly members?: AdminSettingsProfileQuotaDomain;
     readonly seats: AdminSettingsProfileQuotaDomain;
     readonly messages: AdminSettingsProfileQuotaDomain;
     readonly staff: AdminSettingsProfileQuotaDomain;

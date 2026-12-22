@@ -3,6 +3,7 @@ export const SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTES = {
   root: '/superadmin/superadmin_usage/usage_quota_requests',
   overview: '/superadmin/superadmin_usage/usage_overview',
   plans: '/superadmin/superadmin_plans/plans_pricing_catalog',
+  subscriptions: '/superadmin/superadmin_subscriptions/subscriptions_overview',
 } as const;
 
 export const SUPERADMIN_USAGE_QUOTA_REQUESTS_API = {

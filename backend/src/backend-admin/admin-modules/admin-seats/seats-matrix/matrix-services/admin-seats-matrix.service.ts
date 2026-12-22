@@ -3,8 +3,10 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -47,6 +49,7 @@ export class AdminSeatsMatrixService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminSeatsMatrixRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -172,7 +175,7 @@ export class AdminSeatsMatrixService {
       return await ds.transaction(async (manager) => {
         const seat = await this.repository.findForUpdate(manager, validLibraryId, validSeatId, validBranchId);
         if (!seat) throw new AdminSeatsMatrixNotFoundException('Seat not found');
-        const result = await this.repository.allocateSeat(manager, validLibraryId, seat, dto);
+        const result = await this.repository.allocateSeat(manager, validLibraryId, seat, dto, this.quotaPolicy);
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MATRIX_EVENTS.SEAT_ALLOCATED, resourceId: validSeatId, requestId,
           oldValue: { status: seat.status }, newValue: { status: 'OCCUPIED', memberId: result.memberId },

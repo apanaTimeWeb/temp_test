@@ -1,9 +1,13 @@
 // components/SuperadminUsageQuotaRequestsTable.tsx
 // RESPONSIBILITY: Display interactive table of quota expansion requests with 1-click review action buttons.
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { SuperadminUsageQuotaRequestsPagination } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/components/SuperadminUsageQuotaRequestsPagination';
+import { SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTES } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/config/superadmin_usage_quota_requests.url_config';
 import {
   Building2,
+  ExternalLink,
   HardDrive,
   MessageSquare,
   ShieldCheck,
@@ -64,6 +68,7 @@ export function SuperadminUsageQuotaRequestsTable({
   onPageChange,
   onPageSizeChange,
 }: SuperadminUsageQuotaRequestsTableProps) {
+  const t = useTranslations('SUPERADMIN_USAGE_QUOTA_REQUESTS');
   const [localPage, setLocalPage] = useState(0);
   const [localPageSize, setLocalPageSize] = useState(10);
 
@@ -136,6 +141,11 @@ export function SuperadminUsageQuotaRequestsTable({
                     <div className="text-xs text-text-secondary mt-0.5">
                       Used: {req.currentUsage} / {req.currentLimit}
                     </div>
+                    {req.status === 'APPROVED' && req.approvedLimit !== undefined && (
+                      <div className="text-xs font-semibold text-success-text mt-0.5">
+                        {t('table_approved_quote', { limit: req.approvedLimit, unit: req.unit })}
+                      </div>
+                    )}
                   </td>
 
                   {/* Business Justification */}
@@ -190,8 +200,16 @@ export function SuperadminUsageQuotaRequestsTable({
                           <XCircle className="h-3.5 w-3.5" /> Reject
                         </button>
                       </div>
+                    ) : req.status === 'APPROVED' ? (
+                      <Link
+                        href={SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTES.subscriptions}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-warning-bg text-warning-text border border-warning-border text-xs font-semibold hover:opacity-90 motion-safe:transition-opacity"
+                      >
+                        {t('table_upgrade_plan')}
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </Link>
                     ) : (
-                      <span className="text-xs text-text-secondary italic">Resolved</span>
+                      <span className="text-xs text-text-secondary italic">{t('table_rejected_status')}</span>
                     )}
                   </td>
                 </tr>

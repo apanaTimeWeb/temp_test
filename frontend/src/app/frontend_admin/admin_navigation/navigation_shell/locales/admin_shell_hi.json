@@ -103,6 +103,11 @@
     "FEATURE_DISABLED_DESCRIPTION": "इस मॉड्यूल को प्लेटफ़ॉर्म प्रशासक द्वारा इस कार्यक्षेत्र के लिए बंद किया गया है।",
     "FEATURE_CURRENT_PLAN_LABEL": "वर्तमान प्लान",
     "FEATURE_BACK_TO_DASHBOARD": "डैशबोर्ड पर लौटें",
-    "FEATURE_UPGRADE_CTA": "अपग्रेड का अनुरोध करें"
+    "FEATURE_UPGRADE_CTA": "अपग्रेड का अनुरोध करें",
+    "SUBSCRIPTION_SUSPENDED_TITLE": "सदस्यता निलंबित है",
+    "SUBSCRIPTION_SUSPENDED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता अभी निलंबित है। प्लान पुनः सक्रिय होने तक सभी परिचालन मॉड्यूल बंद हैं। आपका डेटा सुरक्षित है।",
+    "SUBSCRIPTION_EXPIRED_TITLE": "सदस्यता समाप्त हो गई है",
+    "SUBSCRIPTION_EXPIRED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता समाप्त या रद्द हो गई है। कार्य पुनः शुरू करने के लिए प्लान नवीनीकृत करें। आपका डेटा सुरक्षित है।",
+    "SUBSCRIPTION_VIEW_PLAN_CTA": "प्लान देखें और नवीनीकृत करें"
   }
 }

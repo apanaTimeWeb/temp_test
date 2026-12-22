@@ -114,7 +114,11 @@
         "feature_disabled_description": "This module has been disabled by your platform administrator for this workspace.",
         "feature_current_plan_label": "Current plan",
         "feature_back_to_dashboard": "Back to Dashboard",
-        "feature_upgrade_cta": "Request Upgrade"
+        "feature_upgrade_cta": "Request Upgrade",
+        "subscription_suspended_title": "Subscription suspended",
+        "subscription_suspended_description": "This library subscription is currently suspended. All branch operations are paused until the owner reactivates the plan. All records are safe.",
+        "subscription_expired_title": "Subscription expired",
+        "subscription_expired_description": "This library subscription has expired or been cancelled. Please ask the library owner to renew the plan to continue operations."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

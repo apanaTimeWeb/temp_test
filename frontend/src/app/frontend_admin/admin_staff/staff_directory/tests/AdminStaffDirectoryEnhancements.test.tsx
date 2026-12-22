@@ -38,6 +38,24 @@ describe('staff_directory enhancements', () => {
     expect(isStaffDirectoryConflictError(conflict)).toBe(true);
     expect(resolveAdminStaffDirectoryErrorMessage(timeout, { timeout: 'Timed out' })).toBe('Timed out');
     expect(resolveAdminStaffDirectoryErrorMessage(network, { network: 'No internet' })).toBe('No internet');
+    expect(
+      resolveAdminStaffDirectoryErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.LIMIT.EXCEEDED' }),
+        { quotaExceeded: 'Staff quota full' },
+      ),
+    ).toBe('Staff quota full');
+    expect(
+      resolveAdminStaffDirectoryErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.SUBSCRIPTION.SUSPENDED' }),
+        { subscriptionSuspended: 'Plan suspended' },
+      ),
+    ).toBe('Plan suspended');
+    expect(
+      resolveAdminStaffDirectoryErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.SUBSCRIPTION.EXPIRED' }),
+        { subscriptionExpired: 'Plan expired' },
+      ),
+    ).toBe('Plan expired');
   });
 
   it('neutralizes formula injection and escapes HTML in CSV and Excel cells', () => {

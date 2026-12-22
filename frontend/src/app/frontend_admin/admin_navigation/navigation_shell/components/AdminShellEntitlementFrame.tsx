@@ -33,10 +33,11 @@ function AdminShellEntitlementLiveBridge({
 }: AdminShellEntitlementFrameProps) {
   const state = useAdminFeatureEntitlements();
   const activeModuleId = resolveAdminModuleIdForPath(pathname);
-  const visibility = activeModuleId ? state.getVisibility(activeModuleId) : 'VISIBLE';
+  const activeDecision = activeModuleId ? state.getDecision(activeModuleId) : null;
+  const visibility = activeDecision?.visibility ?? (activeModuleId ? state.getVisibility(activeModuleId) : 'VISIBLE');
   const gatedContent =
     visibility === 'LOCKED' || visibility === 'HIDDEN' ? (
-      <AdminFeatureAccessFallback mode={visibility} planTier={state.planTier} />
+      <AdminFeatureAccessFallback mode={visibility} planTier={state.planTier} reason={activeDecision?.reason} />
     ) : (
       pageContent
     );

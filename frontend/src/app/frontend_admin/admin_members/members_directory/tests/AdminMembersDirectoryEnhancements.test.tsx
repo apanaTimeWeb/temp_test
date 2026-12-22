@@ -59,6 +59,24 @@ describe('Unit 3 — members_directory enhancements & regressions', () => {
         tEn,
       ),
     ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_TIMEOUT);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.LIMIT.EXCEEDED' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_QUOTA_LIMIT_EXCEEDED);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.SUBSCRIPTION.SUSPENDED' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_SUBSCRIPTION_SUSPENDED);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.SUBSCRIPTION.EXPIRED' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_SUBSCRIPTION_EXPIRED);
   });
 
   it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {

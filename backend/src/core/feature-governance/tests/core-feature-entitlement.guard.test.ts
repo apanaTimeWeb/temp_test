@@ -27,6 +27,13 @@ class CoreDashboardControllerStub {
   }
 }
 
+@RequireFeature('admin:settings-support')
+class BillingRecoverySupportStub {
+  list() {
+    return [];
+  }
+}
+
 class UnannotatedControllerStub {
   ping() {
     return 'ok';
@@ -45,7 +52,12 @@ function makeContext(cls: new () => object, methodName: string, tenantContext?: 
   } as unknown as ExecutionContext;
 }
 
-function makeFakeDs(tier: string, overrides: Array<Record<string, unknown>> = [], states: Array<Record<string, unknown>> = []) {
+function makeFakeDs(
+  tier: string,
+  overrides: Array<Record<string, unknown>> = [],
+  states: Array<Record<string, unknown>> = [],
+  opts: { subscriptionStatus?: string; isExpired?: boolean; libraryStatus?: string } = {},
+) {
   return {
     isInitialized: true,
     async query(sql: string, params: unknown[] = []) {
@@ -53,7 +65,15 @@ function makeFakeDs(tier: string, overrides: Array<Record<string, unknown>> = []
       if (sql.includes('superadmin_features_tenant_overrides_records')) {
         return overrides.filter((o) => o.tenant_id === String(params[0]));
       }
-      if (sql.includes('FROM public.libraries')) return [{ plan_tier: tier }];
+      if (sql.includes('FROM public.libraries')) {
+        return [{
+          plan_tier: tier,
+          subscription_status: opts.subscriptionStatus ?? 'ACTIVE',
+          is_expired: opts.isExpired ?? false,
+          is_future: false,
+          library_status: opts.libraryStatus ?? 'ACTIVE',
+        }];
+      }
       return [];
     },
   } as unknown as DataSource;
@@ -63,10 +83,41 @@ test('RequireFeature fails fast on unregistered module IDs', () => {
   assert.throws(() => RequireFeature('admin:does-not-exist'), /UNKNOWN_MODULE/);
 });
 
-test('CoreFeatureEntitlementGuard allows unannotated and CORE controllers even without entitlement service', async () => {
+test('CoreFeatureEntitlementGuard allows unannotated and billing-recovery controllers even without entitlement service', async () => {
   const guard = new CoreFeatureEntitlementGuard(undefined, undefined);
   assert.equal(await guard.canActivate(makeContext(UnannotatedControllerStub, 'ping')), true);
-  assert.equal(await guard.canActivate(makeContext(CoreDashboardControllerStub, 'get')), true);
+  assert.equal(await guard.canActivate(makeContext(BillingRecoverySupportStub, 'list')), true);
+});
+
+test('CoreFeatureEntitlementGuard blocks operational isCore controllers when SUSPENDED or service missing', async () => {
+  const guardNoService = new CoreFeatureEntitlementGuard(undefined, undefined);
+  await assert.rejects(
+    () => guardNoService.canActivate(makeContext(CoreDashboardControllerStub, 'get', { libraryId: LIB_A })),
+    (err: unknown) => {
+      assert.ok(err instanceof ForbiddenException);
+      assert.equal((err.getResponse() as { errorCode: string }).errorCode, 'FEATURE.ENTITLEMENT.UNAVAILABLE');
+      return true;
+    },
+  );
+
+  const suspendedService = new CoreFeatureEntitlementService(
+    makeFakeDs('ENTERPRISE', [], [], { subscriptionStatus: 'SUSPENDED' }),
+    new InMemoryAuthCacheAdapter(),
+  );
+  const suspendedGuard = new CoreFeatureEntitlementGuard(undefined, suspendedService);
+  assert.equal(await suspendedGuard.canActivate(makeContext(BillingRecoverySupportStub, 'list', { libraryId: LIB_A })), true);
+  await assert.rejects(
+    () => suspendedGuard.canActivate(makeContext(CoreDashboardControllerStub, 'get', { libraryId: LIB_A })),
+    (err: unknown) => {
+      assert.ok(err instanceof ForbiddenException);
+      const body = err.getResponse() as { errorCode: string; messageKey: string; details: { reason: string; subscriptionStatus: string } };
+      assert.equal(body.errorCode, 'FEATURE.MODULE.LOCKED');
+      assert.equal(body.messageKey, 'feature.subscription.suspended');
+      assert.equal(body.details.reason, 'SUBSCRIPTION_SUSPENDED');
+      assert.equal(body.details.subscriptionStatus, 'SUSPENDED');
+      return true;
+    },
+  );
 });
 
 test('CoreFeatureEntitlementGuard fails closed when tenantContext or service is missing for non-core modules', async () => {

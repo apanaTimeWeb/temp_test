@@ -66,5 +66,14 @@ describe('Manager feature entitlement gating', () => {
     );
     expect(screen.getByTestId('manager_navigation-feature-hidden')).toBeTruthy();
     expect(screen.queryByTestId('manager_navigation-feature-request-upgrade')).toBeNull();
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <ManagerNavigationFeatureFallback mode="LOCKED" planTier="Professional" reason="SUBSCRIPTION_SUSPENDED" />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Subscription suspended')).toBeTruthy();
+    expect(screen.queryByTestId('manager_navigation-feature-back-dashboard')).toBeNull();
+    expect(screen.getByTestId('manager_navigation-feature-request-upgrade')).toBeTruthy();
   });
 });

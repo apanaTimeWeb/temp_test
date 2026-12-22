@@ -200,3 +200,137 @@ test('resolvePortalEntitlements partitions all keys into enabledKeys, lockedKeys
   assert.ok(snap.lockedKeys.includes('admin:accounting-expenses'));
   assert.ok(snap.enabledKeys.includes('admin:dashboard-overview'));
 });
+
+test('SUSPENDED/EXPIRED/CANCELLED/past-expiry lock ALL operational modules (incl. isCore & L3 Force_Enabled) leaving strictly 3+2 Billing-Recovery screens', () => {
+  const states = new Map<string, FeatureModuleStateEntry>([
+    ['mod_lockers', { moduleId: 'mod_lockers', portalScope: 'BOTH', parentModuleId: null, isCore: false, platformDefault: false, starterPlanAllowed: true, professionalPlanAllowed: true, enterprisePlanAllowed: true }],
+  ]);
+  const overrides: FeatureOverrideEntry[] = [
+    { id: 'ov-force-on', tenantId: LIB_A, branchId: null, portalScope: 'BOTH', moduleId: 'manager:accounting-expenses', overrideStatus: 'Force_Enabled', expiresAt: null, updatedAt: '2026-12-22T01:00:00.000Z' },
+  ];
+
+  const adminSuspended = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Enterprise',
+    subscriptionStatus: 'SUSPENDED',
+    moduleStates: states,
+    overrides,
+    nowMs: NOW_MS,
+  });
+  assert.equal(adminSuspended.isBillingRecoveryOnly, true);
+  assert.deepEqual([...adminSuspended.enabledKeys].sort(), [
+    'admin:settings-profile',
+    'admin:settings-security',
+    'admin:settings-support',
+  ]);
+  assert.equal(adminSuspended.decisions['admin:dashboard-overview']?.visibility, 'LOCKED');
+  assert.equal(adminSuspended.decisions['admin:dashboard-overview']?.reason, 'SUBSCRIPTION_SUSPENDED');
+  assert.equal(adminSuspended.decisions['admin:members-directory']?.visibility, 'LOCKED');
+  assert.equal(adminSuspended.decisions['admin:finance-payments']?.visibility, 'LOCKED');
+  assert.equal(adminSuspended.decisions['admin:lockers-matrix']?.visibility, 'HIDDEN');
+  assert.equal(adminSuspended.decisions['admin:lockers-matrix']?.reason, 'GLOBAL_KILLSWITCH_OFF');
+  assert.equal(adminSuspended.enabledKeys.length + adminSuspended.lockedKeys.length + adminSuspended.hiddenKeys.length, 34);
+
+  const mgrSuspended = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'MANAGER',
+    planTier: 'Enterprise',
+    subscriptionStatus: 'SUSPENDED',
+    moduleStates: states,
+    overrides,
+    nowMs: NOW_MS,
+  });
+  assert.deepEqual([...mgrSuspended.enabledKeys].sort(), [
+    'manager:settings-help-support',
+    'manager:settings-security',
+  ]);
+  assert.equal(mgrSuspended.decisions['manager:finance-collect-fee']?.visibility, 'LOCKED');
+  assert.equal(mgrSuspended.decisions['manager:attendance-daily']?.visibility, 'LOCKED');
+  assert.equal(mgrSuspended.decisions['manager:members-new-admission']?.visibility, 'LOCKED');
+  assert.equal(mgrSuspended.decisions['manager:accounting-expenses']?.visibility, 'LOCKED');
+  assert.equal(mgrSuspended.decisions['manager:accounting-expenses']?.reason, 'SUBSCRIPTION_SUSPENDED');
+
+  const activePastExpiry = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'MANAGER',
+    planTier: 'Enterprise',
+    subscriptionStatus: 'ACTIVE',
+    subscriptionExpired: true,
+    moduleStates: new Map(),
+    overrides,
+    nowMs: NOW_MS,
+  });
+  assert.equal(activePastExpiry.subscriptionExpired, true);
+  assert.equal(activePastExpiry.isBillingRecoveryOnly, true);
+  assert.equal(activePastExpiry.decisions['manager:finance-collect-fee']?.reason, 'SUBSCRIPTION_EXPIRED');
+  assert.deepEqual([...activePastExpiry.enabledKeys].sort(), [
+    'manager:settings-help-support',
+    'manager:settings-security',
+  ]);
+
+  const cancelledSnap = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Enterprise',
+    subscriptionStatus: 'CANCELLED',
+    moduleStates: new Map(),
+    overrides: [],
+    nowMs: NOW_MS,
+  });
+  assert.equal(cancelledSnap.isBillingRecoveryOnly, true);
+  assert.equal(cancelledSnap.decisions['admin:settings-profile']?.allowed, true);
+  assert.equal(cancelledSnap.decisions['admin:members-directory']?.reason, 'SUBSCRIPTION_EXPIRED');
+});
+
+test('PAST_DUE/GRACE_PERIOD keep paid plan access with warning flag; DRAFT/NONE fall back to Starter', () => {
+  const graceSnap = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Professional',
+    subscriptionStatus: 'GRACE_PERIOD',
+    moduleStates: new Map(),
+    overrides: [],
+    nowMs: NOW_MS,
+  });
+  assert.equal(graceSnap.isGracePeriod, true);
+  assert.equal(graceSnap.isBillingRecoveryOnly, false);
+  assert.equal(graceSnap.decisions['admin:lockers-matrix']?.allowed, true);
+
+  const pastDueSnap = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Professional',
+    subscriptionStatus: 'PAST_DUE',
+    moduleStates: new Map(),
+    overrides: [],
+    nowMs: NOW_MS,
+  });
+  assert.equal(pastDueSnap.isGracePeriod, true);
+  assert.equal(pastDueSnap.decisions['admin:accounting-expenses']?.allowed, true);
+
+  const draftSnap = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Enterprise',
+    subscriptionStatus: 'DRAFT',
+    moduleStates: new Map(),
+    overrides: [],
+    nowMs: NOW_MS,
+  });
+  assert.equal(draftSnap.planTier, 'Starter');
+  assert.equal(draftSnap.decisions['admin:lockers-matrix']?.visibility, 'LOCKED');
+  assert.equal(draftSnap.decisions['admin:dashboard-overview']?.allowed, true);
+
+  const noneSnap = resolvePortalEntitlements({
+    libraryId: LIB_A,
+    portal: 'ADMIN',
+    planTier: 'Enterprise',
+    subscriptionStatus: 'NONE',
+    moduleStates: new Map(),
+    overrides: [],
+    nowMs: NOW_MS,
+  });
+  assert.equal(noneSnap.planTier, 'Starter');
+  assert.equal(noneSnap.decisions['admin:assets-register']?.visibility, 'LOCKED');
+});

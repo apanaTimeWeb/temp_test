@@ -3,8 +3,9 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -67,6 +68,7 @@ export class AdminStaffDirectoryService {
     private readonly readRepository: AdminStaffDirectoryReadRepository,
     private readonly writeRepository: AdminStaffDirectoryWriteRepository,
     private readonly identityRepository: AdminStaffDirectoryIdentityRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -154,6 +156,7 @@ export class AdminStaffDirectoryService {
       const branchId = dto.branchId.toLowerCase();
       const branchName = await this.readRepository.findBranchName(manager, validLibraryId, branchId);
       if (branchName === undefined) throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this library');
+      if (this.quotaPolicy) await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'STAFF', delta: 1 });
       if (await this.readRepository.hasDuplicateStaff(manager, validLibraryId, username, email)) {
         throw new AdminStaffDirectoryConflictException('Username or email already exists for this library');
       }

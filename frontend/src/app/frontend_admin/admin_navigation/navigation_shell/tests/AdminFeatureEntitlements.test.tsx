@@ -59,5 +59,15 @@ describe('Admin feature entitlement gating', () => {
     );
     expect(screen.getByTestId('admin_navigation-feature-hidden')).toBeTruthy();
     expect(screen.queryByTestId('admin_navigation-feature-request-upgrade')).toBeNull();
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={shellEn}>
+        <AdminFeatureAccessFallback mode="LOCKED" planTier="Professional" reason="SUBSCRIPTION_SUSPENDED" />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Subscription suspended')).toBeTruthy();
+    const renewLink = screen.getByTestId('admin_navigation-feature-back-dashboard');
+    expect(renewLink.getAttribute('href')).toBe('/admin/admin_settings/settings_profile?view=subscription');
+    expect(screen.getByText('View Plan & Renew')).toBeTruthy();
   });
 });

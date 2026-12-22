@@ -16,8 +16,25 @@ export type FeatureOverrideStatus = (typeof FEATURE_OVERRIDE_STATUSES)[number];
 export const FEATURE_VISIBILITY_MODES = ['VISIBLE', 'LOCKED', 'HIDDEN'] as const;
 export type FeatureVisibility = (typeof FEATURE_VISIBILITY_MODES)[number];
 
+export const FEATURE_SUBSCRIPTION_STATUSES = [
+  'DRAFT',
+  'TRIAL',
+  'ACTIVE',
+  'PAST_DUE',
+  'GRACE_PERIOD',
+  'SUSPENDED',
+  'CANCELLED',
+  'EXPIRED',
+  'NONE',
+  'UNKNOWN',
+] as const;
+export type FeatureSubscriptionStatus = (typeof FEATURE_SUBSCRIPTION_STATUSES)[number];
+
 export type FeatureDecisionReason =
   | 'CORE_REQUIRED'
+  | 'BILLING_RECOVERY_ONLY'
+  | 'SUBSCRIPTION_SUSPENDED'
+  | 'SUBSCRIPTION_EXPIRED'
   | 'GLOBAL_KILLSWITCH_OFF'
   | 'BRANCH_FORCE_ENABLED'
   | 'BRANCH_FORCE_DISABLED'
@@ -78,6 +95,11 @@ export interface PortalEntitlementSnapshot {
   readonly branchId: string | null;
   readonly portal: FeaturePortal;
   readonly planTier: FeaturePlanTier;
+  readonly subscriptionStatus?: FeatureSubscriptionStatus;
+  readonly subscriptionExpired?: boolean;
+  readonly librarySuspended?: boolean;
+  readonly isBillingRecoveryOnly?: boolean;
+  readonly isGracePeriod?: boolean;
   readonly decisions: Readonly<Record<string, FeatureEntitlementDecision>>;
   readonly enabledKeys: readonly string[];
   readonly lockedKeys: readonly string[];

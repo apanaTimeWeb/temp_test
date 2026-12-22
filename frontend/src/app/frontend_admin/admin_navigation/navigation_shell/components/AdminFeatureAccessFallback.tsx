@@ -10,11 +10,30 @@ import { ADMIN_NAVIGATION_SHELL_ROUTES } from '@/app/frontend_admin/admin_naviga
 interface AdminFeatureAccessFallbackProps {
   readonly mode: 'LOCKED' | 'HIDDEN';
   readonly planTier?: string | null;
+  readonly reason?: string | null;
 }
 
-export function AdminFeatureAccessFallback({ mode, planTier }: AdminFeatureAccessFallbackProps) {
+export function AdminFeatureAccessFallback({ mode, planTier, reason }: AdminFeatureAccessFallbackProps) {
   const t = useTranslations('ADMIN_SHELL');
   const isLocked = mode === 'LOCKED';
+  const isSuspended = reason === 'SUBSCRIPTION_SUSPENDED';
+  const isExpired = reason === 'SUBSCRIPTION_EXPIRED';
+  const isBillingBlock = isSuspended || isExpired;
+
+  const title = isSuspended
+    ? t('SUBSCRIPTION_SUSPENDED_TITLE')
+    : isExpired
+      ? t('SUBSCRIPTION_EXPIRED_TITLE')
+      : isLocked
+        ? t('FEATURE_LOCKED_TITLE')
+        : t('FEATURE_DISABLED_TITLE');
+  const description = isSuspended
+    ? t('SUBSCRIPTION_SUSPENDED_DESCRIPTION')
+    : isExpired
+      ? t('SUBSCRIPTION_EXPIRED_DESCRIPTION')
+      : isLocked
+        ? t('FEATURE_LOCKED_DESCRIPTION')
+        : t('FEATURE_DISABLED_DESCRIPTION');
 
   return (
     <section
@@ -25,7 +44,7 @@ export function AdminFeatureAccessFallback({ mode, planTier }: AdminFeatureAcces
     >
       <div
         className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-border ${
-          isLocked ? 'bg-warning-bg text-warning-text' : 'bg-danger-bg text-danger-text'
+          isBillingBlock || !isLocked ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'
         }`}
       >
         {isLocked ? (
@@ -35,13 +54,9 @@ export function AdminFeatureAccessFallback({ mode, planTier }: AdminFeatureAcces
         )}
       </div>
 
-      <h1 className="text-lg font-bold text-text-primary">
-        {isLocked ? t('FEATURE_LOCKED_TITLE') : t('FEATURE_DISABLED_TITLE')}
-      </h1>
+      <h1 className="text-lg font-bold text-text-primary">{title}</h1>
 
-      <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-        {isLocked ? t('FEATURE_LOCKED_DESCRIPTION') : t('FEATURE_DISABLED_DESCRIPTION')}
-      </p>
+      <p className="mt-2 text-sm leading-relaxed text-text-secondary">{description}</p>
 
       {isLocked && planTier && (
         <div className="mt-3 inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary">
@@ -51,12 +66,12 @@ export function AdminFeatureAccessFallback({ mode, planTier }: AdminFeatureAcces
 
       <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
-          href={ADMIN_NAVIGATION_SHELL_ROUTES.DASHBOARD}
+          href={isBillingBlock ? `${ADMIN_NAVIGATION_SHELL_ROUTES.PROFILE}?view=subscription` : ADMIN_NAVIGATION_SHELL_ROUTES.DASHBOARD}
           data-testid="admin_navigation-feature-back-dashboard"
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-primary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:w-auto"
         >
           <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
-          <span>{t('FEATURE_BACK_TO_DASHBOARD')}</span>
+          <span>{isBillingBlock ? t('SUBSCRIPTION_VIEW_PLAN_CTA') : t('FEATURE_BACK_TO_DASHBOARD')}</span>
         </Link>
 
         {isLocked && (

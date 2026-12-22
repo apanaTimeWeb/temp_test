@@ -13,6 +13,7 @@ import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/ad
 import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from '@/lib/toast';
 
@@ -24,7 +25,16 @@ function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string):
 }
 
 export function useAdminSeatsMatrixMutations() {
+  const t = useTranslations('ADMIN_SEAT_MATRIX');
   const queryClient = useQueryClient();
+  const errorMessages = {
+    network: t('errorNetwork'),
+    timeout: t('errorTimeout'),
+    quotaExceeded: t('errorQuotaLimitExceeded'),
+    subscriptionSuspended: t('errorSubscriptionSuspended'),
+    subscriptionExpired: t('errorSubscriptionExpired'),
+    generic: t('errorGeneric'),
+  };
   const allocateKeyRef = useRef<FingerprintedKey>(null);
   const vacateKeyRef = useRef<FingerprintedKey>(null);
   const { toggleMaintenance, quickShiftChange, bulkGenerateSeats, isStatusMutating } =
@@ -92,7 +102,7 @@ export function useAdminSeatsMatrixMutations() {
           onDone();
         },
         onError: (err) => {
-          toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-allocate-error' });
+          toast.error(resolveAdminSeatsMatrixErrorMessage(err, errorMessages), { id: 'admin-seat-matrix-allocate-error' });
         },
       },
     );
@@ -117,7 +127,7 @@ export function useAdminSeatsMatrixMutations() {
           onDone();
         },
         onError: (err) => {
-          toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-vacate-error' });
+          toast.error(resolveAdminSeatsMatrixErrorMessage(err, errorMessages), { id: 'admin-seat-matrix-vacate-error' });
         },
       },
     );

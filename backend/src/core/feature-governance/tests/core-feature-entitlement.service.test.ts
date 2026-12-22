@@ -51,7 +51,13 @@ function createFakeEntitlementDataSource() {
         return overrides.filter((o) => o.tenant_id === String(params[0]));
       }
       if (sql.includes('FROM public.libraries')) {
-        return [{ plan_tier: planByLib.get(String(params[0])) ?? 'Starter' }];
+        return [{
+          plan_tier: planByLib.get(String(params[0])) ?? 'Starter',
+          subscription_status: 'ACTIVE',
+          is_expired: false,
+          is_future: false,
+          library_status: 'ACTIVE',
+        }];
       }
       return [];
     },
@@ -120,13 +126,51 @@ test('CoreFeatureEntitlementService resolves DB state, caches snapshots, and inv
   assert.equal(killed.reason, 'GLOBAL_KILLSWITCH_OFF');
 });
 
-test('CoreFeatureEntitlementService fails closed when DataSource is uninitialized (keeps CORE visible)', async () => {
+test('CoreFeatureEntitlementService fails closed when DataSource is uninitialized (keeps ONLY Billing-Recovery visible)', async () => {
   const service = new CoreFeatureEntitlementService(undefined, new InMemoryAuthCacheAdapter());
   const snap = await service.getPortalSnapshot({ libraryId: LIB_A, portal: 'ADMIN' });
   assert.equal(snap.lockedKeys.length, 0);
-  assert.equal(snap.decisions['admin:dashboard-overview']?.allowed, true);
-  assert.equal(snap.decisions['admin:dashboard-overview']?.visibility, 'VISIBLE');
+  assert.equal(snap.subscriptionStatus, 'UNKNOWN');
+  assert.equal(snap.isBillingRecoveryOnly, true);
+  assert.equal(snap.decisions['admin:settings-support']?.allowed, true);
+  assert.equal(snap.decisions['admin:settings-profile']?.allowed, true);
+  assert.equal(snap.decisions['admin:dashboard-overview']?.allowed, false);
+  assert.equal(snap.decisions['admin:dashboard-overview']?.visibility, 'HIDDEN');
   assert.equal(snap.decisions['admin:lockers-matrix']?.allowed, false);
   assert.equal(snap.decisions['admin:lockers-matrix']?.visibility, 'HIDDEN');
   assert.equal(snap.decisions['admin:lockers-matrix']?.upgradeAvailable, false);
+});
+
+test('CoreFeatureEntitlementService locks operational modules when library.status=SUSPENDED or starts_at is in future', async () => {
+  const ds = {
+    isInitialized: true,
+    async query(sql: string, params: unknown[] = []) {
+      if (sql.includes('FROM public.libraries')) {
+        if (String(params[0]) === LIB_A) {
+          return [{ plan_tier: 'ENTERPRISE', subscription_status: 'ACTIVE', is_expired: false, is_future: false, library_status: 'SUSPENDED' }];
+        }
+        return [{ plan_tier: 'ENTERPRISE', subscription_status: 'ACTIVE', is_expired: false, is_future: true, library_status: 'ACTIVE' }];
+      }
+      return [];
+    },
+  } as unknown as DataSource;
+  const service = new CoreFeatureEntitlementService(ds, new InMemoryAuthCacheAdapter());
+  const libSuspended = await service.getPortalSnapshot({ libraryId: LIB_A, portal: 'MANAGER' });
+  assert.equal(libSuspended.isBillingRecoveryOnly, true);
+  assert.equal(libSuspended.librarySuspended, true);
+  assert.equal(libSuspended.decisions['manager:finance-collect-fee']?.reason, 'SUBSCRIPTION_SUSPENDED');
+  assert.equal(libSuspended.decisions['manager:settings-help-support']?.allowed, true);
+
+  const fallbackCheck = await service.checkModuleAccess({
+    libraryId: LIB_A,
+    portal: 'MANAGER',
+    moduleId: 'manager:unlisted-module',
+  });
+  assert.equal(fallbackCheck.allowed, false);
+  assert.equal(fallbackCheck.reason, 'UNKNOWN_MODULE');
+
+  const futureSub = await service.getPortalSnapshot({ libraryId: LIB_B, portal: 'ADMIN' });
+  assert.equal(futureSub.planTier, 'Starter');
+  assert.equal(futureSub.librarySuspended, false);
+  assert.equal(futureSub.decisions['admin:assets-register']?.visibility, 'LOCKED');
 });

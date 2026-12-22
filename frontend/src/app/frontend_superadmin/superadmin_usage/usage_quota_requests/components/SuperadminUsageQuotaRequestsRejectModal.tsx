@@ -1,6 +1,7 @@
 // components/SuperadminUsageQuotaRequestsRejectModal.tsx
-// RESPONSIBILITY: Modal for denying quota expansion requests with required explanation.
-import React, { useState } from 'react';
+// RESPONSIBILITY: Accessible modal for denying quota expansion requests with required explanation.
+import React, { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, XCircle, AlertCircle, Loader2 } from 'lucide-react';
@@ -10,6 +11,7 @@ import {
   type RejectQuotaRequestFormValues,
 } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/schemas/SuperadminUsageQuotaRequestsSchemas';
 import { useSuperadminUsageQuotaRequestsMutations } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/hooks/useSuperadminUsageQuotaRequestsMutations';
+import { toast } from '@/lib/toast';
 
 interface SuperadminUsageQuotaRequestsRejectModalProps {
   request: QuotaUpgradeRequestRecord | null;
@@ -17,11 +19,20 @@ interface SuperadminUsageQuotaRequestsRejectModalProps {
   onClose: () => void;
 }
 
+function isAlreadyReviewedError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const rec = error as Record<string, unknown>;
+  const status = typeof rec.statusCode === 'number' ? rec.statusCode : typeof rec.status === 'number' ? rec.status : undefined;
+  const code = typeof rec.errorCode === 'string' ? rec.errorCode.toUpperCase() : '';
+  return status === 409 || code.includes('ALREADY_REVIEWED');
+}
+
 export function SuperadminUsageQuotaRequestsRejectModal({
   request,
   isOpen,
   onClose,
 }: SuperadminUsageQuotaRequestsRejectModalProps) {
+  const t = useTranslations('SUPERADMIN_USAGE_QUOTA_REQUESTS');
   const { rejectRequest, isRejecting } = useSuperadminUsageQuotaRequestsMutations();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -40,16 +51,28 @@ export function SuperadminUsageQuotaRequestsRejectModal({
       : undefined,
   });
 
+  useEffect(() => {
+    if (!isOpen || !request) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isRejecting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, request, isRejecting, onClose]);
+
   if (!isOpen || !request) return null;
 
   const onSubmit = async (data: RejectQuotaRequestFormValues) => {
     try {
       setFormError(null);
       await rejectRequest(data);
+      toast.success(t('toast_rejected'), { id: 'sa-quota-request-rejected' });
       reset();
       onClose();
-    } catch {
-      setFormError('Rejection failed. Please retry.');
+    } catch (error) {
+      setFormError(
+        isAlreadyReviewedError(error) ? t('modal_error_already_reviewed') : t('modal_error_reject_failed'),
+      );
     }
   };
 
@@ -58,10 +81,12 @@ export function SuperadminUsageQuotaRequestsRejectModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="reject-quota-modal-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isRejecting) onClose();
+      }}
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
     >
       <div className="w-full max-w-md rounded-2xl border border-danger-border bg-overlay p-6 shadow-dialog space-y-4 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger-border shadow-xs">
@@ -75,14 +100,14 @@ export function SuperadminUsageQuotaRequestsRejectModal({
           <button
             type="button"
             aria-label="Close reject modal"
+            disabled={isRejecting}
             onClick={onClose}
-            className="rounded-xl p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="rounded-xl p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Request Context */}
         <div className="rounded-xl border border-border bg-surface p-3 text-xs space-y-1.5">
           <div className="flex justify-between">
             <span className="text-text-secondary">Resource:</span>
@@ -96,23 +121,23 @@ export function SuperadminUsageQuotaRequestsRejectModal({
           </div>
         </div>
 
-        {/* Error Alert */}
         {formError && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-xs">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-xs">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{formError}</span>
           </div>
         )}
 
-        {/* Rejection Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           <input type="hidden" {...register('requestId')} />
 
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">
+            <label htmlFor="reject-reason-input" className="block text-xs font-semibold text-text-secondary mb-1">
               Reason for Denial <span className="text-danger-text">*</span>
             </label>
-            <textarea maxLength={1000}
+            <textarea
+              id="reject-reason-input"
+              maxLength={500}
               rows={3}
               {...register('rejectionReason')}
               placeholder="e.g. Please upgrade to Enterprise Plan instead of standalone branch addon..."
@@ -128,7 +153,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
               type="button"
               onClick={onClose}
               disabled={isRejecting}
-              className="px-4 py-2 rounded-xl border border-border text-xs text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>

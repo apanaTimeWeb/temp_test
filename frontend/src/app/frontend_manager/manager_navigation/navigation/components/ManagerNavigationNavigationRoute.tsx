@@ -62,10 +62,11 @@ function ManagerShellLiveBridge({
 }) {
   const state = useManagerFeatureEntitlements();
   const activeModuleId = resolveManagerModuleIdForPath(pathname);
-  const visibility = activeModuleId ? state.getVisibility(activeModuleId) : 'VISIBLE';
+  const activeDecision = activeModuleId ? state.getDecision(activeModuleId) : null;
+  const visibility = activeDecision?.visibility ?? (activeModuleId ? state.getVisibility(activeModuleId) : 'VISIBLE');
   const gatedContent =
     visibility === 'LOCKED' || visibility === 'HIDDEN' ? (
-      <ManagerNavigationFeatureFallback mode={visibility} planTier={state.planTier} />
+      <ManagerNavigationFeatureFallback mode={visibility} planTier={state.planTier} reason={activeDecision?.reason} />
     ) : (
       pageContent
     );

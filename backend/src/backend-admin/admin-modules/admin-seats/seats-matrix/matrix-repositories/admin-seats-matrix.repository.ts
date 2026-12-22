@@ -22,6 +22,7 @@ import {
 import { allocateMatrixSeatRecord } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-allocation.repository.js';
 
 import type { EntityManager } from 'typeorm';
+import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 import type {
   AdminSeatsMatrixCellDomain,
   AdminSeatsMatrixOptionsDomain,
@@ -64,8 +65,8 @@ export class AdminSeatsMatrixRepository {
     return updateMatrixSeatStatus(manager, libraryId, seatId, status, branchId);
   }
   /** Allocates a locked free seat to a member with atomic FREE locker claim. */
-  allocateSeat(manager: EntityManager, libraryId: string, seat: MatrixSeatLockRow, input: MatrixAllocateInput): Promise<{ id: string; status: string; memberId: string }> {
-    return allocateMatrixSeatRecord(manager, libraryId, seat, input);
+  allocateSeat(manager: EntityManager, libraryId: string, seat: MatrixSeatLockRow, input: MatrixAllocateInput, quotaPolicy?: CoreQuotaPolicyService): Promise<{ id: string; status: string; memberId: string }> {
+    return allocateMatrixSeatRecord(manager, libraryId, seat, input, quotaPolicy);
   }
   /** Releases seat from active member assignment and marks hardware FREE. */
   vacateSeat(manager: EntityManager, libraryId: string, seatId: string, branchId?: string): Promise<boolean> {

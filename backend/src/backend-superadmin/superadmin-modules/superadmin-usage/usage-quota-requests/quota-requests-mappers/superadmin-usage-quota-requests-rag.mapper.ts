@@ -29,7 +29,7 @@ export class SuperadminUsageQuotaRequestsRagMapper {
     const lines: string[] = [
       '# Superadmin Usage Quota Increase Requests',
       `- Total: ${list.summary.totalRequests} | Pending: ${list.summary.pendingCount} | Approved: ${list.summary.approvedCount} | Rejected: ${list.summary.rejectedCount}`,
-      `- Approved Addon MRR (INR): ${list.summary.totalAddonMrrInr}`,
+      `- Quoted Addon MRR from Approved Requests (INR, pending plan update): ${list.summary.totalAddonMrrInr}`,
       '',
       '## Requests',
     ];

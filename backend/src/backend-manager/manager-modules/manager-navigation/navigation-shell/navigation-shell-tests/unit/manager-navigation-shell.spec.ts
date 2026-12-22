@@ -79,7 +79,15 @@ describe('ManagerNavigationShellService unit suite', () => {
             updated_at: '2026-12-22T01:00:00.000Z',
           }];
         }
-        if (sql.includes('FROM public.libraries')) return [{ plan_tier: 'STARTER' }];
+        if (sql.includes('FROM public.libraries')) {
+          return [{
+            plan_tier: 'STARTER',
+            subscription_status: 'ACTIVE',
+            is_expired: false,
+            is_future: false,
+            library_status: 'ACTIVE',
+          }];
+        }
         return [];
       },
     };

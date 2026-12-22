@@ -118,9 +118,28 @@ export function getCatalogEntry(moduleId: string): FeatureCatalogEntry | null {
   return CATALOG_BY_ID.get(moduleId.trim()) ?? null;
 }
 
+/**
+ * Strict Billing-Recovery whitelist permitted when a tenant subscription is
+ * SUSPENDED, CANCELLED, EXPIRED, or past expires_at.
+ * Operational isCore modules (Collect Fee, Attendance, New Admission, Seats,
+ * Members, Subscriptions, Renewals, Payments, Plans) are intentionally EXCLUDED
+ * so non-paying tenants cannot continue operating the library for free.
+ */
+export const BILLING_RECOVERY_MODULE_IDS: ReadonlySet<string> = new Set([
+  'admin:settings-profile',
+  'admin:settings-support',
+  'admin:settings-security',
+  'manager:settings-help-support',
+  'manager:settings-security',
+]);
+
 export function isCoreModuleId(moduleId: string): boolean {
   const entry = CATALOG_BY_ID.get(moduleId.trim());
   return entry ? entry.isCore : false;
+}
+
+export function isBillingRecoveryModuleId(moduleId: string): boolean {
+  return BILLING_RECOVERY_MODULE_IDS.has(moduleId.trim());
 }
 
 export function planDefaultsForTier(minTier: FeaturePlanTier): {

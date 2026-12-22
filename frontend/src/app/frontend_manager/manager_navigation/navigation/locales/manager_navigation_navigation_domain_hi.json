@@ -114,7 +114,11 @@
         "feature_disabled_description": "इस मॉड्यूल को प्लेटफ़ॉर्म प्रशासक द्वारा इस कार्यक्षेत्र के लिए बंद किया गया है।",
         "feature_current_plan_label": "वर्तमान प्लान",
         "feature_back_to_dashboard": "डैशबोर्ड पर लौटें",
-        "feature_upgrade_cta": "अपग्रेड का अनुरोध करें"
+        "feature_upgrade_cta": "अपग्रेड का अनुरोध करें",
+        "subscription_suspended_title": "सदस्यता निलंबित है",
+        "subscription_suspended_description": "इस लाइब्रेरी की सदस्यता अभी निलंबित है। प्लान पुनः सक्रिय होने तक सभी शाखा कार्य बंद हैं। आपका सभी रिकॉर्ड सुरक्षित है।",
+        "subscription_expired_title": "सदस्यता समाप्त हो गई है",
+        "subscription_expired_description": "इस लाइब्रेरी की सदस्यता समाप्त या रद्द हो गई है। कार्य जारी रखने के लिए लाइब्रेरी स्वामी से प्लान नवीनीकृत करने का अनुरोध करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

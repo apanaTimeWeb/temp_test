@@ -58,7 +58,13 @@ function makeMutableDs(store: MutableStore): DataSource {
       }
       if (sql.includes('FROM public.libraries')) {
         const libId = String(params[0]);
-        return [{ plan_tier: store.tiers[libId] ?? 'STARTER' }];
+        return [{
+          plan_tier: store.tiers[libId] ?? 'STARTER',
+          subscription_status: 'ACTIVE',
+          is_expired: false,
+          is_future: false,
+          library_status: 'ACTIVE',
+        }];
       }
       return [];
     },
@@ -234,12 +240,18 @@ test('Scenario D: Plan downgrade locks paid modules with upgradeAvailable=true w
   assert.equal(managerUnion.size, 36);
 });
 
-test('Scenario E: uninitialized DataSource fails closed (core allowed, non-core hidden)', async () => {
+@RequireFeature('manager:settings-help-support')
+class ManagerBillingRecoveryCtrl {
+  tickets() { return []; }
+}
+
+test('Scenario E: uninitialized DataSource fails closed (strictly Billing-Recovery allowed; operational core & non-core hidden)', async () => {
   const offlineDs = { isInitialized: false, async query() { return []; } } as unknown as DataSource;
   const service = new CoreFeatureEntitlementService(offlineDs, new InMemoryAuthCacheAdapter());
   const guard = new CoreFeatureEntitlementGuard(undefined, service);
 
-  assert.equal(await guard.canActivate(ctx(ManagerCoreFeeCtrl, 'collect', LIB_A)), true);
+  assert.equal(await guard.canActivate(ctx(ManagerBillingRecoveryCtrl, 'tickets', LIB_A)), true);
+  await assertForbidden(guard, ctx(ManagerCoreFeeCtrl, 'collect', LIB_A), 'FEATURE.MODULE.DISABLED', false);
   await assertForbidden(guard, ctx(AdminLockersCtrl, 'list', LIB_A), 'FEATURE.MODULE.DISABLED', false);
   await assertForbidden(guard, ctx(ManagerExpensesCtrl, 'list', LIB_A), 'FEATURE.MODULE.DISABLED', false);
 });

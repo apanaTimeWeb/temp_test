@@ -132,7 +132,21 @@ export function useAdminMembersDirectoryMutations({
         setActiveTab('all');
         toast.success(t('BULK_IMPORT_SUCCESS', { count: succeededCount }), { id: 'admin-members-bulk-imported' });
       }
-      if (failedCount > 0) toast.error(t('BULK_IMPORT_FAILED_COUNT', { count: failedCount }), { id: 'admin_members-bulk-import-blocked' });
+      if (failedCount > 0) {
+        const firstQuotaError = results.find(
+          (r): r is PromiseRejectedResult =>
+            r.status === 'rejected' &&
+            typeof r.reason === 'object' &&
+            r.reason !== null &&
+            'errorCode' in r.reason &&
+            typeof (r.reason as { errorCode?: unknown }).errorCode === 'string' &&
+            String((r.reason as { errorCode: string }).errorCode).toUpperCase().startsWith('QUOTA.'),
+        );
+        const message = firstQuotaError
+          ? resolveError(firstQuotaError.reason, 'BULK_IMPORT_FAILED_COUNT')
+          : t('BULK_IMPORT_FAILED_COUNT', { count: failedCount });
+        toast.error(message, { id: 'admin_members-bulk-import-blocked' });
+      }
     });
   };
 

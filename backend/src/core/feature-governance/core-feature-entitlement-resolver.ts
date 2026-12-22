@@ -4,6 +4,7 @@
 import {
   getCatalogEntry,
   getPortalCatalog,
+  isBillingRecoveryModuleId,
   planDefaultsForTier,
 } from '@/core/feature-governance/core-feature-entitlement.catalog.js';
 import type {
@@ -15,10 +16,45 @@ import type {
   FeaturePlanTier,
   FeaturePortal,
   FeaturePortalScope,
+  FeatureSubscriptionStatus,
   PortalEntitlementSnapshot,
 } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export type SubscriptionStanding = 'NORMAL' | 'GRACE' | 'RESTRICTED_STARTER' | 'SUSPENDED' | 'EXPIRED';
+
+/** Maps raw subscription DB status text into the canonical FeatureSubscriptionStatus union. */
+export function normalizeSubscriptionStatus(raw: string | null | undefined): FeatureSubscriptionStatus {
+  const value = (raw ?? '').trim().toUpperCase();
+  if (
+    value === 'DRAFT' ||
+    value === 'TRIAL' ||
+    value === 'ACTIVE' ||
+    value === 'PAST_DUE' ||
+    value === 'GRACE_PERIOD' ||
+    value === 'SUSPENDED' ||
+    value === 'CANCELLED' ||
+    value === 'EXPIRED'
+  ) {
+    return value;
+  }
+  if (value === 'NONE' || value.length === 0) return 'NONE';
+  return 'UNKNOWN';
+}
+
+/** Classifies subscription standing for access gating (expired always wins over ACTIVE/TRIAL). */
+export function evaluateSubscriptionStanding(
+  status: FeatureSubscriptionStatus = 'ACTIVE',
+  subscriptionExpired = false,
+  librarySuspended = false,
+): SubscriptionStanding {
+  if (librarySuspended || status === 'SUSPENDED') return 'SUSPENDED';
+  if (subscriptionExpired || status === 'CANCELLED' || status === 'EXPIRED') return 'EXPIRED';
+  if (status === 'PAST_DUE' || status === 'GRACE_PERIOD') return 'GRACE';
+  if (status === 'DRAFT' || status === 'NONE' || status === 'UNKNOWN') return 'RESTRICTED_STARTER';
+  return 'NORMAL';
+}
 
 /** Normalizes arbitrary plan tier_type / name values conservatively (unknown/CUSTOM -> 'Starter'). */
 export function normalizePlanTier(raw: string | null | undefined): FeaturePlanTier {
@@ -101,6 +137,9 @@ export function resolveFeatureEntitlement(input: {
   readonly moduleId: string;
   readonly portal: FeaturePortal;
   readonly planTier: FeaturePlanTier;
+  readonly subscriptionStatus?: FeatureSubscriptionStatus;
+  readonly subscriptionExpired?: boolean;
+  readonly librarySuspended?: boolean;
   readonly branchId?: string | null;
   readonly moduleStates: ReadonlyMap<string, FeatureModuleStateEntry>;
   readonly overrides: readonly FeatureOverrideEntry[];
@@ -120,14 +159,42 @@ export function resolveFeatureEntitlement(input: {
       upgradeAvailable: false,
     });
   }
+
+  const standing = evaluateSubscriptionStanding(
+    input.subscriptionStatus ?? 'ACTIVE',
+    Boolean(input.subscriptionExpired),
+    Boolean(input.librarySuspended),
+  );
+  const granularState = input.moduleStates.get(entry.moduleId);
+  const parentState = input.moduleStates.get(entry.parentModuleId);
+  const granularKilled =
+    granularState !== undefined &&
+    matchesPortal(granularState.portalScope, entry.portal) &&
+    !granularState.platformDefault;
+  const parentKilled =
+    parentState !== undefined &&
+    matchesPortal(parentState.portalScope, entry.portal) &&
+    !parentState.platformDefault;
+
+  // Strict Billing-Recovery gate: SUSPENDED/EXPIRED/CANCELLED locks ALL operational modules (including isCore & L3 overrides).
+  if (standing === 'SUSPENDED' || standing === 'EXPIRED') {
+    if (isBillingRecoveryModuleId(entry.moduleId)) {
+      return decisionFor(entry, true, 'VISIBLE', 'BILLING_RECOVERY_ONLY');
+    }
+    if (granularKilled || parentKilled) {
+      return decisionFor(entry, false, 'HIDDEN', 'GLOBAL_KILLSWITCH_OFF');
+    }
+    return decisionFor(
+      entry,
+      false,
+      'LOCKED',
+      standing === 'SUSPENDED' ? 'SUBSCRIPTION_SUSPENDED' : 'SUBSCRIPTION_EXPIRED',
+    );
+  }
+
   if (entry.isCore) {
     return decisionFor(entry, true, 'VISIBLE', 'CORE_REQUIRED');
   }
-
-  const granularState = input.moduleStates.get(entry.moduleId);
-  const parentState = input.moduleStates.get(entry.parentModuleId);
-  const granularKilled = granularState !== undefined && matchesPortal(granularState.portalScope, entry.portal) && !granularState.platformDefault;
-  const parentKilled = parentState !== undefined && matchesPortal(parentState.portalScope, entry.portal) && !parentState.platformDefault;
   if (granularKilled || parentKilled) {
     return decisionFor(entry, false, 'HIDDEN', 'GLOBAL_KILLSWITCH_OFF');
   }
@@ -147,8 +214,9 @@ export function resolveFeatureEntitlement(input: {
       : parentState && matchesPortal(parentState.portalScope, entry.portal)
         ? parentState
         : planDefaultsForTier(entry.defaultMinPlanTier);
+  const effectivePlanTier: FeaturePlanTier = standing === 'RESTRICTED_STARTER' ? 'Starter' : input.planTier;
 
-  return isPlanAllowed(input.planTier, effectiveState)
+  return isPlanAllowed(effectivePlanTier, effectiveState)
     ? decisionFor(entry, true, 'VISIBLE', 'PLAN_INCLUDED')
     : decisionFor(entry, false, 'LOCKED', 'PLAN_LOCKED');
 }
@@ -157,11 +225,21 @@ export function resolvePortalEntitlements(input: {
   readonly libraryId: string;
   readonly portal: FeaturePortal;
   readonly planTier: FeaturePlanTier;
+  readonly subscriptionStatus?: FeatureSubscriptionStatus;
+  readonly subscriptionExpired?: boolean;
+  readonly librarySuspended?: boolean;
   readonly branchId?: string | null;
   readonly moduleStates: ReadonlyMap<string, FeatureModuleStateEntry>;
   readonly overrides: readonly FeatureOverrideEntry[];
   readonly nowMs?: number;
 }): PortalEntitlementSnapshot {
+  const subscriptionStatus = input.subscriptionStatus ?? 'ACTIVE';
+  const subscriptionExpired = Boolean(input.subscriptionExpired);
+  const standing = evaluateSubscriptionStanding(
+    subscriptionStatus,
+    subscriptionExpired,
+    Boolean(input.librarySuspended),
+  );
   const decisions: Record<string, FeatureEntitlementDecision> = {};
   const enabledKeys: string[] = [];
   const lockedKeys: string[] = [];
@@ -177,7 +255,12 @@ export function resolvePortalEntitlements(input: {
     libraryId: input.libraryId,
     branchId: input.branchId ?? null,
     portal: input.portal,
-    planTier: input.planTier,
+    planTier: standing === 'RESTRICTED_STARTER' ? 'Starter' : input.planTier,
+    subscriptionStatus,
+    subscriptionExpired: standing === 'EXPIRED',
+    librarySuspended: Boolean(input.librarySuspended),
+    isBillingRecoveryOnly: standing === 'SUSPENDED' || standing === 'EXPIRED',
+    isGracePeriod: standing === 'GRACE',
     decisions: Object.freeze(decisions),
     enabledKeys: Object.freeze(enabledKeys),
     lockedKeys: Object.freeze(lockedKeys),

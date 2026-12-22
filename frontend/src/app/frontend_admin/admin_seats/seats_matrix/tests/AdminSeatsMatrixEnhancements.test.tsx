@@ -75,6 +75,24 @@ describe('admin_seats_matrix audit enhancements', () => {
         dict,
       ),
     ).toBe('Seat is already occupied.');
+    expect(
+      resolveAdminSeatsMatrixErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.LIMIT.EXCEEDED' }),
+        { quotaExceeded: 'Member limit reached' },
+      ),
+    ).toBe('Member limit reached');
+    expect(
+      resolveAdminSeatsMatrixErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.SUBSCRIPTION.SUSPENDED' }),
+        { subscriptionSuspended: 'Suspended' },
+      ),
+    ).toBe('Suspended');
+    expect(
+      resolveAdminSeatsMatrixErrorMessage(
+        new ApiResponseError('Access denied', { statusCode: 403, errorCode: 'QUOTA.SUBSCRIPTION.EXPIRED' }),
+        { subscriptionExpired: 'Expired' },
+      ),
+    ).toBe('Expired');
   });
 
   it('isolates query keys and scope keys across library, branch, user, and role', () => {

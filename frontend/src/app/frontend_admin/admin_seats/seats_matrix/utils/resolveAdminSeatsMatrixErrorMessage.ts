@@ -6,6 +6,9 @@ import { ApiResponseError } from '@/lib/apiSchema';
 export interface SeatMatrixErrorTranslator {
   network: string;
   timeout: string;
+  quotaExceeded: string;
+  subscriptionSuspended: string;
+  subscriptionExpired: string;
   generic: string;
 }
 
@@ -15,6 +18,9 @@ const UNSAFE_MESSAGE_PATTERN =
 const DEFAULT_MESSAGES: SeatMatrixErrorTranslator = {
   network: 'Network error. Please check your connection and try again.',
   timeout: 'Request timed out. Please try again.',
+  quotaExceeded: 'Your plan member limit has been reached. Upgrade your plan to enroll more members.',
+  subscriptionSuspended: 'Your subscription is suspended. Please contact support to reactivate.',
+  subscriptionExpired: 'Your subscription has expired. Please renew your plan before enrolling members.',
   generic: 'Unable to complete this seat matrix request. Please try again.',
 };
 
@@ -25,10 +31,17 @@ export function resolveAdminSeatsMatrixErrorMessage(
   const dict: SeatMatrixErrorTranslator = {
     network: messages.network ?? DEFAULT_MESSAGES.network,
     timeout: messages.timeout ?? DEFAULT_MESSAGES.timeout,
+    quotaExceeded: messages.quotaExceeded ?? DEFAULT_MESSAGES.quotaExceeded,
+    subscriptionSuspended: messages.subscriptionSuspended ?? DEFAULT_MESSAGES.subscriptionSuspended,
+    subscriptionExpired: messages.subscriptionExpired ?? DEFAULT_MESSAGES.subscriptionExpired,
     generic: messages.generic ?? DEFAULT_MESSAGES.generic,
   };
 
   if (error instanceof ApiResponseError) {
+    const code = (error.errorCode ?? '').toUpperCase();
+    if (code === 'QUOTA.LIMIT.EXCEEDED') return dict.quotaExceeded;
+    if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return dict.subscriptionSuspended;
+    if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return dict.subscriptionExpired;
     if (error.statusCode === ADMIN_SEATS_MATRIX_HTTP_STATUS.REQUEST_TIMEOUT || error.errorCode === 'TIMEOUT') {
       return dict.timeout;
     }

@@ -46,6 +46,7 @@ export const QuotaUpgradeRequestRecordSchema = z.object({
   reviewedAt: z.string().optional(),
   reviewNotes: z.string().optional(),
   rejectionReason: z.string().optional(),
+  approvedLimit: z.number().optional(),
   addonFeeMonthlyInr: z.number().optional(),
 }).passthrough();
 

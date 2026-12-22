@@ -35,6 +35,7 @@ export interface QuotaUpgradeRequestRecord {
   reviewedAt?: string;
   reviewNotes?: string;
   rejectionReason?: string;
+  approvedLimit?: number;
   addonFeeMonthlyInr?: number;
 }
 

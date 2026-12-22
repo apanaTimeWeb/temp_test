@@ -10,9 +10,13 @@ import {
   InMemoryAuthCacheAdapter,
   type CoreAuthCachePort,
 } from '@/core/authorization/services/core-auth-cache.port.js';
-import { getPortalCatalog } from '@/core/feature-governance/core-feature-entitlement.catalog.js';
+import {
+  getPortalCatalog,
+  isBillingRecoveryModuleId,
+} from '@/core/feature-governance/core-feature-entitlement.catalog.js';
 import {
   normalizePlanTier,
+  normalizeSubscriptionStatus,
   resolveFeatureEntitlement,
   resolvePortalEntitlements,
 } from '@/core/feature-governance/core-feature-entitlement-resolver.js';
@@ -24,6 +28,7 @@ import type {
   FeaturePortal,
   FeaturePortalScope,
   FeatureSnapshotQuery,
+  FeatureSubscriptionStatus,
   PortalEntitlementSnapshot,
 } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
@@ -49,12 +54,28 @@ interface OverrideDbRow {
   readonly updated_at: Date | string;
 }
 
-interface PlanTierDbRow {
-  readonly plan_tier: string | null;
+interface TenantSubscriptionDbRow {
+  readonly library_status?: string | null;
+  readonly subscription_status?: string | null;
+  readonly is_expired?: boolean | null;
+  readonly is_future?: boolean | null;
+  readonly plan_tier?: string | null;
+}
+
+interface TenantSubscriptionInfo {
+  readonly planTier: FeaturePlanTier;
+  readonly subscriptionStatus: FeatureSubscriptionStatus;
+  readonly subscriptionExpired: boolean;
+  readonly librarySuspended: boolean;
 }
 
 const CACHE_TTL_SECONDS = 60;
 const GLOBAL_STATES_CACHE_KEY = 'features:states:all';
+
+/** Canonical cache prefix for a tenant's cached portal entitlement snapshots. */
+export function tenantEntitlementCachePrefix(libraryId: string): string {
+  return `features:snap:${libraryId.trim().toLowerCase()}:`;
+}
 
 function toPortalScope(raw: string | null | undefined): FeaturePortalScope {
   const upper = (raw ?? 'BOTH').trim().toUpperCase();
@@ -67,7 +88,7 @@ function buildUnavailableSnapshot(query: FeatureSnapshotQuery): PortalEntitlemen
   const enabledKeys: string[] = [];
   const hiddenKeys: string[] = [];
   for (const entry of getPortalCatalog(query.portal)) {
-    const allowed = entry.isCore;
+    const allowed = isBillingRecoveryModuleId(entry.moduleId);
     decisions[entry.moduleId] = Object.freeze({
       moduleId: entry.moduleId,
       key: entry.key,
@@ -76,7 +97,7 @@ function buildUnavailableSnapshot(query: FeatureSnapshotQuery): PortalEntitlemen
       isCore: entry.isCore,
       allowed,
       visibility: allowed ? 'VISIBLE' : 'HIDDEN',
-      reason: allowed ? 'CORE_REQUIRED' : 'GLOBAL_KILLSWITCH_OFF',
+      reason: allowed ? 'BILLING_RECOVERY_ONLY' : 'GLOBAL_KILLSWITCH_OFF',
       upgradeAvailable: false,
     });
     if (allowed) enabledKeys.push(entry.moduleId);
@@ -87,6 +108,11 @@ function buildUnavailableSnapshot(query: FeatureSnapshotQuery): PortalEntitlemen
     branchId: query.branchId ?? null,
     portal: query.portal,
     planTier: 'Starter',
+    subscriptionStatus: 'UNKNOWN',
+    subscriptionExpired: false,
+    librarySuspended: false,
+    isBillingRecoveryOnly: true,
+    isGracePeriod: false,
     decisions: Object.freeze(decisions),
     enabledKeys: Object.freeze(enabledKeys),
     lockedKeys: Object.freeze([]),
@@ -154,22 +180,45 @@ export class CoreFeatureEntitlementService {
     }));
   }
 
-  private async loadTenantPlanTier(ds: DataSource, libraryId: string): Promise<FeaturePlanTier> {
+  private async loadTenantSubscription(ds: DataSource, libraryId: string): Promise<TenantSubscriptionInfo> {
     const rows = (await ds.query(
-      `SELECT COALESCE(p.tier_type, p.name, 'Starter') AS plan_tier
+      `SELECT l.status AS library_status,
+              sub.status AS subscription_status,
+              (sub.expires_at IS NOT NULL AND sub.expires_at <= NOW()) AS is_expired,
+              (sub.starts_at IS NOT NULL AND sub.starts_at > NOW()) AS is_future,
+              COALESCE(p.tier_type, p.name, 'Starter') AS plan_tier
        FROM public.libraries l
        LEFT JOIN LATERAL (
-         SELECT s.plan_id FROM public.superadmin_saas_subscriptions s
+         SELECT s.plan_id, s.status, s.starts_at, s.expires_at
+         FROM public.superadmin_saas_subscriptions s
          WHERE s.library_id = l.id AND s.deleted_at IS NULL
-           AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
-         ORDER BY s.updated_at DESC, s.id DESC LIMIT 1
+           AND s.status IN ('DRAFT', 'TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED', 'CANCELLED', 'EXPIRED')
+         ORDER BY
+           CASE WHEN s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED') THEN 0 ELSE 1 END ASC,
+           s.updated_at DESC,
+           s.id DESC
+         LIMIT 1
        ) sub ON TRUE
        LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
        WHERE l.id = $1::uuid AND l.deleted_at IS NULL
        LIMIT 1`,
       [libraryId],
-    )) as PlanTierDbRow[];
-    return normalizePlanTier(rows[0]?.plan_tier);
+    )) as TenantSubscriptionDbRow[];
+    const row = rows[0];
+    if (!row) {
+      return {
+        planTier: 'Starter',
+        subscriptionStatus: 'NONE',
+        subscriptionExpired: false,
+        librarySuspended: false,
+      };
+    }
+    const librarySuspended = String(row.library_status ?? '').trim().toUpperCase() === 'SUSPENDED';
+    const subscriptionStatus = normalizeSubscriptionStatus(row.subscription_status);
+    const subscriptionExpired = Boolean(row.is_expired);
+    const isFuture = Boolean(row.is_future);
+    const planTier = isFuture ? 'Starter' : normalizePlanTier(row.plan_tier);
+    return { planTier, subscriptionStatus, subscriptionExpired, librarySuspended };
   }
 
   async getPortalSnapshot(query: FeatureSnapshotQuery): Promise<PortalEntitlementSnapshot> {
@@ -180,16 +229,19 @@ export class CoreFeatureEntitlementService {
     if (!this.dataSource?.isInitialized) {
       return buildUnavailableSnapshot(query);
     }
-    const [moduleStates, overrides, planTier] = await Promise.all([
+    const [moduleStates, overrides, sub] = await Promise.all([
       this.loadModuleStates(this.dataSource),
       this.loadTenantOverrides(this.dataSource, query.libraryId),
-      this.loadTenantPlanTier(this.dataSource, query.libraryId),
+      this.loadTenantSubscription(this.dataSource, query.libraryId),
     ]);
     const snapshot = resolvePortalEntitlements({
       libraryId: query.libraryId,
       branchId: query.branchId ?? null,
       portal: query.portal,
-      planTier,
+      planTier: sub.planTier,
+      subscriptionStatus: sub.subscriptionStatus,
+      subscriptionExpired: sub.subscriptionExpired,
+      librarySuspended: sub.librarySuspended,
       moduleStates,
       overrides,
     });
@@ -214,6 +266,9 @@ export class CoreFeatureEntitlementService {
       moduleId: input.moduleId,
       portal: input.portal,
       planTier: snapshot.planTier,
+      subscriptionStatus: snapshot.subscriptionStatus,
+      subscriptionExpired: snapshot.subscriptionExpired,
+      librarySuspended: snapshot.librarySuspended,
       branchId: input.branchId ?? null,
       moduleStates: new Map(),
       overrides: [],
@@ -222,7 +277,7 @@ export class CoreFeatureEntitlementService {
 
   async invalidateTenant(libraryId: string): Promise<void> {
     if (!libraryId) return;
-    await this.cache.delByPrefix(`features:snap:${libraryId.toLowerCase()}:`);
+    await this.cache.delByPrefix(tenantEntitlementCachePrefix(libraryId));
   }
 
   async invalidateAll(): Promise<void> {

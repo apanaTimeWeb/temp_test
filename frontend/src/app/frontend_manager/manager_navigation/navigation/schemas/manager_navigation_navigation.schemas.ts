@@ -46,6 +46,10 @@ export type ManagerFeatureDecision = z.infer<typeof ManagerFeatureDecisionSchema
 export const ManagerPortalEntitlementsPayloadSchema = z.object({
   portal: z.literal('MANAGER'),
   planTier: z.enum(['Starter', 'Professional', 'Enterprise']),
+  subscriptionStatus: z.string().optional(),
+  subscriptionExpired: z.boolean().optional(),
+  isBillingRecoveryOnly: z.boolean().optional(),
+  isGracePeriod: z.boolean().optional(),
   enabledKeys: z.array(z.string()),
   lockedKeys: z.array(z.string()),
   hiddenKeys: z.array(z.string()),

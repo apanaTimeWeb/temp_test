@@ -76,7 +76,7 @@ export default function useAdminStaffDirectory() {
   const updateKeyRef = useRef<IdempotencySlot>(null);
   const resetPasswordKeyRef = useRef<IdempotencySlot>(null);
   const deleteKeyRef = useRef<IdempotencySlot>(null);
-  const fmtErr = useCallback((err: unknown, key: string) => resolveAdminStaffDirectoryErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t(key) }), [t]);
+  const fmtErr = useCallback((err: unknown, key: string) => resolveAdminStaffDirectoryErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), quotaExceeded: t('ERROR_QUOTA_LIMIT_EXCEEDED'), subscriptionSuspended: t('ERROR_SUBSCRIPTION_SUSPENDED'), subscriptionExpired: t('ERROR_SUBSCRIPTION_EXPIRED'), generic: t(key) }), [t]);
 
   const managersQuery = useQuery({
     queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.list(scope),

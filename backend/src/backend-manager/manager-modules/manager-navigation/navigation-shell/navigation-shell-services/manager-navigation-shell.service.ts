@@ -252,6 +252,10 @@ export class ManagerNavigationShellService {
       data: {
         portal: snapshot.portal,
         planTier: snapshot.planTier,
+        subscriptionStatus: snapshot.subscriptionStatus,
+        subscriptionExpired: snapshot.subscriptionExpired,
+        isBillingRecoveryOnly: snapshot.isBillingRecoveryOnly,
+        isGracePeriod: snapshot.isGracePeriod,
         enabledKeys: snapshot.enabledKeys,
         lockedKeys: snapshot.lockedKeys,
         hiddenKeys: snapshot.hiddenKeys,
