@@ -26,7 +26,7 @@ Registered Library directory, onboarding and Library configuration profile; Libr
 |---|---|---|
 | `libraries_onboarding_setup` | `/superadmin/superadmin_libraries/libraries_onboarding_setup` | Leaf-local documentation trio and local implementation remain authoritative. |
 | `libraries_overview` | `/superadmin/superadmin_libraries/libraries_overview` | Leaf-local documentation trio and local implementation remain authoritative. |
-| `libraries_profile_configuration` | `/superadmin/superadmin_libraries/libraries_profile_configuration` | Leaf-local documentation trio and local implementation remain authoritative. |
+| `libraries_profile_configuration` | `/superadmin/superadmin_libraries/libraries_profile_configuration` | Personal Superadmin "My Profile" page (linked from top-right Account Menu, omitted from Library Accounts secondary nav). |
 
 ## API and data contracts
 

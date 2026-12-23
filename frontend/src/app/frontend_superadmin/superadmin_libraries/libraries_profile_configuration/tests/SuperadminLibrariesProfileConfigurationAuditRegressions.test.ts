@@ -94,5 +94,14 @@ describe('libraries_profile_configuration audit regressions', () => {
     expect(securitySrc).toContain('currentPassword === newPassword');
     expect(securitySrc).toContain('maxLength={128}');
     expect(securitySrc).toContain("role={passwordStatus.isError ? 'alert' : 'status'}");
+    expect(securitySrc).toContain("PROFILE_PWD_ERR_NUM_REQ");
+    expect(securitySrc).toContain("PROFILE_PWD_ERR_SYM_REQ");
+    expect(pageSrc).not.toContain('validate-profile-preview-btn');
+    expect(pageSrc.split(/\r?\n/).length).toBeLessThanOrEqual(300);
+    expect(heroSrc).toContain('text-warning-text');
+    expect(devicesSrc).toContain('bg-warning-bg');
+    expect(devicesSrc).toContain('onRevokeSession');
+    expect(read('locales/superadmin_libraries_profile_configuration_en.json')).not.toContain('user_mfa_enrollments');
+    expect(read('locales/superadmin_libraries_profile_configuration_hi.json')).not.toContain('user_mfa_enrollments');
   });
 });

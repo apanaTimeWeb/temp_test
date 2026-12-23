@@ -15,7 +15,7 @@ import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadm
 import type { SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-response.dto.js';
 
 export interface LibraryProfileReadPort {
-  findByActorId(actorId: string): Promise<LibraryProfileConfigurationDomainRecord | null>;
+  findByActorId(actorId: string, currentSessionId?: string): Promise<LibraryProfileConfigurationDomainRecord | null>;
 }
 
 /**
@@ -32,7 +32,7 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileQueryService {
     context: StandalonePlatformActorContext,
   ): Promise<SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto> {
     this.auth.assertAuthorized(context);
-    const profile = await this.reader.findByActorId(context.actorId);
+    const profile = await this.reader.findByActorId(context.actorId, context.sessionId);
     if (!profile) throw new LibraryProfileNotFoundException(context.actorId);
     const enriched = !profile.role && context.roleId ? { ...profile, role: context.roleId } : profile;
     return mapLibraryProfileToResponseDto(enriched, context.requestId);
@@ -44,7 +44,7 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileQueryService {
    */
   async getProfileRag(context: StandalonePlatformActorContext): Promise<string> {
     this.auth.assertAuthorized(context);
-    const profile = await this.reader.findByActorId(context.actorId);
+    const profile = await this.reader.findByActorId(context.actorId, context.sessionId);
     return mapLibraryProfileToRagMarkdown(profile);
   }
 }

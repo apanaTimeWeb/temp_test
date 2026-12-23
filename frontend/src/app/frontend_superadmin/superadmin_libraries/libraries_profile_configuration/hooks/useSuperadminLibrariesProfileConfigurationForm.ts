@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl';
 
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
-import { changeLibraryProfilePassword, fetchLibraryProfile, updateLibraryProfile } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
+import { changeLibraryProfilePassword, fetchLibraryProfile, revokeLibraryProfileSession, updateLibraryProfile } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS, type ProfileConfigurationQueryScope } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.query_keys';
 import { SuperadminLibrariesProfileConfigurationSchema, type LibraryProfileRecord, type SuperadminSystemProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 import { useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard';
@@ -115,20 +115,33 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     },
   });
 
+  const revokeSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      const res = await revokeLibraryProfileSession(sessionId);
+      if (!res.success) throw new ProfileConfigurationRequestError(tCopy('COPY.PROFILE_SESSION_REVOKE_FAILED'), res.statusCode, res.errorCode);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
+      setProfilePreviewMessage(tCopy('COPY.PROFILE_SESSION_REVOKED_OK'));
+    },
+    onError: (err) => setProfileErrorMessage(`${tCopy('COPY.PROFILE_SESSION_REVOKE_FAILED')}${formatProfileConfigurationErrorTag(err)}`),
+  });
+
   const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
-    setProfileErrorMessage('');
-    setProfilePreviewMessage('');
+    setProfileErrorMessage(''); setProfilePreviewMessage('');
     try { await saveMutation.mutateAsync(data); } catch { /* surfaced via onError */ }
   };
-
   const handleChangePassword = (currentPassword: string, newPassword: string): Promise<string> =>
     passwordMutation.mutateAsync({ currentPassword, newPassword });
+  const handleRevokeSession = async (sessionId: string) => {
+    setProfileErrorMessage(''); setProfilePreviewMessage('');
+    try { await revokeSessionMutation.mutateAsync(sessionId); } catch { /* surfaced via onError */ }
+  };
 
   return {
     tCopy, register, handleSubmit, errors, isDirty, initials, profileTelemetry,
     isLoadingProfile: profileQuery.isLoading, isRefreshingProfile: profileQuery.isFetching && !profileQuery.isLoading,
     refetchProfile, isSavingProfile: saveMutation.isPending, isChangingPassword: passwordMutation.isPending,
+    revokingSessionId: revokeSessionMutation.isPending ? (revokeSessionMutation.variables ?? null) : null,
     profilePreviewMessage, setProfilePreviewMessage, profileErrorMessage, setProfileErrorMessage,
-    avatarUploadMessage, setAvatarUploadMessage, handleSaveProfile, handleChangePassword,
+    avatarUploadMessage, setAvatarUploadMessage, handleSaveProfile, handleChangePassword, handleRevokeSession,
   };
 }

@@ -47,6 +47,14 @@ export default function SuperadminLibrariesProfileSecurityCard({
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_MIN_LEN'), isError: true });
       return;
     }
+    if (!/[0-9]/.test(newPassword)) {
+      setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_NUM_REQ'), isError: true });
+      return;
+    }
+    if (!/[^A-Za-z0-9]/.test(newPassword)) {
+      setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_SYM_REQ'), isError: true });
+      return;
+    }
     if (currentPassword === newPassword) {
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_SAME'), isError: true });
       return;

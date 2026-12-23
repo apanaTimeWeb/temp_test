@@ -129,7 +129,7 @@ export class ManagerSettingsHelpSupportService {
     const scopedBranchId = resolveScopedSupportBranch(undefined, actor);
     const ds = assertSupportDb(this.dataSource);
 
-    const savedMeta = await saveValidatedSupportAttachment(file);
+    const savedMeta = await saveValidatedSupportAttachment(validLibraryId, file);
     try {
       const result = await runSupportOp(() =>
         ds.transaction((em) =>
@@ -137,7 +137,7 @@ export class ManagerSettingsHelpSupportService {
         ),
       );
       if (result.previousStorageKey) {
-        await deleteSupportAttachmentQuietly(result.previousStorageKey);
+        await deleteSupportAttachmentQuietly(validLibraryId, result.previousStorageKey);
       }
       return {
         success: true,
@@ -147,7 +147,7 @@ export class ManagerSettingsHelpSupportService {
         statusCode: HttpStatus.OK,
       };
     } catch (err) {
-      await deleteSupportAttachmentQuietly(savedMeta.storageKey);
+      await deleteSupportAttachmentQuietly(validLibraryId, savedMeta.storageKey);
       throw err;
     }
   }
@@ -164,7 +164,7 @@ export class ManagerSettingsHelpSupportService {
 
     return runSupportOp(async () => {
       const meta = await this.repository.getTicketAttachmentMeta(ds.manager, validLibraryId, validTicketId, scopedBranchId);
-      const buffer = await readSupportAttachmentBuffer(meta.storageKey);
+      const buffer = await readSupportAttachmentBuffer(validLibraryId, meta.storageKey);
       return { buffer, displayName: meta.displayName, mimeType: meta.mimeType, sizeBytes: meta.sizeBytes };
     });
   }

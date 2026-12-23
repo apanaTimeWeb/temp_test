@@ -19,7 +19,15 @@ import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '
 
 const LibraryProfilePasswordChangeSchema = z.object({
   currentPassword: z.string().min(1).max(128),
-  newPassword: z.string().min(8).max(128),
+  newPassword: z
+    .string()
+    .min(8)
+    .max(128)
+    .regex(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_NUMBER_REGEX, 'Password must include a number.')
+    .regex(
+      SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_SYMBOL_REGEX,
+      'Password must include a special symbol.',
+    ),
 });
 
 export interface LibraryProfileWritePort {
@@ -36,6 +44,7 @@ export interface LibraryProfileWritePort {
     newPassword: string,
     meta?: ProfileWriteActorMeta,
   ): Promise<void>;
+  revokeOwnSession?(actorId: string, sessionId: string, meta?: ProfileWriteActorMeta): Promise<void>;
 }
 
 /**
@@ -73,6 +82,7 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
       requestId: context.requestId,
       roleId: context.roleId,
       ipAddress: context.ipAddress,
+      sessionId: context.sessionId,
     });
     const enriched = !updated.role && context.roleId ? { ...updated, role: context.roleId } : updated;
     return mapLibraryProfileToResponseDto(enriched, context.requestId, HttpStatus.OK);
@@ -95,7 +105,7 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
     if (!parsed.success) {
       throw new SuperadminLibrariesProfileConfigurationException(
         SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
-        'Password update requires current password and a new password of at least 8 characters.',
+        'New password must be at least 8 characters and include a number and a special symbol.',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -122,11 +132,38 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
         requestId: context.requestId,
         roleId: context.roleId,
         ipAddress: context.ipAddress,
+        sessionId: context.sessionId,
       },
     );
     return {
       success: true,
-      message: 'Master security credentials updated successfully!',
+      message: 'Master security credentials updated and other active sessions revoked!',
+      requestId: context.requestId ?? null,
+      statusCode: HttpStatus.OK,
+    };
+  }
+
+  async executeRevokeSession(
+    context: StandalonePlatformActorContext,
+    sessionId: string,
+  ): Promise<{ success: true; message: string; requestId: string | null; statusCode: number }> {
+    this.auth.assertAuthorized(context);
+    if (!this.writer.revokeOwnSession) {
+      throw new SuperadminLibrariesProfileConfigurationException(
+        'PROFILE.CONFIGURATION.INTERNAL_ERROR',
+        'Session revocation persistence is not configured.',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+    await this.writer.revokeOwnSession(context.actorId, sessionId, {
+      requestId: context.requestId,
+      roleId: context.roleId,
+      ipAddress: context.ipAddress,
+      sessionId: context.sessionId,
+    });
+    return {
+      success: true,
+      message: 'Session revoked successfully.',
       requestId: context.requestId ?? null,
       statusCode: HttpStatus.OK,
     };

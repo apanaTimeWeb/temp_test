@@ -2,7 +2,7 @@
 /** Responsibility: Hero header and identity telemetry bar for libraries_profile_configuration. */
 
 import React from 'react';
-import { Award, Check, RefreshCw, ShieldCheck, User } from 'lucide-react';
+import { AlertTriangle, Award, Check, RefreshCw, ShieldCheck, User } from 'lucide-react';
 import { SuperadminLibrariesProfileConfigurationButton as Button } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationButton';
 import type { LibraryProfileRecord } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 
@@ -78,8 +78,20 @@ export default function SuperadminLibrariesProfileHero({
         </div>
         <div>
           <span className="text-text-secondary block font-medium">{tCopy('COPY.PROFILE_2FA_PROTECTION')}</span>
-          <span className="text-success-text font-semibold mt-0.5 flex items-center gap-1">
-            <Check size={12} aria-hidden="true" />{' '}
+          <span
+            className={`font-semibold mt-0.5 flex items-center gap-1 ${
+              isLoadingProfile
+                ? 'text-text-secondary'
+                : profileTelemetry?.mfaEnabled
+                  ? 'text-success-text'
+                  : 'text-warning-text'
+            }`}
+          >
+            {isLoadingProfile ? null : profileTelemetry?.mfaEnabled ? (
+              <Check size={12} aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={12} aria-hidden="true" />
+            )}
             {isLoadingProfile
               ? tCopy('COPY.PROFILE_CHECKING')
               : profileTelemetry?.mfaEnabled
@@ -92,8 +104,10 @@ export default function SuperadminLibrariesProfileHero({
           <span className="text-text-primary font-semibold mt-0.5 block">
             {isLoadingProfile
               ? tCopy('COPY.PROFILE_STATUS_LOADING')
-              : profileTelemetry?.activeSessions && profileTelemetry.activeSessions.length > 0
-                ? tCopy('COPY.PROFILE_ACTIVE_SESSIONS_COUNT', { count: profileTelemetry.activeSessions.length })
+              : (profileTelemetry?.activeSessionsTotal ?? profileTelemetry?.activeSessions?.length ?? 0) > 0
+                ? tCopy('COPY.PROFILE_ACTIVE_SESSIONS_COUNT', {
+                    count: profileTelemetry?.activeSessionsTotal ?? profileTelemetry?.activeSessions?.length ?? 0,
+                  })
                 : tCopy('COPY.PROFILE_JWT_SESSION')}
           </span>
         </div>

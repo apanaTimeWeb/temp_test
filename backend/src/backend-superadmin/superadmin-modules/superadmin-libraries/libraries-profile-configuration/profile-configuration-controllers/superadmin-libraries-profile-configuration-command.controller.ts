@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminLibrariesProfileConfigurationCommandController -> SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> response envelope
 
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Headers, HttpCode, HttpStatus, Patch, Post, Put, Req, UseGuards, UseFilters, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Body, Controller, Delete, Headers, HttpCode, HttpStatus, Param, Patch, Post, Put, Req, UseGuards, UseFilters, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -98,5 +98,19 @@ export class SuperadminLibrariesProfileConfigurationCommandController {
     @Body() body: unknown,
   ): Promise<{ success: true; message: string; requestId: string | null; statusCode: number }> {
     return this.updateService.executePasswordChange(toActorContext(req), idempotencyKey, body);
+  }
+
+  @ApiOperation({ summary: 'DELETE libraries-profile-configuration session (own non-current session)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Session revoked successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid session ID.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Cannot revoke the current active session.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Session not found or already revoked.' })
+  @HttpCode(HttpStatus.OK)
+  @Delete('sessions/:sessionId')
+  async revokeOwnSession(
+    @Req() req: AuthenticatedProfileRequest,
+    @Param('sessionId') sessionId: string,
+  ): Promise<{ success: true; message: string; requestId: string | null; statusCode: number }> {
+    return this.updateService.executeRevokeSession(toActorContext(req), sessionId);
   }
 }

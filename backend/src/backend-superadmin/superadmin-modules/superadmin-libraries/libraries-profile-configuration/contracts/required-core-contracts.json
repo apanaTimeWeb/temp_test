@@ -9,11 +9,15 @@
     "SuperadminIdempotencyInterceptor",
     "SuperadminCurrentUserDecorator",
     "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
+    "SuperadminResponseInterceptor",
+    "CoreAuthorizationContextService"
   ],
   "emittedEvents": [
     "LIBRARIES.PROFILE.UPDATED",
-    "LIBRARIES.PROFILE.PASSWORD_CHANGED"
+    "LIBRARIES.PROFILE.PASSWORD_CHANGED",
+    "LIBRARIES.PROFILE.SESSION_REVOKED",
+    "LIBRARIES.PROFILE.AVATAR_UPDATED",
+    "LIBRARIES.PROFILE.AVATAR_REMOVED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,

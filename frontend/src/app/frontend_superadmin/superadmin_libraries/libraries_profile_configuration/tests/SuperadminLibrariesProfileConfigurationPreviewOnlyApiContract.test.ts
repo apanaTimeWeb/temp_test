@@ -10,6 +10,10 @@ describe('superadmin_libraries/libraries_profile_configuration live API contract
     expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.getProfile).toBe('/api/v1/superadmin/libraries/profile');
     expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.updateProfile).toBe('/api/v1/superadmin/libraries/profile');
     expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.changePassword).toBe('/api/v1/superadmin/libraries/profile/password');
+    expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.revokeSession('sess-1')).toBe('/api/v1/superadmin/libraries/profile/sessions/sess-1');
+    expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.uploadAvatar).toBe('/api/v1/superadmin/libraries/profile/avatar');
+    expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.getAvatar).toBe('/api/v1/superadmin/libraries/profile/avatar');
+    expect(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.deleteAvatar).toBe('/api/v1/superadmin/libraries/profile/avatar');
   });
 
   it('validates live backend profile payloads including MFA and session telemetry', () => {
