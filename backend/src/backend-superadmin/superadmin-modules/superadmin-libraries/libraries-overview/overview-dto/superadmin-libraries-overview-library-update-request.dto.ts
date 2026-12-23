@@ -11,6 +11,9 @@ import { snapshotOrganization, type Organization } from '@/core/tenant-registry/
 
 import type { LibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 
+const emptyToNull = (v: unknown): unknown => (typeof v === 'string' && v.trim() === '' ? null : v);
+const hasControlChars = (v: string): boolean => /[\x00-\x1f\x7f]/.test(v);
+
 const settings = z
   .object({
     adminPanelEnabled: z.boolean().optional(),
@@ -30,9 +33,18 @@ const settings = z
       })
       .strict()
       .optional(),
+    name: z.string().trim().min(1).max(120).refine((v) => !hasControlChars(v)).optional(),
+    city: z.string().trim().min(1).max(120).refine((v) => !hasControlChars(v)).optional(),
+    ownerName: z.preprocess(emptyToNull, z.string().trim().max(120).refine((v) => !hasControlChars(v)).nullable().optional()),
+    contactEmail: z.preprocess(emptyToNull, z.string().trim().email().max(254).refine((v) => !hasControlChars(v)).nullable().optional()),
+    contactPhone: z.preprocess(emptyToNull, z.string().trim().max(32).refine(
+      (v) => !hasControlChars(v) && /^\+?[0-9][0-9 ()-]*$/.test(v) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15,
+      'Invalid contact phone number',
+    ).nullable().optional()),
+    taxRegistrationNumber: z.preprocess(emptyToNull, z.string().trim().max(32).refine((v) => !hasControlChars(v)).transform((v) => v.toUpperCase()).nullable().optional()),
   })
   .strict()
-  .refine((value) => value.adminPanelEnabled !== undefined || value.managerModules !== undefined);
+  .refine((v) => Object.values(v).some((val) => val !== undefined));
 
 const lifecycle = z.object({ status: z.enum(['Active', 'Maintenance']) }).strict();
 

@@ -35,10 +35,6 @@ export function useSuperadminBranchesCreateModalForm({
   const [pinCode, setPinCode] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [managerName, setManagerName] = useState('');
-  const [managerEmail, setManagerEmail] = useState('');
-  const [managerPhone, setManagerPhone] = useState('');
-  const [capacity, setCapacity] = useState(120);
   const [workingHours, setWorkingHours] = useState('06:00 AM - 10:00 PM');
   const [weeklyHolidays, setWeeklyHolidays] = useState('Sunday');
   const [errorMsg, setErrorMsg] = useState('');
@@ -74,8 +70,8 @@ export function useSuperadminBranchesCreateModalForm({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (name.trim().length < 3 || city.trim().length < 2 || !managerName.trim()) {
-      setErrorMsg('Branch Name (min 3 chars), City (min 2 chars) and Manager Name are required.');
+    if (name.trim().length < 3 || city.trim().length < 2) {
+      setErrorMsg('Branch Name (min 3 chars) and City (min 2 chars) are required.');
       return;
     }
     const normalizedCode = code.trim().toUpperCase();
@@ -95,13 +91,11 @@ export function useSuperadminBranchesCreateModalForm({
       setErrorMsg(`Cannot create branch: Library ${parentLib?.name} has reached its plan quota (${parentLib?.maxBranchesAllowed} branches). Upgrade plan first.`);
       return;
     }
-    const resolvedPhone = phone.trim().length >= 10 ? phone.trim() : '+91 98765 00000';
-    const rawManagerPhone = managerPhone.trim();
-    if (rawManagerPhone.length > 0 && rawManagerPhone !== '+91' && rawManagerPhone.length < 10) {
-      setErrorMsg('Manager Phone must be at least 10 characters.');
+    const resolvedPhone = phone.trim();
+    if (resolvedPhone.length > 0 && resolvedPhone.replace(/\D/g, '').length < 7) {
+      setErrorMsg('Branch Help Desk Phone must have at least 7 digits.');
       return;
     }
-    const resolvedManagerPhone = rawManagerPhone.length >= 10 ? rawManagerPhone : resolvedPhone;
     const normalizedWorkingHours = workingHours.trim();
     const normalizedWeeklyHolidays = weeklyHolidays.trim() || 'None';
     if (!isValidBranchWorkingHours(normalizedWorkingHours)) {
@@ -113,7 +107,6 @@ export function useSuperadminBranchesCreateModalForm({
       return;
     }
 
-    const emailSlug = normalizedCode ? normalizedCode.toLowerCase() : name.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'branch';
     const derivedModules: Record<string, boolean> = {};
     for (const m of parentLib?.managerModules?.enabled ?? []) {
       derivedModules[m.domain] = true;
@@ -128,16 +121,16 @@ export function useSuperadminBranchesCreateModalForm({
       address: address.trim() || `${city.trim()} Central Premises`,
       pinCode: pinCode.trim() || '201301',
       phone: resolvedPhone,
-      email: email.trim() || `branch.${emailSlug}@libraryos.io`,
-      managerName: managerName.trim(),
-      managerEmail: managerEmail.trim() || `manager.${emailSlug}@libraryos.io`,
-      managerPhone: resolvedManagerPhone,
+      email: email.trim(),
+      managerName: '',
+      managerEmail: '',
+      managerPhone: '',
       adminName: 'Organization Admin',
       adminEmail: 'admin@libraryos.io',
       openingDate: new Date().toISOString().split('T')[0],
       workingHours: normalizedWorkingHours,
       weeklyHolidays: normalizedWeeklyHolidays,
-      capacity,
+      capacity: parentLib?.seatLimit ?? 0,
       activeMembers: 0,
       physicalBooks: 0,
       outstandingBooks: 0,
@@ -155,8 +148,7 @@ export function useSuperadminBranchesCreateModalForm({
     libraryId, libraryOptions, parentLib, isLimitReached, errorMsg,
     code, setCode, name, setName, city, state, setState, address, setAddress,
     pinCode, setPinCode, phone, setPhone, email, setEmail,
-    managerName, setManagerName, managerEmail, setManagerEmail, managerPhone, setManagerPhone,
-    capacity, setCapacity, workingHours, setWorkingHours, weeklyHolidays, setWeeklyHolidays,
+    workingHours, setWorkingHours, weeklyHolidays, setWeeklyHolidays,
     handleLibraryChange, handleCityChange, handleSubmit,
   };
 }

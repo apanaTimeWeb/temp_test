@@ -11,16 +11,19 @@ import {
   isValidBranchWorkingHours,
 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-schedule.utils.js';
 
+const emptyStringToNull = (val: unknown): unknown =>
+  typeof val === 'string' && val.trim() === '' ? null : val;
+
 export const BranchUpdateRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
     city: z.string().trim().min(1).max(80).optional(),
     state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
-    address: z.string().trim().max(300).optional(),
-    pinCode: z.string().trim().max(20).optional(),
-    postalCode: z.string().trim().max(20).optional(),
-    phone: z.string().trim().max(24).optional(),
-    email: z.string().trim().email().max(254).optional(),
+    address: z.preprocess(emptyStringToNull, z.string().trim().max(300).nullable().optional()),
+    pinCode: z.preprocess(emptyStringToNull, z.string().trim().max(20).nullable().optional()),
+    postalCode: z.preprocess(emptyStringToNull, z.string().trim().max(20).nullable().optional()),
+    phone: z.preprocess(emptyStringToNull, z.string().trim().max(24).nullable().optional()),
+    email: z.preprocess(emptyStringToNull, z.string().trim().email().max(254).nullable().optional()),
     capacity: z.number().int().min(1).max(10000).optional(),
     shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS).optional(),
     workingHours: z
@@ -55,16 +58,16 @@ export class SuperadminBranchesOverviewBranchUpdateRequestDto {
   declare city?: string;
   @ApiPropertyOptional()
   declare state?: string;
-  @ApiPropertyOptional()
-  declare address?: string;
-  @ApiPropertyOptional()
-  declare pinCode?: string;
-  @ApiPropertyOptional()
-  declare postalCode?: string;
-  @ApiPropertyOptional()
-  declare phone?: string;
-  @ApiPropertyOptional()
-  declare email?: string;
+  @ApiPropertyOptional({ nullable: true })
+  declare address?: string | null;
+  @ApiPropertyOptional({ nullable: true })
+  declare pinCode?: string | null;
+  @ApiPropertyOptional({ nullable: true })
+  declare postalCode?: string | null;
+  @ApiPropertyOptional({ nullable: true })
+  declare phone?: string | null;
+  @ApiPropertyOptional({ nullable: true })
+  declare email?: string | null;
   @ApiPropertyOptional()
   declare capacity?: number;
   @ApiPropertyOptional()

@@ -114,7 +114,7 @@ export default function SuperadminLibrariesCreateStepAdmin({
           </label>
           <input
             id="create-admin-mobile"
-            maxLength={15}
+            maxLength={24}
             type="tel"
             inputMode="tel"
             placeholder="+91 98765 43210"

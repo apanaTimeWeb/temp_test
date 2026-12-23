@@ -12,7 +12,6 @@ import SuperadminBranchesOverviewSemanticTable from '@/app/frontend_superadmin/s
 import SuperadminBranchesOverviewActionButtons from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewActionButtons';
 import SuperadminBranchesOverviewCreateModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCreateModal';
 import SuperadminBranchesOverviewCloseSafetyModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCloseSafetyModal';
-import SuperadminBranchesOverviewTransferManagerModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewTransferManagerModal';
 import SuperadminBranchesOverviewDetailsModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewDetailsModal';
 import SuperadminBranchesOverviewEditModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewEditModal';
 import SuperadminBranchesOverviewActivityModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewActivityModal';
@@ -31,7 +30,7 @@ export default function SuperadminBranchesOverviewPageClient() {
     branches, filteredBranches, auditLogs, isLoading, isFetching, isError,
     refetch, loadBranchAuditLogs, search, setSearch, selectedLibraryId, setSelectedLibraryId,
     statusFilter, setStatusFilter, availableLibraries, createBranch, updateBranch,
-    activateBranch, suspendBranch, closeBranch, restoreBranch, transferManager,
+    activateBranch, suspendBranch, closeBranch, restoreBranch,
   } = useSuperadminBranchesOverview();
 
   // Modals state
@@ -39,7 +38,6 @@ export default function SuperadminBranchesOverviewPageClient() {
   const [editTarget, setEditTarget] = useState<SuperadminBranchRecord | null>(null);
   const [suspendTarget, setSuspendTarget] = useState<SuperadminBranchRecord | null>(null);
   const [safetyCloseTarget, setSafetyCloseTarget] = useState<SuperadminBranchRecord | null>(null);
-  const [transferTarget, setTransferTarget] = useState<SuperadminBranchRecord | null>(null);
   const [detailsTarget, setDetailsTarget] = useState<SuperadminBranchRecord | null>(null);
   const [activityTarget, setActivityTarget] = useState<SuperadminBranchRecord | null>(null);
   const [reportsTarget, setReportsTarget] = useState<SuperadminBranchRecord | null>(null);
@@ -166,7 +164,6 @@ export default function SuperadminBranchesOverviewPageClient() {
             onRestore={(id) => {
               void restoreBranch(id).then((r) => { if (r.success) showToast(t('TOAST_RESTORED')); });
             }}
-            onTransferManager={(b) => setTransferTarget(b)}
             onViewActivity={(b) => {
               setActivityTarget(b);
               void loadBranchAuditLogs(b.id);
@@ -185,7 +182,6 @@ export default function SuperadminBranchesOverviewPageClient() {
                 onRestore={(id) => {
                   void restoreBranch(id).then((r) => { if (r.success) showToast(t('TOAST_RESTORED_SHORT')); });
                 }}
-                onTransferManager={(b) => setTransferTarget(b)}
                 onViewActivity={(b) => {
                   setActivityTarget(b);
                   void loadBranchAuditLogs(b.id);
@@ -218,15 +214,15 @@ export default function SuperadminBranchesOverviewPageClient() {
       {editTarget && (
         <SuperadminBranchesOverviewEditModal
           branch={editTarget}
+          library={availableLibraries.find((l) => l.id === editTarget.libraryId) ?? null}
           isOpen={Boolean(editTarget)}
           onClose={() => setEditTarget(null)}
-          onSave={(id, updates) => {
-            void updateBranch(id, updates).then((res) => {
-              if (res.success) {
-                showToast(t('TOAST_UPDATED', { name: updates.name || editTarget.name }));
-                setEditTarget(null);
-              }
-            });
+          onSave={async (id, updates) => {
+            const res = await updateBranch(id, updates);
+            if (res.success) {
+              showToast(t('TOAST_UPDATED', { name: updates.name || editTarget.name }));
+            }
+            return res;
           }}
         />
       )}
@@ -246,32 +242,23 @@ export default function SuperadminBranchesOverviewPageClient() {
         />
       )}
 
-      {transferTarget && (
-        <SuperadminBranchesOverviewTransferManagerModal
-          branch={transferTarget}
-          onClose={() => setTransferTarget(null)}
-          onConfirmTransfer={(id, newManager, reason) => {
-            void transferManager(id, newManager, reason).then((res) => {
-              if (res.success) {
-                setTransferTarget(null);
-                showToast(t('TOAST_MANAGER_UPDATED', { name: newManager.name }));
-              }
-            });
-          }}
+      {detailsTarget && (
+        <SuperadminBranchesOverviewDetailsModal
+          branch={detailsTarget}
+          library={availableLibraries.find((l) => l.id === detailsTarget.libraryId) ?? null}
+          onClose={() => setDetailsTarget(null)}
         />
       )}
-
-      {detailsTarget && <SuperadminBranchesOverviewDetailsModal branch={detailsTarget} onClose={() => setDetailsTarget(null)} />}
       {activityTarget && <SuperadminBranchesOverviewActivityModal branch={activityTarget} logs={auditLogs} onClose={() => setActivityTarget(null)} />}
       {reportsTarget && <SuperadminBranchesOverviewReportsModal branch={reportsTarget} onClose={() => setReportsTarget(null)} />}
       {suspendTarget && (
         <SuperadminBranchesOverviewSuspendModal
           branch={suspendTarget}
           onClose={() => setSuspendTarget(null)}
-          onConfirm={(branchId, reason) => {
-            void suspendBranch(branchId, reason).then((res) => {
-              if (res.success) showToast(t('TOAST_SUSPENDED', { name: suspendTarget.name }));
-            });
+          onConfirm={async (branchId, reason) => {
+            const res = await suspendBranch(branchId, reason);
+            if (res.success) showToast(t('TOAST_SUSPENDED', { name: suspendTarget.name }));
+            return res;
           }}
         />
       )}

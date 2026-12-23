@@ -2,7 +2,7 @@
 
 Base path: `/api/v1/superadmin/branches` • Guards: `SuperadminJwtAuthGuard, SuperadminRolesGuard` • Interceptors: `SuperadminResponseInterceptor` (+ `SuperadminIdempotencyInterceptor` on commands) • Pipe: `SuperadminValidationPipe` • Roles: `UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN`
 
-## Public HTTP Endpoints (8 Routes)
+## Public HTTP Endpoints (7 Routes)
 ### 1. `GET /api/v1/superadmin/branches`
 - **Handler**: `SuperadminBranchesOverviewQueryController.list` → `SuperadminBranchesOverviewBranchDirectoryQueryService.listJson() / listRag()`
 - **Query Params**: `page`, `limit` (1–100), `libraryId?`, `status?`, `search?` (wildcard-escaped `ILIKE ... ESCAPE '\\'`), `sortBy?` (`id|code|name|city|status|createdAt|updatedAt`), `sortOrder?` (`ASC|DESC`), `format?` (`json|rag`).
@@ -28,25 +28,18 @@ Base path: `/api/v1/superadmin/branches` • Guards: `SuperadminJwtAuthGuard, Su
 - **Validated input**: `BranchCloseRequestSchema` (`outstandingBooks` and `memberDuesMinor` enforced `.min(0).max(0)`). Returns `409 BRANCHES.BRANCH.ALREADY_CLOSED` if already closed, `404` if missing.
 - **Outbox event**: `BRANCHES.BRANCH.CLOSED`
 
-### 6. `POST /api/v1/superadmin/branches/transfer-manager`
-- **Handler**: `SuperadminBranchesOverviewCommandController.transferManager` → `SuperadminBranchesOverviewManagerTransferService.execute()`
-- **Headers**: `Authorization`, `Idempotency-Key` (UUIDv4)
-- **Validated input**: `ManagerTransferRequestSchema`.
-- **Outbox event**: `BRANCHES.MANAGER.TRANSFERRED`
-
-### 7. `PATCH /api/v1/superadmin/branches/:id`
+### 6. `PATCH /api/v1/superadmin/branches/:id`
 - **Handler**: `SuperadminBranchesOverviewCommandController.updateBranch` → `SuperadminBranchesOverviewBranchUpdateService.execute()`
 - **Validated input**: `BranchUpdateRequestSchema` (`name`, `city`, `state`, `address`, `pinCode`, `postalCode`, `phone`, `email`, `capacity`, `shifts`, `workingHours`, `weeklyHolidays`, `allowedModules`).
 - **Outbox event**: `BRANCHES.BRANCH.UPDATED`
 
-### 8. `PATCH /api/v1/superadmin/branches/:id/status`
+### 7. `PATCH /api/v1/superadmin/branches/:id/status`
 - **Handler**: `SuperadminBranchesOverviewCommandController.updateStatus` → `SuperadminBranchesOverviewBranchStatusService.execute()`
 - **Validated input**: `BranchStatusRequestSchema` (`status`, optional `reason`).
 - **Outbox event**: `BRANCHES.BRANCH.CLOSED` (when `status === 'closed'`) or `BRANCHES.BRANCH.STATUS_CHANGED`.
 
 ## Known Open Contracts & Boundaries
 - `closeBranch` checks DTO-supplied `outstandingBooks`/`memberDuesMinor` (`min(0).max(0)`); authoritative cross-DB tenant balance verification requires a published tenant query contract (`CONTRACT_MISSING`).
-- `transferManager` updates `public.branches` contact fields + `audit_logs` + `outbox_events`; durable `branch_manager_assignments` history writes live in `SuperadminBranchesOverviewConditionalWriteRepository` pending verified `userId` identity lookup contract.
 - Same-DB read-only joins in `listBranches` / `listLibraryLookup` access `public.libraries`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, and `public.users` (zero writes/DDL to those tables).
 
 ## Emitted Domain Events (Canonical `SUPERADMIN_BRANCHES_OVERVIEW_EVENTS`)
@@ -55,7 +48,6 @@ Base path: `/api/v1/superadmin/branches` • Guards: `SuperadminJwtAuthGuard, Su
 - `BRANCHES.BRANCH.STATUS_CHANGED`
 - `BRANCHES.BRANCH.CLOSED`
 - `BRANCHES.BRANCH.RESTORED` (declared in constants; lifecycle transition emission reserved)
-- `BRANCHES.MANAGER.TRANSFERRED`
 
 ## Consumed Events
 None declared.

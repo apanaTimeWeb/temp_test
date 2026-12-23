@@ -8,8 +8,6 @@ import { useSearchParams } from 'next/navigation';
 import { useSuperadminLibrariesOverview } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverview';
 import { useSuperadminLibrariesOverviewConfirm } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverviewConfirm';
 import SuperadminLibrariesOverviewPanel from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewPanel';
-import SuperadminLibrariesBranchManagerModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesBranchManagerModal';
-import SuperadminLibrariesManagerModulesModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesManagerModulesModal';
 import SuperadminLibrariesOverviewHeader from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewHeader';
 import SuperadminLibrariesCreateAccountModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateAccountModal';
 import SuperadminLibrariesImpersonateModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesImpersonateModal';
@@ -23,7 +21,7 @@ import type {
   LibraryPlanSelectionState,
   LibraryProvisioningResult,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
-import type { SuperadminLibrariesLibrary, SuperadminLibrariesPanelMode, SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
+import type { SuperadminLibrariesLibrary, SuperadminLibrariesPanelMode } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 import { SUPERADMIN_LIBRARIES_TOASTS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/constants/SuperadminLibrariesOverviewConstants';
 import { downloadSuperadminLibrariesCsv, downloadSuperadminLibrariesExcel, printSuperadminLibrariesRoster } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewExportUtils';
 import { useTranslations, useLocale } from 'next-intl';
@@ -39,8 +37,6 @@ export default function SuperadminLibrariesOverviewPageClient() {
   const [searchQuery, setSearchQuery] = useState('');
   const [planFilter, setPlanFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [branchModalLib, setBranchModalLib] = useState<SuperadminLibrariesLibrary | null>(null);
-  const [modulesModalLib, setModulesModalLib] = useState<SuperadminLibrariesLibrary | null>(null);
   const [impersonateLib, setImpersonateLib] = useState<SuperadminLibrariesLibrary | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const searchParams = useSearchParams();
@@ -55,28 +51,6 @@ export default function SuperadminLibrariesOverviewPageClient() {
     if (isErr) toast.error(msg, { id: 'superadmin:superadmin_libraries:feedback' });
     else toast.success(msg, { id: 'superadmin:superadmin_libraries:feedback' });
   }, []);
-
-  const handleToggleAdminPanel = useCallback(async (tenantId: string) => {
-    const cur = libraries.find((l) => l.id === tenantId);
-    if (!cur) return;
-    const nextState = !(cur.adminPanelEnabled ?? true);
-    await updateLibrary(tenantId, { adminPanelEnabled: nextState });
-    setBranchModalLib((prev) => (prev?.id === tenantId ? { ...prev, adminPanelEnabled: nextState } : prev));
-    showToast(`Admin Panel for "${cur.name}" is now ${nextState ? 'ENABLED (Multi-Branch)' : 'DISABLED (Manager Desk Mode)'}`);
-  }, [libraries, showToast, updateLibrary]);
-
-  const handleAddBranch = useCallback(async (tenantId: string, newBranch: SuperadminBranchRecord) => {
-    const cur = libraries.find((l) => l.id === tenantId);
-    if (!cur) return;
-    showToast(`Open Branches Overview to provision physical branch "${newBranch.name}" with seat & shift setup for "${cur.name}".`, true);
-  }, [libraries, showToast]);
-
-  const handleSaveModules = useCallback(async (tenantId: string, updatedModules: Record<string, boolean>) => {
-    const cur = libraries.find((l) => l.id === tenantId);
-    if (!cur) return;
-    await updateLibrary(tenantId, { managerModules: updatedModules });
-    showToast(`Manager modules updated for "${cur.name}"!`);
-  }, [libraries, showToast, updateLibrary]);
 
   const handleLibraryCreated = useCallback(async (
     org: LibraryOrganizationDetails,
@@ -160,7 +134,15 @@ export default function SuperadminLibrariesOverviewPageClient() {
       setSelected(updated);
       setPanelMode('view');
       showToast(`Library "${updated.name}" updated successfully!`);
-    } catch { showToast(SUPERADMIN_LIBRARIES_TOASTS.UPDATE_ERROR, true); }
+    } catch (caught: unknown) {
+      const rec = caught as { statusCode?: unknown; errorCode?: unknown } | null;
+      const tag = [
+        typeof rec?.statusCode === 'number' ? String(rec.statusCode) : '',
+        typeof rec?.errorCode === 'string' && rec.errorCode.trim() ? rec.errorCode.trim() : '',
+      ].filter(Boolean).join(' · ');
+      showToast(tag ? `${SUPERADMIN_LIBRARIES_TOASTS.UPDATE_ERROR} (${tag})` : SUPERADMIN_LIBRARIES_TOASTS.UPDATE_ERROR, true);
+      throw caught;
+    }
   }, [showToast, updateLibrary]);
 
   const handleSuspend = useCallback(async (id: string) => {
@@ -181,7 +163,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       await createLibrary({
         code: cloneCode,
         name: `${lib.name} (Clone)`,
-        city: lib.location?.trim() || '',
+        city: lib.city?.trim() || lib.location?.split(',')[0]?.trim() || '',
       });
       showToast(`Library cloned cleanly as ${lib.name} (Clone) (${cloneCode})`);
     } catch {
@@ -228,15 +210,12 @@ export default function SuperadminLibrariesOverviewPageClient() {
         onView: (lib) => { setPanelMode('view'); setSelected(lib); },
         onEdit: (lib) => { setPanelMode('edit'); setSelected(lib); },
         onToggleStatus: handleSuspend,
-        onManageBranches: (lib) => setBranchModalLib(lib),
-        onConfigureModules: (lib) => setModulesModalLib(lib),
-        onToggleAdminPanel: handleToggleAdminPanel,
         onImpersonate: (lib) => setImpersonateLib(lib),
         onDuplicate: handleDuplicateLibrary,
         onDelete: (lib) => void handleDeleteLibrary(lib),
         showToast,
       }),
-    [handleDeleteLibrary, handleDuplicateLibrary, handleSuspend, handleToggleAdminPanel, locale, showToast, t],
+    [handleDeleteLibrary, handleDuplicateLibrary, handleSuspend, locale, showToast, t],
   );
 
   if (loading) return <SuperadminLibrariesOverviewListSkeleton />;
@@ -267,8 +246,6 @@ export default function SuperadminLibrariesOverviewPageClient() {
         />
       </section>
       {selected && <SuperadminLibrariesOverviewPanel lib={selected} mode={panelMode} onClose={() => setSelected(null)} onSave={handleSave} onSuspend={handleSuspend} />}
-      {branchModalLib && <SuperadminLibrariesBranchManagerModal lib={branchModalLib} onClose={() => setBranchModalLib(null)} onToggleAdminPanel={handleToggleAdminPanel} onAddBranch={handleAddBranch} />}
-      {modulesModalLib && <SuperadminLibrariesManagerModulesModal lib={modulesModalLib} onClose={() => setModulesModalLib(null)} onSaveModules={handleSaveModules} />}
       {impersonateLib && <SuperadminLibrariesImpersonateModal library={impersonateLib} onConfirmImpersonate={(payload) => impersonateLibrary(impersonateLib.id, payload)} onClose={() => setImpersonateLib(null)} />}
     </div>
   );

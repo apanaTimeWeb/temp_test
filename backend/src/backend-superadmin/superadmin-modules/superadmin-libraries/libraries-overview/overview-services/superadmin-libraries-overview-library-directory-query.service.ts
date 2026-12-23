@@ -52,14 +52,29 @@ export class LibraryDirectoryQueryService {
     return { success: true, message: 'Library plans retrieved', requestId, data, meta: buildPaginationMeta(result.total, page, limit) };
   }
 
-  /** Return only the owner fields consumed by the library panel after an audited read. */
+  /** Return audited organization contact & registration fields consumed by the library panel. */
   async organization(authorization: unknown, peerIp: unknown, requestId: string, id: string) {
     const operations = await this.operations(authorization, peerIp, requestId);
     if (!uuid(id)) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const row = await operations.readOrganization(id);
     if (!row) throw new NotFoundException('LIBRARY.RESOURCE.NOT_FOUND');
-    const { ownerName, contactEmail, contactPhone, taxRegistrationNumber } = row.organization;
-    const data = { id: row.id, revision: row.revision, owner: ownerName, email: contactEmail, phone: contactPhone, gstNumber: row.organization.countryCode === 'IN' ? taxRegistrationNumber : null };
+    const org = row.organization;
+    const data = {
+      id: row.id,
+      revision: row.revision,
+      owner: org.ownerName,
+      email: org.contactEmail,
+      phone: org.contactPhone,
+      gstNumber: org.taxRegistrationNumber ?? null,
+      legalBusinessName: org.legalBusinessName,
+      address: org.address,
+      state: org.state,
+      postalCode: org.postalCode,
+      countryCode: org.countryCode,
+      timezone: org.timezone,
+      taxRegistrationNumber: org.taxRegistrationNumber,
+      websiteUrl: org.websiteUrl,
+    };
     return { success: true, message: 'Library organization retrieved', requestId, data };
   }
 

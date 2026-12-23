@@ -42,10 +42,8 @@ describe('libraries_overview audit regressions', () => {
     expect(readMod('not-found.tsx')).toContain('min-h-11');
     expect(readMod('not-found.tsx')).toContain('text-text-secondary');
     const modals = [
-      'components/SuperadminLibrariesBranchManagerModal.tsx',
       'components/SuperadminLibrariesCreateAccountModal.tsx',
       'components/SuperadminLibrariesImpersonateModal.tsx',
-      'components/SuperadminLibrariesManagerModulesModal.tsx',
       'components/SuperadminLibrariesOverviewPanel.tsx',
     ];
     for (const m of modals) {

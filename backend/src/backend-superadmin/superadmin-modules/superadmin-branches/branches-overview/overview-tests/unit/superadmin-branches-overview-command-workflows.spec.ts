@@ -14,6 +14,7 @@ import { SuperadminBranchesOverviewCommandController } from '@/backend-superadmi
 import { SuperadminBranchesOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-controllers/superadmin-branches-overview-query.controller.js';
 import { BranchCloseRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-close-request.dto.js';
 import { BranchCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-create-request.dto.js';
+import { BranchUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-update-request.dto.js';
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { SuperadminBranchesOverviewRuntimeRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime.repository.js';
 import { SuperadminBranchesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-search.repository.js';
@@ -170,4 +171,45 @@ test('Phase 1: BranchCreateRequestSchema allows omitted/blank code and runtime a
   });
   assert.match(created.code, /^BR-PAT-[0-9A-F]{4}$/);
   assert.equal(created.code, insertedCode);
+});
+
+test('BranchUpdateRequestSchema normalizes cleared optional contact/address fields to null and SQL uses explicit presence flags', async () => {
+  const parsed = BranchUpdateRequestSchema.safeParse({
+    name: 'Central Branch',
+    phone: '   ',
+    email: '',
+    pinCode: '',
+    address: '',
+  });
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal(parsed.data.phone, null);
+    assert.equal(parsed.data.email, null);
+    assert.equal(parsed.data.pinCode, null);
+    assert.equal(parsed.data.address, null);
+  }
+  assert.equal(BranchUpdateRequestSchema.safeParse({ email: 'not-an-email' }).success, false);
+
+  const executed: Array<{ sql: string; params?: unknown[] }> = [];
+  const manager = {
+    query: async (sql: string, params?: unknown[]) => {
+      executed.push({ sql, params });
+      if (sql.includes('UPDATE public.branches')) {
+        return [{ id: '00000000-0000-4000-8000-000000000010', library_id: '00000000-0000-4000-8000-000000000001', code: 'BR-01', name: 'Central Branch', city: 'Jaipur', address: '', capacity: 200, shifts_count: 1, email: null, phone: null, status: 'active', allowed_modules: { seats: true }, revision: 2 }];
+      }
+      if (sql.includes('FROM public.users')) return [{ id: '11111111-1111-4111-8111-111111111111' }];
+      return [];
+    },
+  };
+  const ds = { isInitialized: true, transaction: async <T>(fn: (m: typeof manager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+  await new SuperadminBranchesOverviewRuntimeRepository(ds).updateBranch(
+    '11111111-1111-4111-8111-111111111111',
+    '00000000-0000-4000-8000-000000000010',
+    { name: 'Central Branch', phone: null, email: null },
+  );
+  const updateQ = executed.find((e) => e.sql.includes('UPDATE public.branches'));
+  assert.ok(updateQ);
+  assert.deepEqual(updateQ.params?.slice(13, 17), [false, false, true, true]);
+  assert.equal(updateQ.params?.[10], null);
+  assert.equal(updateQ.params?.[11], null);
 });

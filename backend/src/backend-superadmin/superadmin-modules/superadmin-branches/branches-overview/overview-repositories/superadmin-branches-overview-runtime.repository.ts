@@ -17,7 +17,6 @@ import {
 import {
   execCloseBranch,
   execCreateBranch,
-  execTransferManager,
   execUpdateBranch,
   execUpdateBranchStatus,
   type BranchCreatePayload,
@@ -27,7 +26,6 @@ import {
 import type { BranchCloseWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
 import type { BranchCreateWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import type { BranchDirectoryReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
-import type { ManagerTransferWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
 import type {
   BranchAuditLogRecord,
   BranchOperatingStatus,
@@ -39,8 +37,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
   implements
     BranchDirectoryReadPort,
     BranchCreateWritePort,
-    BranchCloseWritePort,
-    ManagerTransferWritePort
+    BranchCloseWritePort
 {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
@@ -178,11 +175,6 @@ export class SuperadminBranchesOverviewRuntimeRepository
   async closeBranch(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {
     const p = payload as { branchId: string; closureNotes: string };
     return execCloseBranch(this.assertReady(), actorId, p.branchId, p.closureNotes);
-  }
-
-  async transferManager(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {
-    const p = payload as { branchId: string; newManagerName: string; newManagerEmail: string; newManagerPhone?: string; reason?: string };
-    return execTransferManager(this.assertReady(), actorId, p);
   }
 
   async updateBranch(actorId: string, branchId: string, payload: BranchUpdatePayload): Promise<BranchOverviewDomainRecord> {

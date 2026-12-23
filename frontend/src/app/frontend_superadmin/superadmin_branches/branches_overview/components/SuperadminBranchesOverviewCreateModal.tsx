@@ -47,8 +47,7 @@ export default function SuperadminBranchesOverviewCreateModal({
     libraryId, libraryOptions, parentLib, isLimitReached, errorMsg,
     name, setName, city, state, setState, address, setAddress,
     pinCode, setPinCode, phone, setPhone, email, setEmail,
-    managerName, setManagerName, managerEmail, setManagerEmail, managerPhone, setManagerPhone,
-    capacity, setCapacity, workingHours, setWorkingHours, weeklyHolidays, setWeeklyHolidays,
+    workingHours, setWorkingHours, weeklyHolidays, setWeeklyHolidays,
     handleLibraryChange, handleCityChange, handleSubmit,
   } = useSuperadminBranchesCreateModalForm({ availableLibraries, existingCodes, onSubmit, onClose });
 
@@ -152,7 +151,7 @@ export default function SuperadminBranchesOverviewCreateModal({
             </div>
           </div>
 
-          {/* Extracted form fields for Location, Manager, Operations */}
+          {/* Extracted form fields for Location, Help Desk Contact, Schedule */}
           <SuperadminBranchesOverviewCreateModalFields
             city={city}
             onCityChange={handleCityChange}
@@ -166,14 +165,6 @@ export default function SuperadminBranchesOverviewCreateModal({
             setPhone={setPhone}
             email={email}
             setEmail={setEmail}
-            managerName={managerName}
-            setManagerName={setManagerName}
-            managerEmail={managerEmail}
-            setManagerEmail={setManagerEmail}
-            managerPhone={managerPhone}
-            setManagerPhone={setManagerPhone}
-            capacity={capacity}
-            setCapacity={setCapacity}
             workingHours={workingHours}
             setWorkingHours={setWorkingHours}
             weeklyHolidays={weeklyHolidays}

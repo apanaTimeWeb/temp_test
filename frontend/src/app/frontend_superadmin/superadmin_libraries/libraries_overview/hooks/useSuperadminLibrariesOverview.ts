@@ -7,8 +7,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import {
-  fetchLibrariesDirectory, createLibraryDirectoryEntry, createLibraryAdminAccount,
-  startLibraryImpersonation, updateLibraryDirectoryEntry, updateLibraryStatus,
+  fetchLibrariesDirectory, fetchLibraryPlans, createLibraryDirectoryEntry, createLibraryAdminAccount,
+  startLibraryImpersonation, updateLibraryStatus,
   updateLibrarySettings, deleteLibraryDirectoryEntry,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api';
 import {
@@ -17,7 +17,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.query_keys';
 import { extractLibrariesOverviewArray } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewEnvelope';
 import {
-  buildCreateLibraryPayload, buildReplaceLibraryPayload, normalizeDirectoryRow, readLibraryRevision,
+  buildCreateLibraryPayload, buildLibrarySettingsPayload, normalizeDirectoryRow, readLibraryRevision,
   type CreateLibraryInput,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewMappers';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
@@ -53,6 +53,17 @@ export function useSuperadminLibrariesOverview() {
   const listQuery = useQuery({
     queryKey: SUPERADMIN_LIBRARIES_OVERVIEW_QUERY_KEYS.scopedList(scope, listFilters),
     queryFn: async () => {
+      try {
+        const enriched = await fetchLibraryPlans();
+        if (enriched.success) {
+          const rows = extractLibrariesOverviewArray(enriched);
+          if (rows.length > 0) {
+            return rows.map((row) => normalizeDirectoryRow((row ?? {}) as Record<string, unknown>));
+          }
+        }
+      } catch {
+        // Fallback to redacted directory list if plan projection permission is absent.
+      }
       const res = await fetchLibrariesDirectory(listFilters);
       if (!res.success) throw new Error('Failed to load libraries');
       return extractLibrariesOverviewArray(res).map((row) => normalizeDirectoryRow((row ?? {}) as Record<string, unknown>));
@@ -79,19 +90,9 @@ export function useSuperadminLibrariesOverview() {
     const library = libraries.find((c) => c.id === id);
     if (!library) throw new Error('Library not found.');
     const revision = readLibraryRevision(library) ?? 0;
-    const isSettings = updates.adminPanelEnabled !== undefined || updates.managerModules !== undefined;
-    const slot = `${isSettings ? 'settings' : 'replace'}:${id}:${revision}`;
-    const res = isSettings
-      ? await updateLibrarySettings(
-          id,
-          {
-            ...(updates.adminPanelEnabled !== undefined ? { adminPanelEnabled: Boolean(updates.adminPanelEnabled) } : {}),
-            ...(updates.managerModules !== undefined ? { managerModules: updates.managerModules } : {}),
-          },
-          getIntentKey(slot),
-          revision,
-        )
-      : await updateLibraryDirectoryEntry(id, buildReplaceLibraryPayload(library, updates), getIntentKey(slot), revision);
+    const payload = buildLibrarySettingsPayload(updates);
+    const slot = `settings:${id}:${revision}:${JSON.stringify(payload)}`;
+    const res = await updateLibrarySettings(id, payload, getIntentKey(slot), revision);
     if (!res.success) throw new LibrariesOverviewRequestError('Failed to update library', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     await refetch();

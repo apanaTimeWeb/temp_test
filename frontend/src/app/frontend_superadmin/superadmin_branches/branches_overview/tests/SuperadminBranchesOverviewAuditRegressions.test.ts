@@ -47,6 +47,13 @@ describe('branches_overview audit regressions', () => {
       { id: 'lib-1', name: 'Main', plan: 'STARTER', maxBranchesAllowed: 5, currentBranchCount: 2 },
     ]);
     expect(buildBranchUpdatePayload({ name: '  North  ', capacity: 120 })).toEqual({ name: 'North', capacity: 120 });
+    expect(buildBranchUpdatePayload({ name: 'North', phone: '  ', email: '', address: '', pinCode: '   ' })).toEqual({
+      name: 'North',
+      address: null,
+      pinCode: null,
+      phone: null,
+      email: null,
+    });
   });
 
   it('uses session-scoped query keys, server-confirmed mutations, z-30 overlays, and section boundaries', () => {
@@ -64,18 +71,14 @@ describe('branches_overview audit regressions', () => {
     const mutationsSrc = read('hooks/useSuperadminBranchesOverviewMutations.ts');
     const pageSrc = read('components/SuperadminBranchesOverviewPageClient.tsx');
     const editSrc = read('components/SuperadminBranchesOverviewEditModal.tsx');
-    const transferSrc = read('components/SuperadminBranchesOverviewTransferManagerModal.tsx');
     const suspendSrc = read('components/SuperadminBranchesOverviewSuspendModal.tsx');
     expect(mutationsSrc).toContain('intentKeysRef');
     expect(mutationsSrc).not.toContain('const previousBranches = branches;');
     expect(pageSrc).toContain('SuperadminBranchesOverviewSectionBoundary');
     expect(pageSrc).not.toContain('z-40');
     expect(editSrc).not.toContain('z-40');
-    expect(transferSrc).not.toContain('z-40');
     expect(suspendSrc).not.toContain('z-40');
     expect(suspendSrc).toContain('htmlFor="suspend-branch-reason"');
-    expect(transferSrc).toContain('aria-label="Close transfer manager dialog"');
-    expect(transferSrc).toContain('zodResolver');
     expect(read('components/SuperadminBranchesOverviewHeader.tsx')).toContain("useTranslations('SUPERADMIN_BRANCHES.OVERVIEW')");
     expect(read('components/SuperadminBranchesOverviewHeader.tsx')).toContain("aria-label={t('EXPORT_CSV_LABEL')}");
     expect(read('components/SuperadminBranchesOverviewKpiCards.tsx')).toContain("useTranslations('SUPERADMIN_BRANCHES.OVERVIEW')");

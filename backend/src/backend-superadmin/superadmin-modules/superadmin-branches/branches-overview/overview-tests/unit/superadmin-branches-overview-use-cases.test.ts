@@ -16,7 +16,6 @@ import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-supera
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
 import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import { SuperadminBranchesOverviewBranchCloseService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
-import { SuperadminBranchesOverviewManagerTransferService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
 import { buildBranchesOverviewKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-read-model.domain.js';
 import { BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/harness/branches-overview.seed.js';
 import { SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/fixtures/superadmin-branches-overview-mock-scenarios.js';
@@ -81,22 +80,21 @@ test('branch closure rejects unpaid dues or unreturned books before calling writ
   });
   await assert.rejects(createService.execute(actor, '11111111-1111-4111-8111-111111111111', { name: 'ab' }), /validation/i);
 
-  const transferService = new SuperadminBranchesOverviewManagerTransferService(auth, {
-    async transferManager() {
-      return BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS[0];
-    },
+  const created = await createService.execute(actor, '11111111-1111-4111-8111-111111111111', {
+    name: 'North Reading Hub',
+    libraryId: BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS[0].libraryId,
+    city: 'Patna',
+    address: 'Boring Road, Patna',
+    phone: '+91 9876543210',
+    email: 'help@north.example',
+    openingDate: '2026-12-23',
+    workingHours: '06:00 AM - 10:00 PM',
   });
-  const transferred = await transferService.execute(actor, '11111111-1111-4111-8111-111111111111', {
-    branchId: BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS[0].id,
-    newManagerName: 'Ananya Rao',
-    newManagerEmail: 'ananya@libraryos.example',
-    newManagerPhone: '+91 9876543219',
-    reason: 'Regional rotation approved by superadmin',
-  });
-  assert.equal(transferred.success, true);
+  assert.equal(created.success, true);
+  assert.equal(created.statusCode, 201);
 });
 
-test('runtime repository fails closed when uninitialized and throws BranchNotFoundException on 0-row close/transfer', async () => {
+test('runtime repository fails closed when uninitialized and throws BranchNotFoundException on 0-row close', async () => {
   const uninitRepo = new SuperadminBranchesOverviewRuntimeRepository({ isInitialized: false } as DataSource);
   await assert.rejects(() => uninitRepo.listBranches({}), SuperadminBranchesOverviewException);
 
@@ -109,16 +107,6 @@ test('runtime repository fails closed when uninitialized and throws BranchNotFou
   assert.equal('onModuleInit' in repo, false);
   await assert.rejects(
     () => repo.closeBranch('a1', 'k1', { branchId: '00000000-0000-4000-8000-000000000001', closureNotes: 'test' }),
-    BranchNotFoundException,
-  );
-  await assert.rejects(
-    () =>
-      repo.transferManager('a1', 'k2', {
-        branchId: '00000000-0000-4000-8000-000000000001',
-        newManagerName: 'A',
-        newManagerEmail: 'a@b.com',
-        newManagerPhone: '+919876543210',
-      }),
     BranchNotFoundException,
   );
 });

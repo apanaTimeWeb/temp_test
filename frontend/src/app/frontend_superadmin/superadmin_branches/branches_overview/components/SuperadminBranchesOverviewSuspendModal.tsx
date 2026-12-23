@@ -7,7 +7,10 @@ import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmi
 interface SuperadminBranchesOverviewSuspendModalProps {
   branch: SuperadminBranchRecord;
   onClose: () => void;
-  onConfirm: (branchId: string, reason: string) => void;
+  onConfirm: (
+    branchId: string,
+    reason: string,
+  ) => Promise<{ success: boolean; error?: string }> | { success: boolean; error?: string } | void;
 }
 
 export default function SuperadminBranchesOverviewSuspendModal({
@@ -17,15 +20,29 @@ export default function SuperadminBranchesOverviewSuspendModal({
 }: SuperadminBranchesOverviewSuspendModalProps) {
   const [reason, setReason] = useState('Compliance review pending');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!reason.trim()) {
       setError('Please provide a reason for suspension.');
       return;
     }
-    onConfirm(branch.id, reason.trim());
-    onClose();
+    setError('');
+    setIsSubmitting(true);
+    try {
+      const result = await onConfirm(branch.id, reason.trim());
+      if (result && !result.success) {
+        setError(result.error || 'Failed to suspend branch. Please try again.');
+        return;
+      }
+      onClose();
+    } catch {
+      setError('Failed to suspend branch. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -93,9 +110,10 @@ export default function SuperadminBranchesOverviewSuspendModal({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer"
+              disabled={isSubmitting}
+              className="px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Confirm Suspension
+              {isSubmitting ? 'Suspending...' : 'Confirm Suspension'}
             </button>
           </div>
         </form>

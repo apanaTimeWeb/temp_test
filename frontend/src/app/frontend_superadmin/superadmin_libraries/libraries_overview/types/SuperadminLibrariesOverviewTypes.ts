@@ -35,6 +35,9 @@ export interface SuperadminBranchRecord {
 
 export interface SuperadminLibrariesLibrary {
   id: string;
+  code?: string;
+  city?: string;
+  revision?: number;
   name: string;
   location: string;
   branches: number;
@@ -45,6 +48,13 @@ export interface SuperadminLibrariesLibrary {
   email: string;
   phone: string;
   gstNumber: string;
+  legalBusinessName?: string | null;
+  address?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  countryCode?: string | null;
+  timezone?: string | null;
+  websiteUrl?: string | null;
   revenue: number;
   joinedAt: string;
   nextRenewal: string;

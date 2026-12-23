@@ -15,7 +15,6 @@ import { SuperadminBranchesOverviewQueryController } from '@/backend-superadmin/
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import { SuperadminBranchesOverviewBranchCloseService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
-import { SuperadminBranchesOverviewManagerTransferService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
 import { SuperadminBranchesOverviewBranchUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-update.service.js';
 import { SuperadminBranchesOverviewBranchStatusService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-status.service.js';
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
@@ -52,12 +51,6 @@ import { SuperadminBranchesOverviewLibraryLookupQueryService } from '@/backend-s
       inject: [SuperadminBranchesOverviewAuthorizationService, SuperadminBranchesOverviewRuntimeRepository],
       useFactory: (auth: SuperadminBranchesOverviewAuthorizationService, repo: SuperadminBranchesOverviewRuntimeRepository) =>
         new SuperadminBranchesOverviewBranchCloseService(auth, repo),
-    },
-    {
-      provide: SuperadminBranchesOverviewManagerTransferService,
-      inject: [SuperadminBranchesOverviewAuthorizationService, SuperadminBranchesOverviewRuntimeRepository],
-      useFactory: (auth: SuperadminBranchesOverviewAuthorizationService, repo: SuperadminBranchesOverviewRuntimeRepository) =>
-        new SuperadminBranchesOverviewManagerTransferService(auth, repo),
     },
     {
       provide: SuperadminBranchesOverviewBranchUpdateService,

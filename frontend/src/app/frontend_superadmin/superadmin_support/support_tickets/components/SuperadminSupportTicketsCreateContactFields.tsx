@@ -74,10 +74,10 @@ export default function SuperadminSupportTicketsCreateContactFields({
           <span>Phone / WhatsApp</span>
         </label>
         <input
-          maxLength={15}
+          maxLength={24}
           type="tel"
           inputMode="tel"
-          pattern="^[0-9+\-\s()]{7,15}$"
+          pattern="^[0-9+\-\s()]{7,24}$"
           placeholder="+91 98765 43210"
           value={phone}
           onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}

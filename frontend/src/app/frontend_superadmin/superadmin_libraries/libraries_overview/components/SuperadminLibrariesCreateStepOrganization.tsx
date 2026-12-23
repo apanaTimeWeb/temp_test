@@ -104,7 +104,7 @@ export default function SuperadminLibrariesCreateStepOrganization({
           </label>
           <input
             id="create-lib-phone"
-            maxLength={15}
+            maxLength={32}
             type="tel"
             inputMode="tel"
             placeholder="+91 98765 43210"

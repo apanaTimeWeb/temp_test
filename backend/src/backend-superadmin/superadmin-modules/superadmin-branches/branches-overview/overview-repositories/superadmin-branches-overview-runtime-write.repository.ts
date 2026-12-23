@@ -12,12 +12,13 @@ import type { BranchOperatingStatus, BranchOverviewDomainRecord } from '@/backen
 
 export interface BranchCreatePayload {
   name: string; code?: string; libraryId: string; city: string; state?: string; address: string;
-  capacity: number; shifts: number; managerName: string; managerPhone: string; managerEmail: string;
+  phone?: string; email?: string; capacity?: number | null; shifts?: number;
+  managerName?: string; managerPhone?: string; managerEmail?: string;
   openingDate: string; workingHours: string; weeklyHolidays?: string; status: BranchOperatingStatus; allowedModules: readonly string[];
 }
 export interface BranchUpdatePayload {
-  name?: string; city?: string; state?: string; address?: string; pinCode?: string; postalCode?: string;
-  phone?: string; email?: string; capacity?: number; shifts?: number; workingHours?: string;
+  name?: string; city?: string; state?: string; address?: string | null; pinCode?: string | null; postalCode?: string | null;
+  phone?: string | null; email?: string | null; capacity?: number; shifts?: number; workingHours?: string;
   weeklyHolidays?: string; allowedModules?: Record<string, boolean> | string[];
 }
 
@@ -41,21 +42,25 @@ export async function execCreateBranch(ds: DataSource, actorId: string, p: Branc
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
       const resolvedCode = explicitCode ?? (await generateUniqueBranchCode(runner, p.city));
+      const resolvedPhone = (p.phone ?? p.managerPhone ?? '').trim() || null;
+      const resolvedEmail = (p.email ?? p.managerEmail ?? '').trim() || null;
+      const resolvedCapacity = typeof p.capacity === 'number' && Number.isFinite(p.capacity) ? p.capacity : null;
       const rows = unwrapRows(
         await runner.query(
           `INSERT INTO public.branches
             (id, library_id, code, name, city, state, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
            VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15::jsonb, $16, 0)
            RETURNING ${BRANCH_RETURNING_COLS}`,
-          [id, p.libraryId, resolvedCode, p.name, p.city, p.state ?? null, p.address, p.managerPhone, p.managerEmail, p.openingDate, p.workingHours, p.weeklyHolidays ?? null, p.capacity, p.shifts, JSON.stringify(modulesObj), p.status ?? 'active'],
+          [id, p.libraryId, resolvedCode, p.name, p.city, p.state ?? null, p.address, resolvedPhone, resolvedEmail, p.openingDate, p.workingHours, p.weeklyHolidays ?? null, resolvedCapacity, p.shifts ?? 2, JSON.stringify(modulesObj), p.status ?? 'active'],
         ),
       );
       await persistBranchAuditAndOutbox(runner, {
         actorId, action: 'CREATE', branchId: id, libraryId: p.libraryId,
         eventType: SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_CREATED,
-        payload: { branchCode: resolvedCode, branchName: p.name, details: `Created branch "${p.name}" (${resolvedCode}) with capacity ${p.capacity}` },
+        payload: { branchCode: resolvedCode, branchName: p.name, details: `Created branch "${p.name}" (${resolvedCode}) under library plan quotas` },
       });
-      return { ...mapBranchRow(rows[0]), managerName: p.managerName };
+      const mapped = mapBranchRow(rows[0]);
+      return p.managerName ? { ...mapped, managerName: p.managerName } : mapped;
     });
   } catch (error: unknown) {
     throw mapBranchDbError(error, 'Failed to create branch in PostgreSQL.');
@@ -92,36 +97,6 @@ export async function execCloseBranch(ds: DataSource, actorId: string, branchId:
   }
 }
 
-export async function execTransferManager(
-  ds: DataSource,
-  actorId: string,
-  p: { branchId: string; newManagerName: string; newManagerEmail: string; newManagerPhone?: string; reason?: string },
-): Promise<BranchOverviewDomainRecord> {
-  try {
-    return await runWithOptionalTransaction(ds, async (runner) => {
-      const rows = unwrapRows(
-        await runner.query(
-          `UPDATE public.branches
-           SET email = $2, phone = COALESCE(NULLIF($3, ''), phone), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $1::uuid AND deleted_at IS NULL
-           RETURNING ${BRANCH_RETURNING_COLS}`,
-          [p.branchId, p.newManagerEmail, p.newManagerPhone ?? ''],
-        ),
-      );
-      if (rows.length === 0) throw new BranchNotFoundException(p.branchId);
-      const mapped = mapBranchRow(rows[0]);
-      await persistBranchAuditAndOutbox(runner, {
-        actorId, action: 'TRANSFER_MANAGER', branchId: mapped.id, libraryId: mapped.libraryId,
-        eventType: SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.MANAGER_TRANSFERRED,
-        payload: { branchCode: mapped.code, branchName: mapped.name, reason: p.reason ?? '', details: `Branch manager updated to "${p.newManagerName}" (${p.newManagerEmail})` },
-      });
-      return { ...mapped, managerName: p.newManagerName };
-    });
-  } catch (error: unknown) {
-    throw mapBranchDbError(error, 'Failed to transfer branch manager in PostgreSQL.');
-  }
-}
-
 export async function execUpdateBranch(ds: DataSource, actorId: string, branchId: string, p: BranchUpdatePayload): Promise<BranchOverviewDomainRecord> {
   let normalizedModules: Record<string, boolean> | null = null;
   if (Array.isArray(p.allowedModules)) {
@@ -131,19 +106,33 @@ export async function execUpdateBranch(ds: DataSource, actorId: string, branchId
     normalizedModules = p.allowedModules;
   }
   const modulesJson = normalizedModules !== null ? JSON.stringify(normalizedModules) : null;
+  const hasAddress = Object.hasOwn(p, 'address') && p.address !== undefined;
+  const hasPostalCode = (Object.hasOwn(p, 'postalCode') && p.postalCode !== undefined) || (Object.hasOwn(p, 'pinCode') && p.pinCode !== undefined);
+  const hasPhone = Object.hasOwn(p, 'phone') && p.phone !== undefined;
+  const hasEmail = Object.hasOwn(p, 'email') && p.email !== undefined;
+  const postalVal = p.postalCode !== undefined ? p.postalCode : p.pinCode;
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
       const rows = unwrapRows(
         await runner.query(
           `UPDATE public.branches
-           SET name = COALESCE($2, name), city = COALESCE($3, city), state = COALESCE($4, state), address = COALESCE($5, address),
+           SET name = COALESCE($2, name), city = COALESCE($3, city), state = COALESCE($4, state),
+               address = CASE WHEN $14::boolean THEN $5 ELSE address END,
                capacity = COALESCE($6, capacity), working_hours = COALESCE($7, working_hours), weekly_holidays = COALESCE($8, weekly_holidays),
-               allowed_modules = COALESCE($9::jsonb, allowed_modules), postal_code = COALESCE($10, postal_code),
-               phone = COALESCE($11, phone), email = COALESCE($12, email), shifts_count = COALESCE($13, shifts_count),
+               allowed_modules = COALESCE($9::jsonb, allowed_modules),
+               postal_code = CASE WHEN $15::boolean THEN $10 ELSE postal_code END,
+               phone = CASE WHEN $16::boolean THEN $11 ELSE phone END,
+               email = CASE WHEN $17::boolean THEN $12 ELSE email END,
+               shifts_count = COALESCE($13, shifts_count),
                revision = revision + 1, updated_at = CURRENT_TIMESTAMP
            WHERE id = $1::uuid AND deleted_at IS NULL
            RETURNING ${BRANCH_RETURNING_COLS}`,
-          [branchId, p.name ?? null, p.city ?? null, p.state ?? null, p.address ?? null, p.capacity ?? null, p.workingHours ?? null, p.weeklyHolidays ?? null, modulesJson, p.postalCode ?? p.pinCode ?? null, p.phone ?? null, p.email ?? null, p.shifts ?? null],
+          [
+            branchId, p.name ?? null, p.city ?? null, p.state ?? null, p.address ?? null,
+            p.capacity ?? null, p.workingHours ?? null, p.weeklyHolidays ?? null, modulesJson,
+            postalVal ?? null, p.phone ?? null, p.email ?? null, p.shifts ?? null,
+            hasAddress, hasPostalCode, hasPhone, hasEmail,
+          ],
         ),
       );
       if (rows.length === 0) throw new BranchNotFoundException(branchId);

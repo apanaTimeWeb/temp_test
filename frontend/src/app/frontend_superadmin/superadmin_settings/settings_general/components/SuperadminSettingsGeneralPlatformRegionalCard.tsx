@@ -94,7 +94,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             Platform Support Hotline
           </label>
           <input
-            id="settings-support-phone" type="tel" maxLength={15} inputMode="tel"
+            id="settings-support-phone" type="tel" maxLength={24} inputMode="tel"
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="+91 98765 43210"
             {...register('generalConfig.supportPhone')}
@@ -172,7 +172,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
               <label htmlFor="settings-platform-logo-url" className="text-xs font-medium text-text-secondary">
                 Logo Asset URL / SVG Path
               </label>
-              <input maxLength={30}
+              <input maxLength={2048}
                 id="settings-platform-logo-url"
                 type="text"
                 className="mt-1 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
@@ -185,7 +185,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
               <label htmlFor="settings-favicon-url" className="text-xs font-medium text-text-secondary">
                 Favicon Asset URL
               </label>
-              <input maxLength={30}
+              <input maxLength={2048}
                 id="settings-favicon-url"
                 type="text"
                 className="mt-1 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"

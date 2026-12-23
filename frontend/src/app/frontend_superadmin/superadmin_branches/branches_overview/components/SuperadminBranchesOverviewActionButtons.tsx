@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Render single-line horizontal action buttons for each branch row.
-import { Eye, Edit2, ShieldAlert, CheckCircle2, XCircle, RotateCcw, UserCheck, Clock, BarChart2, Copy } from 'lucide-react';
+import { Eye, Edit2, ShieldAlert, CheckCircle2, XCircle, RotateCcw, Clock, BarChart2, Copy } from 'lucide-react';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewActionButtonsProps {
@@ -11,7 +11,6 @@ interface SuperadminBranchesOverviewActionButtonsProps {
   onSuspend: (b: SuperadminBranchRecord) => void;
   onCloseSafety: (b: SuperadminBranchRecord) => void;
   onRestore: (id: string) => void;
-  onTransferManager: (b: SuperadminBranchRecord) => void;
   onViewActivity: (b: SuperadminBranchRecord) => void;
   onViewReports: (b: SuperadminBranchRecord) => void;
   onDuplicate?: (b: SuperadminBranchRecord) => void;
@@ -25,7 +24,6 @@ export default function SuperadminBranchesOverviewActionButtons({
   onSuspend,
   onCloseSafety,
   onRestore,
-  onTransferManager,
   onViewActivity,
   onViewReports,
   onDuplicate,
@@ -34,7 +32,7 @@ export default function SuperadminBranchesOverviewActionButtons({
   const isActive = branch.status === 'active';
 
   return (
-    <div className="grid grid-cols-5 gap-1.5 w-[180px]">
+    <div className="grid grid-cols-4 gap-1.5 w-[144px]">
       {/* 1. View Full Profile */}
       <button
         type="button"
@@ -104,19 +102,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         </button>
       )}
 
-      {/* 6. Reassign Branch Manager */}
-      {!isClosed && (
-        <button
-          type="button"
-          onClick={() => onTransferManager(branch)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
-          title="Transfer Manager Assignment"
-        >
-          <UserCheck size={14} />
-        </button>
-      )}
-
-      {/* 7. Branch Activity Logs */}
+      {/* 6. Branch Activity Logs */}
       <button
         type="button"
         onClick={() => onViewActivity(branch)}

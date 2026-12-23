@@ -203,7 +203,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
               Optional Test Transmission Override
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input maxLength={100}
+              <input maxLength={254}
                 type="email"
                 {...register('testRecipient.email')}
                 placeholder="Test email (e.g. admin@test.com)"
@@ -211,7 +211,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
               />
               <input
                 type="tel"
-                maxLength={15}
+                maxLength={24}
                 inputMode="tel"
                 {...register('testRecipient.phone')}
                 placeholder="Test phone (+919800000000)"

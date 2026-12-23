@@ -17,7 +17,10 @@ import {
 interface SuperadminRolePermissionEditorModalProps {
   role: RoleDefinition;
   onClose: () => void;
-  onSave: (roleId: string, updated: ModulePermissionMatrix) => void;
+  onSave: (
+    roleId: string,
+    updated: ModulePermissionMatrix,
+  ) => Promise<{ success: boolean; error?: string } | void> | { success: boolean; error?: string } | void;
 }
 
 export default function SuperadminRolePermissionEditorModal({
@@ -26,6 +29,8 @@ export default function SuperadminRolePermissionEditorModal({
   onSave,
 }: SuperadminRolePermissionEditorModalProps) {
   const [matrix, setMatrix] = useState<ModulePermissionMatrix>(() => JSON.parse(JSON.stringify(role.permissions)));
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const toggleCell = (m: SystemModuleKey, a: ActionPermissionKey) => {
     setMatrix((prev) => ({
@@ -58,9 +63,22 @@ export default function SuperadminRolePermissionEditorModal({
     setMatrix(next);
   };
 
-  const handleSave = () => {
-    onSave(role.id, matrix);
-    onClose();
+  const handleSave = async () => {
+    if (isSaving) return;
+    setSaveError('');
+    setIsSaving(true);
+    try {
+      const result = await onSave(role.id, matrix);
+      if (result && !result.success) {
+        setSaveError(result.error || 'Failed to save permissions matrix. Please try again.');
+        return;
+      }
+      onClose();
+    } catch {
+      setSaveError('Failed to save permissions matrix. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -113,6 +131,12 @@ export default function SuperadminRolePermissionEditorModal({
             </button>
           </div>
         </div>
+
+        {saveError && (
+          <div className="mt-3 rounded-xl border border-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger-text" role="alert">
+            {saveError}
+          </div>
+        )}
 
         {/* Matrix Scrollable Body */}
         <div className="overflow-auto my-4 flex-1 border border-border rounded-xl bg-page">
@@ -191,11 +215,12 @@ export default function SuperadminRolePermissionEditorModal({
             </button>
             <button
               type="button"
-              onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-card cursor-pointer"
+              disabled={isSaving}
+              onClick={() => void handleSave()}
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-card cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Save size={14} />
-              <span>Save Permissions Matrix</span>
+              <span>{isSaving ? 'Saving...' : 'Save Permissions Matrix'}</span>
             </button>
           </div>
         </div>

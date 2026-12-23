@@ -1,10 +1,11 @@
 'use client';
-// RESPONSIBILITY: Render form fields for editing branch location, contact, manager, and software module entitlements.
-import { MapPin, Armchair, ShieldCheck } from 'lucide-react';
+// RESPONSIBILITY: Render form fields for editing branch location, help desk contact, schedule, and Plan/Feature Overrides governance link.
+import { useMemo } from 'react';
+import Link from 'next/link';
+import { MapPin, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import SuperadminBranchesOverviewScheduleFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewScheduleFields';
-import { useMemo } from 'react';
 
 interface SuperadminBranchesOverviewEditModalFieldsProps {
   city: string;
@@ -19,20 +20,10 @@ interface SuperadminBranchesOverviewEditModalFieldsProps {
   setPhone: (val: string) => void;
   email: string;
   setEmail: (val: string) => void;
-  managerName: string;
-  setManagerName: (val: string) => void;
-  managerEmail: string;
-  setManagerEmail: (val: string) => void;
-  managerPhone: string;
-  setManagerPhone: (val: string) => void;
-  capacity: number;
-  setCapacity: (val: number) => void;
   workingHours: string;
   setWorkingHours: (val: string) => void;
   weeklyHolidays: string;
   setWeeklyHolidays: (val: string) => void;
-  modules: Record<string, boolean>;
-  onToggleModule: (key: string) => void;
 }
 
 export default function SuperadminBranchesOverviewEditModalFields({
@@ -48,45 +39,38 @@ export default function SuperadminBranchesOverviewEditModalFields({
   setPhone,
   email,
   setEmail,
-  managerName,
-  setManagerName,
-  managerEmail,
-  setManagerEmail,
-  managerPhone,
-  setManagerPhone,
-  capacity,
-  setCapacity,
   workingHours,
   setWorkingHours,
   weeklyHolidays,
   setWeeklyHolidays,
-  modules,
-  onToggleModule,
 }: SuperadminBranchesOverviewEditModalFieldsProps) {
-  // Transform Indian states to ComboboxOption for SearchableCombobox (37 states/UTs > 20, Rule 20 requires SearchableCombobox)
-  const stateOptions = useMemo<ComboboxOption[]>(() =>
-    SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.map((s) => ({
-      value: s,
-      label: s,
-    })), []);
+  // 37 states/UTs > 20 -> Rule 20 requires SearchableCombobox
+  const stateOptions = useMemo<ComboboxOption[]>(
+    () => SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS.map((s) => ({ value: s, label: s })),
+    [],
+  );
 
   return (
     <>
-      {/* Location & Contact */}
+      {/* Location & Help Desk Contact */}
       <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
         <p className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-          <MapPin size={13} /> Location & Address Details
+          <MapPin size={18} strokeWidth={2} />
+          <span>Location &amp; Address Details</span>
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">City *</label>
+            <label htmlFor="superadmin-branch-edit-city" className="block text-xs font-semibold text-text-secondary mb-1">
+              City *
+            </label>
             <input
-              maxLength={100}
+              id="superadmin-branch-edit-city"
+              maxLength={80}
               type="text"
               required
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -102,151 +86,94 @@ export default function SuperadminBranchesOverviewEditModalFields({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">PIN Code</label>
+            <label htmlFor="superadmin-branch-edit-pincode" className="block text-xs font-semibold text-text-secondary mb-1">
+              PIN Code
+            </label>
             <input
+              id="superadmin-branch-edit-pincode"
               maxLength={6}
               type="text"
               inputMode="numeric"
               pattern="^[0-9]{6}$"
               value={pinCode}
               onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus outline-none"
             />
           </div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-text-secondary mb-1">Premises Address</label>
+          <label htmlFor="superadmin-branch-edit-address" className="block text-xs font-semibold text-text-secondary mb-1">
+            Premises Address
+          </label>
           <input
-            maxLength={250}
+            id="superadmin-branch-edit-address"
+            maxLength={300}
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus outline-none"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Phone</label>
+            <label htmlFor="superadmin-branch-edit-phone" className="block text-xs font-semibold text-text-secondary mb-1">
+              Branch Help Desk Phone
+            </label>
             <input
-              maxLength={15}
+              id="superadmin-branch-edit-phone"
+              maxLength={24}
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\s()-]{7,15}$"
+              pattern="^[0-9+\s()-]{7,24}$"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Email</label>
+            <label htmlFor="superadmin-branch-edit-email" className="block text-xs font-semibold text-text-secondary mb-1">
+              Branch Help Desk Email
+            </label>
             <input
+              id="superadmin-branch-edit-email"
               maxLength={254}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus outline-none"
             />
           </div>
         </div>
       </div>
 
-      {/* Assigned Manager */}
-      <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-bold text-info-text">Branch Manager Assignment</p>
-          <span className="text-xs text-text-secondary">Scoped operational desk credentials</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Name *</label>
-            <input
-              maxLength={100}
-              type="text"
-              required
-              value={managerName}
-              onChange={(e) => setManagerName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Email</label>
-            <input
-              maxLength={254}
-              type="email"
-              value={managerEmail}
-              onChange={(e) => setManagerEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Mobile</label>
-            <input
-              maxLength={15}
-              type="tel"
-              inputMode="tel"
-              pattern="^[0-9+\s()-]{7,15}$"
-              value={managerPhone}
-              onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
-            />
-          </div>
-        </div>
-      </div>
+      {/* Operational Schedule */}
+      <SuperadminBranchesOverviewScheduleFields
+        idPrefix="edit"
+        workingHours={workingHours}
+        setWorkingHours={setWorkingHours}
+        weeklyHolidays={weeklyHolidays}
+        setWeeklyHolidays={setWeeklyHolidays}
+      />
 
-      {/* Operations & Schedule */}
-      <div className="space-y-3">
-        <div className="p-3 rounded-xl border border-border bg-card max-w-xs">
-          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
-            <Armchair size={13} className="text-warning-text" aria-hidden="true" />
-            <span>Seat Capacity</span>
-          </label>
-          <input
-            type="number"
-            min={10}
-            max={5000}
-            value={capacity}
-            onChange={(e) => setCapacity(Number(e.target.value))}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
-          />
+      {/* Single Source of Truth Governance Notice */}
+      <div
+        data-testid="superadmin_branches_overview-edit-governance-notice"
+        className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+      >
+        <div className="flex items-start gap-2 text-text-secondary">
+          <ShieldCheck size={18} strokeWidth={2} className="text-success-text shrink-0 mt-0.5" />
+          <p>
+            Seat &amp; locker limits are controlled by the Parent Library Plan, branch managers are managed in the Library Admin Portal, and per-branch module toggles live in Features Overview.
+          </p>
         </div>
-        <SuperadminBranchesOverviewScheduleFields
-          idPrefix="edit"
-          workingHours={workingHours}
-          setWorkingHours={setWorkingHours}
-          weeklyHolidays={weeklyHolidays}
-          setWeeklyHolidays={setWeeklyHolidays}
-        />
-      </div>
-
-      {/* Module Entitlements Control */}
-      <div className="p-3.5 rounded-xl border border-border bg-card space-y-2">
-        <p className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-          <ShieldCheck size={14} className="text-success-text" />
-          <span>Branch Operational Modules (SuperAdmin Entitlements)</span>
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-          {Object.entries(modules).map(([key, enabled]) => (
-            <button
-              type="button"
-              key={key}
-              onClick={() => onToggleModule(key)}
-              className={`p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer motion-safe:transition-all ${
-                enabled
-                  ? 'border-border bg-success-bg text-success-text'
-                  : 'border-border bg-surface text-text-secondary hover:border-border-focus'
-              }`}
-            >
-              <span className="capitalize font-medium">{key.replace('_', ' ')}</span>
-              <span
-                className={`text-xs font-bold px-1.5 py-0.5 rounded ${
-                  enabled ? 'bg-success-bg text-success-text' : 'bg-surface-hover text-text-secondary'
-                }`}
-              >
-                {enabled ? 'Active' : 'Disabled'}
-              </span>
-            </button>
-          ))}
-        </div>
+        <Link
+          href="/superadmin/superadmin_features/features_overview"
+          data-testid="superadmin_branches_overview-edit-features-link"
+          className="inline-flex items-center gap-1 font-bold text-primary-text hover:underline shrink-0"
+        >
+          <span>Manage Feature Overrides</span>
+          <ArrowUpRight size={14} strokeWidth={2} />
+        </Link>
       </div>
     </>
   );

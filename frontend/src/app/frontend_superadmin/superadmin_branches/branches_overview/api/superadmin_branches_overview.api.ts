@@ -32,9 +32,14 @@ export async function updateSuperadminBranchApi(
   payload: Partial<
     Pick<
       SuperadminBranchRecord,
-      'name' | 'city' | 'state' | 'address' | 'pinCode' | 'phone' | 'email' | 'capacity' | 'workingHours' | 'weeklyHolidays' | 'allowedModules'
+      'name' | 'city' | 'state' | 'capacity' | 'workingHours' | 'weeklyHolidays' | 'allowedModules'
     >
-  >,
+  > & {
+    address?: string | null;
+    pinCode?: string | null;
+    phone?: string | null;
+    email?: string | null;
+  },
   idempotencyKey = createIdempotencyKey(),
 ): Promise<ApiResponse<SuperadminBranchRecord>> {
   return apiFetch<SuperadminBranchRecord>(SUPERADMIN_BRANCHES_OVERVIEW_API.update(branchId), {
@@ -69,27 +74,6 @@ export async function updateSuperadminBranchStatusApi(
   return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.updateStatus(branchId), {
     method: 'PATCH',
     body: JSON.stringify({ status, reason: closureNotes }),
-    idempotencyKey,
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-  });
-}
-
-export async function transferSuperadminBranchManagerApi(
-  branchId: string,
-  managerName: string,
-  managerEmail: string,
-  idempotencyKey = createIdempotencyKey(),
-  extra?: { managerPhone?: string; reason?: string },
-): Promise<ApiResponse<SuperadminBranchAuditLog>> {
-  return apiFetch<SuperadminBranchAuditLog>(SUPERADMIN_BRANCHES_OVERVIEW_API.transferManager, {
-    method: 'POST',
-    body: JSON.stringify({
-      branchId,
-      newManagerName: managerName.trim(),
-      newManagerEmail: managerEmail.trim(),
-      ...(extra?.managerPhone?.trim() ? { newManagerPhone: extra.managerPhone.trim() } : {}),
-      reason: extra?.reason && extra.reason.trim().length >= 5 ? extra.reason.trim() : 'Manager reassigned by SuperAdmin',
-    }),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });

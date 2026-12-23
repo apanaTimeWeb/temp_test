@@ -17,5 +17,4 @@ export const SUPERADMIN_BRANCHES_OVERVIEW_API = {
   update: (id: string) => `/api/v1/superadmin/branches/${encodeURIComponent(id)}`,
   updateStatus: (id: string) => `/api/v1/superadmin/branches/${encodeURIComponent(id)}/status`,
   close: '/api/v1/superadmin/branches/close',
-  transferManager: '/api/v1/superadmin/branches/transfer-manager',
 } as const;

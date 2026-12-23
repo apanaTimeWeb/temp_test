@@ -1,9 +1,10 @@
 'use client';
-
+// RESPONSIBILITY: Live edit form for library profile metadata with read-only Plan link and DTO-matched maxLengths.
 import React from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import type { UseFormRegister, FieldErrors } from 'react-hook-form';
 import type { SuperadminLibrariesEditFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema';
-import { SUPERADMIN_LIBRARIES_PLAN_VALUES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/constants/SuperadminLibrariesOverviewConstants';
 import { useTranslations } from 'next-intl';
 
 interface SuperadminLibrariesOverviewPanelEditFormProps {
@@ -11,6 +12,7 @@ interface SuperadminLibrariesOverviewPanelEditFormProps {
   errors: FieldErrors<SuperadminLibrariesEditFormValues>;
   isSubmitting: boolean;
   saved: boolean;
+  planName: string;
   firstInputRef: React.RefObject<HTMLInputElement | null>;
   translateValidationMessage: (msg?: string) => string;
   onCancel: () => void;
@@ -27,6 +29,7 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
   errors,
   isSubmitting,
   saved,
+  planName,
   firstInputRef,
   translateValidationMessage,
   onCancel,
@@ -36,12 +39,14 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate data-testid="superadmin-superadmin-libraries-overview-panel-form-line-139">
+      <input type="hidden" {...register('plan')} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
           <label htmlFor="superadmin-libraries-name" className={LABEL_CLS}>
-            {t('COPY.LIBRARY_NAME')}
+            {t('COPY.LIBRARY_NAME')} *
           </label>
-          <input maxLength={120}
+          <input
+            maxLength={120}
             id="superadmin-libraries-name"
             className={INPUT_CLS}
             aria-invalid={Boolean(errors.name)}
@@ -64,7 +69,8 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           <label htmlFor="superadmin-libraries-owner" className={LABEL_CLS}>
             {t('COPY.OWNER_NAME')}
           </label>
-          <input maxLength={120}
+          <input
+            maxLength={120}
             id="superadmin-libraries-owner"
             className={INPUT_CLS}
             aria-invalid={Boolean(errors.owner)}
@@ -85,7 +91,8 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           <label htmlFor="superadmin-libraries-email" className={LABEL_CLS}>
             {t('COPY.EMAIL')}
           </label>
-          <input maxLength={254}
+          <input
+            maxLength={254}
             id="superadmin-libraries-email"
             type="email"
             autoComplete="email"
@@ -106,10 +113,13 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           <label htmlFor="superadmin-libraries-phone" className={LABEL_CLS}>
             {t('COPY.PHONE')}
           </label>
-          <input maxLength={15}
+          <input
+            maxLength={32}
             id="superadmin-libraries-phone"
             type="tel"
+            inputMode="tel"
             autoComplete="tel"
+            placeholder="+91 98765 43210"
             className={INPUT_CLS}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? 'superadmin-libraries-phone-error' : undefined}
@@ -124,32 +134,35 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
         </div>
       </div>
 
-      <div>
-        <label htmlFor="superadmin-libraries-gst" className={LABEL_CLS}>
-          {t('COPY.GST_NUMBER_SAMPLE_IDENTIFIER')}
-        </label>
-        <input maxLength={30}
-          id="superadmin-libraries-gst"
-          className={INPUT_CLS}
-          aria-invalid={Boolean(errors.gstNumber)}
-          aria-describedby={errors.gstNumber ? 'superadmin-libraries-gst-error' : undefined}
-          {...register('gstNumber')}
-          data-testid="superadmin-libraries-libraries-superadmin-libraries-gst-7"
-        />
-        {errors.gstNumber?.message && (
-          <p id="superadmin-libraries-gst-error" className={ERR_CLS} role="alert">
-            {translateValidationMessage(errors.gstNumber.message)}
-          </p>
-        )}
-      </div>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label htmlFor="superadmin-libraries-location" className={LABEL_CLS}>
-            {t('COPY.LOCATION')}
+          <label htmlFor="superadmin-libraries-gst" className={LABEL_CLS}>
+            GST / Tax Reg. No.
           </label>
-          <input maxLength={30}
+          <input
+            maxLength={32}
+            id="superadmin-libraries-gst"
+            className={`${INPUT_CLS} font-mono uppercase`}
+            aria-invalid={Boolean(errors.gstNumber)}
+            aria-describedby={errors.gstNumber ? 'superadmin-libraries-gst-error' : undefined}
+            {...register('gstNumber')}
+            data-testid="superadmin-libraries-libraries-superadmin-libraries-gst-7"
+          />
+          {errors.gstNumber?.message && (
+            <p id="superadmin-libraries-gst-error" className={ERR_CLS} role="alert">
+              {translateValidationMessage(errors.gstNumber.message)}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="superadmin-libraries-location" className={LABEL_CLS}>
+            {t('COPY.LOCATION')} (City) *
+          </label>
+          <input
+            maxLength={120}
             id="superadmin-libraries-location"
+            placeholder="e.g. Patna"
             className={INPUT_CLS}
             aria-invalid={Boolean(errors.location)}
             aria-describedby={errors.location ? 'superadmin-libraries-location-error' : undefined}
@@ -162,25 +175,22 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
             </p>
           )}
         </div>
+      </div>
 
+      <div className="rounded-xl border border-border bg-surface p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
-          <label htmlFor="superadmin-libraries-plan" className={LABEL_CLS}>
-            {t('COPY.SAAS_PLAN')}
-          </label>
-          <select
-            id="superadmin-libraries-plan"
-            className={`${INPUT_CLS} cursor-pointer`}
-            aria-invalid={Boolean(errors.plan)}
-            {...register('plan')}
-            data-testid="superadmin-libraries-libraries-superadmin-libraries-plan-9"
-          >
-            {SUPERADMIN_LIBRARIES_PLAN_VALUES.map((plan) => (
-              <option key={plan} value={plan} className="bg-card text-text-primary">
-                {plan}
-              </option>
-            ))}
-          </select>
+          <span className="block text-text-secondary font-semibold">{t('COPY.SAAS_PLAN')}</span>
+          <span className="font-bold text-text-primary">{planName}</span>
+          <span className="text-text-secondary ms-2">(Managed via Subscriptions)</span>
         </div>
+        <Link
+          href="/superadmin/superadmin_subscriptions/subscriptions_overview"
+          data-testid="superadmin_libraries_overview-edit-change-plan-link"
+          className="inline-flex items-center gap-1 font-bold text-primary-text hover:underline"
+        >
+          <span>Change Plan</span>
+          <ArrowUpRight size={14} strokeWidth={2} />
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
@@ -198,7 +208,7 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           disabled={isSubmitting}
           data-testid="superadmin-libraries-libraries-applying-preview-11"
         >
-          {isSubmitting ? t('COPY.APPLYING_PREVIEW') : saved ? t('COPY.UPDATE_PREVIEW') : t('COPY.SAVE_PREVIEW')}
+          {isSubmitting ? 'Saving...' : saved ? 'Update Settings' : 'Save Changes'}
         </button>
       </div>
     </form>

@@ -14,7 +14,6 @@ interface SuperadminBranchesOverviewSemanticTableProps {
   onSuspend: (b: SuperadminBranchRecord) => void;
   onCloseSafety: (b: SuperadminBranchRecord) => void;
   onRestore: (id: string) => void;
-  onTransferManager: (b: SuperadminBranchRecord) => void;
   onViewActivity: (b: SuperadminBranchRecord) => void;
   onViewReports: (b: SuperadminBranchRecord) => void;
   renderActionButtons: (b: SuperadminBranchRecord) => React.ReactNode;
@@ -142,15 +141,21 @@ export default function SuperadminBranchesOverviewSemanticTable({
                     <span className="text-xs text-text-secondary">{displayValue(branch.state)}</span>
                   </td>
 
-                  {/* Manager */}
-                  <td data-label="Manager" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
-                    <p className="font-semibold text-info-text">{displayValue(branch.managerName)}</p>
-                    <span className="text-xs text-text-secondary block truncate">{displayValue(branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : null)}</span>
+                  {/* Branch Contact (Help Desk) */}
+                  <td data-label="Branch Contact" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
+                    <p className="font-semibold text-info-text">{displayValue(branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : null)}</p>
+                    <span className="text-xs text-text-secondary block truncate">{displayValue(branch.email)}</span>
                   </td>
 
-                  {/* Capacity & Operational Assets */}
+                  {/* Plan Quota & Active Students */}
                   <td data-label="Capacity" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right font-medium text-text-primary">
-                    <div><strong className="text-warning-text">{branch.capacity}</strong> {t('TABLE_SEATS')}</div>
+                    <div>
+                      {branch.capacity > 0 ? (
+                        <><strong className="text-warning-text">{branch.capacity}</strong> {t('TABLE_SEATS')}</>
+                      ) : (
+                        <span className="text-text-secondary">{t('TABLE_PLAN_QUOTA')}</span>
+                      )}
+                    </div>
                     <div className="text-xs text-info-text">{t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers })}</div>
                   </td>
 

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Own server-confirmed branch mutations with retry-safe Idempotency-Key (zero optimistic writes).
-// DATA FLOW: API (create/update/status/close/transfer) -> useSuperadminBranchesOverviewMutations -> TanStack Query cache.
+// DATA FLOW: API (create/update/status/close) -> useSuperadminBranchesOverviewMutations -> TanStack Query cache.
 'use client';
 
 import { useCallback, useRef } from 'react';
@@ -8,7 +8,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { toast } from 'sonner';
 import {
   createSuperadminBranchApi, updateSuperadminBranchApi,
-  updateSuperadminBranchStatusApi, transferSuperadminBranchManagerApi,
+  updateSuperadminBranchStatusApi,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
 import { buildBranchCreatePayload } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 import { buildBranchUpdatePayload } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
@@ -76,7 +76,16 @@ export function useSuperadminBranchesOverviewMutations({
     const slot = `update:${id}:${JSON.stringify(payload)}`;
     try {
       const res = await updateSuperadminBranchApi(id, payload, getKey(slot));
-      if (!res.success) { const msg = safeDomainMsg(res.message, t('TOAST_UPDATE_ERROR')); toast.error(msg, { id: `superadmin-branch-update-error:${id}` }); return { success: false, error: msg }; }
+      if (!res.success) {
+        const base = safeDomainMsg(res.error ?? res.message, t('TOAST_UPDATE_ERROR'));
+        const tagParts = [
+          typeof res.statusCode === 'number' ? String(res.statusCode) : '',
+          typeof res.errorCode === 'string' && res.errorCode.trim() ? res.errorCode.trim() : '',
+        ].filter(Boolean);
+        const msg = tagParts.length > 0 ? `${base} (${tagParts.join(' · ')})` : base;
+        toast.error(msg, { id: `superadmin-branch-update-error:${id}` });
+        return { success: false, error: msg };
+      }
       clearKey(slot);
       setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b)));
       if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
@@ -115,36 +124,5 @@ export function useSuperadminBranchesOverviewMutations({
     return updateStatus(id, 'closed', 'CLOSE', forceSoftwareDecommission ? 'SuperAdmin software decommission & manager credentials revoked' : 'Soft-closed without hard deletion. Records archived.', notes, true);
   }, [branches, updateStatus]);
 
-  const transferManager = useCallback(async (id: string, newManager: { name: string; email: string; phone: string }, reason: string): Promise<{ success: boolean; error?: string }> => {
-    const target = branches.find((b) => b.id === id);
-    const slot = `transfer:${id}:${newManager.email}:${reason}`;
-    try {
-      const res = await transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, getKey(slot), { managerPhone: newManager.phone, reason });
-      if (!res.success) {
-        const msg = safeDomainMsg(res.message, t('TOAST_TRANSFER_ERROR'));
-        toast.error(msg, { id: `superadmin-branch-transfer-error:${id}` });
-        return { success: false, error: msg };
-      }
-      clearKey(slot);
-      setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b)));
-      if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
-      return { success: true };
-    } catch {
-      const msg = t('TOAST_TRANSFER_ERROR');
-      toast.error(msg, { id: `superadmin-branch-transfer-error:${id}` });
-      return { success: false, error: msg };
-    }
-  }, [branches, clearKey, getKey, recordAudit, setBranchesCache, t]);
-
-  const changePlan = useCallback(async (id: string, newPlan: string, capacity: number, allowedModules: Record<string, boolean>) => {
-    const target = branches.find((b) => b.id === id);
-    const slot = `plan:${id}:${newPlan}:${capacity}`;
-    const res = await updateSuperadminBranchApi(id, { capacity: Number(capacity), allowedModules }, getKey(slot));
-    if (!res.success) { toast.error(t('TOAST_PLAN_ERROR'), { id: `superadmin-branch-plan-error:${id}` }); return; }
-    clearKey(slot);
-    setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, plan: newPlan, capacity, allowedModules, lastAuditAction: `Plan Quota Updated: ${newPlan}` } : b)));
-    if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'CHANGE_PLAN', performedBy: 'SuperAdmin', details: `Plan changed to "${newPlan}", Capacity: ${capacity}` });
-  }, [branches, clearKey, getKey, recordAudit, setBranchesCache, t]);
-
-  return { createBranch, updateBranch, activateBranch, suspendBranch, deactivateBranch, closeBranch, restoreBranch, transferManager, changePlan };
+  return { createBranch, updateBranch, activateBranch, suspendBranch, deactivateBranch, closeBranch, restoreBranch };
 }

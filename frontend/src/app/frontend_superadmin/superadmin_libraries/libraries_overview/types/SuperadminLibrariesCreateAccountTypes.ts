@@ -73,32 +73,6 @@ export interface LibraryPlanSelectionState {
   isTrial: boolean;
 }
 
-export interface LibraryBranchCreationItem {
-  id: string;
-  branchName: string;
-  branchCode: string;
-  branchAddress: string;
-  contactNumber: string;
-  branchEmail: string;
-  branchManager: string;
-  openingDate: string;
-  workingHours: string;
-  weeklyHolidays: string;
-  logoUrl?: string;
-  status: 'Active' | 'Setup' | 'Maintenance';
-  allowedModules: {
-    lockers: boolean;
-    members: boolean;
-    seats: boolean;
-    finance: boolean;
-    accounts: boolean;
-    communication: boolean;
-  };
-  capacitySeats: number;
-  hasAirConditioning: boolean;
-  hasLockers: boolean;
-}
-
 export interface LibraryProvisioningResult {
   readonly libraryId: string;
   readonly libraryCode: string;

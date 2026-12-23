@@ -22,11 +22,11 @@
    Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
    Rule: 0G, 83
 
-6. **Never drop the Idempotency-Key handling on POST /api/v1/superadmin/branches, POST /api/v1/superadmin/branches/close, POST /api/v1/superadmin/branches/transfer-manager.**
+6. **Never drop the Idempotency-Key handling on POST /api/v1/superadmin/branches, POST /api/v1/superadmin/branches/close, PATCH /api/v1/superadmin/branches/:id, PATCH /api/v1/superadmin/branches/:id/status.**
    Consequence: Client/network retries will create duplicate invoices/records/side effects.
    Rule: 103
 
-7. **Never emit event names as inline strings; use the constants (`BRANCHES.BRANCH.CREATED`, `BRANCHES.BRANCH.UPDATED`, `BRANCHES.BRANCH.STATUS_CHANGED`, `BRANCHES.BRANCH.CLOSED` (+2 more)) and keep the `DOMAIN.ENTITY.ACTION` format.**
+7. **Never emit event names as inline strings; use the constants (`BRANCHES.BRANCH.CREATED`, `BRANCHES.BRANCH.UPDATED`, `BRANCHES.BRANCH.STATUS_CHANGED`, `BRANCHES.BRANCH.CLOSED`, `BRANCHES.BRANCH.RESTORED`) and keep the `DOMAIN.ENTITY.ACTION` format.**
    Consequence: Consumers and the host event-registry aggregation will miss or mis-route the event.
    Rule: 50, 0A.2 item 7
 

@@ -50,12 +50,15 @@ export function normalizeDirectoryRow(raw: Record<string, unknown>): SuperadminL
   return {
     ...(raw as unknown as SuperadminLibrariesLibrary),
     id: String(raw.id ?? ''),
+    ...(typeof raw.code === 'string' ? { code: raw.code } : {}),
+    ...(typeof raw.city === 'string' ? { city: raw.city } : {}),
+    ...(typeof raw.revision === 'number' ? { revision: raw.revision } : {}),
     name: String(raw.name ?? ''),
     location: String(raw.location ?? raw.city ?? ''),
-    owner: String(raw.owner ?? raw.code ?? '—'),
+    owner: String(raw.owner ?? ''),
     email: String(raw.email ?? ''),
     phone: String(raw.phone ?? ''),
-    gstNumber: String(raw.gstNumber ?? 'N/A'),
+    gstNumber: String(raw.gstNumber ?? ''),
     plan,
     status,
     branches: Number(raw.branches ?? 0),
@@ -101,6 +104,23 @@ export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<str
       websiteUrl: nullIfBlank(o.websiteUrl),
     };
   }
+  return payload;
+}
+
+export function buildLibrarySettingsPayload(updates: Partial<SuperadminLibrariesLibrary>): Record<string, unknown> {
+  const isFlagsOnly = updates.adminPanelEnabled !== undefined || updates.managerModules !== undefined;
+  const payload: Record<string, unknown> = {
+    ...(updates.adminPanelEnabled !== undefined ? { adminPanelEnabled: Boolean(updates.adminPanelEnabled) } : {}),
+    ...(updates.managerModules !== undefined ? { managerModules: updates.managerModules } : {}),
+  };
+  if (isFlagsOnly) return payload;
+  if (updates.name !== undefined && updates.name.trim()) payload.name = updates.name.trim();
+  const cityVal = (updates.city ?? updates.location)?.split(',')[0]?.trim();
+  if (cityVal) payload.city = cityVal;
+  if (updates.owner !== undefined) payload.ownerName = nullIfBlank(updates.owner);
+  if (updates.email !== undefined) payload.contactEmail = nullIfBlank(updates.email);
+  if (updates.phone !== undefined) payload.contactPhone = nullIfBlank(updates.phone);
+  if (updates.gstNumber !== undefined) payload.taxRegistrationNumber = nullIfBlank(updates.gstNumber);
   return payload;
 }
 
