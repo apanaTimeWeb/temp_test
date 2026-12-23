@@ -134,10 +134,6 @@ const nextConfig = {
         destination: '/frontend_superadmin/superadmin_dashboard/dashboard_overview',
       },
       {
-        source: '/superadmin/superadmin_setup-wizard',
-        destination: '/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup',
-      },
-      {
         source: '/superadmin/:path*',
         destination: '/frontend_superadmin/:path*',
       },
@@ -148,6 +144,16 @@ const nextConfig = {
       {
         source: '/',
         destination: '/auth/login',
+        permanent: false,
+      },
+      {
+        source: '/superadmin/superadmin_libraries/libraries_onboarding_setup',
+        destination: '/superadmin/superadmin_libraries/libraries_overview',
+        permanent: false,
+      },
+      {
+        source: '/superadmin/superadmin_setup-wizard',
+        destination: '/superadmin/superadmin_libraries/libraries_overview',
         permanent: false,
       },
       {

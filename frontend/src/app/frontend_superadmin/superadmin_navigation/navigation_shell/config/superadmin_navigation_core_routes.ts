@@ -8,7 +8,6 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   // 02 Library Account Management
   superadmin_libraries: '/superadmin/superadmin_libraries/libraries_overview',
   libraries_overview: '/superadmin/superadmin_libraries/libraries_overview',
-  libraries_onboarding_setup: '/superadmin/superadmin_libraries/libraries_onboarding_setup',
   libraries_profile_configuration: '/superadmin/superadmin_libraries/libraries_profile_configuration',
 
   // 03 Branch Management

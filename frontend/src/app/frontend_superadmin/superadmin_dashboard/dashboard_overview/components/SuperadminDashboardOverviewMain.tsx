@@ -78,7 +78,7 @@ export default function SuperadminDashboardOverviewMain() {
               <span>{t('COPY.VIEW_AUDIT_LOGS')}</span>
             </Link>
             <Link
-              href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES_ONBOARDING}
+              href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES}
               className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-105 cursor-pointer"
             >
               <Building2 size={15} className="text-on-primary" aria-hidden="true" />

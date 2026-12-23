@@ -2370,7 +2370,6 @@
   },
   "SUPERADMIN_SETUP_WIZARD": {
     "COPY": {
-      "NAV_LIBRARIES_ONBOARDING_SETUP": "Libraries Onboarding Setup",
       "NAV_LIBRARIES_OVERVIEW": "Libraries Overview",
       "NAV_LIBRARIES_PROFILE_CONFIGURATION": "Libraries Profile Configuration",
       "NAVIGATION_SECONDARY": "Secondary navigation",
@@ -5434,7 +5433,9 @@
     "showing_of": "of {total} modules",
     "all_modules_label": "All Modules ({count})",
     "view_grid": "Grid Card View",
-    "view_table": "Matrix Table View"
+    "view_table": "Matrix Table View",
+    "core_always_on": "Core — Always On",
+    "branch_scope_target_label": "Branch Scope (Feature Override Target)"
   },
   "SUPERADMIN_AUDIT_LOGS_COPY": {
     "title": "Security Audit Logs",

@@ -7,12 +7,18 @@ type Field=typeof names[number];
 export interface OrganizationRead {readonly id:string;readonly revision:number;readonly organization:Readonly<Record<Field,string|null>>}
 export type Organization=Readonly<Record<Exclude<Field,'timezone'>,string|null>&{timezone:string}>;
 const lengths:Record<Field,number>={legalBusinessName:200,ownerName:120,contactEmail:254,contactPhone:32,address:500,state:120,postalCode:32,countryCode:2,timezone:100,taxRegistrationNumber:32,websiteUrl:2048};
+const SINGLE_LINE_CONTROL_RE=/[\u0000-\u001f\u007f\uD800-\uDFFF]/u;
+const ADDRESS_WRITE_CONTROL_RE=/[\u0000-\u0009\u000b-\u001f\u007f\uD800-\uDFFF]/u;
+const ADDRESS_READ_CONTROL_RE=/[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f\uD800-\uDFFF]/u;
 export function snapshotOrganization(input:unknown):Organization{
  invariant(input!==null&&typeof input==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(input))&&Reflect.ownKeys(input).length===names.length,error);
  const result:Partial<Record<Field,string|null>>={};
- for(const k of names){const d=Object.getOwnPropertyDescriptor(input,k);invariant(d&&'value'in d,error);const v=d.value;
-  if(v===null&&k!=='timezone'){result[k]=null;continue;}
-  invariant(typeof v==='string'&&v.length>0&&v.length<=lengths[k]&&v.trim()===v&&!/[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(v),error);result[k]=v;
+ for(const k of names){const d=Object.getOwnPropertyDescriptor(input,k);invariant(d&&'value'in d,error);const raw=d.value;
+  if(raw===null&&k!=='timezone'){result[k]=null;continue;}
+  invariant(typeof raw==='string',error);
+  const v=k==='address'?raw.replace(/\r\n?/g,'\n'):raw;
+  const controlRe=k==='address'?ADDRESS_WRITE_CONTROL_RE:SINGLE_LINE_CONTROL_RE;
+  invariant(v.length>0&&v.length<=lengths[k]&&v.trim()===v&&!controlRe.test(v),error);result[k]=v;
  }
  const r=result as Organization;
  invariant(/^(?:UTC|[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+)$/.test(r.timezone),error);
@@ -37,7 +43,8 @@ export class CoreLibraryOrganizationRepository {
   invariant(record.id===id&&typeof revision==='number'&&Number.isInteger(revision)&&revision>=0&&revision<=2147483647,'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');
   const output:Partial<Record<Field,string|null>>={};
   for(const k of names){const d=Object.getOwnPropertyDescriptor(record,k);invariant(d&&'value'in d,'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');const v=d.value;
-   invariant(v===null||typeof v==='string'&&v.length>0&&v.length<=lengths[k]&&!/[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(v),'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');output[k]=v;
+   const controlRe=k==='address'?ADDRESS_READ_CONTROL_RE:SINGLE_LINE_CONTROL_RE;
+   invariant(v===null||typeof v==='string'&&v.length>0&&v.length<=lengths[k]&&!controlRe.test(v),'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');output[k]=v;
   }
   return Object.freeze({id,revision,organization:Object.freeze(output as Record<Field,string|null>)});
  }

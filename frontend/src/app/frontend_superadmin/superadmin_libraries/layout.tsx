@@ -3,18 +3,17 @@
  * Responsibility: Render the primary navigation and layout boundary for the Superadmin Libraries domain.
  * Provides high-visibility, ultra-premium, vibrant colorful interactive buttons for:
  * 1. Libraries Overview
- * 2. Libraries Onboarding Setup
- * 3. Libraries Profile Configuration
+ * 2. Libraries Profile Configuration
  */
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Building2, Rocket, Sliders, ArrowUpRight } from 'lucide-react';
+import { Building2, Sliders, ArrowUpRight } from 'lucide-react';
 
 interface LibraryNavRouteConfig {
-  key: 'libraries_overview' | 'libraries_onboarding_setup' | 'libraries_profile_configuration';
+  key: 'libraries_overview' | 'libraries_profile_configuration';
   labelKey: string;
   badge: string;
   description: string;
@@ -60,28 +59,6 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
       },
     },
     {
-      key: 'libraries_onboarding_setup',
-      labelKey: 'COPY.NAV_LIBRARIES_ONBOARDING_SETUP',
-      badge: '5-Step Wizard',
-      description: 'Branch Launch Flow',
-      href: SUPERADMIN_NAVIGATION_ROUTES.libraries_onboarding_setup,
-      icon: Rocket,
-      theme: {
-        activeCard:
-          'border-success-border bg-success-bg shadow-card ring-1 ring-focus-ring',
-        inactiveCard:
-          'border-border bg-card hover:border-success-border hover:bg-surface-hover hover:shadow-card',
-        activeIconTile:
-          'bg-success text-on-success shadow-card',
-        inactiveIconTile:
-          'bg-success-bg text-success-text border border-success-border motion-safe:group-hover:scale-105 group-hover:bg-success group-hover:text-on-success',
-        activeTitle: 'text-text-primary font-extrabold',
-        activeBadge: 'bg-success-bg text-success-text border-success-border',
-        pulseDot: 'bg-success',
-        glowBorder: 'bg-success',
-      },
-    },
-    {
       key: 'libraries_profile_configuration',
       labelKey: 'COPY.NAV_LIBRARIES_PROFILE_CONFIGURATION',
       badge: 'Root Config',
@@ -113,7 +90,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         className="mb-6"
         data-testid="superadmin_libraries-secondary-navigation"
       >
-        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4 min-w-0" role="list">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4 min-w-0" role="list">
           {routes.map((route) => {
             const active = pathname === route.href || pathname.startsWith(route.href + '/');
             const Icon = route.icon;
