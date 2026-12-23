@@ -20,7 +20,6 @@ import { SuperadminSupportModule } from '@/backend-superadmin/superadmin-modules
 import { SuperadminSystemModule } from '@/backend-superadmin/superadmin-modules/superadmin-system/superadmin-system.module.js';
 import { SuperadminUsageModule } from '@/backend-superadmin/superadmin-modules/superadmin-usage/superadmin-usage.module.js';
 import { SuperadminUsersModule } from '@/backend-superadmin/superadmin-modules/superadmin-users/superadmin-users.module.js';
-import { LibrariesOnboardingSetupModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/libraries-onboarding-setup.module.js';
 import { LibrariesProfileConfigurationModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/libraries-profile-configuration.module.js';
 
 const SUPERADMIN_DOMAIN_MODULES = [
@@ -41,7 +40,6 @@ const SUPERADMIN_DOMAIN_MODULES = [
   SuperadminSystemModule,
   SuperadminUsageModule,
   SuperadminUsersModule,
-  LibrariesOnboardingSetupModule,
   LibrariesProfileConfigurationModule,
 ] as const;
 

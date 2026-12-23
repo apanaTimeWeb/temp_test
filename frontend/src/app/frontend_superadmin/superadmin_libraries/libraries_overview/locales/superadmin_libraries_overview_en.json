@@ -115,7 +115,6 @@
   },
   "SUPERADMIN_SETUP_WIZARD": {
     "COPY": {
-      "NAV_LIBRARIES_ONBOARDING_SETUP": "Libraries Onboarding Setup",
       "NAV_LIBRARIES_OVERVIEW": "Libraries Overview",
       "NAV_LIBRARIES_PROFILE_CONFIGURATION": "Libraries Profile Configuration",
       "NAVIGATION_SECONDARY": "Secondary navigation"

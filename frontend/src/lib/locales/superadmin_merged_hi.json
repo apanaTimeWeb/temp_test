@@ -2370,7 +2370,6 @@
   },
   "SUPERADMIN_SETUP_WIZARD": {
     "COPY": {
-      "NAV_LIBRARIES_ONBOARDING_SETUP": "लाइब्रेरी ऑनबोर्डिंग सेटअप",
       "NAV_LIBRARIES_OVERVIEW": "लाइब्रेरी अवलोकन",
       "NAV_LIBRARIES_PROFILE_CONFIGURATION": "लाइब्रेरी प्रोफ़ाइल कॉन्फ़िगरेशन",
       "NAVIGATION_SECONDARY": "द्वितीयक नेविगेशन",

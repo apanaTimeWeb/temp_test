@@ -1,5 +1,0 @@
-{
-  "messages.onboarding_step_saved": "Library onboarding step saved successfully.",
-  "messages.onboarding_state_loaded": "Library onboarding state retrieved successfully.",
-  "messages.onboarding_rag_empty": "No active onboarding draft found."
-}

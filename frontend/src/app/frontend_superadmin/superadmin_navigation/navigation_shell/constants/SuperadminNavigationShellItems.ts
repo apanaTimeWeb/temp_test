@@ -59,7 +59,6 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     subItems: [
       { id: 'lib_list', label: 'All Library Accounts', href: SUPERADMIN_NAVIGATION_ROUTES.libraries_overview },
       { id: 'lib_profile', label: 'Profile & Configuration', href: SUPERADMIN_NAVIGATION_ROUTES.libraries_profile_configuration },
-      { id: 'lib_onboarding', label: 'Onboarding & Admin Setup', href: SUPERADMIN_NAVIGATION_ROUTES.libraries_onboarding_setup },
     ],
   },
   {

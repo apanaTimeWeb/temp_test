@@ -8,7 +8,7 @@ import { CoreIdentityCreateIdentitySecurityRecords1796474027892 } from '@/core/i
 import { CoreAuditCreateAuditRecords1796474027898 } from '@/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.js';
 import { CoreEventInfrastructureCreateEventsAndOutbox1796474027905 } from '@/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.js';
 import { CoreIdempotencyCreateDurableIdempotency1796474027911 } from '@/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.js';
-import { SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.js';
+import { SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644 } from '@/core/database/legacy-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.js';
 import { SuperadminBranchesOverviewCreateBranches1796475552645 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.js';
 import { SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.js';
 import { SuperadminPlansPricingCatalogCreatePlans1796476200001 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796476200001-SuperadminPlansPricingCatalog-CreatePlans.js';
@@ -79,7 +79,7 @@ import { CoreAuthorizationSupportAccessGrantCreateConditional1796479500004 } fro
 import { CoreIdentityAddSessionClientMetadata1796479600001 } from '@/core/identity/migrations/master/1796479600001-CoreIdentity-AddSessionClientMetadata.js';
 import { CoreAuditAddDeviceAndDetail1796479600002 } from '@/core/audit/migrations/master/1796479600002-CoreAudit-AddDeviceAndDetail.js';
 import { CoreTenantRegistryAddLibraryUiAndIndexes1796479600003 } from '@/core/tenant-registry/migrations/master/1796479600003-CoreTenantRegistry-AddLibraryUiAndIndexes.js';
-import { SuperadminLibrariesOnboardingSetupAddCreatorActiveIndex1796479600004 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796479600004-SuperadminLibrariesOnboardingSetup-AddCreatorActiveIndex.js';
+import { SuperadminLibrariesOnboardingSetupAddCreatorActiveIndex1796479600004 } from '@/core/database/legacy-migrations/1796479600004-SuperadminLibrariesOnboardingSetup-AddCreatorActiveIndex.js';
 import { SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796479600005-SuperadminBranchesOverview-AddFieldsAndIndexes.js';
 import { SuperadminPlansPricingCatalogAddCatalogIndexes1796479600006 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796479600006-SuperadminPlansPricingCatalog-AddCatalogIndexes.js';
 import { SuperadminPlansPromotionsAddActiveExpiryIndex1796479600007 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796479600007-SuperadminPlansPromotions-AddActiveExpiryIndex.js';

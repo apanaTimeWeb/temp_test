@@ -92,7 +92,7 @@ export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<str
       ownerName: nullIfBlank(o.ownerName),
       contactEmail: nullIfBlank(o.contactEmail),
       contactPhone: nullIfBlank(o.contactPhone),
-      address: nullIfBlank(o.address),
+      address: nullIfBlank(typeof o.address === 'string' ? o.address.replace(/\r\n?/g, '\n') : o.address),
       state: nullIfBlank(o.state),
       postalCode: nullIfBlank(o.postalCode),
       countryCode: nullIfBlank(o.countryCode)?.toUpperCase().slice(0, 2) ?? null,

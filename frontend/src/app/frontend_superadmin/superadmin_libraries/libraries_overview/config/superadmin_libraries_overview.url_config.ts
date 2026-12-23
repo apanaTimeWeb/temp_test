@@ -2,7 +2,7 @@
 const SUPERADMIN_LIBRARIES_URLS = {
   PAGE: '/superadmin/superadmin_libraries',
   LIST: '/superadmin/superadmin_libraries',
-  ADD_LIBRARY: '/superadmin/superadmin_libraries/libraries_onboarding_setup',
+  ADD_LIBRARY: '/superadmin/superadmin_libraries/libraries_overview',
 } as const;
 
 const SUPERADMIN_LIBRARIES_OVERVIEW_URLS = {

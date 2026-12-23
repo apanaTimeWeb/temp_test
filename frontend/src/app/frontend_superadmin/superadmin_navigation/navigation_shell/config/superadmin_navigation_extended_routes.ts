@@ -41,7 +41,6 @@ export const SUPERADMIN_NAVIGATION_EXTENDED_ROUTES = {
   data_export_management: '/superadmin/superadmin_data/data_export_management',
   data_import_migration: '/superadmin/superadmin_data/data_import_migration',
   data_archive_retention: '/superadmin/superadmin_data/data_archive_retention',
-  backup_overview: '/superadmin/superadmin_data/data_overview',
 
   // 15 System Health & Monitoring
   superadmin_system: '/superadmin/superadmin_system/system_health_overview',
@@ -51,7 +50,6 @@ export const SUPERADMIN_NAVIGATION_EXTENDED_ROUTES = {
   superadmin_settings: '/superadmin/superadmin_settings/settings_general',
   settings_general: '/superadmin/superadmin_settings/settings_general',
   settings_library_configuration: '/superadmin/superadmin_settings/settings_library_configuration',
-  settings_overview: '/superadmin/superadmin_settings/settings_general',
   settings_branding: '/superadmin/superadmin_settings/settings_branding',
   profile_overview: '/superadmin/superadmin_libraries/libraries_profile_configuration',
 } as const;
