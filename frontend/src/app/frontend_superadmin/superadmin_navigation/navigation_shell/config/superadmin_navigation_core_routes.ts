@@ -17,7 +17,6 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   // 04 Admin & User Management
   superadmin_users: '/superadmin/superadmin_users/users_directory',
   users_directory: '/superadmin/superadmin_users/users_directory',
-  users_roles_permissions: '/superadmin/superadmin_users/users_roles_permissions',
 
   // 05 Plans & Subscription
   superadmin_plans: '/superadmin/superadmin_plans/plans_pricing_catalog',

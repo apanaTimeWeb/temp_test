@@ -2609,7 +2609,7 @@
           }
         },
         {
-          "name": "GET /api/v1/superadmin/users/roles-permissions (users-roles-permissions)",
+          "name": "GET /api/v1/superadmin/users/directory/:id/security (users-directory)",
           "event": [
             {
               "listen": "test",
@@ -2638,7 +2638,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/superadmin/users/roles-permissions",
+              "raw": "{{baseUrl}}/api/v1/superadmin/users/directory/{{userId}}/security",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2647,13 +2647,15 @@
                 "v1",
                 "superadmin",
                 "users",
-                "roles-permissions"
+                "directory",
+                "{{userId}}",
+                "security"
               ]
             }
           }
         },
         {
-          "name": "POST /api/v1/superadmin/users/roles-permissions (users-roles-permissions)",
+          "name": "POST /api/v1/superadmin/users/directory/:id/lock (users-directory)",
           "event": [
             {
               "listen": "test",
@@ -2690,7 +2692,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/superadmin/users/roles-permissions",
+              "raw": "{{baseUrl}}/api/v1/superadmin/users/directory/{{userId}}/lock",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2699,131 +2701,119 @@
                 "v1",
                 "superadmin",
                 "users",
-                "roles-permissions"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Auditor\",\n  \"description\": \"Read-only compliance role\",\n  \"permissions\": [\n    \"superadmin.audit.view\"\n  ]\n}"
-            }
-          }
-        },
-        {
-          "name": "PUT /api/v1/superadmin/users/roles-permissions/matrix (users-roles-permissions)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is not 5xx server error', () => {",
-                  "  pm.expect(pm.response.code).to.be.below(500);",
-                  "});",
-                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
-                  "  const raw = pm.response.text();",
-                  "  pm.expect(raw).to.not.include('SELECT ');",
-                  "  pm.expect(raw).to.not.include('passwordHash');",
-                  "  pm.response.to.be.json;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{superadminToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "{{$guid}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/superadmin/users/roles-permissions/matrix",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "superadmin",
-                "users",
-                "roles-permissions",
-                "matrix"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"roleId\": \"{{roleId}}\",\n  \"permissions\": [\n    \"superadmin.users.directory.view\"\n  ]\n}"
-            }
-          }
-        },
-        {
-          "name": "POST /api/v1/superadmin/users/security-accounts/lock (users-security-accounts)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is not 5xx server error', () => {",
-                  "  pm.expect(pm.response.code).to.be.below(500);",
-                  "});",
-                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
-                  "  const raw = pm.response.text();",
-                  "  pm.expect(raw).to.not.include('SELECT ');",
-                  "  pm.expect(raw).to.not.include('passwordHash');",
-                  "  pm.response.to.be.json;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{superadminToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "{{$guid}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/superadmin/users/security-accounts/lock",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "superadmin",
-                "users",
-                "security-accounts",
+                "directory",
+                "{{userId}}",
                 "lock"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"reason\": \"Suspicious login attempt investigation\"\n}"
+              "raw": "{\n  \"locked\": true,\n  \"reason\": \"Suspicious login attempt investigation\"\n}"
             }
           }
         },
         {
-          "name": "POST /api/v1/superadmin/users/security-accounts/temp-elevation (users-security-accounts)",
+          "name": "POST /api/v1/superadmin/users/directory/:id/reset-password (users-directory)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is not 5xx server error', () => {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('SELECT ');",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "  pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superadminToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/users/directory/{{userId}}/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory",
+                "{{userId}}",
+                "reset-password"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/users/directory/:id/reset-mfa (users-directory)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is not 5xx server error', () => {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('SELECT ');",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "  pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superadminToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/users/directory/{{userId}}/reset-mfa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory",
+                "{{userId}}",
+                "reset-mfa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/users/directory/:id/sessions/revoke (users-directory)",
           "event": [
             {
               "listen": "test",
@@ -2860,7 +2850,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/superadmin/users/security-accounts/temp-elevation",
+              "raw": "{{baseUrl}}/api/v1/superadmin/users/directory/{{userId}}/sessions/revoke",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2869,13 +2859,66 @@
                 "v1",
                 "superadmin",
                 "users",
-                "security-accounts",
-                "temp-elevation"
+                "directory",
+                "{{userId}}",
+                "sessions",
+                "revoke"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"elevatedRole\": \"SUPERADMIN\",\n  \"durationHours\": 2,\n  \"justification\": \"Emergency support window\"\n}"
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/users/directory/:id/sessions/revoke-all (users-directory)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is not 5xx server error', () => {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Valid JSON response with no SQL/secret leakage', () => {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('SELECT ');",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "  pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superadminToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/users/directory/{{userId}}/sessions/revoke-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "users",
+                "directory",
+                "{{userId}}",
+                "sessions",
+                "revoke-all"
+              ]
             }
           }
         },

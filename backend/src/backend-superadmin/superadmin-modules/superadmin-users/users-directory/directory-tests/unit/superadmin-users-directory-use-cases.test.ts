@@ -27,6 +27,8 @@ import { SuperadminUsersDirectoryResponseMapper } from '@/backend-superadmin/sup
 import {
   buildDirectoryWhereClause,
   escapeDirectoryLikePattern,
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-query.helpers.js';
+import {
   mapDirectoryPgError,
   normalizeAuditMeta,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.helpers.js';
@@ -133,6 +135,7 @@ test('users-directory saveWithAuditAsync blocks soft-delete resurrection, emits 
   const makeTx = (existingStaff: Array<{ id: string; branch_id: string }> = []) => ({
     query: async (sql: string, params?: unknown[]) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.users WHERE deleted_at IS NULL') && sql.includes('FOR UPDATE')) return [{ id: userId }];
       if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) return [{ id: userId }];
       if (sql.includes('UPDATE public.superadmin_users_directory_records') && sql.includes('RETURNING')) return [{ id: userId }];
       if (sql.includes('INSERT INTO public.users')) return [{ id: userId }];
@@ -142,7 +145,7 @@ test('users-directory saveWithAuditAsync blocks soft-delete resurrection, emits 
       if (sql.includes('FROM public.role_user_assignments')) return [{ id: 'assign-1', library_id: libId }];
       if (sql.includes('FROM public.branches')) return [{ id: branchId, exact_match: true }];
       if (sql.includes('FROM public.admin_staff')) return existingStaff;
-      if (sql.includes('FROM public.superadmin_users_directory_records')) {
+      if (sql.includes('FROM public.users u')) {
         return [{ id: userId, display_name: 'Paan Manager', username: 'paan.mgr', email: 'manager@paan.com', phone: '+919900001111', role: 'Manager', library_id: libId, branch: 'Main Branch', two_factor: false, status: 'Active', is_temporary_password: false, updated_at: '2026-12-17T00:00:00.000Z' }];
       }
       if (sql.includes('FROM public.users WHERE id =')) return [{ 1: 1 }];
@@ -166,6 +169,10 @@ test('users-directory saveWithAuditAsync blocks soft-delete resurrection, emits 
   await repo.updateByIdAsync(userId, { status: 'Suspended' }, actorCtx, 'UPDATE_DIRECTORY_USER_STATUS');
   assert.ok(queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && q.sql.includes('REVOKED')));
   assert.ok(queries.some((q) => q.sql.includes('outbox_events') && q.params?.[2] === SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_UPDATED));
+
+  queries.length = 0;
+  await repo.updateByIdAsync(userId, { status: 'Active' }, actorCtx, 'UPDATE_DIRECTORY_USER_STATUS');
+  assert.ok(queries.some((q) => q.sql.includes('UPDATE public.superadmin_security_account_locks SET locked = false')));
 
   const missingUpdateDs = { isInitialized: true, transaction: async (cb: (tx: { query: () => Promise<unknown> }) => Promise<unknown>) => cb({ query: async () => [] }) } as unknown as DataSource;
   await assert.rejects(
@@ -191,4 +198,66 @@ test('users-directory RAG sanitizes newlines/pipes & DTO class-validator bounds 
   assert.ok(validateSync(plainToInstance(SuperadminUsersDirectoryUserCreateRequestDto, { name: '', username: 'ab', email: 'bad', role: 'SuperAdmin', branch: '', twoFactor: 'no' })).length >= 4);
   assert.ok(validateSync(plainToInstance(SuperadminUsersDirectoryUserUpdateRequestDto, { status: 'Invalid' })).length >= 1);
   assert.ok(validateSync(plainToInstance(SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto, { userIds: [], message: '' })).length >= 2);
+});
+
+test('users-directory security service & repository enforce self-lock guard, honest reset-password, MFA reset, and session revocation', async () => {
+  const { SuperadminUsersDirectoryAuthorizationService } = await import('@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js');
+  const { SuperadminUsersDirectorySecurityService } = await import('@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-security.service.js');
+  const { SuperadminUsersDirectorySecurityRepository } = await import('@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-security.repository.js');
+
+  const actorId = '44444444-4444-4444-8444-444444444444';
+  const targetId = '33333333-3333-4333-8333-333333333333';
+  const sessionId = '66666666-6666-4666-8666-666666666666';
+  const actor = { actorId, roleId: 'SUPERADMIN', permissions: ['superadmin.users.directory.view', 'superadmin.users.directory.update'], requestId: '55555555-5555-4555-8555-555555555555' };
+  const events: string[] = [];
+  const authCtx = {
+    invalidateUser: async () => { events.push('invalidateUser'); },
+    invalidateSession: async () => { events.push('invalidateSession'); },
+  } as unknown as CoreAuthorizationContextService;
+
+  const ds = {
+    isInitialized: true,
+    transaction: async (cb: (tx: { query: (sql: string) => Promise<unknown> }) => Promise<unknown>) => {
+      const res = await cb({
+        query: async (sql: string) => {
+          if (sql.includes('SELECT id::text AS id FROM public.users WHERE id =')) return [{ id: targetId }];
+          if (sql.includes('UPDATE public.users SET is_temporary_password = true')) return [{ email: 'target@example.com' }];
+          if (sql.includes('UPDATE public.user_sessions') && sql.includes('RETURNING')) return [{ id: sessionId }];
+          return [];
+        },
+      });
+      events.push('txCommitted');
+      return res;
+    },
+  } as unknown as DataSource;
+
+  const repo = new SuperadminUsersDirectorySecurityRepository(ds, authCtx);
+  const service = new SuperadminUsersDirectorySecurityService(new SuperadminUsersDirectoryAuthorizationService(), repo);
+
+  await assert.rejects(() => service.lockAccount(actor, actorId, { locked: true, reason: 'Self lock test' }), /CANNOT_SELF_LOCK/);
+  const locked = await service.lockAccount(actor, targetId, { locked: true, reason: 'Suspicious activity' });
+  assert.equal(locked.locked, true);
+  assert.equal(locked.revokedSessions, 1);
+  assert.ok(events.indexOf('txCommitted') < events.indexOf('invalidateUser'));
+
+  const pwd = await service.markPasswordReset(actor, targetId);
+  assert.equal(pwd.emailDispatched, false);
+  assert.equal(pwd.temporaryPasswordRequired, true);
+  assert.match(pwd.message, /not configured/i);
+
+  const mfa = await service.resetMfa(actor, targetId);
+  assert.equal(mfa.mfaEnabled, false);
+
+  const revOne = await service.revokeSession(actor, targetId, { sessionId });
+  assert.equal(revOne.revokedCount, 1);
+  assert.ok(events.includes('invalidateSession'));
+
+  const revAll = await service.revokeAllSessions(actor, targetId);
+  assert.equal(revAll.revokedCount, 1);
+
+  const missingUserDs = { isInitialized: true, transaction: async (cb: (tx: { query: () => Promise<unknown> }) => Promise<unknown>) => cb({ query: async () => [] }) } as unknown as DataSource;
+  await assert.rejects(
+    () => new SuperadminUsersDirectorySecurityRepository(missingUserDs, authCtx).revokeSessionAsync(targetId, sessionId, actor),
+    (err: unknown) => err instanceof SuperadminUsersDirectoryNotFoundException,
+  );
 });

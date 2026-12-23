@@ -6,7 +6,7 @@ const SUPERADMIN_DASHBOARD_URLS = {
   AUDIT_LOGS: '/superadmin/superadmin_system/system_audit_logs',
   LIBRARIES: '/superadmin/superadmin_libraries/libraries_overview',
   BRANCHES: '/superadmin/superadmin_branches/branches_overview',
-  USERS: '/superadmin/superadmin_users/users_roles_permissions',
+  USERS: '/superadmin/superadmin_users/users_directory',
   PLANS: '/superadmin/superadmin_plans/plans_pricing_catalog',
   SUBSCRIPTIONS: '/superadmin/superadmin_subscriptions/subscriptions_overview',
   BILLING: '/superadmin/superadmin_billing/billing_invoices',

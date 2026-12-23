@@ -29,8 +29,8 @@ interface SuperadminUsersDirectoryHeroControlsProps {
   setSearchQuery: (val: string) => void;
   roleFilter: 'all' | 'SuperAdmin' | 'Admin' | 'Manager';
   setRoleFilter: (val: 'all' | 'SuperAdmin' | 'Admin' | 'Manager') => void;
-  statusFilter: 'all' | 'Active' | 'Suspended';
-  setStatusFilter: (val: 'all' | 'Active' | 'Suspended') => void;
+  statusFilter: 'all' | 'Active' | 'Locked' | 'Suspended';
+  setStatusFilter: (val: 'all' | 'Active' | 'Locked' | 'Suspended') => void;
   twoFactorFilter: 'all' | 'enabled' | 'disabled';
   setTwoFactorFilter: (val: 'all' | 'enabled' | 'disabled') => void;
   branchFilter: string;

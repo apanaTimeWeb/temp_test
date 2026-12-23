@@ -16,8 +16,8 @@ interface SuperadminUsersDirectoryFilterBarProps {
   setSearchQuery: (val: string) => void;
   roleFilter: 'all' | 'SuperAdmin' | 'Admin' | 'Manager';
   setRoleFilter: (val: 'all' | 'SuperAdmin' | 'Admin' | 'Manager') => void;
-  statusFilter: 'all' | 'Active' | 'Suspended';
-  setStatusFilter: (val: 'all' | 'Active' | 'Suspended') => void;
+  statusFilter: 'all' | 'Active' | 'Locked' | 'Suspended';
+  setStatusFilter: (val: 'all' | 'Active' | 'Locked' | 'Suspended') => void;
   twoFactorFilter: 'all' | 'enabled' | 'disabled';
   setTwoFactorFilter: (val: 'all' | 'enabled' | 'disabled') => void;
   branchFilter: string;
@@ -97,6 +97,7 @@ export default function SuperadminUsersDirectoryFilterBar({
             >
               <option value="all">All Statuses</option>
               <option value="Active">Active</option>
+              <option value="Locked">Locked</option>
               <option value="Suspended">Suspended</option>
             </select>
           </div>

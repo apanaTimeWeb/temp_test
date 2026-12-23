@@ -92,3 +92,43 @@ export interface UsersDirectoryRepositoryPort {
   }): Promise<void>;
   listLibrariesAsync(search?: string): Promise<ReadonlyArray<{ id: string; name: string; code: string; city: string }>>;
 }
+
+export interface DirectoryUserSessionItem {
+  readonly sessionId: string;
+  readonly device: string;
+  readonly startedAt: string;
+  readonly lastSeenAt: string;
+  readonly expiresAt?: string;
+}
+
+export interface DirectoryUserLoginAttemptItem {
+  readonly id: string;
+  readonly timestamp: string;
+  readonly ip: string;
+  readonly device: string;
+  readonly browser: string;
+  readonly status: 'SUCCESS' | 'FAILED';
+  readonly failureReason?: string;
+}
+
+export interface DirectoryUserSecurityDetail {
+  readonly userId: string;
+  readonly email: string;
+  readonly displayName: string;
+  readonly status: SuperadminUserStatus;
+  readonly isLocked: boolean;
+  readonly lockReason?: string;
+  readonly mfaEnabled: boolean;
+  readonly isTemporaryPassword: boolean;
+  readonly activeSessions: readonly DirectoryUserSessionItem[];
+  readonly loginHistory: readonly DirectoryUserLoginAttemptItem[];
+}
+
+export interface UsersDirectorySecurityRepositoryPort {
+  getSecurityDetailAsync(userId: string): Promise<DirectoryUserSecurityDetail>;
+  lockAccountAsync(params: { userId: string; locked: boolean; reason: string; actor: UsersDirectoryActorContext }): Promise<{ userId: string; locked: boolean; reason: string; revokedSessions: number; lockedAt: string }>;
+  markPasswordResetAsync(userId: string, actor: UsersDirectoryActorContext): Promise<{ userId: string; email: string; temporaryPasswordRequired: true; emailDispatched: false; message: string }>;
+  resetMfaAsync(userId: string, actor: UsersDirectoryActorContext): Promise<{ userId: string; mfaEnabled: false }>;
+  revokeSessionAsync(userId: string, sessionId: string, actor: UsersDirectoryActorContext): Promise<{ userId: string; sessionId: string; revokedCount: number }>;
+  revokeAllSessionsAsync(userId: string, actor: UsersDirectoryActorContext): Promise<{ userId: string; revokedCount: number }>;
+}

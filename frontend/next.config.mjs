@@ -157,6 +157,11 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: '/superadmin/superadmin_users/users_roles_permissions',
+        destination: '/superadmin/superadmin_users/users_directory',
+        permanent: false,
+      },
+      {
         source: '/superadmin/superadmin_support/support_complaints',
         destination: '/superadmin/superadmin_support/support_tickets',
         permanent: false,

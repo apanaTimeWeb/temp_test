@@ -79,10 +79,9 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     icon: Users,
     colorBg: 'var(--danger-bg)',
     colorText: 'var(--danger-text)',
-    description: 'Admin login, user invitations, roles, access aur security',
+    description: 'Admin login, user invitations, access aur security',
     subItems: [
       { id: 'user_dir', label: 'Admin Users Directory', href: SUPERADMIN_NAVIGATION_ROUTES.users_directory },
-      { id: 'roles_perm', label: 'Roles & Permissions Matrix', href: SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions },
     ],
   },
   {
