@@ -8,6 +8,9 @@ import SuperadminBranchesOverviewFilterBar from '@/app/frontend_superadmin/super
 import SuperadminBranchesOverviewCloseSafetyModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCloseSafetyModal';
 import SuperadminBranchesOverviewDetailsModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewDetailsModal';
 import SuperadminBranchesOverviewEditModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewEditModal';
+import SuperadminBranchesOverviewReportsModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewReportsModal';
+import SuperadminBranchesOverviewDuplicateModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewDuplicateModal';
+import SuperadminBranchesOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewSemanticTable';
 import { INITIAL_BRANCHES_DATA, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/mocks/fixtures/superadmin_branches_overview_fixtures';
 
 const renderWithIntl = (ui: React.ReactElement) =>
@@ -236,5 +239,94 @@ describe('SuperadminBranchesOverview UI Components', () => {
     );
     expect(screen.getByPlaceholderText(/Search by branch name/i)).toHaveAttribute('maxLength', '100');
     expect(screen.getByRole('option', { name: /Deactivated Only/i })).toBeInTheDocument();
+  });
+
+  it('requires mandatory closure justification >= 5 chars and prevents double-submit in CloseSafetyModal', async () => {
+    const branchNoDues = { ...INITIAL_BRANCHES_DATA[0], outstandingBooks: 0, memberDues: 0, cashBalance: 0 };
+    let resolveClose!: (val: { success: boolean; error?: string }) => void;
+    const onConfirm = vi.fn(() => new Promise<{ success: boolean; error?: string }>((r) => { resolveClose = r; }));
+    render(<SuperadminBranchesOverviewCloseSafetyModal branch={branchNoDues} onClose={vi.fn()} onConfirmClose={onConfirm} />);
+    expect(screen.getByText('Managed by Admin')).toBeInTheDocument();
+    const btn = screen.getByRole('button', { name: /Confirm Soft-Close & Archive/i });
+    fireEvent.click(btn);
+    expect(screen.getByRole('alert')).toHaveTextContent(/at least 5 characters/i);
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByPlaceholderText(/Lease expired/i), { target: { value: 'End of lease period' } });
+    fireEvent.click(btn);
+    await waitFor(() => expect(screen.getByRole('button', { name: /Closing\.\.\./i })).toBeDisabled());
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    resolveClose({ success: true });
+    await waitFor(() => expect(screen.getByRole('button', { name: /Confirm Soft-Close & Archive/i })).toBeEnabled());
+  });
+
+  it('clears stale CloseSafetyModal error when toggling SuperAdmin Software Override', () => {
+    const branchWithDues = INITIAL_BRANCHES_DATA.find((b) => b.memberDues > 0)!;
+    render(<SuperadminBranchesOverviewCloseSafetyModal branch={branchWithDues} onClose={vi.fn()} onConfirmClose={vi.fn()} />);
+    const checkbox = screen.getByRole('checkbox');
+    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Soft-Close & Archive/i }));
+    expect(screen.getAllByRole('alert').some((el) => /at least 5 characters/i.test(el.textContent ?? ''))).toBe(true);
+    fireEvent.click(checkbox);
+    expect(screen.getAllByRole('alert').some((el) => /at least 5 characters/i.test(el.textContent ?? ''))).toBe(false);
+  });
+
+  it('renders ReportsModal via portal with real dues and safe 0% occupancy, and SemanticTable with uniform headers and numeric counts', () => {
+    const zeroBranch = { ...INITIAL_BRANCHES_DATA[0], capacity: 0, configuredSeats: 0, activeMembers: 0, memberDues: 500 };
+    render(<SuperadminBranchesOverviewReportsModal branch={zeroBranch} onClose={vi.fn()} />);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    expect(screen.getByText('₹500')).toBeInTheDocument();
+    expect(screen.getByText('No seats configured yet')).toBeInTheDocument();
+
+    const { container } = renderWithIntl(
+      <SuperadminBranchesOverviewSemanticTable
+        branches={[{ ...INITIAL_BRANCHES_DATA[0], capacity: 120, configuredSeats: 6, activeMembers: 4 }]}
+        onView={vi.fn()}
+        onEdit={vi.fn()}
+        onActivate={vi.fn()}
+        onSuspend={vi.fn()}
+        onCloseSafety={vi.fn()}
+        onRestore={vi.fn()}
+        onViewActivity={vi.fn()}
+        onViewReports={vi.fn()}
+        renderActionButtons={() => <span>actions</span>}
+      />
+    );
+    expect(container.querySelector('thead')).toHaveClass('bg-surface');
+    expect(screen.getByText('4 active students')).toBeInTheDocument();
+    expect(screen.getByText('/ 120 cap')).toBeInTheDocument();
+  });
+
+  it('requires explicit confirmation and shows inline error inside DuplicateModal', () => {
+    const onClose = vi.fn();
+    const onConfirm = vi.fn();
+    const { rerender } = renderWithIntl(
+      <SuperadminBranchesOverviewDuplicateModal
+        branch={INITIAL_BRANCHES_DATA[0]}
+        isSubmitting={false}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+    fireEvent.click(screen.getByTestId('superadmin_branches_overview-duplicate-cancel'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('superadmin_branches_overview-duplicate-confirm'));
+    expect(onConfirm).toHaveBeenCalledWith(INITIAL_BRANCHES_DATA[0]);
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminBranchesOverviewDuplicateModal
+          branch={INITIAL_BRANCHES_DATA[0]}
+          isSubmitting={false}
+          error="Branch limit reached"
+          onClose={onClose}
+          onConfirm={onConfirm}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByTestId('superadmin_branches_overview-duplicate-error')).toHaveTextContent('Branch limit reached');
   });
 });

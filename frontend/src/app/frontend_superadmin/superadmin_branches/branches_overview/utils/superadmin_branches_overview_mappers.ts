@@ -49,6 +49,31 @@ export function buildBranchUpdatePayload(updates: Partial<SuperadminBranchRecord
   };
 }
 
+export function normalizeBranchRecord(raw: unknown): SuperadminBranchRecord {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const duesMinorStr = r.memberDuesMinor !== undefined && r.memberDuesMinor !== null ? String(r.memberDuesMinor) : '0';
+  const duesMinorNum = Number(duesMinorStr);
+  const memberDues =
+    typeof r.memberDues === 'number' && Number.isFinite(r.memberDues)
+      ? r.memberDues
+      : Number.isFinite(duesMinorNum)
+        ? Math.round(duesMinorNum) / 100
+        : 0;
+  return {
+    ...(r as unknown as SuperadminBranchRecord),
+    capacity: Number(r.capacity ?? 0) || 0,
+    configuredSeats: Number(r.configuredSeats ?? 0) || 0,
+    activeMembers: Number(r.activeMembers ?? 0) || 0,
+    physicalBooks: Number(r.physicalBooks ?? 0) || 0,
+    outstandingBooks: Number(r.outstandingBooks ?? 0) || 0,
+    memberDuesMinor: duesMinorStr,
+    memberDues,
+    cashBalance: Number(r.cashBalance ?? 0) || 0,
+    adminName: typeof r.adminName === 'string' ? r.adminName : '',
+    adminEmail: typeof r.adminEmail === 'string' ? r.adminEmail : '',
+  };
+}
+
 export function buildLocalAuditEntry(log: Omit<BranchAuditLog, 'id' | 'timestamp'>): BranchAuditLog {
   return {
     ...log,

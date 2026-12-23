@@ -22,10 +22,12 @@ export interface SuperadminBranchRecord {
   workingHours: string;
   weeklyHolidays: string;
   capacity: number; // Max seat capacity
+  configuredSeats?: number; // Real configured admin_seats rows
   activeMembers: number;
   physicalBooks: number; // Branch-specific physical copies
   outstandingBooks: number; // For pre-flight close check
   memberDues: number; // For pre-flight close check (INR)
+  memberDuesMinor?: string; // Exact minor-unit paise from DB
   cashBalance: number; // Branch cash/financial register (INR)
   plan: string;
   status: BranchOperatingStatus;

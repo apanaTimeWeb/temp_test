@@ -17,6 +17,7 @@ import SuperadminBranchesOverviewEditModal from '@/app/frontend_superadmin/super
 import SuperadminBranchesOverviewActivityModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewActivityModal';
 import SuperadminBranchesOverviewReportsModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewReportsModal';
 import SuperadminBranchesOverviewSuspendModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewSuspendModal';
+import SuperadminBranchesOverviewDuplicateModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewDuplicateModal';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import { downloadSuperadminBranchesCsv } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 import { downloadSuperadminBranchesExcel } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_export_utils';
@@ -41,6 +42,9 @@ export default function SuperadminBranchesOverviewPageClient() {
   const [detailsTarget, setDetailsTarget] = useState<SuperadminBranchRecord | null>(null);
   const [activityTarget, setActivityTarget] = useState<SuperadminBranchRecord | null>(null);
   const [reportsTarget, setReportsTarget] = useState<SuperadminBranchRecord | null>(null);
+  const [duplicateTarget, setDuplicateTarget] = useState<SuperadminBranchRecord | null>(null);
+  const [duplicateError, setDuplicateError] = useState<string | null>(null);
+  const [isDuplicating, setIsDuplicating] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -64,24 +68,22 @@ export default function SuperadminBranchesOverviewPageClient() {
   const handleExportExcel = () => { downloadSuperadminBranchesExcel(filteredBranches); showToast(t('EXPORT_EXCEL')); };
   const handlePrint = () => { printSuperadminBranchesRoster(filteredBranches); };
 
-  const handleDuplicate = async (b: SuperadminBranchRecord) => {
-    const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() || Date.now().toString(36).slice(-4).toUpperCase();
-    const newCode = `BR-CLONE-${suffix}`;
-    const result = await createBranch({
-      ...b,
-      code: newCode,
-      name: `${b.name} (Copy)`,
-      openingDate: new Date().toISOString().split('T')[0],
-      activeMembers: 0,
-      outstandingBooks: 0,
-      memberDues: 0,
-      cashBalance: 0,
-      allowedModules: { ...b.allowedModules },
-    });
-    if (result.success) {
-      showToast(t('TOAST_DUPLICATED', { code: newCode }));
-    } else {
-      showToast(result.error || t('TOAST_DUPLICATE_ERROR'));
+  const handleConfirmDuplicate = async (b: SuperadminBranchRecord) => {
+    setIsDuplicating(true);
+    setDuplicateError(null);
+    try {
+      const result = await createBranch({
+        ...b, code: '', name: `${b.name} (Copy)`, openingDate: new Date().toISOString().split('T')[0],
+        activeMembers: 0, configuredSeats: 0, outstandingBooks: 0, memberDues: 0, memberDuesMinor: '0', cashBalance: 0, allowedModules: { ...b.allowedModules },
+      });
+      if (result.success) {
+        setDuplicateTarget(null);
+        showToast(t('TOAST_DUPLICATED', { code: result.code || 'AUTO' }));
+      } else {
+        setDuplicateError(result.error || t('TOAST_DUPLICATE_ERROR'));
+      }
+    } finally {
+      setIsDuplicating(false);
     }
   };
 
@@ -92,7 +94,7 @@ export default function SuperadminBranchesOverviewPageClient() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-30 rounded-xl border border-border bg-success-bg text-success-text px-4 py-3 shadow-card flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
+          className="fixed top-5 right-5 z-50 rounded-xl border border-border bg-success-bg text-success-text px-4 py-3 shadow-card flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
         >
           <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-ping" />
           <span className="text-sm font-semibold">{toastMessage}</span>
@@ -187,7 +189,7 @@ export default function SuperadminBranchesOverviewPageClient() {
                   void loadBranchAuditLogs(b.id);
                 }}
                 onViewReports={(b) => setReportsTarget(b)}
-                onDuplicate={handleDuplicate}
+                onDuplicate={(b) => { setDuplicateError(null); setDuplicateTarget(b); }}
               />
             )}
           />
@@ -260,6 +262,15 @@ export default function SuperadminBranchesOverviewPageClient() {
             if (res.success) showToast(t('TOAST_SUSPENDED', { name: suspendTarget.name }));
             return res;
           }}
+        />
+      )}
+      {duplicateTarget && (
+        <SuperadminBranchesOverviewDuplicateModal
+          branch={duplicateTarget}
+          isSubmitting={isDuplicating}
+          error={duplicateError}
+          onClose={() => { setDuplicateError(null); setDuplicateTarget(null); }}
+          onConfirm={handleConfirmDuplicate}
         />
       )}
     </div>

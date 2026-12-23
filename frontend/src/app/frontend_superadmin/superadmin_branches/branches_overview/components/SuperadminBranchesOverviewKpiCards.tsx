@@ -14,7 +14,8 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
   const active = branches.filter((b) => b.status === 'active').length;
   const suspended = branches.filter((b) => b.status === 'suspended').length;
   const closed = branches.filter((b) => b.status === 'closed').length;
-  const totalSeats = branches.reduce((sum, b) => sum + (b.capacity || 0), 0);
+  const totalConfiguredSeats = branches.reduce((sum, b) => sum + (b.configuredSeats ?? 0), 0);
+  const totalCapacity = branches.reduce((sum, b) => sum + (b.capacity || 0), 0);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4" aria-label={t('KPI_ARIA')}>
@@ -59,8 +60,8 @@ export default function SuperadminBranchesOverviewKpiCards({ branches }: Superad
           <span className="text-xs font-semibold uppercase tracking-wider">{t('KPI_SEATS')}</span>
           <Armchair size={16} className="text-warning-text" aria-hidden="true" />
         </div>
-        <p className="text-2xl font-black text-warning-text">{Number(totalSeats ?? 0).toLocaleString('en-IN')}</p>
-        <p className="text-xs text-text-secondary mt-1">{t('KPI_SEATS_SUB')}</p>
+        <p className="text-2xl font-black text-warning-text">{totalConfiguredSeats.toLocaleString('en-IN')}</p>
+        <p className="text-xs text-text-secondary mt-1">{t('KPI_SEATS_CAP_SUB', { capacity: totalCapacity.toLocaleString('en-IN') })}</p>
       </div>
     </div>
   );

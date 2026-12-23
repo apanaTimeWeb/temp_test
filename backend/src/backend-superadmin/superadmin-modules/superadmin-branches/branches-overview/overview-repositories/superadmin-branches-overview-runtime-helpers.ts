@@ -52,10 +52,12 @@ export function mapBranchRow(r: Record<string, unknown> | undefined): BranchOver
     ...(row.weekly_holidays ? { weeklyHolidays: String(row.weekly_holidays) } : {}),
     ...(row.created_at ? { createdAt: new Date(String(row.created_at)).toISOString().slice(0, 10) } : {}),
     capacity: Number(row.capacity ?? 0),
+    configuredSeats: Number(row.configured_seats ?? 0),
+    activeMembers: Number(row.active_members ?? 0),
     shiftsCount: Number(row.shifts_count ?? 1),
-    managerName: row.manager_name ? String(row.manager_name) : '',
-    managerEmail: email,
-    managerPhone: phone,
+    managerName: '',
+    managerEmail: '',
+    managerPhone: '',
     ...(row.admin_name ? { adminName: String(row.admin_name) } : {}),
     ...(row.admin_email ? { adminEmail: String(row.admin_email) } : {}),
     status: String(row.status ?? 'active') as BranchOperatingStatus,
@@ -64,7 +66,7 @@ export function mapBranchRow(r: Record<string, unknown> | undefined): BranchOver
         ? (row.allowed_modules as Record<string, boolean>)
         : { catalog: true, circulation: true, seats: true, fees: true },
     outstandingBooks: 0,
-    memberDuesMinor: '0',
+    memberDuesMinor: String(row.member_dues_minor ?? '0'),
     revision: Number(row.revision ?? 0),
   };
 }

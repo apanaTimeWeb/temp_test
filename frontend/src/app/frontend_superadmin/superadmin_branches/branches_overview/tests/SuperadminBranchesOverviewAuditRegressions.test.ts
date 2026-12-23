@@ -10,6 +10,7 @@ import { extractBranchesArray } from '@/app/frontend_superadmin/superadmin_branc
 import {
   buildBranchUpdatePayload,
   mapLibraryLookupRows,
+  normalizeBranchRecord,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
 
 const root = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_branches/branches_overview');
@@ -54,6 +55,18 @@ describe('branches_overview audit regressions', () => {
       phone: null,
       email: null,
     });
+    const normalized = normalizeBranchRecord({
+      id: 'br-1',
+      name: 'Main Campus',
+      capacity: 120,
+      configuredSeats: 6,
+      activeMembers: 4,
+      memberDuesMinor: '50000',
+    });
+    expect(normalized.memberDues).toBe(500);
+    expect(normalized.configuredSeats).toBe(6);
+    expect(normalized.activeMembers).toBe(4);
+    expect(normalized.adminName).toBe('');
   });
 
   it('uses session-scoped query keys, server-confirmed mutations, z-30 overlays, and section boundaries', () => {
@@ -73,8 +86,14 @@ describe('branches_overview audit regressions', () => {
     const editSrc = read('components/SuperadminBranchesOverviewEditModal.tsx');
     const suspendSrc = read('components/SuperadminBranchesOverviewSuspendModal.tsx');
     expect(mutationsSrc).toContain('intentKeysRef');
+    expect(mutationsSrc).toContain("extra?.forceOverride ? 'override' : 'std'");
+    expect(mutationsSrc).toContain('onBranchQuotaChange');
+    expect(mutationsSrc).toContain('target.memberDuesMinor');
     expect(mutationsSrc).not.toContain('const previousBranches = branches;');
     expect(pageSrc).toContain('SuperadminBranchesOverviewSectionBoundary');
+    expect(pageSrc).toContain('SuperadminBranchesOverviewDuplicateModal');
+    expect(pageSrc).toContain('z-50');
+    expect(pageSrc).not.toContain('BR-CLONE-');
     expect(pageSrc).not.toContain('z-40');
     expect(editSrc).not.toContain('z-40');
     expect(suspendSrc).not.toContain('z-40');
@@ -101,6 +120,7 @@ describe('branches_overview audit regressions', () => {
 
     expect(tableSrc).toContain('aria-sort=');
     expect(tableSrc).toContain('displayValue');
+    expect(tableSrc).not.toContain('bg-primary-subtle border-b');
     expect((tableSrc.match(/scope="col"/g) ?? []).length).toBe(7);
 
     expect(printSrc).toContain("replaceAll(\"'\", '&#39;')");

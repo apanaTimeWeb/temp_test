@@ -7,9 +7,11 @@ import assert from 'node:assert/strict';
 import type { DataSource } from 'typeorm';
 
 import {
+  BranchCloseSafetyException,
   BranchNotFoundException,
   SuperadminBranchesOverviewException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import { mapBranchRow } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime-helpers.js';
 import { SuperadminBranchesOverviewRuntimeRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime.repository.js';
 
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
@@ -109,4 +111,98 @@ test('runtime repository fails closed when uninitialized and throws BranchNotFou
     () => repo.closeBranch('a1', 'k1', { branchId: '00000000-0000-4000-8000-000000000001', closureNotes: 'test' }),
     BranchNotFoundException,
   );
+});
+
+test('runtime close and status=closed enforce real DB unpaid dues while forceOverride allows audited decommissioning', async () => {
+  const mapped = mapBranchRow({
+    id: '00000000-0000-4000-8000-000000000010',
+    library_id: '00000000-0000-4000-8000-000000000020',
+    code: 'BR-MC-01',
+    name: 'Main Campus',
+    city: 'Patna',
+    email: 'desk@lib.example',
+    phone: '+919876543210',
+    capacity: 120,
+    configured_seats: 6,
+    active_members: 4,
+    member_dues_minor: '50000',
+    admin_name: 'E2E Admin',
+  });
+  assert.equal(mapped.configuredSeats, 6);
+  assert.equal(mapped.activeMembers, 4);
+  assert.equal(mapped.memberDuesMinor, '50000');
+  assert.equal(mapped.adminName, 'E2E Admin');
+  assert.equal(mapped.managerEmail, '');
+  assert.equal(mapped.managerPhone, '');
+
+  const seenSql: string[] = [];
+  const duesDs = {
+    isInitialized: true,
+    query: async (sql: string) => {
+      seenSql.push(sql);
+      if (sql.includes('FOR UPDATE')) return [{ library_id: '00000000-0000-4000-8000-000000000020', status: 'active' }];
+      if (sql.includes('due_fee_minor')) return [{ dues_minor: '50000' }];
+      if (sql.includes('UPDATE public.branches')) return [{ id: '00000000-0000-4000-8000-000000000010', library_id: '00000000-0000-4000-8000-000000000020', code: 'BR-MC-01', name: 'Main Campus', city: 'Patna', status: 'closed', revision: 1 }];
+      return [];
+    },
+  } as unknown as DataSource;
+  const repo = new SuperadminBranchesOverviewRuntimeRepository(duesDs);
+  await assert.rejects(
+    () => repo.closeBranch('a1', 'k1', { branchId: '00000000-0000-4000-8000-000000000010', closureNotes: 'Closing without override' }),
+    BranchCloseSafetyException,
+  );
+  assert.ok(seenSql.some((q) => q.includes('FOR UPDATE')));
+  assert.ok(seenSql.some((q) => q.includes('due_fee_minor') && q.includes('library_id = $2::uuid')));
+  await assert.rejects(
+    () => repo.updateBranchStatus('a1', '00000000-0000-4000-8000-000000000010', 'closed', 'Bypass attempt'),
+    BranchCloseSafetyException,
+  );
+  const overridden = await repo.closeBranch('a1', 'k1', {
+    branchId: '00000000-0000-4000-8000-000000000010',
+    closureNotes: 'Decommissioning software instance',
+    forceOverride: true,
+  });
+  assert.equal(overridden.status, 'closed');
+  assert.ok(seenSql.some((q) => q.includes('UPDATE public.branches') && q.includes('library_id = $3::uuid')));
+
+  const missingQueries: string[] = [];
+  const missingRepo = new SuperadminBranchesOverviewRuntimeRepository({
+    isInitialized: true,
+    query: async (sql: string) => { missingQueries.push(sql); return []; },
+  } as unknown as DataSource);
+  await assert.rejects(
+    () => missingRepo.closeBranch('a1', 'k1', { branchId: '00000000-0000-4000-8000-000000000099', closureNotes: 'Missing branch' }),
+    BranchNotFoundException,
+  );
+  assert.equal(missingQueries.some((q) => q.includes('admin_members')), false);
+});
+
+test('branch close service accepts explicit forceOverride with unpaid dues and rejects non-override', async () => {
+  const auth = new SuperadminBranchesOverviewAuthorizationService();
+  const actor = { actorId: 'a1', sessionId: 's1', requestId: 'r1', expiresAtMs: Date.now() + 60_000 };
+  let capturedOverride = false;
+  const service = new SuperadminBranchesOverviewBranchCloseService(auth, {
+    async closeBranch(_actor, _key, payload) {
+      capturedOverride = Boolean((payload as { forceOverride?: boolean }).forceOverride);
+      return { ...BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS[0], status: 'closed' };
+    },
+  });
+  await assert.rejects(
+    () => service.execute(actor, '11111111-1111-4111-8111-111111111111', {
+      branchId: BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS[0].id,
+      outstandingBooks: 0,
+      memberDuesMinor: 50000,
+      closureNotes: 'Closing with dues',
+    }),
+    /validation/i,
+  );
+  const res = await service.execute(actor, '11111111-1111-4111-8111-111111111111', {
+    branchId: BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS[0].id,
+    outstandingBooks: 0,
+    memberDuesMinor: 50000,
+    closureNotes: 'Decommissioning branch software',
+    forceOverride: true,
+  });
+  assert.equal(res.success, true);
+  assert.equal(capturedOverride, true);
 });

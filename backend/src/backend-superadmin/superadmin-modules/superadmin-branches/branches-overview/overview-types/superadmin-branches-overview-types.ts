@@ -20,10 +20,14 @@ export interface BranchOverviewDomainRecord {
   readonly weeklyHolidays?: string;
   readonly createdAt?: string;
   readonly capacity: number;
+  readonly configuredSeats?: number;
+  readonly activeMembers?: number;
   readonly shiftsCount: number;
   readonly managerName: string;
   readonly managerEmail: string;
   readonly managerPhone: string;
+  readonly adminName?: string;
+  readonly adminEmail?: string;
   readonly status: BranchOperatingStatus;
   readonly allowedModules: Readonly<Record<string, boolean>>;
   readonly outstandingBooks: number;

@@ -17,7 +17,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.query_keys';
 import { useSuperadminBranchesOverviewMutations } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverviewMutations';
 import { extractBranchesArray } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_envelope';
-import { buildLocalAuditEntry, mapLibraryLookupRows } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
+import { buildLocalAuditEntry, mapLibraryLookupRows, normalizeBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
 import { filterBranchesByTerm } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 import type {
   SuperadminBranchRecord,
@@ -52,7 +52,7 @@ export function useSuperadminBranchesOverview() {
     queryFn: async () => {
       const res = await fetchSuperadminBranchesApi();
       if (!res.success) throw new Error('LOAD_ERROR');
-      return (extractBranchesArray(res) ?? []) as SuperadminBranchRecord[];
+      return (extractBranchesArray(res) ?? []).map(normalizeBranchRecord);
     },
   });
 
@@ -111,6 +111,7 @@ export function useSuperadminBranchesOverview() {
     setBranchesCache,
     availableLibraries,
     recordAudit,
+    onBranchQuotaChange: () => { void queryClient.invalidateQueries({ queryKey: librariesKey }); },
   });
 
   const filteredBranches = useMemo(

@@ -6,7 +6,7 @@ import { HttpStatus } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 import { SUPERADMIN_BRANCHES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-events.constants.js';
-import { BranchNotFoundException, SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import { BranchCloseSafetyException, BranchNotFoundException, SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { BRANCH_RETURNING_COLS, mapBranchDbError, mapBranchRow, persistBranchAuditAndOutbox, runWithOptionalTransaction, unwrapRows } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime-helpers.js';
 import type { BranchOperatingStatus, BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 
@@ -67,28 +67,37 @@ export async function execCreateBranch(ds: DataSource, actorId: string, p: Branc
   }
 }
 
-export async function execCloseBranch(ds: DataSource, actorId: string, branchId: string, closureNotes: string): Promise<BranchOverviewDomainRecord> {
+async function readBranchDuesMinor(runner: { query(sql: string, params?: unknown[]): Promise<unknown> }, branchId: string, libraryId: string): Promise<bigint> {
+  const duesRows = unwrapRows(
+    await runner.query(`SELECT COALESCE(SUM(GREATEST(COALESCE(due_fee_minor, 0), 0)), 0)::text AS dues_minor FROM public.admin_members WHERE branch_id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`, [branchId, libraryId]),
+  );
+  return BigInt(String(duesRows[0]?.dues_minor ?? '0'));
+}
+
+export async function execCloseBranch(ds: DataSource, actorId: string, branchId: string, closureNotes: string, forceOverride = false): Promise<BranchOverviewDomainRecord> {
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
+      const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id, status FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
+      if (locked.length === 0) throw new BranchNotFoundException(branchId);
+      if (String(locked[0]?.status ?? '') === 'closed') throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
+      const lockedLibId = String(locked[0]?.library_id ?? '');
+      const realDuesMinor = await readBranchDuesMinor(runner, branchId, lockedLibId);
+      if (!forceOverride && realDuesMinor > 0n) throw new BranchCloseSafetyException(branchId, 0, realDuesMinor.toString());
       const rows = unwrapRows(
         await runner.query(
           `UPDATE public.branches
            SET status = 'closed', closure_notes = $2, closed_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'closed'
+           WHERE id = $1::uuid AND library_id = $3::uuid AND deleted_at IS NULL AND status <> 'closed'
            RETURNING ${BRANCH_RETURNING_COLS}`,
-          [branchId, closureNotes],
+          [branchId, closureNotes, lockedLibId],
         ),
       );
-      if (rows.length === 0) {
-        const existing = unwrapRows(await runner.query('SELECT status FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1', [branchId]));
-        if (existing.length === 0) throw new BranchNotFoundException(branchId);
-        throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
-      }
+      if (rows.length === 0) throw new BranchNotFoundException(branchId);
       const mapped = mapBranchRow(rows[0]);
       await persistBranchAuditAndOutbox(runner, {
         actorId, action: 'CLOSE', branchId: mapped.id, libraryId: mapped.libraryId,
         eventType: SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_CLOSED,
-        payload: { branchCode: mapped.code, branchName: mapped.name, reason: closureNotes, details: 'Soft-closed branch cleanly.' },
+        payload: { branchCode: mapped.code, branchName: mapped.name, reason: closureNotes, forceOverride, realDuesMinor: realDuesMinor.toString(), details: forceOverride ? 'Force-closed via SuperAdmin software override.' : 'Soft-closed branch cleanly.' },
       });
       return mapped;
     });
@@ -153,15 +162,22 @@ export async function execUpdateBranchStatus(ds: DataSource, actorId: string, br
   const eventType = status === 'closed' ? SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_CLOSED : SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_STATUS_CHANGED;
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
+      const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
+      if (locked.length === 0) throw new BranchNotFoundException(branchId);
+      const lockedLibId = String(locked[0]?.library_id ?? '');
+      if (status === 'closed') {
+        const realDuesMinor = await readBranchDuesMinor(runner, branchId, lockedLibId);
+        if (realDuesMinor > 0n) throw new BranchCloseSafetyException(branchId, 0, realDuesMinor.toString());
+      }
       const rows = unwrapRows(
         await runner.query(
           `UPDATE public.branches
            SET status = $2, closure_notes = COALESCE($3, closure_notes),
                closed_at = CASE WHEN $2 = 'closed' THEN CURRENT_TIMESTAMP ELSE NULL END,
                revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $1::uuid AND deleted_at IS NULL
+           WHERE id = $1::uuid AND library_id = $4::uuid AND deleted_at IS NULL
            RETURNING ${BRANCH_RETURNING_COLS}`,
-          [branchId, status, reason ?? null],
+          [branchId, status, reason ?? null, lockedLibId],
         ),
       );
       if (rows.length === 0) throw new BranchNotFoundException(branchId);

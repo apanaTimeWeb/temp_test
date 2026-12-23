@@ -21,14 +21,20 @@ interface UseSuperadminBranchesOverviewMutationsParams {
   setBranchesCache: (updater: (prev: SuperadminBranchRecord[]) => SuperadminBranchRecord[]) => void;
   availableLibraries: SuperadminLibraryOption[];
   recordAudit: (log: Omit<BranchAuditLog, 'id' | 'timestamp'>) => void;
+  onBranchQuotaChange?: () => void;
 }
 
 const UNSAFE_ERR_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
 const safeDomainMsg = (v: unknown, fallback: string) =>
   typeof v === 'string' && v.trim() && v.trim().length <= 180 && !UNSAFE_ERR_RE.test(v) ? v.trim() : fallback;
+const formatApiErr = (res: { error?: unknown; message?: unknown; statusCode?: unknown; errorCode?: unknown }, fallback: string) => {
+  const base = safeDomainMsg(res.error ?? res.message, fallback);
+  const tagParts = [typeof res.statusCode === 'number' ? String(res.statusCode) : '', typeof res.errorCode === 'string' && res.errorCode.trim() ? res.errorCode.trim() : ''].filter(Boolean);
+  return tagParts.length > 0 ? `${base} (${tagParts.join(' · ')})` : base;
+};
 
 export function useSuperadminBranchesOverviewMutations({
-  branches, setBranchesCache, availableLibraries, recordAudit,
+  branches, setBranchesCache, availableLibraries, recordAudit, onBranchQuotaChange,
 }: UseSuperadminBranchesOverviewMutationsParams) {
   const t = useTranslations('SUPERADMIN_BRANCHES.OVERVIEW');
   const intentKeysRef = useRef<Map<string, string>>(new Map());
@@ -48,7 +54,7 @@ export function useSuperadminBranchesOverviewMutations({
     try {
       const res = await createSuperadminBranchApi(buildBranchCreatePayload(data), getKey(slot));
       if (!res.success) {
-        const errMsg = safeDomainMsg(res.error ?? res.message, t('TOAST_CREATE_ERROR'));
+        const errMsg = formatApiErr(res, t('TOAST_CREATE_ERROR'));
         toast.error(errMsg, { id: 'superadmin-branch-create-error' });
         return { success: false, error: errMsg };
       }
@@ -61,6 +67,7 @@ export function useSuperadminBranchesOverviewMutations({
         createdAt: new Date().toISOString().slice(0, 10), lastAuditAction: 'Branch Created (SuperAdmin)',
       };
       setBranchesCache((prev) => [confirmed, ...prev.filter((b) => b.id !== createdId)]);
+      onBranchQuotaChange?.();
       recordAudit({ branchId: createdId, branchCode: confirmed.code, branchName: confirmed.name, action: 'CREATE', performedBy: 'SuperAdmin', details: `Created under tenant "${data.libraryName}" with capacity ${data.capacity}` });
       return { success: true, code: serverCode };
     } catch {
@@ -68,7 +75,7 @@ export function useSuperadminBranchesOverviewMutations({
       toast.error(errMsg, { id: 'superadmin-branch-create-error' });
       return { success: false, error: errMsg };
     }
-  }, [availableLibraries, branches, clearKey, getKey, recordAudit, setBranchesCache, t]);
+  }, [availableLibraries, branches, clearKey, getKey, onBranchQuotaChange, recordAudit, setBranchesCache, t]);
 
   const updateBranch = useCallback(async (id: string, updates: Partial<SuperadminBranchRecord>): Promise<{ success: boolean; error?: string }> => {
     const target = branches.find((b) => b.id === id);
@@ -77,12 +84,7 @@ export function useSuperadminBranchesOverviewMutations({
     try {
       const res = await updateSuperadminBranchApi(id, payload, getKey(slot));
       if (!res.success) {
-        const base = safeDomainMsg(res.error ?? res.message, t('TOAST_UPDATE_ERROR'));
-        const tagParts = [
-          typeof res.statusCode === 'number' ? String(res.statusCode) : '',
-          typeof res.errorCode === 'string' && res.errorCode.trim() ? res.errorCode.trim() : '',
-        ].filter(Boolean);
-        const msg = tagParts.length > 0 ? `${base} (${tagParts.join(' · ')})` : base;
+        const msg = formatApiErr(res, t('TOAST_UPDATE_ERROR'));
         toast.error(msg, { id: `superadmin-branch-update-error:${id}` });
         return { success: false, error: msg };
       }
@@ -95,20 +97,21 @@ export function useSuperadminBranchesOverviewMutations({
     }
   }, [branches, clearKey, getKey, recordAudit, setBranchesCache, t]);
 
-  const updateStatus = useCallback(async (id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean): Promise<{ success: boolean; error?: string }> => {
+  const updateStatus = useCallback(async (id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean, extra?: { outstandingBooks?: number; memberDuesMinor?: number; forceOverride?: boolean }): Promise<{ success: boolean; error?: string }> => {
     const target = branches.find((b) => b.id === id);
-    const slot = `status:${id}:${status}:${reason ?? ''}`;
+    const slot = `status:${id}:${status}:${extra?.forceOverride ? 'override' : 'std'}:${reason ?? ''}`;
     try {
-      const res = await updateSuperadminBranchStatusApi(id, status, reason, getKey(slot));
-      if (!res.success) { const msg = safeDomainMsg(res.message, t('TOAST_STATUS_ERROR')); toast.error(msg, { id: `superadmin-branch-status-error:${id}` }); return { success: false, error: msg }; }
+      const res = await updateSuperadminBranchStatusApi(id, status, reason, getKey(slot), extra);
+      if (!res.success) { const msg = formatApiErr(res, t('TOAST_STATUS_ERROR')); toast.error(msg, { id: `superadmin-branch-status-error:${id}` }); return { success: false, error: msg }; }
       clearKey(slot);
       setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b)));
+      if (status === 'closed' || action === 'RESTORE') onBranchQuotaChange?.();
       if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
       return { success: true };
     } catch {
       const msg = t('TOAST_STATUS_ERROR'); toast.error(msg, { id: `superadmin-branch-status-error:${id}` }); return { success: false, error: msg };
     }
-  }, [branches, clearKey, getKey, recordAudit, setBranchesCache, t]);
+  }, [branches, clearKey, getKey, onBranchQuotaChange, recordAudit, setBranchesCache, t]);
 
   const activateBranch = useCallback((id: string) => updateStatus(id, 'active', 'ACTIVATE', 'Branch operational status set to Active'), [updateStatus]);
   const suspendBranch = useCallback((id: string, reason: string) => updateStatus(id, 'suspended', 'SUSPEND', 'Branch access blocked. Sibling branches unaffected.', reason), [updateStatus]);
@@ -119,9 +122,17 @@ export function useSuperadminBranchesOverviewMutations({
     const target = branches.find((b) => b.id === id);
     if (!target) return { success: false, error: 'Branch not found' };
     if (!forceSoftwareDecommission && target.memberDues > 0) {
-      return { success: false, error: `Cannot close branch! ₹${target.memberDues} in member dues are pending settlement.` };
+      return { success: false, error: `Cannot close branch! ₹${target.memberDues.toLocaleString('en-IN')} in member dues are pending settlement.` };
     }
-    return updateStatus(id, 'closed', 'CLOSE', forceSoftwareDecommission ? 'SuperAdmin software decommission & manager credentials revoked' : 'Soft-closed without hard deletion. Records archived.', notes, true);
+    const exactDuesMinor = typeof target.memberDuesMinor === 'string' && /^\d+$/.test(target.memberDuesMinor)
+      ? Number(target.memberDuesMinor)
+      : Math.round((target.memberDues ?? 0) * 100);
+    const extra = {
+      outstandingBooks: target.outstandingBooks ?? 0,
+      memberDuesMinor: exactDuesMinor,
+      ...(forceSoftwareDecommission ? { forceOverride: true } : {}),
+    };
+    return updateStatus(id, 'closed', 'CLOSE', forceSoftwareDecommission ? 'SuperAdmin software decommission & manager credentials revoked' : 'Soft-closed without hard deletion. Records archived.', notes, true, extra);
   }, [branches, updateStatus]);
 
   return { createBranch, updateBranch, activateBranch, suspendBranch, deactivateBranch, closeBranch, restoreBranch };

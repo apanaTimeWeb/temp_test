@@ -55,7 +55,7 @@ export async function updateSuperadminBranchStatusApi(
   status: SuperadminBranchRecord['status'],
   reason?: string,
   idempotencyKey = createIdempotencyKey(),
-  extra?: { outstandingBooks?: number; memberDuesMinor?: number },
+  extra?: { outstandingBooks?: number; memberDuesMinor?: number; forceOverride?: boolean },
 ): Promise<ApiResponse<{ branchId: string; status: string; reason?: string }>> {
   const closureNotes = reason && reason.trim().length >= 5 ? reason.trim() : `Status changed to ${status}`;
   if (status === 'closed') {
@@ -66,6 +66,7 @@ export async function updateSuperadminBranchStatusApi(
         outstandingBooks: extra?.outstandingBooks ?? 0,
         memberDuesMinor: extra?.memberDuesMinor ?? 0,
         closureNotes,
+        ...(extra?.forceOverride ? { forceOverride: true } : {}),
       }),
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },

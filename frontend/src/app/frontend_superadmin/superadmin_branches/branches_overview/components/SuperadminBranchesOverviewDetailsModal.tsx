@@ -92,7 +92,11 @@ export default function SuperadminBranchesOverviewDetailsModal({
               <p className="text-xs text-text-secondary uppercase font-semibold">Seat Capacity</p>
               <p className="text-sm font-bold text-warning-text mt-1 flex items-center gap-1">
                 <Armchair size={18} strokeWidth={2} />
-                {branch.capacity > 0 ? `${branch.capacity} seats` : 'Library Plan Quota'}
+                {branch.capacity > 0
+                  ? `${branch.configuredSeats ?? 0} / ${branch.capacity} cap`
+                  : (branch.configuredSeats ?? 0) > 0
+                    ? `${branch.configuredSeats ?? 0} seats`
+                    : 'Library Plan Quota'}
               </p>
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
@@ -104,9 +108,9 @@ export default function SuperadminBranchesOverviewDetailsModal({
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
               <p className="text-xs text-text-secondary uppercase font-semibold">Petty Cash</p>
-              <p className="text-sm font-bold text-success-text mt-1 flex items-center gap-1">
+              <p className="text-sm font-bold text-text-secondary mt-1 flex items-center gap-1">
                 <Wallet size={18} strokeWidth={2} />
-                ₹{Number(branch.cashBalance ?? 0).toLocaleString()}
+                {branch.cashBalance > 0 ? `₹${Number(branch.cashBalance).toLocaleString('en-IN')}` : 'Managed by Admin'}
               </p>
             </div>
           </div>

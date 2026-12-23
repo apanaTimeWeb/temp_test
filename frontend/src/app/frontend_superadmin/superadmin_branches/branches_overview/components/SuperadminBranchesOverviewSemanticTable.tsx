@@ -60,13 +60,13 @@ export default function SuperadminBranchesOverviewSemanticTable({
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">
           <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-          <thead className="bg-primary-subtle border-b border-border text-primary-text font-bold whitespace-normal xl:whitespace-nowrap">
+          <thead className="bg-surface border-b border-border text-text-secondary font-bold whitespace-normal xl:whitespace-nowrap">
             <tr>
               {/* Sticky First Column on wide viewports */}
               <th
                 scope="col"
                 aria-sort={sortField === 'name' ? (sortAsc ? 'ascending' : 'descending') : 'none'}
-                className="xl:sticky xl:start-0 z-10 bg-primary-subtle border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider min-w-32"
+                className="xl:sticky xl:start-0 z-10 bg-surface border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-text-secondary min-w-32"
               >
                 <button type="button" onClick={() => handleSort('name')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
                   <span>{t('TABLE_COL_BRANCH')}</span>
@@ -147,16 +147,24 @@ export default function SuperadminBranchesOverviewSemanticTable({
                     <span className="text-xs text-text-secondary block truncate">{displayValue(branch.email)}</span>
                   </td>
 
-                  {/* Plan Quota & Active Students */}
+                  {/* Configured Seats, Plan Quota & Active Students */}
                   <td data-label="Capacity" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right font-medium text-text-primary">
                     <div>
                       {branch.capacity > 0 ? (
-                        <><strong className="text-warning-text">{branch.capacity}</strong> {t('TABLE_SEATS')}</>
+                        <span className="text-text-secondary">
+                          <strong className="text-warning-text">{branch.configuredSeats ?? 0}</strong>{' '}
+                          {t('TABLE_SEATS_OF_CAP', { cap: branch.capacity })}
+                        </span>
+                      ) : (branch.configuredSeats ?? 0) > 0 ? (
+                        <span className="text-text-secondary">
+                          <strong className="text-warning-text">{branch.configuredSeats ?? 0}</strong>{' '}
+                          {t('TABLE_SEATS')}
+                        </span>
                       ) : (
                         <span className="text-text-secondary">{t('TABLE_PLAN_QUOTA')}</span>
                       )}
                     </div>
-                    <div className="text-xs text-info-text">{t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers })}</div>
+                    <div className="text-xs text-info-text">{t('TABLE_ACTIVE_STUDENTS', { count: branch.activeMembers ?? 0 })}</div>
                   </td>
 
                   {/* Status */}
