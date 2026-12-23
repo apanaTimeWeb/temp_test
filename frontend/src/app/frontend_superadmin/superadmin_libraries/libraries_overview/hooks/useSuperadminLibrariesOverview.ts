@@ -21,6 +21,7 @@ import {
   type CreateLibraryInput,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewMappers';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
+import { LibrariesOverviewRequestError } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewError';
 
 function readSessionScope(): LibrariesOverviewQueryScope {
   const user = getCurrentUser('superadmin');
@@ -68,7 +69,7 @@ export function useSuperadminLibrariesOverview() {
     const slotKey = typeof payload.code === 'string' && payload.code ? payload.code : `${String(payload.name ?? '').toLowerCase()}:${String(payload.city ?? '').toLowerCase()}`;
     const slot = `create:${slotKey}`;
     const res = await createLibraryDirectoryEntry(payload, getIntentKey(slot));
-    if (!res.success) throw new Error('Failed to create library');
+    if (!res.success) throw new LibrariesOverviewRequestError('Failed to create library', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     await refetch();
     return res;
@@ -91,7 +92,7 @@ export function useSuperadminLibrariesOverview() {
           revision,
         )
       : await updateLibraryDirectoryEntry(id, buildReplaceLibraryPayload(library, updates), getIntentKey(slot), revision);
-    if (!res.success) throw new Error('Failed to update library');
+    if (!res.success) throw new LibrariesOverviewRequestError('Failed to update library', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     await refetch();
   }, [libraries, getIntentKey, clearIntentKey, refetch]);
@@ -103,7 +104,7 @@ export function useSuperadminLibrariesOverview() {
     const nextStatus = String(library.status ?? '').toUpperCase() === 'ACTIVE' ? 'Maintenance' : 'Active';
     const slot = `status:${id}:${nextStatus}:${revision}`;
     const res = await updateLibraryStatus(id, { status: nextStatus }, getIntentKey(slot), revision);
-    if (!res.success) throw new Error('Failed to update library status');
+    if (!res.success) throw new LibrariesOverviewRequestError('Failed to update library status', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     await refetch();
   }, [libraries, getIntentKey, clearIntentKey, refetch]);
@@ -115,7 +116,7 @@ export function useSuperadminLibrariesOverview() {
     const keyIdentity = (adminAccount.username ?? adminAccount.email).trim().toLowerCase();
     const slot = `admin:${libraryId}:${keyIdentity}`;
     const res = await createLibraryAdminAccount(libraryId, adminAccount, getIntentKey(slot));
-    if (!res.success) throw new Error('Failed to provision admin user');
+    if (!res.success) throw new LibrariesOverviewRequestError('Failed to provision admin user', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     await refetch();
     return res;
@@ -124,7 +125,7 @@ export function useSuperadminLibrariesOverview() {
   const impersonateLibrary = useCallback(async (libraryId: string, payload: { reason: string; ticketRef?: string }) => {
     const slot = `impersonate:${libraryId}:${payload.ticketRef ?? 'default'}`;
     const res = await startLibraryImpersonation(libraryId, payload, getIntentKey(slot));
-    if (!res.success) throw new Error('Failed to authorize impersonation session');
+    if (!res.success) throw new LibrariesOverviewRequestError('Failed to authorize impersonation session', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     return res;
   }, [getIntentKey, clearIntentKey]);
@@ -133,7 +134,7 @@ export function useSuperadminLibrariesOverview() {
     const rev = readLibraryRevision(libraries.find((c) => c.id === id));
     const slot = `delete:${id}:${rev ?? 'none'}`;
     const res = await deleteLibraryDirectoryEntry(id, getIntentKey(slot), rev);
-    if (!res.success) throw new Error('Failed to delete library');
+    if (!res.success) throw new LibrariesOverviewRequestError('Failed to delete library', res.statusCode, res.errorCode);
     clearIntentKey(slot);
     await refetch();
     return res;

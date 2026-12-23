@@ -23,6 +23,7 @@ import type {
   LibraryPlanSelectionState,
   LibraryProvisioningResult,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+import { formatLibrariesOverviewError } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewError';
 
 interface CreateAccountModalProps {
   isOpen: boolean;
@@ -133,8 +134,8 @@ export default function SuperadminLibrariesCreateAccountModal({
     try {
       const receipt = await onLibraryCreated(org, admin, planSelection, selectedPlan);
       setProvisioningResult(receipt);
-    } catch {
-      setSubmitError('Library create nahi ho saki. Apni details check karke dobara try karein.');
+    } catch (err) {
+      setSubmitError(formatLibrariesOverviewError(err, 'Library create nahi ho saki. Apni details check karke dobara try karein.'));
     } finally {
       setIsExecuting(false);
     }

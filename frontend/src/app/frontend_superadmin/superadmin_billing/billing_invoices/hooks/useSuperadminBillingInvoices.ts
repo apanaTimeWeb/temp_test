@@ -24,6 +24,10 @@ import {
   normalizeBillingInvoice,
   toCreateInvoicePayload,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
+import {
+  BillingInvoicesRequestError,
+  formatBillingInvoicesErrorTag,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 function readSessionScope(): BillingInvoicesQueryScope {
   const user = getCurrentUser('superadmin');
@@ -39,8 +43,8 @@ export function useSuperadminBillingInvoices() {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
   const scope = useMemo(() => readSessionScope(), []);
-  const createKeyRef = useRef<string | null>(null);
-  const creditNoteKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
+  const creditNoteKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const listFilters = useMemo(() => ({ limit: 100 }), []);
 
   const invoicesQuery = useQuery({
@@ -58,10 +62,11 @@ export function useSuperadminBillingInvoices() {
 
   const createMutation = useMutation({
     mutationFn: async (inv: SuperadminBillingInvoiceSample) => {
-      const key = createKeyRef.current ?? createIdempotencyKey();
-      createKeyRef.current = key;
-      const res = await createBillingInvoice(toCreateInvoicePayload(inv), key);
-      if (!res.success) throw new Error('Failed to create billing invoice');
+      const payload = toCreateInvoicePayload(inv);
+      const sig = JSON.stringify(payload);
+      if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
+      const res = await createBillingInvoice(payload, createKeyRef.current.key);
+      if (!res.success) throw new BillingInvoicesRequestError('Failed to create billing invoice', res.statusCode, res.errorCode);
       return { res, inv };
     },
     onSuccess: ({ inv }) => {
@@ -69,25 +74,23 @@ export function useSuperadminBillingInvoices() {
       invalidateScope();
       toast.success(tCopy('INVOICES.TOAST_CREATE_OK', { id: inv.id, tenant: inv.tenant }), { id: 'superadmin:billing_invoices:create-success' });
     },
-    onError: () => {
-      toast.error(tCopy('INVOICES.TOAST_CREATE_ERR'), { id: 'superadmin:billing_invoices:create-error' });
+    onError: (err) => {
+      toast.error(`${tCopy('INVOICES.TOAST_CREATE_ERR')}${formatBillingInvoicesErrorTag(err)}`, { id: 'superadmin:billing_invoices:create-error' });
     },
   });
 
   const creditNoteMutation = useMutation({
     mutationFn: async (params: { invoiceId: string; cnId: string; amount: number; reason: string }) => {
-      const key = creditNoteKeyRef.current ?? createIdempotencyKey();
-      creditNoteKeyRef.current = key;
       const reason = params.reason.trim().slice(0, 500);
-      const res = await issueCreditNote(
-        {
-          invoiceId: params.invoiceId,
-          creditAmount: Math.max(1, Number(params.amount) || 1),
-          reason: reason.length >= 3 ? reason : 'Billing adjustment credit note',
-        },
-        key,
-      );
-      if (!res.success) throw new Error('Failed to issue credit note');
+      const body = {
+        invoiceId: params.invoiceId,
+        creditAmount: Math.max(1, Number(params.amount) || 1),
+        reason: reason.length >= 3 ? reason : 'Billing adjustment credit note',
+      };
+      const sig = JSON.stringify(body);
+      if (creditNoteKeyRef.current?.sig !== sig) creditNoteKeyRef.current = { sig, key: createIdempotencyKey() };
+      const res = await issueCreditNote(body, creditNoteKeyRef.current.key);
+      if (!res.success) throw new BillingInvoicesRequestError('Failed to issue credit note', res.statusCode, res.errorCode);
       return params;
     },
     onSuccess: ({ cnId, amount, reason }) => {
@@ -96,8 +99,8 @@ export function useSuperadminBillingInvoices() {
       const formatted = FormatCurrency(Math.round(amount * 100), 'INR', locale);
       toast.success(tCopy('INVOICES.TOAST_CREDIT_NOTE_OK', { id: cnId, amount: formatted, reason }), { id: 'superadmin:billing_invoices:credit-note-success' });
     },
-    onError: () => {
-      toast.error(tCopy('INVOICES.TOAST_CREDIT_NOTE_ERR'), { id: 'superadmin:billing_invoices:credit-note-error' });
+    onError: (err) => {
+      toast.error(`${tCopy('INVOICES.TOAST_CREDIT_NOTE_ERR')}${formatBillingInvoicesErrorTag(err)}`, { id: 'superadmin:billing_invoices:credit-note-error' });
     },
   });
 

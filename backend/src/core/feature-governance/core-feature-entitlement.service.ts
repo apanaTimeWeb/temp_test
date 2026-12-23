@@ -71,10 +71,12 @@ interface TenantSubscriptionInfo {
 
 const CACHE_TTL_SECONDS = 60;
 const GLOBAL_STATES_CACHE_KEY = 'features:states:all';
+/** Canonical cache prefix covering all cached tenant portal entitlement snapshots. */
+export const ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX = 'features:snap:';
 
 /** Canonical cache prefix for a tenant's cached portal entitlement snapshots. */
 export function tenantEntitlementCachePrefix(libraryId: string): string {
-  return `features:snap:${libraryId.trim().toLowerCase()}:`;
+  return `${ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX}${libraryId.trim().toLowerCase()}:`;
 }
 
 function toPortalScope(raw: string | null | undefined): FeaturePortalScope {

@@ -15,6 +15,10 @@ import {
   buildPlanCreatePayload,
   mapDtoToPlan,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogMappers';
+import {
+  PlansCatalogRequestError,
+  resolvePlansCatalogError,
+} from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogError';
 
 describe('plans_pricing_catalog audit regressions', () => {
   it('enforces Rule 11: url_config exposes strictly _ROUTES and _API exports', () => {
@@ -135,5 +139,28 @@ describe('plans_pricing_catalog audit regressions', () => {
       expect(src).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
     }
     expect(notFoundSrc).toContain('min-h-11');
+  });
+
+  it('maps closed 409/403/404/400/429 error metadata without leaking raw server messages', () => {
+    expect(resolvePlansCatalogError(new PlansCatalogRequestError('PLANS_CATALOG_UPDATE_ERROR', 409, 'PLANS.REVISION.CONFLICT'))).toEqual({
+      key: 'COPY.PLANS_CONFLICT_REVISION',
+      errorCode: 'PLANS.REVISION.CONFLICT',
+      shouldRefetch: true,
+    });
+    expect(resolvePlansCatalogError(new PlansCatalogRequestError('PLANS_CATALOG_UPDATE_ERROR', 409, 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH'))).toEqual({
+      key: 'COPY.PLANS_CONFLICT_IDEMPOTENCY',
+      errorCode: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH',
+      shouldRefetch: false,
+    });
+    expect(resolvePlansCatalogError(new PlansCatalogRequestError('PLANS_CATALOG_UPDATE_ERROR', 403, 'AUTH.PLATFORM.FORBIDDEN'))).toEqual({
+      key: 'COPY.PLANS_ERROR_FORBIDDEN',
+      errorCode: 'AUTH.PLATFORM.FORBIDDEN',
+      shouldRefetch: false,
+    });
+    expect(resolvePlansCatalogError(new PlansCatalogRequestError('PLANS_CATALOG_UPDATE_ERROR', 500, 'raw text with spaces'))).toEqual({
+      key: 'COPY.PLANS_UPDATE_ERROR',
+      errorCode: '',
+      shouldRefetch: false,
+    });
   });
 });

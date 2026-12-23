@@ -10,6 +10,7 @@ import {
   CardContent,
   CardFooter,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCard';
+import { formatProfileConfigurationErrorTag } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/utils/SuperadminLibrariesProfileConfigurationError';
 
 interface SecurityCardProps {
   tCopy: (key: string, values?: Record<string, string | number>) => string;
@@ -64,9 +65,9 @@ export default function SuperadminLibrariesProfileSecurityCard({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch {
+    } catch (err) {
       setPasswordStatus({
-        message: tCopy('COPY.PROFILE_PWD_ERR_FAILED'),
+        message: `${tCopy('COPY.PROFILE_PWD_ERR_FAILED')}${formatProfileConfigurationErrorTag(err)}`,
         isError: true,
       });
     }

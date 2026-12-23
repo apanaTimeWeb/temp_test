@@ -35,7 +35,7 @@ import {
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
-import { tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
+import { ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX, tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
 import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
 import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
@@ -81,8 +81,14 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             options: { commandTimeout: 1000, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0 },
             call: (cmd: string, ...args: string[]) => command.sendCommand([cmd, ...args]),
         };
-        const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
         const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
+        const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code), async () => {
+            try {
+                await authCache.delByPrefix(ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX);
+            } catch {
+                logger.warn('PLANS.ENTITLEMENT_CACHE.INVALIDATE_FAILED');
+            }
+        });
         let libraries;
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);

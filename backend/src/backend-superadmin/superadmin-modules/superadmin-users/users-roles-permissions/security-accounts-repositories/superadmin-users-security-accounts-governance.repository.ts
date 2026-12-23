@@ -107,7 +107,8 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
       return await ds.transaction(async (tx) => {
         let email = '';
         if (UUID_REGEX.test(userId)) {
-          const rows = (await tx.query(`UPDATE public.users SET is_temporary_password = true, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL RETURNING email`, [userId])) as Array<{ email: string }>;
+          const raw = await tx.query(`UPDATE public.users SET is_temporary_password = true, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL RETURNING email`, [userId]);
+          const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ email: string }>;
           if (rows.length === 0) throw new SuperadminUsersSecurityAccountsNotFoundException(userId);
           email = rows[0].email;
         }
@@ -143,7 +144,8 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
       const result = await ds.transaction(async (tx) => {
         let revokedCount = 0;
         if (UUID_REGEX.test(userId) && UUID_REGEX.test(sessionId)) {
-          const rows = (await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND user_id = $2::uuid AND deleted_at IS NULL AND revoked_at IS NULL RETURNING id`, [sessionId, userId])) as Array<{ id: string }>;
+          const raw = await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND user_id = $2::uuid AND deleted_at IS NULL AND revoked_at IS NULL RETURNING id`, [sessionId, userId]);
+          const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ id: string }>;
           revokedCount = rows.length;
         }
         await appendSecurityAuditAndOutboxTx(tx, {
@@ -163,7 +165,8 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
       const result = await ds.transaction(async (tx) => {
         let revokedCount = 0;
         if (UUID_REGEX.test(userId)) {
-          const rows = (await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL RETURNING id`, [userId])) as Array<{ id: string }>;
+          const raw = await tx.query(`UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL RETURNING id`, [userId]);
+          const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ id: string }>;
           revokedCount = rows.length;
         }
         await appendSecurityAuditAndOutboxTx(tx, {

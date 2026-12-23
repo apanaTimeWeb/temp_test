@@ -11,7 +11,15 @@ export function apiFailure(error:unknown,requestId:string):ApiFailure{
  else if(forbidden.has(code)){statusCode=403;category='FORBIDDEN';errorCode='AUTH.PLATFORM.FORBIDDEN';message='Access denied';}
  else if(code==='PLANS.RESOURCE.NOT_FOUND'||code==='LIBRARY.RESOURCE.NOT_FOUND'){statusCode=404;category='NOT_FOUND';errorCode=code;message='Resource not found';}
  else if(['LIBRARY.MUTATION.CONFLICT','LIBRARY.DRAFT.CONFLICT','LIBRARY.DRAFT.PROVISIONING_EXISTS','LIBRARY.CODE.CONFLICT'].includes(code)){statusCode=409;category='CONFLICT';errorCode=code;message='Library update conflicts with current state';}
- else if(conflict.has(code)){statusCode=409;category='CONFLICT';errorCode=(code==='IDEMPOTENCY.KEY.PAYLOAD_MISMATCH'||code==='IDEMPOTENCY.FINGERPRINT_CONFLICT')?'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH':'PLANS.MUTATION.CONFLICT';message='Request conflicts with current state';}
+ else if(conflict.has(code)){
+  statusCode=409;category='CONFLICT';
+  if(code==='IDEMPOTENCY.KEY.PAYLOAD_MISMATCH'||code==='IDEMPOTENCY.FINGERPRINT_CONFLICT'){errorCode='IDEMPOTENCY.KEY.PAYLOAD_MISMATCH';message='Idempotency key was already used with a different payload';}
+  else if(code==='IDEMPOTENCY.LEASE.BUSY'||code==='IDEMPOTENCY.IN_PROGRESS_OR_UNKNOWN'){errorCode='IDEMPOTENCY.REQUEST.IN_PROGRESS';message='A matching request is already in progress';}
+  else if(code==='PLANS.REVISION.CONFLICT'||code==='PROMOTIONS.REVISION.CONFLICT'){errorCode=code;message='Record was updated by another session; refresh and retry';}
+  else if(code==='PLANS.COMMAND.POLICY_DENIED'||code==='PROMOTIONS.COMMAND.POLICY_DENIED'){errorCode=code;message='Action conflicts with current policy or active references';}
+  else if(code==='PLANS.REVISION.EXHAUSTED'||code==='PROMOTIONS.REVISION.EXHAUSTED'){errorCode=code;message='Record revision limit reached';}
+  else {errorCode='PLANS.MUTATION.CONFLICT';message='Request conflicts with current state';}
+ }
  else if(code==='HTTP.BODY.TOO_LARGE'){statusCode=413;category='PAYLOAD_TOO_LARGE';errorCode=code;message='Request body too large';}
  else if(code==='RATE_LIMIT.REQUEST.EXCEEDED'){statusCode=429;category='TOO_MANY_REQUESTS';errorCode=code;message='Too many requests';}
  else if(code==='RATE_LIMIT.BACKEND.UNAVAILABLE'||code==='IDEMPOTENCY.LEASE.UNAVAILABLE'){statusCode=503;category='SERVICE_UNAVAILABLE';errorCode='SYSTEM.DEPENDENCY.UNAVAILABLE';message='Service temporarily unavailable';}

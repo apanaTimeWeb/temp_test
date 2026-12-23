@@ -26,6 +26,7 @@ import {
   buildPlanCreatePayload,
   mapDtoToPlan,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogMappers';
+import { PlansCatalogRequestError } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogError';
 
 function readSessionScope(): PlansPricingCatalogQueryScope {
   const user = getCurrentUser('superadmin');
@@ -73,7 +74,7 @@ export function useSuperadminPlansPricingCatalog() {
   const createMutation = useMutation({
     mutationFn: async ({ payload, key }: { payload: SuperadminPlansPricingCatalogCreatePayload; key: string }) => {
       const res = await createPricingPlan(payload, key);
-      if (!res.success) throw new Error('PLANS_CATALOG_CREATE_ERROR');
+      if (!res.success) throw new PlansCatalogRequestError('PLANS_CATALOG_CREATE_ERROR', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: () => {
@@ -94,7 +95,7 @@ export function useSuperadminPlansPricingCatalog() {
       rev: number;
     }) => {
       const res = await updatePricingPlan(id, payload, key, rev);
-      if (!res.success) throw new Error('PLANS_CATALOG_UPDATE_ERROR');
+      if (!res.success) throw new PlansCatalogRequestError('PLANS_CATALOG_UPDATE_ERROR', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: () => {

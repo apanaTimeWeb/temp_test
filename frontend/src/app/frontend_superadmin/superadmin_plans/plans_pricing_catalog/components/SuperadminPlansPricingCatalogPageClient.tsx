@@ -14,6 +14,7 @@ import SuperadminPlansPricingCatalogTierCards from '@/app/frontend_superadmin/su
 import { useSuperadminPlansPricingCatalog } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalog';
 import type { PlansCatalogTierFilter } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogUrlState';
 import { useSuperadminPlansPricingCatalogValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogValidationMessage';
+import { resolvePlansCatalogError } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogError';
 import type {
   SuperadminSubscriptionPlan,
   SuperadminSubscriptionPlanFormValues,
@@ -83,17 +84,15 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         setShowModal(false);
         setEditPlan(null);
       } catch (err) {
-        const code = err instanceof Error ? err.message : '';
-        const safeMsg =
-          code === 'PLANS_CATALOG_CREATE_ERROR'
-            ? t('COPY.PLANS_CREATE_ERROR')
-            : code === 'PLANS_CATALOG_UPDATE_ERROR'
-              ? t('COPY.PLANS_UPDATE_ERROR')
-              : t('COPY.PLANS_TOAST_SAVE_ERROR');
-        showToast(safeMsg, true);
+        const resolved = resolvePlansCatalogError(err);
+        const baseMsg = t(resolved.key);
+        showToast(resolved.errorCode ? `${baseMsg} (${resolved.errorCode})` : baseMsg, true);
+        if (resolved.shouldRefetch) {
+          void refetchPlans();
+        }
       }
     },
-    [editPlan, savePlan, showToast, t],
+    [editPlan, refetchPlans, savePlan, showToast, t],
   );
 
   if (isLoading) {

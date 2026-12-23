@@ -21,6 +21,7 @@ import {
   buildPromoCreatePayload,
   mapPromoDtoToFormValues,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsMappers';
+import { resolvePlansPromotionsError } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsError';
 
 const EMPTY_PROMO_VALUES: SuperadminBillingPromoFormValues = {
   code: '',
@@ -39,7 +40,7 @@ interface UsePromotionsFormArgs {
 
 export function useSuperadminPlansPromotionsForm({ tCopy, onCreate, onUpdate }: UsePromotionsFormArgs) {
   const confirm = useSuperadminPlansPromotionsConfirm();
-  const saveKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const [promoPreview, setPromoPreview] = useState<SuperadminBillingPromoFormValues | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingPromo, setEditingPromo] = useState<SuperadminPlansPromotionsItemDto | null>(null);
@@ -80,12 +81,14 @@ export function useSuperadminPlansPromotionsForm({ tCopy, onCreate, onUpdate }: 
 
   const handleSavePromo = async (values: SuperadminBillingPromoFormValues) => {
     const payload = buildPromoCreatePayload(values, editingPromo);
-    if (!saveKeyRef.current) saveKeyRef.current = createIdempotencyKey();
+    const sig = JSON.stringify({ op: editingPromo ? 'UPDATE' : 'CREATE', id: editingPromo?.id ?? null, rev: editingPromo?.revision ?? 0, payload });
+    if (saveKeyRef.current?.sig !== sig) saveKeyRef.current = { sig, key: createIdempotencyKey() };
+    const key = saveKeyRef.current.key;
     try {
       if (editingPromo) {
-        await onUpdate({ id: editingPromo.id, payload, key: saveKeyRef.current, ifMatchRevision: editingPromo.revision ?? 0 });
+        await onUpdate({ id: editingPromo.id, payload, key, ifMatchRevision: editingPromo.revision ?? 0 });
       } else {
-        await onCreate({ payload, key: saveKeyRef.current });
+        await onCreate({ payload, key });
       }
       saveKeyRef.current = null;
       setPromoPreview(values);
@@ -98,13 +101,9 @@ export function useSuperadminPlansPromotionsForm({ tCopy, onCreate, onUpdate }: 
           : tCopy('COPY.PROMO_TOAST_CREATED', { code: payload.code }),
       );
     } catch (err) {
-      const code = err instanceof Error ? err.message : '';
-      showFeedback(
-        code === 'PROMO_TOGGLE_ERROR'
-          ? tCopy('COPY.PROMO_TOAST_TOGGLE_ERROR')
-          : tCopy('COPY.PROMO_TOAST_SAVE_ERROR'),
-        true,
-      );
+      const resolved = resolvePlansPromotionsError(err);
+      const baseMsg = tCopy(resolved.key);
+      showFeedback(resolved.errorCode ? `${baseMsg} (${resolved.errorCode})` : baseMsg, true);
     }
   };
 

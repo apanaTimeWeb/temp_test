@@ -18,6 +18,7 @@ import type {
   SuperadminFullPlatformBackupFormValues,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/schemas/superadmin_data_backup_operations.schemas';
 import { readBackupOperationsCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/utils/SuperadminDataBackupOperationsScope';
+import { BackupOperationsRequestError, formatBackupOperationsErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/utils/SuperadminDataBackupOperationsError';
 
 type IntentKey = { sig: string; key: string };
 
@@ -54,7 +55,7 @@ export function useSuperadminDataBackupOperations() {
   const createScheduleMutation = useMutation({
     mutationFn: async (values: SuperadminBackupScheduleFormValues) => {
       const res = await createSuperadminBackupSchedule(values, getOrCreateIntentKey(createIntentRef, values));
-      if (!res.success) throw new Error('CREATE_FAILED');
+      if (!res.success) throw new BackupOperationsRequestError('CREATE_FAILED', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: () => {
@@ -63,13 +64,13 @@ export function useSuperadminDataBackupOperations() {
       toast.success(t('toast_create_ok'), { id: 'create-schedule-ok' });
       closeCreateScheduleModal();
     },
-    onError: () => toast.error(t('toast_create_err'), { id: 'create-schedule-err' }),
+    onError: (err) => toast.error(`${t('toast_create_err')}${formatBackupOperationsErrorTag(err)}`, { id: 'create-schedule-err' }),
   });
 
   const updateScheduleMutation = useMutation({
     mutationFn: async ({ id, values }: { id: string; values: SuperadminBackupScheduleFormValues }) => {
       const res = await updateSuperadminBackupSchedule(id, values, getOrCreateIntentKey(updateIntentRef, { id, values }));
-      if (!res.success) throw new Error('UPDATE_FAILED');
+      if (!res.success) throw new BackupOperationsRequestError('UPDATE_FAILED', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: () => {
@@ -78,7 +79,7 @@ export function useSuperadminDataBackupOperations() {
       toast.success(t('toast_update_ok'), { id: 'update-schedule-ok' });
       closeCreateScheduleModal();
     },
-    onError: () => toast.error(t('toast_update_err'), { id: 'update-schedule-err' }),
+    onError: (err) => toast.error(`${t('toast_update_err')}${formatBackupOperationsErrorTag(err)}`, { id: 'update-schedule-err' }),
   });
 
   const toggleStatusMutation = useMutation({
@@ -87,7 +88,7 @@ export function useSuperadminDataBackupOperations() {
       let key = toggleKeysRef.current.get(mapKey);
       if (!key) { key = createIdempotencyKey(); toggleKeysRef.current.set(mapKey, key); }
       const res = await toggleSuperadminBackupScheduleStatus(id, isActive, key);
-      if (!res.success) throw new Error('TOGGLE_FAILED');
+      if (!res.success) throw new BackupOperationsRequestError('TOGGLE_FAILED', res.statusCode, res.errorCode);
       toggleKeysRef.current.delete(mapKey);
       return res;
     },
@@ -95,13 +96,13 @@ export function useSuperadminDataBackupOperations() {
       void queryClient.invalidateQueries({ queryKey: schedulesKey });
       toast.success(t('toast_toggle_ok'), { id: 'toggle-status-ok' });
     },
-    onError: () => toast.error(t('toast_toggle_err'), { id: 'toggle-status-err' }),
+    onError: (err) => toast.error(`${t('toast_toggle_err')}${formatBackupOperationsErrorTag(err)}`, { id: 'toggle-status-err' }),
   });
 
   const fullBackupMutation = useMutation({
     mutationFn: async (values: SuperadminFullPlatformBackupFormValues) => {
       const res = await triggerSuperadminFullPlatformBackup(values, getOrCreateIntentKey(fullBackupIntentRef, values));
-      if (!res.success) throw new Error('BACKUP_FAILED');
+      if (!res.success) throw new BackupOperationsRequestError('BACKUP_FAILED', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: () => {
@@ -110,7 +111,7 @@ export function useSuperadminDataBackupOperations() {
       toast.success(t('toast_backup_ok'), { id: 'full-backup-ok' });
       closeFullBackupModal();
     },
-    onError: () => toast.error(t('toast_backup_err'), { id: 'full-backup-err' }),
+    onError: (err) => toast.error(`${t('toast_backup_err')}${formatBackupOperationsErrorTag(err)}`, { id: 'full-backup-err' }),
   });
 
   const filteredSchedules = (schedulesQuery.data || []).filter(

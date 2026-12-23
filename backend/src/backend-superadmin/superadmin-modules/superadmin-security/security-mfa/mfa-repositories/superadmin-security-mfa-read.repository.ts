@@ -146,10 +146,11 @@ export class SuperadminSecurityMfaReadRepository {
     const lastVerified = new Date().toISOString();
     try {
       return await ds.transaction(async (tx) => {
-        const rows = (await tx.query(
+        const raw = await tx.query(
           `UPDATE public.superadmin_security_mfa_policy_records SET last_verified = $2, updated_at = NOW() WHERE policy_key = $1 AND deleted_at IS NULL RETURNING policy_key, email`,
           [policyKey, lastVerified],
-        )) as Array<{ policy_key: string; email?: string | null }>;
+        );
+        const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ policy_key: string; email?: string | null }>;
         if (rows.length === 0) {
           throw new SuperadminSecurityMfaNotFoundException('SECURITY.MFA.ENROLLMENT_NOT_FOUND', `MFA enrollment record ${id} was not found.`, 'errors.enrollment_not_found');
         }

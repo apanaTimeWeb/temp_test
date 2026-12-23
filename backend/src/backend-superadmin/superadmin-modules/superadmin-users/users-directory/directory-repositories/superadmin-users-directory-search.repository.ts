@@ -97,10 +97,11 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
           )) as Array<{ id: string }>;
           if (inserted.length === 0) throw new SuperadminUsersDirectoryConflictException('USERS.DIRECTORY.DUPLICATE_USER');
         } else {
-          const updated = (await tx.query(
+          const updatedRaw = await tx.query(
             `UPDATE public.superadmin_users_directory_records SET username=$2, email=$3, display_name=$4, phone=$5, role=$6, library_id=$7::uuid, branch=$8, two_factor=$9, status=$10, is_temporary_password=$11, last_login_at=COALESCE($12::timestamptz, last_login_at), updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id`,
             [record.id, record.username, record.email, record.name, record.phone ?? null, record.role, validLibraryId, record.branch, record.twoFactor, record.status, Boolean(params.isTemporaryPassword ?? record.isTemporaryPassword ?? false), record.lastLoginAt ?? null],
-          )) as Array<{ id: string }>;
+          );
+          const updated = (Array.isArray(updatedRaw) && Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
           if (updated.length === 0) throw new SuperadminUsersDirectoryNotFoundException(record.id);
         }
         const masterUserId = await syncMasterUserTx(tx, record, params.passwordHash, params.isTemporaryPassword);
@@ -140,7 +141,8 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
         if (deletedUserUuid) {
           await tx.query(`UPDATE public.users SET status = 'SUSPENDED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL`, [deletedUserUuid]);
         } else {
-          const emailRows = (await tx.query(`UPDATE public.users SET status = 'SUSPENDED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER($1) AND deleted_at IS NULL RETURNING id::text AS id`, [existing.email])) as Array<{ id: string }>;
+          const emailRaw = await tx.query(`UPDATE public.users SET status = 'SUSPENDED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER($1) AND deleted_at IS NULL RETURNING id::text AS id`, [existing.email]);
+          const emailRows = (Array.isArray(emailRaw) && Array.isArray(emailRaw[0]) ? emailRaw[0] : emailRaw) as Array<{ id: string }>;
           deletedUserUuid = emailRows[0]?.id ?? null;
         }
         if (deletedUserUuid) {

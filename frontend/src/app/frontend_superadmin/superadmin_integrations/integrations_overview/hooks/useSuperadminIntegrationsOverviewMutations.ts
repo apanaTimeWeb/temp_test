@@ -27,6 +27,10 @@ import {
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_api_keys.api';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.query_keys';
 import { readIntegrationsScope } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
+import {
+  IntegrationsOverviewRequestError,
+  formatIntegrationsOverviewErrorTag,
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/SuperadminIntegrationsOverviewError';
 import type {
   ApiKeyCreatePayload,
   GatewayUpdatePayload,
@@ -36,7 +40,7 @@ import type {
 
 async function assertMutationSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
   const res = await promise;
-  if (!res.success) throw new Error('Operation failed');
+  if (!res.success) throw new IntegrationsOverviewRequestError('Operation failed', res.statusCode, res.errorCode);
   return res;
 }
 
@@ -65,7 +69,7 @@ export function useSuperadminIntegrationsOverviewMutations() {
         invalidateKeys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
         toast.success(t('COPY.MUTATION_SUCCESS'), { id: `${toastId}-success` });
       },
-      onError: () => toast.error(t('COPY.MUTATION_ERROR'), { id: `${toastId}-error` }),
+      onError: (err) => toast.error(`${t('COPY.MUTATION_ERROR')}${formatIntegrationsOverviewErrorTag(err)}`, { id: `${toastId}-error` }),
     });
 
   return {

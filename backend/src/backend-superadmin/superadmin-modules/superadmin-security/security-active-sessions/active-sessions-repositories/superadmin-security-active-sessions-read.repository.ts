@@ -141,9 +141,10 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     let result: { revokedCount: number };
     try {
       result = await ds.transaction(async (tx) => {
-        const updated = (await tx.query(
+        const raw = await tx.query(
           `UPDATE public.superadmin_security_active_sessions_records SET status = 'REVOKED', updated_at = NOW() WHERE deleted_at IS NULL AND UPPER(status) <> 'REVOKED' RETURNING session_id`,
-        )) as Array<{ session_id: string }>;
+        );
+        const updated = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ session_id: string }>;
         await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSIONS_REVOKED_ALL, auditMeta.actorId || 'all-sessions', auditMeta, { revokedCount: updated.length });
         return { revokedCount: updated.length };
       });

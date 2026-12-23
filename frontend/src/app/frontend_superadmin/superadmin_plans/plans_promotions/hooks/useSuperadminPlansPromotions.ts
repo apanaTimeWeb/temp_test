@@ -21,6 +21,7 @@ import { useSuperadminPlansPromotionsUrlState } from '@/app/frontend_superadmin/
 import type { PromotionsPaginationMeta } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
 import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
 import { buildPromoTogglePayload, mapPromoDtoToView } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsMappers';
+import { PlansPromotionsRequestError, resolvePlansPromotionsError } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsError';
 
 function readSessionScope(): PlansPromotionsQueryScope {
   const user = getCurrentUser('superadmin');
@@ -68,7 +69,7 @@ export function useSuperadminPlansPromotions() {
   const createPromoMutation = useMutation({
     mutationFn: async ({ payload, key }: { payload: SuperadminPlansPromotionsCreatePayload; key: string }) => {
       const res = await createPromotion(payload, key);
-      if (!res.success) throw new Error('PROMO_SAVE_ERROR');
+      if (!res.success) throw new PlansPromotionsRequestError('PROMO_SAVE_ERROR', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: invalidateScope,
@@ -76,7 +77,7 @@ export function useSuperadminPlansPromotions() {
   const updatePromoMutation = useMutation({
     mutationFn: async ({ id, payload, key, ifMatchRevision }: { id: string; payload: SuperadminPlansPromotionsCreatePayload; key: string; ifMatchRevision: number }) => {
       const res = await updatePromotion(id, payload, key, ifMatchRevision);
-      if (!res.success) throw new Error('PROMO_TOGGLE_ERROR');
+      if (!res.success) throw new PlansPromotionsRequestError('PROMO_TOGGLE_ERROR', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: invalidateScope,
@@ -104,7 +105,9 @@ export function useSuperadminPlansPromotions() {
       });
       toast.success(nextActive ? tCopy('COPY.PROMO_TOAST_ACTIVATED', { code: dto.code }) : tCopy('COPY.PROMO_TOAST_DEACTIVATED', { code: dto.code }), { id: `superadmin-promo-toggle:${dto.id}` });
     } catch (err) {
-      toast.error(tCopy('COPY.PROMO_TOAST_TOGGLE_ERROR'), { id: `superadmin-promo-toggle-error:${dto.id}` });
+      const resolved = resolvePlansPromotionsError(err);
+      const baseMsg = tCopy(resolved.key);
+      toast.error(resolved.errorCode ? `${baseMsg} (${resolved.errorCode})` : baseMsg, { id: `superadmin-promo-toggle-error:${dto.id}` });
     }
   };
 

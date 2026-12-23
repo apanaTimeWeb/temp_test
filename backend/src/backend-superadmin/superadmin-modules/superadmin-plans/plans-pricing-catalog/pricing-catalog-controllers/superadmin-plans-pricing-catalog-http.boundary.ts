@@ -23,7 +23,7 @@ interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readon
 interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>|string}
 const headerKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class SuperadminPlansPricingCatalogHttpBoundary {
- constructor(private readonly request:CorePlatformRequestService,private readonly queries:Pick<SuperadminPlansPricingCatalogQueryActivationService,'listPage'|'detail'>,private readonly commands:Pick<SuperadminPlansPricingCatalogActivationService,'create'|'replace'>){}
+ constructor(private readonly request:CorePlatformRequestService,private readonly queries:Pick<SuperadminPlansPricingCatalogQueryActivationService,'listPage'|'detail'>,private readonly commands:Pick<SuperadminPlansPricingCatalogActivationService,'create'|'replace'>,private readonly onCatalogChanged?:()=>Promise<void>){}
  private async handle(headers:Headers,tier:'read'|'write',work:(context:Awaited<ReturnType<CorePlatformRequestService['authenticate']>>)=>Promise<HttpResult>):Promise<HttpResult>{
   const requestId=newRequestId();try{const context=await this.request.authenticate(headers.authorization,headers.peerIp,requestId,tier);return await work(context);}catch(error){const body=apiFailure(error,requestId);return Object.freeze({statusCode:body.statusCode,headers:Object.freeze({'Cache-Control':'no-store','X-Request-Id':requestId}),body});}
  }
@@ -50,6 +50,7 @@ export class SuperadminPlansPricingCatalogHttpBoundary {
   // Owner replay policy already validates the complete snapshot and canonical body. Preserve original requestId/status.
   const body=result.value.body as unknown as ApiResponse<PlanSnapshot>;
   if(!body.success||!uuid(body.requestId)||body.statusCode!==result.value.statusCode||typeof body.data?.revision!=='number'||(result.replayed?result.cacheHeader!=='IDEMPOTENCY_HIT':result.cacheHeader!==null))throw new InternalServerErrorException('SYSTEM.RESPONSE.INVALID');
+  if(replace&&!result.replayed&&this.onCatalogChanged)await this.onCatalogChanged();
   return {statusCode:result.value.statusCode,headers:{'Cache-Control':'no-store','X-Request-Id':body.requestId,ETag:'"'+body.data.revision+'"',...(result.cacheHeader?{'X-Cache':result.cacheHeader}:{})},body};
  });}
 }
