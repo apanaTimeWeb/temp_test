@@ -5434,7 +5434,9 @@
     "showing_of": "/ {total} मॉड्यूल",
     "all_modules_label": "सभी मॉड्यूल ({count})",
     "view_grid": "ग्रिड कार्ड दृश्य",
-    "view_table": "मैट्रिक्स तालिका दृश्य"
+    "view_table": "मैट्रिक्स तालिका दृश्य",
+    "core_always_on": "कोर — हमेशा चालू",
+    "branch_scope_target_label": "शाखा स्कोप (फ़ीचर ओवरराइड लक्ष्य)"
   },
   "SUPERADMIN_AUDIT_LOGS_COPY": {
     "title": "सुरक्षा ऑडिट लॉग",

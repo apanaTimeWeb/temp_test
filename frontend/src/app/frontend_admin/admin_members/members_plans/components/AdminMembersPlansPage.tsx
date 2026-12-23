@@ -94,7 +94,7 @@ export default function AdminPlansPage() {
 
     const callbacks = {
       onSuccess: (saved: AdminPlansPlan) => {
-        toast.success(t(editing ? 'DEMO_PLAN_UPDATED' : 'DEMO_PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
+        toast.success(t(editing ? 'PLAN_UPDATED' : 'PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
         setShowForm(false);
         setEditingId(null);
       },
@@ -112,7 +112,7 @@ export default function AdminPlansPage() {
       { id: plan.id, payload: { status: nextStatus } },
       {
         onSuccess: (saved) => {
-          toast.success(t('DEMO_PLAN_UPDATED', { name: saved.name }), {
+          toast.success(t('PLAN_UPDATED', { name: saved.name }), {
             id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2',
           });
         },
@@ -131,7 +131,7 @@ export default function AdminPlansPage() {
     const targetName = planToDelete?.name ?? '';
     deleteMutation.mutate(targetId, {
       onSuccess: () => {
-        toast.success(t('DEMO_PLAN_DELETED', { name: targetName }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
+        toast.success(t('PLAN_DELETED', { name: targetName }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
         setDeleteId(null);
       },
       onError: (err) => {
