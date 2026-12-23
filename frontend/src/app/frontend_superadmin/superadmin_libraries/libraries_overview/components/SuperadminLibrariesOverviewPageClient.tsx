@@ -149,14 +149,25 @@ export default function SuperadminLibrariesOverviewPageClient() {
     try {
       const cur = libraries.find((l) => l.id === id);
       if (!cur) throw new Error('Not found');
+      const curUpper = String(cur.status ?? '').toUpperCase();
+      const nextStatus: SuperadminLibrariesLibrary['status'] =
+        curUpper === 'ACTIVE' || curUpper === 'TRIAL' ? 'Maintenance' : 'Active';
       await toggleStatus(id);
-      const nextStatus = cur.status === 'Active' ? 'Maintenance' : 'Active';
       setSelected((prev) => prev?.id === id ? { ...cur, status: nextStatus } : prev);
       showToast(`Library "${cur.name}" status changed to ${nextStatus}!`);
     } catch { showToast(SUPERADMIN_LIBRARIES_TOASTS.STATUS_ERROR, true); }
   }, [libraries, showToast, toggleStatus]);
 
   const handleDuplicateLibrary = useCallback(async (lib: SuperadminLibrariesLibrary) => {
+    const confirmed = await confirmAction(
+      `Create a basic copy of "${lib.name}"? Only the name ("${lib.name} (Clone)") and city will be copied — plan, contact details, branches, and admin account must be configured separately.`,
+      {
+        title: 'Duplicate Library Profile',
+        confirmLabel: 'Create Copy',
+        cancelLabel: t('COPY.CANCEL'),
+      },
+    );
+    if (!confirmed) return;
     const entropy = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 6).toUpperCase() || Date.now().toString(36).toUpperCase();
     const cloneCode = `LIB-${entropy}`;
     try {
@@ -169,7 +180,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
     } catch {
       showToast(t('COPY.ERR_DUPLICATE_LIBRARY'), true);
     }
-  }, [createLibrary, showToast, t]);
+  }, [confirmAction, createLibrary, showToast, t]);
 
   const handleDeleteLibrary = useCallback(async (lib: SuperadminLibrariesLibrary) => {
     const confirmed = await confirmAction(
@@ -196,7 +207,13 @@ export default function SuperadminLibrariesOverviewPageClient() {
   const totalStudents = libraries.reduce((sum, l) => sum + (l.students || 0), 0);
 
   const filteredLibraries = useMemo(() => libraries.filter((lib) => {
-    const matchSearch = !searchQuery.trim() || lib.name.toLowerCase().includes(searchQuery.toLowerCase()) || lib.owner.toLowerCase().includes(searchQuery.toLowerCase()) || lib.location.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      lib.name.toLowerCase().includes(q) ||
+      lib.owner.toLowerCase().includes(q) ||
+      lib.location.toLowerCase().includes(q) ||
+      String(lib.code ?? '').toLowerCase().includes(q);
     const matchPlan = planFilter === 'all' || lib.plan.toLowerCase() === planFilter.toLowerCase();
     const matchStatus = statusFilter === 'all' || lib.status.toLowerCase() === statusFilter.toLowerCase();
     return matchSearch && matchPlan && matchStatus;

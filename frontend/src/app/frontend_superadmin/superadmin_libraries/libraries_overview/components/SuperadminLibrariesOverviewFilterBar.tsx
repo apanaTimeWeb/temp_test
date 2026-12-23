@@ -38,13 +38,7 @@ export default function SuperadminLibrariesOverviewFilterBar({
 }: SuperadminLibrariesOverviewFilterBarProps) {
   const comboboxPlanOptions = [
     { value: 'all', label: 'All Membership Plans' },
-    ...(planOptions && planOptions.length > 0
-      ? planOptions.map((p) => ({ value: p, label: p }))
-      : [
-          { value: 'Enterprise', label: 'Enterprise Plan' },
-          { value: 'Pro', label: 'Pro Plan' },
-          { value: 'Starter', label: 'Starter Plan' },
-        ]),
+    ...(planOptions ?? []).map((p) => ({ value: p, label: p })),
   ];
   return (
     <div className="flex flex-wrap items-center gap-2.5 mb-5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border w-full max-w-full min-w-0 shadow-card">
@@ -91,7 +85,10 @@ export default function SuperadminLibrariesOverviewFilterBar({
           options={[
             { value: 'all', label: 'All Operating Statuses' },
             { value: 'Active', label: 'Active Facilities' },
+            { value: 'Trial', label: 'Trial Facilities' },
             { value: 'Maintenance', label: 'Under Maintenance' },
+            { value: 'Suspended', label: 'Suspended Facilities' },
+            { value: 'Draft', label: 'Draft Facilities' },
           ]}
           value={statusFilter}
           onChange={setStatusFilter}

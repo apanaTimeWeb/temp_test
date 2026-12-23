@@ -19,6 +19,18 @@ describe('libraries_overview audit regressions', () => {
     expect(row.status).toBe('Active');
     expect(row.plan).toBe('Enterprise');
     expect(row.location).toBe('Delhi');
+
+    const unassigned = normalizeDirectoryRow({ id: 'lib-2', name: 'New Lib', city: 'Patna', status: 'TRIAL', plan: null, owner: 'Owner', branches: 2, students: 9, revenue: 999 });
+    expect(unassigned.plan).toBe('Unassigned');
+    expect(unassigned.status).toBe('Trial');
+    expect(unassigned.branches).toBe(2);
+    expect(unassigned.students).toBe(9);
+    expect(unassigned.revenue).toBe(999);
+    expect(normalizeDirectoryRow({ id: 'lib-3', name: 'S', city: 'P', status: 'SUSPENDED' }).status).toBe('Suspended');
+    expect(normalizeDirectoryRow({ id: 'lib-4', name: 'D', city: 'P', status: 'DRAFT' }).status).toBe('Draft');
+    expect(readMod('components/SuperadminLibrariesOverviewHeader.tsx')).not.toContain('bg-surface text-on-primary');
+    const panelSrc = readMod('components/SuperadminLibrariesOverviewPanel.tsx');
+    expect(panelSrc).toContain("effectiveLib.status === 'Active' || effectiveLib.status === 'Trial'");
   });
 
   it('removes double-wrapped ApiResponse<ApiResponse<unknown>> in api client', () => {

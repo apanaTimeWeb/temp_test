@@ -27,7 +27,8 @@ export default function SuperadminLibrariesOverviewActionButtons({
   onDelete,
   showToast,
 }: SuperadminLibrariesOverviewActionButtonsProps) {
-  const isActive = String(library.status ?? '').toUpperCase() === 'ACTIVE';
+  const upperStatus = String(library.status ?? '').toUpperCase();
+  const isActive = upperStatus === 'ACTIVE' || upperStatus === 'TRIAL';
 
   return (
     <div className="grid grid-cols-5 gap-1.5 w-[184px]">
@@ -76,7 +77,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
           e.stopPropagation();
           let digits = (library.phone || '').replace(/\D/g, '');
           if (!digits) {
-            showToast(`No phone loaded for "${library.name}". Open View Details to see registered contact info.`, true);
+            showToast(`No phone number registered for "${library.name}".`, true);
             return;
           }
           if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);

@@ -102,7 +102,7 @@ export function useSuperadminLibrariesOverview() {
     const library = libraries.find((c) => c.id === id);
     if (!library) throw new Error('Library not found.');
     const revision = readLibraryRevision(library) ?? 0;
-    const nextStatus = String(library.status ?? '').toUpperCase() === 'ACTIVE' ? 'Maintenance' : 'Active';
+    const nextStatus = ['ACTIVE', 'TRIAL'].includes(String(library.status ?? '').toUpperCase()) ? 'Maintenance' : 'Active';
     const slot = `status:${id}:${nextStatus}:${revision}`;
     const res = await updateLibraryStatus(id, { status: nextStatus }, getIntentKey(slot), revision);
     if (!res.success) throw new LibrariesOverviewRequestError('Failed to update library status', res.statusCode, res.errorCode);

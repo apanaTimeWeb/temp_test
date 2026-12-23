@@ -48,6 +48,13 @@ export class LibraryDirectoryQueryService {
       location: row.location,
       joinedAt: row.joinedAt,
       nextRenewal: row.nextRenewal,
+      owner: row.owner,
+      email: row.email,
+      phone: row.phone,
+      gstNumber: row.gstNumber,
+      branches: row.branches,
+      students: row.students,
+      revenue: row.revenue,
     }));
     return { success: true, message: 'Library plans retrieved', requestId, data, meta: buildPaginationMeta(result.total, page, limit) };
   }

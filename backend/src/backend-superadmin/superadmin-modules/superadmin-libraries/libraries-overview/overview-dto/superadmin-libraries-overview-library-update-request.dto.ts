@@ -46,7 +46,7 @@ const settings = z
   .strict()
   .refine((v) => Object.values(v).some((val) => val !== undefined));
 
-const lifecycle = z.object({ status: z.enum(['Active', 'Maintenance']) }).strict();
+const lifecycle = z.object({ status: z.enum(['Active', 'Trial', 'Maintenance', 'Suspended']) }).strict();
 
 const CreateStatusSchema = z.enum(['DRAFT', 'ACTIVE', 'TRIAL', 'MAINTENANCE', 'SUSPENDED']);
 const BillingCycleSchema = z.enum(['MONTHLY', 'HALF_YEARLY', 'YEARLY']);
@@ -81,7 +81,7 @@ export type DirectoryCommand =
       organization?: Organization;
     }
   | { kind: 'replace'; id: string; revision: number; draft: LibraryDraft }
-  | { kind: 'status'; id: string; revision: number; status: 'ACTIVE' | 'MAINTENANCE' }
+  | { kind: 'status'; id: string; revision: number; status: 'ACTIVE' | 'TRIAL' | 'MAINTENANCE' | 'SUSPENDED' }
   | { kind: 'settings'; id: string; revision: number; settings: z.infer<typeof settings> };
 
 function parseCreateCommand(body: unknown): Extract<DirectoryCommand, { kind: 'create' }> {
@@ -127,7 +127,8 @@ export function parseDirectoryCommand(
   if (kind === 'status') {
     const parsed = lifecycle.safeParse(body);
     if (!parsed.success) throw new BadRequestException('VALIDATION.DTO.FAILED');
-    return { kind, ...target, status: parsed.data.status === 'Active' ? 'ACTIVE' : 'MAINTENANCE' };
+    const statusMap = { Active: 'ACTIVE', Trial: 'TRIAL', Maintenance: 'MAINTENANCE', Suspended: 'SUSPENDED' } as const;
+    return { kind, ...target, status: statusMap[parsed.data.status] };
   }
   const parsed = settings.safeParse(body);
   if (!parsed.success) throw new BadRequestException('VALIDATION.DTO.FAILED');

@@ -172,9 +172,9 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
                   Facility Details
                 </span>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border border-border ${
-                  effectiveLib.status === 'Active' ? 'bg-success-bg text-success-text' : 'bg-warning-bg text-warning-text'
+                  effectiveLib.status === 'Active' ? 'bg-success-bg text-success-text' : effectiveLib.status === 'Trial' ? 'bg-info-bg text-info-text' : effectiveLib.status === 'Suspended' ? 'bg-danger-bg text-danger-text' : effectiveLib.status === 'Draft' ? 'bg-surface text-text-secondary' : 'bg-warning-bg text-warning-text'
                 }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${effectiveLib.status === 'Active' ? 'bg-success motion-safe:animate-pulse' : 'bg-warning-text'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${effectiveLib.status === 'Active' ? 'bg-success motion-safe:animate-pulse' : effectiveLib.status === 'Trial' ? 'bg-info' : effectiveLib.status === 'Suspended' ? 'bg-danger' : effectiveLib.status === 'Draft' ? 'bg-text-secondary' : 'bg-warning'}`} />
                   {effectiveLib.status}
                 </span>
               </div>
@@ -258,12 +258,22 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:p-5 bg-surface border-t border-border shrink-0">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button type="button" className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl motion-safe:transition-all border border-border cursor-pointer ${effectiveLib.status === 'Active' ? 'text-danger-text bg-danger-bg hover:opacity-90' : 'text-success-text bg-success-bg hover:opacity-90'}`} onClick={() => void toggleStatus()} data-testid="superadmin-libraries-libraries-toggle-status-in-preview-currently-12">
-              {effectiveLib.status === 'Active' ? <ShieldAlert size={14} className="text-danger-text" /> : <CheckCircle size={14} className="text-success-text" />}
-              <span>{t('COPY.TOGGLE_STATUS_IN_PREVIEW_CURRENTLY')} ({effectiveLib.status === 'Active' ? t('COPY.ACTIVE') : t('COPY.MAINTENANCE')})</span>
-            </button>
-          </div>
+          {(() => {
+            const isOperational = effectiveLib.status === 'Active' || effectiveLib.status === 'Trial';
+            return (
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <button
+                  type="button"
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl motion-safe:transition-all border border-border cursor-pointer ${isOperational ? 'text-danger-text bg-danger-bg hover:opacity-90' : 'text-success-text bg-success-bg hover:opacity-90'}`}
+                  onClick={() => void toggleStatus()}
+                  data-testid="superadmin-libraries-libraries-toggle-status-in-preview-currently-12"
+                >
+                  {isOperational ? <ShieldAlert size={14} className="text-danger-text" /> : <CheckCircle size={14} className="text-success-text" />}
+                  <span>{t('COPY.TOGGLE_STATUS_IN_PREVIEW_CURRENTLY')} ({effectiveLib.status})</span>
+                </button>
+              </div>
+            );
+          })()}
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
             <button type="button" onClick={() => void requestClose()} className="px-4 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer">Close</button>
           </div>
