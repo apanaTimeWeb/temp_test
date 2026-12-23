@@ -163,7 +163,12 @@
       "PLANS_SECTION_ERROR_MESSAGE": "An unexpected error occurred in this section. Retry to reload it.",
       "PLANS_LOAD_ERROR": "Failed to load pricing catalog. Please try again.",
       "PLANS_CREATE_ERROR": "Failed to create pricing plan.",
-      "PLANS_UPDATE_ERROR": "Failed to update pricing plan."
+      "PLANS_UPDATE_ERROR": "Failed to update pricing plan.",
+      "PLANS_MODAL_MAX_SEATS": "Max Seats (Library Total)",
+      "PLANS_MODAL_MAX_LOCKERS": "Max Lockers (Library Total)",
+      "PLANS_MODAL_UNLIMITED_PLACEHOLDER": "Blank = Unlimited",
+      "PLANS_CARD_SEATS_LOCKERS": "Seats / Lockers:",
+      "PLANS_UNLIMITED": "Unlimited"
     }
   }
 }

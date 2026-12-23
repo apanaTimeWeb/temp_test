@@ -3,8 +3,10 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -37,6 +39,7 @@ export class AdminLockersMatrixService {
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminLockersMatrixRepository,
     @Optional() private readonly bulkWriteRepository?: AdminLockersMatrixBulkWriteRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -118,6 +121,9 @@ export class AdminLockersMatrixService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'LOCKERS', delta: 1 });
+        }
         const created = await this.repository.createLocker(manager, validLibraryId, branchId, lockerCode);
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.CREATED, resourceType: 'admin_locker', resourceId: created.id, requestId,
@@ -153,7 +159,7 @@ export class AdminLockersMatrixService {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
         if (!this.bulkWriteRepository) throw new AdminLockersMatrixTransactionFailedException();
-        const result = await this.bulkWriteRepository.bulkCreateLockers(manager, validLibraryId, branchId, codes);
+        const result = await this.bulkWriteRepository.bulkCreateLockers(manager, validLibraryId, branchId, codes, this.quotaPolicy);
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.BULK_CREATED, resourceType: 'admin_locker_batch', resourceId: branchId, requestId,
           oldValue: null, newValue: { totalCreated: result.totalCreated, skippedCount: result.skippedCodes.length },

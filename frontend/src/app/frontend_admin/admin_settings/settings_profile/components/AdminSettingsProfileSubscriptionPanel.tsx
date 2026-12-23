@@ -18,19 +18,7 @@ import { escapeAdminProfileCsvCell } from '@/app/frontend_admin/admin_settings/s
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
-import {
-  Armchair,
-  Building2,
-  CheckCircle2,
-  Clock,
-  Crown,
-  FileText,
-  Layers,
-  MessageSquare,
-  ShieldCheck,
-  Users,
-  Zap,
-} from 'lucide-react';
+import { Armchair, Building2, CheckCircle2, Clock, Crown, FileText, Layers, Lock, MessageSquare, ShieldCheck, Users, Zap } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { toast } from '@/lib/toast';
@@ -88,14 +76,10 @@ export function AdminSettingsProfileSubscriptionPanel() {
   const supportLevel = subscription?.supportLevel ?? 'STANDARD';
   const features = subscription?.features ?? ['Seat & Shift Matrix', 'Role-Based Access Control', 'Reports & CSV Export'];
 
-  const quotas = subscription?.quotas ?? {
-    branches: { used: branches.length, total: Math.max(branches.length, 1), limit: Math.max(branches.length, 1), isUnlimited: false },
-    members: { used: 0, total: 0, limit: null, isUnlimited: true },
-    seats: { used: 0, total: 0, limit: null, isUnlimited: true },
-    messages: { used: 0, total: 0, limit: null, isUnlimited: true },
-    staff: { used: 0, total: 0, limit: null, isUnlimited: true },
-  };
-  const membersQuota = quotas.members ?? { used: 0, total: 0, limit: null, isUnlimited: true };
+  const unlimitedDefault = { used: 0, total: 0, limit: null, isUnlimited: true, isExceeded: false, overBy: 0 };
+  const quotas = subscription?.quotas ?? { branches: { used: branches.length, total: Math.max(branches.length, 1), limit: Math.max(branches.length, 1), isUnlimited: false, isExceeded: false, overBy: 0 }, members: unlimitedDefault, seats: unlimitedDefault, lockers: unlimitedDefault, messages: unlimitedDefault, staff: unlimitedDefault };
+  const membersQuota = quotas.members ?? unlimitedDefault;
+  const lockersQuota = quotas.lockers ?? unlimitedDefault;
 
   const handleDownloadStatement = () => {
     const csvLines = [
@@ -110,6 +94,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
       `Branches Used,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.branches))}`,
       `Members Used,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(membersQuota))}`,
       `Physical Seats,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.seats))}`,
+      `Physical Lockers,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(lockersQuota))}`,
       `Staff Accounts,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.staff))}`,
       `Messages Sent,${escapeAdminProfileCsvCell(formatAdminSubscriptionQuotaCsvValue(quotas.messages))}`,
     ];
@@ -217,11 +202,12 @@ export function AdminSettingsProfileSubscriptionPanel() {
             Resource Usage &amp; Quotas
           </h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {[
               { label: 'Branch Licenses', Icon: Building2, q: quotas.branches, noun: 'branch slots', accent: 'text-primary-text' },
               { label: 'Enrolled Members', Icon: Users, q: membersQuota, noun: 'members', accent: 'text-info-text' },
               { label: 'Physical Seats', Icon: Armchair, q: quotas.seats, noun: 'seats', accent: 'text-text-secondary' },
+              { label: 'Physical Lockers', Icon: Lock, q: lockersQuota, noun: 'lockers', accent: 'text-warning-text' },
               { label: 'WhatsApp / SMS API', Icon: MessageSquare, q: quotas.messages, noun: 'messages', accent: 'text-success-text' },
               { label: 'Staff & Managers', Icon: Users, q: quotas.staff, noun: 'account slots', accent: 'text-purple' },
             ].map(({ label, Icon, q, noun, accent }) => {

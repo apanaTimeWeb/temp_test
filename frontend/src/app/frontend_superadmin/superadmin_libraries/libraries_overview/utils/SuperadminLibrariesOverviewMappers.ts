@@ -1,5 +1,31 @@
 // RESPONSIBILITY: Pure DTO normalization and mutation payload builders for libraries_overview (Strict WET).
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
+import type { LibraryCreateBillingCycle } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+
+export interface CreateLibraryOrganizationPayload {
+  legalBusinessName: string | null;
+  ownerName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  address: string | null;
+  state: string | null;
+  postalCode: string | null;
+  countryCode: string | null;
+  timezone: string;
+  taxRegistrationNumber: string | null;
+  websiteUrl: string | null;
+}
+
+export interface CreateLibraryInput {
+  code?: string;
+  name: string;
+  city: string;
+  status?: 'DRAFT' | 'ACTIVE' | 'TRIAL' | 'MAINTENANCE' | 'SUSPENDED';
+  planId?: string;
+  billingCycle?: LibraryCreateBillingCycle;
+  isTrial?: boolean;
+  organization?: CreateLibraryOrganizationPayload;
+}
 
 export const readLibraryRevision = (lib?: SuperadminLibrariesLibrary): number | undefined => {
   const rev = lib && (lib as unknown as { revision?: unknown }).revision;
@@ -40,14 +66,42 @@ export function normalizeDirectoryRow(raw: Record<string, unknown>): SuperadminL
   };
 }
 
-export function buildCreateLibraryPayload(input: { code: string; name: string; city: string }) {
-  const code = input.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+function nullIfBlank(val: string | null | undefined): string | null {
+  const trimmed = typeof val === 'string' ? val.trim() : '';
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<string, unknown> {
   const name = input.name.trim().slice(0, 120);
   const city = input.city.trim().slice(0, 120);
-  if (!code) throw new Error('Library code is required');
   if (name.length < 2) throw new Error('Library name must be at least 2 characters');
   if (city.length < 2) throw new Error('City / location must be at least 2 characters');
-  return { code, name, city };
+
+  const payload: Record<string, unknown> = { name, city };
+  if (typeof input.code === 'string' && input.code.trim().length > 0) {
+    payload.code = input.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+  }
+  if (input.status) payload.status = input.status;
+  if (input.planId) payload.planId = input.planId;
+  if (input.billingCycle) payload.billingCycle = input.billingCycle;
+  if (typeof input.isTrial === 'boolean') payload.isTrial = input.isTrial;
+  if (input.organization) {
+    const o = input.organization;
+    payload.organization = {
+      legalBusinessName: nullIfBlank(o.legalBusinessName),
+      ownerName: nullIfBlank(o.ownerName),
+      contactEmail: nullIfBlank(o.contactEmail),
+      contactPhone: nullIfBlank(o.contactPhone),
+      address: nullIfBlank(o.address),
+      state: nullIfBlank(o.state),
+      postalCode: nullIfBlank(o.postalCode),
+      countryCode: nullIfBlank(o.countryCode)?.toUpperCase().slice(0, 2) ?? null,
+      timezone: nullIfBlank(o.timezone) ?? 'Asia/Kolkata',
+      taxRegistrationNumber: nullIfBlank(o.taxRegistrationNumber)?.toUpperCase() ?? null,
+      websiteUrl: nullIfBlank(o.websiteUrl),
+    };
+  }
+  return payload;
 }
 
 export function buildReplaceLibraryPayload(library: SuperadminLibrariesLibrary, updates: Partial<SuperadminLibrariesLibrary>) {

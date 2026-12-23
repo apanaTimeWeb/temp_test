@@ -39,6 +39,8 @@ test('DTO schema rejects unknown properties and invalid sort keys while acceptin
     memberLimit: 1000,
     adminLimit: 2,
     staffLimit: 10,
+  seatLimit: null,
+  lockerLimit: null,
     smsCredits: 1000,
     whatsappCredits: 500,
     storageLimitBytes: '10737418240',

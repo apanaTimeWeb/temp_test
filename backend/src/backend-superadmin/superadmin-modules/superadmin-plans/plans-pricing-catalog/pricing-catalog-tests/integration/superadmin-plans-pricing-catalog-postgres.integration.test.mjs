@@ -49,7 +49,7 @@ test("plan nonnegative minor units and trial coherence",async()=>{
     assert.equal((await reads.detail(secondId)).id,secondId,'pool remains usable after denied result');
     // Conditional repository harness only: disposable database, no production command registration.
     const writes=new WriteRepository(database);
-    const draft={name:'Repository plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true};
+    const draft={name:'Repository plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,seat_limit:null,locker_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true};
     const inserted=await source.transaction('READ COMMITTED',manager=>writes.insert(manager,draft));
     assert.equal(inserted.revision,0);
     const locked=await source.transaction('READ COMMITTED',manager=>writes.lockCurrent(manager,inserted.id,0));
@@ -87,7 +87,7 @@ test("plan nonnegative minor units and trial coherence",async()=>{
       return !rejectEffects;
     }};
     const commands=new WriteService(writes,auth,retry,policy,effects);
-    const commandDraft={name:'Command plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true},commandKey=randomUUID();
+    const commandDraft={name:'Command plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,seat_limit:null,locker_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true},commandKey=randomUUID();
     const [commandA,commandB]=await Promise.all([commands.create(commandKey,commandDraft),commands.create(commandKey,commandDraft)]);
     assert.deepEqual(commandA,commandB);
     assert.equal((await source.query("SELECT count(*)::int AS n FROM public.superadmin_saas_plans WHERE id=$1",[commandA.id]))[0].n,1);

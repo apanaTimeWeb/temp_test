@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Service orchestrating lockers listing, member options, creation, allotment, release, and lost-key.
 // FLOW: controllers -> ManagerLockersManagementService -> Repository -> ApiSuccess envelope
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import {
   MANAGER_LOCKERS_LIMITS,
@@ -45,6 +47,7 @@ export class ManagerLockersManagementService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerLockersManagementRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   async listLockers(
@@ -128,6 +131,9 @@ export class ManagerLockersManagementService {
       data: await ds.transaction(async (em) => {
         if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(em, validLibraryId, scopedBranchId))) {
           throw new ManagerLockersManagementNotFoundException('Branch not found');
+        }
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'LOCKERS', delta: 1 });
         }
         return this.repository.createLocker(em, validLibraryId, { lockerCode, branchId: scopedBranchId, keyNumber, status }, actor);
       }),

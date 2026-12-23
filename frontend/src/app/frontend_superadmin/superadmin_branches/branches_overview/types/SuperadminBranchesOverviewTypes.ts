@@ -57,9 +57,32 @@ export interface BranchReportStats {
   seatsUtilized: number;
 }
 
+export interface SuperadminBranchModulePreviewItem {
+  readonly moduleId: string;
+  readonly name: string;
+  readonly domain: string;
+  readonly isCore: boolean;
+}
+
+export interface SuperadminBranchPortalPreview {
+  readonly enabled: readonly SuperadminBranchModulePreviewItem[];
+  readonly locked: readonly SuperadminBranchModulePreviewItem[];
+}
+
 export interface SuperadminLibraryOption {
   id: string;
   name: string;
+  plan?: string;
+  planName?: string;
+  planTier?: 'Starter' | 'Professional' | 'Enterprise';
+  subscriptionStatus?: string;
   maxBranchesAllowed: number;
+  branchLimit?: number | null;
+  seatLimit?: number | null;
+  lockerLimit?: number | null;
   currentBranchCount: number;
+  usedSeats?: number;
+  usedLockers?: number;
+  adminModules?: SuperadminBranchPortalPreview;
+  managerModules?: SuperadminBranchPortalPreview;
 }

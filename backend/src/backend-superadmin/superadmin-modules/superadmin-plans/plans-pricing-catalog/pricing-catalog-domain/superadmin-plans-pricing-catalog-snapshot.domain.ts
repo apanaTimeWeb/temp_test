@@ -6,7 +6,7 @@ import { InternalServerErrorException } from '@nestjs/common';
 export interface PlanSnapshot {
  readonly id:string;readonly revision:number;readonly name:string;readonly currency:string;
  readonly monthlyMinor:string;readonly yearlyMinor:string|null;readonly halfYearlyMinor:string|null;
- readonly branchLimit:number|null;readonly memberLimit:number|null;readonly adminLimit:number|null;readonly staffLimit:number|null;
+ readonly branchLimit:number|null;readonly memberLimit:number|null;readonly adminLimit:number|null;readonly staffLimit:number|null;readonly seatLimit:number|null;readonly lockerLimit:number|null;
  readonly smsCredits:number|null;readonly whatsappCredits:number|null;readonly storageLimitBytes:string|null;
  readonly apiAccess:boolean|null;readonly exportAccess:boolean|null;readonly advancedReports:boolean|null;
  readonly freeTrial:boolean|null;readonly trialDays:number|null;readonly backupPolicy:string|null;
@@ -25,7 +25,7 @@ export function mapPlanSnapshot(row:unknown):PlanSnapshot {
  if(!uuid(id)||typeof name!=='string'||[...name.trim()].length<1||[...name.trim()].length>200||/[\u0000\uD800-\uDFFF]/u.test(name)||typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))throw new InternalServerErrorException(err);
  const freeTrial=nullable(g('free_trial'),flag),trialDays=nullable(g('trial_days'),integer);
  if(freeTrial===true?(trialDays===null||trialDays===0):trialDays!==null)throw new InternalServerErrorException(err);
- return Object.freeze({id,name,currency,revision:integer(g('revision')),monthlyMinor:bigint(g('monthly_minor')),yearlyMinor:nullable(g('yearly_minor'),bigint),halfYearlyMinor:nullable(g('half_yearly_minor'),bigint),branchLimit:nullable(g('branch_limit'),integer),memberLimit:nullable(g('member_limit'),integer),adminLimit:nullable(g('admin_limit'),integer),staffLimit:nullable(g('staff_limit'),integer),smsCredits:nullable(g('sms_credits'),integer),whatsappCredits:nullable(g('whatsapp_credits'),integer),storageLimitBytes:nullable(g('storage_limit_bytes'),bigint),apiAccess:nullable(g('api_access'),flag),exportAccess:nullable(g('export_access'),flag),advancedReports:nullable(g('advanced_reports'),flag),freeTrial,trialDays,backupPolicy:nullable(g('backup_policy'),v=>oneOf(v,['DAILY','WEEKLY','REALTIME'])),supportLevel:nullable(g('support_level'),v=>oneOf(v,['STANDARD','PRIORITY','DEDICATED'])),tierType:nullable(g('tier_type'),v=>oneOf(v,['STARTER','PROFESSIONAL','ENTERPRISE','CUSTOM'])),isPopular:flag(g('is_popular')),active:flag(g('active'))});
+ return Object.freeze({id,name,currency,revision:integer(g('revision')),monthlyMinor:bigint(g('monthly_minor')),yearlyMinor:nullable(g('yearly_minor'),bigint),halfYearlyMinor:nullable(g('half_yearly_minor'),bigint),branchLimit:nullable(g('branch_limit'),integer),memberLimit:nullable(g('member_limit'),integer),adminLimit:nullable(g('admin_limit'),integer),staffLimit:nullable(g('staff_limit'),integer),seatLimit:nullable(g('seat_limit'),integer),lockerLimit:nullable(g('locker_limit'),integer),smsCredits:nullable(g('sms_credits'),integer),whatsappCredits:nullable(g('whatsapp_credits'),integer),storageLimitBytes:nullable(g('storage_limit_bytes'),bigint),apiAccess:nullable(g('api_access'),flag),exportAccess:nullable(g('export_access'),flag),advancedReports:nullable(g('advanced_reports'),flag),freeTrial,trialDays,backupPolicy:nullable(g('backup_policy'),v=>oneOf(v,['DAILY','WEEKLY','REALTIME'])),supportLevel:nullable(g('support_level'),v=>oneOf(v,['STANDARD','PRIORITY','DEDICATED'])),tierType:nullable(g('tier_type'),v=>oneOf(v,['STARTER','PROFESSIONAL','ENTERPRISE','CUSTOM'])),isPopular:flag(g('is_popular')),active:flag(g('active'))});
 }
 export interface CatalogPage {readonly afterId:string|null;readonly limit:number;}
 export function page(input:unknown):CatalogPage {
@@ -36,7 +36,7 @@ export function page(input:unknown):CatalogPage {
 }
 
 // Internal full replacement preparation only; not a public DTO, write, or permission grant.
-const draftFields = ['name','currency','monthly_minor','yearly_minor','half_yearly_minor','branch_limit','member_limit','admin_limit','staff_limit','sms_credits','whatsapp_credits','storage_limit_bytes','api_access','export_access','advanced_reports','free_trial','trial_days','backup_policy','support_level','tier_type','is_popular','active'] as const;
+const draftFields = ['name','currency','monthly_minor','yearly_minor','half_yearly_minor','branch_limit','member_limit','admin_limit','staff_limit','seat_limit','locker_limit','sms_credits','whatsapp_credits','storage_limit_bytes','api_access','export_access','advanced_reports','free_trial','trial_days','backup_policy','support_level','tier_type','is_popular','active'] as const;
 export function validatePlanDraft(id:unknown, revision:unknown, draft:unknown):PlanSnapshot {
  const error='PLANS.DRAFT.INVALID';
  if(!draft||typeof draft!=='object'||Array.isArray(draft)||![Object.prototype,null].includes(Object.getPrototypeOf(draft)))throw new InternalServerErrorException(error);

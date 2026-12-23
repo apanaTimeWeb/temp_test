@@ -44,7 +44,7 @@ describe('branches_overview audit regressions', () => {
     expect(extractBranchesArray({ success: true, data: { items: [{ id: '1' }] } })).toEqual([{ id: '1' }]);
     expect(extractBranchesArray(null)).toBeNull();
     expect(mapLibraryLookupRows([{ id: 'lib-1', libraryName: 'Main', maxBranches: 5, branches: 2 }])).toEqual([
-      { id: 'lib-1', name: 'Main', plan: 'Pro', maxBranchesAllowed: 5, currentBranchCount: 2 },
+      { id: 'lib-1', name: 'Main', plan: 'STARTER', maxBranchesAllowed: 5, currentBranchCount: 2 },
     ]);
     expect(buildBranchUpdatePayload({ name: '  North  ', capacity: 120 })).toEqual({ name: 'North', capacity: 120 });
   });

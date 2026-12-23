@@ -22,7 +22,7 @@ export function mapPricingPlansToRagMarkdown(plans: readonly PricingPlanDomainRe
     lines.push(
       `## ${safeName(p.name)}${popular} [${display(p.tierType)}] — ${state}`,
       `- Currency: ${p.currency} | Monthly (minor): ${p.monthlyMinor} | Half-Yearly (minor): ${display(p.halfYearlyMinor)} | Annual (minor): ${display(p.yearlyMinor)}`,
-      `- Limits: Branches=${display(p.branchLimit)}, Members=${display(p.memberLimit)}, Admins=${display(p.adminLimit)}, Staff=${display(p.staffLimit)}, Storage (bytes)=${display(p.storageLimitBytes)}`,
+      `- Limits: Branches=${display(p.branchLimit)}, Members=${display(p.memberLimit)}, Admins=${display(p.adminLimit)}, Staff=${display(p.staffLimit)}, Seats=${display(p.seatLimit)}, Lockers=${display(p.lockerLimit)}, Storage (bytes)=${display(p.storageLimitBytes)}`,
       `- Messaging credits: SMS=${display(p.smsCredits)}, WhatsApp=${display(p.whatsappCredits)}`,
       `- Entitlements: API=${display(p.apiAccess)}, Export=${display(p.exportAccess)}, AdvancedReports=${display(p.advancedReports)}, Backup=${display(p.backupPolicy)}, Support=${display(p.supportLevel)}`,
       `- Free trial: ${display(p.freeTrial)} | Trial days: ${display(p.trialDays)}`,

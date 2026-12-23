@@ -94,9 +94,10 @@ export function buildBranchCreatePayload(
   const allowedModuleList = Object.entries(data.allowedModules ?? {})
     .filter(([, enabled]) => Boolean(enabled))
     .map(([key]) => key);
+  const trimmedCode = (data.code ?? '').trim().toUpperCase();
   return {
     name: data.name.trim(),
-    code: data.code.trim().toUpperCase(),
+    ...(trimmedCode ? { code: trimmedCode } : {}),
     libraryId: data.libraryId,
     city: data.city.trim(),
     ...(data.state?.trim() ? { state: data.state.trim() } : {}),

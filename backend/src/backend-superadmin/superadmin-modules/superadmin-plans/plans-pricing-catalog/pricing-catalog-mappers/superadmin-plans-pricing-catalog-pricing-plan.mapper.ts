@@ -29,6 +29,8 @@ export function mapPlanSnapshotToDomain(snapshot: PlanSnapshot): PricingPlanDoma
     memberLimit: snapshot.memberLimit,
     adminLimit: snapshot.adminLimit,
     staffLimit: snapshot.staffLimit,
+    seatLimit: snapshot.seatLimit,
+    lockerLimit: snapshot.lockerLimit,
     smsCredits: snapshot.smsCredits,
     whatsappCredits: snapshot.whatsappCredits,
     storageLimitBytes: snapshot.storageLimitBytes,

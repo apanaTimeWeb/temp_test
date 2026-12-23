@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// RESPONSIBILITY: Comprehensive test validating the Create New Library Account wizard, Section A, B, C, D, and automated tenant provisioning.
+// RESPONSIBILITY: Behavioral tests for Phase 2 Create New Library Account wizard (auto-gen code, no Login ID, fixed Active admin, live DB plan picker, error retention, real receipt).
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
@@ -7,17 +7,58 @@ import { describe, expect, it, vi } from 'vitest';
 import messages from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/locales/superadmin_libraries_overview_en.json';
 import SuperadminLibrariesCreateAccountModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateAccountModal';
 import SuperadminLibrariesOverviewPageClient from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewPageClient';
+import type { LibraryPlanOption } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 
-const { toastMock } = vi.hoisted(() => {
+const { toastMock, mockPlans } = vi.hoisted(() => {
   const toastMock = { success: vi.fn(), error: vi.fn(), message: vi.fn() };
-  return { toastMock };
+  const mockPlans: LibraryPlanOption[] = [
+    {
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Starter Live Plan',
+      tierType: 'STARTER',
+      normalizedTier: 'Starter',
+      currency: 'INR',
+      monthlyMinor: '99900',
+      halfYearlyMinor: '549900',
+      yearlyMinor: '999900',
+      branchLimit: 2,
+      memberLimit: 250,
+      adminLimit: 1,
+      staffLimit: 5,
+      seatLimit: 150,
+      lockerLimit: 40,
+      freeTrial: true,
+      trialDays: 14,
+      isPopular: false,
+      adminModules: {
+        enabled: [{ moduleId: 'admin:dashboard-overview', name: 'Dashboard Overview', domain: 'dashboard', isCore: true }],
+        locked: [{ moduleId: 'admin:lockers-matrix', name: 'Locker Matrix', domain: 'lockers', isCore: false }],
+      },
+      managerModules: {
+        enabled: [{ moduleId: 'manager:finance-collect-fee', name: 'Collect Fee', domain: 'finance', isCore: true }],
+        locked: [{ moduleId: 'manager:lockers-management', name: 'Lockers', domain: 'lockers', isCore: false }],
+      },
+    },
+  ];
+  return { toastMock, mockPlans };
 });
+
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
 vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api', async () => {
-  const { SUPERADMIN_LIBRARIES_INITIAL_FIXTURES } = await import('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/mocks/fixtures/SuperadminLibrariesOverviewMockFixtures');
+  const { SUPERADMIN_LIBRARIES_INITIAL_FIXTURES } = await import(
+    '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/mocks/fixtures/SuperadminLibrariesOverviewMockFixtures'
+  );
   return {
     fetchLibrariesDirectory: vi.fn(async () => ({ success: true, data: SUPERADMIN_LIBRARIES_INITIAL_FIXTURES })),
-    createLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
+    fetchLibraryPlanOptions: vi.fn(async () => ({ success: true, data: mockPlans })),
+    createLibraryDirectoryEntry: vi.fn(async () => ({
+      success: true,
+      data: { id: '22222222-2222-4222-8222-222222222222', revision: 2, code: 'LIB-PAT-1234', status: 'ACTIVE' },
+    })),
+    createLibraryAdminAccount: vi.fn(async () => ({
+      success: true,
+      data: { id: '33333333-3333-4333-8333-333333333333', username: 'siddharth_ab12', status: 'Active' },
+    })),
     updateLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
     updateLibraryStatus: vi.fn(async () => ({ success: true, data: {} })),
     updateLibrarySettings: vi.fn(async () => ({ success: true, data: {} })),
@@ -26,121 +67,122 @@ vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/s
   };
 });
 
-describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
-  it('renders Create New Library Account CTA in overview page and opens modal', async () => {
+describe('SuperAdmin Create Library Wizard (Phase 2)', () => {
+  it('opens modal from overview CTA showing read-only auto-generated library code', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={queryClient}>
         <NextIntlClientProvider locale="en" messages={messages}>
           <SuperadminLibrariesOverviewPageClient />
         </NextIntlClientProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     const createBtn = await screen.findByText('Create New Library Account');
-    expect(createBtn).toBeTruthy();
+    await act(async () => { fireEvent.click(createBtn); });
 
-    await act(async () => {
-      fireEvent.click(createBtn);
-    });
-
-    // Modal opens showing Step A
     expect(screen.getByText('Section A: Library & Organization Details')).toBeTruthy();
+    expect(screen.getByTestId('superadmin_libraries_overview-create-code-auto')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('e.g. APX-DEL-101')).toBeNull();
   });
 
-  it('navigates through Step A, B, C, and D, and executes automated tenant provisioning', async () => {
-    const onLibraryCreated = vi.fn();
-    const onClose = vi.fn();
+  it('walks A -> B (no Login ID, fixed Active) -> C (live DB plan + module preview) -> D (real receipt)', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const onLibraryCreated = vi.fn(async () => ({
+      libraryId: '22222222-2222-4222-8222-222222222222',
+      libraryCode: 'LIB-PAT-1234',
+      libraryName: 'Imperial Reading Lounge',
+      status: 'ACTIVE',
+      planName: 'Starter Live Plan',
+      billingCycle: 'MONTHLY' as const,
+      isTrial: false,
+      adminCreated: true,
+      adminEmail: 'siddharth@imperial.in',
+      adminUsername: 'siddharth_ab12',
+      adminStatus: 'Active' as const,
+    }));
 
     render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <SuperadminLibrariesCreateAccountModal
-          isOpen={true}
-          onClose={onClose}
-          onLibraryCreated={onLibraryCreated}
-        />
-      </NextIntlClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SuperadminLibrariesCreateAccountModal isOpen={true} onClose={vi.fn()} onLibraryCreated={onLibraryCreated} />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
     );
 
-    // Step A: Fill Organization Details
-    expect(screen.getByText('Section A: Library & Organization Details')).toBeTruthy();
-    const nameInput = screen.getByPlaceholderText('e.g. Apex Knowledge Hub');
-    const codeInput = screen.getByPlaceholderText('e.g. APX-DEL-101');
-    await act(async () => {
-      fireEvent.change(nameInput, { target: { value: 'Imperial Reading Lounge' } });
-      fireEvent.change(codeInput, { target: { value: 'IMP-DEL-101' } });
+    // Step A: Name + City (no code input required)
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-name-input'), {
+      target: { value: 'Imperial Reading Lounge' },
     });
-
-    // Click Continue to Step B
-    const continueBtn = screen.getByText('Continue');
-    await act(async () => {
-      fireEvent.click(continueBtn);
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-city-input'), {
+      target: { value: 'Patna' },
     });
+    await act(async () => { fireEvent.click(screen.getByText('Continue')); });
 
-    // Step B: Fill Admin Details
+    // Step B: Verify Login ID is removed & status badge is fixed Active
     expect(screen.getByText('Section B: Main Admin Account Creation')).toBeTruthy();
-    const adminNameInput = screen.getByPlaceholderText('e.g. Rajesh Sharma');
-    const adminEmailInput = screen.getByPlaceholderText('admin@apexlibrary.in');
-    const loginIdInput = screen.getByPlaceholderText('e.g. rajesh_apex');
-    await act(async () => {
-      fireEvent.change(adminNameInput, { target: { value: 'Siddharth Verma' } });
-      fireEvent.change(adminEmailInput, { target: { value: 'siddharth@imperial.in' } });
-      fireEvent.change(loginIdInput, { target: { value: 'siddharth_imp' } });
+    expect(screen.queryByPlaceholderText('e.g. rajesh_apex')).toBeNull();
+    expect(screen.getByTestId('superadmin_libraries_overview-create-admin-status-badge').textContent).toContain('Active');
+
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-admin-name-input'), {
+      target: { value: 'Siddharth Verma' },
     });
-
-    // Continue to Step C
-    await act(async () => {
-      fireEvent.click(screen.getByText('Continue'));
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-admin-email-input'), {
+      target: { value: 'siddharth@imperial.in' },
     });
+    await act(async () => { fireEvent.click(screen.getByText('Continue')); });
 
-    // Step C: Verify Branch Provisioning & Quota (max_branches = 3)
-    expect(screen.getByText('Section C: Branch Provisioning')).toBeTruthy();
-    expect(screen.getByText(/Plan Quota: 1 of 3 Branches/i)).toBeTruthy();
+    // Step C: Live DB Plan Picker + module preview (no hardcoded Pro Tier)
+    expect(screen.getByText('Section C: SaaS Plan & Module Entitlements')).toBeTruthy();
+    const planCard = await screen.findByTestId('superadmin_libraries_overview-create-plan-card-11111111-1111-4111-8111-111111111111');
+    await act(async () => { fireEvent.click(planCard); });
 
-    const branchNameInput = screen.getByPlaceholderText('e.g. South Extension Main Branch');
-    await act(async () => {
-      fireEvent.change(branchNameInput, { target: { value: 'Main Campus' } });
-    });
+    expect(screen.getByText('Locker Matrix')).toBeTruthy();
+    expect(screen.getByText('Collect Fee')).toBeTruthy();
+    expect(screen.getByText('150')).toBeTruthy(); // seatLimit
+    expect(screen.getByText('40')).toBeTruthy(); // lockerLimit
+    await act(async () => { fireEvent.click(screen.getByText('Continue')); });
 
-    // Add 2nd branch
-    const addBranchBtn = screen.getByText('Add Branch');
-    await act(async () => {
-      fireEvent.click(addBranchBtn);
-    });
-    expect(screen.getByText(/Plan Quota: 2 of 3 Branches/i)).toBeTruthy();
+    // Step D: Review & real submit
+    expect(screen.getByText('Section D: Review & Create Library Account')).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByTestId('superadmin_libraries_overview-create-submit-btn')); });
 
-    // Continue to Step D: Review & Provision
-    await act(async () => {
-      fireEvent.click(screen.getByText('Continue'));
-    });
-
-    // Step D: Verify Provisioning Screen
-    expect(screen.getByText('Section D: Review & Account Provisioning')).toBeTruthy();
-    expect(screen.getByText('Imperial Reading Lounge')).toBeTruthy();
-    expect(screen.getByText('Siddharth Verma')).toBeTruthy();
-    expect(screen.getByText(/2 Branch\(es\) Configured/i)).toBeTruthy();
-
-    // Execute Provisioning
-    const provisionBtn = screen.getByText('Confirm & Provision Library Account');
-    await act(async () => {
-      fireEvent.click(provisionBtn);
-    });
-
-    // Wait for provisioning execution simulation
     await waitFor(() => {
-      expect(screen.getByText('Library Workspace Provisioned Successfully!')).toBeTruthy();
-    }, { timeout: 2000 });
-
-    // Success Screen should show Tenant ID and Invitation Link
-    expect(screen.getByText(/Generated Tenant ID:/i)).toBeTruthy();
-    expect(screen.getByText(/One-Time Admin Onboarding & MFA Invitation Link:/i)).toBeTruthy();
-    expect(screen.getByText('Copy Link')).toBeTruthy();
-
-    // Callback must have been called with new library record
+      expect(screen.getByText('Library Created Successfully')).toBeTruthy();
+    });
+    expect(screen.getByTestId('superadmin_libraries_overview-create-receipt-code').textContent).toBe('LIB-PAT-1234');
+    expect(screen.getByTestId('superadmin_libraries_overview-create-add-branch-link').getAttribute('href')).toBe(
+      '/superadmin/superadmin_branches/branches_overview',
+    );
     expect(onLibraryCreated).toHaveBeenCalledTimes(1);
-    const createdLib = onLibraryCreated.mock.calls[0][0];
-    expect(createdLib.name).toBe('Imperial Reading Lounge');
-    expect(createdLib.branches).toBe(2);
-    expect(createdLib.adminPanelEnabled).toBe(true);
+  });
+
+  it('keeps modal open and shows alert when backend creation fails', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const failingCreate = vi.fn(async () => { throw new Error('500 failed'); });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SuperadminLibrariesCreateAccountModal isOpen={true} onClose={vi.fn()} onLibraryCreated={failingCreate} />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-name-input'), { target: { value: 'Fail Lib' } });
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-city-input'), { target: { value: 'Delhi' } });
+    await act(async () => { fireEvent.click(screen.getByText('Continue')); });
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-admin-name-input'), { target: { value: 'Fail Admin' } });
+    fireEvent.change(screen.getByTestId('superadmin_libraries_overview-create-admin-email-input'), { target: { value: 'fail@example.test' } });
+    await act(async () => { fireEvent.click(screen.getByText('Continue')); });
+    const planCard = await screen.findByTestId('superadmin_libraries_overview-create-plan-card-11111111-1111-4111-8111-111111111111');
+    await act(async () => { fireEvent.click(planCard); });
+    await act(async () => { fireEvent.click(screen.getByText('Continue')); });
+    await act(async () => { fireEvent.click(screen.getByTestId('superadmin_libraries_overview-create-submit-btn')); });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toContain('Library create nahi ho saki');
+    });
+    expect(screen.queryByText('Library Created Successfully')).toBeNull();
   });
 });

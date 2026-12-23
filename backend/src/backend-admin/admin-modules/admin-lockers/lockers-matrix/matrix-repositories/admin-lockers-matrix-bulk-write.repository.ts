@@ -12,6 +12,7 @@ import { mapLockerRow } from '@/backend-admin/admin-modules/admin-lockers/locker
 import { RETURNING_LOCKER_COLS } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-write.repository.js';
 
 import type { EntityManager } from 'typeorm';
+import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 import type { AdminLockersBulkResultDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 import type { LockerSqlRow } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-types/admin-lockers-matrix.types.js';
 
@@ -25,7 +26,11 @@ export class AdminLockersMatrixBulkWriteRepository {
     libraryId: string,
     branchId: string,
     codes: readonly string[],
+    quotaPolicy?: CoreQuotaPolicyService,
   ): Promise<AdminLockersBulkResultDomain> {
+    if (quotaPolicy) {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${libraryId.toLowerCase()}:LOCKERS`]);
+    }
     const existingRows = (await manager.query(
       `SELECT locker_code
          FROM public.admin_lockers
@@ -40,6 +45,10 @@ export class AdminLockersMatrixBulkWriteRepository {
 
     if (codesToInsert.length === 0) {
       throw new AdminLockersMatrixConflictException('All requested locker codes already exist in this branch');
+    }
+
+    if (quotaPolicy) {
+      await quotaPolicy.assertCanCreate({ executor: manager, libraryId, resource: 'LOCKERS', delta: codesToInsert.length });
     }
 
     const params: unknown[] = [libraryId, branchId];

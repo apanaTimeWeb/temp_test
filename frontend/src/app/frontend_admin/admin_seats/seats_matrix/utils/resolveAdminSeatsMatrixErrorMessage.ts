@@ -18,9 +18,9 @@ const UNSAFE_MESSAGE_PATTERN =
 const DEFAULT_MESSAGES: SeatMatrixErrorTranslator = {
   network: 'Network error. Please check your connection and try again.',
   timeout: 'Request timed out. Please try again.',
-  quotaExceeded: 'Your plan member limit has been reached. Upgrade your plan to enroll more members.',
+  quotaExceeded: 'Your plan quota limit has been reached. Upgrade your plan to add more records.',
   subscriptionSuspended: 'Your subscription is suspended. Please contact support to reactivate.',
-  subscriptionExpired: 'Your subscription has expired. Please renew your plan before enrolling members.',
+  subscriptionExpired: 'Your subscription has expired. Please renew your plan before continuing.',
   generic: 'Unable to complete this seat matrix request. Please try again.',
 };
 

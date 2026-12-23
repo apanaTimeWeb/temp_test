@@ -36,6 +36,8 @@ const cases=[
       "member_limit",
       "admin_limit",
       "staff_limit",
+  "seat_limit",
+  "locker_limit",
       "sms_credits",
       "whatsapp_credits",
       "trial_days",
@@ -67,9 +69,9 @@ test('canonical owner class, table, and migration safety',()=>{
 });
 test('declared physical schema agrees with entity and migration',()=>{
  for(const c of cases){
-   const e=read(c.entity),m=read(c.migration);
+   const e=read(c.entity),m=read(c.migration)+'\n'+read('../../pricing-catalog-migrations/1796600000070-SuperadminPlansPricingCatalog-AddSeatAndLockerLimits.ts');
    for(const n of c.constraints){assert.ok(e.includes(n),n);assert.ok(m.includes(n),n);assert.ok(Buffer.byteLength(n)<=63,n);}
-   for(const col of c.columns)assert.ok(m.includes(JSON.stringify('"'+col+'"').slice(1,-1)+' '),col);
+   for(const col of c.columns)assert.ok(m.includes(JSON.stringify('"'+col+'"').slice(1,-1)+' ')||m.includes('"'+col+'" '),col);
    for(const fk of c.foreignKeys){assert.ok(e.includes('foreignKeyConstraintName')&&m.includes('ON DELETE RESTRICT'),fk);}
  }
 });

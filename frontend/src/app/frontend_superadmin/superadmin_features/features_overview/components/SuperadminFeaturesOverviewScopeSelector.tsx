@@ -65,27 +65,32 @@ export default function SuperadminFeaturesOverviewScopeSelector({
             />
           </div>
 
-          {/* Branch Dropdown if tenant selected */}
+          {/* Branch Scope Dropdown (read-only {id, name, code} for per-branch feature override target) */}
           {!isGlobal && selectedTenant && (
-            <div className="flex items-center gap-2 min-w-0 sm:min-w-[220px]">
-              <GitBranch size={16} className="text-text-secondary shrink-0" />
-              <SearchableCombobox
-                id="features-overview-branch-scope"
-                options={[
-                  { value: 'all', label: 'All Branches (Tenant-Wide)' },
-                  ...selectedTenant.branches.map((branch): ComboboxOption => ({
-                    value: branch.id,
-                    label: `📍 ${branch.name}`,
-                    subLabel: branch.code,
-                  })),
-                ]}
-                value={selectedBranchId}
-                onChange={onSelectBranch}
-                placeholder="Select Branch..."
-                searchPlaceholder="Search branch..."
-                clearable={false}
-                countLabel="branches"
-              />
+            <div className="flex flex-col gap-1 min-w-0 sm:min-w-[240px]">
+              <span className="text-xs font-semibold text-text-secondary">
+                Branch Scope (Feature Override Target)
+              </span>
+              <div className="flex items-center gap-2">
+                <GitBranch size={16} className="text-text-secondary shrink-0" />
+                <SearchableCombobox
+                  id="features-overview-branch-scope"
+                  options={[
+                    { value: 'all', label: 'All Branches (Tenant-Wide)' },
+                    ...selectedTenant.branches.map((branch): ComboboxOption => ({
+                      value: branch.id,
+                      label: `📍 ${branch.name}`,
+                      subLabel: branch.code,
+                    })),
+                  ]}
+                  value={selectedBranchId}
+                  onChange={onSelectBranch}
+                  placeholder="Select Branch..."
+                  searchPlaceholder="Search branch..."
+                  clearable={false}
+                  countLabel="branches"
+                />
+              </div>
             </div>
           )}
         </div>

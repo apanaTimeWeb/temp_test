@@ -23,6 +23,8 @@ export interface SuperadminPlansPricingCatalogPlanDto {
   memberLimit: number | null;
   adminLimit: number | null;
   staffLimit: number | null;
+  seatLimit: number | null;
+  lockerLimit: number | null;
   smsCredits: number | null;
   whatsappCredits: number | null;
   storageLimitBytes: string | null;
@@ -49,6 +51,8 @@ export interface SuperadminPlansPricingCatalogCreatePayload {
   memberLimit: number;
   adminLimit: number | null;
   staffLimit: number | null;
+  seatLimit: number | null;
+  lockerLimit: number | null;
   smsCredits: number | null;
   whatsappCredits: number | null;
   storageLimitBytes: string | null;

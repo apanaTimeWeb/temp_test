@@ -44,6 +44,7 @@ import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/serv
 import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
+import { SuperadminSubscriptionsOverviewBootstrapRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-bootstrap.repository.js';
 export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
     const winstonLogger = createCoreWinstonLogger();
     Logger.overrideLogger(winstonLogger);
@@ -86,12 +87,15 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);
             const requests = new CorePlatformRequestService(identity, new CorePlatformRateLimitService(command, c.plans.rate));
+            const subscriptionBootstrap = new SuperadminSubscriptionsOverviewBootstrapRepository(c.database.masterDatabase);
             const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code), async libraryId => {
                 try {
                     await authCache.delByPrefix(tenantEntitlementCachePrefix(libraryId));
                 } catch {
                     logger.warn('LIBRARY.ENTITLEMENT_CACHE.INVALIDATE_FAILED');
                 }
+            }, async (tx, subInput) => {
+                await subscriptionBootstrap.attachInitialSubscription(tx, subInput);
             });
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }

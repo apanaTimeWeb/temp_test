@@ -18,6 +18,9 @@ import SuperadminLibrariesOverviewFilterBar from '@/app/frontend_superadmin/supe
 import SuperadminLibrariesOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewListSkeleton';
 import type {
   LibraryMainAdminAccount,
+  LibraryOrganizationDetails,
+  LibraryPlanOption,
+  LibraryPlanSelectionState,
   LibraryProvisioningResult,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 import type { SuperadminLibrariesLibrary, SuperadminLibrariesPanelMode, SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
@@ -76,38 +79,79 @@ export default function SuperadminLibrariesOverviewPageClient() {
   }, [libraries, showToast, updateLibrary]);
 
   const handleLibraryCreated = useCallback(async (
-    newLib: SuperadminLibrariesLibrary,
-    res: LibraryProvisioningResult,
-    adminAccount?: LibraryMainAdminAccount,
-  ) => {
-    try {
-      const createdRes = await createLibrary({
-        code: res.libraryCode || newLib.id,
-        name: newLib.name,
-        city: newLib.location?.trim() || '',
-      });
-      const createdObj = createdRes as { data?: { id?: string }; id?: string } | null;
-      const createdLibraryId = createdObj?.data?.id ?? createdObj?.id;
-      if (createdLibraryId && adminAccount?.adminName?.trim() && adminAccount?.adminEmail?.trim() && adminAccount?.loginId?.trim()) {
-        try {
-          await provisionMainAdmin(createdLibraryId, {
-            name: adminAccount.adminName.trim(),
-            username: adminAccount.loginId.trim(),
-            email: adminAccount.adminEmail.trim(),
-            ...(adminAccount.mobileNumber?.trim() ? { phone: adminAccount.mobileNumber.trim() } : {}),
-            ...(adminAccount.tempPassword?.trim() ? { password: adminAccount.tempPassword.trim() } : {}),
-          });
-          showToast(`Library "${newLib.name}" and Admin "${adminAccount.adminName.trim()}" provisioned successfully!`);
-          return;
-        } catch {
-          showToast(t('COPY.ERR_ADMIN_PROVISION', { name: newLib.name }), true);
-          return;
-        }
+    org: LibraryOrganizationDetails,
+    adminAccount: LibraryMainAdminAccount,
+    planSelection: LibraryPlanSelectionState,
+    selectedPlan: LibraryPlanOption | null,
+  ): Promise<LibraryProvisioningResult> => {
+    const statusMap = {
+      Active: 'ACTIVE',
+      Trial: 'TRIAL',
+      Maintenance: 'MAINTENANCE',
+      Suspended: 'SUSPENDED',
+    } as const;
+    const isTrial = planSelection.isTrial || org.status === 'Trial';
+    const createdRes = await createLibrary({
+      name: org.libraryName.trim(),
+      city: org.city.trim(),
+      status: statusMap[org.status],
+      ...(planSelection.planId ? { planId: planSelection.planId } : {}),
+      billingCycle: planSelection.billingCycle,
+      isTrial,
+      organization: {
+        legalBusinessName: org.legalBusinessName || null,
+        ownerName: org.ownerName || null,
+        contactEmail: org.emailAddress || null,
+        contactPhone: org.contactNumber || null,
+        address: org.address || null,
+        state: org.state || null,
+        postalCode: org.pincode || null,
+        countryCode: org.country || 'IN',
+        timezone: org.timeZone || 'Asia/Kolkata',
+        taxRegistrationNumber: org.taxRegistrationNumber || null,
+        websiteUrl: org.website || null,
+      },
+    });
+    const createdData = (createdRes as { data?: { id?: string; code?: string; status?: string } } | null)?.data;
+    const createdLibraryId = createdData?.id ?? '';
+    const createdLibraryCode = createdData?.code ?? '—';
+    const createdStatus = createdData?.status ?? statusMap[org.status];
+    let adminCreated = false;
+    let adminUsername: string | undefined;
+    let adminError: string | undefined;
+
+    if (createdLibraryId && adminAccount.adminName.trim() && adminAccount.adminEmail.trim()) {
+      try {
+        const adminRes = await provisionMainAdmin(createdLibraryId, {
+          name: adminAccount.adminName.trim(),
+          email: adminAccount.adminEmail.trim(),
+          ...(adminAccount.mobileNumber.trim() ? { phone: adminAccount.mobileNumber.trim() } : {}),
+          ...(adminAccount.tempPassword?.trim() ? { password: adminAccount.tempPassword.trim() } : {}),
+        });
+        const adminData = (adminRes as { data?: { username?: string } } | null)?.data;
+        adminUsername = adminData?.username;
+        adminCreated = true;
+        showToast(`Library "${org.libraryName.trim()}" (${createdLibraryCode}) and Admin created successfully!`);
+      } catch {
+        adminError = t('COPY.ERR_ADMIN_PROVISION', { name: org.libraryName.trim() });
+        showToast(adminError, true);
       }
-      showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
-    } catch {
-      showToast(t('COPY.ERR_CREATE_LIBRARY'), true);
     }
+
+    return {
+      libraryId: createdLibraryId,
+      libraryCode: createdLibraryCode,
+      libraryName: org.libraryName.trim(),
+      status: createdStatus,
+      planName: selectedPlan?.name ?? 'Assigned Plan',
+      billingCycle: planSelection.billingCycle,
+      isTrial,
+      adminCreated,
+      adminEmail: adminAccount.adminEmail.trim(),
+      ...(adminUsername ? { adminUsername } : {}),
+      adminStatus: 'Active',
+      ...(adminError ? { adminError } : {}),
+    };
   }, [createLibrary, provisionMainAdmin, showToast, t]);
 
   const handleSave = useCallback(async (updated: SuperadminLibrariesLibrary) => {
@@ -208,7 +252,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
         </div>
       )}
       <SuperadminLibrariesOverviewHeader onCreateNew={() => setIsCreateModalOpen(true)} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} onRefresh={() => void refetch()} isRefreshing={loading} />
-      <SuperadminLibrariesCreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onLibraryCreated={handleLibraryCreated} existingCodes={libraries.map((l) => l.id)} />
+      <SuperadminLibrariesCreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onLibraryCreated={handleLibraryCreated} />
       <SuperadminLibrariesOverviewStatsCards totalCount={libraries.length} activeCount={activeCount} totalStudents={totalStudents} totalRevenue={totalRevenue} locale={locale} />
       <SuperadminLibrariesOverviewFilterBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} planFilter={planFilter} setPlanFilter={setPlanFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} hasActiveFilters={searchQuery !== '' || planFilter !== 'all' || statusFilter !== 'all'} onResetFilters={() => { setSearchQuery(''); setPlanFilter('all'); setStatusFilter('all'); }} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} filteredCount={filteredLibraries.length} totalCount={libraries.length} planOptions={Array.from(new Set(libraries.map((l) => String(l.plan ?? '').trim()).filter(Boolean)))} />
       <section className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">

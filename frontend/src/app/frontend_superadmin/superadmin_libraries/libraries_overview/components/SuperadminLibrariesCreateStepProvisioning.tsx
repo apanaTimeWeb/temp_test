@@ -1,174 +1,172 @@
 'use client';
-/** Responsibility: Step D of Library Creation Wizard; executes multi-tenant workspace provisioning, generates secure admin invitation link, and records audit trail. */
-import { useEffect, useState } from 'react';
-import {CheckCircle2, Copy, Check, ShieldCheck, Building, KeyRound, ExternalLink, Layers} from 'lucide-react';
+// RESPONSIBILITY: Step D of Library Creation Wizard; shows real pre-create review, backend error retention, and live DB provisioning receipt with Branches Overview CTA.
+// FLOW: SuperadminLibrariesCreateAccountModal -> SuperadminLibrariesCreateStepProvisioning -> real backend create + admin receipt
+import Link from 'next/link';
+import { AlertTriangle, CheckCircle2, GitBranch, Layers, ShieldCheck } from 'lucide-react';
 import type {
-  LibraryOrganizationDetails,
   LibraryMainAdminAccount,
-  LibraryBranchCreationItem,
+  LibraryOrganizationDetails,
+  LibraryPlanOption,
+  LibraryPlanSelectionState,
   LibraryProvisioningResult,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 
 interface StepProvisioningProps {
   organization: LibraryOrganizationDetails;
   admin: LibraryMainAdminAccount;
-  branches: LibraryBranchCreationItem[];
+  planSelection: LibraryPlanSelectionState;
+  selectedPlan: LibraryPlanOption | null;
   provisioningResult: LibraryProvisioningResult | null;
   isExecuting: boolean;
+  submitError: string | null;
   onExecuteProvisioning: () => void;
   onDone: () => void;
+}
+
+function fmtLimit(value: number | null | undefined): string {
+  return value === null || value === undefined ? 'Unlimited' : String(value);
 }
 
 export default function SuperadminLibrariesCreateStepProvisioning({
   organization,
   admin,
-  branches,
+  planSelection,
+  selectedPlan,
   provisioningResult,
   isExecuting,
+  submitError,
   onExecuteProvisioning,
   onDone,
 }: StepProvisioningProps) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    setCopied(false);
-  }, [provisioningResult?.invitationUrl]);
-
-  const handleCopyLink = () => {
-    if (!provisioningResult?.invitationUrl) return;
-    void navigator.clipboard.writeText(provisioningResult.invitationUrl);
-    setCopied(true);
-  };
-
-  // If already provisioned, render Success Screen
   if (provisioningResult) {
     return (
       <div className="space-y-5 text-center py-4">
-        <div className="inline-flex p-3 rounded-full bg-success-bg text-success-text border border-border motion-safe:animate-bounce">
-          <CheckCircle2 size={36} />
+        <div className="inline-flex p-3 rounded-full bg-success-bg text-success-text border border-border">
+          <CheckCircle2 size={18} strokeWidth={2} />
         </div>
 
         <div>
-          <h3 className="text-lg font-extrabold text-text-primary">Library Workspace Provisioned Successfully!</h3>
+          <h3 className="text-lg font-extrabold text-text-primary">Library Created Successfully</h3>
           <p className="text-xs text-text-secondary mt-1">
-            Tenant workspace created on unified multi-tenant architecture with separate data isolation.
+            Real PostgreSQL record saved with auto-generated code and active plan subscription.
           </p>
         </div>
 
-        {/* Tenant ID and Invitation Link Card */}
-        <div className="p-4 rounded-2xl border border-border bg-success-bg max-w-lg mx-auto text-left space-y-3">
+        <div className="p-4 rounded-2xl border border-border bg-success-bg max-w-lg mx-auto text-start space-y-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-text-secondary">Generated Tenant ID:</span>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-extrabold bg-card text-success-text border border-border">
-              {provisioningResult.tenantId}
+            <span className="text-text-secondary font-semibold">Generated Library Code:</span>
+            <span
+              data-testid="superadmin_libraries_overview-create-receipt-code"
+              className="px-2.5 py-0.5 rounded-md font-mono font-extrabold bg-card text-success-text border border-border"
+            >
+              {provisioningResult.libraryCode}
             </span>
           </div>
-
-          <div className="flex items-center justify-between gap-2 text-xs text-text-secondary">
-            <span>Admin Email:</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-text-secondary font-semibold">Library Name:</span>
+            <span className="font-bold text-text-primary">{provisioningResult.libraryName}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-text-secondary font-semibold">Status:</span>
+            <span className="font-mono font-bold text-text-primary">{provisioningResult.status}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-text-secondary font-semibold">Attached Plan:</span>
+            <span className="font-bold text-text-primary">
+              {provisioningResult.planName} ({provisioningResult.isTrial ? 'TRIAL' : provisioningResult.billingCycle})
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+            <span className="text-text-secondary font-semibold">Main Admin:</span>
             <span className="font-semibold text-text-primary break-all">{provisioningResult.adminEmail}</span>
           </div>
-
-          <div className="flex items-center justify-between gap-2 text-xs text-text-secondary">
-            <span>Branches Provisioned:</span>
-            <span className="font-semibold text-success-text">{provisioningResult.branchesCreatedCount} Branch(es)</span>
-          </div>
-
-          <div className="pt-2 border-t border-border">
-            <label className="block text-xs font-bold text-text-secondary mb-1">
-              One-Time Admin Onboarding & MFA Invitation Link:
-            </label>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <input maxLength={100}
-                type="text"
-                readOnly
-                value={provisioningResult.invitationUrl}
-                className="w-full rounded-xl border border-border bg-card px-3 py-2 text-xs font-mono text-success-text select-all"
-              />
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-success text-on-primary text-xs font-bold motion-safe:transition-all shrink-0 cursor-pointer hover:opacity-90"
-              >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Copied!' : 'Copy Link'}</span>
-              </button>
+          {provisioningResult.adminCreated ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-secondary font-semibold">Admin Status / Username:</span>
+              <span className="font-mono font-bold text-success-text">
+                {provisioningResult.adminStatus}
+                {provisioningResult.adminUsername ? ` · ${provisioningResult.adminUsername}` : ''}
+              </span>
             </div>
-            <p className="text-xs text-text-secondary mt-1">
-              Share this secure invitation with the Admin. They will set their password and complete MFA.
-            </p>
-          </div>
+          ) : (
+            <div role="alert" className="flex items-start gap-2 rounded-xl border border-warning bg-warning-bg p-2.5 text-warning-text">
+              <AlertTriangle size={18} strokeWidth={2} className="shrink-0" />
+              <span>{provisioningResult.adminError ?? 'Library created, but Admin account could not be provisioned yet.'}</span>
+            </div>
+          )}
         </div>
 
-        <div className="pt-2 flex items-center justify-center gap-3">
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/superadmin/superadmin_branches/branches_overview"
+            onClick={onDone}
+            data-testid="superadmin_libraries_overview-create-add-branch-link"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold motion-safe:transition-colors shadow-card min-h-11"
+          >
+            <GitBranch size={18} strokeWidth={2} />
+            <span>Add First Branch in Branches Overview</span>
+          </Link>
           <button
             type="button"
             onClick={onDone}
-            className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold motion-safe:transition-all cursor-pointer shadow-card"
+            className="px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-primary text-xs font-bold motion-safe:transition-colors cursor-pointer min-h-11"
           >
-            Done & View in Library Directory
+            Done & View in Directory
           </button>
         </div>
       </div>
     );
   }
 
-  // Pre-provisioning Review
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 pb-2 border-b border-border">
-        <Layers size={18} className="text-warning-text" />
-        <h3 className="text-sm font-bold text-text-primary">Section D: Review & Account Provisioning</h3>
+        <Layers size={18} strokeWidth={2} className="text-warning-text" />
+        <h3 className="text-sm font-bold text-text-primary">Section D: Review & Create Library Account</h3>
       </div>
+
+      {submitError && (
+        <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger-text">
+          {submitError}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {/* Org Summary */}
-        <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary-text block">Organization</span>
+        <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1.5 text-xs">
+          <span className="font-bold uppercase tracking-wider text-primary-text block">Organization</span>
           <p className="text-sm font-bold text-text-primary truncate">{organization.libraryName || 'Unnamed'}</p>
-          <p className="text-xs text-text-secondary">Code: <strong className="text-primary-text font-mono">{organization.libraryCode}</strong></p>
-          <p className="text-xs text-text-secondary">Owner: {organization.ownerName}</p>
-          <p className="text-xs text-text-secondary">City: {organization.city || 'India'}</p>
+          <p className="text-text-secondary">Code: <strong className="text-primary-text font-mono">Auto-generated</strong></p>
+          <p className="text-text-secondary">City: {organization.city || '—'}</p>
+          <p className="text-text-secondary">Status: <strong className="text-text-primary">{organization.status}</strong></p>
         </div>
 
-        {/* Admin Summary */}
-        <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-text block">Main Admin</span>
+        <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1.5 text-xs">
+          <span className="font-bold uppercase tracking-wider text-purple-text block">Main Admin</span>
           <p className="text-sm font-bold text-text-primary truncate">{admin.adminName || 'Unnamed'}</p>
-          <p className="text-xs text-text-secondary truncate">Email: {admin.adminEmail}</p>
-          <p className="text-xs text-text-secondary">Login ID: <strong className="text-purple-text font-mono">{admin.loginId}</strong></p>
-          <p className="text-xs text-success-text font-medium">MFA: {admin.mfaEnforced ? 'Mandatory' : 'Optional'}</p>
+          <p className="text-text-secondary truncate">Email: {admin.adminEmail}</p>
+          <p className="text-text-secondary">Username: <strong className="text-purple-text">Auto-derived</strong></p>
+          <p className="text-success-text font-semibold">Status: Active (Reset on 1st login)</p>
         </div>
 
-        {/* Branches Summary */}
-        <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-info-text block">Branches</span>
-          <p className="text-sm font-bold text-text-primary">{branches.length} Branch(es) Configured</p>
-          <div className="space-y-0.5 text-xs text-text-secondary">
-            {branches.map((b, i) => (
-              <p key={b.id || i} className="truncate">
-                • {b.branchName} ({b.capacitySeats} seats)
-              </p>
-            ))}
-          </div>
+        <div className="p-3.5 rounded-xl border border-border bg-surface space-y-1.5 text-xs">
+          <span className="font-bold uppercase tracking-wider text-info-text block">Selected Plan</span>
+          <p className="text-sm font-bold text-text-primary truncate">{selectedPlan?.name ?? 'None selected'}</p>
+          <p className="text-text-secondary">
+            Mode: <strong className="text-text-primary">{planSelection.isTrial ? 'FREE TRIAL' : planSelection.billingCycle}</strong>
+          </p>
+          <p className="text-text-secondary">
+            Branches: <strong className="text-text-primary">{fmtLimit(selectedPlan?.branchLimit)}</strong> · Seats: <strong className="text-text-primary">{fmtLimit(selectedPlan?.seatLimit)}</strong> · Lockers: <strong className="text-text-primary">{fmtLimit(selectedPlan?.lockerLimit)}</strong>
+          </p>
         </div>
       </div>
 
-      {/* Multi-Tenant Automated Pipeline Notice */}
-      <div className="p-4 rounded-xl border border-border bg-warning-bg space-y-2">
-        <div className="flex items-center gap-2 text-warning-text font-bold text-xs">
-          <CheckCircle2 size={15} className="text-success-text" />
-          <span>Automated Workspace Provisioning Workflow</span>
-        </div>
-        <p className="text-xs text-text-primary leading-relaxed">
-          Clicking <strong>Confirm & Provision Account</strong> will automatically:
-        </p>
-        <ul className="text-xs text-text-secondary space-y-1 list-disc pl-5">
-          <li>Create the unique Library Tenant ID in the multi-tenant architecture.</li>
-          <li>Assign the Admin user with full workspace authority.</li>
-          <li>Register all {branches.length} branch records with their selected module entitlements.</li>
-          <li>Generate a zero-knowledge, single-use invitation link for the Admin.</li>
-          <li>Record an immutable SuperAdmin audit log entry.</li>
+      <div className="p-4 rounded-xl border border-border bg-surface text-xs text-text-secondary space-y-1">
+        <p className="font-bold text-text-primary">What will happen atomically in PostgreSQL:</p>
+        <ul className="list-disc ps-5 space-y-0.5">
+          <li>Creates the library with a unique backend-generated <code className="font-mono text-text-primary">LIB-CITY-XXXX</code> code.</li>
+          <li>Saves all organization details and sets initial status to <strong>{organization.status.toUpperCase()}</strong>.</li>
+          <li>Attaches the live <strong>{selectedPlan?.name ?? 'selected'}</strong> subscription so Admin/Manager modules activate immediately.</li>
+          <li>Provisions the Main Admin account as <strong>Active</strong> with auto-derived username.</li>
         </ul>
       </div>
 
@@ -177,14 +175,15 @@ export default function SuperadminLibrariesCreateStepProvisioning({
           type="button"
           disabled={isExecuting}
           onClick={onExecuteProvisioning}
-          className="w-full sm:w-auto min-w-64 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold shadow-card motion-safe:transition-all motion-safe:hover:scale-[1.01] motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
+          data-testid="superadmin_libraries_overview-create-submit-btn"
+          className="w-full sm:w-auto min-w-64 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold shadow-card motion-safe:transition-colors cursor-pointer disabled:opacity-50 min-h-11"
         >
           {isExecuting ? (
-            <span>Provisioning Workspace Architecture...</span>
+            <span>Creating Library & Subscription...</span>
           ) : (
             <>
-              <ShieldCheck size={18} />
-              <span>Confirm & Provision Library Account</span>
+              <ShieldCheck size={18} strokeWidth={2} />
+              <span>Confirm & Create Library Account</span>
             </>
           )}
         </button>

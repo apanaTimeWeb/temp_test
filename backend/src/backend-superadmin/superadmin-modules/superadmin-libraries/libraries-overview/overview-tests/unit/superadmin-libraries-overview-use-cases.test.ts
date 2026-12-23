@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { parseLibraryAdminAccountCreateInput } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-admin-account-request.dto.js';
 import { LibraryCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-create-request.dto.js';
 import { LibraryAccountCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-account-create-request.dto.js';
 import { LibraryImpersonationRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-impersonation-request.dto.js';
@@ -126,4 +127,66 @@ test('provisionMainAdmin blocks taking over an existing public.users email and b
       }),
     ConflictException,
   );
+});
+
+test('Phase 1: auto-derived admin username, Active status, and enriched library create DTO', async () => {
+  const parsedAdmin = parseLibraryAdminAccountCreateInput({
+    name: 'Neha Sharma',
+    username: '   ',
+    email: 'neha.sharma@apexlib.in',
+    phone: '+91 9876543210',
+  });
+  assert.equal(parsedAdmin.username, undefined);
+
+  const insertedParams: unknown[] = [];
+  const autoUserManager = {
+    query: async (sql: string, params: unknown[] = []) => {
+      if (sql.includes('FROM public.libraries')) return [{ id: '33333333-3333-4333-8333-333333333301', name: 'Apex Lib' }];
+      if (sql.includes('UNION ALL')) return [];
+      if (sql.includes('FROM public.superadmin_users_directory_records')) return [];
+      if (sql.includes('INSERT INTO public.superadmin_users_directory_records')) {
+        insertedParams.push(...params);
+        return [{ id: '44444444-4444-4444-8444-444444444499' }];
+      }
+      throw new Error(`Unexpected SQL: ${sql}`);
+    },
+  } as unknown as EntityManager;
+
+  const receipt = await new SuperadminLibrariesOverviewAdminAccountRepository().provisionMainAdmin(
+    autoUserManager,
+    '33333333-3333-4333-8333-333333333301',
+    parsedAdmin,
+  );
+  assert.equal(receipt.status, 'Active');
+  assert.match(receipt.username, /^nehasharma_[0-9a-f]{4}$/);
+  assert.equal(insertedParams[1], receipt.username);
+
+  const cmd = parseDirectoryCommand('create', undefined, undefined, {
+    name: 'Apex Study Hub',
+    city: 'New Delhi',
+    code: '',
+    status: 'ACTIVE',
+    planId: '11111111-1111-4111-8111-111111111101',
+    billingCycle: 'YEARLY',
+    organization: {
+      legalBusinessName: 'Apex Pvt Ltd',
+      ownerName: 'Neha Sharma',
+      contactEmail: 'neha@apexlib.in',
+      contactPhone: '+91 9876543210',
+      address: 'Connaught Place',
+      state: 'Delhi',
+      postalCode: '110001',
+      countryCode: 'IN',
+      timezone: 'Asia/Kolkata',
+      taxRegistrationNumber: null,
+      websiteUrl: null,
+    },
+  });
+  assert.equal(cmd.kind, 'create');
+  if (cmd.kind === 'create') {
+    assert.equal(cmd.code, undefined);
+    assert.equal(cmd.status, 'ACTIVE');
+    assert.equal(cmd.billingCycle, 'YEARLY');
+    assert.equal(cmd.organization?.ownerName, 'Neha Sharma');
+  }
 });

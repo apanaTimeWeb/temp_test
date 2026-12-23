@@ -7,7 +7,7 @@ import {CoreIdempotencyTransactionRepository} from '../../../../../../../dist/co
 import {SuperadminPlansPricingCatalogWriteService as Service} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.js';
 import {SuperadminPlansPricingCatalogWriteRepository as Repository} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 const database='master_test',actor=randomUUID(),scope=randomUUID(),request=randomUUID();
-const draft=()=>({name:'Plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true});
+const draft=()=>({name:'Plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,seat_limit:null,locker_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true});
 const columns=Object.keys(draft());
 async function fixture(){
  let state={rows:new Map(),keys:new Map(),effects:[]},authorizations=0,denied=false,effectsFail=false;

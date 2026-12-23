@@ -72,6 +72,32 @@ export default function SuperadminPlansPricingCatalogModalLimits({
               data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-members-9"
             />
           </div>
+          <div>
+            <label className={LIMIT_LABEL_CLS} htmlFor="subscription-plan-seats">{t('COPY.PLANS_MODAL_MAX_SEATS')}</label>
+            <input
+              id="subscription-plan-seats"
+              type="number"
+              min={0}
+              max={1000000}
+              placeholder={t('COPY.PLANS_MODAL_UNLIMITED_PLACEHOLDER')}
+              className={LIMIT_INPUT_CLS}
+              {...register('seatLimit', { setValueAs: parseOptionalNumber })}
+              data-testid="superadmin_plans_pricing_catalog-plan-seat-limit-input"
+            />
+          </div>
+          <div>
+            <label className={LIMIT_LABEL_CLS} htmlFor="subscription-plan-lockers">{t('COPY.PLANS_MODAL_MAX_LOCKERS')}</label>
+            <input
+              id="subscription-plan-lockers"
+              type="number"
+              min={0}
+              max={1000000}
+              placeholder={t('COPY.PLANS_MODAL_UNLIMITED_PLACEHOLDER')}
+              className={LIMIT_INPUT_CLS}
+              {...register('lockerLimit', { setValueAs: parseOptionalNumber })}
+              data-testid="superadmin_plans_pricing_catalog-plan-locker-limit-input"
+            />
+          </div>
         </div>
       </div>
 

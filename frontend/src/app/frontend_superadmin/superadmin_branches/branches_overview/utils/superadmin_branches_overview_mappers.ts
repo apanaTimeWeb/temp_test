@@ -9,12 +9,25 @@ export function mapLibraryLookupRows(items: unknown[]): SuperadminLibraryOption[
   return items
     .map((raw) => {
       const lib = (raw ?? {}) as Record<string, unknown>;
+      const tierRaw = String(lib.planTier ?? '').trim();
+      const planTier: SuperadminLibraryOption['planTier'] =
+        tierRaw === 'Enterprise' || tierRaw === 'Professional' || tierRaw === 'Starter' ? tierRaw : undefined;
       return {
         id: String(lib.id ?? ''),
         name: String(lib.name ?? lib.libraryName ?? 'Library'),
-        plan: String(lib.plan ?? 'Pro'),
-        maxBranchesAllowed: Number(lib.maxBranchesAllowed ?? lib.maxBranches ?? 10),
+        plan: String(lib.plan ?? 'STARTER'),
+        ...(typeof lib.planName === 'string' ? { planName: lib.planName } : {}),
+        ...(planTier ? { planTier } : {}),
+        ...(typeof lib.subscriptionStatus === 'string' ? { subscriptionStatus: lib.subscriptionStatus } : {}),
+        maxBranchesAllowed: Number(lib.maxBranchesAllowed ?? lib.maxBranches ?? 999999),
+        ...(lib.branchLimit === null || typeof lib.branchLimit === 'number' ? { branchLimit: lib.branchLimit } : {}),
+        ...(lib.seatLimit === null || typeof lib.seatLimit === 'number' ? { seatLimit: lib.seatLimit } : {}),
+        ...(lib.lockerLimit === null || typeof lib.lockerLimit === 'number' ? { lockerLimit: lib.lockerLimit } : {}),
         currentBranchCount: Number(lib.branches ?? lib.currentBranchCount ?? 0),
+        ...(typeof lib.usedSeats === 'number' ? { usedSeats: lib.usedSeats } : {}),
+        ...(typeof lib.usedLockers === 'number' ? { usedLockers: lib.usedLockers } : {}),
+        ...(lib.adminModules && typeof lib.adminModules === 'object' ? { adminModules: lib.adminModules as SuperadminLibraryOption['adminModules'] } : {}),
+        ...(lib.managerModules && typeof lib.managerModules === 'object' ? { managerModules: lib.managerModules as SuperadminLibraryOption['managerModules'] } : {}),
       };
     })
     .filter((l) => Boolean(l.id));

@@ -16,7 +16,10 @@ import type { BranchOperatingStatus } from '@/backend-superadmin/superadmin-modu
 export const BranchCreateRequestSchema = z
   .object({
     name: z.string().trim().min(3).max(100),
-    code: z.string().trim().min(2).max(12).regex(/^[A-Z0-9_-]+$/),
+    code: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : typeof v === 'string' ? v.trim().toUpperCase() : v),
+      z.string().min(2).max(12).regex(/^[A-Z0-9_-]+$/).optional(),
+    ),
     libraryId: z.string().uuid(),
     city: z.string().trim().min(2).max(80),
     state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
@@ -61,8 +64,8 @@ export const BranchCreateRequestSchema = z
 export class SuperadminBranchesOverviewBranchCreateRequestDto {
   @ApiProperty()
   declare name: string;
-  @ApiProperty()
-  declare code: string;
+  @ApiPropertyOptional({ description: 'Optional branch code; auto-generated uniquely by backend when omitted.' })
+  declare code?: string;
   @ApiProperty()
   declare libraryId: string;
   @ApiProperty()

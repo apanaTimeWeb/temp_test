@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Service orchestrating manager seats matrix reads, allocations, swaps, and releases.
 // FLOW: controllers -> ManagerSeatsMatrixService -> guard helper | ManagerSeatsMatrixRepository
 
-import { HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix.repository.js';
@@ -42,6 +44,7 @@ export class ManagerSeatsMatrixService {
     @InjectDataSource()
     private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerSeatsMatrixRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   async getSeatMatrix(
@@ -165,7 +168,12 @@ export class ManagerSeatsMatrixService {
     const scopedBranchId = resolveScopedMatBranch(dto.branchId, actor);
     const ds = assertMatDb(this.dataSource);
     return runMatOp(async () => {
-      const data = await ds.transaction((em) => this.repository.createSeat(em, validLibraryId, dto, scopedBranchId, actor));
+      const data = await ds.transaction(async (em) => {
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
+        }
+        return this.repository.createSeat(em, validLibraryId, dto, scopedBranchId, actor);
+      });
       return { success: true, message: 'MANAGER.SEATS_MATRIX.CREATED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.CREATED };
     });
   }

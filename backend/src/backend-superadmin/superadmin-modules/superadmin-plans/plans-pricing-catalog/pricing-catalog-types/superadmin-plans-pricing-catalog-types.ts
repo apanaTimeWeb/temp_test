@@ -39,6 +39,8 @@ export interface PricingPlanDomainRecord {
   readonly memberLimit: number | null;
   readonly adminLimit: number | null;
   readonly staffLimit: number | null;
+  readonly seatLimit: number | null;
+  readonly lockerLimit: number | null;
   readonly smsCredits: number | null;
   readonly whatsappCredits: number | null;
   readonly storageLimitBytes: string | null;

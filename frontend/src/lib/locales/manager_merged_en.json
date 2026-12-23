@@ -12913,7 +12913,16 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error"
+        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage lockers in this branch.",
+        "QUOTA_EXCEEDED": "Your plan locker limit has been reached. Contact your Admin to upgrade the plan.",
+        "SUBSCRIPTION_SUSPENDED": "Your library subscription is suspended. Please contact Admin or support to reactivate.",
+        "SUBSCRIPTION_EXPIRED": "Your library subscription has expired. Please ask Admin to renew the plan.",
+        "NOT_FOUND": "The requested locker or member was not found.",
+        "CONFLICT": "This locker action conflicts with the current locker or deposit state.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Lockers service is temporarily unavailable. Please try again."
       }
     },
     "manager_locker_matrix": {
@@ -14616,7 +14625,16 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error"
+        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to modify seats in this branch.",
+        "QUOTA_EXCEEDED": "Your plan seat limit has been reached. Contact your Admin to upgrade the plan.",
+        "SUBSCRIPTION_SUSPENDED": "Your library subscription is suspended. Please contact Admin or support to reactivate.",
+        "SUBSCRIPTION_EXPIRED": "Your library subscription has expired. Please ask Admin to renew the plan.",
+        "NOT_FOUND": "The requested seat or member was not found.",
+        "CONFLICT": "This seat action conflicts with the current allocation state.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Seat matrix service is temporarily unavailable. Please try again."
       }
     },
     "manager_shifts": {

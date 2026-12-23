@@ -1,6 +1,6 @@
-// RESPONSIBILITY: Modal dialog for managing Level 3 Account & Branch custom overrides.
+// RESPONSIBILITY: Modal dialog for managing Level 3 Account & Branch custom overrides (stays open on failure with inline error).
 import React, { useState, useEffect } from 'react';
-import { X, KeyRound, AlertTriangle } from 'lucide-react';
+import { X, KeyRound, AlertTriangle, Info } from 'lucide-react';
 import SuperadminFeaturesOverviewExistingOverrides from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewExistingOverrides';
 import type {
   ModuleDefinition,
@@ -18,33 +18,17 @@ interface OverrideModalProps {
   overrides: TenantModuleOverride[];
   currentTenantId: string;
   onClose: () => void;
-  onSave: (override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => void;
+  onSave: (override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => Promise<{ ok: boolean; errorMessage?: string }>;
   onDelete: (overrideId: string) => void;
 }
 
 export default function SuperadminFeaturesOverviewOverrideModal({
-  module,
-  tenants,
-  overrides,
-  currentTenantId,
-  onClose,
-  onSave,
-  onDelete,
+  module, tenants, overrides, currentTenantId, onClose, onSave, onDelete,
 }: OverrideModalProps) {
   useModalScrollLock(true);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
   const isCore = Boolean(module.isCore);
   const initialTenantId = currentTenantId !== 'global' ? currentTenantId : (tenants[0]?.id ?? '');
   const [tenantId, setTenantId] = useState<string>(initialTenantId);
-  useEffect(() => { if (!tenantId && currentTenantId === 'global' && tenants[0]?.id) setTenantId(tenants[0].id); }, [tenants, tenantId, currentTenantId]);
   const [branchId, setBranchId] = useState<string>('');
   const [portalScope, setPortalScope] = useState<'ADMIN' | 'MANAGER' | 'BOTH'>(module.portalScope ?? 'BOTH');
   const [overrideStatus, setOverrideStatus] = useState<'Force_Enabled' | 'Force_Disabled'>('Force_Enabled');
@@ -52,15 +36,26 @@ export default function SuperadminFeaturesOverviewOverrideModal({
   const [expiresAt, setExpiresAt] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [invalidField, setInvalidField] = useState<'tenant' | 'reason' | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isSaving) onClose(); };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, isSaving]);
+
+  useEffect(() => {
+    if (!tenantId && currentTenantId === 'global' && tenants[0]?.id) setTenantId(tenants[0].id);
+  }, [tenants, tenantId, currentTenantId]);
 
   const selectedTenant = tenants.find((t) => t.id === tenantId);
   const selectedBranch = selectedTenant?.branches.find((b) => b.id === branchId);
   const moduleOverrides = overrides.filter((o) => o.moduleId === module.id);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCore || isSaving) return;
     setErrorMessage(null);
-
     const payload = {
       tenantId,
       tenantName: selectedTenant?.name ?? tenantId,
@@ -69,11 +64,10 @@ export default function SuperadminFeaturesOverviewOverrideModal({
       portalScope: module.portalScope && module.portalScope !== 'BOTH' ? module.portalScope : portalScope,
       moduleId: module.id,
       moduleName: module.name,
-      overrideStatus: isCore ? 'Force_Enabled' : overrideStatus,
+      overrideStatus,
       reason,
       expiresAt: expiresAt || undefined,
     };
-
     const result = TENANT_MODULE_OVERRIDE_SCHEMA.safeParse(payload);
     if (!result.success) {
       const firstIssue = result.error.issues[0];
@@ -83,16 +77,19 @@ export default function SuperadminFeaturesOverviewOverrideModal({
       return;
     }
     setInvalidField(null);
-
-    onSave(payload);
+    setIsSaving(true);
+    try {
+      const outcome = await onSave(payload);
+      if (!outcome.ok) setErrorMessage(outcome.errorMessage ?? 'Failed to save custom override.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
     <div
       className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSaving) onClose(); }}
     >
       <div
         role="dialog"
@@ -100,11 +97,10 @@ export default function SuperadminFeaturesOverviewOverrideModal({
         aria-labelledby="override-modal-title"
         className="w-full max-w-xl rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog overflow-hidden flex flex-col max-h-[90vh] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200"
       >
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
             <span className="p-2.5 rounded-xl bg-warning-bg border border-border text-warning-text">
-              <KeyRound size={20} />
+              <KeyRound size={18} strokeWidth={2} />
             </span>
             <div>
               <h2 id="override-modal-title" className="text-base font-bold text-text-primary">Custom Exception Override</h2>
@@ -115,24 +111,28 @@ export default function SuperadminFeaturesOverviewOverrideModal({
           </div>
           <button
             type="button"
+            disabled={isSaving}
             onClick={onClose}
             aria-label="Close override modal"
-            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 flex items-center justify-center"
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSave} className="p-6 overflow-y-auto space-y-4">
+        <form onSubmit={(e) => void handleSave(e)} className="p-6 overflow-y-auto space-y-4">
+          <div className="p-3 rounded-xl border border-border bg-info-bg text-info-text text-xs flex items-start gap-2">
+            <Info size={18} strokeWidth={2} className="shrink-0 mt-0.5" />
+            <span>Ye exception sirf 1 library ya 1 branch ke liye hai — isse plan ya billing change nahi hota.</span>
+          </div>
+
           {errorMessage && (
-            <div role="alert" className="p-3 rounded-xl bg-danger-bg border border-border text-danger-text text-xs flex items-center gap-2">
-              <AlertTriangle size={15} className="shrink-0" />
+            <div role="alert" data-testid="superadmin_features-override-error" className="p-3 rounded-xl bg-danger-bg border border-danger text-danger-text text-xs flex items-center gap-2">
+              <AlertTriangle size={18} strokeWidth={2} className="shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* Target Tenant Organization */}
           <div>
             <label htmlFor="override-tenant-select" className="block text-xs font-bold text-text-primary mb-1.5">
               Target Library Organization *
@@ -145,11 +145,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
                 subLabel: `${t.code} - ${t.planTier} Tier`,
               }))}
               value={tenantId}
-              onChange={(val) => {
-                setTenantId(val);
-                setBranchId('');
-                if (invalidField === 'tenant') setInvalidField(null);
-              }}
+              onChange={(val) => { setTenantId(val); setBranchId(''); if (invalidField === 'tenant') setInvalidField(null); }}
               aria-invalid={invalidField === 'tenant'}
               aria-describedby={invalidField === 'tenant' ? 'override-tenant-error' : undefined}
               placeholder="Select Library Organization..."
@@ -158,25 +154,18 @@ export default function SuperadminFeaturesOverviewOverrideModal({
               countLabel="libraries"
             />
             {invalidField === 'tenant' && errorMessage && (
-              <p id="override-tenant-error" role="alert" className="text-danger-text text-xs mt-1">
-                {errorMessage}
-              </p>
+              <p id="override-tenant-error" role="alert" className="text-danger-text text-xs mt-1">{errorMessage}</p>
             )}
           </div>
 
-          {/* Branch Target (Optional) */}
           <div>
             <label className="block text-xs font-bold text-text-primary mb-1.5">
-              Branch Scope (Optional)
+              Branch Scope (Feature Override Target)
             </label>
             <SearchableCombobox
               options={[
                 { value: '', label: 'Whole Organization (All Branches)' },
-                ...(selectedTenant?.branches ?? []).map((b): ComboboxOption => ({
-                  value: b.id,
-                  label: b.name,
-                  subLabel: b.code,
-                })),
+                ...(selectedTenant?.branches ?? []).map((b): ComboboxOption => ({ value: b.id, label: b.name, subLabel: b.code })),
               ]}
               value={branchId}
               onChange={setBranchId}
@@ -186,15 +175,12 @@ export default function SuperadminFeaturesOverviewOverrideModal({
               countLabel="branches"
             />
             <p className="text-xs text-text-secondary mt-1">
-              Leave blank to apply this override to all branches of this organization.
+              Optional: choose a single branch to override, or leave blank for all branches of this library.
             </p>
           </div>
 
-          {/* Portal Scope Selector (locked for granular Admin/Manager items) */}
           <div>
-            <label htmlFor="override-portal-scope" className="block text-xs font-bold text-text-primary mb-1.5">
-              Portal Scope
-            </label>
+            <label htmlFor="override-portal-scope" className="block text-xs font-bold text-text-primary mb-1.5">Portal Scope</label>
             <select
               id="override-portal-scope"
               data-testid="superadmin_features-override-portal-scope"
@@ -209,16 +195,13 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             </select>
           </div>
 
-          {/* Action: Force Enabled or Force Disabled Toggle */}
           <div className="p-4 rounded-2xl border border-border bg-surface space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <label className="block text-xs font-bold text-text-primary">
-                  Override Enforcement State
-                </label>
+                <label className="block text-xs font-bold text-text-primary">Override Enforcement State</label>
                 <p className="text-xs text-text-secondary mt-0.5">
                   {isCore
-                    ? 'Core mandatory module — Force Disable is locked to prevent portal lockout.'
+                    ? 'Core — Always On (override disabled to prevent portal lockout).'
                     : overrideStatus === 'Force_Enabled'
                       ? 'Force Enable: Grant access even if plan restricts'
                       : 'Force Disable: Deny access even if plan permits'}
@@ -235,40 +218,32 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             </div>
           </div>
 
-          {/* Audit Reason */}
           <div>
-            <label htmlFor="override-reason" className="block text-xs font-bold text-text-primary mb-1.5">
-              Audit Justification / Reason *
-            </label>
+            <label htmlFor="override-reason" className="block text-xs font-bold text-text-primary mb-1.5">Audit Justification / Reason *</label>
             <textarea
               id="override-reason"
               maxLength={200}
               required
               value={reason}
-              onChange={(e) => {
-                setReason(e.target.value);
-                if (invalidField === 'reason') setInvalidField(null);
-              }}
+              onChange={(e) => { setReason(e.target.value); if (invalidField === 'reason') setInvalidField(null); }}
               aria-invalid={invalidField === 'reason'}
               aria-describedby={invalidField === 'reason' ? 'override-reason-error' : undefined}
               placeholder="e.g., Granted 30-day trial for marketing campaign or compliance block..."
               rows={2}
-              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:ring-focus-ring'}`}
+              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger focus:ring-focus-ring' : 'border-border focus:ring-focus-ring'}`}
             />
             {invalidField === 'reason' && errorMessage && (
-              <p id="override-reason-error" role="alert" className="text-danger-text text-xs mt-1">
-                {errorMessage}
-              </p>
+              <p id="override-reason-error" role="alert" className="text-danger-text text-xs mt-1">{errorMessage}</p>
             )}
           </div>
 
-          {/* Expiry Date (Optional) */}
           <div>
-            <label htmlFor="override-expires-at" className="block text-xs font-bold text-text-primary mb-1.5">
-              Optional Expiry Date (Temporary Exception)
-            </label>
+            <label htmlFor="override-expires-at" className="block text-xs font-bold text-text-primary mb-1.5">Optional Expiry Date (Temporary Exception)</label>
             <input
-              id="override-expires-at" name="expiresAt" maxLength={100} type="date"
+              id="override-expires-at"
+              name="expiresAt"
+              maxLength={100}
+              type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
               className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
@@ -277,20 +252,22 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           <SuperadminFeaturesOverviewExistingOverrides overrides={moduleOverrides} onDelete={onDelete} />
 
-          {/* Action buttons */}
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-border">
             <button
               type="button"
+              disabled={isSaving}
               onClick={onClose}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl border border-border bg-surface text-text-primary text-xs font-semibold hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full sm:w-auto px-4 py-2 rounded-xl border border-border bg-surface text-text-primary text-xs font-semibold hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 min-h-11"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="w-full sm:w-auto px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              disabled={isCore || isSaving}
+              data-testid="superadmin_features-override-save-btn"
+              className="w-full sm:w-auto px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
             >
-              Save Custom Override
+              {isSaving ? 'Saving Override...' : 'Save Custom Override'}
             </button>
           </div>
         </form>

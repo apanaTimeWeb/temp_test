@@ -27,6 +27,8 @@ describe('superadmin_plans/plans_pricing_catalog live API contract', () => {
       memberLimit: 250,
       adminLimit: 1,
       staffLimit: 3,
+      seatLimit: null,
+      lockerLimit: null,
       smsCredits: 500,
       whatsappCredits: 200,
       storageLimitBytes: '5368709120',

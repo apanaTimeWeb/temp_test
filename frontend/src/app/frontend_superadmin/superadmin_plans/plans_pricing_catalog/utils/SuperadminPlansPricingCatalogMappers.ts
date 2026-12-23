@@ -53,6 +53,8 @@ export function mapDtoToPlan(dto: SuperadminPlansPricingCatalogPlanDto): Superad
     isPopular: Boolean(dto.isPopular),
     adminUsers: dto.adminLimit ?? undefined,
     staffUsers: dto.staffLimit ?? undefined,
+    seatLimit: dto.seatLimit ?? undefined,
+    lockerLimit: dto.lockerLimit ?? undefined,
     smsCredits: dto.smsCredits ?? undefined,
     whatsappCredits: dto.whatsappCredits ?? undefined,
     apiAccess: dto.apiAccess ?? undefined,
@@ -66,6 +68,28 @@ export function mapDtoToPlan(dto: SuperadminPlansPricingCatalogPlanDto): Superad
     active: Boolean(dto.active),
     revision: dto.revision ?? 0,
   };
+}
+
+function toWireBackupPolicy(raw: unknown): 'DAILY' | 'WEEKLY' | 'REALTIME' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'WEEKLY') return 'WEEKLY';
+  if (upper === 'REALTIME') return 'REALTIME';
+  return 'DAILY';
+}
+
+function toWireSupportLevel(raw: unknown): 'STANDARD' | 'PRIORITY' | 'DEDICATED' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper.includes('DEDICATED')) return 'DEDICATED';
+  if (upper === 'PRIORITY') return 'PRIORITY';
+  return 'STANDARD';
+}
+
+function toWireTierType(raw: unknown): 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE' | 'CUSTOM' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'PROFESSIONAL') return 'PROFESSIONAL';
+  if (upper === 'ENTERPRISE') return 'ENTERPRISE';
+  if (upper === 'CUSTOM') return 'CUSTOM';
+  return 'STARTER';
 }
 
 export function buildPlanCreatePayload(
@@ -96,6 +120,8 @@ export function buildPlanCreatePayload(
     memberLimit: Number(formValues.members),
     adminLimit: formValues.adminUsers !== undefined ? Number(formValues.adminUsers) : null,
     staffLimit: formValues.staffUsers !== undefined ? Number(formValues.staffUsers) : null,
+    seatLimit: formValues.seatLimit !== undefined ? Number(formValues.seatLimit) : null,
+    lockerLimit: formValues.lockerLimit !== undefined ? Number(formValues.lockerLimit) : null,
     smsCredits: formValues.smsCredits !== undefined ? Number(formValues.smsCredits) : null,
     whatsappCredits: formValues.whatsappCredits !== undefined ? Number(formValues.whatsappCredits) : null,
     storageLimitBytes,
@@ -104,9 +130,9 @@ export function buildPlanCreatePayload(
     advancedReports: formValues.advancedReports ?? null,
     freeTrial,
     trialDays,
-    backupPolicy: formValues.backupPolicy ? normalizeBackupPolicy(formValues.backupPolicy) : null,
-    supportLevel: formValues.supportLevel ? normalizeSupportLevel(formValues.supportLevel) : null,
-    tierType: formValues.tierType ? normalizeTierType(formValues.tierType) : null,
+    backupPolicy: formValues.backupPolicy ? toWireBackupPolicy(formValues.backupPolicy) : null,
+    supportLevel: formValues.supportLevel ? toWireSupportLevel(formValues.supportLevel) : null,
+    tierType: formValues.tierType ? toWireTierType(formValues.tierType) : null,
     isPopular: formValues.isPopular ?? isPopular,
     active: formValues.active ?? true,
   };

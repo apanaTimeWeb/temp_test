@@ -18,6 +18,7 @@ import {
 import { extractLibrariesOverviewArray } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewEnvelope';
 import {
   buildCreateLibraryPayload, buildReplaceLibraryPayload, normalizeDirectoryRow, readLibraryRevision,
+  type CreateLibraryInput,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewMappers';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 
@@ -62,9 +63,10 @@ export function useSuperadminLibrariesOverview() {
     await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_OVERVIEW_QUERY_KEYS.scopedAll(scope) });
   }, [queryClient, scope]);
 
-  const createLibrary = useCallback(async (input: { code: string; name: string; city: string }) => {
+  const createLibrary = useCallback(async (input: CreateLibraryInput) => {
     const payload = buildCreateLibraryPayload(input);
-    const slot = `create:${payload.code}`;
+    const slotKey = typeof payload.code === 'string' && payload.code ? payload.code : `${String(payload.name ?? '').toLowerCase()}:${String(payload.city ?? '').toLowerCase()}`;
+    const slot = `create:${slotKey}`;
     const res = await createLibraryDirectoryEntry(payload, getIntentKey(slot));
     if (!res.success) throw new Error('Failed to create library');
     clearIntentKey(slot);
@@ -108,9 +110,10 @@ export function useSuperadminLibrariesOverview() {
 
   const provisionMainAdmin = useCallback(async (
     libraryId: string,
-    adminAccount: { name: string; username: string; email: string; phone?: string; password?: string },
+    adminAccount: { name: string; username?: string; email: string; phone?: string; password?: string },
   ) => {
-    const slot = `admin:${libraryId}:${adminAccount.username.trim().toLowerCase()}`;
+    const keyIdentity = (adminAccount.username ?? adminAccount.email).trim().toLowerCase();
+    const slot = `admin:${libraryId}:${keyIdentity}`;
     const res = await createLibraryAdminAccount(libraryId, adminAccount, getIntentKey(slot));
     if (!res.success) throw new Error('Failed to provision admin user');
     clearIntentKey(slot);

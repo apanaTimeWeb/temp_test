@@ -123,11 +123,13 @@ export function useAdminSeatsMatrixStatusMutations() {
       ),
     ).then((results) => {
       const okCount = results.filter((r) => r.status === 'fulfilled').length;
+      const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
       if (okCount > 0) {
         void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
         toast.success(`Created ${okCount} seat(s) in branch.`, { id: 'admin-seat-matrix-bulk-success' });
-      } else {
-        toast.error('Failed to create generated seats.', { id: 'admin-seat-matrix-bulk-error' });
+      }
+      if (rejected.length > 0) {
+        toast.error(resolveAdminSeatsMatrixErrorMessage(rejected[0]?.reason), { id: 'admin-seat-matrix-bulk-error' });
       }
     });
   };

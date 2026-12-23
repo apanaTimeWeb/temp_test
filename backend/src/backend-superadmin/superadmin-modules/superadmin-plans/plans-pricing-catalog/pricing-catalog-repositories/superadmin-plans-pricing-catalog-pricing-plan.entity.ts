@@ -13,7 +13,7 @@ import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 @Check("CHK_superadmin_saas_plans_name", "length(btrim(name)) BETWEEN 1 AND 200")
 @Check("CHK_superadmin_saas_plans_currency", "currency ~ '^[A-Z]{3}$'")
 @Check("CHK_superadmin_saas_plans_money", "monthly_minor >= 0 AND (yearly_minor IS NULL OR yearly_minor >= 0) AND (half_yearly_minor IS NULL OR half_yearly_minor >= 0)")
-@Check("CHK_superadmin_saas_plans_limits", "(branch_limit IS NULL OR branch_limit >= 0) AND (member_limit IS NULL OR member_limit >= 0) AND (admin_limit IS NULL OR admin_limit >= 0) AND (staff_limit IS NULL OR staff_limit >= 0) AND (sms_credits IS NULL OR sms_credits >= 0) AND (whatsapp_credits IS NULL OR whatsapp_credits >= 0) AND (storage_limit_bytes IS NULL OR storage_limit_bytes >= 0)")
+@Check("CHK_superadmin_saas_plans_limits", "(branch_limit IS NULL OR branch_limit >= 0) AND (member_limit IS NULL OR member_limit >= 0) AND (admin_limit IS NULL OR admin_limit >= 0) AND (staff_limit IS NULL OR staff_limit >= 0) AND (seat_limit IS NULL OR seat_limit >= 0) AND (locker_limit IS NULL OR locker_limit >= 0) AND (sms_credits IS NULL OR sms_credits >= 0) AND (whatsapp_credits IS NULL OR whatsapp_credits >= 0) AND (storage_limit_bytes IS NULL OR storage_limit_bytes >= 0)")
 @Check("CHK_superadmin_saas_plans_trial", "(free_trial IS TRUE AND trial_days IS NOT NULL AND trial_days > 0) OR (free_trial IS NOT TRUE AND trial_days IS NULL)")
 @Check("CHK_superadmin_saas_plans_backup", "backup_policy IS NULL OR backup_policy IN ('DAILY','WEEKLY','REALTIME')")
 @Check("CHK_superadmin_saas_plans_support", "support_level IS NULL OR support_level IN ('STANDARD','PRIORITY','DEDICATED')")
@@ -51,6 +51,12 @@ export class SuperadminPlansPricingCatalogPricingPlanEntity extends BaseMasterEn
 
   @Column({"name":"staff_limit","type":"integer","nullable":true,"comment":"Persisted staff limit value for superadmin_saas_plans records."})
   declare staffLimit: number | null;
+
+  @Column({"name":"seat_limit","type":"integer","nullable":true,"comment":"Persisted seat limit value for superadmin_saas_plans records."})
+  declare seatLimit: number | null;
+
+  @Column({"name":"locker_limit","type":"integer","nullable":true,"comment":"Persisted locker limit value for superadmin_saas_plans records."})
+  declare lockerLimit: number | null;
 
   @Column({"name":"sms_credits","type":"integer","nullable":true,"comment":"Persisted sms credits value for superadmin_saas_plans records."})
   declare smsCredits: number | null;

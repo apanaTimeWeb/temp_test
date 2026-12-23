@@ -2977,7 +2977,12 @@
       "NEW_MODAL_LIBRARIES_COUNT_LABEL": "libraries",
       "PLANS_LOAD_ERROR": "Failed to load pricing catalog. Please try again.",
       "PLANS_CREATE_ERROR": "Failed to create pricing plan.",
-      "PLANS_UPDATE_ERROR": "Failed to update pricing plan."
+      "PLANS_UPDATE_ERROR": "Failed to update pricing plan.",
+      "PLANS_MODAL_MAX_SEATS": "Max Seats (Library Total)",
+      "PLANS_MODAL_MAX_LOCKERS": "Max Lockers (Library Total)",
+      "PLANS_MODAL_UNLIMITED_PLACEHOLDER": "Blank = Unlimited",
+      "PLANS_CARD_SEATS_LOCKERS": "Seats / Lockers:",
+      "PLANS_UNLIMITED": "Unlimited"
     }
   },
   "SUPERADMIN_SECURITY": {

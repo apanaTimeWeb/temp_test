@@ -23,6 +23,9 @@ export function formatMatrixLocalIsoDate(date: Date = new Date()): string {
 export type MatrixErrorKey =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
+  | 'QUOTA_EXCEEDED'
+  | 'SUBSCRIPTION_SUSPENDED'
+  | 'SUBSCRIPTION_EXPIRED'
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'RATE_LIMITED'
@@ -32,6 +35,9 @@ export type MatrixErrorKey =
 /** Maps HTTP status / dotted backend errorCode to a localized seat-matrix error key. */
 export function resolveMatrixErrorKey(statusCode: number | undefined, errorCode: string | undefined): MatrixErrorKey {
   const code = (errorCode ?? '').toUpperCase();
+  if (code === 'QUOTA.LIMIT.EXCEEDED') return 'QUOTA_EXCEEDED';
+  if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return 'SUBSCRIPTION_SUSPENDED';
+  if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return 'SUBSCRIPTION_EXPIRED';
   if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
   if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
   if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';

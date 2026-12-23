@@ -20,6 +20,8 @@ export const SUPERADMIN_PLANS_PRICING_CATALOG_MOCK_SCENARIOS = Object.freeze({
         memberLimit: 500,
         adminLimit: 1,
         staffLimit: 3,
+  seatLimit: null,
+  lockerLimit: null,
         smsCredits: 500,
         whatsappCredits: 200,
         storageLimitBytes: '5368709120',

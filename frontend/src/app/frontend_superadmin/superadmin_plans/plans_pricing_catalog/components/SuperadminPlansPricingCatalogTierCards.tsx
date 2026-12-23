@@ -168,6 +168,14 @@ export default function SuperadminPlansPricingCatalogTierCards({
                   </span>
                   <span className="font-semibold text-text-primary">{messagingText}</span>
                 </div>
+                <div className="flex items-center justify-between gap-2 text-text-secondary">
+                  <span className="text-text-secondary">{t('COPY.PLANS_CARD_SEATS_LOCKERS')}</span>
+                  <span className="font-semibold text-text-primary">
+                    {p.seatLimit !== undefined ? numberFmt.format(p.seatLimit) : t('COPY.PLANS_UNLIMITED')}
+                    {' / '}
+                    {p.lockerLimit !== undefined ? numberFmt.format(p.lockerLimit) : t('COPY.PLANS_UNLIMITED')}
+                  </span>
+                </div>
               </div>
 
               {/* Entitlement Badges */}

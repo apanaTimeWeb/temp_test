@@ -30,6 +30,8 @@ export function mapPricingPlanToResponseDto(
     memberLimit: domain.memberLimit,
     adminLimit: domain.adminLimit,
     staffLimit: domain.staffLimit,
+    seatLimit: domain.seatLimit,
+    lockerLimit: domain.lockerLimit,
     smsCredits: domain.smsCredits,
     whatsappCredits: domain.whatsappCredits,
     storageLimitBytes: domain.storageLimitBytes,

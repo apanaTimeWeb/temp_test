@@ -14,12 +14,13 @@ import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency
 import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
-import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt,type LibraryCreateReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 import {CoreLibraryOrganizationRepository,snapshotOrganization,type OrganizationRead} from '@/core/tenant-registry/repositories/core-library-organization.repository.js';
 
 import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.js';
 import {SuperadminLibrariesOverviewEnrichedDirectoryRepository,snapshotDirectoryFilter,type DirectoryPage} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.js';
 import { LibrarySettingsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-settings.repository.js';
+import { SuperadminLibrariesOverviewPlanOptionsRepository, type LibraryPlanOptionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-plan-options.repository.js';
 import { SuperadminLibrariesOverviewAdminAccountRepository, type ProvisionedLibraryAdminReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-admin-account.repository.js';
 import { parseLibraryAdminAccountCreateInput } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-admin-account-request.dto.js';
 import { LibraryImpersonationRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-impersonation-request.dto.js';
@@ -33,9 +34,10 @@ type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'DELETE'|'CONFIGURE_ORGANIZATION'
 export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'DELETE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS'>,string>&{DELETE?:string;CONFIGURE_ORGANIZATION?:string;READ_ORGANIZATION?:string;READ_PLAN_DIRECTORY?:string;SEARCH_OWNER?:string;UPDATE_STATUS?:string;UPDATE_SETTINGS?:string}>;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 import {normalizeLibraryDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-directory-filter.domain.js';
-export interface LibraryOperations {executeCommand(key:string,command:DirectoryCommand):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;softDelete(id:string,key:string,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;createAdminAccount(libraryId:string,key:string,input:unknown):Promise<Readonly<ProvisionedLibraryAdminReceipt>>;startImpersonation(libraryId:string,key:string,input:unknown):Promise<Readonly<{libraryId:string;auditLogged:boolean;requestId:string}>>;createConfigured(key:string,draftInput:unknown,organizationInput:unknown):Promise<Readonly<LibraryReceipt>>;listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>;readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
+export interface LibraryOperations {executeCommand(key:string,command:DirectoryCommand):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;softDelete(id:string,key:string,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;createAdminAccount(libraryId:string,key:string,input:unknown):Promise<Readonly<ProvisionedLibraryAdminReceipt>>;startImpersonation(libraryId:string,key:string,input:unknown):Promise<Readonly<{libraryId:string;auditLogged:boolean;requestId:string}>>;createConfigured(key:string,draftInput:unknown,organizationInput:unknown):Promise<Readonly<LibraryReceipt>>;listPlanOptions():Promise<readonly LibraryPlanOptionRecord[]>;listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>;readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
 export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
-export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,onLibraryAccessChanged?:(libraryId:string)=>Promise<void>|void):Promise<LibraryRuntime>{
+export interface LibraryPlanAttachInput {readonly libraryId:string;readonly planId:string;readonly actorId:string;readonly billingCycle:'MONTHLY'|'HALF_YEARLY'|'YEARLY';readonly isTrial:boolean}
+export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,onLibraryAccessChanged?:(libraryId:string)=>Promise<void>|void,onLibraryCreatedWithPlan?:(tx:LibraryTx,input:LibraryPlanAttachInput)=>Promise<void>):Promise<LibraryRuntime>{
  const permissions=Object.freeze({...c.permissions}),keys=[permissions.LIST,permissions.DETAIL,permissions.CREATE,permissions.REPLACE],db=c.masterDatabase,scopeKey=c.scopeKey;
  invariant(uuid(scopeKey)&&scopeKey===scopeKey.toLowerCase()&&new Set(keys).size===4&&keys.every(k=>typeof k==='string'&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
  const organizationPermission=permissions.CONFIGURE_ORGANIZATION;
@@ -45,7 +47,7 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
  const additional=[permissions.DELETE,permissions.READ_PLAN_DIRECTORY,permissions.SEARCH_OWNER,permissions.UPDATE_STATUS,permissions.UPDATE_SETTINGS].filter(x=>x!==undefined);invariant(new Set(additional).size===additional.length&&additional.every(k=>typeof k==='string'&&!keys.includes(k)&&k!==organizationPermission&&k!==readOrganizationPermission&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
  const settings=new LibrarySettingsRepository(db);
  const adminAccounts=new SuperadminLibrariesOverviewAdminAccountRepository();
- const enriched=new SuperadminLibrariesOverviewEnrichedDirectoryRepository(db),directoryAudit=new CoreAuditAppendRepository(db,{ownerSearch:'boolean'});
+ const enriched=new SuperadminLibrariesOverviewEnrichedDirectoryRepository(db),planOptionsRepo=new SuperadminLibrariesOverviewPlanOptionsRepository(db),directoryAudit=new CoreAuditAppendRepository(db,{ownerSearch:'boolean'});
  const organization=new CoreLibraryOrganizationRepository(db),readAudit=new CoreAuditAppendRepository(db,{revision:'int32'});
  const policy=new CorePlatformCommandPolicyService(identity,new CorePlatformPermissionEvidenceRepository(db),c.platform),retry=await CoreIdempotencyTransactionRepository.bind(source,db),leases=new CoreIdempotencyRedisLeaseService(redis,c.redis);
  const reads=new SuperadminLibrariesOverviewReadRepository(db),writes=new CoreLibraryDraftRepository(db),audit=new CoreAuditAppendRepository(db,{revision:'int32',status:['DRAFT']}),outbox=new CoreResourceChangeOutboxRepository(db);
@@ -68,20 +70,39 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    const action = permissionsByKind[command.kind];
    const create = command.kind === 'create';
    const statusCode = create ? HttpStatus.CREATED : HttpStatus.OK;
-   const revision = command.kind === 'create' ? 0 : command.revision+1;
+   const revision = command.kind === 'create' ? (command.organization ? 1 : 0) + (command.status && command.status !== 'DRAFT' ? 1 : 0) : command.revision+1;
    const target = command.kind === 'create' ? scopeKey : command.id;
    const identity = prepareIdempotentCommand({actorId:actor,scopeKey:target,operation:'libraries.directory.'+command.kind,key},command).identity;
    const authorize = async (tx:LibraryTx) => { await auth(tx,action,true); return true; };
-   const message = create ? 'Library draft created' : 'Library updated';
+   const createdStatus = command.kind === 'create' ? (command.status ?? 'DRAFT') : null;
+   const message = create ? (createdStatus === 'DRAFT' ? 'Library draft created' : 'Library created') : 'Library updated';
    const approve = (response:Readonly<MutationResponse>) => {
     const body=response.body as {message?:unknown;data?:Record<string,unknown>}|null;
     const data=body?.data;
-    return response.statusCode===statusCode && body?.message===message && !!data && Object.keys(data).length===2 &&
-      uuid(data.id) && (create || data.id===target) && data.revision===revision;
+    if(response.statusCode!==statusCode||body?.message!==message||!data||!uuid(data.id)||(!create&&data.id!==target)||data.revision!==revision)return false;
+    return create ? Object.keys(data).length===4 && typeof data.code==='string' && data.status===createdStatus : Object.keys(data).length===2;
    };
+   let createdLibraryId:string|null=null;
    const replay = await withIdempotencyLease(leases,identity,report,()=>retry.runAuthorizedResponse(identity,{approve},authorize,async tx=>{
     let receipt:LibraryReceipt;
-    if(command.kind==='create') receipt=await writes.create(tx,command.draft);
+    let createReceipt:LibraryCreateReceipt|null=null;
+    if(command.kind==='create'){
+     createReceipt=await writes.createWithResolvedCode(tx,{code:command.code,name:command.name,city:command.city});
+     receipt={id:createReceipt.id,revision:createReceipt.revision};
+     if(command.organization){
+      receipt=await organization.configure(tx,receipt.id,receipt.revision,command.organization);
+     }
+     if(command.status&&command.status!=='DRAFT'){
+      const sRaw=await tx.query("UPDATE public.libraries SET status=$4,timezone=COALESCE(NULLIF(btrim(timezone),''),'Asia/Kolkata'),revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND status='DRAFT' AND deleted_at IS NULL RETURNING id::text AS id,revision",[receipt.id,receipt.revision,db,command.status]);
+      const sRows=(Array.isArray(sRaw)&&Array.isArray(sRaw[0])?sRaw[0]:sRaw) as Array<{id?:string;revision?:number}>;
+      invariant(Array.isArray(sRows)&&sRows.length===1&&sRows[0]?.id===receipt.id&&sRows[0].revision===receipt.revision+1,'LIBRARY.MUTATION.CONFLICT');
+      receipt={id:receipt.id,revision:receipt.revision+1};
+     }
+     if(command.planId&&onLibraryCreatedWithPlan){
+      await onLibraryCreatedWithPlan(tx,{libraryId:receipt.id,planId:command.planId,actorId:actor,billingCycle:command.billingCycle??'MONTHLY',isTrial:command.isTrial??command.status==='TRIAL'});
+     }
+     createdLibraryId=receipt.id;
+    }
     else if(command.kind==='replace') receipt=await writes.replace(tx,command.id,command.revision,command.draft);
     else receipt=await settings.update(tx,command);
     const grant=await auth(tx,action,true);
@@ -89,11 +110,18 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.'+command.kind.toUpperCase(),
       resourceType:'LIBRARY',resourceId:receipt.id,libraryId:receipt.id,requestId,ipAddress,
       oldValue:command.kind==='create'?null:{revision:command.revision},newValue:{revision:receipt.revision}});
-    await outbox.append(tx,{eventType,aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
-    return {statusCode,body:{success:true,message,requestId,data:{id:receipt.id,revision:receipt.revision}}};
+    if(create&&receipt.revision>0){
+     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.CREATED',aggregateId:receipt.id,revision:0,requestId,libraryId:receipt.id});
+     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
+    } else {
+     await outbox.append(tx,{eventType,aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
+    }
+    const responseData: Record<string, string | number> = createReceipt&&createdStatus!==null?{id:receipt.id,revision:receipt.revision,code:createReceipt.code,status:createdStatus}:{id:receipt.id,revision:receipt.revision};
+    return {statusCode,body:{success:true,message,requestId,data:responseData}};
    }));
-   if(!replay.replayed&&(command.kind==='status'||command.kind==='settings')&&onLibraryAccessChanged){
-    await onLibraryAccessChanged(target);
+   if(!replay.replayed&&onLibraryAccessChanged){
+    if(command.kind==='status'||command.kind==='settings') await onLibraryAccessChanged(target);
+    else if(command.kind==='create'&&createdLibraryId&&(command.planId||command.status)) await onLibraryAccessChanged(createdLibraryId);
    }
    return replay;
   }
@@ -133,6 +161,11 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:created.id,revision:1,requestId,libraryId:created.id});
     return configured;
    }))).value;
+  }
+  async function listPlanOptions():Promise<readonly LibraryPlanOptionRecord[]>{
+   const result=await source.transaction('REPEATABLE READ',async tx=>{await auth(tx,'READ_PLAN_DIRECTORY',false);return planOptionsRepo.listActive(tx);});
+   await source.transaction('REPEATABLE READ',tx=>auth(tx,'READ_PLAN_DIRECTORY',false));
+   return result;
   }
   async function listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>{
    const filter=snapshotDirectoryFilter(input);
@@ -189,6 +222,6 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    }
    return replay;
   }
-  return Object.freeze({executeCommand,softDelete,createAdminAccount,startImpersonation,configureOrganization,readOrganization,listEnriched,createConfigured,async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
+  return Object.freeze({executeCommand,softDelete,createAdminAccount,startImpersonation,configureOrganization,readOrganization,listPlanOptions,listEnriched,createConfigured,async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
  }});
 }

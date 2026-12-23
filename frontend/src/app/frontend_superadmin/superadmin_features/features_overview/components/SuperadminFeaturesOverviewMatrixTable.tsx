@@ -205,12 +205,14 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
+                        disabled={isCore}
+                        data-testid={`superadmin_features-matrix-override-btn-${mod.id}`}
                         onClick={() => onOpenOverride(mod)}
-                        title="Manage Custom Override"
-                        aria-label={`Manage custom override for ${mod.name}`}
-                        className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+                        title={isCore ? 'Core — Always On (override disabled)' : 'Manage Custom Override'}
+                        aria-label={isCore ? `${mod.name} is Core — Always On` : `Manage custom override for ${mod.name}`}
+                        className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surface"
                       >
-                        <Settings2 size={13} />
+                        {isCore ? <Lock size={14} strokeWidth={2} /> : <Settings2 size={14} strokeWidth={2} />}
                       </button>
                     </div>
                   </td>
