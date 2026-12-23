@@ -11,6 +11,7 @@ import SuperadminPlansPricingCatalogListSkeleton from '@/app/frontend_superadmin
 import SuperadminPlansPricingCatalogModal from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal';
 import SuperadminPlansPricingCatalogSectionBoundary from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogSectionBoundary';
 import SuperadminPlansPricingCatalogTierCards from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards';
+import { useSuperadminPlansPricingCatalogConfirm } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogConfirm';
 import { useSuperadminPlansPricingCatalog } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalog';
 import type { PlansCatalogTierFilter } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogUrlState';
 import { useSuperadminPlansPricingCatalogValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogValidationMessage';
@@ -26,12 +27,12 @@ export default function SuperadminPlansPricingCatalogPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const translateValidationMessage = useSuperadminPlansPricingCatalogValidationMessage();
-  const activeTab = 'pricing' as const;
-  void activeTab;
+  const confirm = useSuperadminPlansPricingCatalogConfirm();
 
   const {
     plans,
     meta,
+    summary,
     page,
     setPage,
     searchQuery,
@@ -95,6 +96,38 @@ export default function SuperadminPlansPricingCatalogPageClient() {
     [editPlan, refetchPlans, savePlan, showToast, t],
   );
 
+  const handleToggleActive = useCallback(
+    async (plan: SuperadminSubscriptionPlan & { revision?: number }, subscriberCount: number) => {
+      const nextActive = plan.active === false;
+      const msg = nextActive
+        ? t('COPY.PLANS_ACTIVATE_CONFIRM', { name: plan.name })
+        : subscriberCount > 0
+          ? t('COPY.PLANS_ARCHIVE_CONFIRM_WITH_SUBS', { name: plan.name, count: subscriberCount })
+          : t('COPY.PLANS_ARCHIVE_CONFIRM', { name: plan.name });
+      const ok = await confirm(msg, {
+        title: nextActive ? t('COPY.PLANS_ACTIVATE_TITLE') : t('COPY.PLANS_ARCHIVE_TITLE'),
+        confirmLabel: nextActive ? t('COPY.PLANS_ACTIVATE_BTN') : t('COPY.PLANS_ARCHIVE_BTN'),
+        cancelLabel: t('COPY.CANCEL'),
+        destructive: !nextActive,
+      });
+      if (!ok) return;
+      try {
+        await savePlan({ ...plan, active: nextActive }, plan);
+        showToast(
+          nextActive
+            ? t('COPY.PLANS_TOAST_ACTIVATED', { name: plan.name })
+            : t('COPY.PLANS_TOAST_ARCHIVED', { name: plan.name }),
+        );
+      } catch (err) {
+        const resolved = resolvePlansCatalogError(err);
+        const baseMsg = t(resolved.key);
+        showToast(resolved.errorCode ? `${baseMsg} (${resolved.errorCode})` : baseMsg, true);
+        if (resolved.shouldRefetch) void refetchPlans();
+      }
+    },
+    [confirm, refetchPlans, savePlan, showToast, t],
+  );
+
   if (isLoading) {
     return <SuperadminPlansPricingCatalogListSkeleton />;
   }
@@ -126,6 +159,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         <SuperadminPlansPricingCatalogHeaderKpis
           plans={plans}
           totalPlans={meta.total}
+          summary={summary}
           selectedCycle={selectedCycle}
           onCycleChange={setSelectedCycle}
           onOpenAdd={handleOpenAdd}
@@ -186,8 +220,10 @@ export default function SuperadminPlansPricingCatalogPageClient() {
       >
         <SuperadminPlansPricingCatalogTierCards
           plans={plans}
+          subscriberCounts={summary?.activeSubscriberCounts}
           selectedCycle={selectedCycle}
           onOpenEdit={handleOpenEdit}
+          onToggleActive={handleToggleActive}
           locale={locale}
           t={t}
         />

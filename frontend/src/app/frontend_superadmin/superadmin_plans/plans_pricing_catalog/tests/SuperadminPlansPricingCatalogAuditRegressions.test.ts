@@ -163,4 +163,16 @@ describe('plans_pricing_catalog audit regressions', () => {
       shouldRefetch: false,
     });
   });
+
+  it('validates Custom tierType, freeTrial trialDays (1-90), storage max length, and removes misleading Preview button labels', async () => {
+    const { SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA } = await import('@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema');
+    expect(SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA.safeParse({ name: 'T', price: 100, branches: 1, members: 10, tierType: 'Custom', freeTrial: true, trialDays: 0 }).success).toBe(false);
+    expect(SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA.safeParse({ name: 'T', price: 100, branches: 1, members: 10, tierType: 'Custom', freeTrial: true, trialDays: 14, storage: 'S'.repeat(41) }).success).toBe(false);
+    expect(SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA.safeParse({ name: 'T', price: 100, branches: 1, members: 10, tierType: 'Custom', freeTrial: true, trialDays: 14, storage: '25 GB' }).success).toBe(true);
+    const enJson = JSON.parse(readFileSync(resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/locales/superadmin_subscriptions_overview_en.json'), 'utf8'));
+    expect(enJson.SUPERADMIN_SUBSCRIPTIONS.COPY.CREATE_PREVIEW_PLAN).not.toMatch(/preview/i);
+    expect(enJson.SUPERADMIN_SUBSCRIPTIONS.COPY.UPDATE_PREVIEW).not.toMatch(/preview/i);
+    expect(enJson.SUPERADMIN_SUBSCRIPTIONS.COPY.CREATE_PRICING_PLAN_PREVIEW).not.toMatch(/preview/i);
+    expect(enJson.SUPERADMIN_SUBSCRIPTIONS.COPY.EDIT_PRICING_PLAN_PREVIEW).not.toMatch(/preview/i);
+  });
 });

@@ -128,6 +128,7 @@ export function useSuperadminPlansPricingCatalog() {
   return {
     plans,
     meta,
+    summary: catalogEnvelope?.summary ?? null,
     page: urlState.page,
     setPage: urlState.setPage,
     searchQuery: urlState.searchQuery,

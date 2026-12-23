@@ -18,20 +18,24 @@ import type {ApiResponse} from '@/core/types/api-response.types.js';
 import type {SuperadminPlansPricingCatalogActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.js';
 import type {SuperadminPlansPricingCatalogQueryActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.js';
 import type {PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import type {PricingCatalogSummary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-summary.helpers.js';
 
 interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readonly idempotencyKey?:unknown;readonly ifMatch?:unknown}
 interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>|string}
 const headerKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class SuperadminPlansPricingCatalogHttpBoundary {
- constructor(private readonly request:CorePlatformRequestService,private readonly queries:Pick<SuperadminPlansPricingCatalogQueryActivationService,'listPage'|'detail'>,private readonly commands:Pick<SuperadminPlansPricingCatalogActivationService,'create'|'replace'>,private readonly onCatalogChanged?:()=>Promise<void>){}
+ constructor(private readonly request:CorePlatformRequestService,private readonly queries:Pick<SuperadminPlansPricingCatalogQueryActivationService,'listPage'|'detail'>&Partial<Pick<SuperadminPlansPricingCatalogQueryActivationService,'summary'>>,private readonly commands:Pick<SuperadminPlansPricingCatalogActivationService,'create'|'replace'>,private readonly onCatalogChanged?:()=>Promise<void>){}
  private async handle(headers:Headers,tier:'read'|'write',work:(context:Awaited<ReturnType<CorePlatformRequestService['authenticate']>>)=>Promise<HttpResult>):Promise<HttpResult>{
   const requestId=newRequestId();try{const context=await this.request.authenticate(headers.authorization,headers.peerIp,requestId,tier);return await work(context);}catch(error){const body=apiFailure(error,requestId);return Object.freeze({statusCode:body.statusCode,headers:Object.freeze({'Cache-Control':'no-store','X-Request-Id':requestId}),body});}
  }
  async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const projection=parsePlanReadProjection(query,true);
-  const f=parseNumberedPage(projection.query),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
+  const f=parseNumberedPage(projection.query);
+  const hasFilters=Boolean(projection.filters.search||projection.filters.tierType);
+  const page=hasFilters?await this.queries.listPage(context,{page:f.page,limit:f.limit},projection.filters):await this.queries.listPage(context,{page:f.page,limit:f.limit});
   if(projection.format==='rag')return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown(page.items.map(mapPlanSnapshotToDomain))};
-  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:HttpStatus.OK}};
+  const summary:PricingCatalogSummary|undefined=typeof this.queries.summary==='function'?await this.queries.summary(context):undefined;
+  return {statusCode:HttpStatus.OK,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,...(summary?{summary}:{}),requestId:context.requestId,statusCode:HttpStatus.OK}};
  });}
  async detail(headers:Headers,id:unknown,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const projection=parsePlanReadProjection(query,false);

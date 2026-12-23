@@ -4,6 +4,7 @@
 import { InternalServerErrorException } from '@nestjs/common';
 
 import {own,uuid,validatePlanDraft,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import {normalizeTierTypeFilter,type PlanListFilters} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-summary.helpers.js';
 
 const fields=[["name","name"],["currency","currency"],["monthlyMinor","monthly_minor"],["yearlyMinor","yearly_minor"],["halfYearlyMinor","half_yearly_minor"],["branchLimit","branch_limit"],["memberLimit","member_limit"],["adminLimit","admin_limit"],["staffLimit","staff_limit"],["seatLimit","seat_limit"],["lockerLimit","locker_limit"],["smsCredits","sms_credits"],["whatsappCredits","whatsapp_credits"],["storageLimitBytes","storage_limit_bytes"],["apiAccess","api_access"],["exportAccess","export_access"],["advancedReports","advanced_reports"],["freeTrial","free_trial"],["trialDays","trial_days"],["backupPolicy","backup_policy"],["supportLevel","support_level"],["tierType","tier_type"],["isPopular","is_popular"],["active","active"]] as const;
 const error='PLANS.TRANSPORT.INVALID';
@@ -39,17 +40,31 @@ export function matchesPlanWireSnapshot(value:unknown,candidate:Readonly<Omit<Pl
  }catch{return false;}
 }
 
-/** Extract the optional Rule 117 projection without passing format into the page parser. */
-export function parsePlanReadProjection(input: unknown, paginated: boolean): Readonly<{format:'json'|'rag';query:Readonly<Record<string,unknown>>}> {
+/** Extract the optional Rule 117 projection and validated search/tierType filters without passing unknown keys into the page parser. */
+export function parsePlanReadProjection(input: unknown, paginated: boolean): Readonly<{format:'json'|'rag';query:Readonly<Record<string,unknown>>;filters:PlanListFilters}> {
  const invalid='VALIDATION.DTO.FAILED';
  if(!input||typeof input!=='object'||Array.isArray(input)||![Object.prototype,null].includes(Object.getPrototypeOf(input)))throw new InternalServerErrorException(invalid);
  const query:Record<string,unknown>={};
+ let search:string|undefined;
+ let tierType:PlanListFilters['tierType'];
  let format:'json'|'rag'='json';
  for(const key of Reflect.ownKeys(input)){
   if(key==='format'){
    const value=own(input,key,invalid);if(value!=='json'&&value!=='rag')throw new InternalServerErrorException(invalid);format=value;
   }else if(paginated&&(key==='page'||key==='limit'))query[key]=own(input,key,invalid);
+  else if(paginated&&key==='search'){
+   const value=own(input,key,invalid);
+   if(typeof value!=='string'||value.length>100||/[\u0000-\u001F\u007F]/.test(value))throw new InternalServerErrorException(invalid);
+   const trimmed=value.trim();if(trimmed.length>0)search=trimmed;
+  }else if(paginated&&key==='tierType'){
+   const value=own(input,key,invalid);
+   if(typeof value==='string'&&value.trim().toUpperCase()==='ALL')continue;
+   const normalized=normalizeTierTypeFilter(value);
+   if(!normalized)throw new InternalServerErrorException(invalid);
+   tierType=normalized;
+  }
   else throw new InternalServerErrorException(invalid);
  }
- return Object.freeze({format,query:Object.freeze(query)});
+ const filters:PlanListFilters={...(search?{search}:{}),...(tierType?{tierType}:{})};
+ return Object.freeze({format,query:Object.freeze(query),filters:Object.freeze(filters)});
 }

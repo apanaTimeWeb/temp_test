@@ -12,7 +12,7 @@ const MODULE_ROOT = resolve(
 describe('RBG-28 active route branch contract', () => {
   it('preserves the active route and excludes unreachable sibling render branches', () => {
     const source = readFileSync(resolve(MODULE_ROOT, 'components/SuperadminPlansPricingCatalogPageClient.tsx'), 'utf8');
-    expect(source).toContain("activeTab");
+    expect(source).toContain("SuperadminPlansPricingCatalogTierCards");
     expect(source).not.toContain("activeTab === 'Active Subscribers' &&");
   });
 

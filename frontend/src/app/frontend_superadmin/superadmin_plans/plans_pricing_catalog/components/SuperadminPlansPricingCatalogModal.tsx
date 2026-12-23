@@ -37,8 +37,36 @@ export default function SuperadminPlansPricingCatalogModal({
 }: SuperadminPlansPricingCatalogModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const confirm = useSuperadminPlansPricingCatalogConfirm();
-  const { register, handleSubmit, errors, isSubmitting, isDirty, applyPreset } =
+  const { register, handleSubmit, errors, isSubmitting, isDirty, applyPreset, watch, setValue, setFocus } =
     useSuperadminPlansPricingCatalogModalForm(isOpen, editPlan);
+
+  const onInvalid = useCallback(
+    (fieldErrors: Record<string, unknown>) => {
+      const firstKey = Object.keys(fieldErrors)[0] as keyof SuperadminSubscriptionPlanFormValues | undefined;
+      if (!firstKey) return;
+      setFocus(firstKey);
+      const idMap: Partial<Record<keyof SuperadminSubscriptionPlanFormValues, string>> = {
+        name: 'subscription-plan-name',
+        price: 'subscription-plan-price',
+        priceHalfYearly: 'subscription-plan-price-half',
+        priceAnnual: 'subscription-plan-price-annual',
+        tierType: 'subscription-plan-tier-type',
+        branches: 'subscription-plan-branches',
+        adminUsers: 'subscription-plan-admins',
+        staffUsers: 'subscription-plan-staff',
+        members: 'subscription-plan-members',
+        seatLimit: 'subscription-plan-seats',
+        lockerLimit: 'subscription-plan-lockers',
+        storage: 'subscription-plan-storage',
+        smsCredits: 'subscription-plan-sms',
+        whatsappCredits: 'subscription-plan-whatsapp',
+        trialDays: 'subscription-plan-trial-days',
+      };
+      const el = idMap[firstKey] ? document.getElementById(idMap[firstKey]!) : null;
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    },
+    [setFocus],
+  );
 
   const requestClose = useCallback(async () => {
     if (isDirty) {
@@ -110,9 +138,9 @@ export default function SuperadminPlansPricingCatalogModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSave)} noValidate className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
+        <form onSubmit={handleSubmit(onSave, onInvalid)} noValidate className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="sm:col-span-2">
               <label className={LABEL_CLS} htmlFor="subscription-plan-name">{t('COPY.PLAN_NAME')}</label>
               <input
                 id="subscription-plan-name"
@@ -130,6 +158,24 @@ export default function SuperadminPlansPricingCatalogModal({
                 </p>
               )}
             </div>
+            <div>
+              <label className={LABEL_CLS} htmlFor="subscription-plan-tier-type">{t('COPY.PLANS_MODAL_TIER_TYPE')}</label>
+              <select
+                id="subscription-plan-tier-type"
+                aria-invalid={Boolean(errors.tierType)}
+                className={INPUT_CLS}
+                {...register('tierType')}
+                data-testid="superadmin_plans_pricing_catalog-tier-type-select"
+              >
+                <option value="Starter">Starter</option>
+                <option value="Professional">Professional</option>
+                <option value="Enterprise">Enterprise</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
               <label className={LABEL_CLS} htmlFor="subscription-plan-price">{t('COPY.PRICE_MO')}</label>
               <input
@@ -149,9 +195,6 @@ export default function SuperadminPlansPricingCatalogModal({
                 </p>
               )}
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className={LABEL_CLS} htmlFor="subscription-plan-price-half">{t('COPY.PRICE_HALF_YEARLY')}</label>
               <input
@@ -190,8 +233,20 @@ export default function SuperadminPlansPricingCatalogModal({
             </div>
           </div>
 
-          <SuperadminPlansPricingCatalogModalLimits register={register} t={t} />
-          <SuperadminPlansPricingCatalogModalFeatures register={register} t={t} />
+          <SuperadminPlansPricingCatalogModalLimits
+            register={register}
+            errors={errors}
+            translateValidationMessage={translateValidationMessage}
+            t={t}
+          />
+          <SuperadminPlansPricingCatalogModalFeatures
+            register={register}
+            watch={watch}
+            setValue={setValue}
+            errors={errors}
+            translateValidationMessage={translateValidationMessage}
+            t={t}
+          />
 
           {Object.keys(errors).length > 0 && (
             <div className="rounded-xl border border-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger-text" role="alert">

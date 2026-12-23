@@ -99,6 +99,8 @@ export function useSuperadminPlansPricingCatalogModalForm(
     handleSubmit,
     reset,
     setValue,
+    watch,
+    setFocus,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<SuperadminSubscriptionPlanFormValues>({
     resolver: zodResolver(SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA),
@@ -117,5 +119,5 @@ export function useSuperadminPlansPricingCatalogModalForm(
     );
   };
 
-  return { register, handleSubmit, errors, isSubmitting, isDirty, applyPreset };
+  return { register, handleSubmit, errors, isSubmitting, isDirty, applyPreset, watch, setValue, setFocus };
 }

@@ -9,7 +9,9 @@ import { SUPERADMIN_PLANS_PRICING_CATALOG_API } from '@/app/frontend_superadmin/
 import {
   PricingCatalogPaginationMetaSchema,
   PricingCatalogPlanDtoSchema,
+  PricingCatalogSummarySchema,
   type PricingCatalogPaginationMeta,
+  type PricingCatalogSummary,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema';
 
 export interface SuperadminPlansPricingCatalogPlanDto {
@@ -77,7 +79,7 @@ export const SUPERADMIN_PLANS_PRICING_CATALOG_API_CONTRACT_STATUS = {
 
 export async function fetchPricingPlans(
   params?: Record<string, string | number | boolean | undefined>,
-): Promise<ApiResponse<SuperadminPlansPricingCatalogPlanDto[]> & { meta?: PricingCatalogPaginationMeta }> {
+): Promise<ApiResponse<SuperadminPlansPricingCatalogPlanDto[]> & { meta?: PricingCatalogPaginationMeta; summary?: PricingCatalogSummary }> {
   const qs = params
     ? new URLSearchParams(
         Object.entries(params)
@@ -88,8 +90,9 @@ export async function fetchPricingPlans(
   const url = qs ? `${SUPERADMIN_PLANS_PRICING_CATALOG_API.list}?${qs}` : SUPERADMIN_PLANS_PRICING_CATALOG_API.list;
   const res = (await apiFetch<SuperadminPlansPricingCatalogPlanDto[]>(url, {
     method: 'GET',
-  })) as ApiResponse<SuperadminPlansPricingCatalogPlanDto[]> & { meta?: unknown };
+  })) as ApiResponse<SuperadminPlansPricingCatalogPlanDto[]> & { meta?: unknown; summary?: unknown };
   if (!res.success) return res as ApiResponse<SuperadminPlansPricingCatalogPlanDto[]>;
+  const { meta: rawMeta, summary: rawSummary, ...restRes } = res;
   const rawItems = unwrapPlansCatalogArray(res) ?? [];
   const parsedItems = rawItems.map((item) => {
     const parsed = PricingCatalogPlanDtoSchema.safeParse(item);
@@ -98,11 +101,13 @@ export async function fetchPricingPlans(
     }
     return parsed.data;
   });
-  const parsedMeta = res.meta !== undefined ? PricingCatalogPaginationMetaSchema.safeParse(res.meta) : null;
+  const parsedMeta = rawMeta !== undefined ? PricingCatalogPaginationMetaSchema.safeParse(rawMeta) : null;
+  const parsedSummary = rawSummary !== undefined ? PricingCatalogSummarySchema.safeParse(rawSummary) : null;
   return {
-    ...res,
+    ...restRes,
     data: parsedItems,
     ...(parsedMeta?.success ? { meta: parsedMeta.data } : {}),
+    ...(parsedSummary?.success ? { summary: parsedSummary.data } : {}),
   };
 }
 

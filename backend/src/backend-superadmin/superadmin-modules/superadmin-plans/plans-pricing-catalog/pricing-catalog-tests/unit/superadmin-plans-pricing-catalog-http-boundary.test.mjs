@@ -32,3 +32,28 @@ test('Rule 117 list and detail emit raw markdown, preserve nulls, and keep JSON 
  assert.equal(f.calls,calls);
  assert.equal((await f.boundary.detail(headers,randomUUID(),{format:'rag'})).statusCode,404);
 });
+
+test('search/tierType filters, catalog-wide summary discounts, and zero fake popular fallback',async()=>{
+ const {parsePlanReadProjection}=await import('../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.js');
+ const {buildPlanListWhereClause,computeCatalogSummary,computePlanDiscountPct}=await import('../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-summary.helpers.js');
+ const parsed=parsePlanReadProjection({page:'1',limit:'12',search:'50%_pro',tierType:'Custom'},true);
+ assert.deepEqual(parsed.query,{page:'1',limit:'12'});
+ assert.deepEqual(parsed.filters,{search:'50%_pro',tierType:'CUSTOM'});
+ assert.throws(()=>parsePlanReadProjection({tierType:'Invalid'},true),/VALIDATION\.DTO\.FAILED/);
+ const where=buildPlanListWhereClause('deleted_at IS NULL','master_db',parsed.filters);
+ assert.match(where.whereSql,/ESCAPE '\\'/);
+ assert.equal(where.params[1],'%50\\%\\_pro%');
+ assert.equal(where.params[2],'CUSTOM');
+ assert.equal(computePlanDiscountPct('100000','540000',6),10);
+ assert.equal(computePlanDiscountPct('100000','600000',6),null);
+ const summary=computeCatalogSummary(
+  [{id,name:'Starter',active:true,is_popular:false,monthly_minor:'100000',half_yearly_minor:'540000',yearly_minor:'1000000',member_limit:200,tier_type:'STARTER'},
+   {id:randomUUID(),name:'Pro',active:true,is_popular:false,monthly_minor:'200000',half_yearly_minor:'540000',yearly_minor:'999000',member_limit:1000,tier_type:'PROFESSIONAL'}],
+  [{plan_id:id,cnt:3}],
+ );
+ assert.equal(summary.popularPlanName,null);
+ assert.equal(summary.maxMemberTierType,'PROFESSIONAL');
+ assert.equal(summary.halfYearlyDiscountMinPct,10);
+ assert.equal(summary.halfYearlyDiscountMaxPct,55);
+ assert.equal(summary.activeSubscriberCounts[id],3);
+});

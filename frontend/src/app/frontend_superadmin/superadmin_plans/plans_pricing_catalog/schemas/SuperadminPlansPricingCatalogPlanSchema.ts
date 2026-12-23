@@ -26,7 +26,15 @@ export const SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA = z.object({
   tierType: z.enum(['Starter', 'Professional', 'Enterprise', 'Custom']).optional(),
   isPopular: z.boolean().optional(),
   active: z.boolean().optional(),
-}, { message: "SUPERADMIN_SUBSCRIPTIONS.VALIDATION.PROVIDE_VALID_FORM_DATA" });
+}, { message: "SUPERADMIN_SUBSCRIPTIONS.VALIDATION.PROVIDE_VALID_FORM_DATA" }).superRefine((val, ctx) => {
+  if (val.freeTrial && (typeof val.trialDays !== 'number' || !Number.isInteger(val.trialDays) || val.trialDays < 1 || val.trialDays > 90)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['trialDays'],
+      message: 'SUPERADMIN_SUBSCRIPTIONS.VALIDATION.TRIAL_DAYS_REQUIRED',
+    });
+  }
+});
 
 export const PricingCatalogPlanDtoSchema = z.object({
   id: z.string(),
@@ -66,4 +74,19 @@ export const PricingCatalogPaginationMetaSchema = z.object({
   hasPrevPage: z.boolean(),
 });
 
+export const PricingCatalogSummarySchema = z.object({
+  totalPlans: z.number().int().min(0),
+  activePlans: z.number().int().min(0),
+  popularPlanName: z.string().nullable().optional().transform((v) => v ?? null),
+  minMonthlyMinor: z.string().nullable().optional().transform((v) => v ?? null),
+  maxMemberLimit: z.number().int().min(0).nullable().optional().transform((v) => v ?? null),
+  maxMemberTierType: z.enum(['STARTER', 'PROFESSIONAL', 'ENTERPRISE', 'CUSTOM']).nullable().optional().transform((v) => v ?? null),
+  halfYearlyDiscountMinPct: z.number().int().min(0).max(99).nullable().optional().transform((v) => v ?? null),
+  halfYearlyDiscountMaxPct: z.number().int().min(0).max(99).nullable().optional().transform((v) => v ?? null),
+  yearlyDiscountMinPct: z.number().int().min(0).max(99).nullable().optional().transform((v) => v ?? null),
+  yearlyDiscountMaxPct: z.number().int().min(0).max(99).nullable().optional().transform((v) => v ?? null),
+  activeSubscriberCounts: z.record(z.string(), z.number().int().min(0)).default({}),
+});
+
 export type PricingCatalogPaginationMeta = z.infer<typeof PricingCatalogPaginationMetaSchema>;
+export type PricingCatalogSummary = z.infer<typeof PricingCatalogSummarySchema>;
