@@ -5,16 +5,21 @@ import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertCircle, CheckCircle, CreditCard, TrendingUp } from 'lucide-react';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
-import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
+import type {
+  SuperadminBillingInvoiceSample,
+  SuperadminBillingInvoicesSummary,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
 interface SuperadminBillingInvoicesKpiCardsProps {
   invoices?: SuperadminBillingInvoiceSample[];
+  summary?: SuperadminBillingInvoicesSummary;
   activeStatusFilter?: string;
   onFilterStatus?: (status: string) => void;
 }
 
 export default function SuperadminBillingInvoicesKpiCards({
   invoices = [],
+  summary,
   activeStatusFilter = 'all',
   onFilterStatus,
 }: SuperadminBillingInvoicesKpiCardsProps) {
@@ -23,6 +28,23 @@ export default function SuperadminBillingInvoicesKpiCards({
   const currencyCode = 'INR';
 
   const metrics = useMemo(() => {
+    const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+    if (summary) {
+      const totalCount = summary.totalInvoices;
+      const paid = summary.paidCount;
+      const overdueCnt = summary.overdueCount + summary.failedCount;
+      const pendingCnt = summary.pendingCount;
+      const rate = totalCount > 0 ? Math.round((paid / totalCount) * 1000) / 10 : 0;
+      return {
+        collected: Math.round(summary.totalCollectedAmount * 100),
+        overdue: Math.round(summary.overdueAmount * 100),
+        pending: Math.round(summary.pendingAmount * 100),
+        paid, totalCount, rate, overdueCnt, pendingCnt,
+        paidPct: clampPct(rate),
+        overduePct: totalCount > 0 ? clampPct((overdueCnt / totalCount) * 100) : 0,
+        pendingPct: totalCount > 0 ? clampPct((pendingCnt / totalCount) * 100) : 0,
+      };
+    }
     let collected = 0; let overdue = 0; let pending = 0;
     let paid = 0; let overdueCnt = 0; let pendingCnt = 0;
     for (const inv of invoices) {
@@ -41,14 +63,13 @@ export default function SuperadminBillingInvoicesKpiCards({
     }
     const totalCount = invoices.length;
     const rate = totalCount > 0 ? Math.round((paid / totalCount) * 1000) / 10 : 0;
-    const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
     return {
       collected, overdue, pending, paid, totalCount, rate, overdueCnt, pendingCnt,
       paidPct: clampPct(rate),
       overduePct: totalCount > 0 ? clampPct((overdueCnt / totalCount) * 100) : 0,
       pendingPct: totalCount > 0 ? clampPct((pendingCnt / totalCount) * 100) : 0,
     };
-  }, [invoices]);
+  }, [invoices, summary]);
 
   const toggleFilter = (target: string) => {
     if (!onFilterStatus) return;

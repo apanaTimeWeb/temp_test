@@ -78,13 +78,15 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         taxType: input.taxType,
       });
       const now = new Date().toISOString();
-      // Never trust caller-manufactured Paid status or webhookVerified on invoice creation (ISSUE-070).
-      const initialStatus = input.status === 'Paid' ? 'Pending' : input.status;
+      // Reject Paid on creation explicitly instead of silently converting Paid -> Pending.
+      if (input.status === 'Paid' || input.status === 'Partially Paid') {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.USE_MARK_PAID_AFTER_CREATE');
+      }
+      const initialStatus = input.status;
       const paidAmount = 0;
       const balanceDue = tax.totalAmount;
       const id = randomUUID();
-
-      const resolvedLibraryId = input.libraryId ?? randomUUID();
+      const resolvedLibraryId = input.libraryId ?? '';
 
       const record: SuperadminBillingInvoiceRecord = Object.freeze({
         id,

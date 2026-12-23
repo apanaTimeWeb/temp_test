@@ -69,36 +69,41 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
       const [kpiRows, planRows, trendRows] = await Promise.all([
         ds.query(
           `WITH filtered_invoices AS (
-             SELECT i.id, i.amount_minor, i.payment_status, i.currency
+             SELECT i.id,
+                    ROUND(COALESCE(i.amount, 0) * 100)::bigint AS amount_minor,
+                    ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint AS paid_minor,
+                    ROUND(COALESCE(i.balance_due, i.amount, 0) * 100)::bigint AS balance_minor,
+                    UPPER(COALESCE(i.status, 'PENDING')) AS payment_status,
+                    'INR'::text AS currency
              ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
            )
            SELECT
-             COALESCE(SUM(fi.amount_minor) FILTER (WHERE UPPER(COALESCE(fi.payment_status, '')) = 'PAID'), 0)::text AS paid_minor,
+             COALESCE(SUM(fi.paid_minor) FILTER (WHERE fi.payment_status IN ('PAID', 'PARTIALLY PAID')), 0)::text AS paid_minor,
              COALESCE(SUM(fi.amount_minor), 0)::text AS total_minor,
-             COUNT(*) FILTER (WHERE UPPER(COALESCE(fi.payment_status, 'PENDING')) IN ('PENDING', 'OVERDUE'))::int AS pending_count,
-             COALESCE(SUM(fi.amount_minor) FILTER (WHERE UPPER(COALESCE(fi.payment_status, 'PENDING')) IN ('PENDING', 'OVERDUE')), 0)::text AS pending_minor,
-             COUNT(*) FILTER (WHERE UPPER(COALESCE(fi.payment_status, '')) = 'FAILED')::int AS failed_count,
-             COALESCE(SUM(fi.amount_minor) FILTER (WHERE UPPER(COALESCE(fi.payment_status, '')) = 'FAILED'), 0)::text AS failed_minor,
-             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_notes cn WHERE EXISTS (SELECT 1 FROM filtered_invoices fi2 WHERE fi2.id = cn.invoice_id)) AS refunds_count,
-             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_notes cn WHERE EXISTS (SELECT 1 FROM filtered_invoices fi2 WHERE fi2.id = cn.invoice_id)) AS refund_minor,
-             MIN(UPPER(fi.currency)) AS primary_currency
+             COUNT(*) FILTER (WHERE fi.payment_status IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID'))::int AS pending_count,
+             COALESCE(SUM(fi.balance_minor) FILTER (WHERE fi.payment_status IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID')), 0)::text AS pending_minor,
+             COUNT(*) FILTER (WHERE fi.payment_status = 'FAILED')::int AS failed_count,
+             COALESCE(SUM(fi.balance_minor) FILTER (WHERE fi.payment_status = 'FAILED'), 0)::text AS failed_minor,
+             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_note_records cn WHERE EXISTS (SELECT 1 FROM filtered_invoices fi2 WHERE fi2.id = cn.invoice_id)) AS refunds_count,
+             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_note_records cn WHERE EXISTS (SELECT 1 FROM filtered_invoices fi2 WHERE fi2.id = cn.invoice_id)) AS refund_minor,
+             MIN(fi.currency) AS primary_currency
            FROM filtered_invoices fi`,
           params,
         ) as Promise<DetailedKpiSqlRow[]>,
         ds.query(
-          `SELECT COALESCE(p.name, 'Custom / Direct') AS plan_name,
-                  COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'PAID'), 0)::text AS revenue_minor,
+          `SELECT COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct') AS plan_name,
+                  COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS revenue_minor,
                   COUNT(DISTINCT i.library_id)::int AS subscriber_count
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
-           GROUP BY COALESCE(p.name, 'Custom / Direct') ORDER BY SUM(i.amount_minor) DESC NULLS LAST`,
+           GROUP BY COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct') ORDER BY SUM(COALESCE(i.amount, 0)) DESC NULLS LAST`,
           params,
         ) as Promise<PlanWiseSqlRow[]>,
         ds.query(
-          `SELECT TO_CHAR(DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)), 'YYYY-MM') AS period,
-                  COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'PAID'), 0)::text AS collected_minor,
-                  COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, 'PENDING')) <> 'PAID'), 0)::text AS pending_minor
+          `SELECT TO_CHAR(DATE_TRUNC('month', i.updated_at), 'YYYY-MM') AS period,
+                  COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS collected_minor,
+                  COALESCE(SUM(ROUND(COALESCE(i.balance_due, i.amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, 'PENDING')) <> 'PAID'), 0)::text AS pending_minor
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
-           GROUP BY DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)) ORDER BY DATE_TRUNC('month', COALESCE(i.issued_at, i.created_at)) ASC`,
+           GROUP BY DATE_TRUNC('month', i.updated_at) ORDER BY DATE_TRUNC('month', i.updated_at) ASC`,
           params,
         ) as Promise<TrendSqlRow[]>,
       ]);
@@ -148,8 +153,8 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
           SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_LIBRARY_OPTIONS,
         ]) as Promise<IdNameSqlRow[]>,
         ds.query(
-          `SELECT DISTINCT COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') AS id, COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') AS name
-           FROM public.superadmin_billing_invoices i WHERE i.deleted_at IS NULL ORDER BY name ASC LIMIT $1::int`,
+          `SELECT DISTINCT COALESCE(NULLIF(BTRIM(i.legal_name), ''), NULLIF(BTRIM(i.tenant), ''), 'Primary HQ') AS id, COALESCE(NULLIF(BTRIM(i.legal_name), ''), NULLIF(BTRIM(i.tenant), ''), 'Primary HQ') AS name
+           FROM public.superadmin_billing_invoices_records i WHERE i.deleted_at IS NULL ORDER BY name ASC LIMIT $1::int`,
           [SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.MAX_BRANCH_OPTIONS],
         ) as Promise<IdNameSqlRow[]>,
         ds.query(

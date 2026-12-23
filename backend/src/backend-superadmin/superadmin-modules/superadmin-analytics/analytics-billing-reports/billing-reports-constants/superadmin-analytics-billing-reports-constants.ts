@@ -83,12 +83,12 @@ export const SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS = {
 } as const;
 
 export const SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_COLUMN_MAP: Readonly<Record<string, string>> = {
-  invoiceDate: 'COALESCE(i.issued_at, i.created_at)',
-  createdAt: 'i.created_at',
-  amountMinor: 'i.amount_minor',
-  paymentStatus: "COALESCE(i.payment_status, 'PENDING')",
+  invoiceDate: 'i.updated_at',
+  createdAt: 'i.updated_at',
+  amountMinor: 'ROUND(COALESCE(i.amount, 0) * 100)::bigint',
+  paymentStatus: "UPPER(COALESCE(i.status, 'PENDING'))",
   invoiceNumber: "COALESCE(i.invoice_number, '')",
-  libraryName: "COALESCE(l.name, i.billing_name, '')",
+  libraryName: "COALESCE(l.name, i.tenant, '')",
 };
 
 export const SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS = {

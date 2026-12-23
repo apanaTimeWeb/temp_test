@@ -176,12 +176,13 @@ export async function queryPaginatedInvoices(
   const status = filters.status && filters.status !== 'ALL' ? filters.status.trim() : null;
   const billingCycle = filters.billingCycle && filters.billingCycle !== 'ALL' ? filters.billingCycle.trim() : null;
   const gateway = filters.gateway && filters.gateway !== 'ALL' ? filters.gateway.trim() : null;
+  const method = filters.method && filters.method !== 'ALL' ? filters.method.trim() : null;
   const offset = (filters.page - 1) * filters.limit;
-  const whereSql = `deleted_at IS NULL AND ($1::text IS NULL OR id ILIKE $1::text ESCAPE '\\' OR invoice_number ILIKE $1::text ESCAPE '\\' OR tenant ILIKE $1::text ESCAPE '\\' OR gst ILIKE $1::text ESCAPE '\\') AND ($2::text IS NULL OR status = $2::text) AND ($3::text IS NULL OR billing_cycle = $3::text) AND ($4::text IS NULL OR gateway = $4::text)`;
+  const whereSql = `deleted_at IS NULL AND ($1::text IS NULL OR id ILIKE $1::text ESCAPE '\\' OR invoice_number ILIKE $1::text ESCAPE '\\' OR tenant ILIKE $1::text ESCAPE '\\' OR gst ILIKE $1::text ESCAPE '\\' OR COALESCE(payment_reference, utr, '') ILIKE $1::text ESCAPE '\\') AND ($2::text IS NULL OR status = $2::text) AND ($3::text IS NULL OR billing_cycle = $3::text) AND ($4::text IS NULL OR gateway = $4::text) AND ($5::text IS NULL OR LOWER(method) = LOWER($5::text))`;
   try {
     const [countRows, itemRows] = await Promise.all([
-      ds.query(`SELECT count(*)::int AS total FROM public.superadmin_billing_invoices_records WHERE ${whereSql}`, [searchPattern, status, billingCycle, gateway]) as Promise<Array<{ total?: number }>>,
-      ds.query(`SELECT ${INVOICE_SELECT_COLUMNS} FROM public.superadmin_billing_invoices_records WHERE ${whereSql} ORDER BY updated_at DESC, id DESC LIMIT $5::int OFFSET $6::int`, [searchPattern, status, billingCycle, gateway, filters.limit, offset]) as Promise<BillingInvoiceRow[]>,
+      ds.query(`SELECT count(*)::int AS total FROM public.superadmin_billing_invoices_records WHERE ${whereSql}`, [searchPattern, status, billingCycle, gateway, method]) as Promise<Array<{ total?: number }>>,
+      ds.query(`SELECT ${INVOICE_SELECT_COLUMNS} FROM public.superadmin_billing_invoices_records WHERE ${whereSql} ORDER BY updated_at DESC, id DESC LIMIT $6::int OFFSET $7::int`, [searchPattern, status, billingCycle, gateway, method, filters.limit, offset]) as Promise<BillingInvoiceRow[]>,
     ]);
     return { items: itemRows.map((r) => mapInvoiceRow(r)), total: Number(countRows[0]?.total ?? 0), page: filters.page, limit: filters.limit };
   } catch (error: unknown) {

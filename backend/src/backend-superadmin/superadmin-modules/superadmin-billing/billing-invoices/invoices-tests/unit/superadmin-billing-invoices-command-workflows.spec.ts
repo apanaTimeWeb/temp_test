@@ -131,7 +131,7 @@ test('listAsync pushes search, filters, and LIMIT/OFFSET pagination directly to 
   assert.equal(res.total, 1);
   assert.equal(res.page, 2);
   assert.equal(res.limit, 15);
-  const itemsQuery = captured.find((q) => q.sql.includes('LIMIT $5::int OFFSET $6::int'));
+  const itemsQuery = captured.find((q) => q.sql.includes('LIMIT $6::int OFFSET $7::int'));
   assert.ok(itemsQuery);
-  assert.deepEqual(itemsQuery.params, ['%Takshila%', 'Paid', 'Annual', 'Razorpay', 15, 15]);
+  assert.deepEqual(itemsQuery.params, ['%Takshila%', 'Paid', 'Annual', 'Razorpay', null, 15, 15]);
 });

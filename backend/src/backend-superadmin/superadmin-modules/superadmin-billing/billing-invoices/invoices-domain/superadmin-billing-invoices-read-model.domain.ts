@@ -75,15 +75,23 @@ export function computeBillingInvoicesKpiSummary(
   let totalBilledMinor = 0n;
   let totalCollectedMinor = 0n;
   let totalOutstandingMinor = 0n;
+  let overdueMinor = 0n;
+  let pendingMinor = 0n;
   let totalTaxMinor = 0n;
 
   for (const inv of records) {
     if (inv.status === 'Paid') paidCount += 1;
-    else if (inv.status === 'Overdue') overdueCount += 1;
-    else if (inv.status === 'Pending') pendingCount += 1;
-    else if (inv.status === 'Partially Paid') partiallyPaidCount += 1;
-    else if (inv.status === 'Failed') failedCount += 1;
-    else if (inv.status === 'Refunded') refundedCount += 1;
+    else if (inv.status === 'Overdue') {
+      overdueCount += 1;
+      overdueMinor += toMinorPaise(inv.balanceDue);
+    } else if (inv.status === 'Pending') {
+      pendingCount += 1;
+      pendingMinor += toMinorPaise(inv.balanceDue);
+    } else if (inv.status === 'Partially Paid') partiallyPaidCount += 1;
+    else if (inv.status === 'Failed') {
+      failedCount += 1;
+      overdueMinor += toMinorPaise(inv.balanceDue);
+    } else if (inv.status === 'Refunded') refundedCount += 1;
 
     totalBilledMinor += toMinorPaise(inv.amount);
     totalCollectedMinor += toMinorPaise(inv.paidAmount);
@@ -102,6 +110,8 @@ export function computeBillingInvoicesKpiSummary(
     totalBilledAmount: fromMinorPaise(totalBilledMinor),
     totalCollectedAmount: fromMinorPaise(totalCollectedMinor),
     totalOutstandingAmount: fromMinorPaise(totalOutstandingMinor),
+    overdueAmount: fromMinorPaise(overdueMinor),
+    pendingAmount: fromMinorPaise(pendingMinor),
     totalTaxAmount: fromMinorPaise(totalTaxMinor),
   });
 }

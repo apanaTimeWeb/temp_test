@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
-import { Printer, Download, Mail, MessageSquare, X, CheckCircle, AlertCircle, Building2, ShieldCheck } from 'lucide-react';
+import { Printer, Download, Mail, MessageSquare, X, CheckCircle, CheckCircle2, AlertCircle, Building2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { generateSuperadminInvoicePrintHtml } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicePrintHtml';
@@ -19,10 +19,11 @@ interface SuperadminBillingInvoiceDetailModalProps {
   onClose: () => void;
   onSendEmail?: (inv: SuperadminBillingInvoiceSample) => void;
   onSendWhatsApp?: (inv: SuperadminBillingInvoiceSample) => void;
+  onMarkPaid?: (inv: SuperadminBillingInvoiceSample) => void;
 }
 
 export default function SuperadminBillingInvoiceDetailModal({
-  invoice, isOpen, onClose, onSendEmail, onSendWhatsApp,
+  invoice, isOpen, onClose, onSendEmail, onSendWhatsApp, onMarkPaid,
 }: SuperadminBillingInvoiceDetailModalProps) {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
@@ -40,7 +41,9 @@ export default function SuperadminBillingInvoiceDetailModal({
   if (!isOpen || !invoice || !mounted) return null;
 
   const isPaid = invoice.status === 'Paid';
-  const subtotal = invoice.subtotal ?? (invoice.amount ? Math.round(invoice.amount / 1.18) : 2999);
+  const canMarkPaid = Boolean(onMarkPaid && !isPaid && invoice.status !== 'Refunded');
+  const paymentRef = invoice.paymentReference || invoice.utr;
+  const subtotal = invoice.subtotal ?? (invoice.amount ? Math.round(invoice.amount / 1.18) : 0);
   const totalTax = invoice.amount ? invoice.amount - subtotal : Math.round(subtotal * 0.18);
   const isIntraState = Boolean(invoice.cgst && invoice.sgst);
   const fmt = (inr: number) => FormatCurrency(Math.round(inr * 100), 'INR', locale);
@@ -167,6 +170,15 @@ export default function SuperadminBillingInvoiceDetailModal({
           <div className="flex flex-col sm:flex-row justify-between gap-4 pt-2">
             <div className="text-xs text-text-secondary space-y-1">
               <p className="flex items-center gap-1 text-success-text"><ShieldCheck size={12} aria-hidden="true" /> {tCopy('INVOICES.DETAIL_COMPUTER_GENERATED')}</p>
+              {paymentRef && (
+                <p className="text-text-primary font-mono">
+                  {tCopy('INVOICES.MARK_PAID_REF_SHORT')}: <strong>{paymentRef}</strong>
+                  {!invoice.webhookVerified && <span className="ms-1.5 text-warning-text">({tCopy('INVOICES.DETAIL_OFFLINE_VERIFIED')})</span>}
+                </p>
+              )}
+              {invoice.verifiedAt && (
+                <p className="text-text-secondary">{tCopy('INVOICES.DETAIL_VERIFIED_AT')}: <span className="font-mono text-text-primary">{invoice.verifiedAt.slice(0, 10)}</span></p>
+              )}
               {invoice.creditNoteId && <p className="text-warning-text font-medium">{tCopy('INVOICES.DETAIL_CREDIT_REF', { id: invoice.creditNoteId })}</p>}
             </div>
             <div className="space-y-1.5 min-w-48 text-right text-xs">
@@ -189,19 +201,24 @@ export default function SuperadminBillingInvoiceDetailModal({
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={handleDefaultEmail} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-purple-bg text-purple-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:active:scale-95 motion-safe:transition-all">
-              <Mail size={13} aria-hidden="true" /><span>{tCopy('INVOICES.DETAIL_EMAIL_BTN')}</span>
+            <button type="button" onClick={handleDefaultEmail} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-purple-bg text-purple-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:active:scale-95 motion-safe:transition-all">
+              <Mail size={14} aria-hidden="true" /><span>{tCopy('INVOICES.DETAIL_EMAIL_BTN')}</span>
             </button>
-            <button type="button" onClick={handleDefaultWhatsApp} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:active:scale-95 motion-safe:transition-all">
-              <MessageSquare size={13} aria-hidden="true" /><span>{tCopy('INVOICES.DETAIL_WHATSAPP_BTN')}</span>
+            <button type="button" onClick={handleDefaultWhatsApp} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:active:scale-95 motion-safe:transition-all">
+              <MessageSquare size={14} aria-hidden="true" /><span>{tCopy('INVOICES.DETAIL_WHATSAPP_BTN')}</span>
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={handlePrint} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors">
-              <Printer size={13} aria-hidden="true" /><span>{tCopy('INVOICES.BTN_PRINT')}</span>
+            {canMarkPaid && (
+              <button type="button" onClick={() => { onClose(); onMarkPaid?.(invoice); }} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 text-xs font-bold cursor-pointer motion-safe:transition-colors">
+                <CheckCircle2 size={14} aria-hidden="true" /><span>{tCopy('INVOICES.ACTION_MARK_PAID')}</span>
+              </button>
+            )}
+            <button type="button" onClick={handlePrint} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors">
+              <Printer size={14} aria-hidden="true" /><span>{tCopy('INVOICES.BTN_PRINT')}</span>
             </button>
-            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(invoice)} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold shadow-card motion-safe:active:scale-95 cursor-pointer motion-safe:transition-all">
-              <Download size={13} aria-hidden="true" /><span>{tCopy('INVOICES.DETAIL_DOWNLOAD_PDF')}</span>
+            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(invoice)} className="inline-flex min-h-11 items-center gap-1.5 px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold shadow-card motion-safe:active:scale-95 cursor-pointer motion-safe:transition-all">
+              <Download size={14} aria-hidden="true" /><span>{tCopy('INVOICES.DETAIL_DOWNLOAD_PDF')}</span>
             </button>
           </div>
         </div>

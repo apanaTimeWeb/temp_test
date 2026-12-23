@@ -13,6 +13,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/schemas/superadmin_billing_invoices.schema';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { buildInvoiceFromFormValues } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
+import { formatBillingInvoicesErrorTag } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 interface UseCreateInvoiceFormArgs {
   isOpen: boolean;
@@ -32,8 +33,8 @@ const FIELD_ID_MAP: Partial<Record<keyof SuperadminCreateInvoiceFormValues, stri
 
 const makeDefaults = (invoiceId: string): SuperadminCreateInvoiceFormValues => ({
   invoiceId, tenant: '', legalName: '', billingAddress: '', cityStatePin: '',
-  gst: '', subtotal: 15000, discount: 0, taxType: 'intra', method: 'UPI',
-  status: 'Paid', billingCycle: 'Annual', email: '', phone: '',
+  gst: '', subtotal: 0, discount: 0, taxType: 'intra', method: 'UPI',
+  status: 'Pending', billingCycle: 'Monthly', email: '', phone: '',
 });
 
 export function useSuperadminBillingCreateInvoiceForm({
@@ -43,7 +44,8 @@ export function useSuperadminBillingCreateInvoiceForm({
   const [selectedLibraryOption, setSelectedLibraryOption] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const defaultId = `INV-2026-${String(nextInvoiceSequence).padStart(4, '0')}`;
+  const currentYear = new Date().getFullYear();
+  const defaultId = `INV-${currentYear}-${String(nextInvoiceSequence).padStart(4, '0')}`;
 
   const form = useForm<SuperadminCreateInvoiceFormValues>({
     resolver: zodResolver(SUPERADMIN_CREATE_INVOICE_FORM_SCHEMA),
@@ -109,8 +111,8 @@ export function useSuperadminBillingCreateInvoiceForm({
       await onCreate(buildInvoiceFromFormValues(values, selectedLibraryId));
       reset(makeDefaults(defaultId));
       onClose();
-    } catch {
-      setSubmitError(createErrorFallback);
+    } catch (err) {
+      setSubmitError(`${createErrorFallback}${formatBillingInvoicesErrorTag(err)}`);
     }
   };
 

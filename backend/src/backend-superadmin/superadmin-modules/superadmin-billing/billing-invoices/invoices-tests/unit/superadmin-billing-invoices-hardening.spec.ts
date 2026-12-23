@@ -138,7 +138,7 @@ test('saveWithAuditAndOutboxAsync enforces SQL optimistic locking and escapes LI
   assert.equal(updateCall?.params?.[11], 1);
 
   await repo.listAsync({ search: '50%_inv\\x', page: 1, limit: 10 });
-  const listCall = txCalls.find((c) => c.sql.includes('LIMIT $5::int OFFSET $6::int'));
+  const listCall = txCalls.find((c) => c.sql.includes('LIMIT $6::int OFFSET $7::int'));
   assert.ok(listCall?.sql.includes("ESCAPE '\\'"));
   assert.equal(listCall?.params?.[0], '%50\\%\\_inv\\\\x%');
 });

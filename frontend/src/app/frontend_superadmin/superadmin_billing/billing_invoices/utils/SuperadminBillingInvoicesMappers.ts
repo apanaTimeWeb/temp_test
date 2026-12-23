@@ -30,14 +30,14 @@ export function buildInvoiceFromFormValues(
     igst: iTax > 0 ? iTax : undefined,
     status: values.status,
     method: values.method,
-    gateway: values.method === 'Card' ? 'Stripe' : 'Razorpay',
+    gateway: values.method === 'Card' ? 'Stripe' : values.method === 'Bank Transfer' ? 'Direct Transfer' : 'Razorpay',
     gst: values.gst.trim(),
     email: values.email.trim(),
     phone: values.phone.trim(),
     contact: 'Finance Manager',
     planName: `${values.billingCycle} Platform SaaS Subscription`,
     billingCycle: values.billingCycle,
-    webhookVerified: true,
+    webhookVerified: false,
     items: [{ description: `Platform SaaS Subscription (${values.billingCycle})`, quantity: 1, rate: values.subtotal, amount: values.subtotal, sacCode: '998313' }],
   };
 }
@@ -54,18 +54,37 @@ export function normalizeBillingInvoice(raw: unknown): SuperadminBillingInvoiceS
     gatewayRaw === 'Razorpay' || gatewayRaw === 'Stripe' || gatewayRaw === 'UPI' || gatewayRaw === 'Direct Transfer'
       ? gatewayRaw
       : undefined;
+  const paymentReference = typeof r.paymentReference === 'string' ? r.paymentReference.trim() || undefined : undefined;
+  const utr = typeof r.utr === 'string' ? r.utr.trim() || undefined : undefined;
+  const verifiedAt = typeof r.verifiedAt === 'string' ? r.verifiedAt.trim() || undefined : undefined;
+  const verifiedBy = typeof r.verifiedBy === 'string' ? r.verifiedBy.trim() || undefined : undefined;
+  const revision = typeof r.revision === 'number' && Number.isFinite(r.revision) ? r.revision : undefined;
+  const cycleRaw = String(r.billingCycle ?? '');
+  const billingCycle = cycleRaw === 'Annual' || cycleRaw === 'Half-Yearly' || cycleRaw === 'Monthly' ? cycleRaw : undefined;
   return {
     ...(r as unknown as SuperadminBillingInvoiceSample),
     id: displayId,
     backendId: rawId || displayId,
     invoiceNumber: invoiceNumber || undefined,
     gateway,
+    billingCycle,
+    paymentReference,
+    utr,
+    verifiedAt,
+    verifiedBy,
+    revision,
   };
 }
 
 export function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Record<string, unknown> {
   const isUuid = typeof inv.libraryId === 'string' && UUID_REGEX.test(inv.libraryId.trim());
   const cycleRaw = String(inv.billingCycle ?? '');
+  const normalizedCycle =
+    cycleRaw === 'Annual' || cycleRaw === 'Yearly'
+      ? 'Annual'
+      : cycleRaw === 'Half-Yearly' || cycleRaw === 'HALF_YEARLY'
+        ? 'Half-Yearly'
+        : 'Monthly';
   return {
     invoiceId: inv.id.trim(),
     ...(isUuid ? { libraryId: inv.libraryId!.trim() } : {}),
@@ -79,9 +98,34 @@ export function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Rec
     taxType: (inv.igst ?? 0) > 0 ? 'inter' : 'intra',
     method: inv.method || 'UPI',
     status: inv.status || 'Pending',
-    billingCycle: cycleRaw === 'Annual' || cycleRaw === 'Yearly' ? 'Annual' : 'Monthly',
+    billingCycle: normalizedCycle,
     ...(inv.email ? { email: inv.email } : {}),
     ...(inv.phone ? { phone: inv.phone } : {}),
     ...(inv.gateway ? { gateway: inv.gateway } : {}),
+  };
+}
+
+export function normalizeBillingSummary(raw: unknown): import('@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes').SuperadminBillingInvoicesSummary | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const data = 'data' in r && r.data && typeof r.data === 'object' ? (r.data as Record<string, unknown>) : r;
+  const summary = data.summary;
+  if (!summary || typeof summary !== 'object') return undefined;
+  const s = summary as Record<string, unknown>;
+  const num = (k: string) => (typeof s[k] === 'number' && Number.isFinite(s[k]) ? (s[k] as number) : 0);
+  return {
+    totalInvoices: num('totalInvoices'),
+    paidCount: num('paidCount'),
+    overdueCount: num('overdueCount'),
+    pendingCount: num('pendingCount'),
+    partiallyPaidCount: num('partiallyPaidCount'),
+    failedCount: num('failedCount'),
+    refundedCount: num('refundedCount'),
+    totalBilledAmount: num('totalBilledAmount'),
+    totalCollectedAmount: num('totalCollectedAmount'),
+    totalOutstandingAmount: num('totalOutstandingAmount'),
+    overdueAmount: num('overdueAmount'),
+    pendingAmount: num('pendingAmount'),
+    totalTaxAmount: num('totalTaxAmount'),
   };
 }

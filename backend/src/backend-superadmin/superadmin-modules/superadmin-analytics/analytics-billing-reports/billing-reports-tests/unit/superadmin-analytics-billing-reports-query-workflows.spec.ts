@@ -49,7 +49,9 @@ test('read repository queries amount_minor/payment_status and sanitizes DB error
   });
   assert.equal(totals.paidMinor, '500000');
   assert.equal(totals.totalMinor, '1000000');
-  assert.ok(queries[0].sql.includes('amount_minor'));
+  assert.ok(queries[0].sql.includes('superadmin_billing_invoices_records'));
+  assert.ok(queries[0].sql.includes('paid_minor'));
+  assert.ok(queries[0].sql.includes('total_minor'));
   assert.deepEqual(queries[0].params, [
     ANALYTICS_BILLING_REPORTS_SEED_DATA.libraryId,
     '2026-01-01T00:00:00.000Z',
@@ -114,15 +116,15 @@ test('filter predicate escapes ILIKE wildcards, avoids deleted library coercion,
   });
   assert.equal(params[5], '%50\\%\\_off%');
   assert.ok(whereClause.includes("ESCAPE '\\'"));
-  assert.ok(whereClause.includes('COALESCE(i.issued_at, i.created_at) >= $2::timestamptz'));
-  assert.ok(whereClause.includes('COALESCE(i.issued_at, i.created_at) <= $3::timestamptz'));
-  assert.ok(whereClause.includes("COALESCE(pr.payment_method, 'INVOICE') ILIKE $6::text ESCAPE '\\'"));
+  assert.ok(whereClause.includes('i.updated_at >= $2::timestamptz'));
+  assert.ok(whereClause.includes('i.updated_at <= $3::timestamptz'));
+  assert.ok(whereClause.includes("COALESCE(i.method, 'INVOICE') ILIKE $6::text ESCAPE '\\'"));
   assert.ok(whereClause.includes('UPPER(l.status) = UPPER($8::text)'));
   assert.ok(!whereClause.includes("COALESCE(l.status, 'ACTIVE')"));
 
-  assert.equal(resolveBillingSortExpression('constructor'), 'COALESCE(i.issued_at, i.created_at)');
-  assert.equal(resolveBillingSortExpression('toString'), 'COALESCE(i.issued_at, i.created_at)');
-  assert.equal(resolveBillingSortExpression('amountMinor'), 'i.amount_minor');
+  assert.equal(resolveBillingSortExpression('constructor'), 'i.updated_at');
+  assert.equal(resolveBillingSortExpression('toString'), 'i.updated_at');
+  assert.equal(resolveBillingSortExpression('amountMinor'), 'ROUND(COALESCE(i.amount, 0) * 100)::bigint');
 
   const mapped = mapInvoiceItemRows([
     {

@@ -45,6 +45,7 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
       search: parsed.data.search,
       status: parsed.data.status,
       billingCycle: parsed.data.billingCycle,
+      method: parsed.data.method,
       gateway: parsed.data.gateway,
       page: parsed.data.page,
       limit: parsed.data.limit,

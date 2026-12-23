@@ -129,6 +129,8 @@ describe('billing_invoices audit regressions', () => {
       'components/SuperadminBillingCreditNoteModal.tsx',
       'components/SuperadminBillingInvoiceDetailModal.tsx',
       'components/SuperadminPaymentFailureRulesModal.tsx',
+      'components/SuperadminBillingInvoicesMarkPaidModal.tsx',
+      'components/SuperadminBillingInvoicesAutoGenerateModal.tsx',
     ];
     for (const file of modals) {
       const src = readModule(file);
@@ -148,6 +150,8 @@ describe('billing_invoices audit regressions', () => {
     expect(readModule('hooks/useSuperadminBillingCreateInvoiceForm.ts')).toContain('zodResolver');
     expect(readModule('hooks/useSuperadminBillingCreateInvoiceForm.ts')).toContain('useSuperadminBillingInvoicesConfirm');
     expect(readModule('components/SuperadminBillingCreditNoteModal.tsx')).toContain('zodResolver');
+    expect(readModule('components/SuperadminBillingInvoicesMarkPaidModal.tsx')).toContain('zodResolver');
+    expect(readModule('components/SuperadminBillingInvoicesAutoGenerateModal.tsx')).toContain('SUPERADMIN_AUTO_GENERATE_SCHEMA');
     expect(readModule('components/SuperadminPaymentFailureRulesModal.tsx')).toContain('SUPERADMIN_FAILURE_POLICY_SCHEMA');
   });
 
@@ -162,6 +166,11 @@ describe('billing_invoices audit regressions', () => {
     expect(page).toContain('SuperadminBillingInvoicesPrintUtils');
     expect(page).toContain('resetCreateIntent');
     expect(page).toContain('resetCreditNoteIntent');
+    expect(page).toContain('resetMarkPaidIntent');
+    expect(page).toContain('resetAutoGenerateIntent');
+    expect(page).toContain('hideFilter');
+    expect(page).toContain('SuperadminBillingInvoicesMarkPaidModal');
+    expect(page).toContain('SuperadminBillingInvoicesAutoGenerateModal');
 
     const policyHook = readModule('hooks/useSuperadminPaymentFailurePolicy.ts');
     expect(policyHook).toContain('idempKeyRef.current ?? createIdempotencyKey()');

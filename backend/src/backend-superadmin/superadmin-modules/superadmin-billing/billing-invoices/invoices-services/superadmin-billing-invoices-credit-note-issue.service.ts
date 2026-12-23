@@ -23,6 +23,7 @@ import {
   SuperadminBillingInvoicesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesCreditNoteAndPaymentRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note-and-payment.repository.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
@@ -46,6 +47,7 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
     @Optional() private readonly idempotency?: BillingInvoicesIdempotencyPort,
     @Optional() private readonly audit?: BillingInvoicesAuditPort,
     @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
+    @Optional() private readonly creditNoteRepo?: SuperadminBillingInvoicesCreditNoteAndPaymentRepository,
   ) {}
 
   async execute(
@@ -84,7 +86,8 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         );
       }
 
-      const creditNoteId = `CN-2026-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+      const year = new Date().getFullYear();
+      const creditNoteId = `CN-${year}-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
       const nextBalance = subtractAmountsExact(existing.balanceDue, input.creditAmount);
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
@@ -98,16 +101,30 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         updatedAt: now,
       });
 
-      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
-        record: updated,
-        expectedRevision: existing.revision,
-        actorId: actor.actorId,
-        actorRole: actor.roleId,
-        operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
-        entityType: 'billing_invoice',
-        payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason, libraryId: existing.libraryId },
-      });
+      const persistedDurably = this.creditNoteRepo
+        ? await this.creditNoteRepo.issueCreditNoteWithLedgerTxAsync({
+            record: updated,
+            expectedRevision: existing.revision,
+            creditNoteNumber: creditNoteId,
+            creditAmountMinor: toMinorPaise(input.creditAmount),
+            reason: input.reason,
+            actorId: actor.actorId,
+            actorRole: actor.roleId,
+            operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+            entityType: 'billing_invoice',
+            payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason, libraryId: existing.libraryId },
+          })
+        : await this.repository.saveWithAuditAndOutboxAsync({
+            record: updated,
+            expectedRevision: existing.revision,
+            actorId: actor.actorId,
+            actorRole: actor.roleId,
+            operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+            entityType: 'billing_invoice',
+            payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason, libraryId: existing.libraryId },
+          });
       if (!persistedDurably) {
+        if (this.creditNoteRepo) await this.repository.saveAsync(updated);
         await (this.audit ?? this.stubs.audit).record({
           actor,
           operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,

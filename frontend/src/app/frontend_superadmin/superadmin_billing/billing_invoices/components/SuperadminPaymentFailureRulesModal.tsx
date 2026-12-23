@@ -83,15 +83,13 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   };
 
   const conditions = [
-    { condition: 'Payment Successful', behavior: 'Subscription set to Active, renewal date advanced, invoice PDF emitted, receipts dispatched via Email & WhatsApp.', status: 'Normal', badge: 'bg-success-bg text-success-text border-border' },
-    { condition: 'Payment Pending', behavior: 'Status held in Pending state until gateway verification; webhook listener awaits definitive capture response.', status: 'Pending', badge: 'bg-warning-bg text-warning-text border-border' },
-    { condition: 'Payment Failed', behavior: `Automated retry sequence activated (Attempt 1 to ${maxRetries} over 72h). SuperAdmin and Library Admin receive instant failure alerts.`, status: 'Retry', badge: 'bg-danger-bg text-danger-text border-border' },
-    { condition: 'Delayed Webhook', behavior: 'Gateway polled idempotently via polling queue; server verifies captured transaction ID before updating subscriber ledger.', status: 'Verified', badge: 'bg-primary-subtle text-primary-text border-border' },
-    { condition: 'Duplicate Callback', behavior: 'Idempotency key enforcement ensures duplicate payment callbacks from gateway are discarded with zero double charge.', status: 'Protected', badge: 'bg-info-bg text-info-text border-border' },
-    { condition: 'Renewal Overdue', behavior: `Grace period commences (${graceDays} days safety buffer). All branch services continue without operational interruption.`, status: 'Grace Buffer', badge: 'bg-warning-bg text-warning-text border-border' },
-    { condition: 'Grace Period Expired', behavior: 'Account enters Restricted / Read-Only Mode. Member additions paused, but ALL existing records remain safe.', status: 'Restricted', badge: 'bg-danger-bg text-danger-text border-border' },
-    { condition: 'Payment Post-Suspension', behavior: 'Immediate automatic restoration. Read-write permissions restored across all tenant branches in real-time.', status: 'Restored', badge: 'bg-success-bg text-success-text border-border' },
-    { condition: 'Refund Initiated', behavior: 'Credit note generated, refund transaction reference logged, access held active until end of billing cycle.', status: 'Tracked', badge: 'bg-purple-bg text-purple-text border-border' },
+    { condition: 'Offline / Manual Verification', behavior: 'Superadmin records UTR / bank reference via Mark Paid. Status updates to Paid or Partially Paid with audit trail (webhookVerified remains false).', status: 'Manual', badge: 'bg-success-bg text-success-text border-border' },
+    { condition: 'Payment Pending', behavior: 'Invoices created manually or via Run Auto-Invoice Job start in Pending status until payment is verified.', status: 'Pending', badge: 'bg-warning-bg text-warning-text border-border' },
+    { condition: 'Grace Buffer Policy (Active)', behavior: `Configured ${graceDays} days buffer is stored in database and applied when Run Auto-Invoice Job calculates invoice due dates.`, status: 'Active Rule', badge: 'bg-info-bg text-info-text border-border' },
+    { condition: 'Max Retry Policy (Saved)', behavior: `Configured max ${maxRetries} retries is stored for future Razorpay/Stripe auto-charge worker execution (not running without gateway keys).`, status: 'Policy Only', badge: 'bg-warning-bg text-warning-text border-border' },
+    { condition: 'Duplicate Run Protection', behavior: 'Idempotency keys and deterministic INV-YYYYMM-<sub8> numbers prevent duplicate invoices when Run Auto-Invoice Job is re-run.', status: 'Protected', badge: 'bg-primary-subtle text-primary-text border-border' },
+    { condition: 'Automated Suspension (Not Active)', behavior: 'No background cron auto-suspends overdue libraries yet. Existing tenant data is never deleted; suspend manually in Libraries Overview if required.', status: 'Manual', badge: 'bg-danger-bg text-danger-text border-border' },
+    { condition: 'Credit Note / Refund Ledger', behavior: 'Issuing a credit note writes an immutable append-only credit note ledger record and recalculates remaining invoice balance due.', status: 'Active Rule', badge: 'bg-purple-bg text-purple-text border-border' },
   ];
 
   const modalContent = (
@@ -163,11 +161,11 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            <button type="button" disabled={isFetchingPolicy} onClick={() => void handleSyncPolicy()} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
+            <button type="button" disabled={isFetchingPolicy} onClick={() => void handleSyncPolicy()} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
               <RefreshCw size={12} className={isFetchingPolicy ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isFetchingPolicy ? tCopy('INVOICES.POLICY_SYNCING') : tCopy('INVOICES.POLICY_SYNC_BTN')}</span>
             </button>
-            <button type="button" onClick={handleValidateBounds} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
+            <button type="button" onClick={handleValidateBounds} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
               <Check size={12} aria-hidden="true" />
               <span>{tCopy('INVOICES.POLICY_VALIDATE_BTN')}</span>
             </button>
@@ -190,7 +188,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
                   // Error toast handled in hook onError; keep same idempotency key for retry.
                 }
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-11 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               {isSavingPolicy ? tCopy('INVOICES.POLICY_SAVING') : tCopy('INVOICES.POLICY_SAVE_BTN')}
             </button>

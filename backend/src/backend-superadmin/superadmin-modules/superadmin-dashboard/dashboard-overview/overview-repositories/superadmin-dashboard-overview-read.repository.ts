@@ -66,7 +66,7 @@ export class SuperadminDashboardOverviewReadRepository {
     const loginW = buildLoginClause(c);
     const auditW = buildAuditClause(c);
     const quotaW = buildQuotaClause(c);
-    const invLibAnd = c.libraryId ? 'AND inv.library_id = $1::uuid' : '';
+    const invLibAnd = c.libraryId ? 'AND inv.library_id = $1::text' : '';
     const invParams = c.libraryId ? [c.libraryId] : [];
     const expSubAnd = c.libraryId ? 'AND s.library_id = $1::uuid' : '';
     const expSubParams = c.libraryId ? [c.libraryId] : [];
@@ -129,9 +129,12 @@ export class SuperadminDashboardOverviewReadRepository {
       this.runQuery<DashboardAuditRow>(SUPERADMIN_AUDIT_SQL(auditW.andSql), auditW.params),
       this.runQuery<DashboardAuditRow>(PLATFORM_AUDIT_SQL(auditW.andSql), auditW.params),
       this.runQuery<DashboardInvoiceAlertRow>(
-        `SELECT inv.id::text AS id, l.name AS library_name, inv.amount_minor, inv.currency, inv.payment_status, inv.updated_at
-         FROM public.superadmin_billing_invoices inv LEFT JOIN public.libraries l ON l.id = inv.library_id AND l.deleted_at IS NULL
-         WHERE inv.deleted_at IS NULL AND UPPER(COALESCE(inv.payment_status, '')) IN ('FAILED', 'OVERDUE', 'PAST_DUE') ${invLibAnd}
+        `SELECT inv.id::text AS id, COALESCE(NULLIF(BTRIM(inv.tenant), ''), l.name) AS library_name,
+                ROUND(COALESCE(inv.balance_due, inv.amount, 0) * 100)::bigint AS amount_minor,
+                'INR'::text AS currency, UPPER(COALESCE(inv.status, 'OVERDUE')) AS payment_status, inv.updated_at
+         FROM public.superadmin_billing_invoices_records inv
+         LEFT JOIN public.libraries l ON l.id::text = inv.library_id AND l.deleted_at IS NULL
+         WHERE inv.deleted_at IS NULL AND UPPER(COALESCE(inv.status, '')) IN ('FAILED', 'OVERDUE', 'PAST_DUE') ${invLibAnd}
          ORDER BY inv.updated_at DESC, inv.id DESC LIMIT 5`,
         invParams,
       ),

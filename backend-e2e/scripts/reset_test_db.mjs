@@ -82,6 +82,7 @@ try {
     'superadmin.api_rate_limits.view',
     'superadmin.backup.trigger',
     'superadmin.backup.view',
+    'superadmin.billing.invoices.auto_generate',
     'superadmin.billing.invoices.create',
     'superadmin.billing.invoices.credit_note.issue',
     'superadmin.billing.invoices.detail',

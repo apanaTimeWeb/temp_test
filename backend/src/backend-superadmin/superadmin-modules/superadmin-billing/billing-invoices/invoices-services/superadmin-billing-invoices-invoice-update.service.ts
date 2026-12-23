@@ -13,7 +13,10 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
 import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
-import { subtractAmountsExact } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
+import {
+  subtractAmountsExact,
+  toMinorPaise,
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-update-request.dto.js';
 import {
   SuperadminBillingInvoicesConflictException,
@@ -21,6 +24,7 @@ import {
   SuperadminBillingInvoicesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesCreditNoteAndPaymentRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note-and-payment.repository.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
@@ -44,6 +48,7 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
     @Optional() private readonly idempotency?: BillingInvoicesIdempotencyPort,
     @Optional() private readonly audit?: BillingInvoicesAuditPort,
     @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
+    @Optional() private readonly paymentRepo?: SuperadminBillingInvoicesCreditNoteAndPaymentRepository,
   ) {}
 
   async execute(
@@ -81,57 +86,77 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         );
       }
 
-      // Reject caller-manufactured Paid status, paidAmount, or webhookVerified without verified payment (ISSUE-070).
-      if ((input.webhookVerified === true || input.status === 'Paid' || typeof input.paidAmount === 'number') && !existing.webhookVerified) {
+      if (input.webhookVerified === true) {
         throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.PAYMENT_VERIFICATION_REQUIRED');
       }
 
-      const paidAmount = existing.paidAmount;
+      const wantsPaidTransition =
+        input.status === 'Paid' || input.status === 'Partially Paid' || typeof input.paidAmount === 'number';
+      const ref = input.paymentReference?.trim() ?? '';
+      const isVerifiedOffline =
+        wantsPaidTransition && input.offlinePaymentConfirmed === true && ref.length >= 3;
+
+      if (wantsPaidTransition && !existing.webhookVerified && !isVerifiedOffline) {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.PAYMENT_VERIFICATION_REQUIRED');
+      }
+
+      let paidAmount = existing.paidAmount;
+      let nextStatus = input.status ?? existing.status;
+      if (isVerifiedOffline) {
+        const candidatePaid =
+          typeof input.paidAmount === 'number' ? input.paidAmount : existing.amount;
+        if (toMinorPaise(candidatePaid) <= toMinorPaise(existing.paidAmount)) {
+          throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.PAID_AMOUNT_MUST_INCREASE');
+        }
+        if (toMinorPaise(candidatePaid) > toMinorPaise(existing.amount)) {
+          throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.OVERPAYMENT_NOT_ALLOWED');
+        }
+        paidAmount = candidatePaid;
+        nextStatus = subtractAmountsExact(existing.amount, paidAmount) === 0 ? 'Paid' : 'Partially Paid';
+      }
       const balanceDue = subtractAmountsExact(existing.amount, paidAmount);
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
+      const eventType = isVerifiedOffline
+        ? SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_MARKED_PAID
+        : SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED;
 
       const updated: SuperadminBillingInvoiceRecord = Object.freeze({
         ...existing,
-        status: input.status ?? existing.status,
+        status: nextStatus,
         paidAmount,
         balanceDue,
         method: input.method ?? existing.method,
         gateway: input.gateway ?? existing.gateway,
         failureReason: input.failureReason ?? existing.failureReason,
         webhookVerified: existing.webhookVerified,
+        ...(isVerifiedOffline ? { paymentReference: ref, utr: ref, verifiedAt: now, verifiedBy: actor.actorId } : {}),
         revision: nextRevision,
         updatedAt: now,
       });
 
-      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
-        record: updated,
-        expectedRevision: existing.revision,
-        actorId: actor.actorId,
-        actorRole: actor.roleId,
-        operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
-        entityType: 'billing_invoice',
-        payload: { revision: nextRevision, status: updated.status, libraryId: existing.libraryId },
-      });
+      const persistedDurably = isVerifiedOffline && this.paymentRepo
+        ? await this.paymentRepo.markOfflinePaymentWithAuditAndOutboxAsync({
+            record: updated, expectedRevision: existing.revision, paymentReference: ref, verifiedBy: actor.actorId,
+            actorId: actor.actorId, actorRole: actor.roleId, operation: eventType, entityType: 'billing_invoice',
+            payload: { revision: nextRevision, status: updated.status, paidAmount, balanceDue, paymentReference: ref, libraryId: existing.libraryId },
+          })
+        : await this.repository.saveWithAuditAndOutboxAsync({
+            record: updated, expectedRevision: existing.revision, actorId: actor.actorId, actorRole: actor.roleId,
+            operation: eventType, entityType: 'billing_invoice',
+            payload: { revision: nextRevision, status: updated.status, libraryId: existing.libraryId },
+          });
       if (!persistedDurably) {
-        await (this.audit ?? this.stubs.audit).record({
-          actor,
-          operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
-          resourceId: existing.id,
-          payload: { revision: nextRevision, status: updated.status },
-        });
-        await (this.outbox ?? this.stubs.outbox).publish(
-          SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
-          existing.id,
-          { revision: nextRevision },
-        );
+        if (isVerifiedOffline) await this.repository.saveAsync(updated);
+        await (this.audit ?? this.stubs.audit).record({ actor, operation: eventType, resourceId: existing.id, payload: { revision: nextRevision, status: updated.status, ...(isVerifiedOffline ? { paymentReference: ref, paidAmount } : {}) } });
+        await (this.outbox ?? this.stubs.outbox).publish(eventType, existing.id, { revision: nextRevision });
       }
 
       return this.responseMapper.toCommandResponse({
-        operation: 'update',
+        operation: isVerifiedOffline ? 'mark_paid' : 'update',
         invoice: updated,
         idempotencyKey: key,
-        eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+        eventType,
       });
     }, payloadHash);
   }

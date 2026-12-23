@@ -29,7 +29,7 @@ function getColumnWidthClass(width?: number, minWidth?: number, field?: string):
  * Performs the superadmin billing invoices semantic table operation within billing invoices; inputs and outputs follow the declared TypeScript contract.
  * @param parameter Input required by the declared feature contract. Declared type: SemanticTableProps<T>.
  */
-export default function SuperadminBillingInvoicesSemanticTable<T extends object>({ rowData, columnDefs, pagination = false, paginationPageSize = 10, className = '', getRowId, rowClassRules }: SemanticTableProps<T>) {
+export default function SuperadminBillingInvoicesSemanticTable<T extends object>({ rowData, columnDefs, pagination = false, paginationPageSize = 10, hideFilter = false, className = '', getRowId, rowClassRules }: SemanticTableProps<T>) {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   
   const { sort, setSort, page, setPage, filterText, setFilterText, sortedRows, pageCount, visibleRows } = useSuperadminBillingInvoicesSemanticTableState({ rowData, paginationPageSize , paginationEnabled: pagination});
@@ -41,21 +41,23 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
       aria-label={tCopy('COPY.TABLE_ARIA_LABEL')}
       tabIndex={0}
     >
-      <div className="flex justify-end border-b border-border bg-surface-zebra p-3">
-        <label className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-          <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
-          <input maxLength={100}
-            type="search"
-            value={filterText}
-            onChange={(event) => {
-              setFilterText(event.currentTarget.value);
-              setPage(0);
-            }}
-            className="min-w-40 rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus"
-            data-testid="superadmin-billing-billing-semantic-table-field-1"
-          />
-        </label>
-      </div>
+      {!hideFilter && (
+        <div className="flex justify-end border-b border-border bg-surface-zebra p-3">
+          <label className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+            <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
+            <input maxLength={100}
+              type="search"
+              value={filterText}
+              onChange={(event) => {
+                setFilterText(event.currentTarget.value);
+                setPage(0);
+              }}
+              className="min-w-40 rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus"
+              data-testid="superadmin-billing-billing-semantic-table-field-1"
+            />
+          </label>
+        </div>
+      )}
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-xs sm:text-sm">
         <thead className="border-b border-border bg-surface-zebra text-text-secondary uppercase tracking-wider text-xs font-semibold whitespace-nowrap">

@@ -15,6 +15,7 @@ export const SuperadminBillingInvoicesFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),
   status: z.enum([...SUPERADMIN_BILLING_INVOICE_STATUSES, 'ALL']).optional(),
   billingCycle: z.enum([...SUPERADMIN_BILLING_CYCLES, 'ALL']).optional(),
+  method: z.string().trim().max(60).optional(),
   gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer', 'ALL']).optional(),
   page: z.coerce.number().int().min(1).default(SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_PAGE),
   limit: z.coerce
@@ -37,6 +38,8 @@ export class SuperadminBillingInvoicesFilterDto {
   status?: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number] | 'ALL';
   @ApiPropertyOptional()
   billingCycle?: (typeof SUPERADMIN_BILLING_CYCLES)[number] | 'ALL';
+  @ApiPropertyOptional()
+  method?: string;
   @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer' | 'ALL';
   page = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_PAGE;

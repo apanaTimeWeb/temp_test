@@ -18,9 +18,9 @@ export const USAGE_FROM_JOINS = `
   ) sub ON true
   LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
   LEFT JOIN LATERAL (
-    SELECT i.payment_status FROM public.superadmin_billing_invoices i
-    WHERE i.library_id = l.id AND i.deleted_at IS NULL
-    ORDER BY i.issued_at DESC NULLS LAST, i.created_at DESC LIMIT 1
+    SELECT i.status AS payment_status FROM public.superadmin_billing_invoices_records i
+    WHERE i.library_id = l.id::text AND i.deleted_at IS NULL
+    ORDER BY i.updated_at DESC, i.id DESC LIMIT 1
   ) inv ON true
   LEFT JOIN LATERAL (
     SELECT count(*)::int AS branch_count, MIN(b.name) AS primary_branch_name,

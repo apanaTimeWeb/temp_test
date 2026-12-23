@@ -62,6 +62,7 @@ export type SemanticTableProps<T> = {
   headerHeight?: number;
   pagination?: boolean;
   paginationPageSize?: number;
+  hideFilter?: boolean;
   className?: string;
   theme?: unknown;
   suppressCellFocus?: boolean;

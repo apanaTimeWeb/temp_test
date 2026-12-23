@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import {
-  CheckCircle, Download, AlertCircle, Eye, RotateCcw as RefundIcon,
+  CheckCircle, CheckCircle2, Download, AlertCircle, Eye, RotateCcw as RefundIcon,
   MessageSquare, Mail,
 } from 'lucide-react';
 import type {
@@ -17,6 +17,7 @@ interface UseBillingColumnsProps {
   handleOpenDetail: (inv: SuperadminBillingInvoiceSample) => void;
   showToast: (msg: string) => void;
   setCreditNoteInvoice: (inv: SuperadminBillingInvoiceSample) => void;
+  onMarkPaid: (inv: SuperadminBillingInvoiceSample) => void;
   tCopy: (key: string, values?: Record<string, string | number>) => string;
   locale?: string;
 }
@@ -25,6 +26,7 @@ export function useSuperadminBillingInvoicesColumns({
   handleOpenDetail,
   showToast,
   setCreditNoteInvoice,
+  onMarkPaid,
   tCopy,
   locale = 'en-IN',
 }: UseBillingColumnsProps): ColDef<SuperadminBillingInvoiceSample>[] {
@@ -58,31 +60,44 @@ export function useSuperadminBillingInvoicesColumns({
         const val = String(p.value ?? '');
         const isPaid = val === 'Paid';
         const isOverdue = val === 'Overdue' || val === 'Failed';
+        const ref = p.data?.paymentReference || p.data?.utr;
         return (
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border ${
-            isPaid ? 'border-border bg-success-bg text-success-text' : isOverdue ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'
-          }`}>
-            {isPaid ? <CheckCircle size={10} /> : <AlertCircle size={10} />}
-            <span>{displayValue(val)}</span>
-          </span>
+          <div className="space-y-0.5">
+            <span
+              title={isPaid && ref ? `${tCopy('INVOICES.MARK_PAID_REF_SHORT')}: ${ref}` : undefined}
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border ${
+                isPaid ? 'border-border bg-success-bg text-success-text' : isOverdue ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'
+              }`}
+            >
+              {isPaid ? <CheckCircle size={10} /> : <AlertCircle size={10} />}
+              <span>{displayValue(val)}</span>
+            </span>
+            {ref && <div className="text-xs font-mono text-text-secondary truncate max-w-28" title={ref}>{ref}</div>}
+          </div>
         );
       },
     },
     { headerName: tCopy('COPY.TABLE_COLUMN_METHOD'), field: 'method', flex: 0.9, cellClass: () => 'sa-cell-muted font-mono text-xs' },
     {
       headerName: tCopy('COPY.TABLE_COLUMN_ACTION'),
-      flex: 2.2,
-      minWidth: 260,
+      flex: 2.5,
+      minWidth: 320,
       cellRenderer: (params: ICellRendererParams<SuperadminBillingInvoiceSample>) => {
         if (!params.data) return null;
         const inv = params.data;
+        const canMarkPaid = inv.status !== 'Paid' && inv.status !== 'Refunded';
         return (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onClick={() => handleOpenDetail(inv)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer" title={tCopy('INVOICES.ACTION_VIEW_TITLE')}>
-              <Eye size={12} /> <span>{tCopy('INVOICES.ACTION_VIEW')}</span>
+            <button type="button" onClick={() => handleOpenDetail(inv)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer" title={tCopy('INVOICES.ACTION_VIEW_TITLE')}>
+              <Eye size={14} aria-hidden="true" /> <span>{tCopy('INVOICES.ACTION_VIEW')}</span>
             </button>
-            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_PDF_TITLE')} aria-label={tCopy('INVOICES.ACTION_PDF_TITLE')}>
-              <Download size={12} />
+            {canMarkPaid && (
+              <button type="button" onClick={() => onMarkPaid(inv)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-success-bg px-2.5 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_MARK_PAID_TITLE')} data-testid={`superadmin_billing_invoices-mark-paid-${inv.id}`}>
+                <CheckCircle2 size={14} aria-hidden="true" /> <span>{tCopy('INVOICES.ACTION_MARK_PAID')}</span>
+              </button>
+            )}
+            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_PDF_TITLE')} aria-label={tCopy('INVOICES.ACTION_PDF_TITLE')}>
+              <Download size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -100,11 +115,11 @@ export function useSuperadminBillingInvoicesColumns({
                 if (popup) popup.opener = null;
                 showToast(tCopy('INVOICES.TOAST_WHATSAPP_OPENED', { tenant: inv.tenant }));
               }}
-              className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer"
               title={tCopy('INVOICES.ACTION_WHATSAPP_TITLE')}
               aria-label={tCopy('INVOICES.ACTION_WHATSAPP_TITLE')}
             >
-              <MessageSquare size={12} />
+              <MessageSquare size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -119,18 +134,18 @@ export function useSuperadminBillingInvoicesColumns({
                 window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                 showToast(tCopy('INVOICES.TOAST_EMAIL_OPENED', { tenant: inv.tenant }));
               }}
-              className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-border bg-info-bg text-info-text hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-border bg-info-bg text-info-text hover:opacity-90 cursor-pointer"
               title={tCopy('INVOICES.ACTION_EMAIL_TITLE')}
               aria-label={tCopy('INVOICES.ACTION_EMAIL_TITLE')}
             >
-              <Mail size={12} />
+              <Mail size={16} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setCreditNoteInvoice(inv)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-warning-bg px-2 py-1 text-xs font-semibold text-warning-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_CREDIT_NOTE_TITLE')}>
-              <RefundIcon size={11} /> <span>{tCopy('INVOICES.ACTION_CREDIT_NOTE')}</span>
+            <button type="button" onClick={() => setCreditNoteInvoice(inv)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-warning-bg px-2.5 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_CREDIT_NOTE_TITLE')}>
+              <RefundIcon size={14} aria-hidden="true" /> <span>{tCopy('INVOICES.ACTION_CREDIT_NOTE')}</span>
             </button>
           </div>
         );
       },
     },
-  ], [handleOpenDetail, showToast, setCreditNoteInvoice, tCopy, locale]);
+  ], [handleOpenDetail, showToast, setCreditNoteInvoice, onMarkPaid, tCopy, locale]);
 }

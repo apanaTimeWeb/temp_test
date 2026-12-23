@@ -10,6 +10,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
+import { formatBillingInvoicesErrorTag } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 import { useSuperadminBillingInvoicesConfirm } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoicesConfirm';
 import { useSuperadminBillingInvoicesModalA11y } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoicesModalA11y';
 import {
@@ -35,9 +36,11 @@ export default function SuperadminBillingCreditNoteModal({
 
   useModalScrollLock(true);
 
+  const maxCreditable = Math.max(0, Number(invoice.balanceDue ?? invoice.amount));
+
   const { register, handleSubmit, formState: { isDirty, errors } } = useForm<SuperadminCreditNoteFormValues>({
     resolver: zodResolver(SUPERADMIN_CREDIT_NOTE_SCHEMA),
-    defaultValues: { amount: invoice.amount, reason: 'Cancellation', notes: '' },
+    defaultValues: { amount: maxCreditable || invoice.amount, reason: 'Cancellation', notes: '' },
   });
 
   const requestClose = useCallback(async () => {
@@ -64,23 +67,23 @@ export default function SuperadminBillingCreditNoteModal({
 
   const onValid = async (values: SuperadminCreditNoteFormValues) => {
     setSubmitError(null);
-    if (values.amount > invoice.amount) {
+    if (values.amount > maxCreditable) {
       setSubmitError(tCopy('INVOICES.CREDIT_NOTE_MAX_ERROR', {
         min: FormatCurrency(100, 'INR', locale),
-        max: FormatCurrency(Math.round(invoice.amount * 100), 'INR', locale),
+        max: FormatCurrency(Math.round(maxCreditable * 100), 'INR', locale),
       }));
       document.getElementById('credit-note-amount')?.focus();
       return;
     }
     const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 6).toUpperCase() || Date.now().toString(36).toUpperCase();
-    const cnId = `CN-2026-${suffix}`;
+    const cnId = `CN-${new Date().getFullYear()}-${suffix}`;
     const trimmedNotes = values.notes.trim();
     const combinedReason = (trimmedNotes ? `${values.reason} — ${trimmedNotes}` : values.reason).slice(0, 500);
     try {
       await onCreditNoteIssued(cnId, values.amount, combinedReason);
       onClose();
-    } catch {
-      setSubmitError(tCopy('INVOICES.CREDIT_NOTE_ERROR'));
+    } catch (err) {
+      setSubmitError(`${tCopy('INVOICES.CREDIT_NOTE_ERROR')}${formatBillingInvoicesErrorTag(err)}`);
     }
   };
 
@@ -144,7 +147,7 @@ export default function SuperadminBillingCreditNoteModal({
               id="credit-note-amount"
               type="number"
               min={1}
-              max={invoice.amount}
+              max={maxCreditable}
               aria-invalid={Boolean(errors.amount)}
               {...register('amount', { setValueAs: (v: string) => (v.trim() === '' ? undefined : Number(v)) })}
               className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.amount ? 'border-danger-border' : 'border-border'}`}

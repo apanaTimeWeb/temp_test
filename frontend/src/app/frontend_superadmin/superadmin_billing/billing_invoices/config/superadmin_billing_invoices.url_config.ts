@@ -19,5 +19,6 @@ export const SUPERADMIN_BILLING_INVOICES_API = {
   create: '/api/v1/superadmin/billing/invoices',
   update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${encodeURIComponent(invoiceId)}`,
   creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
+  autoGenerate: '/api/v1/superadmin/billing/invoices/auto-generate',
   libraries: '/api/v1/superadmin/billing/invoices/libraries',
 } as const;

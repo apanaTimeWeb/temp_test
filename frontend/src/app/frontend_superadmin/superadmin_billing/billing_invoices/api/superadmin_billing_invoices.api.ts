@@ -93,3 +93,17 @@ export async function updatePaymentFailurePolicy(
     }),
   );
 }
+
+export async function runAutoInvoiceGeneration(
+  payload: { billingMonth?: string; dryRun?: boolean },
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return toApiEnvelope<unknown>(
+    await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.autoGenerate, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    }),
+  );
+}

@@ -59,9 +59,9 @@ export const SECURITY_EVENTS_UNION_CTE = `
       WHERE sub.library_id = al.library_id AND sub.deleted_at IS NULL ORDER BY sub.starts_at DESC LIMIT 1
     ) plan_ref ON TRUE
     LEFT JOIN LATERAL (
-      SELECT inv.payment_status FROM public.superadmin_billing_invoices inv
-      WHERE inv.library_id = al.library_id AND inv.deleted_at IS NULL
-      ORDER BY inv.issued_at DESC NULLS LAST, inv.created_at DESC LIMIT 1
+      SELECT inv.status AS payment_status FROM public.superadmin_billing_invoices_records inv
+      WHERE inv.library_id = al.library_id::text AND inv.deleted_at IS NULL
+      ORDER BY inv.updated_at DESC, inv.id DESC LIMIT 1
     ) inv_ref ON TRUE
     WHERE ($1::timestamptz IS NULL OR al.occurred_at >= $1::timestamptz)
       AND ($2::timestamptz IS NULL OR al.occurred_at <= $2::timestamptz)
