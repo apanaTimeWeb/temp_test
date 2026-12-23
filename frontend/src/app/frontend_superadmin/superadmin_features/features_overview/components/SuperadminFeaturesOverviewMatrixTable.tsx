@@ -76,6 +76,16 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                           <Lock size={10} aria-hidden="true" /> CORE
                         </span>
                       )}
+                      {mod.unwired && (
+                        <span className="rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-xs font-bold text-warning-text">
+                          Plan Flag Only
+                        </span>
+                      )}
+                      {!isCore && mod.hasCoreChildren && (
+                        <span className="rounded-full border border-border bg-info-bg px-1.5 py-0.5 text-xs font-semibold text-info-text">
+                          Core Children Stay ON
+                        </span>
+                      )}
                     </div>
                     <div className="text-xs font-mono text-text-secondary mt-0.5">{mod.key}</div>
                   </td>
@@ -107,9 +117,9 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                               onClick={() => onResetLibraryModule(mod.id)}
                               title="Reset to plan default"
                               aria-label={`Reset ${mod.name} to plan default`}
-                              className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                             >
-                              <RotateCcw size={12} />
+                              <RotateCcw size={14} aria-hidden="true" />
                             </button>
                           )}
                         </>
@@ -140,7 +150,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       disabled={isCore}
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Starter')}
                       aria-label={`Toggle Starter entitlement for ${mod.name}`}
-                      className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
+                      className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg motion-safe:transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                         state.starterPlanAllowed
                           ? 'text-success-text hover:bg-success-bg'
                           : 'text-text-secondary hover:bg-surface-hover'
@@ -158,7 +168,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       disabled={isCore}
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Professional')}
                       aria-label={`Toggle Pro entitlement for ${mod.name}`}
-                      className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
+                      className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg motion-safe:transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                         state.professionalPlanAllowed
                           ? 'text-success-text hover:bg-success-bg'
                           : 'text-text-secondary hover:bg-surface-hover'
@@ -176,7 +186,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                       disabled={isCore}
                       onClick={() => onTogglePlanEntitlement(mod.id, 'Enterprise')}
                       aria-label={`Toggle Enterprise entitlement for ${mod.name}`}
-                      className={`p-1.5 rounded-lg motion-safe:transition-colors cursor-pointer ${
+                      className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg motion-safe:transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                         state.enterprisePlanAllowed
                           ? 'text-success-text hover:bg-success-bg'
                           : 'text-text-secondary hover:bg-surface-hover'
@@ -210,7 +220,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                         onClick={() => onOpenOverride(mod)}
                         title={isCore ? 'Core — Always On (override disabled)' : 'Manage Custom Override'}
                         aria-label={isCore ? `${mod.name} is Core — Always On` : `Manage custom override for ${mod.name}`}
-                        className="p-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surface"
+                        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surface"
                       >
                         {isCore ? <Lock size={14} strokeWidth={2} /> : <Settings2 size={14} strokeWidth={2} />}
                       </button>

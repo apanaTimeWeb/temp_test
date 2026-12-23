@@ -136,20 +136,21 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
     expect(screen.queryByText('Custom Exception Override')).toBeNull();
   });
 
-  it('toggles platform default switch when switch is clicked in card grid view', () => {
+  it('locks core Dashboard bundle and toggles non-core platform default switch in grid view', () => {
     renderWithIntl(<SuperadminFeaturesOverviewPageClient />);
 
-    const dashboardToggle = screen.getByLabelText('Platform default toggle for Dashboard');
+    const dashboardToggle = screen.getByLabelText('Platform default toggle for Dashboard') as HTMLButtonElement;
     expect(dashboardToggle).toBeDefined();
+    expect(dashboardToggle.disabled).toBe(true);
     expect(dashboardToggle.getAttribute('aria-checked')).toBe('true');
 
-    // Click toggle to turn OFF
-    fireEvent.click(dashboardToggle);
-    expect(dashboardToggle.getAttribute('aria-checked')).toBe('false');
-
-    // Click toggle to turn ON again
-    fireEvent.click(dashboardToggle);
-    expect(dashboardToggle.getAttribute('aria-checked')).toBe('true');
+    const lockersToggle = screen.getByLabelText('Platform default toggle for Locker Management') as HTMLButtonElement;
+    expect(lockersToggle.disabled).toBe(false);
+    const initial = lockersToggle.getAttribute('aria-checked');
+    fireEvent.click(lockersToggle);
+    expect(lockersToggle.getAttribute('aria-checked')).toBe(initial === 'true' ? 'false' : 'true');
+    fireEvent.click(lockersToggle);
+    expect(lockersToggle.getAttribute('aria-checked')).toBe(initial);
   });
 
   it('toggles library module switch when scope is set to a library', async () => {

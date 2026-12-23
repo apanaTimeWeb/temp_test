@@ -17,7 +17,7 @@ const schemaColumns=Object.freeze({
 const requiredColumns=Object.freeze(Object.entries(schemaColumns).flatMap(([table,columns])=>columns.split(' ').map(column=>Object.freeze({table,column}))));
 const columnProbeSql="SELECT required.table_name,required.column_name,(a.attnum IS NOT NULL) AS present FROM ROWS FROM (pg_catalog.unnest($1::text[]),pg_catalog.unnest($2::text[])) AS required(table_name,column_name) LEFT JOIN pg_catalog.pg_namespace n ON n.nspname='public' LEFT JOIN pg_catalog.pg_class c ON c.relnamespace=n.oid AND c.relname=required.table_name AND c.relkind IN ('r','p') LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid AND a.attname=required.column_name AND a.attnum>0 AND NOT a.attisdropped";
 const libraryColumns = Object.entries({
- libraries:'id code name city revision status created_at deleted_at owner_name legal_business_name contact_email contact_phone address state postal_code country_code timezone tax_registration_number website_url admin_panel_enabled manager_modules updated_at',
+ libraries:'id code name city revision status created_at deleted_at owner_name legal_business_name contact_email contact_phone address state postal_code country_code timezone tax_registration_number website_url updated_at',
  superadmin_saas_subscriptions:'library_id deleted_at status renewal_date'
 }).flatMap(([table, columns]) => columns.split(' ').map(column => ({table, column})));
 function hasRequiredColumns(rows:unknown, requiredColumns:readonly {table:string;column:string}[]):boolean {

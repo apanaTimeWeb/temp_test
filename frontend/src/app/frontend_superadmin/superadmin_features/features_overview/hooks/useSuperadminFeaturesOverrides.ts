@@ -138,7 +138,7 @@ export function useSuperadminFeaturesOverrides({
     runMutation(`reset:${matching.id}`, prev, (key) => deleteTenantOverride(matching.id, key), () => showNotification(`${mod?.name ?? 'Module'} reset to plan defaults.`, 'info'), 'superadmin:features_overview:reset-override-error');
   }, [selectedTenantId, selectedTenant, selectedBranchId, portalTab, overrides, runMutation, showNotification]);
 
-  const bulkOps = useSuperadminFeaturesBulkOverrides({ selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, activeCatalog, portalTab, overrides, setOverrides, showNotification });
+  const bulkOps = useSuperadminFeaturesBulkOverrides({ selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, activeCatalog, portalTab, overrides, setOverrides, reloadOverrides, showNotification });
 
   return { overrides, saveOverride, removeOverride, toggleLibraryModule, resetModuleOverride, reloadOverrides, ...bulkOps };
 }

@@ -122,12 +122,7 @@ export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<str
 }
 
 export function buildLibrarySettingsPayload(updates: Partial<SuperadminLibrariesLibrary>): Record<string, unknown> {
-  const isFlagsOnly = updates.adminPanelEnabled !== undefined || updates.managerModules !== undefined;
-  const payload: Record<string, unknown> = {
-    ...(updates.adminPanelEnabled !== undefined ? { adminPanelEnabled: Boolean(updates.adminPanelEnabled) } : {}),
-    ...(updates.managerModules !== undefined ? { managerModules: updates.managerModules } : {}),
-  };
-  if (isFlagsOnly) return payload;
+  const payload: Record<string, unknown> = {};
   if (updates.name !== undefined && updates.name.trim()) payload.name = updates.name.trim();
   const cityVal = (updates.city ?? updates.location)?.split(',')[0]?.trim();
   if (cityVal) payload.city = cityVal;

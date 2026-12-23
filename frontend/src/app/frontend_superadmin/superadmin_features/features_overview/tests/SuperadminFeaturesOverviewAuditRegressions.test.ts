@@ -61,5 +61,7 @@ describe('features_overview audit regressions', () => {
     expect(Object.keys(hi.SUPERADMIN_FEATURES_OVERVIEW_COPY).sort()).toEqual(
       Object.keys(en.SUPERADMIN_FEATURES_OVERVIEW_COPY).sort(),
     );
+    expect(bulkSource).toContain('Promise.allSettled');
+    expect(bulkSource).toContain('createIdempotencyKey');
   });
 });

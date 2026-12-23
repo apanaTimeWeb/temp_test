@@ -32,7 +32,6 @@ test('library create and account create schemas reject unknown keys and accept v
     location: 'Delhi',
     city: 'New Delhi',
     planId: '11111111-1111-4111-8111-111111111101',
-    adminPanelEnabled: true,
   });
   assert.equal(validLib.success, true);
 
@@ -48,7 +47,7 @@ test('library create and account create schemas reject unknown keys and accept v
     'settings',
     '33333333-3333-4333-8333-333333333301',
     '"0"',
-    { adminPanelEnabled: true, managerModules: { attendance: true } },
+    { name: 'Apex Study Hall', city: 'New Delhi' },
   );
   assert.equal(settingsCmd.kind, 'settings');
 

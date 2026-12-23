@@ -32,19 +32,15 @@ export class LibrarySettingsRepository {
       const hasTax = Object.hasOwn(s, 'taxRegistrationNumber') && s.taxRegistrationNumber !== undefined;
       raw = await tx.query(
         'UPDATE public.libraries SET '
-          + 'admin_panel_enabled=COALESCE($4::boolean,admin_panel_enabled),'
-          + 'manager_modules=COALESCE($5::jsonb,manager_modules),'
-          + 'name=COALESCE($6,name),'
-          + 'city=COALESCE($7,city),'
-          + 'owner_name=CASE WHEN $12::boolean THEN $8 ELSE owner_name END,'
-          + 'contact_email=CASE WHEN $13::boolean THEN $9 ELSE contact_email END,'
-          + 'contact_phone=CASE WHEN $14::boolean THEN $10 ELSE contact_phone END,'
-          + 'tax_registration_number=CASE WHEN $15::boolean THEN $11 ELSE tax_registration_number END,'
+          + 'name=COALESCE($4,name),'
+          + 'city=COALESCE($5,city),'
+          + 'owner_name=CASE WHEN $10::boolean THEN $6 ELSE owner_name END,'
+          + 'contact_email=CASE WHEN $11::boolean THEN $7 ELSE contact_email END,'
+          + 'contact_phone=CASE WHEN $12::boolean THEN $8 ELSE contact_phone END,'
+          + 'tax_registration_number=CASE WHEN $13::boolean THEN $9 ELSE tax_registration_number END,'
           + 'revision=revision+1,updated_at=now()' + where + returning,
         [
           ...args,
-          s.adminPanelEnabled ?? null,
-          s.managerModules ? JSON.stringify(s.managerModules) : null,
           s.name ?? null,
           s.city ?? null,
           s.ownerName ?? null,

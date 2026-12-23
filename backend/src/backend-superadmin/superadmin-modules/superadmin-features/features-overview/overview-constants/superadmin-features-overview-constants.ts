@@ -33,22 +33,22 @@ export const SUPERADMIN_GOVERNANCE_LEVELS = [
 ] as const;
 
 export const CANONICAL_LIBRARY_MODULE_CATALOG = [
-  { moduleId: 'mod_dashboard', key: 'dashboard', name: 'Dashboard', category: 'core', minPlanTier: 'Starter' },
-  { moduleId: 'mod_lockers', key: 'lockers', name: 'Locker Management', category: 'operations', minPlanTier: 'Starter' },
-  { moduleId: 'mod_members', key: 'members', name: 'Members', category: 'core', minPlanTier: 'Starter' },
-  { moduleId: 'mod_seats', key: 'seats', name: 'Seat Management', category: 'operations', minPlanTier: 'Starter' },
-  { moduleId: 'mod_attendance', key: 'attendance', name: 'Attendance & Biometrics', category: 'operations', minPlanTier: 'Starter' },
-  { moduleId: 'mod_finance', key: 'finance', name: 'Finance', category: 'finance', minPlanTier: 'Starter' },
-  { moduleId: 'mod_accounts', key: 'accounts', name: 'Accounts', category: 'finance', minPlanTier: 'Professional' },
-  { moduleId: 'mod_communication', key: 'communication', name: 'Communication', category: 'engagement', minPlanTier: 'Starter' },
-  { moduleId: 'mod_staff', key: 'staff_management', name: 'Staff Management', category: 'operations', minPlanTier: 'Professional' },
-  { moduleId: 'mod_reports', key: 'reports', name: 'Reports', category: 'core', minPlanTier: 'Starter' },
-  { moduleId: 'mod_export_import', key: 'export_import', name: 'Export & Import', category: 'operations', minPlanTier: 'Starter' },
-  { moduleId: 'mod_analytics', key: 'advanced_analytics', name: 'Advanced Analytics', category: 'developer', minPlanTier: 'Professional' },
-  { moduleId: 'mod_whatsapp', key: 'whatsapp_integration', name: 'WhatsApp Integration', category: 'engagement', minPlanTier: 'Professional' },
-  { moduleId: 'mod_sms', key: 'sms_integration', name: 'SMS Integration', category: 'engagement', minPlanTier: 'Starter' },
-  { moduleId: 'mod_barcode_qr', key: 'barcode_qr', name: 'Barcode/QR', category: 'operations', minPlanTier: 'Starter' },
-  { moduleId: 'mod_api_access', key: 'api_access', name: 'API Access', category: 'developer', minPlanTier: 'Enterprise' },
+  { moduleId: 'mod_dashboard', key: 'dashboard', name: 'Dashboard', category: 'core', minPlanTier: 'Starter', isCore: true },
+  { moduleId: 'mod_lockers', key: 'lockers', name: 'Locker Management', category: 'operations', minPlanTier: 'Professional', isCore: false },
+  { moduleId: 'mod_members', key: 'members', name: 'Members', category: 'core', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_seats', key: 'seats', name: 'Seat Management', category: 'operations', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_attendance', key: 'attendance', name: 'Attendance & Biometrics', category: 'operations', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_finance', key: 'finance', name: 'Finance', category: 'finance', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_accounts', key: 'accounts', name: 'Accounts', category: 'finance', minPlanTier: 'Professional', isCore: false },
+  { moduleId: 'mod_communication', key: 'communication', name: 'Communication', category: 'engagement', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_staff', key: 'staff_management', name: 'Staff Management', category: 'operations', minPlanTier: 'Professional', isCore: false },
+  { moduleId: 'mod_reports', key: 'reports', name: 'Reports', category: 'core', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_export_import', key: 'export_import', name: 'Export & Import', category: 'operations', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_analytics', key: 'advanced_analytics', name: 'Advanced Analytics', category: 'developer', minPlanTier: 'Professional', isCore: false },
+  { moduleId: 'mod_whatsapp', key: 'whatsapp_integration', name: 'WhatsApp Integration', category: 'engagement', minPlanTier: 'Professional', isCore: false },
+  { moduleId: 'mod_sms', key: 'sms_integration', name: 'SMS Integration', category: 'engagement', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_barcode_qr', key: 'barcode_qr', name: 'Barcode/QR', category: 'operations', minPlanTier: 'Starter', isCore: false },
+  { moduleId: 'mod_api_access', key: 'api_access', name: 'API Access', category: 'developer', minPlanTier: 'Enterprise', isCore: false },
 ] as const;
 
 export const SUPERADMIN_FEATURE_PORTAL_SCOPES = ['ADMIN', 'MANAGER', 'BOTH'] as const;
@@ -56,6 +56,7 @@ export const SUPERADMIN_FEATURE_PORTAL_SCOPES = ['ADMIN', 'MANAGER', 'BOTH'] as 
 export function buildCanonicalModuleDefault(moduleId: string) {
   const entry = CANONICAL_LIBRARY_MODULE_CATALOG.find((m) => m.moduleId === moduleId);
   if (entry) {
+    const defaults = planDefaultsForTier(entry.minPlanTier);
     return {
       moduleId: entry.moduleId,
       key: entry.key,
@@ -65,12 +66,12 @@ export function buildCanonicalModuleDefault(moduleId: string) {
       minPlanTier: entry.minPlanTier,
       portalScope: 'BOTH' as const,
       parentModuleId: null,
-      isCore: false,
+      isCore: entry.isCore,
       apiEndpoints: [] as readonly string[],
       platformDefault: true,
-      starterPlanAllowed: true,
-      professionalPlanAllowed: true,
-      enterprisePlanAllowed: true,
+      starterPlanAllowed: defaults.starterPlanAllowed,
+      professionalPlanAllowed: defaults.professionalPlanAllowed,
+      enterprisePlanAllowed: defaults.enterprisePlanAllowed,
       updatedAt: new Date().toISOString(),
     } as const;
   }

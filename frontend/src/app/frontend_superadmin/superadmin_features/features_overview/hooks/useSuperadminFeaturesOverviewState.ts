@@ -116,12 +116,14 @@ export function useSuperadminFeaturesOverviewState() {
   return {
     platformStates, overrides: overridesHook.overrides, portalTab, setPortalTab,
     bundleCount: ALL_16_LIBRARY_MODULES.length, adminCount: ADMIN_PORTAL_MODULES.length, managerCount: MANAGER_PORTAL_MODULES.length,
+    totalCatalogCount: ALL_CATALOG_MODULES.length,
     selectedTenantId, selectedBranchId, selectedTenant, selectedBranch,
     categoryFilter, searchQuery, notification, isOverrideModalOpen, targetModule, computedModules, filteredModules,
     tenantsList, isRefreshing, loadError, refreshAll,
     setSelectedTenantId: useCallback((tId: string) => { setSelectedTenantId(tId); setSelectedBranchId('all'); }, []),
     setSelectedBranchId, setCategoryFilter, setSearchQuery, togglePlatformDefault, togglePlanEntitlement,
     toggleLibraryModule: overridesHook.toggleLibraryModule, resetModuleOverride: overridesHook.resetModuleOverride,
+    clearOverridesByIds: overridesHook.clearOverridesByIds,
     enableAllForCurrentScope: overridesHook.enableAllForCurrentScope, disableAllForCurrentScope: overridesHook.disableAllForCurrentScope,
     resetAllForCurrentScope: overridesHook.resetAllForCurrentScope,
     saveOverride: useCallback(async (ovr: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => {

@@ -16,6 +16,8 @@ export interface ModuleDefinition {
   portalScope?: FeaturePortalScope;
   parentModuleId?: string | null;
   isCore?: boolean;
+  hasCoreChildren?: boolean;
+  unwired?: boolean;
   apiEndpoints: string[];
 }
 

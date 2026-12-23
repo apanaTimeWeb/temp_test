@@ -10,6 +10,9 @@ import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_fea
 interface HeaderKpisProps {
   platformStates: PlatformModuleState[];
   overrides: TenantModuleOverride[];
+  totalCatalogCount?: number;
+  activeTabCount?: number;
+  scopedOverridesCount?: number;
   onRefresh?: () => void;
   isRefreshing?: boolean;
 }
@@ -17,14 +20,18 @@ interface HeaderKpisProps {
 export default function SuperadminFeaturesOverviewHeaderKpis({
   platformStates,
   overrides,
+  totalCatalogCount,
+  activeTabCount,
+  scopedOverridesCount,
   onRefresh,
   isRefreshing = false,
 }: HeaderKpisProps) {
   const t = useTranslations('SUPERADMIN_FEATURES_OVERVIEW_COPY');
-  const totalModules = platformStates.length > 0 ? platformStates.length : ALL_16_LIBRARY_MODULES.length;
+  const shownCount = activeTabCount ?? (platformStates.length > 0 ? platformStates.length : ALL_16_LIBRARY_MODULES.length);
+  const totalModules = totalCatalogCount ?? shownCount;
   const globallyActiveCount = platformStates.filter((s) => s.platformDefault).length;
-  const globallyDisabledCount = Math.max(0, totalModules - globallyActiveCount);
-  const activeOverridesCount = overrides.length;
+  const globallyDisabledCount = Math.max(0, platformStates.length - globallyActiveCount);
+  const activeOverridesCount = scopedOverridesCount ?? overrides.length;
 
   return (
     <div className="space-y-4">
@@ -74,7 +81,9 @@ export default function SuperadminFeaturesOverviewHeaderKpis({
             </span>
           </div>
           <div className="text-2xl font-black text-text-primary tracking-tight tabular-nums">{totalModules}</div>
-          <div className="text-xs text-text-secondary">{t('kpi_total_sub')}</div>
+          <div className="text-xs text-text-secondary">
+            {totalCatalogCount ? t('kpi_total_sub_scoped', { count: shownCount }) : t('kpi_total_sub')}
+          </div>
         </div>
 
         {/* Globally Enabled */}
@@ -110,7 +119,11 @@ export default function SuperadminFeaturesOverviewHeaderKpis({
             </span>
           </div>
           <div className="text-2xl font-black text-warning-text tracking-tight tabular-nums">{activeOverridesCount}</div>
-          <div className="text-xs text-text-secondary">{t('kpi_overrides_sub')}</div>
+          <div className="text-xs text-text-secondary">
+            {scopedOverridesCount !== undefined && scopedOverridesCount !== overrides.length
+              ? t('kpi_overrides_sub_global', { total: overrides.length })
+              : t('kpi_overrides_sub')}
+          </div>
         </div>
       </div>
     </div>

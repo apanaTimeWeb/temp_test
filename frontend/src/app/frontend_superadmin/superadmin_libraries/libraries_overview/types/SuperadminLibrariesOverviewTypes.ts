@@ -58,9 +58,7 @@ export interface SuperadminLibrariesLibrary {
   revenue: number;
   joinedAt: string;
   nextRenewal: string;
-  adminPanelEnabled?: boolean;
   branchList?: SuperadminBranchRecord[];
-  managerModules?: Record<string, boolean>;
 }
 
 /**

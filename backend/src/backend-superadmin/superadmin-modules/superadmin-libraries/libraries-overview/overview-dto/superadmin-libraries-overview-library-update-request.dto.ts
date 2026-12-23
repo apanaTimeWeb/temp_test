@@ -16,23 +16,6 @@ const hasControlChars = (v: string): boolean => /[\x00-\x1f\x7f]/.test(v);
 
 const settings = z
   .object({
-    adminPanelEnabled: z.boolean().optional(),
-    managerModules: z
-      .object({
-        attendance: z.boolean().optional(),
-        qr_scanner: z.boolean().optional(),
-        seats_matrix: z.boolean().optional(),
-        lockers: z.boolean().optional(),
-        fee_collection: z.boolean().optional(),
-        renewals: z.boolean().optional(),
-        daily_settlement: z.boolean().optional(),
-        expenses: z.boolean().optional(),
-        whatsapp: z.boolean().optional(),
-        id_card: z.boolean().optional(),
-        complaints: z.boolean().optional(),
-      })
-      .strict()
-      .optional(),
     name: z.string().trim().min(1).max(120).refine((v) => !hasControlChars(v)).optional(),
     city: z.string().trim().min(1).max(120).refine((v) => !hasControlChars(v)).optional(),
     ownerName: z.preprocess(emptyToNull, z.string().trim().max(120).refine((v) => !hasControlChars(v)).nullable().optional()),

@@ -16,7 +16,7 @@ export function mapLibrariesOverviewToRagMarkdown(libraries: readonly LibraryOve
     lines.push(
       `## ${lib.name} (${lib.code}) — ${lib.status}`,
       `- City: ${lib.city} | Plan: ${lib.plan}`,
-      `- Scale: Branches=${lib.branches}, Students=${lib.students}, AdminPanel=${String(lib.adminPanelEnabled)}`,
+      `- Scale: Branches=${lib.branches}, Students=${lib.students}`,
       '',
     );
   }

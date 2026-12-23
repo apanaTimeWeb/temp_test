@@ -189,6 +189,8 @@ import { SuperadminPlansPromotionsAddPlanTargeting1796600000073 } from '@/backen
 import { SuperadminPlansPromotionsEnableAppendOnlyRedemptions1796600000074 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796600000074-SuperadminPlansPromotions-EnableAppendOnlyRedemptions.js';
 import { SuperadminSubscriptionsOverviewSyncWhatsappDispatchPermission1796600000075 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000075-SuperadminSubscriptionsOverview-SyncWhatsappDispatchPermission.js';
 import { SuperadminBillingInvoicesCreateCreditNoteRecordsAndSyncPermissions1796600000076 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796600000076-SuperadminBillingInvoices-CreateCreditNoteRecordsAndSyncPermissions.js';
+import { SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796600000077-SuperadminFeaturesOverview-AlignBundlePlanDefaults.js';
+import { CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078 } from '@/core/tenant-registry/migrations/master/1796600000078-CoreTenantRegistry-DropLegacyLibraryModuleFlags.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -379,4 +381,6 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminPlansPromotionsEnableAppendOnlyRedemptions1796600000074,
   SuperadminSubscriptionsOverviewSyncWhatsappDispatchPermission1796600000075,
   SuperadminBillingInvoicesCreateCreditNoteRecordsAndSyncPermissions1796600000076,
+  SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077,
+  CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078,
 ] as const;

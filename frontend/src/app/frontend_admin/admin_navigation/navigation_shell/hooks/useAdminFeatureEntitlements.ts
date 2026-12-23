@@ -40,7 +40,7 @@ export function useAdminFeatureEntitlements(): AdminFeatureEntitlementState {
       }
       return res.data;
     },
-    staleTime: 60_000,
+    staleTime: 15_000,
     refetchOnWindowFocus: true,
     retry: false,
   });
