@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for superadmin active sessions (Option B: schema via TypeORM migration).
-// FLOW: SuperadminSecurityActiveSessionsService -> SuperadminSecurityActiveSessionsReadRepository -> PostgreSQL (superadmin_security_active_sessions_records, audit_logs, outbox_events)
+// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for superadmin active sessions reading/revoking authoritative public.user_sessions.
+// FLOW: SuperadminSecurityActiveSessionsService -> SuperadminSecurityActiveSessionsReadRepository -> PostgreSQL (user_sessions, audit_logs, outbox_events)
 
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -12,8 +12,11 @@ import { SUPERADMIN_SECURITY_ACTIVE_SESSIONS_CONSTANTS } from '@/backend-superad
 import { SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-constants/superadmin-security-active-sessions-events.constants.js';
 import { SuperadminSecurityActiveSessionsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-exceptions/superadmin-security-active-sessions-exceptions.js';
 import {
+  ACTIVE_SESSION_FROM_SQL,
+  ACTIVE_SESSION_PREDICATE_SQL,
   ACTIVE_SESSION_SELECT_COLUMNS,
   SUPERADMIN_SCOPE_SQL,
+  UUID_REGEX,
   appendSessionAuditAndOutbox,
   buildActiveSessionWhere,
   mapActiveSessionPgError,
@@ -46,7 +49,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     );
   }
 
-  /** Lists active sessions with scope counts and deterministic pagination. */
+  /** Lists live unexpired user sessions with scope counts and deterministic pagination. */
   async findPageAsync(query: ActiveSessionPageQuery): Promise<{
     items: ActiveSessionRecord[];
     meta: ActiveSessionPaginationMeta;
@@ -59,10 +62,14 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     try {
       const [countsRows, totalRows] = await Promise.all([
         ds.query(
-          `SELECT COUNT(*)::int AS all_count, COUNT(*) FILTER (WHERE ${SUPERADMIN_SCOPE_SQL})::int AS superadmin_count, COUNT(*) FILTER (WHERE NOT ${SUPERADMIN_SCOPE_SQL})::int AS library_admin_count FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND UPPER(status) <> 'REVOKED'`,
+          `SELECT COUNT(*)::int AS all_count,
+                  COUNT(*) FILTER (WHERE ${SUPERADMIN_SCOPE_SQL})::int AS superadmin_count,
+                  COUNT(*) FILTER (WHERE NOT ${SUPERADMIN_SCOPE_SQL})::int AS library_admin_count
+           FROM ${ACTIVE_SESSION_FROM_SQL}
+           WHERE ${ACTIVE_SESSION_PREDICATE_SQL}`,
         ) as Promise<Array<{ all_count: number; superadmin_count: number; library_admin_count: number }>>,
         ds.query(
-          `SELECT COUNT(*)::int AS total FROM public.superadmin_security_active_sessions_records WHERE ${whereSql}`,
+          `SELECT COUNT(*)::int AS total FROM ${ACTIVE_SESSION_FROM_SQL} WHERE ${whereSql}`,
           params,
         ) as Promise<Array<{ total: number }>>,
       ]);
@@ -71,7 +78,11 @@ export class SuperadminSecurityActiveSessionsReadRepository {
       const totalPages = Math.max(1, Math.ceil(total / query.limit));
       const dataParams = [...params, query.limit, offset];
       const rows = (await ds.query(
-        `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS} FROM public.superadmin_security_active_sessions_records WHERE ${whereSql} ORDER BY updated_at DESC, session_id ASC LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
+        `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS}
+         FROM ${ACTIVE_SESSION_FROM_SQL}
+         WHERE ${whereSql}
+         ORDER BY us.last_seen_at DESC, us.id ASC
+         LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
         dataParams,
       )) as ActiveSessionRow[];
 
@@ -94,13 +105,17 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     return (await this.findPageAsync({ page: 1, limit: 100, scope: 'all' })).items;
   }
 
-  /** Finds a single non-deleted session by ID. */
+  /** Finds a single non-deleted user session by UUID. */
   async findByIdAsync(sessionId: string): Promise<ActiveSessionRecord | undefined> {
     const ds = this.assertReadableSource();
+    if (!UUID_REGEX.test(sessionId.trim())) return undefined;
     try {
       const rows = (await ds.query(
-        `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS} FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 LIMIT 1`,
-        [sessionId],
+        `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS}
+         FROM ${ACTIVE_SESSION_FROM_SQL}
+         WHERE us.deleted_at IS NULL AND us.id = $1::uuid
+         LIMIT 1`,
+        [sessionId.trim()],
       )) as ActiveSessionRow[];
       return rows[0] ? mapActiveSessionRow(rows[0]) : undefined;
     } catch (err) {
@@ -108,41 +123,65 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     }
   }
 
-  /** Revokes one session atomically with audit/outbox; invalidates cache AFTER commit. */
+  /** Revokes one authoritative user session atomically with audit/outbox; invalidates cache AFTER commit. */
   async revokeSessionAsync(sessionId: string, auditMeta: ActiveSessionAuditMeta): Promise<ActiveSessionRecord | null> {
     const ds = this.assertReadableSource();
+    const cleanId = sessionId.trim();
+    if (!UUID_REGEX.test(cleanId)) return null;
     let revokedRecord: ActiveSessionRecord | null = null;
     try {
       revokedRecord = await ds.transaction(async (tx) => {
         const rows = (await tx.query(
-          `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS} FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 FOR UPDATE`,
-          [sessionId],
+          `SELECT id::text AS session_id, user_id::text AS actor_id,
+                  COALESCE(NULLIF(BTRIM(ip_address::text), ''), 'Unknown') AS ip_address,
+                  COALESCE(NULLIF(BTRIM(CONCAT_WS(' / ', NULLIF(device, ''), NULLIF(browser, ''))), ''), 'Unknown') AS user_agent,
+                  UPPER(COALESCE(status, 'ACTIVE')) AS status,
+                  COALESCE(started_at, created_at) AS created_at,
+                  location, NULL::text AS role, NULL::text AS user_label
+           FROM public.user_sessions
+           WHERE deleted_at IS NULL AND id = $1::uuid
+           FOR UPDATE`,
+          [cleanId],
         )) as ActiveSessionRow[];
         if (rows.length === 0) return null;
 
         const nextRecord: ActiveSessionRecord = { ...mapActiveSessionRow(rows[0]), status: 'REVOKED' };
         await tx.query(
-          `UPDATE public.superadmin_security_active_sessions_records SET status = $2, updated_at = NOW() WHERE session_id = $1 AND deleted_at IS NULL`,
-          [sessionId, 'REVOKED'],
+          `UPDATE public.user_sessions
+           SET status = 'REVOKED',
+               revoked_at = COALESCE(revoked_at, clock_timestamp()),
+               revision = revision + 1,
+               updated_at = NOW()
+           WHERE id = $1::uuid AND deleted_at IS NULL`,
+          [cleanId],
         );
-        await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSION_REVOKED, sessionId, auditMeta, { sessionId, status: 'REVOKED' });
+        await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSION_REVOKED, cleanId, auditMeta, { sessionId: cleanId, status: 'REVOKED', userId: nextRecord.actorId });
         return nextRecord;
       });
     } catch (err) {
       throw mapActiveSessionPgError(err, ERR.PERSIST_FAILED, 'Failed to revoke active session record in PostgreSQL.');
     }
-    if (revokedRecord) await this.authContext?.invalidateSession(revokedRecord.actorId, sessionId);
+    if (revokedRecord) await this.authContext?.invalidateSession(revokedRecord.actorId, cleanId);
     return revokedRecord;
   }
 
-  /** Revokes all active sessions atomically with audit/outbox; invalidates cache AFTER commit. */
+  /** Revokes all active unexpired user sessions atomically with audit/outbox; invalidates cache AFTER commit. */
   async revokeAllAsync(auditMeta: ActiveSessionAuditMeta): Promise<{ revokedCount: number }> {
     const ds = this.assertReadableSource();
     let result: { revokedCount: number };
     try {
       result = await ds.transaction(async (tx) => {
         const raw = await tx.query(
-          `UPDATE public.superadmin_security_active_sessions_records SET status = 'REVOKED', updated_at = NOW() WHERE deleted_at IS NULL AND UPPER(status) <> 'REVOKED' RETURNING session_id`,
+          `UPDATE public.user_sessions
+           SET status = 'REVOKED',
+               revoked_at = clock_timestamp(),
+               revision = revision + 1,
+               updated_at = NOW()
+           WHERE deleted_at IS NULL
+             AND UPPER(COALESCE(status, '')) = 'ACTIVE'
+             AND revoked_at IS NULL
+             AND (expires_at IS NULL OR expires_at > NOW())
+           RETURNING id::text AS session_id`,
         );
         const updated = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ session_id: string }>;
         await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSIONS_REVOKED_ALL, auditMeta.actorId || 'all-sessions', auditMeta, { revokedCount: updated.length });

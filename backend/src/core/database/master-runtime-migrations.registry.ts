@@ -183,6 +183,7 @@ import { AdminCoreSyncEnumAndPartialIndexes1796600000041 } from '@/backend-admin
 import { AdminCoreEnsureCanonicalEnumTypes1796600000068 } from '@/backend-admin/admin-core/admin-migrations/1796600000068-AdminCore-EnsureCanonicalEnumTypes.js';
 import { SuperadminBranchesOverviewUniqueActiveCodeIndex1796600000069 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000069-SuperadminBranchesOverview-UniqueActiveCodeIndex.js';
 import { SuperadminPlansPricingCatalogAddSeatAndLockerLimits1796600000070 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796600000070-SuperadminPlansPricingCatalog-AddSeatAndLockerLimits.js';
+import { SuperadminSupportTicketsBackfillUnlinkedTenantTickets1796600000071 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796600000071-SuperadminSupportTickets-BackfillUnlinkedTenantTickets.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -367,4 +368,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminCoreEnsureCanonicalEnumTypes1796600000068,
   SuperadminBranchesOverviewUniqueActiveCodeIndex1796600000069,
   SuperadminPlansPricingCatalogAddSeatAndLockerLimits1796600000070,
+  SuperadminSupportTicketsBackfillUnlinkedTenantTickets1796600000071,
 ] as const;

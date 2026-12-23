@@ -88,11 +88,23 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
     {
       headerName: t('COPY.STUDENTS'),
       field: 'students',
-      flex: 0.9,
-      minWidth: 100,
-      cellRenderer: (p: ICellRendererParams<Library>) => (
-        <span className="font-bold text-text-primary text-xs sm:text-sm">{p.data?.students?.toLocaleString() ?? 0} seats</span>
-      ),
+      flex: 1.0,
+      minWidth: 120,
+      cellRenderer: (p: ICellRendererParams<Library>) => {
+        const studentCount = p.data?.students ?? 0;
+        const configuredSeats = p.data?.configuredSeats ?? 0;
+        const totalCap = p.data?.totalCapacity ?? 0;
+        return (
+          <div className="leading-tight">
+            <span className="font-bold text-text-primary text-xs sm:text-sm block">
+              {studentCount.toLocaleString()} {studentCount === 1 ? 'student' : 'students'}
+            </span>
+            <span className="text-xs text-text-secondary block mt-0.5">
+              {configuredSeats.toLocaleString()} seats / {totalCap.toLocaleString()} cap
+            </span>
+          </div>
+        );
+      },
     },
     {
       headerName: t('COPY.PLAN'),

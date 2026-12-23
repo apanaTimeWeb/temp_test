@@ -3,7 +3,10 @@
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 import { superadminDashboardOverviewLivePayloadSchema } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/schemas/SuperadminDashboardOverviewSchemas';
-import type { SuperadminDashboardOverviewLivePayload } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
+import type {
+  SuperadminDashboardFilterState,
+  SuperadminDashboardOverviewLivePayload,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
 
 export const SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -30,9 +33,23 @@ function unwrapDashboardPayload(raw: unknown): Record<string, unknown> | null {
 }
 
 export async function fetchSuperadminDashboardOverview(
-  timeRange?: string,
+  filters?: Partial<SuperadminDashboardFilterState> | string,
 ): Promise<ApiResponse<SuperadminDashboardOverviewLivePayload>> {
-  const query = timeRange ? `?timeRange=${encodeURIComponent(timeRange)}` : '';
+  const qs = new URLSearchParams();
+  if (typeof filters === 'string') {
+    if (filters) qs.set('timeRange', filters);
+  } else if (filters) {
+    if (filters.timeRange) qs.set('timeRange', filters.timeRange);
+    if (filters.timeRange === 'custom') {
+      if (filters.startDate) qs.set('startDate', filters.startDate);
+      if (filters.endDate) qs.set('endDate', filters.endDate);
+    }
+    if (filters.account && filters.account !== 'all') qs.set('libraryId', filters.account);
+    if (filters.branch && filters.branch !== 'all') qs.set('branchId', filters.branch);
+    if (filters.plan && filters.plan !== 'all') qs.set('planId', filters.plan);
+    if (filters.status && filters.status !== 'all') qs.set('status', filters.status);
+  }
+  const query = qs.toString() ? `?${qs.toString()}` : '';
   const res = await apiFetch<unknown>(`${SUPERADMIN_DASHBOARD_OVERVIEW_API.GET}${query}`, { method: 'GET' });
   const candidate = unwrapDashboardPayload(res);
   if (candidate) {

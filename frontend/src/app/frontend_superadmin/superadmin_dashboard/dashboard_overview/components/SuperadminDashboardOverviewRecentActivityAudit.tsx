@@ -65,12 +65,12 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
-                  <span>Latest Admin Logins</span>
+                  <span>Latest Platform Logins</span>
                   <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-info-bg text-info-text border border-border">
                     Live Stream
                   </span>
                 </h3>
-                <p className="text-xs text-text-secondary">Authenticated sessions across tenant libraries</p>
+                <p className="text-xs text-text-secondary">Recent authentication attempts across all roles (incl. blocked)</p>
               </div>
             </div>
 
@@ -97,6 +97,21 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-text-primary">{item.adminName}</span>
+                    {item.role ? (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-md text-xs font-bold border border-border ${
+                          item.role === 'SUPERADMIN'
+                            ? 'bg-purple-bg text-purple-text'
+                            : item.role === 'ADMIN'
+                              ? 'bg-primary-subtle text-primary-text'
+                              : item.role === 'MANAGER'
+                                ? 'bg-info-bg text-info-text'
+                                : 'bg-input text-text-secondary'
+                        }`}
+                      >
+                        {item.role}
+                      </span>
+                    ) : null}
                     <span className="text-xs text-text-secondary">({item.libraryName})</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-text-secondary flex-wrap">
@@ -203,9 +218,9 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-          <span>Cryptographic hash verified on all records</span>
+          <span>Non-session governance &amp; config events from PostgreSQL</span>
           <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.AUDIT_LOGS} className="text-primary-text hover:underline">
-            Export Audit Trail ➔
+            Export Audit Trail →
           </Link>
         </div>
       </div>

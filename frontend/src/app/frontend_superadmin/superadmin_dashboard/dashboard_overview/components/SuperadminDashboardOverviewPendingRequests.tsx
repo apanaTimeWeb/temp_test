@@ -149,7 +149,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
                       {req.libraryName}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-success-bg text-success-text border border-border">
-                      {req.priceDelta}
+                      {req.priceDelta || 'Quote pending'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-text-secondary flex-wrap">
@@ -165,11 +165,11 @@ export default function SuperadminDashboardOverviewPendingRequests({
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   <Link
-                    href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.PLANS}
+                    href={req.href || SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.QUOTA_REQUESTS}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-all cursor-pointer"
                   >
-                    <ShieldCheck size={12} />
-                    <span>Approve Upgrade</span>
+                    <ShieldCheck size={12} aria-hidden="true" />
+                    <span>Review Request</span>
                   </Link>
                 </div>
               </div>

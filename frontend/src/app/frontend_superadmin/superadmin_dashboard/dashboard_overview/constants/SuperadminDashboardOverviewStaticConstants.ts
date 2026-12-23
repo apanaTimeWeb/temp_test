@@ -68,20 +68,22 @@ export const SUPERADMIN_DASHBOARD_DEFAULT_INFRA_HEALTH: SuperadminDashboardInfra
   activeUsers: 0,
   apiLatency: '—',
   lastBackup: '—',
-  serverStatus: 'healthy',
-  apiErrorRate: '0%',
-  databaseStatus: 'healthy',
+  serverStatus: 'degraded',
+  apiErrorRate: '—',
+  databaseStatus: 'degraded',
   dbConnections: '—',
   dbReadLatency: '—',
   dbWriteLatency: '—',
   backupSize: '—',
-  backupStatus: 'success',
+  backupStatus: 'none',
   failedJobsCount: 0,
 };
 
 /** Default filter state for Superadmin Dashboard Overview. */
 export const SUPERADMIN_DASHBOARD_INITIAL_FILTERS: SuperadminDashboardFilterState = {
-  timeRange: '30d',
+  timeRange: 'all',
+  startDate: '',
+  endDate: '',
   account: 'all',
   branch: 'all',
   plan: 'all',

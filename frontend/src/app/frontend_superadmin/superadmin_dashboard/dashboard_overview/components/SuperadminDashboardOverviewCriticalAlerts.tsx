@@ -150,7 +150,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
                 : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
             }`}
           >
-            Job Failures
+            Job Failures ({alerts.filter((a) => a.type === 'job_failure').length})
           </button>
         </div>
       </div>

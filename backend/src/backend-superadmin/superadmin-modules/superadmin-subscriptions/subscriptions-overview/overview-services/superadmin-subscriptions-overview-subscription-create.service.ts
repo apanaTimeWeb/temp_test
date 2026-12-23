@@ -81,13 +81,13 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         }
       }
 
-      const recurringAmountMinor = input.isTrial ? null : String(Math.round(mrr * 100));
+      const recurringAmountMinor = input.isTrial ? null : String(Math.round(mrr * 100 * (billingCycle === 'YEARLY' ? 12 : billingCycle === 'HALF_YEARLY' ? 6 : 1)));
       const currency = input.isTrial ? null : 'INR';
 
       const record: SuperadminSubscriptionViewRecord = Object.freeze({
         id,
-        libraryId: input.libraryId ?? randomUUID(),
-        planId: input.planId ?? randomUUID(),
+        libraryId: input.libraryId ?? '',
+        planId: input.planId ?? '',
         libraryName: input.tenant,
         planName: input.plan,
         status,
@@ -152,7 +152,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         );
       }
 
-      if (this.entitlements) {
+      if (this.entitlements && record.libraryId) {
         await this.entitlements.invalidateTenant(record.libraryId);
       }
 

@@ -76,11 +76,18 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1 text-info-text font-medium">
-                  <Users size={12} />
-                  {branch.seats} Seats
+                  <Users size={12} aria-hidden="true" />
+                  {(branch.configuredSeats ?? 0) > 0
+                    ? `${branch.configuredSeats} / ${branch.seats} seats`
+                    : `${branch.seats} cap`}
                 </span>
                 <span>•</span>
-                <span>Manager: <strong className="text-text-primary">{branch.manager}</strong></span>
+                <span>
+                  Manager: <strong className="text-text-primary">{branch.manager}</strong>
+                  {branch.managerScope === 'library' && branch.manager !== 'Unassigned' ? (
+                    <span className="ms-1 text-xs text-text-secondary">(library)</span>
+                  ) : null}
+                </span>
               </div>
             </div>
 

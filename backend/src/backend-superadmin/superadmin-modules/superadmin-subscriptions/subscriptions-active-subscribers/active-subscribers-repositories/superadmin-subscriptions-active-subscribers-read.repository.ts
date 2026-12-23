@@ -12,6 +12,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
 import { SuperadminActiveSubscribersInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-exceptions/superadmin-subscriptions-active-subscribers-exceptions.js';
 import {
+  SUBSCRIBER_FROM_SQL,
   SUBSCRIBER_SELECT_COLUMNS,
   buildSubscriberFilterClause,
   mapActiveSubscribersPgError,
@@ -45,9 +46,9 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     const ds = this.assertReadableSource();
     try {
       const dbRows = (await ds.query(
-        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
-         WHERE deleted_at IS NULL AND id = ANY($1::text[])
-         ORDER BY updated_at DESC, id DESC`,
+        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM ${SUBSCRIBER_FROM_SQL}
+         WHERE s.deleted_at IS NULL AND s.id::text = ANY($1::text[])
+         ORDER BY s.updated_at DESC, s.id DESC`,
         [ids],
       )) as SubscriptionOverviewSubscriberRow[];
       return dbRows.filter((row) => Boolean(row.id)).map((row) => mapRowToSubscriber(row));
@@ -60,10 +61,10 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     const ds = this.assertReadableSource();
     try {
       const dbRows = (await ds.query(
-        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
-         WHERE deleted_at IS NULL AND phone IS NOT NULL AND BTRIM(phone) <> ''
-           AND UPPER(COALESCE(status, 'ACTIVE')) = ANY($1::text[])
-         ORDER BY updated_at DESC, id DESC`,
+        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM ${SUBSCRIBER_FROM_SQL}
+         WHERE s.deleted_at IS NULL AND l.contact_phone IS NOT NULL AND BTRIM(l.contact_phone) <> ''
+           AND UPPER(COALESCE(s.status, 'ACTIVE')) = ANY($1::text[])
+         ORDER BY s.updated_at DESC, s.id DESC`,
         [SUPERADMIN_ACTIVE_SUBSCRIBERS_OVERDUE_DB_STATUSES],
       )) as SubscriptionOverviewSubscriberRow[];
       return dbRows.filter((row) => Boolean(row.id)).map((row) => mapRowToSubscriber(row));
@@ -95,17 +96,17 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     try {
       const [itemRows, countRows, summaryRows] = (await Promise.all([
         ds.query(
-          `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
-           WHERE ${whereSql} ORDER BY updated_at DESC, id DESC LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`,
+          `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM ${SUBSCRIBER_FROM_SQL}
+           WHERE ${whereSql} ORDER BY s.updated_at DESC, s.id DESC LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`,
           [...params, filters.limit, offset],
         ),
         ds.query(
-          `SELECT COUNT(*)::int AS total FROM public.superadmin_subscriptions_overview_records WHERE ${whereSql}`,
+          `SELECT COUNT(*)::int AS total FROM ${SUBSCRIBER_FROM_SQL} WHERE ${whereSql}`,
           params,
         ),
         ds.query(
-          `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
-           WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC`,
+          `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM ${SUBSCRIBER_FROM_SQL}
+           WHERE s.deleted_at IS NULL ORDER BY s.updated_at DESC, s.id DESC`,
         ),
       ])) as [SubscriptionOverviewSubscriberRow[], Array<{ total?: number | string }>, SubscriptionOverviewSubscriberRow[]];
 

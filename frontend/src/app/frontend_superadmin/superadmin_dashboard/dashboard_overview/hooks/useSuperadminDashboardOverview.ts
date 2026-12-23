@@ -1,6 +1,6 @@
-// RESPONSIBILITY: Fetch, filter, and expose session-scoped KPI and activity view models for Superadmin Dashboard Overview.
+// RESPONSIBILITY: Fetch, expose server-driven filters, and map session-scoped KPI view models for Superadmin Dashboard Overview.
 // DATA FLOW: API (fetchSuperadminDashboardOverview) -> TanStack Query -> useSuperadminDashboardOverview -> SuperadminDashboardOverviewMain.
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { getCurrentUser } from '@/lib/auth';
@@ -35,12 +35,38 @@ function readSessionScope(): DashboardOverviewQueryScope {
 export function useSuperadminDashboardOverview() {
   const locale = useLocale();
   const scope = useMemo(() => readSessionScope(), []);
-  const [filters, setFilters] = useState<SuperadminDashboardFilterState>(SUPERADMIN_DASHBOARD_INITIAL_FILTERS);
+  const [filters, setFiltersRaw] = useState<SuperadminDashboardFilterState>(SUPERADMIN_DASHBOARD_INITIAL_FILTERS);
+
+  const setFilters = useCallback((next: SuperadminDashboardFilterState) => {
+    setFiltersRaw((prev) => ({
+      ...next,
+      branch: next.account !== prev.account ? 'all' : next.branch,
+    }));
+  }, []);
+
+  const hasInvalidCustomRange =
+    filters.timeRange === 'custom' &&
+    Boolean(filters.startDate) &&
+    Boolean(filters.endDate) &&
+    filters.startDate > filters.endDate;
+
+  const isCustomIncomplete =
+    filters.timeRange === 'custom' && (!filters.startDate || !filters.endDate);
 
   const { data: overviewEnvelope, isFetching, isError, refetch } = useQuery({
-    queryKey: SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.scopedOverview(scope, filters.timeRange),
+    queryKey: SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.scopedOverview(scope, {
+      timeRange: filters.timeRange,
+      startDate: filters.timeRange === 'custom' ? filters.startDate : '',
+      endDate: filters.timeRange === 'custom' ? filters.endDate : '',
+      account: filters.account,
+      branch: filters.branch,
+      plan: filters.plan,
+      status: filters.status,
+    }),
+    enabled: !hasInvalidCustomRange && !isCustomIncomplete,
+    placeholderData: (prev) => prev,
     queryFn: async () => {
-      const res = await fetchSuperadminDashboardOverview(filters.timeRange);
+      const res = await fetchSuperadminDashboardOverview(filters);
       if (!res.success) {
         throw new Error('Failed to load dashboard telemetry');
       }
@@ -57,8 +83,8 @@ export function useSuperadminDashboardOverview() {
   );
 
   const activeKpis = useMemo(() => buildDashboardOverviewKpis(liveData, locale), [liveData, locale]);
-  const options = useMemo(() => buildDashboardFilterOptions(liveData), [liveData]);
-  const filtered = useMemo(() => filterDashboardOverviewData(liveData, filters), [liveData, filters]);
+  const options = useMemo(() => buildDashboardFilterOptions(liveData, filters.account), [liveData, filters.account]);
+  const collections = useMemo(() => filterDashboardOverviewData(liveData), [liveData]);
 
   return {
     filters,
@@ -66,11 +92,11 @@ export function useSuperadminDashboardOverview() {
     liveData,
     infraHealth: liveData.infraHealth ?? SUPERADMIN_DASHBOARD_DEFAULT_INFRA_HEALTH,
     activeKpis,
-    ...filtered,
+    ...collections,
     ...options,
     hasQueryError: isError,
     refreshing: isFetching,
     handleRefresh: () => { void refetch(); },
-    handleResetFilters: () => { setFilters(SUPERADMIN_DASHBOARD_INITIAL_FILTERS); },
+    handleResetFilters: () => { setFiltersRaw(SUPERADMIN_DASHBOARD_INITIAL_FILTERS); },
   };
 }

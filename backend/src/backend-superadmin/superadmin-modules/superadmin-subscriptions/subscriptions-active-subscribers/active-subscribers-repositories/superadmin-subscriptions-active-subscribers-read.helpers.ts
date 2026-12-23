@@ -21,8 +21,31 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export const SUBSCRIBER_SELECT_COLUMNS =
-  'id, library_name, plan_name, status, billing_cycle, mrr, renewal_date, email, phone, billing_contact';
+export const SUBSCRIBER_FROM_SQL = `
+  public.superadmin_saas_subscriptions s
+  LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
+  LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
+`.trim();
+export const SUBSCRIBER_SELECT_COLUMNS = `
+  s.id::text AS id,
+  l.name AS library_name,
+  p.name AS plan_name,
+  s.status,
+  s.billing_cycle,
+  ROUND(
+    CASE
+      WHEN UPPER(s.status) IN ('CANCELLED', 'EXPIRED') THEN 0
+      WHEN s.billing_cycle = 'YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 1200
+      WHEN s.billing_cycle = 'HALF_YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 600
+      ELSE COALESCE(s.recurring_amount_minor, 0)::numeric / 100
+    END,
+    2
+  ) AS mrr,
+  s.renewal_date::text AS renewal_date,
+  l.contact_email AS email,
+  l.contact_phone AS phone,
+  COALESCE(NULLIF(BTRIM(l.owner_name), ''), NULLIF(BTRIM(l.contact_email), '')) AS billing_contact
+`.trim();
 export const NON_PAID_DB_STATUSES: readonly string[] = [
   ...SUPERADMIN_ACTIVE_SUBSCRIBERS_DUE_SOON_DB_STATUSES,
   ...SUPERADMIN_ACTIVE_SUBSCRIBERS_OVERDUE_DB_STATUSES,
@@ -99,7 +122,7 @@ export function buildSubscriberFilterClause(filters: {
   plan?: string;
   cycle?: string;
 }): { whereSql: string; params: unknown[] } {
-  const conditions: string[] = ['deleted_at IS NULL'];
+  const conditions: string[] = ['s.deleted_at IS NULL'];
   const params: unknown[] = [];
   const search = filters.search?.trim() ?? '';
   const status = filters.status?.trim() ?? '';
@@ -109,29 +132,29 @@ export function buildSubscriberFilterClause(filters: {
   if (search) {
     params.push(`%${escapeLikePattern(search)}%`);
     conditions.push(
-      `CONCAT_WS(' ', id, COALESCE(library_name, ''), COALESCE(plan_name, ''), COALESCE(email, ''), COALESCE(billing_contact, ''), COALESCE(phone, '')) ILIKE $${params.length} ESCAPE '\\'`,
+      `CONCAT_WS(' ', s.id::text, COALESCE(l.name, ''), COALESCE(p.name, ''), COALESCE(l.contact_email, ''), COALESCE(l.owner_name, ''), COALESCE(l.contact_phone, '')) ILIKE $${params.length} ESCAPE '\\'`,
     );
   }
   if (status === 'Due Soon') {
     params.push(SUPERADMIN_ACTIVE_SUBSCRIBERS_DUE_SOON_DB_STATUSES);
-    conditions.push(`UPPER(COALESCE(status, 'ACTIVE')) = ANY($${params.length}::text[])`);
+    conditions.push(`UPPER(COALESCE(s.status, 'ACTIVE')) = ANY($${params.length}::text[])`);
   } else if (status === 'Overdue') {
     params.push(SUPERADMIN_ACTIVE_SUBSCRIBERS_OVERDUE_DB_STATUSES);
-    conditions.push(`UPPER(COALESCE(status, 'ACTIVE')) = ANY($${params.length}::text[])`);
+    conditions.push(`UPPER(COALESCE(s.status, 'ACTIVE')) = ANY($${params.length}::text[])`);
   } else if (status === 'Paid') {
     params.push(NON_PAID_DB_STATUSES);
-    conditions.push(`NOT (UPPER(COALESCE(status, 'ACTIVE')) = ANY($${params.length}::text[]))`);
+    conditions.push(`NOT (UPPER(COALESCE(s.status, 'ACTIVE')) = ANY($${params.length}::text[]))`);
   }
   if (plan && plan.toLowerCase() !== 'all') {
     params.push(plan.toLowerCase());
-    conditions.push(`LOWER(COALESCE(NULLIF(BTRIM(plan_name), ''), 'Starter')) = $${params.length}`);
+    conditions.push(`LOWER(COALESCE(NULLIF(BTRIM(p.name), ''), 'Starter')) = $${params.length}`);
   }
   if (cycle === 'Yearly') {
     params.push(SUPERADMIN_ACTIVE_SUBSCRIBERS_YEARLY_DB_CYCLES);
-    conditions.push(`UPPER(COALESCE(billing_cycle, 'Monthly')) = ANY($${params.length}::text[])`);
+    conditions.push(`UPPER(COALESCE(s.billing_cycle, 'Monthly')) = ANY($${params.length}::text[])`);
   } else if (cycle === 'Monthly') {
     params.push(SUPERADMIN_ACTIVE_SUBSCRIBERS_YEARLY_DB_CYCLES);
-    conditions.push(`NOT (UPPER(COALESCE(billing_cycle, 'Monthly')) = ANY($${params.length}::text[]))`);
+    conditions.push(`NOT (UPPER(COALESCE(s.billing_cycle, 'Monthly')) = ANY($${params.length}::text[]))`);
   }
 
   return { whereSql: conditions.join(' AND '), params };
