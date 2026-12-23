@@ -185,6 +185,8 @@ import { SuperadminBranchesOverviewUniqueActiveCodeIndex1796600000069 } from '@/
 import { SuperadminPlansPricingCatalogAddSeatAndLockerLimits1796600000070 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796600000070-SuperadminPlansPricingCatalog-AddSeatAndLockerLimits.js';
 import { SuperadminSupportTicketsBackfillUnlinkedTenantTickets1796600000071 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796600000071-SuperadminSupportTickets-BackfillUnlinkedTenantTickets.js';
 import { CoreIdentityAddUserAvatarColumns1796600000072 } from '@/core/identity/migrations/master/1796600000072-CoreIdentity-AddUserAvatarColumns.js';
+import { SuperadminPlansPromotionsAddPlanTargeting1796600000073 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796600000073-SuperadminPlansPromotions-AddPlanTargeting.js';
+import { SuperadminPlansPromotionsEnableAppendOnlyRedemptions1796600000074 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796600000074-SuperadminPlansPromotions-EnableAppendOnlyRedemptions.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -371,4 +373,6 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminPlansPricingCatalogAddSeatAndLockerLimits1796600000070,
   SuperadminSupportTicketsBackfillUnlinkedTenantTickets1796600000071,
   CoreIdentityAddUserAvatarColumns1796600000072,
+  SuperadminPlansPromotionsAddPlanTargeting1796600000073,
+  SuperadminPlansPromotionsEnableAppendOnlyRedemptions1796600000074,
 ] as const;

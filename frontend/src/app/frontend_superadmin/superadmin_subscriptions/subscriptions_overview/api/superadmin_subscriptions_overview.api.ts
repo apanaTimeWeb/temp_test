@@ -50,8 +50,9 @@ export async function fetchSubscriptionLibrariesCatalog(): Promise<ApiResponse<u
 export async function validateSubscriptionPromotion(
   code: string,
   amount?: number,
+  planId?: string,
 ): Promise<ApiResponse<SubscriptionOverviewPromotionQuoteDto>> {
-  const res = await apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.validatePromotion(code, amount), {
+  const res = await apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.validatePromotion(code, amount, planId), {
     method: 'GET',
   });
   if (!res.success) return res;

@@ -18,7 +18,6 @@ export default function SuperadminPlansPromotionsPageClient() {
   const promoDialogRef = useRef<HTMLDivElement>(null);
   const createPromoButtonRef = useRef<HTMLButtonElement>(null);
   const vm = useSuperadminPlansPromotions();
-
   const { showModal, requestClosePromo } = vm;
 
   useEffect(() => {
@@ -88,7 +87,7 @@ export default function SuperadminPlansPromotionsPageClient() {
                   {vm.tCopy('COPY.PROMO_ENGINE_ACTIVE')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-                  {vm.tCopy('COPY.PROMO_CAMPAIGNS_BADGE', { count: vm.meta.total })}
+                  {vm.tCopy('COPY.PROMO_CAMPAIGNS_BADGE', { count: vm.summary.totalPromotions })}
                 </span>
               </div>
               <p className="mt-1 text-xs sm:text-sm text-text-secondary">{vm.tCopy('COPY.PROMO_HERO_SUBTITLE')}</p>
@@ -119,7 +118,7 @@ export default function SuperadminPlansPromotionsPageClient() {
         </div>
       </div>
 
-      {/* Interactive KPI Cards */}
+      {/* Catalog-wide Interactive KPI Cards */}
       <SuperadminPlansPromotionsSectionBoundary
         sectionName="kpis"
         title={vm.tCopy('COPY.PROMO_SECTION_ERROR_TITLE')}
@@ -127,10 +126,11 @@ export default function SuperadminPlansPromotionsPageClient() {
         retryLabel={vm.tCopy('COPY.RETRY_MODULE_ROUTE')}
       >
         <SuperadminPlansPromotionsKpiGrid
-          activeCount={vm.activeCount}
-          totalUses={vm.totalUses}
-          totalMaxUses={vm.totalMaxUses}
-          expiredCount={vm.expiredCount}
+          activeCount={vm.summary.activeCount}
+          inactiveCount={vm.summary.inactiveCount}
+          totalUses={vm.summary.totalUses}
+          totalMaxUses={vm.summary.totalMaxUses}
+          expiredCount={vm.summary.expiredCount}
           activeStatusFilter={vm.statusFilter}
           onSelectStatus={vm.setStatusFilter}
         />
@@ -185,6 +185,7 @@ export default function SuperadminPlansPromotionsPageClient() {
         <SuperadminPlansPromotionsCampaignList
           promos={vm.promos}
           rawPromoById={vm.rawPromoById}
+          planNameById={vm.planNameById}
           meta={vm.meta}
           page={vm.page}
           setPage={vm.setPage}
@@ -194,9 +195,10 @@ export default function SuperadminPlansPromotionsPageClient() {
           setStatusFilter={vm.setStatusFilter}
           hasActiveFilters={vm.hasActiveFilters}
           onResetFilters={vm.resetFilters}
-          isUpdating={vm.updatePromoMutation.isPending}
+          isUpdating={vm.updatePromoMutation.isPending || vm.deletePromoMutation.isPending}
           onOpenEdit={vm.openEditModal}
           onToggleActive={(dto) => void vm.handleTogglePromoActive(dto)}
+          onDelete={(dto) => void vm.handleDeletePromo(dto)}
           locale={vm.locale}
           tCopy={vm.tCopy}
         />
@@ -206,11 +208,16 @@ export default function SuperadminPlansPromotionsPageClient() {
         showModal={vm.showModal}
         isEditing={Boolean(vm.editingPromo)}
         isSaving={vm.createPromoMutation.isPending || vm.updatePromoMutation.isPending}
+        planOptions={vm.planOptions}
+        isPlanOptionsLoading={vm.isPlanOptionsLoading}
         promoDialogRef={promoDialogRef}
         requestClosePromo={() => void vm.requestClosePromo()}
         handleSubmit={vm.handleSubmit}
         handleSavePromo={vm.handleSavePromo}
         register={vm.register}
+        watch={vm.watch}
+        setValue={vm.setValue}
+        setFocus={vm.setFocus}
         errors={vm.errors}
         translateValidationMessage={translateValidationMessage}
         tCopy={vm.tCopy}

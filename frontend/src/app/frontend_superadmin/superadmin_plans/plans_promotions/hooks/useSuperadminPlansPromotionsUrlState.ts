@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Sync promotions search, active status filter, and pagination with URL query parameters (300ms debounce).
+// RESPONSIBILITY: Sync promotions search, status filter (ALL/Active/Inactive/Expired), and pagination with URL query parameters (300ms debounce).
 // FLOW: URLSearchParams -> useSuperadminPlansPromotionsUrlState -> queryFilters + router.replace.
 'use client';
 
@@ -9,12 +9,16 @@ import {
   useSuperadminPlansPromotionsDebounce,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsDebounce';
 
-export type PromotionsStatusFilter = 'ALL' | 'Active' | 'Expired';
+export type PromotionsStatusFilter = 'ALL' | 'Active' | 'Inactive' | 'Expired';
 const DEFAULT_PAGE_LIMIT = 12;
 
-function parseStatusParam(raw: string | null): PromotionsStatusFilter {
-  if (raw === 'true') return 'Active';
-  if (raw === 'false') return 'Expired';
+function parseStatusParam(statusRaw: string | null, legacyActiveRaw: string | null): PromotionsStatusFilter {
+  const upper = statusRaw?.trim().toUpperCase();
+  if (upper === 'ACTIVE') return 'Active';
+  if (upper === 'INACTIVE') return 'Inactive';
+  if (upper === 'EXPIRED') return 'Expired';
+  if (legacyActiveRaw === 'true') return 'Active';
+  if (legacyActiveRaw === 'false') return 'Inactive';
   return 'ALL';
 }
 
@@ -30,7 +34,9 @@ export function useSuperadminPlansPromotionsUrlState() {
   const searchParams = useSearchParams();
 
   const [searchQuery, setSearchQueryState] = useState<string>(() => searchParams.get('search') ?? '');
-  const [statusFilter, setStatusFilterState] = useState<PromotionsStatusFilter>(() => parseStatusParam(searchParams.get('active')));
+  const [statusFilter, setStatusFilterState] = useState<PromotionsStatusFilter>(() =>
+    parseStatusParam(searchParams.get('status'), searchParams.get('active')),
+  );
   const [page, setPage] = useState<number>(() => parsePageParam(searchParams.get('page')));
   const debouncedSearch = useSuperadminPlansPromotionsDebounce(
     searchQuery.trim(),
@@ -40,8 +46,7 @@ export function useSuperadminPlansPromotionsUrlState() {
   useEffect(() => {
     const params = new URLSearchParams();
     if (debouncedSearch) params.set('search', debouncedSearch);
-    if (statusFilter === 'Active') params.set('active', 'true');
-    if (statusFilter === 'Expired') params.set('active', 'false');
+    if (statusFilter !== 'ALL') params.set('status', statusFilter.toUpperCase());
     if (page > 1) params.set('page', String(page));
 
     const nextQuery = params.toString();
@@ -72,7 +77,7 @@ export function useSuperadminPlansPromotionsUrlState() {
       page,
       limit: DEFAULT_PAGE_LIMIT,
       ...(debouncedSearch ? { search: debouncedSearch } : {}),
-      ...(statusFilter === 'Active' ? { active: true } : statusFilter === 'Expired' ? { active: false } : {}),
+      ...(statusFilter !== 'ALL' ? { status: statusFilter.toUpperCase() } : {}),
     }),
     [page, debouncedSearch, statusFilter],
   );

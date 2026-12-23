@@ -71,6 +71,10 @@ export interface LibraryPlanSelectionState {
   planId: string;
   billingCycle: LibraryCreateBillingCycle;
   isTrial: boolean;
+  couponCode?: string;
+  appliedPromoCode?: string;
+  appliedDiscountSummary?: string;
+  finalPriceMinor?: string;
 }
 
 export interface LibraryProvisioningResult {
@@ -85,5 +89,6 @@ export interface LibraryProvisioningResult {
   readonly adminEmail: string;
   readonly adminUsername?: string;
   readonly adminStatus: 'Active';
+  readonly appliedPromoCode?: string;
   readonly adminError?: string;
 }

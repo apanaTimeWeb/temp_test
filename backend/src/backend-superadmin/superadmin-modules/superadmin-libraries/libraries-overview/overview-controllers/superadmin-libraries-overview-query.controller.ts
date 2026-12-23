@@ -51,6 +51,26 @@ export class LibraryDirectoryQueryController {
     return result;
   }
 
+  @ApiOperation({ summary: 'GET libraries-overview (validate-promotion)' })
+  @ApiQuery({ name: 'code', required: true, type: String })
+  @ApiQuery({ name: 'planId', required: true, type: String })
+  @ApiQuery({ name: 'billingCycle', required: false, enum: ['MONTHLY', 'HALF_YEARLY', 'YEARLY'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Promo code validated for selected onboarding plan.' })
+  @Get('validate-promotion')
+  @Header('Cache-Control', 'no-store')
+  async validatePromotion(
+    @Req() request: DirectoryRequest,
+    @Res({ passthrough: true }) response: DirectoryResponse,
+    @Query('code') code?: string,
+    @Query('planId') planId?: string,
+    @Query('billingCycle') billingCycle?: string,
+  ) {
+    const id = newRequestId();
+    const result = await this.directory.validatePromotion(request.headers.authorization, request.socket.remoteAddress, id, code, planId, billingCycle);
+    response.setHeader('X-Request-Id', id);
+    return result;
+  }
+
   @ApiOperation({ summary: 'GET libraries-overview (plans)' })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Library plans retrieved successfully.' })

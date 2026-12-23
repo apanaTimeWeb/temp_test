@@ -24,6 +24,7 @@ export interface CreateLibraryInput {
   planId?: string;
   billingCycle?: LibraryCreateBillingCycle;
   isTrial?: boolean;
+  couponCode?: string;
   organization?: CreateLibraryOrganizationPayload;
 }
 
@@ -98,6 +99,9 @@ export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<str
   if (input.planId) payload.planId = input.planId;
   if (input.billingCycle) payload.billingCycle = input.billingCycle;
   if (typeof input.isTrial === 'boolean') payload.isTrial = input.isTrial;
+  if (typeof input.couponCode === 'string' && input.couponCode.trim().length > 0) {
+    payload.couponCode = input.couponCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+  }
   if (input.organization) {
     const o = input.organization;
     payload.organization = {

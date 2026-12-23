@@ -10,7 +10,7 @@ import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/fronten
 
 export type SubscriptionPromoStatus = 'idle' | 'applying' | 'applied' | 'invalid';
 
-export function useSuperadminSubscriptionsOverviewPromo(basePrice: number) {
+export function useSuperadminSubscriptionsOverviewPromo(basePrice: number, planId?: string) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const locale = useLocale();
   const [appliedPromo, setAppliedPromo] = useState<SubscriptionOverviewPromotionQuoteDto | null>(null);
@@ -33,7 +33,7 @@ export function useSuperadminSubscriptionsOverviewPromo(basePrice: number) {
       setPromoStatus('applying');
       setPromoMessage(null);
       try {
-        const res = await validateSubscriptionPromotion(normalized, basePrice);
+        const res = await validateSubscriptionPromotion(normalized, basePrice, planId);
         if (!res.success) {
           setAppliedPromo(null);
           setPromoStatus('invalid');
@@ -57,7 +57,7 @@ export function useSuperadminSubscriptionsOverviewPromo(basePrice: number) {
         setPromoMessage(t('COPY.ERROR_NETWORK'));
       }
     },
-    [basePrice, locale, resetPromo, t],
+    [basePrice, locale, planId, resetPromo, t],
   );
 
   const computedPromoDiscount = !appliedPromo || basePrice <= 0

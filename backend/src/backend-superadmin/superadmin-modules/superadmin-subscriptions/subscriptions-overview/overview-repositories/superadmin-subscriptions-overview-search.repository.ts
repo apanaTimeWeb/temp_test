@@ -8,9 +8,11 @@ import type { DataSource } from 'typeorm';
 
 import { SuperadminSubscriptionsOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import {
+  lockAndQuotePromotionInTx,
   queryLibrariesCatalogAsync,
   queryPlansCatalogAsync,
   queryValidatePromotionAsync,
+  recordPromotionRedemptionInTx,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-catalog.repository.js';
 import {
   HISTORY_SELECT_COLUMNS,
@@ -73,10 +75,37 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
     const ds = this.assertReadableSource();
     try {
       await ds.transaction(async (tx) => {
-        await persistCanonicalSubscription(tx, params.record, UUID_REGEX, params.expectedRevision);
+        let lockedPromo: SuperadminSubscriptionPromotionQuote | null = null;
+        let recordToPersist = params.record;
+        let historyReason = params.history.reason ?? null;
+        if (params.couponCode?.trim() && params.record.revision === 0 && params.record.status !== 'TRIAL') {
+          lockedPromo = await lockAndQuotePromotionInTx(
+            tx,
+            params.couponCode,
+            params.basePriceMajor ?? params.record.mrr,
+            params.record.planId || undefined,
+          );
+          const mult = params.record.billingCycle === 'YEARLY' ? 12 : params.record.billingCycle === 'HALF_YEARLY' ? 6 : 1;
+          recordToPersist = Object.freeze({
+            ...params.record,
+            mrr: lockedPromo.finalAmountRupees,
+            recurringAmountMinor: String(Math.round(lockedPromo.finalAmountRupees * 100 * mult)),
+            discountPercent: lockedPromo.effectiveDiscountPercent > 0 ? lockedPromo.effectiveDiscountPercent : null,
+          });
+          historyReason = `Coupon applied: ${lockedPromo.code} (-${lockedPromo.effectiveDiscountPercent}%)`;
+        }
+        await persistCanonicalSubscription(tx, recordToPersist, UUID_REGEX, params.expectedRevision);
+        if (lockedPromo) {
+          await recordPromotionRedemptionInTx(tx, {
+            promotionId: lockedPromo.promotionId,
+            libraryId: recordToPersist.libraryId,
+            subscriptionId: recordToPersist.id,
+            idempotencyKey: params.idempotencyKey,
+          });
+        }
         await tx.query(INSERT_HISTORY_SQL, [
           params.history.id, params.history.subscriptionId, params.history.occurredAt, params.history.actorId ?? '',
-          params.history.operation ?? '', params.history.previousStatus ?? null, params.history.nextStatus ?? '', params.history.reason ?? null, Number(params.history.revision ?? 0),
+          params.history.operation ?? '', params.history.previousStatus ?? null, params.history.nextStatus ?? '', historyReason, Number(params.history.revision ?? 0),
         ]);
         const auditableActorId = await resolveAuditableActorId(tx, params.actor.actorId);
         const meta = normalizeAuditMeta({ roleId: params.actor.roleId, requestId: params.actor.requestId, ipAddress: params.actor.ipAddress });
@@ -163,7 +192,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
     return queryLibrariesCatalogAsync(this.assertReadableSource());
   }
 
-  validatePromotionAsync(rawCode: string, basePriceMajor = 0): Promise<SuperadminSubscriptionPromotionQuote> {
-    return queryValidatePromotionAsync(this.assertReadableSource(), rawCode, basePriceMajor);
+  validatePromotionAsync(rawCode: string, basePriceMajor = 0, planId?: string): Promise<SuperadminSubscriptionPromotionQuote> {
+    return queryValidatePromotionAsync(this.assertReadableSource(), rawCode, basePriceMajor, planId);
   }
 }

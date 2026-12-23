@@ -16,6 +16,10 @@ const CAMPAIGN_LIST = resolve(
   process.cwd(),
   'src/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsCampaignList.tsx',
 );
+const CAMPAIGN_CARD = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsCampaignCard.tsx',
+);
 
 function assertPromotionCardShape(promo: SuperadminBillingPromoSample) {
   expect(typeof promo.id).toBe('string');
@@ -50,9 +54,11 @@ describe('plans_promotions deterministic scale fixture tiers', () => {
 
   it('keeps the stress tier compatible with the active promotion card list contract', () => {
     const listSource = readFileSync(CAMPAIGN_LIST, 'utf8');
+    const cardSource = readFileSync(CAMPAIGN_CARD, 'utf8');
     expect(listSource).toMatch(/promos\.map\(\s*\(?p\)?\s*=>/);
+    expect(listSource).toContain('SuperadminPlansPromotionsCampaignCard');
     for (const field of ['p.code', 'p.discountAmountMinor', 'p.discountCurrencyCode', 'p.expiry', 'p.uses', 'p.maxUses', 'p.status']) {
-      expect(listSource).toContain(field);
+      expect(cardSource).toContain(field);
     }
   });
 });

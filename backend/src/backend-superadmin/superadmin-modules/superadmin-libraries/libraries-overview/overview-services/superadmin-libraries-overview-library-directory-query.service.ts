@@ -34,6 +34,27 @@ export class LibraryDirectoryQueryService {
     return { success: true, message: 'Library plan options retrieved', requestId, data };
   }
 
+  /** Validate an optional SaaS promo code against the selected onboarding plan and billing cycle. */
+  async validatePromotion(
+    authorization: unknown,
+    peerIp: unknown,
+    requestId: string,
+    code?: string,
+    planId?: string,
+    billingCycle?: string,
+  ) {
+    const operations = await this.operations(authorization, peerIp, requestId);
+    const cleanCycle = billingCycle?.trim().toUpperCase() || 'MONTHLY';
+    if (cleanCycle !== 'MONTHLY' && cleanCycle !== 'HALF_YEARLY' && cleanCycle !== 'YEARLY') {
+      throw new BadRequestException('VALIDATION.DTO.FAILED');
+    }
+    if (!code?.trim() || !planId || !uuid(planId)) {
+      throw new BadRequestException('VALIDATION.DTO.FAILED');
+    }
+    const data = await operations.validatePromotion(code, planId.toLowerCase(), cleanCycle);
+    return { success: true, message: 'Promotion validated for onboarding plan', requestId, data };
+  }
+
   /** Read plan metadata through the separately authorized subscription projection. */
   async plans(authorization: unknown, peerIp: unknown, requestId: string, query: unknown) {
     const operations = await this.operations(authorization, peerIp, requestId);

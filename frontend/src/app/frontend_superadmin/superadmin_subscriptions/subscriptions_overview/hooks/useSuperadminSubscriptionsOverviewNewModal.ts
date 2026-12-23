@@ -50,16 +50,22 @@ export function useSuperadminSubscriptionsOverviewNewModal({
 
   const { formState, reset, watch, setValue, getValues, setFocus } = form;
   const basePrice = Math.max(0, Number(watch('customPrice')) || 0);
+  const selectedPlanId = watch('planId');
   const isTrial = watch('isTrial');
   const couponCode = watch('couponCode') ?? '';
 
-  const promo = useSuperadminSubscriptionsOverviewPromo(basePrice);
+  const promo = useSuperadminSubscriptionsOverviewPromo(basePrice, selectedPlanId);
   const { resetPromo } = promo;
 
   const { confirmLeave } = useSuperadminSubscriptionsOverviewUnsavedChangesGuard(
     isOpen && formState.isDirty,
     t('COPY.UNSAVED_CHANGES_SUBSCRIPTION'),
   );
+
+  // Effect contract: cleanly reset promo quote whenever the target plan changes so plan-scoped rules re-evaluate.
+  useEffect(() => {
+    resetPromo();
+  }, [selectedPlanId, resetPromo]);
 
   // Effect contract: cleanly reset form and promo state whenever the modal closes.
   useEffect(() => {

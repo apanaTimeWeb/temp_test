@@ -61,6 +61,11 @@ const CreateDirectoryBodySchema = z
     planId: z.string().uuid().optional(),
     billingCycle: BillingCycleSchema.optional(),
     isTrial: z.boolean().optional(),
+    couponCode: z
+      .preprocess(
+        (v) => (typeof v === 'string' && v.trim() === '' ? undefined : typeof v === 'string' ? v.trim().toUpperCase() : v),
+        z.string().regex(/^[A-Z0-9][A-Z0-9_-]{0,31}$/).optional(),
+      ),
     organization: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
@@ -78,6 +83,7 @@ export type DirectoryCommand =
       planId?: string;
       billingCycle?: LibraryCreateBillingCycle;
       isTrial?: boolean;
+      couponCode?: string;
       organization?: Organization;
     }
   | { kind: 'replace'; id: string; revision: number; draft: LibraryDraft }
@@ -106,6 +112,7 @@ function parseCreateCommand(body: unknown): Extract<DirectoryCommand, { kind: 'c
     ...(d.planId !== undefined ? { planId: d.planId.toLowerCase() } : {}),
     ...(d.billingCycle !== undefined ? { billingCycle: d.billingCycle } : {}),
     ...(d.isTrial !== undefined ? { isTrial: d.isTrial } : {}),
+    ...(d.couponCode !== undefined ? { couponCode: d.couponCode } : {}),
     ...(org !== undefined ? { organization: org } : {}),
   };
 }

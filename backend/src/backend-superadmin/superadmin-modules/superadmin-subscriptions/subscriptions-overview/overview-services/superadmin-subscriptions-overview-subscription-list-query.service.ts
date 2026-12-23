@@ -131,6 +131,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
     actor: SuperadminActorContext,
     code: string,
     amount?: number,
+    planId?: string,
   ): Promise<{
     success: true;
     data: SuperadminSubscriptionPromotionQuote;
@@ -140,7 +141,8 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
     if (!this.repository.validatePromotionAsync) {
       throw new SuperadminSubscriptionsOverviewValidationException('Promotion lookup unavailable');
     }
-    const data = await this.repository.validatePromotionAsync(code, Number.isFinite(amount) ? Number(amount) : 0);
+    const cleanPlanId = planId && planId.trim() ? planId.trim() : undefined;
+    const data = await this.repository.validatePromotionAsync(code, Number.isFinite(amount) ? Number(amount) : 0, cleanPlanId);
     return {
       success: true,
       data,

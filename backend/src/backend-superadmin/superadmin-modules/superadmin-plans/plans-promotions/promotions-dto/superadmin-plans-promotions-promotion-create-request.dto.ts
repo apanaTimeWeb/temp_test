@@ -27,9 +27,10 @@ export const PromotionCreateRequestSchema = z
     discountKind: z.enum(SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.DISCOUNT_KINDS),
     discountAmountMinor: z.string().regex(/^(0|[1-9][0-9]{0,18})$/).nullable(),
     currency: z.enum(SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.SUPPORTED_CURRENCIES).nullable(),
-    discountPercent: z.number().int().min(1).max(100).nullable(),
+    discountPercent: z.string().regex(/^(?:0|[1-9][0-9]{0,2})\.[0-9]{4}$/).nullable(),
     expiresAt: z.string().datetime({ offset: false }).nullable(),
     maxUses: z.number().int().min(1).max(1_000_000),
+    applicablePlanIds: z.array(z.string().uuid()).max(100).nullable().optional(),
   })
   .strict();
 

@@ -40,6 +40,17 @@ export async function fetchLibraryPlanOptions(): Promise<ApiResponse<unknown[]>>
   return apiFetch<unknown[]>(SUPERADMIN_LIBRARIES_OVERVIEW_API.planOptions, { method: 'GET' });
 }
 
+export async function validateLibraryOnboardingPromotion(
+  code: string,
+  planId: string,
+  billingCycle: 'MONTHLY' | 'HALF_YEARLY' | 'YEARLY',
+): Promise<ApiResponse<{ code: string; discountKind: 'PERCENT' | 'FIXED'; computedDiscountMinor: string; finalAmountMinor: string; effectiveDiscountPercent: number; currency: string }>> {
+  return apiFetch<{ code: string; discountKind: 'PERCENT' | 'FIXED'; computedDiscountMinor: string; finalAmountMinor: string; effectiveDiscountPercent: number; currency: string }>(
+    SUPERADMIN_LIBRARIES_OVERVIEW_API.validatePromotion(code, planId, billingCycle),
+    { method: 'GET' },
+  );
+}
+
 export async function fetchLibraryOrganization(libraryId: string): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.organization(libraryId), { method: 'GET' });
 }

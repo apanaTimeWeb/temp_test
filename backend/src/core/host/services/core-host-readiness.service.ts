@@ -11,7 +11,7 @@ const schemaColumns=Object.freeze({
  events_log:'id event_id event_type aggregate_type aggregate_id occurred_at library_id schema_version payload',
  outbox_events:'id event_id event_type aggregate_id payload schema_version available_at published_at attempt_count status created_at updated_at',
  superadmin_saas_plans:'id name currency monthly_minor yearly_minor half_yearly_minor branch_limit member_limit admin_limit staff_limit sms_credits whatsapp_credits storage_limit_bytes api_access export_access advanced_reports free_trial trial_days backup_policy support_level tier_type is_popular active revision deleted_at updated_at',
- superadmin_saas_promotions:'id code description active discount_kind discount_amount_minor currency discount_percent expires_at max_uses revision deleted_at updated_at',
+ superadmin_saas_promotions:'id code description active discount_kind discount_amount_minor currency discount_percent expires_at max_uses applicable_plan_ids revision deleted_at updated_at',
  superadmin_saas_subscriptions:'id plan_id'
 });
 const requiredColumns=Object.freeze(Object.entries(schemaColumns).flatMap(([table,columns])=>columns.split(' ').map(column=>Object.freeze({table,column}))));

@@ -38,6 +38,10 @@ export const SUPERADMIN_LIBRARIES_OVERVIEW_API = {
   list: '/api/v1/superadmin/libraries/directory',
   plans: '/api/v1/superadmin/libraries/directory/plans',
   planOptions: '/api/v1/superadmin/libraries/directory/plan-options',
+  validatePromotion: (code: string, planId: string, billingCycle: string) => {
+    const qs = new URLSearchParams({ code: code.trim().toUpperCase(), planId, billingCycle });
+    return `/api/v1/superadmin/libraries/directory/validate-promotion?${qs.toString()}`;
+  },
   organization: (libraryId: string) => `/api/v1/superadmin/libraries/directory/${encodeURIComponent(libraryId)}/organization`,
   create: '/api/v1/superadmin/libraries/directory',
   replace: (id: string) => `/api/v1/superadmin/libraries/directory/${encodeURIComponent(id)}`,

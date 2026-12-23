@@ -107,6 +107,9 @@ export interface OverviewMutationCommitParams {
   readonly eventType: string;
   readonly auditPayload: Record<string, unknown>;
   readonly expectedRevision?: number;
+  readonly couponCode?: string;
+  readonly idempotencyKey?: string;
+  readonly basePriceMajor?: number;
 }
 
 export interface SuperadminSubscriptionPromotionQuote {
@@ -146,5 +149,5 @@ export interface OverviewQueryStoragePort {
   listHistory(subscriptionId: string, limit: number): Promise<readonly SuperadminSubscriptionHistoryEntry[]>;
   listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
   listLibrariesCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
-  validatePromotionAsync?(code: string, basePriceMajor?: number): Promise<SuperadminSubscriptionPromotionQuote>;
+  validatePromotionAsync?(code: string, basePriceMajor?: number, planId?: string): Promise<SuperadminSubscriptionPromotionQuote>;
 }

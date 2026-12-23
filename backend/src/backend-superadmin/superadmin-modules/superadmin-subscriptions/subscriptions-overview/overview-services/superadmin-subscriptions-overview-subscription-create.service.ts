@@ -66,14 +66,16 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
       let mrr = baseMrr;
       let discountPercent: number | null = null;
       let appliedCouponNote: string | null = null;
+      let appliedCouponCode: string | undefined;
 
-      if (input.couponCode?.trim()) {
+      if (input.couponCode?.trim() && !input.isTrial) {
         const cleanCoupon = input.couponCode.trim().toUpperCase();
         if (this.repository.validatePromotionAsync) {
-          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseMrr);
-          mrr = input.isTrial ? 0 : quote.finalAmountRupees;
+          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseMrr, input.planId);
+          mrr = quote.finalAmountRupees;
           discountPercent = quote.effectiveDiscountPercent > 0 ? quote.effectiveDiscountPercent : null;
           appliedCouponNote = `Coupon applied: ${quote.code} (-${quote.effectiveDiscountPercent}%)`;
+          appliedCouponCode = quote.code;
         } else {
           throw new SuperadminSubscriptionsOverviewValidationException(
             'SUBSCRIPTIONS.OVERVIEW.PROMOTION_LOOKUP_UNAVAILABLE',
@@ -130,6 +132,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
           operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
           eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
           auditPayload,
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode, idempotencyKey: key, basePriceMajor: baseMrr } : {}),
         });
       } else {
         await this.repository.save(record);

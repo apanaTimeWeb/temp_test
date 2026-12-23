@@ -65,6 +65,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       Suspended: 'SUSPENDED',
     } as const;
     const isTrial = planSelection.isTrial || org.status === 'Trial';
+    const appliedPromoCode = !isTrial && planSelection.appliedPromoCode ? planSelection.appliedPromoCode : undefined;
     const createdRes = await createLibrary({
       name: org.libraryName.trim(),
       city: org.city.trim(),
@@ -72,6 +73,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       ...(planSelection.planId ? { planId: planSelection.planId } : {}),
       billingCycle: planSelection.billingCycle,
       isTrial,
+      ...(appliedPromoCode ? { couponCode: appliedPromoCode } : {}),
       organization: {
         legalBusinessName: org.legalBusinessName || null,
         ownerName: org.ownerName || null,
@@ -122,6 +124,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       isTrial,
       adminCreated,
       adminEmail: adminAccount.adminEmail.trim(),
+      ...(appliedPromoCode ? { appliedPromoCode } : {}),
       ...(adminUsername ? { adminUsername } : {}),
       adminStatus: 'Active',
       ...(adminError ? { adminError } : {}),
