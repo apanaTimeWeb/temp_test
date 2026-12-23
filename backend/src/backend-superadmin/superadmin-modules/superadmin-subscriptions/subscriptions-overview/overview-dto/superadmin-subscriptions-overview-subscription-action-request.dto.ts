@@ -26,7 +26,7 @@ export const SuperadminSubscriptionsOverviewActionRequestSchema = z
   .object({
     subscriptionId: z.string().trim().min(1),
     plan: z.string().trim().min(1).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH),
-    cycle: z.enum(['Monthly', 'Yearly']),
+    cycle: z.enum(['Monthly', 'Half-Yearly', 'Yearly']),
     mrr: z.coerce.number().min(0),
     status: z.enum(SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES),
     gracePeriodDays: z.coerce
@@ -61,9 +61,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionRequestDto {
   @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH)
   declare plan: string;
 
-  @ApiProperty({ enum: ['Monthly', 'Yearly'] })
-  @IsIn(['Monthly', 'Yearly'])
-  declare cycle: 'Monthly' | 'Yearly';
+  @ApiProperty({ enum: ['Monthly', 'Half-Yearly', 'Yearly'] })
+  @IsIn(['Monthly', 'Half-Yearly', 'Yearly'])
+  declare cycle: 'Monthly' | 'Half-Yearly' | 'Yearly';
 
   @ApiProperty({ minimum: 0 })
   @Type(() => Number)

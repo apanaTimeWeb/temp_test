@@ -44,6 +44,23 @@ export const SubscriptionOverviewPromotionQuoteSchema = z.object({
   expiresAt: z.string().nullable().optional().default(null),
 }).passthrough();
 
+export const BulkWhatsappDispatchRequestSchema = z.object({
+  subscriberIds: z.array(z.string().trim().uuid()).min(1).max(200),
+  templateKey: z.string().trim().min(1).max(80),
+  message: z.string().trim().min(1).max(1000),
+  includeOverdueOnly: z.boolean().default(false),
+});
+
+export const BulkWhatsappDispatchResponseSchema = z.object({
+  batchId: z.string().min(1),
+  dispatchedCount: z.coerce.number().int().nonnegative(),
+  skippedCount: z.coerce.number().int().nonnegative(),
+  eligibleIds: z.array(z.string()).default([]),
+  deliveryMode: z.string().optional(),
+});
+
 export type SubscriptionOverviewSummaryDto = z.infer<typeof SubscriptionOverviewSummarySchema>;
 export type SubscriptionOverviewHistoryItemDto = z.infer<typeof SubscriptionOverviewHistoryItemSchema>;
 export type SubscriptionOverviewPromotionQuoteDto = z.infer<typeof SubscriptionOverviewPromotionQuoteSchema>;
+export type BulkWhatsappDispatchRequestDto = z.infer<typeof BulkWhatsappDispatchRequestSchema>;
+export type BulkWhatsappDispatchResponseDto = z.infer<typeof BulkWhatsappDispatchResponseSchema>;

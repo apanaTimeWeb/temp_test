@@ -16,6 +16,10 @@ import {
 import type { SemanticCellParams, SemanticColumnDef } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewSemanticTableTypes';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { displayValue } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewDisplayValue';
+import {
+  resolveSubscriptionCurrency,
+  sanitizeBulkWhatsAppPhone,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewBulkWhatsAppUtils';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 
 const GOOD_STATUSES = new Set(['Active', 'Paid']);
@@ -91,7 +95,11 @@ export function buildSubscriptionsOverviewColumns({
       cellRenderer: (p: SemanticCellParams) => (
         <div>
           <p className="text-sm font-bold text-success-text">
-            {formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.data?.mrr ?? 0), 'INR', locale)}
+            {formatSuperadminSubscriptionsMajorPreviewCurrency(
+              Number(p.data?.mrr ?? 0),
+              resolveSubscriptionCurrency(p.data?.currency as string | null | undefined),
+              locale,
+            )}
           </p>
           <span className="inline-flex rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
             {displayValue(p.data?.cycle as string | undefined)}
@@ -158,9 +166,7 @@ export function buildSubscriptionsOverviewColumns({
               <button
                 type="button"
                 onClick={() => {
-                  let digits = (sub.phone ?? '').replace(/\D/g, '');
-                  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-                  const phone = digits.length === 10 ? `91${digits}` : digits;
+                  const phone = sanitizeBulkWhatsAppPhone(sub.phone);
                   if (!phone) return;
                   const msg = t('COPY.WHATSAPP_NOTICE_TEXT', { tenant: sub.tenant, plan: sub.plan, status: sub.status });
                   const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');

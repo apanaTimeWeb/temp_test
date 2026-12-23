@@ -20,6 +20,9 @@ export const CANONICAL_SUBSCRIPTION_SELECT_COLUMNS = `
   s.id::text AS id, s.library_id::text AS library_id, s.plan_id::text AS plan_id,
   COALESCE(NULLIF(BTRIM(l.name), ''), 'Library Account') AS library_name,
   COALESCE(NULLIF(BTRIM(p.name), ''), 'Unknown Plan') AS plan_name,
+  NULLIF(BTRIM(l.contact_email), '') AS email,
+  NULLIF(BTRIM(l.contact_phone), '') AS phone,
+  COALESCE(NULLIF(BTRIM(l.owner_name), ''), NULLIF(BTRIM(l.contact_email), '')) AS billing_contact,
   s.status,
   CASE UPPER(s.status)
     WHEN 'TRIAL' THEN 'Trial' WHEN 'PAST_DUE' THEN 'Past Due' WHEN 'GRACE_PERIOD' THEN 'Grace Period'
@@ -27,7 +30,7 @@ export const CANONICAL_SUBSCRIPTION_SELECT_COLUMNS = `
     ELSE 'Active'
   END AS display_status,
   s.billing_cycle,
-  CASE s.billing_cycle WHEN 'YEARLY' THEN 'Yearly' ELSE 'Monthly' END AS display_cycle,
+  CASE s.billing_cycle WHEN 'YEARLY' THEN 'Yearly' WHEN 'HALF_YEARLY' THEN 'Half-Yearly' ELSE 'Monthly' END AS display_cycle,
   ROUND(CASE
     WHEN UPPER(s.status) IN ('CANCELLED', 'EXPIRED') THEN 0
     WHEN s.billing_cycle = 'YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 1200
@@ -85,7 +88,7 @@ export function resolveMoneyForCanonical(record: SuperadminSubscriptionViewRecor
 }
 
 export function normalizeFilterCycle(raw: string): SubscriptionBillingCycle | string {
-  return raw.trim().toUpperCase().replace(/\s+/g, '_');
+  return raw.trim().toUpperCase().replace(/[\s-]+/g, '_');
 }
 
 async function resolveCanonicalPlanId(tx: QueryTx, planId: string, planName: string, uuidRe: RegExp, preferName: boolean): Promise<string> {

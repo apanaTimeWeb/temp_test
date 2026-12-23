@@ -72,4 +72,4 @@ The following observations are not silently treated as canonical tokens. Review 
 
 ## RBG-28 route-local token ownership
 
-The removed `plans_pricing_catalog` Active Subscribers table no longer contributes token usage; route-local tokens are derived from the live Pricing Catalog view and plan editor. Subscriber table tokens remain owned by `subscriptions_active_subscribers`.
+The removed `plans_pricing_catalog` Active Subscribers table no longer contributes token usage; route-local tokens are derived from the live Pricing Catalog view and plan editor. Subscriber table tokens are owned by `subscriptions_overview`.

@@ -187,6 +187,7 @@ import { SuperadminSupportTicketsBackfillUnlinkedTenantTickets1796600000071 } fr
 import { CoreIdentityAddUserAvatarColumns1796600000072 } from '@/core/identity/migrations/master/1796600000072-CoreIdentity-AddUserAvatarColumns.js';
 import { SuperadminPlansPromotionsAddPlanTargeting1796600000073 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796600000073-SuperadminPlansPromotions-AddPlanTargeting.js';
 import { SuperadminPlansPromotionsEnableAppendOnlyRedemptions1796600000074 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796600000074-SuperadminPlansPromotions-EnableAppendOnlyRedemptions.js';
+import { SuperadminSubscriptionsOverviewSyncWhatsappDispatchPermission1796600000075 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000075-SuperadminSubscriptionsOverview-SyncWhatsappDispatchPermission.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -375,4 +376,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityAddUserAvatarColumns1796600000072,
   SuperadminPlansPromotionsAddPlanTargeting1796600000073,
   SuperadminPlansPromotionsEnableAppendOnlyRedemptions1796600000074,
+  SuperadminSubscriptionsOverviewSyncWhatsappDispatchPermission1796600000075,
 ] as const;

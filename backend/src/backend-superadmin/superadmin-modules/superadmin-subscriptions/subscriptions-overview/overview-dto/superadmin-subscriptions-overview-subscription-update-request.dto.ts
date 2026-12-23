@@ -22,7 +22,7 @@ import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/backend-superadmin/s
 export const SuperadminSubscriptionsOverviewUpdateRequestSchema = z
   .object({
     plan: z.string().trim().min(1).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH).optional(),
-    cycle: z.enum(['Monthly', 'Yearly']).optional(),
+    cycle: z.enum(['Monthly', 'Half-Yearly', 'Yearly']).optional(),
     mrr: z.coerce.number().min(0).optional(),
     gracePeriodDays: z.coerce
       .number()
@@ -58,10 +58,10 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateRequestDto {
   @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH)
   plan?: string;
 
-  @ApiPropertyOptional({ enum: ['Monthly', 'Yearly'] })
+  @ApiPropertyOptional({ enum: ['Monthly', 'Half-Yearly', 'Yearly'] })
   @IsOptional()
-  @IsIn(['Monthly', 'Yearly'])
-  cycle?: 'Monthly' | 'Yearly';
+  @IsIn(['Monthly', 'Half-Yearly', 'Yearly'])
+  cycle?: 'Monthly' | 'Half-Yearly' | 'Yearly';
 
   @ApiPropertyOptional({ minimum: 0 })
   @IsOptional()

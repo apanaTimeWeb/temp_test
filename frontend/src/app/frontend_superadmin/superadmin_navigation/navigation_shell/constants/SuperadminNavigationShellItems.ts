@@ -98,7 +98,6 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
       { id: 'plan_catalog', label: 'Pricing Plans Catalog', href: SUPERADMIN_NAVIGATION_ROUTES.plans_pricing_catalog },
       { id: 'plan_promotions', label: 'Promotions & Coupons', href: SUPERADMIN_NAVIGATION_ROUTES.plans_promotions },
       { id: 'subs_overview', label: 'Active Subscriptions', href: SUPERADMIN_NAVIGATION_ROUTES.subscriptions_overview },
-      { id: 'subs_registry', label: 'Subscribers Registry', href: SUPERADMIN_NAVIGATION_ROUTES.subscriptions_active_subscribers },
     ],
   },
   {

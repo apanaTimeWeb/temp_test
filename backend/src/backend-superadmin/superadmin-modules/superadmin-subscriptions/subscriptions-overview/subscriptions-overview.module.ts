@@ -10,7 +10,9 @@ import { SuperadminSubscriptionsOverviewRagMapper } from '@/backend-superadmin/s
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewSubscriptionMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-subscription.mapper.js';
 import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { SuperadminSubscriptionsOverviewWhatsappRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-whatsapp.repository.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { SuperadminSubscriptionsOverviewBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-bulk-whatsapp-dispatch.service.js';
 import { SuperadminSubscriptionsOverviewOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-orchestrator.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-create.service.js';
@@ -21,6 +23,7 @@ import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/back
 
 const Auth = SuperadminSubscriptionsOverviewAuthorizationService;
 const Repo = SuperadminSubscriptionsOverviewSearchRepository;
+const WaRepo = SuperadminSubscriptionsOverviewWhatsappRepository;
 const ResMap = SuperadminSubscriptionsOverviewResponseMapper;
 const RagMap = SuperadminSubscriptionsOverviewRagMapper;
 
@@ -28,7 +31,7 @@ const RagMap = SuperadminSubscriptionsOverviewRagMapper;
   imports: [SuperadminCoreModule],
   controllers: [SuperadminSubscriptionsOverviewQueryController, SuperadminSubscriptionsOverviewCommandController],
   providers: [
-    Repo, SuperadminSubscriptionsOverviewSubscriptionMapper, ResMap, RagMap, Auth,
+    Repo, WaRepo, SuperadminSubscriptionsOverviewSubscriptionMapper, ResMap, RagMap, Auth,
     {
       provide: SuperadminSubscriptionsOverviewSubscriptionListQueryService,
       useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype, g: typeof RagMap.prototype) =>
@@ -64,6 +67,12 @@ const RagMap = SuperadminSubscriptionsOverviewRagMapper;
       useFactory: (a: typeof Auth.prototype, r: typeof Repo.prototype, m: typeof ResMap.prototype) =>
         new SuperadminSubscriptionsOverviewSubscriptionActionService(a, r, m),
       inject: [Auth, Repo, ResMap],
+    },
+    {
+      provide: SuperadminSubscriptionsOverviewBulkWhatsappDispatchService,
+      useFactory: (a: typeof Auth.prototype, w: typeof WaRepo.prototype) =>
+        new SuperadminSubscriptionsOverviewBulkWhatsappDispatchService(a, w),
+      inject: [Auth, WaRepo],
     },
     SuperadminSubscriptionsOverviewOrchestratorService,
   ],

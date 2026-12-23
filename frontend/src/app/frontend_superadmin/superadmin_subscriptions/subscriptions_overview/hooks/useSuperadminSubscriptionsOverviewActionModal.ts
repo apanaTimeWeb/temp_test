@@ -76,7 +76,7 @@ export function useSuperadminSubscriptionsOverviewActionModal({
     reset({
       subscriptionId: subscription.id,
       plan: subscription.plan ?? '',
-      cycle: subscription.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      cycle: subscription.cycle === 'Yearly' ? 'Yearly' : subscription.cycle === 'Half-Yearly' ? 'Half-Yearly' : 'Monthly',
       mrr: Number(subscription.customPrice ?? subscription.mrr ?? 0),
       status: toActionStatus(subscription.status),
       gracePeriodDays: subscription.gracePeriodDays ?? 7,

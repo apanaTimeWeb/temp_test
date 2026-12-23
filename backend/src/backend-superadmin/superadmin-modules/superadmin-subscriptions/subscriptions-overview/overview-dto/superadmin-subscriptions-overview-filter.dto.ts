@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 
-const CYCLE_FILTERS = ['Monthly', 'Yearly', 'MONTHLY', 'HALF_YEARLY', 'YEARLY', 'ALL'] as const;
+const CYCLE_FILTERS = ['Monthly', 'Half-Yearly', 'Half Yearly', 'Yearly', 'MONTHLY', 'HALF_YEARLY', 'YEARLY', 'ALL'] as const;
 
 export const SuperadminSubscriptionsOverviewFilterSchema = z.object({
   search: z.string().trim().max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_SEARCH_LENGTH).optional(),

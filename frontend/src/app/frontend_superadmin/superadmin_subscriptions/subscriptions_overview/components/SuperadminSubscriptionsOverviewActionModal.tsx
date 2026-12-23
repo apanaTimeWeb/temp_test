@@ -139,6 +139,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
               <label htmlFor="action-sub-cycle" className="block font-semibold text-text-primary mb-1">{t('COPY.NEW_MODAL_CYCLE_LABEL')}</label>
               <select id="action-sub-cycle" {...register('cycle')} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring">
                 <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
+                <option value="Half-Yearly">{t('COPY.CYCLE_HALF_YEARLY')}</option>
                 <option value="Yearly">{t('COPY.CYCLE_YEARLY')}</option>
               </select>
             </div>

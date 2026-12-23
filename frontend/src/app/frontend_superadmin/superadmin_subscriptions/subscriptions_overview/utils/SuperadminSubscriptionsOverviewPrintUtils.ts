@@ -2,6 +2,7 @@
 'use client';
 
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { resolveSubscriptionCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewBulkWhatsAppUtils';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 
 const escapeHtml = (v: unknown) =>
@@ -24,6 +25,7 @@ export function printSuperadminSubscriptionsRoster(
   const totalMrr = subs.reduce((sum, s) => sum + (s.mrr || 0), 0);
   const activeCount = subs.filter((s) => s.status === 'Active' || s.status === 'Paid').length;
 
+  const defaultCurrency = resolveSubscriptionCurrency(subs[0]?.currency);
   const rowsHtml = subs
     .map(
       (s, idx) => `
@@ -31,7 +33,7 @@ export function printSuperadminSubscriptionsRoster(
       <td style="padding: 6px; border: 1px solid #cbd5e1; font-weight: 700;">${escapeHtml(s.tenant)}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1;">${escapeHtml(s.plan)}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.cycle)}</td>
-      <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; color: #059669;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(s.mrr, 'INR', locale))}</td>
+      <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; color: #059669;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(s.mrr, resolveSubscriptionCurrency(s.currency), locale))}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700;">${escapeHtml(s.status)}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.renewalDate || 'N/A')}</td>
       <td style="padding: 6px; border: 1px solid #cbd5e1;">${escapeHtml(s.email || s.phone || 'N/A')}</td>
@@ -52,7 +54,7 @@ export function printSuperadminSubscriptionsRoster(
       <div class="kpis">
         <div class="kpi"><strong>Total Tenants:</strong> ${subs.length}</div>
         <div class="kpi"><strong>Active Tenants:</strong> ${activeCount}</div>
-        <div class="kpi"><strong>Total MRR:</strong> ${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale))}</div>
+        <div class="kpi"><strong>Total MRR:</strong> ${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, defaultCurrency, locale))}</div>
       </div>
       <table><thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR</th><th scope="col">Status</th><th scope="col">Renewal Date</th><th scope="col">Contact</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     </body></html>`;

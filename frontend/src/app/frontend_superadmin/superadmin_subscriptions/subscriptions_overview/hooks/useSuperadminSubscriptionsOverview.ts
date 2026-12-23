@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Compose URL state, modal state, queries, and mutations for subscriptions_overview (<= 150 lines).
-// DATA FLOW: PageClient -> useSuperadminSubscriptionsOverview -> Queries/Mutations/URLState hooks -> backend controllers.
 'use client';
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { getCurrentUser } from '@/lib/auth';
-import type { SubscriptionOverviewSummaryDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
+import type {
+  BulkWhatsappDispatchRequestDto,
+  SubscriptionOverviewSummaryDto,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { useSuperadminSubscriptionsOverviewUrlState } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewUrlState';
 import { useSuperadminSubscriptionsOverviewQueries } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
@@ -19,6 +21,7 @@ export function useSuperadminSubscriptionsOverview() {
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+  const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
 
   const queryScope = useMemo(() => {
     const user = typeof window !== 'undefined' ? getCurrentUser('superadmin') : null;
@@ -33,6 +36,8 @@ export function useSuperadminSubscriptionsOverview() {
     {
       search: urlState.debouncedSearch || undefined,
       status: urlState.statusFilter !== 'all' ? urlState.statusFilter : undefined,
+      plan: urlState.planFilter !== 'all' ? urlState.planFilter : undefined,
+      cycle: urlState.cycleFilter !== 'all' ? urlState.cycleFilter : undefined,
       page: urlState.page,
       limit: urlState.limit,
     },
@@ -40,7 +45,7 @@ export function useSuperadminSubscriptionsOverview() {
     queryScope,
   );
 
-  const { actionMutation, createMutation, resetActionIntentKey, resetCreateIntentKey } =
+  const { actionMutation, createMutation, whatsappMutation, resetActionIntentKey, resetCreateIntentKey } =
     useSuperadminSubscriptionsOverviewMutations({
       onActionSuccess: () => setIsActionModalOpen(false),
       onCreateSuccess: () => setIsNewModalOpen(false),
@@ -76,17 +81,18 @@ export function useSuperadminSubscriptionsOverview() {
   }, []);
 
   const handleSaveAction = useCallback(
-    (updated: SuperadminSubscriptionRecord, reason?: string) => {
-      actionMutation.mutate({ updated, reason });
-    },
+    (updated: SuperadminSubscriptionRecord, reason?: string) => actionMutation.mutate({ updated, reason }),
     [actionMutation],
   );
 
   const handleCreateSubscription = useCallback(
-    (newSub: SuperadminSubscriptionRecord) => {
-      createMutation.mutate(newSub);
-    },
+    (newSub: SuperadminSubscriptionRecord) => createMutation.mutate(newSub),
     [createMutation],
+  );
+
+  const handleDispatchWhatsappBatch = useCallback(
+    (payload: BulkWhatsappDispatchRequestDto) => whatsappMutation.mutateAsync(payload),
+    [whatsappMutation],
   );
 
   const subscribers = listQuery.data?.items ?? [];
@@ -95,44 +101,20 @@ export function useSuperadminSubscriptionsOverview() {
   const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
 
   return {
-    subscribers,
-    filteredSubscribers: subscribers,
-    total,
-    summary,
-    page: urlState.page,
-    limit: urlState.limit,
-    setPage: urlState.setPage,
-    setLimit: urlState.setLimit,
-    loading: listQuery.isPending,
-    isRefreshing: listQuery.isFetching,
-    errorMessage: listQuery.isError
-      ? isOnline ? t('COPY.ERROR_LOAD_FAILED') : t('COPY.ERROR_NETWORK')
-      : null,
-    searchQuery: urlState.searchQuery,
-    setSearchQuery: urlState.setSearchQuery,
-    statusFilter: urlState.statusFilter,
-    setStatusFilter: urlState.setStatusFilter,
-    selectedSub,
-    isActionModalOpen,
-    setIsActionModalOpen,
-    isNewModalOpen,
-    setIsNewModalOpen,
-    handleOpenNewModal,
-    isHistoryModalOpen,
-    setIsHistoryModalOpen,
-    planCatalog: plansQuery.data ?? [],
-    plansLoading: plansQuery.isPending,
-    plansError: plansQuery.isError,
-    libraryCatalog: librariesQuery.data ?? [],
-    librariesLoading: librariesQuery.isPending,
-    librariesError: librariesQuery.isError,
-    isCreating: createMutation.isPending,
-    isUpdating: actionMutation.isPending,
-    showToast,
-    handleOpenAction,
-    handleOpenHistory,
-    handleSaveAction,
-    handleCreateSubscription,
+    subscribers, filteredSubscribers: subscribers, total, summary,
+    page: urlState.page, limit: urlState.limit, setPage: urlState.setPage, setLimit: urlState.setLimit,
+    loading: listQuery.isPending, isRefreshing: listQuery.isFetching,
+    errorMessage: listQuery.isError ? (isOnline ? t('COPY.ERROR_LOAD_FAILED') : t('COPY.ERROR_NETWORK')) : null,
+    searchQuery: urlState.searchQuery, setSearchQuery: urlState.setSearchQuery,
+    statusFilter: urlState.statusFilter, setStatusFilter: urlState.setStatusFilter,
+    planFilter: urlState.planFilter, setPlanFilter: urlState.setPlanFilter,
+    cycleFilter: urlState.cycleFilter, setCycleFilter: urlState.setCycleFilter,
+    selectedSub, isActionModalOpen, setIsActionModalOpen, isNewModalOpen, setIsNewModalOpen, handleOpenNewModal,
+    isHistoryModalOpen, setIsHistoryModalOpen, isBulkWhatsAppOpen, setIsBulkWhatsAppOpen,
+    planCatalog: plansQuery.data ?? [], plansLoading: plansQuery.isPending, plansError: plansQuery.isError,
+    libraryCatalog: librariesQuery.data ?? [], librariesLoading: librariesQuery.isPending, librariesError: librariesQuery.isError,
+    isCreating: createMutation.isPending, isUpdating: actionMutation.isPending, isDispatchingWhatsapp: whatsappMutation.isPending,
+    showToast, handleOpenAction, handleOpenHistory, handleSaveAction, handleCreateSubscription, handleDispatchWhatsappBatch,
     refetch: listQuery.refetch,
   };
 }

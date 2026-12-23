@@ -1,5 +1,4 @@
-// RESPONSIBILITY: Own TanStack Query v5 server reads (list & plans catalog) for subscriptions_overview.
-// DATA FLOW: useSuperadminSubscriptionsOverview -> useSuperadminSubscriptionsOverviewQueries -> api -> backend controllers.
+// RESPONSIBILITY: Own TanStack Query v5 server reads (list, plans catalog, libraries catalog) for subscriptions_overview (<= 150L).
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -13,83 +12,45 @@ import {
   type SubscriptionsOverviewQueryScope,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.query_keys';
 import { SubscriptionOverviewSummarySchema } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
-import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import {
   unwrapSubscriptionArray,
   unwrapSubscriptionObject,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewEnvelope';
+import {
+  normalizeSubscriptionRecord,
+  type SubscriptionLibraryCatalogItem,
+  type SubscriptionPlanCatalogItem,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewNormalizers';
 
-export interface SubscriptionPlanCatalogItem {
-  id?: string;
-  name: string;
-  price: number;
-  branches: number;
-}
-
-export interface SubscriptionLibraryCatalogItem {
-  id: string;
-  name: string;
-  code: string;
-  city: string;
-  contactEmail: string | null;
-  status: string;
-}
+export type { SubscriptionLibraryCatalogItem, SubscriptionPlanCatalogItem };
 
 export interface SubscriptionsOverviewListParams {
   search?: string;
   status?: string;
+  plan?: string;
+  cycle?: string;
   page: number;
   limit: number;
 }
 
-function normalizeRecord(raw: unknown): SuperadminSubscriptionRecord {
-  const r = (raw ?? {}) as Record<string, unknown>;
-  const rawCycle = String(r.displayCycle ?? r.billingCycle ?? r.cycle ?? '').toUpperCase();
-  return {
-    ...(r as unknown as SuperadminSubscriptionRecord),
-    id: String(r.id ?? ''),
-    tenant: String(r.tenant ?? r.libraryName ?? ''),
-    plan: String(r.plan ?? r.planName ?? ''),
-    cycle: rawCycle === 'YEARLY' ? 'Yearly' : 'Monthly',
-    status: (r.displayStatus ?? r.status ?? '') as SuperadminSubscriptionRecord['status'],
-    mrr: Number(r.mrr ?? 0),
-    branchesCount: Number(r.branchesCount ?? 0),
-  };
-}
-
-/**
- * Queries paginated subscriptions and (when enabled) the live SaaS plan catalog from verified owning endpoints.
- */
 export function useSuperadminSubscriptionsOverviewQueries(
   listParams: SubscriptionsOverviewListParams,
-  shouldLoadPlans: boolean,
+  shouldLoadLibraries: boolean,
   scope: SubscriptionsOverviewQueryScope = {},
 ) {
   const listQuery = useQuery({
-    queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.scopedList(scope, {
-      search: listParams.search,
-      status: listParams.status,
-      page: listParams.page,
-      limit: listParams.limit,
-    }),
+    queryKey: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.scopedList(scope, { ...listParams }),
     queryFn: async () => {
-      const res = await fetchSubscriptionsOverview({
-        search: listParams.search,
-        status: listParams.status,
-        page: listParams.page,
-        limit: listParams.limit,
-      });
+      const res = await fetchSubscriptionsOverview({ ...listParams });
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
         throw new Error('SUBSCRIPTIONS_LOAD_FAILED');
       }
       const obj = unwrapSubscriptionObject(res);
       const rawItems = (obj && Array.isArray(obj.items) ? obj.items : unwrapSubscriptionArray(res)) ?? null;
-      if (!rawItems) {
-        throw new Error('SUBSCRIPTIONS_LOAD_FAILED');
-      }
+      if (!rawItems) throw new Error('SUBSCRIPTIONS_LOAD_FAILED');
       const summaryParsed = obj?.summary ? SubscriptionOverviewSummarySchema.safeParse(obj.summary) : null;
       return {
-        items: rawItems.map(normalizeRecord),
+        items: rawItems.map(normalizeSubscriptionRecord),
         total: obj && typeof obj.total === 'number' ? obj.total : rawItems.length,
         summary: summaryParsed?.success ? summaryParsed.data : undefined,
       };
@@ -106,8 +67,7 @@ export function useSuperadminSubscriptionsOverviewQueries(
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
         throw new Error('PLANS_LOAD_FAILED');
       }
-      const raw = unwrapSubscriptionArray(res) ?? [];
-      return raw
+      return (unwrapSubscriptionArray(res) ?? [])
         .map((item) => {
           const rec = (item ?? {}) as Record<string, unknown>;
           const name = String(rec.name ?? rec.planName ?? rec.title ?? '').trim();
@@ -127,7 +87,7 @@ export function useSuperadminSubscriptionsOverviewQueries(
         })
         .filter((p): p is SubscriptionPlanCatalogItem => p !== null);
     },
-    enabled: shouldLoadPlans,
+    enabled: true,
     staleTime: 120_000,
   });
 
@@ -138,8 +98,7 @@ export function useSuperadminSubscriptionsOverviewQueries(
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
         throw new Error('LIBRARIES_LOAD_FAILED');
       }
-      const raw = unwrapSubscriptionArray(res) ?? [];
-      return raw
+      return (unwrapSubscriptionArray(res) ?? [])
         .map((item) => {
           const rec = (item ?? {}) as Record<string, unknown>;
           const id = String(rec.id ?? '').trim();
@@ -156,7 +115,7 @@ export function useSuperadminSubscriptionsOverviewQueries(
         })
         .filter((l): l is SubscriptionLibraryCatalogItem => l !== null);
     },
-    enabled: shouldLoadPlans,
+    enabled: shouldLoadLibraries,
     staleTime: 60_000,
   });
 

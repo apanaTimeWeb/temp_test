@@ -48,6 +48,10 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     setSearchQuery,
     statusFilter,
     setStatusFilter,
+    planFilter,
+    setPlanFilter,
+    cycleFilter,
+    setCycleFilter,
     selectedSub,
     isActionModalOpen,
     setIsActionModalOpen,
@@ -56,6 +60,8 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     handleOpenNewModal,
     isHistoryModalOpen,
     setIsHistoryModalOpen,
+    isBulkWhatsAppOpen,
+    setIsBulkWhatsAppOpen,
     planCatalog,
     plansLoading,
     plansError,
@@ -64,13 +70,26 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     librariesError,
     isCreating,
     isUpdating,
+    isDispatchingWhatsapp,
     showToast,
     handleOpenAction,
     handleOpenHistory,
     handleSaveAction,
     handleCreateSubscription,
+    handleDispatchWhatsappBatch,
     refetch,
   } = useSuperadminSubscriptionsOverview();
+
+  const planOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const p of planCatalog) {
+      if (p.name.trim()) names.add(p.name.trim());
+    }
+    for (const s of subscribers) {
+      if (s.plan?.trim()) names.add(s.plan.trim());
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [planCatalog, subscribers]);
 
   // Effect contract: pre-select a subscription record when navigated via `?id=` deep link.
   useEffect(() => {
@@ -129,17 +148,31 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         setSearchQuery={setSearchQuery}
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
+        planFilter={planFilter}
+        setPlanFilter={setPlanFilter}
+        cycleFilter={cycleFilter}
+        setCycleFilter={setCycleFilter}
+        planOptions={planOptions}
         onReset={() => {
           setSearchQuery('');
           setStatusFilter('all');
+          setPlanFilter('all');
+          setCycleFilter('all');
         }}
+        onOpenBulkWhatsApp={() => setIsBulkWhatsAppOpen(true)}
         onExportCsv={() => {
           downloadSuperadminSubscriptionsCsv(filteredSubscribers);
-          showToast(t('COPY.TOAST_EXPORT_CSV'), 'superadmin-subscriptions-export-csv');
+          showToast(
+            t('COPY.TOAST_EXPORT_CSV_COUNT', { count: filteredSubscribers.length, total }),
+            'superadmin-subscriptions-export-csv',
+          );
         }}
         onExportExcel={() => {
           downloadSuperadminSubscriptionsExcel(filteredSubscribers, 'superadmin_subscriptions_roster.xls', locale);
-          showToast(t('COPY.TOAST_EXPORT_EXCEL'), 'superadmin-subscriptions-export-excel');
+          showToast(
+            t('COPY.TOAST_EXPORT_EXCEL_COUNT', { count: filteredSubscribers.length, total }),
+            'superadmin-subscriptions-export-excel',
+          );
         }}
         onPrint={() => printSuperadminSubscriptionsRoster(filteredSubscribers, undefined, locale)}
         filteredCount={filteredSubscribers.length}
@@ -212,6 +245,11 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         librariesError={librariesError}
         isHistoryModalOpen={isHistoryModalOpen}
         onCloseHistoryModal={() => setIsHistoryModalOpen(false)}
+        isBulkWhatsAppOpen={isBulkWhatsAppOpen}
+        onCloseBulkWhatsApp={() => setIsBulkWhatsAppOpen(false)}
+        subscribers={filteredSubscribers}
+        onDispatchWhatsappBatch={handleDispatchWhatsappBatch}
+        isDispatchingWhatsapp={isDispatchingWhatsapp}
       />
     </div>
   );

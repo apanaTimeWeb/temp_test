@@ -2,6 +2,7 @@
 'use client';
 
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { resolveSubscriptionCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewBulkWhatsAppUtils';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 
 const escapeHtml = (v: unknown) =>
@@ -24,7 +25,7 @@ export function downloadSuperadminSubscriptionsCsv(
   subs: SuperadminSubscriptionRecord[],
   filename = 'superadmin_subscriptions_roster.csv',
 ): void {
-  const headers = ['ID', 'Tenant', 'Plan', 'Cycle', 'MRR (INR)', 'Status', 'Renewal Date', 'Auto Renewal', 'Branches', 'Email', 'Phone'];
+  const headers = ['ID', 'Tenant', 'Plan', 'Cycle', 'Currency', 'MRR', 'Status', 'Renewal Date', 'Auto Renewal', 'Branches', 'Email', 'Phone'];
 
   const rows = subs.map((s) =>
     [
@@ -32,6 +33,7 @@ export function downloadSuperadminSubscriptionsCsv(
       esc(s.tenant),
       esc(s.plan),
       esc(s.cycle),
+      esc(resolveSubscriptionCurrency(s.currency)),
       s.mrr,
       esc(s.status),
       esc(s.renewalDate || 'N/A'),
@@ -70,7 +72,7 @@ export function downloadSuperadminSubscriptionsExcel(
       <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(s.tenant)}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(s.plan)}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.cycle)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(s.mrr, 'INR', locale))}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">${escapeHtml(formatSuperadminSubscriptionsMajorPreviewCurrency(s.mrr, resolveSubscriptionCurrency(s.currency), locale))}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${escapeHtml(s.status)}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.renewalDate || 'N/A')}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${s.branchesCount ?? 1}</td>
@@ -89,7 +91,7 @@ export function downloadSuperadminSubscriptionsExcel(
       <h2>Smart Library SaaS - Subscriptions & Tenants Roster</h2>
       <p>Export Date: ${escapeHtml(new Date().toLocaleString(locale))} | Total: ${subs.length}</p>
       <table>
-        <thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR (INR)</th><th scope="col">Status</th><th scope="col">Renewal Date</th><th scope="col">Branches</th><th scope="col">Contact</th></tr></thead>
+        <thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Cycle</th><th scope="col">MRR</th><th scope="col">Status</th><th scope="col">Renewal Date</th><th scope="col">Branches</th><th scope="col">Contact</th></tr></thead>
         <tbody>${tableRows}</tbody>
       </table>
     </body>

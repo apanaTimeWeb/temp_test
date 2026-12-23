@@ -24,7 +24,6 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   plans_promotions: '/superadmin/superadmin_plans/plans_promotions',
   superadmin_subscriptions: '/superadmin/superadmin_subscriptions/subscriptions_overview',
   subscriptions_overview: '/superadmin/superadmin_subscriptions/subscriptions_overview',
-  subscriptions_active_subscribers: '/superadmin/superadmin_subscriptions/subscriptions_active_subscribers',
 
   // 06 Billing & Payments
   superadmin_billing: '/superadmin/superadmin_billing/billing_invoices',

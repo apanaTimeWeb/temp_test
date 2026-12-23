@@ -16,120 +16,6 @@
   ],
   "item": [
     {
-      "name": "subscriptions-active-subscribers",
-      "item": [
-        {
-          "name": "POST /api/v1/superadmin/subscriptions/active-subscribers/whatsapp-dispatch",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{SUPERADMIN_JWT}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"subscriberIds\": \"\",\n  \"templateKey\": \"\",\n  \"message\": \"\",\n  \"includeOverdueOnly\": \"\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/active-subscribers/whatsapp-dispatch",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "superadmin",
-                "subscriptions",
-                "active-subscribers",
-                "whatsapp-dispatch"
-              ],
-              "query": []
-            }
-          }
-        },
-        {
-          "name": "GET /api/v1/superadmin/subscriptions/active-subscribers",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{SUPERADMIN_JWT}}"
-              }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/active-subscribers?page=1&limit=20",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "superadmin",
-                "subscriptions",
-                "active-subscribers"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "limit",
-                  "value": "20"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "GET /api/v1/superadmin/subscriptions/active-subscribers (format=rag)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{SUPERADMIN_JWT}}"
-              }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/active-subscribers?page=1&limit=20&format=rag",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "superadmin",
-                "subscriptions",
-                "active-subscribers"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "limit",
-                  "value": "20"
-                },
-                {
-                  "key": "format",
-                  "value": "rag"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
       "name": "subscriptions-overview",
       "item": [
         {
@@ -410,6 +296,45 @@
                   "value": "20"
                 }
               ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/superadmin/subscriptions/overview/whatsapp-dispatch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{SUPERADMIN_JWT}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriberIds\": [],\n  \"templateKey\": \"RENEWAL_NOTICE\",\n  \"message\": \"\",\n  \"includeOverdueOnly\": false\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/superadmin/subscriptions/overview/whatsapp-dispatch",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "subscriptions",
+                "overview",
+                "whatsapp-dispatch"
+              ],
+              "query": []
             }
           }
         }

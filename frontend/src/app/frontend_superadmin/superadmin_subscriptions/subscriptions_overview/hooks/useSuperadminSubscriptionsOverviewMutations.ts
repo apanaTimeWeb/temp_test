@@ -10,8 +10,14 @@ import { createIdempotencyKey } from '@/lib/api';
 import {
   applySubscriptionAction,
   createSubscription,
+  dispatchSubscriptionWhatsappBatch,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.query_keys';
+import {
+  BulkWhatsappDispatchResponseSchema,
+  type BulkWhatsappDispatchRequestDto,
+  type BulkWhatsappDispatchResponseDto,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import {
   buildSubscriptionActionPayload,
@@ -38,6 +44,7 @@ export function useSuperadminSubscriptionsOverviewMutations({
   const queryClient = useQueryClient();
   const actionKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
+  const whatsappKeyRef = useRef<{ sig: string; key: string } | null>(null);
 
   const actionMutation = useMutation({
     mutationFn: async (params: { updated: SuperadminSubscriptionRecord; reason?: string }) => {
@@ -103,18 +110,37 @@ export function useSuperadminSubscriptionsOverviewMutations({
     },
   });
 
-  const resetActionIntentKey = () => {
-    actionKeyRef.current = null;
-  };
+  const whatsappMutation = useMutation({
+    mutationFn: async (payload: BulkWhatsappDispatchRequestDto): Promise<BulkWhatsappDispatchResponseDto> => {
+      const sig = JSON.stringify(payload);
+      if (whatsappKeyRef.current?.sig !== sig) whatsappKeyRef.current = { sig, key: createIdempotencyKey() };
+      const res = await dispatchSubscriptionWhatsappBatch(payload, whatsappKeyRef.current.key);
+      if (!res.success) {
+        throw new SubscriptionsOverviewRequestError(t('COPY.ERROR_WA_BATCH_FAILED'), res.statusCode, res.errorCode);
+      }
+      const parsed = BulkWhatsappDispatchResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new SubscriptionsOverviewRequestError(t('COPY.ERROR_WA_BATCH_FAILED'), 502, 'INVALID_RESPONSE_SCHEMA');
+      }
+      return parsed.data;
+    },
+    onSuccess: (data) => {
+      whatsappKeyRef.current = null;
+      toast.success(t('COPY.TOAST_WA_BATCH_SUCCESS', { dispatched: data.dispatchedCount, skipped: data.skippedCount }), {
+        id: `superadmin-subscription-wa-${data.batchId}`,
+      });
+    },
+    onError: (err) => {
+      const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+      const base = isOnline ? t('COPY.ERROR_WA_BATCH_FAILED') : t('COPY.ERROR_NETWORK');
+      toast.error(`${base}${isOnline ? formatSubscriptionsOverviewErrorTag(err) : ''}`, {
+        id: 'superadmin-subscription-wa-error',
+      });
+    },
+  });
 
-  const resetCreateIntentKey = () => {
-    createKeyRef.current = null;
-  };
+  const resetActionIntentKey = () => { actionKeyRef.current = null; };
+  const resetCreateIntentKey = () => { createKeyRef.current = null; };
 
-  return {
-    actionMutation,
-    createMutation,
-    resetActionIntentKey,
-    resetCreateIntentKey,
-  };
+  return { actionMutation, createMutation, whatsappMutation, resetActionIntentKey, resetCreateIntentKey };
 }

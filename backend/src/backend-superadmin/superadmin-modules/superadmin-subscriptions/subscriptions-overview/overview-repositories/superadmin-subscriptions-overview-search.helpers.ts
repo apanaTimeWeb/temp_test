@@ -27,6 +27,9 @@ export interface SubscriptionOverviewRow {
   readonly plan_id: string;
   readonly library_name: string;
   readonly plan_name: string;
+  readonly email?: string | null;
+  readonly phone?: string | null;
+  readonly billing_contact?: string | null;
   readonly status: SuperadminSubscriptionViewRecord['status'];
   readonly display_status: SuperadminSubscriptionViewRecord['displayStatus'];
   readonly billing_cycle: SuperadminSubscriptionViewRecord['billingCycle'];
@@ -68,6 +71,9 @@ export function mapSubscriptionRow(row: SubscriptionOverviewRow): SuperadminSubs
     planId: row.plan_id,
     libraryName: row.library_name,
     planName: row.plan_name,
+    email: typeof row.email === 'string' && row.email.trim() ? row.email.trim() : null,
+    phone: typeof row.phone === 'string' && row.phone.trim() ? row.phone.trim() : null,
+    billingContact: typeof row.billing_contact === 'string' && row.billing_contact.trim() ? row.billing_contact.trim() : null,
     status: row.status,
     displayStatus: row.display_status,
     billingCycle: row.billing_cycle,
@@ -120,7 +126,7 @@ export function buildOverviewFilterClause(filters: {
 
   if (search) {
     params.push(`%${escapeLikePattern(search)}%`);
-    cond.push(`CONCAT_WS(' ', s.id::text, COALESCE(l.name, ''), COALESCE(p.name, '')) ILIKE $${params.length} ESCAPE '\\'`);
+    cond.push(`CONCAT_WS(' ', s.id::text, COALESCE(l.name, ''), COALESCE(p.name, ''), COALESCE(l.contact_email, ''), COALESCE(l.contact_phone, ''), COALESCE(l.owner_name, '')) ILIKE $${params.length} ESCAPE '\\'`);
   }
   if (status && status !== 'all') {
     const normalizedStatus = status.replace(/_/g, ' ');

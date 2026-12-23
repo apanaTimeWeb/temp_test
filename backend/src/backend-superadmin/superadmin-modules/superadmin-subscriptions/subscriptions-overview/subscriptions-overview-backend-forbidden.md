@@ -2,7 +2,7 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (subscriptions-active-subscribers) from subscriptions-overview.**
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules from subscriptions-overview.**
    Consequence: The Backend Sub-Module ZIP Guarantee breaks: subscriptions-overview can no longer be compiled/repaired in isolation and a change in a sibling silently alters subscriptions-overview behaviour.
    Rule: 0A.2 items 4 & 7, Gate 3
 
@@ -22,7 +22,7 @@
    Consequence: A client could impersonate another actor or tenant and read/write data it is not entitled to (P0 tenant-isolation failure).
    Rule: 0G, 83
 
-6. **Never remove or rename the permission checks `superadmin.subscriptions.overview.view`, `superadmin.subscriptions.overview.detail`, `superadmin.subscriptions.overview.create`, `superadmin.subscriptions.overview.update`, `superadmin.subscriptions.overview.action`, `superadmin.subscriptions.overview.history` in SuperadminSubscriptionsOverviewSubscriptionActionService, SuperadminSubscriptionsOverviewSubscriptionCreateService, SuperadminSubscriptionsOverviewSubscriptionHistoryService.**
+6. **Never remove or rename the permission checks `superadmin.subscriptions.overview.view`, `superadmin.subscriptions.overview.detail`, `superadmin.subscriptions.overview.create`, `superadmin.subscriptions.overview.update`, `superadmin.subscriptions.overview.action`, `superadmin.subscriptions.overview.history`, `superadmin.subscriptions.overview.whatsapp_dispatch` in subscriptions-overview services.**
    Consequence: Endpoints would become reachable by any authenticated superadmin-scope token regardless of the granular permission.
    Rule: 83
 

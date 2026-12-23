@@ -23,8 +23,7 @@ SaaS/library subscription instances and subscribed-customer views; distinct from
 
 | Leaf submodule | Canonical route | Ownership note |
 |---|---|---|
-| `subscriptions_active_subscribers` | `/superadmin/superadmin_subscriptions/subscriptions_active_subscribers` | Leaf-local documentation trio and local implementation remain authoritative. |
-| `subscriptions_overview` | `/superadmin/superadmin_subscriptions/subscriptions_overview` | Leaf-local documentation trio and local implementation remain authoritative. |
+| `subscriptions_overview` | `/superadmin/superadmin_subscriptions/subscriptions_overview` | Owns canonical SaaS subscriptions, Plan/Cycle/Status filters, contacts, exports, and Bulk WhatsApp follow-up. Legacy `subscriptions_active_subscribers` merged here and redirected. |
 
 ## API and data contracts
 

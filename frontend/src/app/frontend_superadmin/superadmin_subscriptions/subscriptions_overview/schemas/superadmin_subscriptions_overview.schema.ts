@@ -12,6 +12,9 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS = {
   MAX_COUPON_CODE_LENGTH: 40,
   MAX_REASON_LENGTH: 500,
   MAX_PAGE_LIMIT: 100,
+  MAX_BULK_RECIPIENTS: 200,
+  MAX_TEMPLATE_KEY_LENGTH: 80,
+  MAX_MESSAGE_LENGTH: 1000,
 } as const;
 
 export const SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES = [
@@ -27,7 +30,7 @@ export const SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES = [
 export const SUPERADMIN_SUBSCRIPTION_ACTION_SCHEMA = z.object({
   subscriptionId: z.string().trim().min(1, 'Subscription ID is required'),
   plan: z.string().trim().min(1, 'Plan selection is required').max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_NAME_LENGTH),
-  cycle: z.enum(['Monthly', 'Yearly']),
+  cycle: z.enum(['Monthly', 'Half-Yearly', 'Yearly']),
   mrr: z.coerce.number().min(0, 'MRR must be non-negative'),
   status: z.enum(SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES),
   gracePeriodDays: z.coerce.number().int().min(0).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS),
@@ -50,7 +53,7 @@ export const SUPERADMIN_NEW_SUBSCRIPTION_SCHEMA = z.object({
     .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_EMAIL_LENGTH)
     .email('Valid billing email required'),
   plan: z.string().trim().min(1, 'Plan is required').max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_NAME_LENGTH),
-  cycle: z.enum(['Monthly', 'Yearly']),
+  cycle: z.enum(['Monthly', 'Half-Yearly', 'Yearly']),
   customPrice: z.coerce.number().min(0, 'Price must be non-negative'),
   branchesCount: z.coerce.number().int().min(1).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_BRANCHES_COUNT),
   isTrial: z.boolean().default(false),

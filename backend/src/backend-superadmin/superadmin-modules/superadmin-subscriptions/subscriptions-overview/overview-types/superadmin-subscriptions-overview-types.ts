@@ -21,7 +21,7 @@ export type SubscriptionDisplayStatus =
   | 'Expired';
 
 export type SubscriptionBillingCycle = 'MONTHLY' | 'HALF_YEARLY' | 'YEARLY';
-export type SubscriptionDisplayCycle = 'Monthly' | 'Yearly';
+export type SubscriptionDisplayCycle = 'Monthly' | 'Half-Yearly' | 'Yearly';
 
 export interface SuperadminActorContext {
   readonly actorId: string;
@@ -38,6 +38,9 @@ export interface SuperadminSubscriptionViewRecord {
   readonly planId: string;
   readonly libraryName: string;
   readonly planName: string;
+  readonly email?: string | null;
+  readonly phone?: string | null;
+  readonly billingContact?: string | null;
   readonly status: SubscriptionLifecycleStatus;
   readonly displayStatus: SubscriptionDisplayStatus;
   readonly billingCycle: SubscriptionBillingCycle;
@@ -150,4 +153,15 @@ export interface OverviewQueryStoragePort {
   listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
   listLibrariesCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
   validatePromotionAsync?(code: string, basePriceMajor?: number, planId?: string): Promise<SuperadminSubscriptionPromotionQuote>;
+}
+
+export interface OverviewWhatsappDispatchStoragePort {
+  findByIdsAsync(ids: readonly string[]): Promise<readonly SuperadminSubscriptionViewRecord[]>;
+  recordWhatsappBatchAsync(payload: {
+    subscriberIds: readonly string[];
+    templateKey: string;
+    message: string;
+    includeOverdueOnly: boolean;
+    actor: SuperadminActorContext;
+  }): Promise<{ readonly batchId: string; readonly dispatchedCount: number }>;
 }

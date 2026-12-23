@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Render localized, mobile-first search, status filter, and export toolbar for subscriptions_overview.
+// RESPONSIBILITY: Render localized, mobile-first search, plan/cycle/status filters, Bulk WhatsApp trigger, and export toolbar for subscriptions_overview.
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Download, FileSpreadsheet, Printer, RotateCcw, Search, X } from 'lucide-react';
+import { Download, FileSpreadsheet, MessageSquare, Printer, RotateCcw, Search, X } from 'lucide-react';
 import { SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/superadmin_subscriptions_overview.schema';
 
 interface SuperadminSubscriptionsOverviewFilterBarProps {
@@ -10,7 +10,13 @@ interface SuperadminSubscriptionsOverviewFilterBarProps {
   setSearchQuery: (v: string) => void;
   statusFilter: string;
   setStatusFilter: (v: string) => void;
+  planFilter: string;
+  setPlanFilter: (v: string) => void;
+  cycleFilter: string;
+  setCycleFilter: (v: string) => void;
+  planOptions: readonly string[];
   onReset: () => void;
+  onOpenBulkWhatsApp: () => void;
   onExportCsv: () => void;
   onExportExcel: () => void;
   onPrint: () => void;
@@ -23,7 +29,13 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
   setSearchQuery,
   statusFilter,
   setStatusFilter,
+  planFilter,
+  setPlanFilter,
+  cycleFilter,
+  setCycleFilter,
+  planOptions,
   onReset,
+  onOpenBulkWhatsApp,
   onExportCsv,
   onExportExcel,
   onPrint,
@@ -31,7 +43,8 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
   totalCount,
 }: SuperadminSubscriptionsOverviewFilterBarProps) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
-  const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all';
+  const hasActiveFilters =
+    searchQuery !== '' || statusFilter !== 'all' || planFilter !== 'all' || cycleFilter !== 'all';
 
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-card flex-wrap">
@@ -57,6 +70,32 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
           </button>
         )}
       </div>
+
+      <select
+        aria-label={t('COPY.FILTER_PLAN_ARIA')}
+        value={planFilter}
+        onChange={(e) => setPlanFilter(e.target.value)}
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+      >
+        <option value="all">{t('COPY.FILTER_PLAN_ALL')}</option>
+        {planOptions.map((planName) => (
+          <option key={planName} value={planName}>
+            {planName}
+          </option>
+        ))}
+      </select>
+
+      <select
+        aria-label={t('COPY.FILTER_CYCLE_ARIA')}
+        value={cycleFilter}
+        onChange={(e) => setCycleFilter(e.target.value)}
+        className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+      >
+        <option value="all">{t('COPY.FILTER_CYCLE_ALL')}</option>
+        <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
+        <option value="Half-Yearly">{t('COPY.CYCLE_HALF_YEARLY')}</option>
+        <option value="Yearly">{t('COPY.CYCLE_YEARLY')}</option>
+      </select>
 
       <select
         aria-label={t('COPY.FILTER_STATUS_ARIA')}
@@ -85,6 +124,17 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
       )}
 
       <div className="flex items-center gap-1.5 flex-wrap sm:ml-auto">
+        <button
+          type="button"
+          onClick={onOpenBulkWhatsApp}
+          disabled={filteredCount === 0}
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          title={t('COPY.BULK_WHATSAPP_TITLE')}
+          data-testid="superadmin-subscriptions-overview-bulk-wa-btn"
+        >
+          <MessageSquare size={14} aria-hidden="true" />
+          <span>{t('COPY.BULK_WHATSAPP_BUTTON', { count: filteredCount })}</span>
+        </button>
         <button
           type="button"
           onClick={onExportCsv}

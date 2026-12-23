@@ -57,14 +57,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
     submitForm,
   } = useSuperadminSubscriptionsOverviewNewModal({ isOpen, onClose, onCreate, planCatalog });
 
-  const {
-    register,
-    control,
-    getValues,
-    setValue,
-    watch,
-    formState: { errors },
-  } = form;
+  const { register, control, getValues, setValue, watch, formState: { errors } } = form;
 
   const couponCode = watch('couponCode') ?? '';
 
@@ -226,6 +219,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
+                <option value="Half-Yearly">{t('COPY.CYCLE_HALF_YEARLY')}</option>
                 <option value="Yearly">{t('COPY.NEW_MODAL_CYCLE_YEARLY')}</option>
               </select>
             </div>

@@ -61,16 +61,14 @@ export function toLifecycleSubscriptionStatus(status: SubscriptionDisplayStatus 
 }
 
 export function toDisplayBillingCycle(cycle: SubscriptionBillingCycle): SubscriptionDisplayCycle {
-  return cycle === 'YEARLY' ? 'Yearly' : 'Monthly';
+  if (cycle === 'YEARLY') return 'Yearly';
+  if (cycle === 'HALF_YEARLY') return 'Half-Yearly';
+  return 'Monthly';
 }
 
 export function toStorageBillingCycle(cycle: SubscriptionDisplayCycle | SubscriptionBillingCycle): SubscriptionBillingCycle {
-  if (cycle === 'Yearly' || cycle === 'YEARLY') {
-    return 'YEARLY';
-  }
-  if (cycle === 'HALF_YEARLY') {
-    return 'HALF_YEARLY';
-  }
+  if (cycle === 'Yearly' || cycle === 'YEARLY') return 'YEARLY';
+  if (cycle === 'Half-Yearly' || cycle === 'HALF_YEARLY') return 'HALF_YEARLY';
   return 'MONTHLY';
 }
 

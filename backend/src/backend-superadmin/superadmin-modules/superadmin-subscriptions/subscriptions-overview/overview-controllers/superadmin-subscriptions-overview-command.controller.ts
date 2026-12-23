@@ -34,9 +34,11 @@ import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/s
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewBulkWhatsappDispatchRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-bulk-whatsapp-dispatch-request.dto.js';
 import { SuperadminSubscriptionsOverviewSubscriptionActionRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-action-request.dto.js';
 import { SuperadminSubscriptionsOverviewSubscriptionCreateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-create-request.dto.js';
 import { SuperadminSubscriptionsOverviewSubscriptionUpdateRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-update-request.dto.js';
+import { SuperadminSubscriptionsOverviewBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-bulk-whatsapp-dispatch.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-create.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
@@ -63,6 +65,7 @@ export class SuperadminSubscriptionsOverviewCommandController {
     private readonly createService: SuperadminSubscriptionsOverviewSubscriptionCreateService,
     private readonly updateService: SuperadminSubscriptionsOverviewSubscriptionUpdateService,
     private readonly actionService: SuperadminSubscriptionsOverviewSubscriptionActionService,
+    private readonly bulkWhatsappService: SuperadminSubscriptionsOverviewBulkWhatsappDispatchService,
   ) {}
 
   private extractActor(req: OverviewReq) {
@@ -122,5 +125,18 @@ export class SuperadminSubscriptionsOverviewCommandController {
   @Post('actions')
   applyAction(@Req() req: OverviewReq, @Body() body: unknown) {
     return this.actionService.execute(this.extractActor(req), body, this.readIdempotencyKey(req));
+  }
+
+  @ApiOperation({ summary: 'Record bulk WhatsApp metadata batch for eligible subscriptions' })
+  @ApiHeader({ name: 'Idempotency-Key', required: false })
+  @ApiBody({ type: SuperadminSubscriptionsOverviewBulkWhatsappDispatchRequestDto })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Bulk WhatsApp metadata batch recorded.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid dispatch payload.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Duplicate batch conflict.' })
+  @Post('whatsapp-dispatch')
+  dispatchWhatsapp(@Req() req: OverviewReq, @Body() body: unknown) {
+    return this.bulkWhatsappService.execute(this.extractActor(req), body);
   }
 }
