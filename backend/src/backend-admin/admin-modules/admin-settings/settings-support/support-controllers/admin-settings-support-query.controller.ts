@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Query controller for admin support tickets and announcements (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsSupportQueryController -> AdminSettingsSupportService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Res, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+
+import type { Response } from 'express';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -84,5 +86,27 @@ export class AdminSettingsSupportQueryController {
       return mapAdminSettingsSupportListToRag(res);
     }
     return res;
+  }
+
+  @Get(':id/attachment')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
+  @ApiOperation({ summary: 'Download verified attachment for an admin support ticket' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Binary attachment stream' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Ticket or attachment not found' })
+  async downloadTicketAttachment(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadTicketAttachment(libraryId, id, tenantContext?.branchId);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.displayName.replaceAll('"', '')}"`);
+    res.end(file.buffer);
   }
 }

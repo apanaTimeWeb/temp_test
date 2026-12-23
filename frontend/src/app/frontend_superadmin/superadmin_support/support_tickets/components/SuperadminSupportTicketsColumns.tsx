@@ -97,13 +97,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         minWidth: 110,
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => {
           const isUnassigned = !p.value || p.value === 'Unassigned';
-          const label = isUnassigned
-            ? t('COPY.ASSIGNEE_UNASSIGNED')
-            : p.value === 'Sample Agent A'
-            ? t('COPY.ASSIGNEE_SAMPLE_AGENT_A')
-            : p.value === 'Sample Agent B'
-            ? t('COPY.ASSIGNEE_SAMPLE_AGENT_B')
-            : String(p.value);
+          const label = isUnassigned ? t('COPY.ASSIGNEE_UNASSIGNED') : String(p.value);
           return (
             <div className="flex items-center gap-1.5 min-w-0 max-w-[120px]" title={label}>
               <span className={`w-1.5 h-1.5 rounded-full ${isUnassigned ? 'bg-warning-text motion-safe:animate-pulse' : 'bg-success-text'} shrink-0`} />
@@ -201,7 +195,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
             <div className="flex items-center justify-end gap-1 flex-nowrap whitespace-nowrap">
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-subtle border border-primary-border text-primary-text hover:bg-primary hover:text-on-primary text-xs font-semibold motion-safe:transition-all motion-safe:duration-150 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-[0.97] group"
+                className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-subtle border border-primary-border text-primary-text hover:bg-primary hover:text-on-primary text-xs font-semibold motion-safe:transition-all motion-safe:duration-150 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-[0.97] group"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelected(tkt);

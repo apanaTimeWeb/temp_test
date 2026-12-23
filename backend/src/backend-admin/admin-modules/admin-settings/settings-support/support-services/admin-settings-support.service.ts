@@ -27,6 +27,12 @@ import {
   AdminSettingsSupportValidationException,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
 import { extractSupportPgErrorCode } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
+import {
+  deleteAdminSupportAttachmentQuietly,
+  readAdminSupportAttachmentBuffer,
+  saveValidatedAdminSupportAttachment,
+  type UploadedAdminSupportFileLike,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-attachment.helper.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
@@ -175,6 +181,50 @@ export class AdminSettingsSupportService {
     try {
       const items = await this.readRepository.listAnnouncements(this.assertDb().manager, validLibraryId, 25);
       return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.ANNOUNCEMENTS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Uploads a verified PNG/JPG/WEBP/PDF attachment (<= 5 MB) to an existing admin support ticket. */
+  async uploadTicketAttachment(
+    libraryId: string | undefined,
+    ticketId: string,
+    file: UploadedAdminSupportFileLike | undefined,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const savedMeta = await saveValidatedAdminSupportAttachment(validLibraryId, file);
+    try {
+      const { ticket, previousStorageKey } = await this.assertDb().transaction((manager) =>
+        this.writeRepository.attachFileToTicket(manager, validLibraryId, validTicketId, validBranchId, savedMeta),
+      );
+      if (previousStorageKey && previousStorageKey !== savedMeta.storageKey) {
+        await deleteAdminSupportAttachmentQuietly(validLibraryId, previousStorageKey);
+      }
+      return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.ATTACHMENT_UPLOADED, data: ticket, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      await deleteAdminSupportAttachmentQuietly(validLibraryId, savedMeta.storageKey);
+      this.mapPgError(err);
+    }
+  }
+
+  /** Streams a verified attachment buffer scoped to the tenant and optional branch. */
+  async downloadTicketAttachment(
+    libraryId: string | undefined,
+    ticketId: string,
+    branchId?: string,
+  ): Promise<{ buffer: Buffer; displayName: string; mimeType: string }> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    try {
+      const meta = await this.readRepository.getAttachmentMeta(this.assertDb().manager, validLibraryId, validTicketId, validBranchId);
+      if (!meta) throw new AdminSettingsSupportNotFoundException();
+      const buffer = await readAdminSupportAttachmentBuffer(validLibraryId, meta.storageKey);
+      return { buffer, displayName: meta.displayName, mimeType: meta.mimeType };
     } catch (err) {
       this.mapPgError(err);
     }

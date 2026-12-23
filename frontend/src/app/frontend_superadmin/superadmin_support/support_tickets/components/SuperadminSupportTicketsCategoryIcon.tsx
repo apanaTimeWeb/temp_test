@@ -28,6 +28,7 @@ export function SuperadminSupportTicketsCategoryIcon({ category }: { category: s
     case 'Bug report':
     case 'Bug': return <Bug size={13} className="text-danger-text" />;
     case 'Security complaint': return <ShieldAlert size={13} className="text-danger-text" />;
+    case 'Other': return <HelpCircle size={13} className="text-text-secondary" />;
     default: return <HelpCircle size={13} className="text-primary-text" />;
   }
 }

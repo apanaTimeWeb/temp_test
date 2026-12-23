@@ -3,6 +3,7 @@
 import React from 'react';
 import { Download, FileCheck, FileText, Lock, Paperclip, Plus, User, Zap } from 'lucide-react';
 import { toast } from 'sonner';
+import { fetchSupportTicketAttachmentBlob } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
 import type {
   SuperadminSupportTicket,
   SuperadminSupportTicketAttachment,
@@ -121,12 +122,25 @@ export default function SuperadminSupportTicketsDetailTabs({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    toast.success(`Simulated download of ${att.name}`, {
-                      id: `superadmin:support_tickets:download:${att.name}`,
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shrink-0"
+                  onClick={() => {
+                    void fetchSupportTicketAttachmentBlob(tkt.id).then((blob) => {
+                      if (!blob) {
+                        toast.error(`Attachment "${att.name}" is not available for download on the server.`, {
+                          id: `superadmin:support_tickets:download:${att.name}`,
+                        });
+                        return;
+                      }
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = att.name || 'attachment';
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    });
+                  }}
+                  className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shrink-0"
                 >
                   <Download size={12} />
                   <span>{t('COPY.DOWNLOAD_FILE')}</span>

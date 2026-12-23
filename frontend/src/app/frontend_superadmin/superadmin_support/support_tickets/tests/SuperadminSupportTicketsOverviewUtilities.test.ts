@@ -19,14 +19,16 @@ describe('superadmin support ticket preview utilities', () => {
     expect(filterSuperadminSupportTickets([], 'Resolved')).toEqual([]);
   });
 
-  it('classifies preview CSV, uses a UTF-8 BOM, and escapes quotes/commas', () => {
+  it('classifies preview CSV, uses a UTF-8 BOM, escapes quotes/commas, and neutralizes formula injection', () => {
     const firstFixture = SUPERADMIN_SUPPORT_TICKETS_FIXTURES[0];
     expect(firstFixture).toBeDefined();
     if (!firstFixture) throw new Error('Expected a non-empty support-ticket fixture');
-    const sample = { ...firstFixture, subject: 'Payment, "gateway" failure' };
+    const sample = { ...firstFixture, subject: '=CMD|\' /C calc\'!A0', tenant: '+1+1, "demo"', assignee: '@SUM(1+1)' };
     const csv = buildSuperadminSupportTicketsPreviewCsv([sample]);
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('SuperAdmin Support Tickets Export');
-    expect(csv).toContain('"Payment, ""gateway"" failure"');
+    expect(csv).toContain('"\'=CMD|\' /C calc\'!A0"');
+    expect(csv).toContain('"\'+1+1, ""demo"""');
+    expect(csv).toContain('"\'@SUM(1+1)"');
   });
 });

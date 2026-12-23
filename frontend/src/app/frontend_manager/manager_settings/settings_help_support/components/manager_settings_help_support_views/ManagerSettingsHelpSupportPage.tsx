@@ -155,13 +155,13 @@ export default function ManagerSettingsHelpSupportPage() {
       {isError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs text-danger"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger"
         >
           <span>Unable to load support workspace data. Please retry.</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="rounded-lg border border-danger/40 bg-card-bg px-3 py-1 font-semibold text-danger hover:opacity-90"
+            className="min-h-11 rounded-lg border border-danger bg-card-bg px-3 py-1 font-semibold text-danger hover:opacity-90"
           >
             Retry
           </button>

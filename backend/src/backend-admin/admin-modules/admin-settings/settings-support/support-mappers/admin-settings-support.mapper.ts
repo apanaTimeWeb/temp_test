@@ -3,11 +3,19 @@
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  filterAdminPublicMessages,
+  mapAdminPriorityToSuperadmin,
+  normalizeAdminCategoryForSuperadmin,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-sync.helper.js';
+
 import type {
   AdminSettingsSupportAnnouncementDomain,
   AdminSettingsSupportTicketDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 import type { AdminSupportAnnouncementDbRow } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-types/admin-settings-support.types.js';
+
+export { mapAdminPriorityToSuperadmin, normalizeAdminCategoryForSuperadmin };
 
 export interface AdminSupportTicketDbRow {
   readonly id: string;
@@ -21,6 +29,11 @@ export interface AdminSupportTicketDbRow {
   readonly status: string;
   readonly replies_count: number;
   readonly superadmin_ticket_id: string | null;
+  readonly messages?: unknown;
+  readonly resolution_notes?: string | null;
+  readonly attachment_name?: string | null;
+  readonly attachment_mime?: string | null;
+  readonly attachment_size_bytes?: number | null;
   readonly created_at: Date | string;
 }
 
@@ -49,6 +62,11 @@ export class AdminSettingsSupportMapper {
       status: row.status,
       repliesCount: Number(row.replies_count ?? 0),
       superadminTicketId: row.superadmin_ticket_id,
+      messages: filterAdminPublicMessages(row.messages),
+      resolutionNotes: row.resolution_notes ?? null,
+      attachmentName: row.attachment_name ?? null,
+      attachmentMime: row.attachment_mime ?? null,
+      attachmentSizeBytes: row.attachment_size_bytes ?? null,
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

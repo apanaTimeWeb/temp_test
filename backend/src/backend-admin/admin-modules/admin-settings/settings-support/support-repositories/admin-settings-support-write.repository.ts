@@ -8,9 +8,12 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SETTINGS_SUPPORT_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
-import { AdminSettingsSupportTransactionFailedException } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
+import { AdminSettingsSupportNotFoundException, AdminSettingsSupportTransactionFailedException } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
+import type { ValidatedAdminSupportAttachment } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-attachment.helper.js';
 import {
   AdminSettingsSupportMapper,
+  mapAdminPriorityToSuperadmin,
+  normalizeAdminCategoryForSuperadmin,
   type AdminSupportTicketDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
 
@@ -33,14 +36,8 @@ export class AdminSettingsSupportWriteRepository {
     const ticketCode = `SUP-${randomBytes(3).toString('hex').toUpperCase()}`;
     const upper = input.priority.toUpperCase();
     const normalizedPriority = upper === 'CRITICAL' ? 'URGENT' : upper;
-    const saPriority =
-      normalizedPriority === 'URGENT'
-        ? 'Critical'
-        : normalizedPriority === 'HIGH'
-          ? 'High'
-          : normalizedPriority === 'LOW'
-            ? 'Low'
-            : 'Medium';
+    const saPriority = mapAdminPriorityToSuperadmin(normalizedPriority);
+    const saCategory = normalizeAdminCategoryForSuperadmin(input.category);
 
     const libRows = (await manager.query(
       `SELECT name FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
@@ -57,7 +54,7 @@ export class AdminSettingsSupportWriteRepository {
          $8, 'Open', '', 0, false, false, NOW(), NOW(), NULL
        )
        ON CONFLICT (id) DO NOTHING`,
-      [superadminTicketId, input.libraryId, tenantName, input.category, saPriority, input.subject, input.description, ticketCode],
+      [superadminTicketId, input.libraryId, tenantName, saCategory, saPriority, input.subject, input.description, ticketCode],
     );
 
     const rows = extractReturningRows(await manager.query(
@@ -66,7 +63,8 @@ export class AdminSettingsSupportWriteRepository {
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, $9::text::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum, 0)
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
-                 replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, created_at`,
+                 replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
+                 attachment_name, attachment_mime, attachment_size_bytes, created_at`,
       [ticketId, input.libraryId, input.branchId, superadminTicketId, ticketCode, input.category, input.subject, input.description, normalizedPriority],
     )) as AdminSupportTicketDbRow[];
 
@@ -96,5 +94,46 @@ export class AdminSettingsSupportWriteRepository {
        VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
       [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_SETTINGS_SUPPORT_EVENT_SCHEMA_VERSION],
     );
+  }
+
+  /** [Scope: TENANT_DB] Attaches validated file metadata and syncs attachment preview to Superadmin inbox atomically. */
+  async attachFileToTicket(
+    manager: EntityManager,
+    libraryId: string,
+    ticketId: string,
+    branchId: string | undefined,
+    meta: ValidatedAdminSupportAttachment,
+  ): Promise<{ ticket: AdminSettingsSupportTicketDomain; previousStorageKey: string | null }> {
+    const existingRows = (await manager.query(
+      `SELECT id::text AS id, superadmin_ticket_id::text AS superadmin_ticket_id, attachment_storage_key
+         FROM public.admin_support_tickets
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        LIMIT 1 FOR UPDATE`,
+      [libraryId, ticketId, branchId ?? null],
+    )) as Array<{ id: string; superadmin_ticket_id: string | null; attachment_storage_key: string | null }>;
+    const existing = existingRows[0];
+    if (!existing) throw new AdminSettingsSupportNotFoundException();
+    const updatedRows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_support_tickets
+          SET attachment_storage_key = $3, attachment_name = $4, attachment_mime = $5,
+              attachment_size_bytes = $6, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+                  ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
+                  replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
+                  attachment_name, attachment_mime, attachment_size_bytes, created_at`,
+      [libraryId, ticketId, meta.storageKey, meta.displayName, meta.mimeType, meta.sizeBytes],
+    )) as AdminSupportTicketDbRow[];
+    if (!updatedRows[0]) throw new AdminSettingsSupportTransactionFailedException();
+    if (existing.superadmin_ticket_id) {
+      const entry = JSON.stringify([{ name: meta.displayName, mimeType: meta.mimeType, sizeBytes: meta.sizeBytes, uploadedAt: new Date().toISOString() }]);
+      await manager.query(
+        `UPDATE public.superadmin_support_tickets_records
+            SET has_attachment = true, attachments_list = $2::jsonb, updated_at = NOW()
+          WHERE id = $1 AND deleted_at IS NULL`,
+        [existing.superadmin_ticket_id, entry],
+      );
+    }
+    return { ticket: this.mapper.toDomain(updatedRows[0]), previousStorageKey: existing.attachment_storage_key };
   }
 }

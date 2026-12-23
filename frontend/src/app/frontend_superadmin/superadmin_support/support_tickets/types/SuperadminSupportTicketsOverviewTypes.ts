@@ -11,6 +11,7 @@ export type SuperadminSupportTicketCategory =
   | 'Feature request'
   | 'Bug report'
   | 'Security complaint'
+  | 'Other'
   | 'Billing'
   | 'Bug'
   | 'Account'
@@ -68,6 +69,7 @@ export interface SuperadminSupportTimeLimitedAccess {
 
 export interface SuperadminSupportTicket {
   id: string;
+  libraryId?: string;
   subject: string;
   tenant: string;
   priority: SuperadminSupportTicketPriority;
@@ -125,4 +127,5 @@ export interface SuperadminSupportTicketsKpiCardsProps {
   avgResponse: string;
   totalCount?: number;
   resolvedCount?: number;
+  slaCompliancePercent?: number | null;
 }

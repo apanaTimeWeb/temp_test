@@ -1,0 +1,67 @@
+// RESPONSIBILITY: Local canonical priority/category normalization and fail-closed public message filter for admin settings-support.
+// FLOW: AdminSettingsSupportWriteRepository | AdminSettingsSupportMapper -> admin-settings-support-sync.helper.ts
+
+import type { AdminSettingsSupportTicketMessage } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+
+const PUBLIC_MESSAGE_ROLES = new Set(['tenant_admin', 'support_agent', 'system']);
+
+function readSafeOwnValue(obj: Record<string, unknown>, key: string): { ok: true; value: unknown } | { ok: false } {
+  const desc = Object.getOwnPropertyDescriptor(obj, key);
+  if (!desc) return { ok: true, value: undefined };
+  if (!('value' in desc)) return { ok: false };
+  return { ok: true, value: desc.value };
+}
+
+export function mapAdminPriorityToSuperadmin(priority: string): 'Low' | 'Medium' | 'High' | 'Urgent' {
+  const upper = priority.trim().toUpperCase();
+  if (upper === 'URGENT' || upper === 'CRITICAL') return 'Urgent';
+  if (upper === 'HIGH') return 'High';
+  if (upper === 'LOW') return 'Low';
+  return 'Medium';
+}
+
+export function normalizeAdminCategoryForSuperadmin(raw: string): string {
+  const clean = raw.trim();
+  const key = clean.toLowerCase();
+  const map: Record<string, string> = {
+    technical: 'Technical issue', 'technical issue': 'Technical issue', tech: 'Technical issue',
+    billing: 'Billing issue', 'billing issue': 'Billing issue', finance: 'Billing issue',
+    bug: 'Bug report', 'bug report': 'Bug report', feature: 'Feature request', 'feature request': 'Feature request',
+    security: 'Security complaint', 'security complaint': 'Security complaint',
+    account: 'Account access issue', 'account access': 'Account access issue', 'account access issue': 'Account access issue',
+    '': 'Other', other: 'Other', general: 'Other', support: 'Other',
+  };
+  return map[key] ?? clean;
+}
+
+export function filterAdminPublicMessages(raw: unknown): AdminSettingsSupportTicketMessage[] {
+  const parsed = typeof raw === 'string'
+    ? (() => { try { return JSON.parse(raw) as unknown; } catch { return []; } })()
+    : raw;
+  if (!Array.isArray(parsed)) return [];
+  const out: AdminSettingsSupportTicketMessage[] = [];
+  for (const entry of parsed) {
+    if (!entry || typeof entry !== 'object') continue;
+    const msg = entry as Record<string, unknown>;
+    const flag = readSafeOwnValue(msg, 'isInternalNote');
+    if (!flag.ok) continue;
+    if (!(flag.value === undefined || flag.value === false || (typeof flag.value === 'string' && flag.value.toLowerCase() === 'false'))) continue;
+    const roleDesc = readSafeOwnValue(msg, 'role');
+    const senderRoleDesc = readSafeOwnValue(msg, 'senderRole');
+    if (!roleDesc.ok || !senderRoleDesc.ok) continue;
+    const role = String(roleDesc.value ?? senderRoleDesc.value ?? '').trim().toLowerCase();
+    if (!PUBLIC_MESSAGE_ROLES.has(role)) continue;
+    const textDesc = readSafeOwnValue(msg, 'text');
+    if (!textDesc.ok) continue;
+    const text = String(textDesc.value ?? '').trim();
+    if (!text) continue;
+    out.push({
+      id: String(msg.id ?? ''),
+      sender: String(msg.sender ?? 'Support Team').trim() || 'Support Team',
+      role: role as AdminSettingsSupportTicketMessage['role'],
+      timestamp: String(msg.timestamp ?? ''),
+      text,
+    });
+  }
+  return out;
+}

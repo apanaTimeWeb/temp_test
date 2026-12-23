@@ -19,4 +19,6 @@ export const SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS = {
   scopedList: (s: SupportTicketsQueryScope, filters: Readonly<Record<string, string | number | boolean | null | undefined>>) =>
     [...BASE, ...scopeParts(s), 'list', filters] as const,
   scopedDetail: (s: SupportTicketsQueryScope, id: string) => [...BASE, ...scopeParts(s), 'detail', id] as const,
+  scopedLibraries: (s: SupportTicketsQueryScope) => [...BASE, ...scopeParts(s), 'libraries'] as const,
+  scopedAgents: (s: SupportTicketsQueryScope) => [...BASE, ...scopeParts(s), 'agents'] as const,
 } as const;

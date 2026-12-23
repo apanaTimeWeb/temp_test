@@ -51,14 +51,16 @@ export function useSuperadminSupportTicketsAccessLease({
       return;
     }
     const auditToken = `AUD-SEC-${typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID().slice(0, 8).toUpperCase() : String(Date.now())}`;
+    const grantedAtIso = new Date().toISOString();
+    const expiresAtIso = new Date(Date.now() + accessDuration * 60_000).toISOString();
     const nextAccess: SuperadminSupportTimeLimitedAccess = {
       hasActiveAccess: true,
       grantedTo: assignee !== 'Unassigned' ? assignee : 'Designated Support Specialist',
-      grantedBy: 'SuperAdmin Security Policy Officer',
+      grantedBy: 'SuperAdmin Security Officer',
       scope: accessScope,
       justification: accessJustification.trim(),
-      grantedAt: new Date().toISOString(),
-      expiresAt: `${accessDuration}m remaining`,
+      grantedAt: grantedAtIso,
+      expiresAt: expiresAtIso,
       durationMinutes: accessDuration,
       auditId: auditToken,
     };
@@ -77,7 +79,7 @@ export function useSuperadminSupportTicketsAccessLease({
     });
     setShowGrantAccessModal(false);
     setAccessJustification('');
-    toast.success(`Authorized: Time-limited support access granted for ${accessDuration}m (Audit #${auditToken})`, {
+    toast.success(`Audit lease logged for ${accessDuration}m (Audit #${auditToken}) — guard bypass not wired`, {
       id: 'superadmin:support_tickets:access-granted',
     });
   };

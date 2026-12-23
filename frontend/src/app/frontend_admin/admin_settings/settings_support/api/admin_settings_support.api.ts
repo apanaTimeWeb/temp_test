@@ -1,5 +1,5 @@
 import { ADMIN_SETTINGS_SUPPORT_API } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, apiFetchBlob } from '@/lib/api';
 import type { ApiResponse } from '@/lib/apiSchema';
 
 export interface AdminSupportTicketDto {
@@ -14,6 +14,9 @@ export interface AdminSupportTicketDto {
   status: string;
   repliesCount: number;
   superadminTicketId: string | null;
+  attachmentName?: string | null;
+  attachmentMime?: string | null;
+  attachmentSizeBytes?: number | null;
   createdAt: string;
 }
 
@@ -59,4 +62,20 @@ export async function createAdminSupportTicket(
     idempotencyKey,
     body: JSON.stringify(body),
   });
+}
+
+export async function uploadAdminSupportAttachment(
+  ticketId: string,
+  file: File,
+): Promise<ApiResponse<AdminSupportTicketDto>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.UPLOAD_ATTACHMENT(ticketId), {
+    method: 'POST',
+    body: formData,
+  });
+}
+
+export async function fetchAdminSupportAttachmentBlob(ticketId: string): Promise<Blob | null> {
+  return apiFetchBlob(ADMIN_SETTINGS_SUPPORT_API.DOWNLOAD_ATTACHMENT(ticketId));
 }

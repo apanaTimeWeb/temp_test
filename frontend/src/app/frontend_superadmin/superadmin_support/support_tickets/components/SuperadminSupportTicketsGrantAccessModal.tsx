@@ -34,73 +34,77 @@ export default function SuperadminSupportTicketsGrantAccessModal({
   return (
     <div
       className="fixed inset-0 z-30 bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) setShowGrantAccessModal(false);
-      }}
+      onClick={(e) => { if (e.target === e.currentTarget) setShowGrantAccessModal(false); }}
     >
-      <div className="bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-card text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="grant-access-modal-title"
+        className="bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-card text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary-subtle text-primary-text">
-              <Key size={18} />
-            </div>
+            <div className="p-2 rounded-xl bg-primary-subtle text-primary-text"><Key size={18} /></div>
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Authorize Time-Limited Support Access</h3>
-              <p className="text-xs text-text-secondary">Zero-Trust elevated delegation for member record troubleshooting</p>
+              <h3 id="grant-access-modal-title" className="text-sm font-bold text-text-primary">{t('COPY.GRANT_MODAL_TITLE')}</h3>
+              <p className="text-xs text-text-secondary">{t('COPY.GRANT_MODAL_SUBTITLE')}</p>
             </div>
           </div>
-          <button type="button" onClick={() => setShowGrantAccessModal(false)} className="text-text-secondary hover:text-text-primary cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setShowGrantAccessModal(false)}
+            aria-label={t('COPY.CLOSE_DIALOG')}
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
+          >
             <X size={16} />
           </button>
         </div>
 
         <div className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Access Lease Duration</label>
+            <label htmlFor="grant-access-duration" className="block text-xs font-semibold text-text-secondary mb-1">{t('COPY.GRANT_DURATION_LABEL')}</label>
             <select
+              id="grant-access-duration"
               value={accessDuration}
               onChange={(e) => setAccessDuration(Number(e.target.value))}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
+              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
             >
               {SUPERADMIN_SUPPORT_ACCESS_DURATIONS.map((d) => (
-                <option key={d.minutes} value={d.minutes}>
-                  {d.label}
-                </option>
+                <option key={d.minutes} value={d.minutes}>{d.label}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Access Scope</label>
+            <label htmlFor="grant-access-scope" className="block text-xs font-semibold text-text-secondary mb-1">{t('COPY.GRANT_SCOPE_LABEL')}</label>
             <select
+              id="grant-access-scope"
               value={accessScope}
               onChange={(e) => setAccessScope(e.target.value as 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation')}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
+              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
             >
-              <option value="Read-Only Diagnostics">Read-Only Diagnostics (Masked Member Records)</option>
-              <option value="Full Troubleshooting Mutation">Full Troubleshooting Mutation (Audited Data Repair)</option>
+              <option value="Read-Only Diagnostics">{t('COPY.GRANT_SCOPE_READONLY')}</option>
+              <option value="Full Troubleshooting Mutation">{t('COPY.GRANT_SCOPE_MUTATION')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Mandatory Justification *</label>
-            <textarea maxLength={1000}
+            <label htmlFor="grant-access-justification" className="block text-xs font-semibold text-text-secondary mb-1">{t('COPY.GRANT_JUSTIFICATION_LABEL')}</label>
+            <textarea
+              id="grant-access-justification"
+              maxLength={1000}
               rows={3}
-              placeholder="e.g. Diagnosing corrupted student seat assignment ledger for Ticket #TKT-991"
+              placeholder={t('COPY.GRANT_JUSTIFICATION_PLACEHOLDER')}
               value={accessJustification}
               onChange={(e) => setAccessJustification(e.target.value)}
               className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-focus resize-none"
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border text-xs text-text-secondary space-y-1">
-            <p className="flex items-center gap-1.5 text-success-text font-semibold">
-              <ShieldCheck size={13} />
-              Privacy Governance Rule
-            </p>
-            <p>
-              Access automatically expires when duration lapses. Every member query during this session will be logged to immutable SuperAdmin audit logs.
-            </p>
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning-border text-xs text-text-secondary space-y-1">
+            <p className="flex items-center gap-1.5 text-warning-text font-semibold"><ShieldCheck size={13} />{t('COPY.AUDIT_RECORD_ONLY_TITLE')}</p>
+            <p className="text-text-primary">{t('COPY.AUDIT_RECORD_ONLY_BODY')}</p>
           </div>
         </div>
 
@@ -108,14 +112,14 @@ export default function SuperadminSupportTicketsGrantAccessModal({
           <button
             type="button"
             onClick={() => setShowGrantAccessModal(false)}
-            className="px-3.5 py-1.5 rounded-xl text-xs text-text-secondary hover:text-text-primary active:scale-[0.97] cursor-pointer"
+            className="min-h-11 px-4 py-2 rounded-xl text-xs text-text-secondary hover:text-text-primary motion-safe:active:scale-[0.97] cursor-pointer"
           >
-            Cancel
+            {t('COPY.CONFIRM_DIALOG_CANCEL')}
           </button>
           <button
             type="button"
             onClick={onGrantAccessSubmit}
-            className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary text-xs font-bold text-on-primary shadow-md cursor-pointer active:scale-[0.97]"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
           >
             {t('COPY.GRANT_ACCESS')}
           </button>

@@ -5,6 +5,7 @@ import type { AdminSupportCreateTicketFormProps } from '@/app/frontend_admin/adm
 import { format } from 'date-fns';
 import { enIN,hi } from 'date-fns/locale';
 
+import { AdminSettingsSupportAttachmentInput } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportAttachmentInput';
 import { ADMIN_SUPPORT_TICKET_CATEGORY_OPTIONS, ADMIN_SUPPORT_TICKET_PRIORITY_OPTIONS } from '@/app/frontend_admin/admin_settings/settings_support/constants/admin_settings_support.constants';
 import useAdminSettingsSupportUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportUnsavedChangesGuard';
 import { AdminSupportTicketSchema,type AdminSupportTicketFormValues } from '@/app/frontend_admin/admin_settings/settings_support/schemas/AdminSettingsSupportTicketSchema';
@@ -17,7 +18,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminCreateSupportTicket, type CreatedSupportTicketItem } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft,CheckCircle2,Paperclip,Send,Ticket } from 'lucide-react';
+import { ArrowLeft,CheckCircle2,Send,Ticket } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback,useState } from 'react';
@@ -33,6 +34,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const { submitTicket } = useAdminCreateSupportTicket();
   const { selectedBranch, branches } = useAdminBranch();
   const [createdTicket, setCreatedTicket] = useState<CreatedSupportTicketItem | null>(null);
+  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminSupportTicketFormValues>({
     resolver: zodResolver(AdminSupportTicketSchema),
     defaultValues: { category: 'other', priority: 'medium', subject: '', description: '' },
@@ -51,9 +53,11 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         priority: values.priority,
         subject: values.subject,
         description: values.description,
+        attachmentFile,
       },
       (ticket) => {
         setCreatedTicket(ticket);
+        setAttachmentFile(null);
         reset({ category: 'other', priority: 'medium', subject: '', description: '' });
       },
     );
@@ -232,16 +236,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           )}
         </div>
 
-        <div>
-          <p className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('ATTACHMENT_LABEL')}</p>
-          <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-highlight p-3" role="status" aria-live="polite">
-            <Paperclip size={16} className="mt-0.5 shrink-0 text-text-secondary" strokeWidth={2} aria-hidden="true" />
-            <div className="text-xs">
-              <p className="text-text-primary font-medium">{t('ATTACHMENT_UNAVAILABLE')}</p>
-              <p className="mt-0.5 text-text-secondary">{t('ATTACHMENT_NO_UPLOAD')}</p>
-            </div>
-          </div>
-        </div>
+        <AdminSettingsSupportAttachmentInput file={attachmentFile} onChange={setAttachmentFile} />
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
           <button

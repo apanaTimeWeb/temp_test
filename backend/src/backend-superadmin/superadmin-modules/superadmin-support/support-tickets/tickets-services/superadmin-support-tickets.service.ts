@@ -8,14 +8,24 @@ import {
   SuperadminSupportTicketCreateSchema,
   SuperadminSupportTicketTransitionSchema,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-commands.dto.js';
-import { SuperadminSupportTicketListQuerySchema } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-query.dto.js';
+import {
+  SuperadminSupportTicketLibrariesQuerySchema,
+  SuperadminSupportTicketListQuerySchema,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-query.dto.js';
 import {
   SuperadminSupportTicketsNotFoundException,
   SuperadminSupportTicketsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
 import { buildSupportTicketsRagContext } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-mappers/superadmin-support-tickets-rag.mapper.js';
-import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.helpers.js';
+import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-pg.helpers.js';
+import {
+  buildTenantSyncedMessages,
+  countSupportReplies,
+  normalizeSupportCategory,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-sync.helpers.js';
 import type {
+  SupportTicketAgentOption,
+  SupportTicketLibraryOption,
   SupportTicketPriority,
   SupportTicketRecord,
   SupportTicketsAuditMeta,
@@ -93,10 +103,10 @@ export class SuperadminSupportTicketsService {
 
     const now = new Date().toISOString();
     const record: SupportTicketRecord = {
-      id: `TKT-${randomUUID().slice(0, 6).toUpperCase()}`,
+      id: randomUUID(),
       libraryId: parsed.data.libraryId,
       tenantName: parsed.data.tenantName,
-      category: parsed.data.category,
+      category: normalizeSupportCategory(parsed.data.category),
       priority: parsed.data.priority as SupportTicketPriority,
       subject: parsed.data.subject,
       ...(parsed.data.desc ? { desc: parsed.data.desc } : {}),
@@ -106,9 +116,9 @@ export class SuperadminSupportTicketsService {
       status: 'Open',
       assignedTo: auditMeta.actorId || 'Unassigned',
       messages: parsed.data.messages ?? [],
-      replies: parsed.data.messages?.length ?? 0,
+      replies: countSupportReplies(buildTenantSyncedMessages(parsed.data.messages)),
       hasAttachment: false,
-      slaBreach: parsed.data.priority === 'Urgent',
+      slaBreach: false,
       createdAt: now,
       updatedAt: now,
     };
@@ -164,5 +174,29 @@ export class SuperadminSupportTicketsService {
 
     const saved = await this.repository.saveAsync(updated, 'transition', auditMeta);
     return { ticket: saved, auditAction: 'TRANSITION_TICKET' };
+  }
+
+  async listLibraries(search?: string): Promise<{ items: SupportTicketLibraryOption[] }> {
+    const parsed = SuperadminSupportTicketLibrariesQuerySchema.safeParse({ search });
+    if (!parsed.success) {
+      throw new SuperadminSupportTicketsValidationException(
+        formatSafeValidationCode('SUPPORT.TICKETS.INVALID_QUERY', parsed.error.issues),
+        'Invalid library search parameter.',
+      );
+    }
+    const items = this.repository.listLibrariesAsync ? await this.repository.listLibrariesAsync(parsed.data.search) : [];
+    return { items };
+  }
+
+  async listAgents(): Promise<{ items: SupportTicketAgentOption[] }> {
+    const items = this.repository.listAgentsAsync ? await this.repository.listAgentsAsync() : [];
+    return { items };
+  }
+
+  async downloadTicketAttachment(ticketId: string) {
+    if (!this.repository.getAttachmentAsync) {
+      throw new SuperadminSupportTicketsNotFoundException('SUPPORT.TICKETS.ATTACHMENT_NOT_FOUND', 'No downloadable attachment found for this ticket.');
+    }
+    return this.repository.getAttachmentAsync(ticketId);
   }
 }

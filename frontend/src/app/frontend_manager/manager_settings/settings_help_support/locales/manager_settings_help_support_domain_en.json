@@ -82,7 +82,14 @@
         "system_database_clusters": "Database Clusters",
         "system_cdn_assets": "CDN & Assets",
         "ticket_history_is_sample_data_not_live_user_tickets": "The ticket rows below are illustrative sample records, not your live support-ticket history.",
-        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?"
+        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?",
+        "details": "Details",
+        "view": "View",
+        "close": "Close",
+        "close_ticket_details": "Close ticket details",
+        "resolution_notes": "Resolution Notes",
+        "replies_thread_title": "Support Replies & Updates",
+        "no_replies_yet": "No replies from the support team yet."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

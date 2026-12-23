@@ -1,17 +1,21 @@
 // RESPONSIBILITY: HTTP query controller for support-tickets.
 // FLOW: HTTP GET -> SuperadminSupportTicketsQueryController -> SuperadminSupportTicketsService -> PostgreSQL
 
-import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   Controller,
   Get,
   HttpStatus,
+  Param,
   Query,
+  Res,
   UseFilters,
   UseGuards,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
+
+import type { Response } from 'express';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -68,5 +72,44 @@ export class SuperadminSupportTicketsQueryController {
       },
       format === 'rag' ? 'rag' : 'json',
     );
+  }
+
+  @ApiOperation({ summary: 'List active libraries for support ticket tenant selection' })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Libraries returned.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid search parameter.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Persistence error.' })
+  @Get('libraries')
+  listLibraries(@Query('search') search?: string) {
+    return this.service.listLibraries(search);
+  }
+
+  @ApiOperation({ summary: 'List active superadmin/platform_admin support agents' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Support agents returned.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Persistence error.' })
+  @Get('agents')
+  listAgents() {
+    return this.service.listAgents();
+  }
+
+  @ApiOperation({ summary: 'Download verified tenant-uploaded support ticket attachment' })
+  @ApiParam({ name: 'ticketId', type: String })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Binary attachment stream.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Attachment not found.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @Get(':ticketId/attachment')
+  async downloadTicketAttachment(@Param('ticketId') ticketId: string, @Res() res: Response): Promise<void> {
+    const file = await this.service.downloadTicketAttachment(ticketId);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.displayName.replaceAll('"', '')}"`);
+    res.end(file.buffer);
   }
 }

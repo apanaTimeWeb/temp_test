@@ -191,6 +191,7 @@ import { SuperadminSubscriptionsOverviewSyncWhatsappDispatchPermission1796600000
 import { SuperadminBillingInvoicesCreateCreditNoteRecordsAndSyncPermissions1796600000076 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796600000076-SuperadminBillingInvoices-CreateCreditNoteRecordsAndSyncPermissions.js';
 import { SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796600000077-SuperadminFeaturesOverview-AlignBundlePlanDefaults.js';
 import { CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078 } from '@/core/tenant-registry/migrations/master/1796600000078-CoreTenantRegistry-DropLegacyLibraryModuleFlags.js';
+import { SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796600000079-SuperadminSupportTickets-TwoWaySyncAndNormalize.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -383,4 +384,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminBillingInvoicesCreateCreditNoteRecordsAndSyncPermissions1796600000076,
   SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077,
   CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078,
+  SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079,
 ] as const;

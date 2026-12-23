@@ -16,6 +16,10 @@ export const SUPERADMIN_SUPPORT_TICKETS_ROUTES = {
 export const SUPERADMIN_SUPPORT_TICKETS_API = {
   LIST: '/api/v1/superadmin/support/tickets',
   CREATE: '/api/v1/superadmin/support/tickets',
+  LIBRARIES: '/api/v1/superadmin/support/tickets/libraries',
+  AGENTS: '/api/v1/superadmin/support/tickets/agents',
   TRANSITION: (ticketId: string) =>
     `/api/v1/superadmin/support/tickets/${encodeURIComponent(ticketId)}/transition`,
+  ATTACHMENT: (ticketId: string) =>
+    `/api/v1/superadmin/support/tickets/${encodeURIComponent(ticketId)}/attachment`,
 } as const;

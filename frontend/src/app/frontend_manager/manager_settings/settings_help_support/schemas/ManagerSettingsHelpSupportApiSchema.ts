@@ -4,16 +4,28 @@ import type {
 } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import { z } from 'zod';
 
+const RawTicketMessageSchema = z.object({
+  id: z.string().optional().default(''),
+  sender: z.string().optional().default('Support Team'),
+  role: z.enum(['tenant_admin', 'support_agent', 'system']).optional().default('support_agent'),
+  timestamp: z.string().optional().default(''),
+  text: z.string().optional().default(''),
+}).passthrough();
+
 const RawTicketSchema = z.object({
   id: z.string(),
   ticketCode: z.string().optional(),
   branchId: z.string().optional(),
   subject: z.string().optional().default(''),
+  description: z.string().optional(),
   category: z.string().optional().default('General'),
   priority: z.string().optional().default('Medium'),
   status: z.string().optional().default('Open'),
   date: z.string().optional(),
   createdAt: z.string().optional(),
+  repliesCount: z.number().optional(),
+  messages: z.array(RawTicketMessageSchema).optional(),
+  resolutionNotes: z.string().nullable().optional(),
   attachmentName: z.string().nullable().optional(),
   attachmentMime: z.string().nullable().optional(),
   attachmentSizeBytes: z.number().nullable().optional(),
@@ -59,10 +71,14 @@ export const ManagerSettingsHelpSupportTicketsListSchema = z
       ...(r.id ? { backendId: r.id } : {}),
       ...(r.branchId ? { branchId: r.branchId } : {}),
       subject: r.subject,
+      ...(r.description ? { description: r.description } : {}),
       category: r.category,
       priority: normalizeTicketPriority(r.priority),
       status: normalizeTicketStatus(r.status),
       date: r.date ?? String(r.createdAt ?? '').slice(0, 10),
+      repliesCount: Number(r.repliesCount ?? 0),
+      messages: (r.messages ?? []).filter((m) => m.text.trim().length > 0),
+      resolutionNotes: r.resolutionNotes ?? null,
     }));
   });
 

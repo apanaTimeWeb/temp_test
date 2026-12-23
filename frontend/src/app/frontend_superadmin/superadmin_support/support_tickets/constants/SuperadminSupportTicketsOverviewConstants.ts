@@ -1,17 +1,16 @@
 // RESPONSIBILITY: Define stable module-owned constants for support tickets; it does not perform I/O or mutate feature state.
 // FLOW: Feature consumers -> superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants.ts -> typed constants -> component/hook/config behavior.
-/** Feature-owned UI choices for the sample support-tickets preview. */
+/** Feature-owned UI choices for support tickets. */
 export const SUPERADMIN_SUPPORT_TICKETS_FILTERS = ['All', 'Open', 'In-Progress', 'Escalated', 'Resolved', 'Closed', 'Reopened'] as const;
 
-export const SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS = [
-  'Unassigned',
-  'Sample Agent A',
-  'Sample Agent B',
-  'Tier-2 Lead Specialist',
-  'Security Operations Officer',
-] as const;
+export const SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS = ['Unassigned'] as const;
 
-export const SUPERADMIN_SUPPORT_TICKETS_SAMPLE_AVERAGE_RESPONSE = '1h 15m';
+export const SUPERADMIN_SUPPORT_TICKET_SLA_HOURS = {
+  Urgent: 4,
+  High: 24,
+  Medium: 48,
+  Low: 72,
+} as const;
 
 export const SUPERADMIN_SUPPORT_TICKET_TYPES = [
   'Technical issue',
@@ -23,6 +22,7 @@ export const SUPERADMIN_SUPPORT_TICKET_TYPES = [
   'Feature request',
   'Bug report',
   'Security complaint',
+  'Other',
 ] as const;
 
 export const SUPERADMIN_SUPPORT_ESCALATION_TIERS = [

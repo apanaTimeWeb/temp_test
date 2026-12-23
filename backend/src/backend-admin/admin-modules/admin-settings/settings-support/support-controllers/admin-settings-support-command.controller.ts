@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Command controller for admin support tickets (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsSupportCommandController -> AdminSettingsSupportService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -12,6 +13,10 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 
 import { ADMIN_SETTINGS_SUPPORT_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
 import { AdminSettingsSupportCreateTicketDto } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
+import {
+  MAX_ADMIN_SUPPORT_ATTACHMENT_BYTES,
+  type UploadedAdminSupportFileLike,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-attachment.helper.js';
 import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -57,5 +62,24 @@ export class AdminSettingsSupportCommandController {
       actorId: req?.user?.actorId ?? req?.user?.sub,
       actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
     });
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_ADMIN_SUPPORT_ATTACHMENT_BYTES } }))
+  @ApiConsumes('multipart/form-data')
+  @Post(':id/attachment')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOperation({ summary: 'Upload an image or PDF attachment (max 5 MB) to an existing admin support ticket' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Attachment uploaded and mirrored to HQ inbox' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid or oversized file' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Support ticket not found' })
+  uploadTicketAttachment(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @UploadedFile() file: UploadedAdminSupportFileLike | undefined,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    return this.service.uploadTicketAttachment(libraryId, id, file, tenantContext?.branchId);
   }
 }

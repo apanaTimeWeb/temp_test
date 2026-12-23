@@ -73,3 +73,15 @@ export class SuperadminSupportTicketListQueryDto {
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
 }
+
+export const SuperadminSupportTicketLibrariesQuerySchema = z.object({
+  search: z.string().trim().max(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SEARCH_LENGTH).optional(),
+});
+
+export class SuperadminSupportTicketLibrariesQueryDto {
+  @ApiPropertyOptional({ maxLength: SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SEARCH_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SEARCH_LENGTH)
+  search?: string;
+}

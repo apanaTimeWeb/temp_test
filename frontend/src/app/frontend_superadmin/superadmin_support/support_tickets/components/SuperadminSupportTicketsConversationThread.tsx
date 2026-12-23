@@ -93,7 +93,7 @@ export default function SuperadminSupportTicketsConversationThread({
             <button
               type="button"
               aria-pressed={!isInternalNote}
-              className={`text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 active:scale-[0.97] ${!isInternalNote ? 'bg-primary text-on-primary shadow-md' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
+              className={`min-h-11 text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 motion-safe:active:scale-[0.97] ${!isInternalNote ? 'bg-primary text-on-primary shadow-md' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
               onClick={() => setIsInternalNote(false)}
               data-testid="superadmin-support-tickets-support-tickets-detail-public-reply-5"
             >
@@ -103,7 +103,7 @@ export default function SuperadminSupportTicketsConversationThread({
             <button
               type="button"
               aria-pressed={isInternalNote}
-              className={`text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 active:scale-[0.97] ${isInternalNote ? 'bg-warning-bg text-warning-text border border-warning-border shadow-md' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
+              className={`min-h-11 text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 motion-safe:active:scale-[0.97] ${isInternalNote ? 'bg-warning-bg text-warning-text border border-warning-border shadow-md' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
               onClick={() => setIsInternalNote(true)}
               data-testid="superadmin-support-tickets-support-tickets-detail-internal-note-hidden-6"
             >
@@ -141,7 +141,7 @@ export default function SuperadminSupportTicketsConversationThread({
             </button>
             <button
               type="button"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold motion-safe:transition-all shadow-md active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isInternalNote ? 'bg-warning-bg border border-warning-border text-warning-text hover:bg-surface-hover' : 'bg-primary hover:bg-primary text-on-primary'}`}
+              className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold motion-safe:transition-all shadow-md motion-safe:active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isInternalNote ? 'bg-warning-bg border border-warning-border text-warning-text hover:bg-surface-hover' : 'bg-primary hover:bg-primary-hover text-on-primary'}`}
               onClick={handleSendReply}
               disabled={!replyText.trim()}
               data-testid="superadmin-support-tickets-support-tickets-detail-add-note-9"

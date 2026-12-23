@@ -17,7 +17,8 @@ import type { AdminSupportAnnouncementDbRow } from '@/backend-admin/admin-module
 
 const TICKET_SELECT = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
   ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
-  replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, created_at`;
+  replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
+  attachment_name, attachment_mime, attachment_size_bytes, created_at`;
 
 @Injectable()
 export class AdminSettingsSupportReadRepository {
@@ -98,5 +99,29 @@ export class AdminSettingsSupportReadRepository {
       [safeLimit, libraryId],
     )) as AdminSupportAnnouncementDbRow[];
     return rows.map((row) => this.mapper.toAnnouncementDomain(row));
+  }
+
+  /** [Scope: TENANT_DB] Returns private attachment metadata for a tenant-scoped ticket (never exposed in API JSON). */
+  async getAttachmentMeta(
+    manager: EntityManager,
+    libraryId: string,
+    ticketId: string,
+    branchId?: string,
+  ): Promise<{ storageKey: string; displayName: string; mimeType: string; sizeBytes: number } | null> {
+    const rows = (await manager.query(
+      `SELECT attachment_storage_key, attachment_name, attachment_mime, attachment_size_bytes
+       FROM public.admin_support_tickets
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       LIMIT 1`,
+      [libraryId, ticketId, branchId ?? null],
+    )) as Array<{ attachment_storage_key: string | null; attachment_name: string | null; attachment_mime: string | null; attachment_size_bytes: number | null }>;
+    const row = rows[0];
+    if (!row?.attachment_storage_key || !row.attachment_mime) return null;
+    return {
+      storageKey: row.attachment_storage_key,
+      displayName: row.attachment_name ?? 'attachment',
+      mimeType: row.attachment_mime,
+      sizeBytes: Number(row.attachment_size_bytes ?? 0),
+    };
   }
 }
