@@ -35,6 +35,10 @@ export class SuperadminPlansPricingCatalogPlanItemResponseDto {
   @ApiProperty()
   declare staffLimit: number | null;
   @ApiProperty()
+  declare seatLimit: number | null;
+  @ApiProperty()
+  declare lockerLimit: number | null;
+  @ApiProperty()
   declare smsCredits: number | null;
   @ApiProperty()
   declare whatsappCredits: number | null;

@@ -47,7 +47,7 @@ export function useSuperadminBranchesCreateModalForm({
     () => availableLibraries.map((lib) => ({
       value: lib.id,
       label: lib.name,
-      subLabel: `Quota: ${lib.currentBranchCount} of ${lib.maxBranchesAllowed} branches`,
+      subLabel: `Plan: ${lib.planName ?? lib.planTier ?? '—'} · Branches: ${lib.currentBranchCount}/${lib.branchLimit === null ? '∞' : lib.maxBranchesAllowed}`,
     })),
     [availableLibraries],
   );
@@ -59,31 +59,27 @@ export function useSuperadminBranchesCreateModalForm({
   }, [availableLibraries, libraryId]);
 
   const parentLib = availableLibraries.find((l) => l.id === libraryId) || availableLibraries[0];
-  const isLimitReached = parentLib ? parentLib.currentBranchCount >= parentLib.maxBranchesAllowed : false;
+  const isLimitReached = parentLib
+    ? parentLib.branchLimit !== null && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed
+    : false;
 
   const handleLibraryChange = (selectedId: string) => {
     setLibraryId(selectedId);
-    const lib = availableLibraries.find((l) => l.id === selectedId);
-    if (lib && city) {
-      setCode(`BR-${city.slice(0, 3).toUpperCase()}-0${lib.currentBranchCount + 1}`);
-    }
   };
 
   const handleCityChange = (cityName: string) => {
     setCity(cityName);
-    if (cityName.length >= 3 && !code) {
-      setCode(`BR-${cityName.slice(0, 3).toUpperCase()}-01`);
-    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (name.trim().length < 3 || code.trim().length < 2 || city.trim().length < 2 || !managerName.trim()) {
-      setErrorMsg('Branch Name (min 3 chars), Code (min 2 chars), City (min 2 chars) and Manager Name are required.');
+    if (name.trim().length < 3 || city.trim().length < 2 || !managerName.trim()) {
+      setErrorMsg('Branch Name (min 3 chars), City (min 2 chars) and Manager Name are required.');
       return;
     }
-    if (!/^[A-Z0-9_-]{2,12}$/.test(code.trim().toUpperCase())) {
+    const normalizedCode = code.trim().toUpperCase();
+    if (normalizedCode && !/^[A-Z0-9_-]{2,12}$/.test(normalizedCode)) {
       setErrorMsg('Branch Code must be 2–12 characters using A-Z, 0-9, _ or -.');
       return;
     }
@@ -91,8 +87,8 @@ export function useSuperadminBranchesCreateModalForm({
       setErrorMsg('Address must be at least 5 characters.');
       return;
     }
-    if (existingCodes.includes(code.toUpperCase().trim())) {
-      setErrorMsg(`Branch code "${code.toUpperCase()}" already exists! Codes must be globally unique across all libraries.`);
+    if (normalizedCode && existingCodes.includes(normalizedCode)) {
+      setErrorMsg(`Branch code "${normalizedCode}" already exists! Codes must be globally unique across all libraries.`);
       return;
     }
     if (isLimitReached) {
@@ -117,19 +113,24 @@ export function useSuperadminBranchesCreateModalForm({
       return;
     }
 
+    const emailSlug = normalizedCode ? normalizedCode.toLowerCase() : name.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'branch';
+    const derivedModules: Record<string, boolean> = {};
+    for (const m of parentLib?.managerModules?.enabled ?? []) {
+      derivedModules[m.domain] = true;
+    }
     const res = await onSubmit({
       libraryId,
       libraryName: parentLib?.name || 'Central Library',
-      code: code.toUpperCase().trim(),
+      code: normalizedCode,
       name: name.trim(),
       city: city.trim(),
       state: state.trim(),
       address: address.trim() || `${city.trim()} Central Premises`,
       pinCode: pinCode.trim() || '201301',
       phone: resolvedPhone,
-      email: email.trim() || `branch.${code.toLowerCase()}@libraryos.io`,
+      email: email.trim() || `branch.${emailSlug}@libraryos.io`,
       managerName: managerName.trim(),
-      managerEmail: managerEmail.trim() || `manager.${code.toLowerCase()}@libraryos.io`,
+      managerEmail: managerEmail.trim() || `manager.${emailSlug}@libraryos.io`,
       managerPhone: resolvedManagerPhone,
       adminName: 'Organization Admin',
       adminEmail: 'admin@libraryos.io',
@@ -142,8 +143,8 @@ export function useSuperadminBranchesCreateModalForm({
       outstandingBooks: 0,
       memberDues: 0,
       cashBalance: 5000,
-      plan: 'Pro',
-      allowedModules: { attendance: true, seats_matrix: true, lockers: true, daily_settlement: true, expenses: true },
+      plan: parentLib?.planName ?? parentLib?.planTier ?? 'Starter',
+      allowedModules: Object.keys(derivedModules).length > 0 ? derivedModules : { dashboard: true },
     });
 
     if (!res.success) setErrorMsg(res.error || 'Failed to create branch');

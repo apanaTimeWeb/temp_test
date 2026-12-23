@@ -73,6 +73,7 @@ export interface AdminProfileSubscriptionSummary {
     branches: AdminProfileQuotaUsage;
     members?: AdminProfileQuotaUsage;
     seats: AdminProfileQuotaUsage;
+    lockers?: AdminProfileQuotaUsage;
     messages: AdminProfileQuotaUsage;
     staff: AdminProfileQuotaUsage;
   };

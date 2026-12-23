@@ -11,6 +11,9 @@ export function formatLockerLocalIsoDate(date: Date = new Date()): string {
 export type LockerErrorKey =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
+  | 'QUOTA_EXCEEDED'
+  | 'SUBSCRIPTION_SUSPENDED'
+  | 'SUBSCRIPTION_EXPIRED'
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'RATE_LIMITED'
@@ -20,6 +23,9 @@ export type LockerErrorKey =
 /** Maps HTTP status / dotted backend errorCode to a localized lockers error key. */
 export function resolveLockerErrorKey(statusCode: number | undefined, errorCode: string | undefined): LockerErrorKey {
   const code = (errorCode ?? '').toUpperCase();
+  if (code === 'QUOTA.LIMIT.EXCEEDED') return 'QUOTA_EXCEEDED';
+  if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return 'SUBSCRIPTION_SUSPENDED';
+  if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return 'SUBSCRIPTION_EXPIRED';
   if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
   if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
   if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';

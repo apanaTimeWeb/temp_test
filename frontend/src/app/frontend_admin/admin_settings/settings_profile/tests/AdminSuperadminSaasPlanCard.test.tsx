@@ -30,6 +30,7 @@ const { toastMock, subMock } = vi.hoisted(() => {
         branches: { used: 2, total: 5, limit: 5, isUnlimited: false, isExceeded: false, overBy: 0 },
         members: { used: 120, total: 250, limit: 250, isUnlimited: false, isExceeded: false, overBy: 0 },
         seats: { used: 300, total: 0, limit: null, isUnlimited: true, isExceeded: false, overBy: 0 },
+        lockers: { used: 18, total: 10, limit: 10, isUnlimited: false, isExceeded: true, overBy: 8 },
         messages: { used: 450, total: 2000, limit: 2000, isUnlimited: false, isExceeded: false, overBy: 0 },
         staff: { used: 4, total: 3, limit: 3, isUnlimited: false, isExceeded: true, overBy: 1 },
       },
@@ -85,6 +86,8 @@ describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entit
     expect(screen.getByText('120/250')).toBeTruthy();
     expect(screen.getByText('4/3')).toBeTruthy();
     expect(screen.getByText('Over limit by 1')).toBeTruthy();
+    expect(screen.getByText('18/10')).toBeTruthy();
+    expect(screen.getByText('Over limit by 8')).toBeTruthy();
     expect(screen.getByText(/300 \/ Unlimited/i)).toBeTruthy();
 
     const upgradeLink = screen.getByRole('link', { name: /Contact SuperAdmin to Upgrade/i });
@@ -116,6 +119,7 @@ describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entit
       });
       expect(csvText).toContain('Members Used,"120/250"');
       expect(csvText).toContain('Physical Seats,"300/Unlimited"');
+      expect(csvText).toContain('Physical Lockers,"18/10 (Over limit by 8)"');
       expect(csvText).toContain('Staff Accounts,"4/3 (Over limit by 1)"');
       expect(csvText).not.toContain('300/0');
     } finally {

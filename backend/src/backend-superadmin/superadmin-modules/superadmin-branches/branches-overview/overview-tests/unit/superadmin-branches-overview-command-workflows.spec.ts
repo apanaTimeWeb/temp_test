@@ -128,3 +128,46 @@ test('DTO schemas reject negative closure dues and invalid calendar openingDate;
     assert.ok(Array.isArray(interceptors) && interceptors.includes(SuperadminResponseInterceptor));
   }
 });
+
+test('Phase 1: BranchCreateRequestSchema allows omitted/blank code and runtime auto-generates unique BR-CITY-HEX', async () => {
+  const parsed = BranchCreateRequestSchema.safeParse({
+    name: 'Central Branch',
+    code: '   ',
+    libraryId: '00000000-0000-4000-8000-000000000001',
+    city: 'Patna',
+    address: 'Boring Road Patna',
+    capacity: 120,
+    shifts: 2,
+    managerName: 'Mgr Name',
+    managerPhone: '9876543210',
+    managerEmail: 'mgr@example.com',
+    openingDate: '2026-12-23',
+    workingHours: '06:00 AM - 10:00 PM',
+  });
+  assert.equal(parsed.success, true);
+  if (parsed.success) assert.equal(parsed.data.code, undefined);
+
+  let insertedCode = '';
+  const ds = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: (sql: string, params?: unknown[]) => Promise<unknown[]> }) => Promise<T>) =>
+      fn({
+        query: async (sql: string, params: unknown[] = []) => {
+          if (sql.includes('pg_advisory_xact_lock')) return [];
+          if (sql.includes('FROM public.branches WHERE UPPER(btrim(code))')) return [];
+          if (sql.includes('INSERT INTO public.branches')) {
+            insertedCode = String(params[2]);
+            return [{ id: '00000000-0000-4000-8000-000000000099', library_id: String(params[1]), code: insertedCode, name: String(params[3]), city: String(params[4]), address: String(params[6]), capacity: 120, shifts_count: 2, email: 'mgr@example.com', phone: '9876543210', status: 'active', allowed_modules: { seats: true }, revision: 0 }];
+          }
+          if (sql.includes('FROM public.users')) return [];
+          return [];
+        },
+      }),
+  } as unknown as DataSource;
+
+  const created = await new SuperadminBranchesOverviewRuntimeRepository(ds).createBranch('a1', 'k1', {
+    ...(parsed.success ? parsed.data : {}),
+  });
+  assert.match(created.code, /^BR-PAT-[0-9A-F]{4}$/);
+  assert.equal(created.code, insertedCode);
+});

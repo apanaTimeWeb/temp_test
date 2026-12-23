@@ -11,7 +11,7 @@ import type {NumberedPage} from '@/core/types/pagination.types.js';
 
 export interface CatalogQuery {query(sql:string,parameters?:unknown[]):Promise<unknown>;}
 export interface CatalogResult {readonly items:readonly PlanSnapshot[];readonly nextAfterId:string|null;}
-const columns='id::text AS id,name,currency,monthly_minor::text AS monthly_minor,yearly_minor::text AS yearly_minor,half_yearly_minor::text AS half_yearly_minor,branch_limit,member_limit,admin_limit,staff_limit,sms_credits,whatsapp_credits,storage_limit_bytes::text AS storage_limit_bytes,api_access,export_access,advanced_reports,free_trial,trial_days,backup_policy,support_level,tier_type,is_popular,active,revision';
+const columns='id::text AS id,name,currency,monthly_minor::text AS monthly_minor,yearly_minor::text AS yearly_minor,half_yearly_minor::text AS half_yearly_minor,branch_limit,member_limit,admin_limit,staff_limit,seat_limit,locker_limit,sms_credits,whatsapp_credits,storage_limit_bytes::text AS storage_limit_bytes,api_access,export_access,advanced_reports,free_trial,trial_days,backup_policy,support_level,tier_type,is_popular,active,revision';
 const guard="deleted_at IS NULL AND current_database()=$1 AND current_setting('transaction_read_only',true)='on' AND current_setting('transaction_isolation',true)='repeatable read'";
 /**
  * superadmin-plans-pricing-catalog-read.repository implementation.

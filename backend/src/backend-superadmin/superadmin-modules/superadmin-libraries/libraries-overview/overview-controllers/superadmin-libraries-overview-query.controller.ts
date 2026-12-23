@@ -36,6 +36,21 @@ function assertValidFormat(format?: string): void {
 export class LibraryDirectoryQueryController {
   constructor(@Inject(LibraryDirectoryQueryService) private readonly directory: LibraryDirectoryQueryService) {}
 
+  @ApiOperation({ summary: 'GET libraries-overview (plan-options)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active SaaS plans and module previews retrieved.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @Get('plan-options')
+  @Header('Cache-Control', 'no-store')
+  async planOptions(
+    @Req() request: DirectoryRequest,
+    @Res({ passthrough: true }) response: DirectoryResponse,
+  ) {
+    const id = newRequestId();
+    const result = await this.directory.planOptions(request.headers.authorization, request.socket.remoteAddress, id);
+    response.setHeader('X-Request-Id', id);
+    return result;
+  }
+
   @ApiOperation({ summary: 'GET libraries-overview (plans)' })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Library plans retrieved successfully.' })

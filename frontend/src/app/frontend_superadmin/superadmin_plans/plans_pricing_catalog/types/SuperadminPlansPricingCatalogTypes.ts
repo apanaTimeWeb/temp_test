@@ -42,6 +42,8 @@ export interface SuperadminSubscriptionPlan {
   isPopular: boolean;
   adminUsers?: number;
   staffUsers?: number;
+  seatLimit?: number;
+  lockerLimit?: number;
   smsCredits?: number;
   whatsappCredits?: number;
   apiAccess?: boolean;
@@ -68,6 +70,8 @@ export type SuperadminSubscriptionPlanFormValues = {
   storage?: string;
   adminUsers?: number;
   staffUsers?: number;
+  seatLimit?: number;
+  lockerLimit?: number;
   smsCredits?: number;
   whatsappCredits?: number;
   apiAccess?: boolean;

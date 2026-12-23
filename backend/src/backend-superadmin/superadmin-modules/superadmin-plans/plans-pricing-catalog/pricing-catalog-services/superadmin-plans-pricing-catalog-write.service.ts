@@ -37,7 +37,7 @@ function candidateFor(target: Target, draft: unknown): Candidate {
   return Object.freeze(candidate);
 }
 function persistenceDraft(c: Candidate): Record<string, unknown> {
-  return {name: c.name, currency: c.currency, monthly_minor: c.monthlyMinor, yearly_minor: c.yearlyMinor, half_yearly_minor: c.halfYearlyMinor, branch_limit: c.branchLimit, member_limit: c.memberLimit, admin_limit: c.adminLimit, staff_limit: c.staffLimit, sms_credits: c.smsCredits, whatsapp_credits: c.whatsappCredits, storage_limit_bytes: c.storageLimitBytes, api_access: c.apiAccess, export_access: c.exportAccess, advanced_reports: c.advancedReports, free_trial: c.freeTrial, trial_days: c.trialDays, backup_policy: c.backupPolicy, support_level: c.supportLevel, tier_type: c.tierType, is_popular: c.isPopular, active: c.active};
+  return {name: c.name, currency: c.currency, monthly_minor: c.monthlyMinor, yearly_minor: c.yearlyMinor, half_yearly_minor: c.halfYearlyMinor, branch_limit: c.branchLimit, member_limit: c.memberLimit, admin_limit: c.adminLimit, staff_limit: c.staffLimit, seat_limit: c.seatLimit, locker_limit: c.lockerLimit, sms_credits: c.smsCredits, whatsapp_credits: c.whatsappCredits, storage_limit_bytes: c.storageLimitBytes, api_access: c.apiAccess, export_access: c.exportAccess, advanced_reports: c.advancedReports, free_trial: c.freeTrial, trial_days: c.trialDays, backup_policy: c.backupPolicy, support_level: c.supportLevel, tier_type: c.tierType, is_popular: c.isPopular, active: c.active};
 }
 function grantFor(value: unknown, target: Target): Grant {
   const err = 'PLANS.COMMAND.FORBIDDEN';

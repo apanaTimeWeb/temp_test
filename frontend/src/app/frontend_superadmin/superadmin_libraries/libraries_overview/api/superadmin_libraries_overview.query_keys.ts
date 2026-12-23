@@ -17,4 +17,6 @@ export const SUPERADMIN_LIBRARIES_OVERVIEW_QUERY_KEYS = {
     [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
   scopedList: (scope: LibrariesOverviewQueryScope, filters: Readonly<Record<string, string | number | boolean | null | undefined>>) =>
     [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon', 'list', filters] as const,
+  scopedPlanOptions: (scope: LibrariesOverviewQueryScope) =>
+    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon', 'plan-options'] as const,
 } as const;

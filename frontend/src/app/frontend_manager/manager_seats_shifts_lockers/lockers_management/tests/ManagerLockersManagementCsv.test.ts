@@ -22,6 +22,9 @@ describe('ManagerLockersManagementCsv', () => {
     expect(formatLockerLocalIsoDate(new Date(2026, 11, 21, 23, 55, 0))).toBe('2026-12-21');
     expect(resolveLockerErrorKey(401, undefined)).toBe('UNAUTHORIZED');
     expect(resolveLockerErrorKey(403, undefined)).toBe('FORBIDDEN');
+    expect(resolveLockerErrorKey(403, 'QUOTA.LIMIT.EXCEEDED')).toBe('QUOTA_EXCEEDED');
+    expect(resolveLockerErrorKey(403, 'QUOTA.SUBSCRIPTION.SUSPENDED')).toBe('SUBSCRIPTION_SUSPENDED');
+    expect(resolveLockerErrorKey(403, 'QUOTA.SUBSCRIPTION.EXPIRED')).toBe('SUBSCRIPTION_EXPIRED');
     expect(resolveLockerErrorKey(404, undefined)).toBe('NOT_FOUND');
     expect(resolveLockerErrorKey(409, undefined)).toBe('CONFLICT');
     expect(resolveLockerErrorKey(429, undefined)).toBe('RATE_LIMITED');

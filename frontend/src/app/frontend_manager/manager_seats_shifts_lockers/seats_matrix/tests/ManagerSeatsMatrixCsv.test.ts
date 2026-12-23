@@ -26,6 +26,9 @@ describe('ManagerSeatsMatrixCsv', () => {
     expect(err.errorCode).toBe('MANAGER.SEATS_MATRIX.CONFLICT');
     expect(resolveMatrixErrorKey(401, undefined)).toBe('UNAUTHORIZED');
     expect(resolveMatrixErrorKey(403, undefined)).toBe('FORBIDDEN');
+    expect(resolveMatrixErrorKey(403, 'QUOTA.LIMIT.EXCEEDED')).toBe('QUOTA_EXCEEDED');
+    expect(resolveMatrixErrorKey(403, 'QUOTA.SUBSCRIPTION.SUSPENDED')).toBe('SUBSCRIPTION_SUSPENDED');
+    expect(resolveMatrixErrorKey(403, 'QUOTA.SUBSCRIPTION.EXPIRED')).toBe('SUBSCRIPTION_EXPIRED');
     expect(resolveMatrixErrorKey(404, undefined)).toBe('NOT_FOUND');
     expect(resolveMatrixErrorKey(409, undefined)).toBe('CONFLICT');
     expect(resolveMatrixErrorKey(429, undefined)).toBe('RATE_LIMITED');

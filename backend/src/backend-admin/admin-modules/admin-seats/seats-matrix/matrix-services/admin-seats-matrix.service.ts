@@ -254,6 +254,9 @@ export class AdminSeatsMatrixService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, targetBranchId))) throw new AdminSeatsMatrixNotFoundException('Branch not found');
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
+        }
         const created = await this.repository.createSeat(manager, validLibraryId, targetBranchId, dto.seatCode.trim().toUpperCase(), dto.zoneLabel?.trim() || null, dto.status ?? 'FREE');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MATRIX_EVENTS.SEAT_CREATED, resourceId: created.id, requestId,

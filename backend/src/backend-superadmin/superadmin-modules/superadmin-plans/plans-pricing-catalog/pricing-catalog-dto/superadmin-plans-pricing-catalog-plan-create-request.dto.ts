@@ -24,6 +24,8 @@ export const PlanCreateRequestSchema = z
     memberLimit: z.number().int().min(0).max(10_000_000),
     adminLimit: z.number().int().min(1).max(1_000).nullable(),
     staffLimit: z.number().int().min(1).max(5_000).nullable(),
+    seatLimit: z.number().int().min(0).max(1_000_000).nullable(),
+    lockerLimit: z.number().int().min(0).max(1_000_000).nullable(),
     smsCredits: z.number().int().min(0).max(1_000_000).nullable(),
     whatsappCredits: z.number().int().min(0).max(1_000_000).nullable(),
     storageLimitBytes: z.string().regex(/^(0|[1-9][0-9]{0,18})$/).nullable(),
@@ -66,6 +68,10 @@ export class SuperadminPlansPricingCatalogPlanCreateRequestDto {
   declare adminLimit: number | null;
   @ApiProperty()
   declare staffLimit: number | null;
+  @ApiProperty()
+  declare seatLimit: number | null;
+  @ApiProperty()
+  declare lockerLimit: number | null;
   @ApiProperty()
   declare smsCredits: number | null;
   @ApiProperty()

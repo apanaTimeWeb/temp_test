@@ -3,15 +3,20 @@
 import { useState } from 'react';
 import { GitBranch, Plus, Trash2 } from 'lucide-react';
 import SuperadminLibrariesCreateStepBranchModules from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepBranchModules';
-import type {
-  LibraryBranchCreationItem,
-  LibraryProvisioningPlan,
-} from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+import type { LibraryBranchCreationItem } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+
+/** @deprecated Replaced by SuperadminLibrariesCreateStepPlanPicker in Phase 2; retained for legacy compatibility only. */
+export interface LegacyLibraryProvisioningPlan {
+  planId: string;
+  planName: string;
+  maxBranches: number;
+  monthlyFee: number;
+}
 
 interface StepBranchesProps {
   branches: LibraryBranchCreationItem[];
   onChange: (updated: LibraryBranchCreationItem[]) => void;
-  plan: LibraryProvisioningPlan;
+  plan: LegacyLibraryProvisioningPlan;
   libraryCodePrefix: string;
 }
 

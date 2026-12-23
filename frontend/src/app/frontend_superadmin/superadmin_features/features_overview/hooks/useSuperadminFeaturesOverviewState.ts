@@ -124,9 +124,13 @@ export function useSuperadminFeaturesOverviewState() {
     toggleLibraryModule: overridesHook.toggleLibraryModule, resetModuleOverride: overridesHook.resetModuleOverride,
     enableAllForCurrentScope: overridesHook.enableAllForCurrentScope, disableAllForCurrentScope: overridesHook.disableAllForCurrentScope,
     resetAllForCurrentScope: overridesHook.resetAllForCurrentScope,
-    saveOverride: useCallback((ovr: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => { overridesHook.saveOverride(ovr); setIsOverrideModalOpen(false); }, [overridesHook]),
+    saveOverride: useCallback(async (ovr: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => {
+      const outcome = await overridesHook.saveOverride(ovr);
+      if (outcome.ok) setIsOverrideModalOpen(false);
+      return outcome;
+    }, [overridesHook]),
     removeOverride: overridesHook.removeOverride,
-    openOverrideModalForModule: (mod: ModuleDefinition) => { setTargetModule(mod); setIsOverrideModalOpen(true); },
+    openOverrideModalForModule: (mod: ModuleDefinition) => { if (mod.isCore) return; setTargetModule(mod); setIsOverrideModalOpen(true); },
     closeOverrideModal: () => setIsOverrideModalOpen(false),
   };
 }

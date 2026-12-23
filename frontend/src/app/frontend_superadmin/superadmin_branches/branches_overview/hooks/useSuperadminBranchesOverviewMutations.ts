@@ -35,16 +35,16 @@ export function useSuperadminBranchesOverviewMutations({
   const getKey = useCallback((slot: string) => intentKeysRef.current.get(slot) ?? (() => { const k = createIdempotencyKey(); intentKeysRef.current.set(slot, k); return k; })(), []);
   const clearKey = useCallback((slot: string) => { intentKeysRef.current.delete(slot); }, []);
 
-  const createBranch = useCallback(async (data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): Promise<{ success: boolean; error?: string }> => {
+  const createBranch = useCallback(async (data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): Promise<{ success: boolean; error?: string; code?: string }> => {
     const parentLib = availableLibraries.find((l) => l.id === data.libraryId);
-    if (parentLib && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed) {
+    if (parentLib && parentLib.branchLimit !== null && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed) {
       return { success: false, error: `Branch limit reached: Library "${parentLib.name}" already uses ${parentLib.currentBranchCount} of ${parentLib.maxBranchesAllowed} allowed branches. Please upgrade plan or request additional quota.` };
     }
-    const normalizedCode = data.code.trim().toUpperCase();
-    if (branches.some((b) => b.code.trim().toUpperCase() === normalizedCode)) {
+    const normalizedCode = (data.code ?? '').trim().toUpperCase();
+    if (normalizedCode && branches.some((b) => b.code.trim().toUpperCase() === normalizedCode)) {
       return { success: false, error: `Branch Code "${data.code}" already exists. Duplicate codes are forbidden.` };
     }
-    const slot = `create:${normalizedCode}`;
+    const slot = `create:${normalizedCode || `${data.libraryId}:${data.name.trim().toLowerCase()}`}`;
     try {
       const res = await createSuperadminBranchApi(buildBranchCreatePayload(data), getKey(slot));
       if (!res.success) {
@@ -53,14 +53,16 @@ export function useSuperadminBranchesOverviewMutations({
         return { success: false, error: errMsg };
       }
       clearKey(slot);
-      const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : `br-${Date.now()}`;
+      const createdObj = res.data && typeof res.data === 'object' ? (res.data as { id?: string; code?: string }) : null;
+      const createdId = createdObj?.id ? String(createdObj.id) : `br-${Date.now()}`;
+      const serverCode = createdObj?.code ? String(createdObj.code) : normalizedCode;
       const confirmed: SuperadminBranchRecord = {
-        ...data, id: createdId, code: normalizedCode, status: 'active',
+        ...data, id: createdId, code: serverCode, status: 'active',
         createdAt: new Date().toISOString().slice(0, 10), lastAuditAction: 'Branch Created (SuperAdmin)',
       };
       setBranchesCache((prev) => [confirmed, ...prev.filter((b) => b.id !== createdId)]);
       recordAudit({ branchId: createdId, branchCode: confirmed.code, branchName: confirmed.name, action: 'CREATE', performedBy: 'SuperAdmin', details: `Created under tenant "${data.libraryName}" with capacity ${data.capacity}` });
-      return { success: true };
+      return { success: true, code: serverCode };
     } catch {
       const errMsg = t('TOAST_CREATE_ERROR');
       toast.error(errMsg, { id: 'superadmin-branch-create-error' });

@@ -27,6 +27,13 @@ export class LibraryDirectoryQueryService {
     return this.runtime.forRequest({ token: caller.accessToken, requestId, ipAddress: caller.ipAddress });
   }
 
+  /** Read active SaaS plan catalog with live Admin/Manager module entitlement previews for onboarding. */
+  async planOptions(authorization: unknown, peerIp: unknown, requestId: string) {
+    const operations = await this.operations(authorization, peerIp, requestId);
+    const data = await operations.listPlanOptions();
+    return { success: true, message: 'Library plan options retrieved', requestId, data };
+  }
+
   /** Read plan metadata through the separately authorized subscription projection. */
   async plans(authorization: unknown, peerIp: unknown, requestId: string, query: unknown) {
     const operations = await this.operations(authorization, peerIp, requestId);

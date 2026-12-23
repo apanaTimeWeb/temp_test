@@ -36,6 +36,10 @@ export async function fetchLibraryPlans(): Promise<ApiResponse<unknown[]>> {
   return apiFetch<unknown[]>(SUPERADMIN_LIBRARIES_OVERVIEW_API.plans, { method: 'GET' });
 }
 
+export async function fetchLibraryPlanOptions(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_LIBRARIES_OVERVIEW_API.planOptions, { method: 'GET' });
+}
+
 export async function fetchLibraryOrganization(libraryId: string): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_LIBRARIES_OVERVIEW_API.organization(libraryId), { method: 'GET' });
 }

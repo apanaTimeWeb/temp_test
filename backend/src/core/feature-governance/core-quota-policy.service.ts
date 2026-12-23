@@ -9,7 +9,7 @@ import {
 } from '@/core/feature-governance/core-feature-entitlement-resolver.js';
 import type { FeatureSubscriptionStatus } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
-export type QuotaResourceKey = 'BRANCHES' | 'MEMBERS' | 'STAFF' | 'SEATS';
+export type QuotaResourceKey = 'BRANCHES' | 'MEMBERS' | 'STAFF' | 'SEATS' | 'LOCKERS';
 
 export interface QuotaQueryExecutor {
   query(sql: string, parameters?: unknown[]): Promise<unknown>;
@@ -44,7 +44,8 @@ const LIMIT_COLUMN_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string | null>
   BRANCHES: 'p.branch_limit',
   MEMBERS: 'p.member_limit',
   STAFF: 'p.staff_limit',
-  SEATS: null,
+  SEATS: 'p.seat_limit',
+  LOCKERS: 'p.locker_limit',
 };
 
 const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
@@ -52,6 +53,7 @@ const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
   MEMBERS: 'SELECT COUNT(*)::int AS total FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL',
   STAFF: 'SELECT COUNT(*)::int AS total FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL',
   SEATS: 'SELECT COUNT(*)::int AS total FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL',
+  LOCKERS: 'SELECT COUNT(*)::int AS total FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL',
 };
 
 function parseNullableLimit(raw: string | number | null | undefined): number | null {

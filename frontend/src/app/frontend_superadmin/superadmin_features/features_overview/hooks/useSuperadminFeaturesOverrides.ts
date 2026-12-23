@@ -66,23 +66,40 @@ export function useSuperadminFeaturesOverrides({
       .catch(() => { setOverrides(prev); toast.error(t('toast_op_failed'), { id: toastId }); });
   }, [t]);
 
-  const saveOverride = useCallback((override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => {
+  const saveOverride = useCallback(async (override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>): Promise<{ ok: boolean; errorMessage?: string }> => {
     const mod = ALL_KNOWN_MODULES.find((m) => m.id === override.moduleId);
-    if (mod?.isCore && override.overrideStatus === 'Force_Disabled') {
-      toast.error(t('core_module_locked_tooltip'), { id: 'superadmin:features_overview:core-locked' });
-      return;
+    if (mod?.isCore) {
+      const msg = t('core_module_locked_tooltip');
+      toast.error(msg, { id: 'superadmin:features_overview:core-locked' });
+      return { ok: false, errorMessage: msg };
     }
     const resolvedScope: FeaturePortalScope = override.portalScope ?? mod?.portalScope ?? 'BOTH';
     const prev = overrides;
     const optimistic: TenantModuleOverride = { ...override, portalScope: resolvedScope, id: `ovr_${Date.now()}`, updatedAt: new Date().toISOString(), updatedBy: 'superadmin' };
     setOverrides([optimistic, ...filterOutOverride(prev, override.tenantId, override.branchId, override.moduleId, resolvedScope)]);
     const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...payload } = optimistic;
-    runMutation(
-      `save:${JSON.stringify(payload)}`, prev, (key) => saveTenantOverride(payload, key),
-      (data) => { if (data && 'tenantId' in data) setOverrides((cur) => cur.map((o) => (o.id === optimistic.id ? data : o))); showNotification(`Custom override saved for ${override.moduleName}.`, 'success'); },
-      'superadmin:features_overview:save-override-error',
-    );
-  }, [overrides, runMutation, showNotification, t]);
+    const intent = `save:${JSON.stringify(payload)}`;
+    const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
+    intentKeysRef.current.set(intent, key);
+    try {
+      const { success, data, message: safeFailure } = await saveTenantOverride(payload, key);
+      if (!success) {
+        const msg = safeFailure ?? t('toast_op_failed');
+        setOverrides(prev);
+        toast.error(msg, { id: 'superadmin:features_overview:save-override-error' });
+        return { ok: false, errorMessage: msg };
+      }
+      intentKeysRef.current.delete(intent);
+      if (data && 'tenantId' in data) setOverrides((cur) => cur.map((o) => (o.id === optimistic.id ? data : o)));
+      showNotification(`Custom override saved for ${override.moduleName}.`, 'success');
+      return { ok: true };
+    } catch {
+      const msg = t('toast_op_failed');
+      setOverrides(prev);
+      toast.error(msg, { id: 'superadmin:features_overview:save-override-error' });
+      return { ok: false, errorMessage: msg };
+    }
+  }, [overrides, showNotification, t]);
 
   const removeOverride = useCallback((overrideId: string) => {
     const prev = overrides;

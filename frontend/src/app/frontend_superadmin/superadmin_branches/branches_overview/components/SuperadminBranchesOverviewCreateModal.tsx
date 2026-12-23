@@ -2,9 +2,10 @@
 // RESPONSIBILITY: Render complete branch creation dialog with unique code validation and tenant scoping (< 300 lines).
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, GitBranch, AlertCircle, Building2 } from 'lucide-react';
+import { X, GitBranch, AlertCircle, Building2, Sparkles } from 'lucide-react';
 import type { SuperadminBranchRecord, SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import SuperadminBranchesOverviewQuotaBlockBanner from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewQuotaBlockBanner';
+import SuperadminBranchesOverviewParentPlanPreview from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewParentPlanPreview';
 import SuperadminBranchesOverviewCreateModalFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCreateModalFields';
 import { useSuperadminBranchesCreateModalForm } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesCreateModalForm';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
@@ -44,7 +45,7 @@ export default function SuperadminBranchesOverviewCreateModal({
 
   const {
     libraryId, libraryOptions, parentLib, isLimitReached, errorMsg,
-    code, setCode, name, setName, city, state, setState, address, setAddress,
+    name, setName, city, state, setState, address, setAddress,
     pinCode, setPinCode, phone, setPhone, email, setEmail,
     managerName, setManagerName, managerEmail, setManagerEmail, managerPhone, setManagerPhone,
     capacity, setCapacity, workingHours, setWorkingHours, weeklyHolidays, setWeeklyHolidays,
@@ -116,12 +117,15 @@ export default function SuperadminBranchesOverviewCreateModal({
             />
           </div>
 
+          {/* Parent Library Active Plan, Quotas & Read-Only Module Preview */}
+          {parentLib && <SuperadminBranchesOverviewParentPlanPreview library={parentLib} />}
+
           {/* Quota Limit Blocking Banner */}
           {isLimitReached && parentLib && (
             <SuperadminBranchesOverviewQuotaBlockBanner library={parentLib} />
           )}
 
-          {/* Branch Name & Code */}
+          {/* Branch Name & Auto-Generated Code */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl border border-border bg-card">
               <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Name *</label>
@@ -136,16 +140,15 @@ export default function SuperadminBranchesOverviewCreateModal({
               />
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
-              <label className="block text-xs font-semibold text-text-secondary mb-1">Unique Branch Code *</label>
-              <input
-                maxLength={30}
-                type="text"
-                required
-                placeholder="e.g. BR-DEL-01"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-text-primary uppercase font-mono placeholder:text-text-secondary focus:border-border-focus outline-none"
-              />
+              <span className="block text-xs font-semibold text-text-secondary mb-1">Unique Branch Code</span>
+              <div
+                data-testid="superadmin_branches_overview-create-code-auto"
+                className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-text-secondary"
+              >
+                <Sparkles size={18} strokeWidth={2} className="text-primary-text shrink-0" />
+                <span className="font-medium text-text-primary">Auto-generated on create</span>
+                <span className="ms-auto font-mono text-text-secondary">BR-CITY-XXXX</span>
+              </div>
             </div>
           </div>
 

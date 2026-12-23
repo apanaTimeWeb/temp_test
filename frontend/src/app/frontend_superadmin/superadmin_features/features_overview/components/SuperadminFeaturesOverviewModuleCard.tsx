@@ -282,11 +282,14 @@ export default function SuperadminFeaturesOverviewModuleCard({
         <div className="mt-1">
           <button
             type="button"
+            disabled={isCore}
+            data-testid={`superadmin_features-override-btn-${module.id}`}
+            title={isCore ? 'Core — Always On (custom override disabled)' : 'Manage Custom Override'}
             onClick={() => onOpenOverride(module)}
-            className="w-full px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-all shadow-card cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors shadow-card cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
           >
-            <Settings2 size={13} />
-            <span>Manage Custom Override</span>
+            {isCore ? <Lock size={14} strokeWidth={2} /> : <Settings2 size={14} strokeWidth={2} />}
+            <span>{isCore ? 'Core — Always On' : 'Manage Custom Override'}</span>
           </button>
         </div>
       </div>

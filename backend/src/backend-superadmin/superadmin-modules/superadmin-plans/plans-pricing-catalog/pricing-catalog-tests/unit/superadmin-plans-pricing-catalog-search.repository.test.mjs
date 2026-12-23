@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { SuperadminPlansPricingCatalogSearchRepository } from '../../pricing-catalog-repositories/superadmin-plans-pricing-catalog-search.repository.ts';
 
 const database='master_test';
-const row={id:'11111111-1111-4111-8111-111111111111',revision:0,name:'Test',currency:'INR',monthly_minor:'99900',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:false,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:'PROFESSIONAL',is_popular:false,active:true};
+const row={id:'11111111-1111-4111-8111-111111111111',revision:0,name:'Test',currency:'INR',monthly_minor:'99900',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,seat_limit:null,locker_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:false,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:'PROFESSIONAL',is_popular:false,active:true};
 function fixture(total='1',rows=[row]) {
  const calls=[];
  const q={async query(sql,args){calls.push([sql,args]);if(sql.startsWith('SELECT current_database'))return [{database_name:database,read_only:'on',isolation:'repeatable read'}];if(sql.startsWith('SELECT count(*)'))return [{total}];return rows;}};

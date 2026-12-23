@@ -267,4 +267,34 @@ describe('AdminSettingsProfile unit suite', () => {
     const subRepo = new AdminSettingsProfileSubscriptionRepository(readRepo);
     await assert.rejects(() => subRepo.findSubscriptionSummary(failingManager, LIB_ID), /DB_BOOM/);
   });
+
+  it('findSubscriptionSummary exposes seat_limit and locker_limit without Math.max masking', async () => {
+    const subSqls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        subSqls.push(sql);
+        if (sql.includes('superadmin_saas_subscriptions')) {
+          return [{
+            status: 'ACTIVE', is_expired: false, billing_cycle: 'MONTHLY', starts_at: new Date().toISOString(),
+            expires_at: new Date(Date.now() + 86_400_000 * 10).toISOString(), recurring_amount_minor: '99900',
+            currency: 'INR', auto_renewal: true, plan_name: 'Pro', branch_limit: 2, member_limit: 100,
+            staff_limit: 5, seat_limit: 50, locker_limit: 2, sms_credits: 100, whatsapp_credits: 200,
+            support_level: 'PRIORITY', api_access: true, export_access: true, advanced_reports: true, backup_policy: 'DAILY',
+          }];
+        }
+        if (sql.includes('used_lockers')) {
+          return [{ used_branches: 1, used_members: 40, used_seats: 20, used_lockers: 3, used_staff: 2, used_messages: 10 }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const readRepo = { findByLibraryId: async () => null } as unknown as AdminSettingsProfileReadRepository;
+    const subRepo = new AdminSettingsProfileSubscriptionRepository(readRepo);
+    const summary = await subRepo.findSubscriptionSummary(manager, LIB_ID);
+
+    assert.ok(subSqls.some((s) => s.includes('p.seat_limit') && s.includes('p.locker_limit')));
+    assert.ok(subSqls.some((s) => s.includes('public.admin_lockers')));
+    assert.deepEqual(summary.quotas.seats, { used: 20, total: 50, limit: 50, isUnlimited: false, isExceeded: false, overBy: 0 });
+    assert.deepEqual(summary.quotas.lockers, { used: 3, total: 2, limit: 2, isUnlimited: false, isExceeded: true, overBy: 1 });
+  });
 });

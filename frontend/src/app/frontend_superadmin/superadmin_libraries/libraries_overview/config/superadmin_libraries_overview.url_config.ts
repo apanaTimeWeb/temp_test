@@ -37,6 +37,7 @@ export const SUPERADMIN_LIBRARIES_OVERVIEW_ROUTES = {
 export const SUPERADMIN_LIBRARIES_OVERVIEW_API = {
   list: '/api/v1/superadmin/libraries/directory',
   plans: '/api/v1/superadmin/libraries/directory/plans',
+  planOptions: '/api/v1/superadmin/libraries/directory/plan-options',
   organization: (libraryId: string) => `/api/v1/superadmin/libraries/directory/${encodeURIComponent(libraryId)}/organization`,
   create: '/api/v1/superadmin/libraries/directory',
   replace: (id: string) => `/api/v1/superadmin/libraries/directory/${encodeURIComponent(id)}`,

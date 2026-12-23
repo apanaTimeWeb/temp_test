@@ -70,6 +70,7 @@ export interface AdminSettingsProfileSubscriptionDomain {
     readonly branches: AdminSettingsProfileQuotaDomain;
     readonly members?: AdminSettingsProfileQuotaDomain;
     readonly seats: AdminSettingsProfileQuotaDomain;
+    readonly lockers?: AdminSettingsProfileQuotaDomain;
     readonly messages: AdminSettingsProfileQuotaDomain;
     readonly staff: AdminSettingsProfileQuotaDomain;
   };

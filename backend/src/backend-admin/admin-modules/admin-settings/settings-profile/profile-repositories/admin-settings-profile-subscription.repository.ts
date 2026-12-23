@@ -22,6 +22,8 @@ interface SubscriptionRow {
   readonly branch_limit: number | null;
   readonly member_limit: number | null;
   readonly staff_limit: number | null;
+  readonly seat_limit: number | null;
+  readonly locker_limit: number | null;
   readonly sms_credits: number | null;
   readonly whatsapp_credits: number | null;
   readonly support_level: string | null;
@@ -50,6 +52,7 @@ interface QuotaCountsRow {
   readonly used_branches?: number | string | null;
   readonly used_members?: number | string | null;
   readonly used_seats?: number | string | null;
+  readonly used_lockers?: number | string | null;
   readonly used_staff?: number | string | null;
   readonly used_messages?: number | string | null;
 }
@@ -70,6 +73,7 @@ export class AdminSettingsProfileSubscriptionRepository {
               sub.recurring_amount_minor::text AS recurring_amount_minor,
               sub.currency, sub.auto_renewal,
               p.name AS plan_name, p.branch_limit, p.member_limit, p.staff_limit,
+              p.seat_limit, p.locker_limit,
               p.sms_credits, p.whatsapp_credits, p.support_level, p.api_access,
               p.export_access, p.advanced_reports, p.backup_policy
        FROM public.superadmin_saas_subscriptions sub
@@ -90,6 +94,7 @@ export class AdminSettingsProfileSubscriptionRepository {
          (SELECT COUNT(*)::int FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_branches,
          (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_members,
          (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_seats,
+         (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_lockers,
          (SELECT COUNT(*)::int FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_staff,
          (SELECT COUNT(*)::int FROM public.admin_whatsapp_logs WHERE library_id = $1::uuid) AS used_messages`,
       [libraryId],
@@ -98,6 +103,7 @@ export class AdminSettingsProfileSubscriptionRepository {
     const usedBranches = Number(counts?.used_branches ?? 0) || 0;
     const usedMembers = Number(counts?.used_members ?? 0) || 0;
     const usedSeats = Number(counts?.used_seats ?? 0) || 0;
+    const usedLockers = Number(counts?.used_lockers ?? 0) || 0;
     const usedStaff = Number(counts?.used_staff ?? 0) || 0;
     const usedMessages = Number(counts?.used_messages ?? 0) || 0;
 
@@ -136,7 +142,8 @@ export class AdminSettingsProfileSubscriptionRepository {
       quotas: {
         branches: buildQuotaMetric(usedBranches, sub?.branch_limit),
         members: buildQuotaMetric(usedMembers, sub?.member_limit),
-        seats: buildQuotaMetric(usedSeats, null),
+        seats: buildQuotaMetric(usedSeats, sub?.seat_limit),
+        lockers: buildQuotaMetric(usedLockers, sub?.locker_limit),
         messages: buildQuotaMetric(usedMessages, msgQuotaTotal),
         staff: buildQuotaMetric(usedStaff, sub?.staff_limit),
       },

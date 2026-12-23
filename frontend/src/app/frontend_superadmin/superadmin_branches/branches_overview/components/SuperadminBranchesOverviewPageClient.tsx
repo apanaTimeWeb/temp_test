@@ -209,7 +209,7 @@ export default function SuperadminBranchesOverviewPageClient() {
           const res = await createBranch(data);
           if (res.success) {
             setIsCreateOpen(false);
-            showToast(t('TOAST_CREATED', { name: data.name, code: data.code }));
+            showToast(t('TOAST_CREATED', { name: data.name, code: res.code || data.code || 'AUTO' }));
           }
           return res;
         }}

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Persist Main Library Admin accounts inside libraries-overview without cross-module imports.
+// RESPONSIBILITY: Persist Main Library Admin accounts inside libraries-overview (auto-derives unique username from email when omitted; status is strictly Active).
 // FLOW: superadmin-libraries-overview-runtime.factory.ts -> SuperadminLibrariesOverviewAdminAccountRepository -> PostgreSQL
 
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
@@ -14,7 +14,24 @@ export interface ProvisionedLibraryAdminReceipt {
   readonly username: string;
   readonly email: string;
   readonly role: 'Admin';
+  readonly status: 'Active';
   readonly isTemporaryPassword: boolean;
+}
+
+async function deriveUniqueUsername(manager: EntityManager, email: string): Promise<string> {
+  const local = (email.split('@')[0] ?? 'admin').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24) || 'admin';
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const candidate = attempt === 0 ? `${local}_${randomBytes(2).toString('hex')}` : `${local}_${randomBytes(4).toString('hex')}`;
+    const existing = (await manager.query(
+      `SELECT 1 FROM public.superadmin_users_directory_records WHERE lower(username) = $1
+       UNION ALL
+       SELECT 1 FROM public.users WHERE lower(username) = $1
+       LIMIT 1`,
+      [candidate],
+    )) as Array<Record<string, unknown>>;
+    if (existing.length === 0) return candidate;
+  }
+  throw new ConflictException('LIBRARY.ADMIN.USERNAME_GENERATION_FAILED');
 }
 
 export class SuperadminLibrariesOverviewAdminAccountRepository {
@@ -36,12 +53,11 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
     )) as Array<{ id: string; name: string }>;
 
     const library = libRows[0];
-    if (!library) {
-      throw new NotFoundException('LIBRARY.NOT_FOUND');
-    }
+    if (!library) throw new NotFoundException('LIBRARY.NOT_FOUND');
 
     const normalizedEmail = input.email.trim().toLowerCase();
-    const normalizedUsername = input.username.trim().toLowerCase();
+    const explicitUsername = input.username?.trim().toLowerCase();
+    const normalizedUsername = explicitUsername || (await deriveUniqueUsername(manager, normalizedEmail));
 
     const dupRows = (await manager.query(
       `SELECT id::text AS id
@@ -50,30 +66,13 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
        LIMIT 1`,
       [normalizedUsername, normalizedEmail],
     )) as Array<{ id: string }>;
-
-    if (dupRows.length > 0) {
-      throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
-    }
+    if (dupRows.length > 0) throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
 
     const adminId = randomUUID();
-    const now = new Date().toISOString();
     const rawPassword = input.password?.trim();
     const hasTempPassword = Boolean(rawPassword && rawPassword.length >= 8);
-
-    const directoryRecord = {
-      id: adminId,
-      name: input.name.trim(),
-      username: normalizedUsername,
-      email: normalizedEmail,
-      role: 'Admin' as const,
-      branch: library.name,
-      libraryId: library.id,
-      ...(input.phone?.trim() ? { phone: input.phone.trim() } : {}),
-      status: 'Active',
-      twoFactor: false,
-      ...(hasTempPassword ? { isTemporaryPassword: true } : {}),
-      updatedAt: now,
-    };
+    const displayName = input.name.trim();
+    const phone = input.phone?.trim() ?? null;
 
     const dirRows = (await manager.query(
       `INSERT INTO public.superadmin_users_directory_records (
@@ -95,52 +94,33 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
            updated_at = NOW()
        WHERE public.superadmin_users_directory_records.deleted_at IS NULL
        RETURNING id::text AS id`,
-      [
-        adminId,
-        normalizedUsername,
-        normalizedEmail,
-        directoryRecord.name,
-        directoryRecord.phone ?? null,
-        library.id,
-        directoryRecord.branch,
-        hasTempPassword,
-      ],
+      [adminId, normalizedUsername, normalizedEmail, displayName, phone, library.id, library.name, hasTempPassword],
     )) as Array<{ id: string }>;
-
-    if (dirRows.length === 0) {
-      throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
-    }
+    if (dirRows.length === 0) throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
 
     if (hasTempPassword && rawPassword) {
       const existingUserRows = (await manager.query(
-        `SELECT id::text AS id FROM public.users WHERE lower(email) = $1 LIMIT 1`,
-        [normalizedEmail],
+        `SELECT id::text AS id FROM public.users WHERE lower(email) = $1 OR lower(username) = $2 LIMIT 1`,
+        [normalizedEmail, normalizedUsername],
       )) as Array<{ id: string }>;
-      if (existingUserRows.length > 0) {
-        throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
-      }
+      if (existingUserRows.length > 0) throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
 
       const salt = randomBytes(16).toString('hex');
-      const derived = scryptSync(rawPassword, salt, 64).toString('hex');
-      const passwordHash = `${salt}:${derived}`;
-
+      const passwordHash = `${salt}:${scryptSync(rawPassword, salt, 64).toString('hex')}`;
       const userRows = (await manager.query(
         `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
          VALUES ($1::uuid, $2, $3, $4, $5, 'ACTIVE', 0, $6, true)
          ON CONFLICT (email) DO NOTHING
          RETURNING id::text AS id`,
-        [adminId, input.name.trim(), normalizedEmail, normalizedUsername, input.phone?.trim() ?? null, passwordHash],
+        [adminId, displayName, normalizedEmail, normalizedUsername, phone, passwordHash],
       )) as Array<{ id: string }>;
 
       const userId = userRows[0]?.id;
-      if (!userId) {
-        throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
-      }
+      if (!userId) throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
 
       let roleRows = (await manager.query(
         `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'admin' AND deleted_at IS NULL LIMIT 1`,
       )) as Array<{ id: string }>;
-
       if (roleRows.length === 0) {
         const insertedRole = (await manager.query(
           `INSERT INTO public.roles (id, name, description, revision)
@@ -157,9 +137,7 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
       }
 
       const roleId = roleRows[0]?.id;
-      if (!roleId) {
-        throw new BadRequestException('LIBRARY.ADMIN.ROLE_NOT_FOUND');
-      }
+      if (!roleId) throw new BadRequestException('LIBRARY.ADMIN.ROLE_NOT_FOUND');
 
       const existingAssign = (await manager.query(
         `SELECT id::text AS id FROM public.role_user_assignments
@@ -188,10 +166,11 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
     return {
       id: adminId,
       libraryId: library.id,
-      name: input.name.trim(),
+      name: displayName,
       username: normalizedUsername,
       email: normalizedEmail,
       role: 'Admin',
+      status: 'Active',
       isTemporaryPassword: hasTempPassword,
     };
   }

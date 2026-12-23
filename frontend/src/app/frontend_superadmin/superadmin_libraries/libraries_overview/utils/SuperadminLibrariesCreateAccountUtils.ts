@@ -1,17 +1,28 @@
-// RESPONSIBILITY: Helper utilities for Library Provisioning payload generation.
+// RESPONSIBILITY: Deprecated legacy helper retained for reference only; live wizard uses real backend API receipts (Phase 2).
 import type {
   LibraryOrganizationDetails,
   LibraryMainAdminAccount,
   LibraryBranchCreationItem,
-  LibraryProvisioningResult,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
+
+/** @deprecated Replaced by real backend LibraryProvisioningResult in Phase 2. */
+export interface LegacyProvisioningResult {
+  tenantId: string;
+  libraryCode: string;
+  adminEmail: string;
+  invitationUrl: string;
+  invitationToken: string;
+  provisionedAt: string;
+  branchesCreatedCount: number;
+  status: 'provisioned' | 'activation_pending';
+}
 
 export function generateProvisioningPayload(
   org: LibraryOrganizationDetails,
   admin: LibraryMainAdminAccount,
   branches: LibraryBranchCreationItem[]
-): { result: LibraryProvisioningResult; newLib: SuperadminLibrariesLibrary } {
+): { result: LegacyProvisioningResult; newLib: SuperadminLibrariesLibrary } {
   const tokenEntropy =
     typeof globalThis !== 'undefined' && globalThis.crypto?.randomUUID
       ? globalThis.crypto.randomUUID().replace(/-/g, '')
@@ -20,7 +31,7 @@ export function generateProvisioningPayload(
   const generatedToken = `inv_${tokenEntropy.slice(0, 16)}_${Date.now()}`;
   const inviteUrl = `https://platform.smartlibrary.in/admin/invite?token=${generatedToken}&tenant=${generatedTenantId}`;
 
-  const result: LibraryProvisioningResult = {
+  const result: LegacyProvisioningResult = {
     tenantId: generatedTenantId,
     libraryCode: org.libraryCode,
     adminEmail: admin.adminEmail,

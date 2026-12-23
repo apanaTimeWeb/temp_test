@@ -71,6 +71,8 @@ describe('plans_pricing_catalog audit regressions', () => {
       memberLimit: 50,
       adminLimit: null,
       staffLimit: null,
+      seatLimit: null,
+      lockerLimit: null,
       smsCredits: null,
       whatsappCredits: null,
       storageLimitBytes: null,

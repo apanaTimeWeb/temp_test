@@ -3,8 +3,10 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -43,6 +45,7 @@ export class AdminSeatsManagementService {
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSeatsManagementReadRepository,
     private readonly writeRepository: AdminSeatsManagementWriteRepository,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(value: string | undefined, field: string): string {
@@ -119,6 +122,9 @@ export class AdminSeatsManagementService {
       return await ds.transaction(async (manager) => {
         if (!(await this.readRepository.branchExists(manager, validLibraryId, branchId))) throw new AdminSeatsManagementNotFoundException('Branch not found');
         if (shiftId && !(await this.readRepository.shiftExists(manager, validLibraryId, shiftId))) throw new AdminSeatsManagementNotFoundException('Shift not found');
+        if (this.quotaPolicy) {
+          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
+        }
         const created = await this.writeRepository.createSeat(manager, {
           libraryId: validLibraryId, branchId, seatCode: dto.seatCode.trim().toUpperCase(),
           zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim() ?? null, shiftId,

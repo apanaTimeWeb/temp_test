@@ -12,7 +12,7 @@ import {SuperadminPlansPricingCatalogWriteRepository as Repository} from '../../
 import {parsePlanWireDraft,parsePlanIfMatch} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.js';
 const database='master_test',actorId=randomUUID(),scopeKey=randomUUID(),roleId=randomUUID(),sessionId=randomUUID(),requestId=randomUUID();
 const request={actorId,accessToken:'fixture-only',requestId,ipAddress:'127.0.0.1'};
-const draft=()=>({name:'Plan',currency:'INR',monthlyMinor:'9223372036854775807',yearlyMinor:null,halfYearlyMinor:null,branchLimit:null,memberLimit:0,adminLimit:null,staffLimit:null,smsCredits:null,whatsappCredits:null,storageLimitBytes:null,apiAccess:null,exportAccess:null,advancedReports:null,freeTrial:null,trialDays:null,backupPolicy:null,supportLevel:null,tierType:null,isPopular:false,active:true});
+const draft=()=>({name:'Plan',currency:'INR',monthlyMinor:'9223372036854775807',yearlyMinor:null,halfYearlyMinor:null,branchLimit:null,memberLimit:0,adminLimit:null,staffLimit:null,seatLimit:null,lockerLimit:null,smsCredits:null,whatsappCredits:null,storageLimitBytes:null,apiAccess:null,exportAccess:null,advancedReports:null,freeTrial:null,trialDays:null,backupPolicy:null,supportLevel:null,tierType:null,isPopular:false,active:true});
 const columns=Object.keys(parsePlanWireDraft(draft()).draft);
 async function fixture(){
  let state={rows:new Map(),keys:new Map(),audits:[],events:[]},authCalls=0,denied=false,wrongActor=false,reference=false,outboxFail=false,dependencyCalls=0;
