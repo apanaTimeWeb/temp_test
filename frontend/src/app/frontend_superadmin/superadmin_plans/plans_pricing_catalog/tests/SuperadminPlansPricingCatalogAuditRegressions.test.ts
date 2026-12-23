@@ -24,7 +24,7 @@ describe('plans_pricing_catalog audit regressions', () => {
     ]);
   });
 
-  it('emits exact backend title-case enums in buildPlanCreatePayload (prevents 400 validation errors)', () => {
+  it('emits exact backend uppercase wire enums in buildPlanCreatePayload (prevents 400 validation errors)', () => {
     const payload = buildPlanCreatePayload(
       {
         name: 'Enterprise Cloud',
@@ -52,9 +52,9 @@ describe('plans_pricing_catalog audit regressions', () => {
       false,
     );
 
-    expect(payload.backupPolicy).toBe('Realtime');
-    expect(payload.supportLevel).toBe('Dedicated 24/7');
-    expect(payload.tierType).toBe('Enterprise');
+    expect(payload.backupPolicy).toBe('REALTIME');
+    expect(payload.supportLevel).toBe('DEDICATED');
+    expect(payload.tierType).toBe('ENTERPRISE');
     expect(payload.monthlyMinor).toBe('499900');
     expect(payload.storageLimitBytes).toBe(String(100 * 1024 * 1024 * 1024));
   });

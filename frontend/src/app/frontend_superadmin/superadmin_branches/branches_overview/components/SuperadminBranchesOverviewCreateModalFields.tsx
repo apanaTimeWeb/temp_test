@@ -130,7 +130,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               maxLength={15}
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\-\s()]{7,15}$"
+              pattern="^[0-9+\s()-]{7,15}$"
               placeholder="+91 98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
@@ -187,7 +187,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               maxLength={15}
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\-\s()]{7,15}$"
+              pattern="^[0-9+\s()-]{7,15}$"
               placeholder="+91 98765 43210"
               value={managerPhone}
               onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}

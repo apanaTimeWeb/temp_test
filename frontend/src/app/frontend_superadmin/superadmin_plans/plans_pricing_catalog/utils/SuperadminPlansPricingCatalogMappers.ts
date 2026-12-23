@@ -70,6 +70,28 @@ export function mapDtoToPlan(dto: SuperadminPlansPricingCatalogPlanDto): Superad
   };
 }
 
+function toWireBackupPolicy(raw: unknown): 'DAILY' | 'WEEKLY' | 'REALTIME' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'WEEKLY') return 'WEEKLY';
+  if (upper === 'REALTIME') return 'REALTIME';
+  return 'DAILY';
+}
+
+function toWireSupportLevel(raw: unknown): 'STANDARD' | 'PRIORITY' | 'DEDICATED' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper.includes('DEDICATED')) return 'DEDICATED';
+  if (upper === 'PRIORITY') return 'PRIORITY';
+  return 'STANDARD';
+}
+
+function toWireTierType(raw: unknown): 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE' | 'CUSTOM' {
+  const upper = String(raw ?? '').toUpperCase();
+  if (upper === 'PROFESSIONAL') return 'PROFESSIONAL';
+  if (upper === 'ENTERPRISE') return 'ENTERPRISE';
+  if (upper === 'CUSTOM') return 'CUSTOM';
+  return 'STARTER';
+}
+
 export function buildPlanCreatePayload(
   formValues: SuperadminSubscriptionPlanFormValues,
   isPopular: boolean,
@@ -108,9 +130,9 @@ export function buildPlanCreatePayload(
     advancedReports: formValues.advancedReports ?? null,
     freeTrial,
     trialDays,
-    backupPolicy: formValues.backupPolicy ? normalizeBackupPolicy(formValues.backupPolicy) : null,
-    supportLevel: formValues.supportLevel ? normalizeSupportLevel(formValues.supportLevel) : null,
-    tierType: formValues.tierType ? normalizeTierType(formValues.tierType) : null,
+    backupPolicy: formValues.backupPolicy ? toWireBackupPolicy(formValues.backupPolicy) : null,
+    supportLevel: formValues.supportLevel ? toWireSupportLevel(formValues.supportLevel) : null,
+    tierType: formValues.tierType ? toWireTierType(formValues.tierType) : null,
     isPopular: formValues.isPopular ?? isPopular,
     active: formValues.active ?? true,
   };

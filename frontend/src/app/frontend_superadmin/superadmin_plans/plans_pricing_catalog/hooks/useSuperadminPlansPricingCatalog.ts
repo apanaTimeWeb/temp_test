@@ -38,7 +38,7 @@ function readSessionScope(): PlansPricingCatalogQueryScope {
 
 export function useSuperadminPlansPricingCatalog() {
   const queryClient = useQueryClient();
-  const idempotencyKeyRef = useRef<string | null>(null);
+  const idempotencyKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const urlState = useSuperadminPlansPricingCatalogUrlState();
   const scope = useMemo(() => readSessionScope(), []);
 
@@ -108,8 +108,11 @@ export function useSuperadminPlansPricingCatalog() {
       editPlan: (SuperadminSubscriptionPlan & { revision?: number }) | null,
     ) => {
       const payload = buildPlanCreatePayload(formValues, editPlan ? editPlan.isPopular : false);
-      if (!idempotencyKeyRef.current) idempotencyKeyRef.current = createIdempotencyKey();
-      const key = idempotencyKeyRef.current;
+      const sig = JSON.stringify({ op: editPlan ? 'UPDATE' : 'CREATE', id: editPlan?.id ?? null, rev: editPlan?.revision ?? 0, payload });
+      if (idempotencyKeyRef.current?.sig !== sig) {
+        idempotencyKeyRef.current = { sig, key: createIdempotencyKey() };
+      }
+      const key = idempotencyKeyRef.current.key;
       if (editPlan) {
         await updateMutation.mutateAsync({ id: editPlan.id, payload, key, rev: editPlan.revision ?? 0 });
       } else {

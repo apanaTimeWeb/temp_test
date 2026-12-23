@@ -93,7 +93,8 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
       receipt=await organization.configure(tx,receipt.id,receipt.revision,command.organization);
      }
      if(command.status&&command.status!=='DRAFT'){
-      const sRows=await tx.query("UPDATE public.libraries SET status=$4,timezone=COALESCE(NULLIF(btrim(timezone),''),'Asia/Kolkata'),revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND status='DRAFT' AND deleted_at IS NULL RETURNING id::text AS id,revision",[receipt.id,receipt.revision,db,command.status]) as Array<{id?:string;revision?:number}>;
+      const sRaw=await tx.query("UPDATE public.libraries SET status=$4,timezone=COALESCE(NULLIF(btrim(timezone),''),'Asia/Kolkata'),revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND status='DRAFT' AND deleted_at IS NULL RETURNING id::text AS id,revision",[receipt.id,receipt.revision,db,command.status]);
+      const sRows=(Array.isArray(sRaw)&&Array.isArray(sRaw[0])?sRaw[0]:sRaw) as Array<{id?:string;revision?:number}>;
       invariant(Array.isArray(sRows)&&sRows.length===1&&sRows[0]?.id===receipt.id&&sRows[0].revision===receipt.revision+1,'LIBRARY.MUTATION.CONFLICT');
       receipt={id:receipt.id,revision:receipt.revision+1};
      }
@@ -109,7 +110,12 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.'+command.kind.toUpperCase(),
       resourceType:'LIBRARY',resourceId:receipt.id,libraryId:receipt.id,requestId,ipAddress,
       oldValue:command.kind==='create'?null:{revision:command.revision},newValue:{revision:receipt.revision}});
-    await outbox.append(tx,{eventType,aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
+    if(create&&receipt.revision>0){
+     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.CREATED',aggregateId:receipt.id,revision:0,requestId,libraryId:receipt.id});
+     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
+    } else {
+     await outbox.append(tx,{eventType,aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
+    }
     const responseData: Record<string, string | number> = createReceipt&&createdStatus!==null?{id:receipt.id,revision:receipt.revision,code:createReceipt.code,status:createdStatus}:{id:receipt.id,revision:receipt.revision};
     return {statusCode,body:{success:true,message,requestId,data:responseData}};
    }));

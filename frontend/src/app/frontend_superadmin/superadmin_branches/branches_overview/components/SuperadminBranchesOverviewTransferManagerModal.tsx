@@ -120,7 +120,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               maxLength={15}
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\-\s()]{7,15}$"
+              pattern="^[0-9+\s()-]{7,15}$"
               placeholder="e.g. +91 98765 43210"
               aria-invalid={Boolean(errors.phone)}
               {...register('phone', {

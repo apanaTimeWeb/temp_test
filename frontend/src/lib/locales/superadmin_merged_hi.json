@@ -2977,7 +2977,12 @@
       "NEW_MODAL_LIBRARIES_COUNT_LABEL": "लाइब्रेरी",
       "PLANS_LOAD_ERROR": "मूल्य सूची लोड करने में विफल। कृपया पुनः प्रयास करें।",
       "PLANS_CREATE_ERROR": "मूल्य योजना बनाने में विफल।",
-      "PLANS_UPDATE_ERROR": "मूल्य योजना अपडेट करने में विफल।"
+      "PLANS_UPDATE_ERROR": "मूल्य योजना अपडेट करने में विफल।",
+      "PLANS_MODAL_MAX_SEATS": "अधिकतम सीटें (कुल लाइब्रेरी)",
+      "PLANS_MODAL_MAX_LOCKERS": "अधिकतम लॉकर (कुल लाइब्रेरी)",
+      "PLANS_MODAL_UNLIMITED_PLACEHOLDER": "खाली = असीमित",
+      "PLANS_CARD_SEATS_LOCKERS": "सीटें / लॉकर:",
+      "PLANS_UNLIMITED": "असीमित"
     }
   },
   "SUPERADMIN_SECURITY": {
