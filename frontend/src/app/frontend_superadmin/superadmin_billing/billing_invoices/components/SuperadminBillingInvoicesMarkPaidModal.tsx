@@ -160,7 +160,7 @@ export default function SuperadminBillingInvoicesMarkPaidModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="mark-paid-amount" className="block text-text-secondary font-semibold mb-1">{tCopy('INVOICES.MARK_PAID_TOTAL_RECEIVED_LABEL')}</label>
-              <input id="mark-paid-amount" type="number" step="0.01" min={0.01} max={invoice.amount} aria-invalid={Boolean(errors.paidAmount)} {...register('paidAmount', { setValueAs: (v: string) => (v.trim() === '' ? undefined : Number(v)) })} className={`w-full min-h-11 px-3 py-2 rounded-xl border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.paidAmount ? 'border-danger-border' : 'border-border'}`} />
+              <input id="mark-paid-amount" type="number" step="0.01" min={0.01} max={invoice.amount} aria-invalid={Boolean(errors.paidAmount)} {...register('paidAmount', { setValueAs: (v: unknown) => { if (typeof v === 'number') return Number.isFinite(v) ? v : undefined; if (typeof v !== 'string' || v.trim() === '') return undefined; return Number(v); } })} className={`w-full min-h-11 px-3 py-2 rounded-xl border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.paidAmount ? 'border-danger-border' : 'border-border'}`} />
               {errors.paidAmount && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.paidAmount.message}</p>}
             </div>
             <div>

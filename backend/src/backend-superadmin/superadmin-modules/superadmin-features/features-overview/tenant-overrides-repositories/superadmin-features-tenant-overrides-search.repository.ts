@@ -68,6 +68,20 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
   async saveAsync(record: TenantModuleOverrideRecord, auditCtx?: TenantOverrideAuditContext): Promise<void> {
     try {
       await this.runWithTransaction(async (query) => {
+        if (record.overrideStatus === 'Force_Disabled') {
+          const coreRows = extractReturningRows<{ is_core?: boolean }>(
+            await query(
+              `SELECT is_core FROM public.superadmin_features_overview_records WHERE module_id = $1 AND deleted_at IS NULL LIMIT 1`,
+              [record.moduleId],
+            ),
+          );
+          if (coreRows[0]?.is_core === true) {
+            throw new SuperadminTenantOverridesConflictException(
+              'FEATURES.TENANT_OVERRIDES.CORE_MODULE_LOCKED',
+              `Core module ${record.moduleId} is mandatory and cannot be force-disabled.`,
+            );
+          }
+        }
         const portalScope = record.portalScope ?? 'BOTH';
         await query(
           `UPDATE public.superadmin_features_tenant_overrides_records SET deleted_at = NOW(), updated_at = NOW()

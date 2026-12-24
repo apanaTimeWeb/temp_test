@@ -174,7 +174,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
             }}
           />
 
-          <div className="sa-audit-log-chart overflow-x-auto">
+          <div className="overflow-x-auto">
             <SuperadminAuditLogsOverviewSemanticTable<Log>
               rowData={filtered}
               columnDefs={colDefs}

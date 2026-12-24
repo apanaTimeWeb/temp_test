@@ -40,7 +40,7 @@ export async function softDeleteScheduleAsync(
     const raw = await executor.query(
       `UPDATE public.superadmin_backup_operations_records
        SET deleted_at = NOW(), is_active = false, enabled = false, status = 'PAUSED', updated_at = NOW()
-       WHERE id = $1::uuid AND kind = 'SCHEDULE' AND deleted_at IS NULL
+       WHERE id = $1 AND kind = 'SCHEDULE' AND deleted_at IS NULL
        RETURNING id::text AS id, name`,
       [scheduleId],
     );
