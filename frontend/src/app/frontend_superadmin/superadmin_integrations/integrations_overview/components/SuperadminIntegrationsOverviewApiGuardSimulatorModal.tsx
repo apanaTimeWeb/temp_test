@@ -2,8 +2,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { X, Terminal, Play, CheckCircle2, Copy, Loader2 } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { API_GUARD_PROBE_TARGETS } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/constants/superadmin_integrations_overview.constants';
 import {
   useSuperadminIntegrationsApiGuardProbe,
   type HttpMethod,
@@ -15,18 +17,9 @@ interface ApiGuardSimulatorModalProps {
   onClose: () => void;
 }
 
-const API_ENDPOINTS = [
-  { path: '/api/v1/integrations/gateways/ping', name: 'Gateway Health Probe', method: 'GET' },
-  { path: '/api/v1/integrations/webhooks/dispatch', name: 'Webhook Event Dispatch', method: 'POST' },
-  { path: '/api/v1/integrations/api-keys/validate', name: 'API Key & Token Validator', method: 'POST' },
-  { path: '/api/v1/integrations/rate-limits/check', name: 'Rate Limiter Token Bucket', method: 'GET' },
-  { path: '/api/v1/tenants/modules/guard', name: 'Zero-Trust Module Guard', method: 'POST' },
-  { path: '/api/v1/finance/payments/collect', name: 'Payment Gateway Execution', method: 'POST' },
-] as const;
-
 export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiGuardSimulatorModalProps> = ({ isOpen, onClose }) => {
   useModalScrollLock(isOpen);
-  const [selectedEndpoint, setSelectedEndpoint] = useState<string>(API_ENDPOINTS[0].path);
+  const [selectedEndpoint, setSelectedEndpoint] = useState<string>(API_GUARD_PROBE_TARGETS[0].path);
   const [method, setMethod] = useState<HttpMethod>('GET');
   const [scenario, setScenario] = useState<ProbeScenario>('authorized');
   const [activeTab, setActiveTab] = useState<'response' | 'curl' | 'headers'>('response');
@@ -138,7 +131,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
                   <option value="DELETE">DELETE</option>
                 </select>
                 <select value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); resetProbeResult(); }} className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
-                  {API_ENDPOINTS.map((ep) => (<option key={ep.path} value={ep.path}>{ep.name} ({ep.path})</option>))}
+                  {API_GUARD_PROBE_TARGETS.map((ep) => (<option key={ep.path} value={ep.path}>{ep.name} ({ep.path})</option>))}
                 </select>
                 <button
                   type="button"
@@ -163,8 +156,8 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
             <div className="space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
                 <div className="flex items-center gap-2">
-                  <span className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold border border-border ${simulationResult.status === 200 ? 'bg-success-bg text-success-text' : simulationResult.status === 429 ? 'bg-warning-bg text-warning-text' : 'bg-danger-bg text-danger-text'}`}>
-                    HTTP {simulationResult.status} {simulationResult.status === 200 ? 'OK' : simulationResult.status === 429 ? 'RATE LIMITED' : 'REJECTED'}
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold border border-border ${simulationResult.status === StatusCodes.OK ? 'bg-success-bg text-success-text' : simulationResult.status === StatusCodes.TOO_MANY_REQUESTS ? 'bg-warning-bg text-warning-text' : 'bg-danger-bg text-danger-text'}`}>
+                    HTTP {simulationResult.status} {simulationResult.status === StatusCodes.OK ? 'OK' : simulationResult.status === StatusCodes.TOO_MANY_REQUESTS ? 'RATE LIMITED' : 'REJECTED'}
                   </span>
                   <span className="text-xs text-text-secondary font-mono">{simulationResult.latencyMs}ms</span>
                 </div>

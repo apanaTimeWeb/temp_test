@@ -103,8 +103,8 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
   ): Promise<PlanProviderEntitlementRecord> {
     const ds = this.assertDataSource();
     try {
-      await runInIntegrationsTransaction(ds, async (exec) => {
-        await exec(
+      return await runInIntegrationsTransaction(ds, async (exec) => {
+        const rows = (await exec(
           `INSERT INTO public.superadmin_integration_entitlements_records (id, plan_code, provider_key, allowed, updated_at)
            VALUES ($1, $2, $3, $4, NOW())
            ON CONFLICT (id) DO UPDATE SET
@@ -112,9 +112,16 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
              provider_key = EXCLUDED.provider_key,
              allowed = EXCLUDED.allowed,
              updated_at = NOW()
-           WHERE public.superadmin_integration_entitlements_records.deleted_at IS NULL`,
+           WHERE public.superadmin_integration_entitlements_records.deleted_at IS NULL
+           RETURNING ${ENTITLEMENT_SELECT_COLUMNS}`,
           [key, record.planCode, record.providerKey, Boolean(record.allowed)],
-        );
+        )) as PlanEntitlementRow[];
+        if (!rows[0]) {
+          throw new ConflictException({
+            errorCode: 'INTEGRATION_ENTITLEMENTS.CONFLICT_DELETED',
+            message: 'Integration entitlement record is soft-deleted and cannot be updated.',
+          });
+        }
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
@@ -128,8 +135,8 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
             allowed: record.allowed,
           },
         });
+        return mapEntitlementRow(rows[0]);
       });
-      return record;
     } catch (error) {
       if (error instanceof SuperadminIntegrationEntitlementsInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
       const pgCode = extractPgCode(error);

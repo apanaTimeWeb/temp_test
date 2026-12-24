@@ -31,3 +31,27 @@ export function unwrapIntegrationsRecord(res: unknown): Record<string, unknown> 
   const val = 'data' in res ? (res as { data?: unknown }).data : res;
   return val && typeof val === 'object' && !Array.isArray(val) ? (val as Record<string, unknown>) : undefined;
 }
+
+export function buildIntegrationsInvalidResponse(
+  requestId: string | undefined,
+  message: string,
+  statusCode: number,
+): {
+  success: false;
+  message: string;
+  data: null;
+  error: string;
+  errorCode: string;
+  statusCode: number;
+  requestId: string;
+} {
+  return {
+    success: false,
+    message,
+    data: null,
+    error: 'INVALID_RESPONSE',
+    errorCode: 'INTEGRATIONS.INVALID_RESPONSE',
+    statusCode,
+    requestId: requestId ?? '',
+  };
+}

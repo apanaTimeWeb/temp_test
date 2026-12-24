@@ -128,8 +128,8 @@ export class SuperadminIntegrationsProvidersReadRepository {
   ): Promise<IntegrationProviderRecord> {
     const ds = this.assertDataSource();
     try {
-      await runInIntegrationsTransaction(ds, async (exec) => {
-        await exec(
+      return await runInIntegrationsTransaction(ds, async (exec) => {
+        const rows = (await exec(
           `INSERT INTO public.superadmin_integrations_providers_records (
              provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at
            )
@@ -142,7 +142,8 @@ export class SuperadminIntegrationsProvidersReadRepository {
              credentials_masked = EXCLUDED.credentials_masked,
              notes = EXCLUDED.notes,
              updated_at = NOW()
-           WHERE public.superadmin_integrations_providers_records.deleted_at IS NULL`,
+           WHERE public.superadmin_integrations_providers_records.deleted_at IS NULL
+           RETURNING ${PROVIDER_SELECT_COLUMNS}`,
           [
             record.providerKey,
             Boolean(record.enabled),
@@ -152,7 +153,13 @@ export class SuperadminIntegrationsProvidersReadRepository {
             record.credentialsMasked ? JSON.stringify(record.credentialsMasked) : null,
             record.notes ?? null,
           ],
-        );
+        )) as IntegrationProviderRow[];
+        if (!rows[0]) {
+          throw new ConflictException({
+            errorCode: 'INTEGRATIONS.PROVIDERS.CONFLICT_DELETED',
+            message: 'Integration provider record is soft-deleted and cannot be updated.',
+          });
+        }
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
@@ -166,8 +173,8 @@ export class SuperadminIntegrationsProvidersReadRepository {
             environment: record.environment,
           },
         });
+        return mapProviderRow(rows[0]);
       });
-      return record;
     } catch (error) {
       if (error instanceof SuperadminIntegrationsProvidersInternalException || error instanceof ConflictException || error instanceof BadRequestException) throw error;
       const pgCode = extractPgCode(error);

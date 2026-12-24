@@ -1,7 +1,9 @@
 // api/superadmin_integrations_overview.api.ts
 // Feature-scoped API client (<=200 lines) with typed ApiResponse<T>, Zod validation, and zero barrel re-exports.
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import {
+  buildIntegrationsInvalidResponse,
   extractIntegrationsArray,
   unwrapIntegrationsRecord,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
@@ -9,16 +11,16 @@ import {
   groupBackendEntitlements,
   normalizeGatewayItem,
   normalizeLogItem,
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewNormalizers';
+import {
   resolveBackendPlanCode,
   resolveBackendProviderKey,
-} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewNormalizers';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_providerKeyHelpers';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/config/superadmin_integrations_overview.url_config';
 import {
-  ApiGuardSimulationResultSchema,
   IntegrationGatewayResponseSchema,
   IntegrationLogResponseSchema,
   IntegrationSummarySchema,
-  IntegrationsLibraryOptionSchema,
   PlanEntitlementResponseSchema,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/schemas/superadmin_integrations_overview.schema';
 import type {
@@ -28,21 +30,6 @@ import type {
   IntegrationSummaryStats,
   PlanEntitlementItem,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
-
-export interface IntegrationsLibraryOption {
-  id: string;
-  name: string;
-  code: string;
-}
-
-export interface ApiGuardSimulationResult {
-  status: number;
-  allowed: boolean;
-  latencyMs: number;
-  curlCommand: string;
-  requestHeaders: Record<string, string>;
-  responsePayload: Record<string, unknown>;
-}
 
 export async function fetchIntegrationSummary(): Promise<ApiResponse<IntegrationSummaryStats>> {
   const res = await apiFetch<IntegrationSummaryStats>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.summary);
@@ -67,7 +54,9 @@ export async function fetchIntegrationGateways(): Promise<ApiResponse<Integratio
 export async function fetchIntegrationGatewayDetail(id: string): Promise<ApiResponse<IntegrationGatewayItem>> {
   const res = await apiFetch<unknown>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayDetail(id));
   if (!res.success) return res as ApiResponse<IntegrationGatewayItem>;
-  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeGatewayItem(unwrapIntegrationsRecord(res) ?? { id }) };
+  const raw = unwrapIntegrationsRecord(res);
+  if (!raw) return buildIntegrationsInvalidResponse(res.requestId, 'Empty gateway detail response', StatusCodes.BAD_GATEWAY);
+  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeGatewayItem(raw) };
 }
 
 export async function updateIntegrationGateway(
@@ -88,7 +77,9 @@ export async function updateIntegrationGateway(
     idempotencyKey,
   });
   if (!res.success) return res as ApiResponse<IntegrationGatewayItem>;
-  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeGatewayItem(unwrapIntegrationsRecord(res) ?? { id, isEnabled: payload.isEnabled, environment: payload.environment }) };
+  const raw = unwrapIntegrationsRecord(res);
+  if (!raw) return buildIntegrationsInvalidResponse(res.requestId, 'Empty gateway update response', StatusCodes.BAD_GATEWAY);
+  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeGatewayItem(raw) };
 }
 
 export async function testIntegrationGatewayPing(
@@ -110,11 +101,13 @@ export async function toggleIntegrationGateway(
   const res = await apiFetch<unknown>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayToggle(id), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ providerKey: resolveBackendProviderKey(id), enabled, environment: 'PRODUCTION' }),
+    body: JSON.stringify({ providerKey: resolveBackendProviderKey(id), enabled }),
     idempotencyKey,
   });
   if (!res.success) return res as ApiResponse<IntegrationGatewayItem>;
-  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeGatewayItem(unwrapIntegrationsRecord(res) ?? { id, enabled }) };
+  const raw = unwrapIntegrationsRecord(res);
+  if (!raw) return buildIntegrationsInvalidResponse(res.requestId, 'Empty gateway toggle response', StatusCodes.BAD_GATEWAY);
+  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeGatewayItem(raw) };
 }
 
 export async function fetchIntegrationLogs(): Promise<ApiResponse<IntegrationLogItem[]>> {
@@ -153,40 +146,8 @@ export async function updatePlanEntitlement(
   });
   if (!res.success) return res as ApiResponse<PlanEntitlementItem>;
   const raw = unwrapIntegrationsRecord(res);
-  const grouped = groupBackendEntitlements([raw ?? { planCode: resolveBackendPlanCode(planId), providerKey: resolveBackendProviderKey(providerKey), allowed: enabled }]);
+  if (!raw) return buildIntegrationsInvalidResponse(res.requestId, 'Empty entitlement update response', StatusCodes.BAD_GATEWAY);
+  const grouped = groupBackendEntitlements([raw]);
+  if (!grouped[0]) return buildIntegrationsInvalidResponse(res.requestId, 'Invalid entitlement update payload', StatusCodes.BAD_GATEWAY);
   return { ...(res as ApiResponse<unknown>), success: true, data: grouped[0] };
-}
-
-export async function fetchIntegrationsLibraries(): Promise<ApiResponse<IntegrationsLibraryOption[]>> {
-  const res = await apiFetch<unknown>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.libraries, { method: 'GET' });
-  if (!res.success) return res as ApiResponse<IntegrationsLibraryOption[]>;
-  const items = extractIntegrationsArray(res);
-  if (items) {
-    const parsed = IntegrationsLibraryOptionSchema.array().safeParse(items);
-    if (parsed.success) return { ...(res as ApiResponse<unknown>), success: true, data: parsed.data };
-  }
-  return res as ApiResponse<IntegrationsLibraryOption[]>;
-}
-
-export async function runApiGuardProbe(
-  payload: {
-    libraryId?: string;
-    tenantName?: string;
-    endpoint: string;
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE';
-    scenario: 'authorized' | 'feature_disabled' | 'rate_limit' | 'unauthorized' | 'ip_restricted';
-  },
-  idempotencyKey: string,
-): Promise<ApiResponse<ApiGuardSimulationResult>> {
-  const res = await apiFetch<ApiGuardSimulationResult>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiGuardProbe, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-    body: JSON.stringify(payload),
-    idempotencyKey,
-  });
-  if (res.success && res.data) {
-    const parsed = ApiGuardSimulationResultSchema.safeParse(res.data);
-    if (parsed.success) return { ...res, data: parsed.data };
-  }
-  return res;
 }

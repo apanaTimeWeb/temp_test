@@ -104,7 +104,7 @@ export class SuperadminIntegrationsOverviewReadRepository {
     }
   }
 
-  evaluateApiGuardProbeAsync(input: ApiGuardProbeInput) {
-    return this.probeRepo.evaluateApiGuardProbeAsync(input);
+  findTenantGuardFactsAsync(input: Pick<ApiGuardProbeInput, 'libraryId' | 'tenantName'>) {
+    return this.probeRepo.findTenantGuardFactsAsync(input);
   }
 }

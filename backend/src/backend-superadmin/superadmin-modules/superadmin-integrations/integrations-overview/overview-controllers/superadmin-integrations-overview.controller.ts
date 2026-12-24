@@ -11,6 +11,7 @@ import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/super
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
+import { SuperadminIntegrationsOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-exceptions/superadmin-integrations-overview-exceptions.js';
 import { SuperadminIntegrationsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-mappers/superadmin-integrations-overview-rag.mapper.js';
 import { SuperadminIntegrationsOverviewApiGuardProbeRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-dto/superadmin-integrations-overview-api-guard-probe-request.dto.js';
 import { SuperadminIntegrationsOverviewApiGuardProbeService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview-api-guard-probe.service.js';
@@ -59,7 +60,10 @@ export class SuperadminIntegrationsOverviewController {
   @Get('libraries')
   listLibraries(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     if (!this.probeService) {
-      return { success: true, data: [], message: 'OK' };
+      throw new SuperadminIntegrationsOverviewInternalException(
+        'INTEGRATIONS.OVERVIEW.PROBE_UNAVAILABLE',
+        'Integrations probe service is not initialized.',
+      );
     }
     return this.probeService.listLibraries(resolveVerifiedSuperadminActor(req));
   }
@@ -72,7 +76,10 @@ export class SuperadminIntegrationsOverviewController {
     @Body() dto: SuperadminIntegrationsOverviewApiGuardProbeRequestDto,
   ) {
     if (!this.probeService) {
-      throw new Error('Integrations probe service not initialized');
+      throw new SuperadminIntegrationsOverviewInternalException(
+        'INTEGRATIONS.OVERVIEW.PROBE_UNAVAILABLE',
+        'Integrations probe service is not initialized.',
+      );
     }
     return this.probeService.evaluateProbe(resolveVerifiedSuperadminActor(req), dto);
   }

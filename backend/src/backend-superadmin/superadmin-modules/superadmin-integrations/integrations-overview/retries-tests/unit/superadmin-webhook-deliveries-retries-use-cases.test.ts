@@ -60,7 +60,7 @@ function createRetriesSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_webhook_deliveries_records')) {
       const id = String(params[0]);
-      rows.set(id, {
+      const row = {
         id,
         endpoint_id: params[1],
         event_type: params[2],
@@ -72,8 +72,9 @@ function createRetriesSqlFakeDataSource() {
         error_message: params[8],
         max_attempts: params[9],
         payload_snippet: params[10],
-      });
-      return [];
+      };
+      rows.set(id, row);
+      return [row];
     }
     if (sql.includes('AND id = $1')) {
       const found = rows.get(String(params[0]));

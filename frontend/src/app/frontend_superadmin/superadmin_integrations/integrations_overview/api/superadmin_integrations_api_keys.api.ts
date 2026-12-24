@@ -1,5 +1,6 @@
 // api/superadmin_integrations_api_keys.api.ts
 // API client functions for API keys and rate-limit policies (<=200 lines).
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import {
   extractIntegrationsArray,
@@ -47,11 +48,14 @@ export async function createApiKey(
   });
   if (!res.success) return res as ApiResponse<ApiKeyCreatedResult>;
   const raw = unwrapIntegrationsRecord(res);
-  const keyObj = (raw?.keyItem as Record<string, unknown> | undefined) ?? raw ?? { label: payload.name, scopes: [payload.roleScope] };
+  if (!raw) {
+    return { success: false, message: 'Empty API key response', data: null, error: 'INVALID_RESPONSE', errorCode: 'INTEGRATIONS.INVALID_RESPONSE', statusCode: StatusCodes.BAD_GATEWAY, requestId: res.requestId ?? '' };
+  }
+  const keyObj = (raw.keyItem as Record<string, unknown> | undefined) ?? raw;
   return {
     ...(res as ApiResponse<unknown>),
     success: true,
-    data: { keyItem: normalizeApiKeyItem(keyObj), plainTextSecret: typeof raw?.plainTextSecret === 'string' ? raw.plainTextSecret : '' },
+    data: { keyItem: normalizeApiKeyItem(keyObj), plainTextSecret: typeof raw.plainTextSecret === 'string' ? raw.plainTextSecret : '' },
   };
 }
 
@@ -63,11 +67,14 @@ export async function rotateApiKey(keyId: string, idempotencyKey: string): Promi
   });
   if (!res.success) return res as ApiResponse<ApiKeyCreatedResult>;
   const raw = unwrapIntegrationsRecord(res);
-  const keyObj = (raw?.keyItem as Record<string, unknown> | undefined) ?? raw ?? { id: keyId };
+  if (!raw) {
+    return { success: false, message: 'Empty API key rotation response', data: null, error: 'INVALID_RESPONSE', errorCode: 'INTEGRATIONS.INVALID_RESPONSE', statusCode: StatusCodes.BAD_GATEWAY, requestId: res.requestId ?? '' };
+  }
+  const keyObj = (raw.keyItem as Record<string, unknown> | undefined) ?? raw;
   return {
     ...(res as ApiResponse<unknown>),
     success: true,
-    data: { keyItem: normalizeApiKeyItem(keyObj), plainTextSecret: typeof raw?.plainTextSecret === 'string' ? raw.plainTextSecret : '' },
+    data: { keyItem: normalizeApiKeyItem(keyObj), plainTextSecret: typeof raw.plainTextSecret === 'string' ? raw.plainTextSecret : '' },
   };
 }
 
@@ -113,15 +120,18 @@ export async function updateRateLimits(
   });
   if (!res.success) return res as ApiResponse<RateLimitPolicy>;
   const raw = unwrapIntegrationsRecord(res);
+  if (!raw) {
+    return { success: false, message: 'Empty rate limit update response', data: null, error: 'INVALID_RESPONSE', errorCode: 'INTEGRATIONS.INVALID_RESPONSE', statusCode: StatusCodes.BAD_GATEWAY, requestId: res.requestId ?? '' };
+  }
   return {
     ...(res as ApiResponse<unknown>),
     success: true,
     data: {
-      requestsPerMinute: Number(raw?.requestsPerMinute ?? payload.requestsPerMinute),
-      dailyQuota: Number(raw?.dailyQuota ?? payload.dailyQuota),
-      burstLimit: Number(raw?.burstLimit ?? payload.burstLimit),
-      enforceIpAllowlist: typeof raw?.enforceIpAllowlist === 'boolean' ? raw.enforceIpAllowlist : payload.enforceIpAllowlist,
-      globalIpAllowlist: Array.isArray(raw?.globalIpAllowlist) ? (raw.globalIpAllowlist as string[]) : payload.globalIpAllowlist,
+      requestsPerMinute: Number(raw.requestsPerMinute ?? payload.requestsPerMinute),
+      dailyQuota: Number(raw.dailyQuota ?? payload.dailyQuota),
+      burstLimit: Number(raw.burstLimit ?? payload.burstLimit),
+      enforceIpAllowlist: typeof raw.enforceIpAllowlist === 'boolean' ? raw.enforceIpAllowlist : payload.enforceIpAllowlist,
+      globalIpAllowlist: Array.isArray(raw.globalIpAllowlist) ? (raw.globalIpAllowlist as string[]) : payload.globalIpAllowlist,
     },
   };
 }

@@ -35,22 +35,20 @@ function createSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_webhooks_endpoints_records')) {
       const id = String(params[0]);
-      rows.set(id, {
-        payload: {
-          id,
-          library_id: params[1],
-          url: params[2],
-          description: params[3],
-          secret_masked: params[4],
-          events: JSON.parse(String(params[5])),
-          enabled: params[6],
-          last_delivered_at: params[7],
-          success_rate: params[8],
-          created_at: params[9],
-        },
-        deleted_at: null,
-      });
-      return [];
+      const payload = {
+        id,
+        library_id: params[1],
+        url: params[2],
+        description: params[3],
+        secret_masked: params[4],
+        events: JSON.parse(String(params[5])),
+        enabled: params[6],
+        last_delivered_at: params[7],
+        success_rate: params[8],
+        created_at: params[9],
+      };
+      rows.set(id, { payload, deleted_at: null });
+      return [payload];
     }
     if (sql.includes('UPDATE public.superadmin_webhooks_endpoints_records SET deleted_at = NOW()')) {
       const id = String(params[0]);

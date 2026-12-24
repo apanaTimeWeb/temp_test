@@ -1,5 +1,6 @@
 // api/superadmin_integrations_webhooks_keys.api.ts
 // API client functions for webhooks and webhook delivery retries (<=200 lines).
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import {
   extractIntegrationsArray,
@@ -48,10 +49,14 @@ export async function createWebhookEndpoint(
     idempotencyKey,
   });
   if (!res.success) return res as ApiResponse<WebhookEndpointItem>;
+  const raw = unwrapIntegrationsRecord(res);
+  if (!raw) {
+    return { success: false, message: 'Empty webhook creation response', data: null, error: 'INVALID_RESPONSE', errorCode: 'INTEGRATIONS.INVALID_RESPONSE', statusCode: StatusCodes.BAD_GATEWAY, requestId: res.requestId ?? '' };
+  }
   return {
     ...(res as ApiResponse<unknown>),
     success: true,
-    data: normalizeWebhookItem(unwrapIntegrationsRecord(res) ?? { url: payload.url, description: payload.description, events: payload.events, enabled: payload.isActive }),
+    data: normalizeWebhookItem(raw),
   };
 }
 
@@ -72,7 +77,11 @@ export async function updateWebhookEndpoint(
     idempotencyKey,
   });
   if (!res.success) return res as ApiResponse<WebhookEndpointItem>;
-  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeWebhookItem(unwrapIntegrationsRecord(res) ?? { id, ...payload }) };
+  const raw = unwrapIntegrationsRecord(res);
+  if (!raw) {
+    return { success: false, message: 'Empty webhook update response', data: null, error: 'INVALID_RESPONSE', errorCode: 'INTEGRATIONS.INVALID_RESPONSE', statusCode: StatusCodes.BAD_GATEWAY, requestId: res.requestId ?? '' };
+  }
+  return { ...(res as ApiResponse<unknown>), success: true, data: normalizeWebhookItem(raw) };
 }
 
 export async function deleteWebhookEndpoint(id: string, idempotencyKey: string): Promise<ApiResponse<{ id: string }>> {

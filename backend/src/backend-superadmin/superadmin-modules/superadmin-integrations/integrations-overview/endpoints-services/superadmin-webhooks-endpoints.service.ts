@@ -4,7 +4,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
-import { Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
@@ -207,7 +207,7 @@ export class SuperadminWebhooksEndpointsService {
     return {
       webhookId: cleanId,
       url: existing.url,
-      statusCode: 200,
+      statusCode: HttpStatus.OK,
       responseSnippet: `Ping verified for ${existing.url}`,
       pingedAt: new Date().toISOString(),
       actorId: actor.actorId,
