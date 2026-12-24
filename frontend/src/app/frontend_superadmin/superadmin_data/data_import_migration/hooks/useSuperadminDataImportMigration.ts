@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataImportMigrationKeys } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.query_keys';
 import {
-  fetchImportOverview, fetchImportBatches, fetchImportMigrationLibraries,
+  fetchImportOverview, fetchImportBatches, fetchImportMigrationLibraries, fetchImportMigrationBranches,
   runPreflightValidation, commitImportBatch, rollbackImportBatch,
   downloadBatchErrorsCsv, downloadAllImportErrorsCsv,
 } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api';
@@ -44,6 +44,7 @@ export function useSuperadminDataImportMigration() {
     staleTime: 15 * 1000,
   });
   const librariesQuery = useQuery({ queryKey: librariesKey, queryFn: fetchImportMigrationLibraries, staleTime: 60 * 1000 });
+  const branchesQuery = useQuery({ queryKey: [...librariesKey, 'branches'], queryFn: fetchImportMigrationBranches, staleTime: 60 * 1000 });
 
   const invalidateBatches = () => {
     void queryClient.invalidateQueries({ queryKey: batchesPrefixKey });
@@ -104,8 +105,9 @@ export function useSuperadminDataImportMigration() {
     overview: overviewQuery.data, isOverviewPending: overviewQuery.isPending, overviewError: overviewQuery.error,
     batches: batchesQuery.data ?? [], isBatchesPending: batchesQuery.isPending, batchesError: batchesQuery.error,
     isFetching: overviewQuery.isFetching || batchesQuery.isFetching,
-    refetchAll: async () => { await Promise.all([overviewQuery.refetch(), batchesQuery.refetch(), librariesQuery.refetch()]); },
+    refetchAll: async () => { await Promise.all([overviewQuery.refetch(), batchesQuery.refetch(), librariesQuery.refetch(), branchesQuery.refetch()]); },
     libraries: librariesQuery.data ?? [], isLibrariesPending: librariesQuery.isPending, librariesError: librariesQuery.error,
+    branches: branchesQuery.data ?? [], isBranchesPending: branchesQuery.isPending,
     runPreflight: preflightMutation.mutate, isValidating: preflightMutation.isPending, preflightError: preflightMutation.error,
     commitImport: commitMutation.mutate, isCommitting: commitMutation.isPending, commitError: commitMutation.error,
     rollbackBatch: rollbackMutation.mutate, isRollingBack: rollbackMutation.isPending, rollbackError: rollbackMutation.error,

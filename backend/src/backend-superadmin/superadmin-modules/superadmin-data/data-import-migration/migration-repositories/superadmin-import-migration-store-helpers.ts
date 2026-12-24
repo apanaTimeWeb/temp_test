@@ -75,12 +75,15 @@ export function mapBatchRow(row: ImportBatchRow): ImportBatchRecord {
   const rawStatus = String(row.status);
   const createdIso = toRequiredIso(row.created_at, 'created_at');
   const requestedBy = row.requested_by ? String(row.requested_by) : null;
+  const meta = (row.metadata && typeof row.metadata === 'object' ? row.metadata : {}) as Record<string, unknown>;
   return {
     id,
     batchNumber: row.batch_number ? String(row.batch_number) : `MIG-${createdIso.slice(0, 10).replace(/-/g, '')}-${id.slice(0, 6).toUpperCase()}`,
     libraryId,
     tenantId: libraryId,
     tenantName: row.tenant_name ? String(row.tenant_name) : libraryId,
+    branchId: typeof meta.branchId === 'string' && meta.branchId ? meta.branchId : null,
+    branchName: typeof meta.branchName === 'string' && meta.branchName ? meta.branchName : null,
     entityType: String(row.entity_type),
     originalFileName: row.original_file_name ? String(row.original_file_name) : `${String(row.entity_type).toLowerCase()}.csv`,
     fileSizeBytes: row.file_size_bytes !== null && row.file_size_bytes !== undefined ? Number(row.file_size_bytes) : 0,
@@ -93,6 +96,7 @@ export function mapBatchRow(row: ImportBatchRow): ImportBatchRecord {
     status: rawStatus === 'COMMITTED' ? 'COMPLETED' : rawStatus,
     rollbackSnapshotId: row.rollback_snapshot_id ? String(row.rollback_snapshot_id) : null,
     errorCsvUrl: failedRecords > 0 || Number(row.error_count ?? 0) > 0 ? `/api/v1/superadmin/data/imports/batches/${id}/errors.csv` : null,
+    executionMode: typeof meta.executionMode === 'string' && meta.executionMode ? meta.executionMode : 'LIVE_DB_TRANSACTION',
     requestedBy,
     operatorId: requestedBy ?? 'unknown',
     rolledBackBy: row.rolled_back_by ? String(row.rolled_back_by) : null,

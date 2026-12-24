@@ -17,9 +17,10 @@ import {
   mapPgError,
   toNullableIso,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-store-helpers.js';
+import type { ImportBranchOption } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-types/superadmin-import-migration.types.js';
 
 const BATCH_SELECT_COLUMNS =
-  'b.id, b.library_id, l.name AS tenant_name, b.entity_type, b.row_count, b.status, b.requested_by, b.rolled_back_by, b.batch_number, b.original_file_name, b.file_size_bytes, b.duplicate_strategy, b.total_records, b.imported_records, b.failed_records, b.duplicate_records, b.rollback_snapshot_id, b.completed_at, b.created_at, b.updated_at, (SELECT COUNT(*)::bigint FROM public.superadmin_import_migration_errors e WHERE e.batch_id = b.id) AS error_count';
+  'b.id, b.library_id, l.name AS tenant_name, b.entity_type, b.row_count, b.status, b.requested_by, b.rolled_back_by, b.batch_number, b.original_file_name, b.file_size_bytes, b.duplicate_strategy, b.total_records, b.imported_records, b.failed_records, b.duplicate_records, b.rollback_snapshot_id, b.metadata, b.completed_at, b.created_at, b.updated_at, (SELECT COUNT(*)::bigint FROM public.superadmin_import_migration_errors e WHERE e.batch_id = b.id) AS error_count';
 
 @Injectable()
 export class SuperadminImportMigrationReadRepository {
@@ -153,6 +154,35 @@ export class SuperadminImportMigrationReadRepository {
       return rows.length > 0 && String(rows[0]?.id ?? '') === libraryId;
     } catch (error) {
       mapPgError(error, 'IMPORT.MIGRATION.LIBRARIES_QUERY_FAILED', 'Failed to verify target library in PostgreSQL.');
+    }
+  }
+
+  async listBranchesAsync(libraryId?: string): Promise<readonly ImportBranchOption[]> {
+    const ds = this.assertDataSource();
+    try {
+      const params: unknown[] = [];
+      const libFilter = libraryId ? (params.push(libraryId), 'AND b.library_id = $1::uuid') : '';
+      const rows = (await ds.query(
+        `SELECT b.id::text AS id, b.library_id::text AS library_id, b.name, COALESCE(b.code, '') AS code, b.status
+         FROM public.branches b WHERE b.deleted_at IS NULL ${libFilter} ORDER BY b.name ASC, b.id ASC LIMIT 200`,
+        params,
+      )) as Array<{ id: unknown; library_id: unknown; name: unknown; code: unknown; status: unknown }>;
+      return rows.map((r) => ({ id: String(r.id), libraryId: String(r.library_id), name: String(r.name), code: String(r.code ?? ''), status: String(r.status ?? 'active') }));
+    } catch (error) {
+      mapPgError(error, 'IMPORT.MIGRATION.BRANCHES_QUERY_FAILED', 'Failed to query library branches from PostgreSQL.');
+    }
+  }
+
+  async branchBelongsToLibraryAsync(branchId: string, libraryId: string): Promise<{ exists: boolean; name: string | null }> {
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT b.name FROM public.branches b WHERE b.id = $1::uuid AND b.library_id = $2::uuid AND b.deleted_at IS NULL LIMIT 1`,
+        [branchId, libraryId],
+      )) as Array<{ name?: unknown }>;
+      return rows[0] ? { exists: true, name: String(rows[0].name ?? '') } : { exists: false, name: null };
+    } catch (error) {
+      mapPgError(error, 'IMPORT.MIGRATION.BRANCHES_QUERY_FAILED', 'Failed to verify target branch in PostgreSQL.');
     }
   }
 }

@@ -16,7 +16,7 @@ import {
   SuperadminImportMigrationNotFoundException, SuperadminImportMigrationValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-exceptions/superadmin-import-migration-exceptions.js';
 import {
-  type ImportBatchRecord, type ImportOverviewMetrics, type ImportValidationIssueRecord,
+  type ImportBatchRecord, type ImportOverviewMetrics,
   type PreflightValidationResultRecord, SuperadminImportMigrationStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-store.repository.js';
 
@@ -71,40 +71,35 @@ export class SuperadminImportMigrationService {
     }
     const data = parsed.data;
     const libraryId = (data.libraryId ?? data.tenantId)!;
+    const branchId = data.branchId;
     const repo = this.assertRepository();
     if (!(await repo.libraryExistsAsync(libraryId))) {
       throw new SuperadminImportMigrationNotFoundException('IMPORT.MIGRATION.LIBRARY_NOT_FOUND', `Target library ${libraryId} was not found or is deleted.`);
     }
+    const branchCheck = await repo.branchBelongsToLibraryAsync(branchId, libraryId);
+    if (!branchCheck.exists) {
+      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.BRANCH_TENANT_MISMATCH', `Target branch ${branchId} does not belong to library ${libraryId}.`);
+    }
 
     const batchId = randomUUID();
     const batchNumber = `MIG-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${batchId.slice(0, 6).toUpperCase()}`;
-    const originalFileName = data.fileName ?? `${data.entityType.toLowerCase()}_import.csv`;
-    const fileSizeBytes = data.fileSizeBytes ?? Math.max(128, (data.rowCount ?? 1) * 64);
-
-    let totalRows = 0;
-    let validRows = 0;
-    let invalidRows = 0;
-    let duplicateRows = 0;
-    let issues: readonly ImportValidationIssueRecord[] = [];
-    if (Array.isArray(data.rows) && data.rows.length > 0) {
-      totalRows = data.rows.length;
-      ({ issues, validRows, invalidRows, duplicateRows } = validateParsedRows(data.entityType, data.rows));
-    } else if (typeof data.rowCount === 'number' && data.rowCount > 0) {
-      totalRows = data.rowCount;
-      validRows = totalRows;
-    } else {
-      issues = [{
-        rowNumber: 0, field: 'rows', severity: 'WARNING', errorCode: 'UNPARSED_PAYLOAD',
-        message: 'No parsed rows or rowCount supplied; server-side binary parser is not enabled.',
-      }];
-    }
+    const originalFileName = data.fileName;
+    const fileSizeBytes = data.fileSizeBytes;
+    const totalRows = data.rows.length;
+    const { dbKeys, memberRefMap } = await repo.lookupExistingKeysAsync(data.entityType, libraryId, branchId);
+    const { issues, validRows, invalidRows, duplicateRows } = validateParsedRows(
+      data.entityType,
+      data.rows,
+      { dbKeys, memberRefs: data.entityType === 'PAYMENTS' ? new Set(memberRefMap.keys()) : undefined },
+    );
 
     const canProceed = validRows > 0 && invalidRows === 0 && !(data.duplicateStrategy === 'ERROR' && duplicateRows > 0);
     const saved = await repo.saveAsync({
-      id: batchId, batchNumber, libraryId, entityType: data.entityType, originalFileName, fileSizeBytes,
-      duplicateStrategy: data.duplicateStrategy, rowCount: totalRows, validRows, invalidRows, duplicateRows,
+      id: batchId, batchNumber, libraryId, branchId, branchName: branchCheck.name, entityType: data.entityType,
+      originalFileName, fileSizeBytes, duplicateStrategy: data.duplicateStrategy,
+      rowCount: totalRows, validRows, invalidRows, duplicateRows,
       status: 'VALIDATED', requestedBy: actor.actorId, actorRole: actor.roleId, issues: issues.slice(0, 200),
-      rows: Array.isArray(data.rows) ? data.rows : undefined,
+      rows: data.rows,
     });
     return { ...saved, preflightId: saved.id, fileName: saved.originalFileName, fileSizeBytes: saved.fileSizeBytes, totalRows, validRows, invalidRows, duplicateRows, issues, canProceed };
   }
@@ -179,5 +174,15 @@ export class SuperadminImportMigrationService {
   async listLibraries(actor: SuperadminImportActorContext): Promise<ReadonlyArray<{ id: string; name: string; code: string; status: string }>> {
     assertSuperadminActor(actor, 'superadmin.import.view', 'IMPORT.MIGRATION.FORBIDDEN');
     return this.assertRepository().listLibrariesAsync();
+  }
+
+  async listBranches(actor: SuperadminImportActorContext, libraryId?: string) {
+    assertSuperadminActor(actor, 'superadmin.import.view', 'IMPORT.MIGRATION.FORBIDDEN');
+    if (libraryId) {
+      const parsed = BatchUuidSchema.safeParse(libraryId);
+      if (!parsed.success) throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_LIBRARY_ID', 'libraryId must be a valid UUID.');
+      return this.assertRepository().listBranchesAsync(parsed.data);
+    }
+    return this.assertRepository().listBranchesAsync();
   }
 }
