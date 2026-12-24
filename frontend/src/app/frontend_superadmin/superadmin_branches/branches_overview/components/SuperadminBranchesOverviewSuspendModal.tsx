@@ -1,8 +1,10 @@
 'use client';
 // RESPONSIBILITY: Display modal dialog to temporarily suspend a branch without affecting sibling branches.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ShieldAlert, X } from 'lucide-react';
 import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface SuperadminBranchesOverviewSuspendModalProps {
   branch: SuperadminBranchRecord;
@@ -18,9 +20,22 @@ export default function SuperadminBranchesOverviewSuspendModal({
   onClose,
   onConfirm,
 }: SuperadminBranchesOverviewSuspendModalProps) {
+  const [mounted, setMounted] = useState(false);
   const [reason, setReason] = useState('Compliance review pending');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
+  useModalScrollLock(mounted);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSubmitting) onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mounted, isSubmitting, onClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,12 +60,15 @@ export default function SuperadminBranchesOverviewSuspendModal({
     }
   };
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="suspend-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
     >
       <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog p-6 space-y-4">
         <div className="flex items-center justify-between">
@@ -86,6 +104,7 @@ export default function SuperadminBranchesOverviewSuspendModal({
             </label>
             <textarea
               id="suspend-branch-reason"
+              name="suspendBranchReason"
               maxLength={1000}
               required
               rows={3}
@@ -95,7 +114,7 @@ export default function SuperadminBranchesOverviewSuspendModal({
                 setError('');
               }}
               placeholder="e.g. Audit inquiry, unpaid dues, inspection pending..."
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-danger-border focus:outline-none"
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-danger focus:outline-none"
             />
             {error && <p className="text-xs text-danger-text mt-1" role="alert">{error}</p>}
           </div>
@@ -104,20 +123,21 @@ export default function SuperadminBranchesOverviewSuspendModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="min-h-11 px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? 'Suspending...' : 'Confirm Suspension'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

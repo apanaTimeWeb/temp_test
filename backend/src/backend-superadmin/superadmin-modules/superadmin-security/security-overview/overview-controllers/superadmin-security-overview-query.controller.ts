@@ -47,7 +47,6 @@ type ReqShape = { user?: Record<string, unknown>; headers?: Record<string, strin
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
-@UseInterceptors(SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - security-overview')
 @Controller(['superadmin/security/overview', 'api/v1/superadmin/security/overview'])
@@ -61,6 +60,7 @@ export class SuperadminSecurityOverviewQueryController {
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Internal persistence error.' })
+  @UseInterceptors(SuperadminResponseInterceptor)
   @Get()
   async getPosture(
     @Req() req: ReqShape,
@@ -85,12 +85,13 @@ export class SuperadminSecurityOverviewQueryController {
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Internal persistence error.' })
+  @UseInterceptors(SuperadminResponseInterceptor)
   @Get('libraries')
   listLibraries(@Req() req: ReqShape): Promise<SecurityOverviewEnvelope<ReadonlyArray<SecurityOverviewLibraryOption>>> {
     return this.service.listLibraries(resolveVerifiedSuperadminActor(req));
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @HttpCode(HttpStatus.OK)
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Optional idempotency key for safe retries.' })
   @ApiOperation({ summary: 'POST security-overview (isolation-probe)' })
@@ -112,12 +113,13 @@ export class SuperadminSecurityOverviewQueryController {
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Internal persistence error.' })
+  @UseInterceptors(SuperadminResponseInterceptor)
   @Get('admins')
   listAdminAccounts(@Req() req: ReqShape): Promise<SecurityOverviewEnvelope<ReadonlyArray<SecurityOverviewAdminAccount>>> {
     return this.service.listAdminAccounts(resolveVerifiedSuperadminActor(req));
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @HttpCode(HttpStatus.CREATED)
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Optional idempotency key for safe retries.' })
   @ApiOperation({ summary: 'POST security-overview (impersonation)' })

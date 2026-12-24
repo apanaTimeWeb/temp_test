@@ -49,4 +49,29 @@ describe('superadmin_navigation/navigation_shell audit regressions', () => {
     expect(contextHook).toContain('prefIntentRef');
     expect(contextHook).toContain('readAllIntentRef');
   });
+
+  it('prevents fake mark-all toast, rolls back failed density saves, and enforces keyboard/modal a11y', () => {
+    const header = read('components/SuperadminNavigationShellHeader.tsx');
+    expect(header).toContain('const ok = await onMarkAllAlertsRead()');
+    expect(header).not.toContain('DEFAULT_SYSTEM_ALERTS');
+
+    const contextHook = read('hooks/useSuperadminNavigationShellContext.ts');
+    expect(contextHook).toContain('vars.prevDensity');
+    expect(contextHook).toContain('Failed to save display density preference.');
+
+    const dropdown = read('components/SuperadminNavigationShellAlertsDropdown.tsx');
+    expect(dropdown).toContain('role="button"');
+    expect(dropdown).toContain('tabIndex={0}');
+    expect(dropdown).toContain('onKeyDown=');
+
+    const signout = read('components/SuperadminNavigationShellSignoutModal.tsx');
+    expect(signout).toContain("document.body.style.overflow = 'hidden'");
+    expect(signout).not.toContain('role="dialog"');
+    expect(signout).toContain('role="alertdialog"');
+    expect(signout).toContain('min-h-11');
+
+    const palette = read('components/SuperadminNavigationShellCommandPalette.tsx');
+    expect(palette).toContain('id="superadmin-command-palette-search"');
+    expect(palette).toContain('name="command_palette_search"');
+  });
 });

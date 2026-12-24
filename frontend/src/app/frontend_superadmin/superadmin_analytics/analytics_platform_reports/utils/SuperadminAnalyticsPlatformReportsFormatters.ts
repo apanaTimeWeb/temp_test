@@ -1,14 +1,25 @@
 // utils/SuperadminAnalyticsPlatformReportsFormatters.ts
 // Formatters and client export utilities for Platform Reports
 
-import type { PlatformReportTableRecord, PlatformReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
+import type {
+  PlatformReportTableRecord,
+  PlatformReportsOverviewData,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
+
+export const DEFAULT_PLATFORM_EXPORT_HEADERS = [
+  'Library ID', 'Library Name', 'Branches', 'City', 'State',
+  'Admin Name', 'Admin Email', 'Plan', 'Status', 'Payment Status', 'Created Date',
+] as const;
+
+const SAFE_CSS_COLOR_RE = /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|hsl)a?\([\d\s.,%/+-]+\)|[a-zA-Z]{3,20})$/;
 
 export function formatPlatformReportNumber(val: number, locale = 'en-IN'): string {
-  return new Intl.NumberFormat(locale).format(val);
+  return new Intl.NumberFormat(locale).format(Number.isFinite(val) ? val : 0);
 }
 
 export function formatPlatformReportPercent(val: number): string {
-  return `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
+  const safe = Number.isFinite(val) ? val : 0;
+  return `${safe >= 0 ? '+' : ''}${safe.toFixed(1)}%`;
 }
 
 function escapeCsvCell(v: unknown): string {
@@ -28,12 +39,18 @@ function escapeExcelHtmlCell(v: unknown): string {
     .replaceAll("'", '&#39;');
 }
 
-export function generatePlatformReportCsv(records: PlatformReportTableRecord[]): string {
-  const headers = ['Library ID', 'Library Name', 'Branches', 'City', 'State', 'Admin Name', 'Admin Email', 'Plan', 'Status', 'Payment Status', 'Created Date'];
-  const rows = records.map((r) => [
+function toExportRows(records: PlatformReportTableRecord[]) {
+  return records.map((r) => [
     r.libraryCode, r.libraryName, r.branchCount, r.city, r.state,
     r.adminName, r.adminEmail, r.plan, r.status, r.paymentStatus, r.createdDate,
-  ].map(escapeCsvCell));
+  ]);
+}
+
+export function generatePlatformReportCsv(
+  records: PlatformReportTableRecord[],
+  headers: readonly string[] = DEFAULT_PLATFORM_EXPORT_HEADERS,
+): string {
+  const rows = toExportRows(records).map((row) => row.map(escapeCsvCell));
   return [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }
 
@@ -49,28 +66,30 @@ export function triggerBrowserFileDownload(content: string, filename: string, mi
   URL.revokeObjectURL(url);
 }
 
-export function exportPlatformRecordsAsCsv(records: PlatformReportTableRecord[], filename = 'platform_report.csv'): void {
-  const csv = generatePlatformReportCsv(records);
-  triggerBrowserFileDownload(csv, filename, 'text/csv;charset=utf-8;');
+export function exportPlatformRecordsAsCsv(
+  records: PlatformReportTableRecord[],
+  filename = 'platform_report.csv',
+  headers: readonly string[] = DEFAULT_PLATFORM_EXPORT_HEADERS,
+): void {
+  triggerBrowserFileDownload(generatePlatformReportCsv(records, headers), filename, 'text/csv;charset=utf-8;');
 }
 
 function resolveThemeCssColor(varName: string, fallback: string): string {
   if (typeof window === 'undefined' || typeof document === 'undefined') return fallback;
   const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-  return val || fallback;
+  return SAFE_CSS_COLOR_RE.test(val) ? val : fallback;
 }
 
-export function exportPlatformRecordsAsExcel(records: PlatformReportTableRecord[], filename = 'platform_report.xls'): void {
-  const headers = ['Library ID', 'Library Name', 'Branches', 'City', 'State', 'Admin Name', 'Admin Email', 'Plan', 'Status', 'Payment Status', 'Created Date'];
-  const rows = records.map((r) => [
-    r.libraryCode, r.libraryName, r.branchCount, r.city, r.state, r.adminName, r.adminEmail, r.plan, r.status, r.paymentStatus, r.createdDate,
-  ]);
-
+export function exportPlatformRecordsAsExcel(
+  records: PlatformReportTableRecord[],
+  filename = 'platform_report.xls',
+  headers: readonly string[] = DEFAULT_PLATFORM_EXPORT_HEADERS,
+): void {
+  const rows = toExportRows(records);
   const headerBg = resolveThemeCssColor('--color-info', 'rgb(2, 132, 199)');
   const headerText = resolveThemeCssColor('--color-on-primary', 'white');
   const borderCol = resolveThemeCssColor('--color-border', 'rgb(203, 213, 225)');
   const zebraBg = resolveThemeCssColor('--color-card', 'rgb(240, 249, 255)');
-
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head>
@@ -84,11 +103,9 @@ export function exportPlatformRecordsAsExcel(records: PlatformReportTableRecord[
     </body>
     </html>
   `.trim();
-
   triggerBrowserFileDownload(html, filename, 'application/vnd.ms-excel;charset=utf-8;');
 }
 
 export function downloadPlatformReportJson(data: PlatformReportsOverviewData, filename = 'platform_summary.json'): void {
-  const json = JSON.stringify(data, null, 2);
-  triggerBrowserFileDownload(json, filename, 'application/json;charset=utf-8;');
+  triggerBrowserFileDownload(JSON.stringify(data, null, 2), filename, 'application/json;charset=utf-8;');
 }

@@ -41,6 +41,7 @@ const messages = { SUPERADMIN_SUPPORT_TICKETS: { COPY: {
   CATEGORY_FEATURE_REQUEST: 'Feature request', CATEGORY_BUG_REPORT: 'Bug report',
   CATEGORY_SECURITY_COMPLAINT: 'Security complaint', ESCALATION_DETAILS: 'Escalation Details',
   RESOLUTION_DETAILS: 'Resolution Details', DOWNLOAD_FILE: 'Download', UPLOAD_ATTACHMENT: 'Upload Attachment',
+  APPLY_LOCAL_PREVIEW_CHANGES: 'Save Changes',
 } } };
 
 function renderPanel() {

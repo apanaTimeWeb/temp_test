@@ -55,15 +55,15 @@ export function useSuperadminFeaturesOverrides({
   const runMutation = useCallback((
     intent: string,
     prev: TenantModuleOverride[],
-    action: (key: string) => Promise<{ success: boolean; data?: TenantModuleOverride | { id: string } }>,
+    action: (key: string) => Promise<{ success: boolean; data?: TenantModuleOverride | { id: string }; message?: string }>,
     onOk: (data: TenantModuleOverride | { id: string } | undefined) => void,
     toastId: string,
   ) => {
     const key = intentKeysRef.current.get(intent) ?? createIdempotencyKey();
     intentKeysRef.current.set(intent, key);
     void action(key)
-      .then((res) => { if (!res.success) throw new Error(t('toast_op_failed')); intentKeysRef.current.delete(intent); onOk(res.data); })
-      .catch(() => { setOverrides(prev); toast.error(t('toast_op_failed'), { id: toastId }); });
+      .then(({ success, data, message: safeFailure }) => { if (!success) throw new Error(safeFailure ?? t('toast_op_failed')); intentKeysRef.current.delete(intent); onOk(data); })
+      .catch((err) => { setOverrides(prev); toast.error(err instanceof Error && err.message ? err.message : t('toast_op_failed'), { id: toastId }); });
   }, [t]);
 
   const saveOverride = useCallback(async (override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>): Promise<{ ok: boolean; errorMessage?: string }> => {

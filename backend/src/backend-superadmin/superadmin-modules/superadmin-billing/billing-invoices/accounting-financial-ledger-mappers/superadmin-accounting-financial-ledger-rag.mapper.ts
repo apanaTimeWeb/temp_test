@@ -33,9 +33,10 @@ export class SuperadminAccountingFinancialLedgerRagMapper {
       };
     }
 
+    const safe = (v: unknown) => String(v ?? '').replace(/[\r\n\t`|\u0000-\u001F\u007F]+/g, ' ').trim();
     const lines = records.map(
       (r, i) =>
-        `${i + 1}. **${r.referenceType} ${r.referenceId}** | Journal: \`${r.journalId}\` | Library: \`${r.libraryId}\` | Debit: ${r.totalDebitMinor} ${r.currency} | Credit: ${r.totalCreditMinor} ${r.currency} | Posted: ${r.postedAt}`,
+        `${i + 1}. **${safe(r.referenceType)} ${safe(r.referenceId)}** | Journal: \`${safe(r.journalId)}\` | Library: \`${safe(r.libraryId)}\` | Debit: ${safe(r.totalDebitMinor)} ${safe(r.currency)} | Credit: ${safe(r.totalCreditMinor)} ${safe(r.currency)} | Posted: ${safe(r.postedAt)}`,
     );
 
     return {

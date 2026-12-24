@@ -70,12 +70,18 @@ export class SuperadminSupportTicketsService {
     });
 
     if (format === 'rag') {
+      const sanitizedItems = result.items.map((item) => ({
+        ...item,
+        ...(item.phone ? { phone: '[redacted]' } : {}),
+        ...(item.email ? { email: '[redacted]' } : {}),
+        ...(item.contact ? { contact: '[redacted]' } : {}),
+      }));
       return {
         total: result.total,
         page: result.page,
         limit: result.limit,
         summary: result.summary,
-        items: result.items,
+        items: sanitizedItems,
         ragContext: buildSupportTicketsRagContext(result.items, result.total),
       };
     }

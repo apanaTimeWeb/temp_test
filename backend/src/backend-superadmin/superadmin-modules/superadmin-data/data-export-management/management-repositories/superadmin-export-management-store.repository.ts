@@ -22,18 +22,7 @@ import {
   writeExportArtifactAsync,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-engine.helper.js';
 import { SuperadminExportManagementReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-read.repository.js';
-import {
-  type ExportBranchLookupItem,
-  type ExportJobFilter,
-  type ExportJobRecord,
-  type ExportJobRow,
-  type ExportOverviewMetrics,
-  type ExportTenantLookupItem,
-  type QueryRunnerExecutor,
-  getPgErrorCode,
-  mapExportJobRow,
-  normalizeUuidOrNull,
-} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store-helpers.js';
+import { type ExportBranchLookupItem, type ExportJobFilter, type ExportJobRecord, type ExportJobRow, type ExportOverviewMetrics, type ExportTenantLookupItem, type QueryRunnerExecutor, getPgErrorCode, mapExportJobRow, normalizeUuidOrNull, unwrapReturningRows } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store-helpers.js';
 
 export type { ExportBranchLookupItem, ExportJobFilter, ExportJobRecord, ExportOverviewMetrics, ExportTenantLookupItem };
 
@@ -96,13 +85,13 @@ export class SuperadminExportManagementStoreRepository {
     const scope = job.scope ?? (job.branchId ? 'BRANCH' : 'TENANT');
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows<ExportJobRow>(await executor.query(
           `INSERT INTO public.superadmin_export_management_jobs
             (id, dataset, scope, format, status, library_id, branch_id, metadata, requested_by, reason, created_at, updated_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, NOW(), NOW())
            RETURNING ${RETURNING_COLS}`,
           [job.id, job.dataset, scope, job.format, job.status, job.libraryId ?? null, job.branchId ?? null, JSON.stringify(metadata), job.requestedBy ?? null, job.reason ?? null],
-        )) as ExportJobRow[];
+        ));
         if (!rows[0]) throw new SuperadminExportManagementInternalException('EXPORT.MANAGEMENT.SAVE_FAILED', 'Export job persistence returned no row.');
         await this.writeAuditAndOutbox(executor, {
           actorId: job.requestedBy ?? null, operation: 'EXPORT.JOB.QUEUED', resourceId: job.id, libraryId: job.libraryId ?? null,
@@ -131,12 +120,12 @@ export class SuperadminExportManagementStoreRepository {
     const ds = this.assertDataSource();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows<ExportJobRow>(await executor.query(
           `UPDATE public.superadmin_export_management_jobs
            SET status = 'READY', artifact_ref = $2, sha256_checksum = $3, size_bytes = $4, updated_at = NOW()
            WHERE id = $1 RETURNING ${RETURNING_COLS}`,
           [id, artifact.artifactRef, artifact.sha256Checksum, artifact.sizeBytes],
-        )) as ExportJobRow[];
+        ));
         if (!rows[0]) return null;
         await this.writeAuditAndOutbox(executor, {
           actorId, operation: 'EXPORT.JOB.READY', resourceId: rows[0].id, libraryId: rows[0].library_id,
@@ -177,13 +166,13 @@ export class SuperadminExportManagementStoreRepository {
     const ds = this.assertDataSource();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows<ExportJobRow>(await executor.query(
           `UPDATE public.superadmin_export_management_jobs
            SET status = 'CANCELLED', reason = COALESCE(reason, $2), updated_at = NOW()
            WHERE id = $1 AND status IN ('QUEUED', 'PROCESSING')
            RETURNING ${RETURNING_COLS}`,
           [id, `Cancelled by ${cancelledBy}`],
-        )) as ExportJobRow[];
+        ));
         if (!rows[0]) return null;
         await this.writeAuditAndOutbox(executor, {
           actorId: cancelledBy, operation: 'EXPORT.JOB.CANCELLED', resourceId: rows[0].id, libraryId: rows[0].library_id,

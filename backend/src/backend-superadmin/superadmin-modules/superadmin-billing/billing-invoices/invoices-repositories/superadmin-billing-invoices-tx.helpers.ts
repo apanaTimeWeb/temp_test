@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   SuperadminBillingInvoicesConflictException, SuperadminBillingInvoicesInternalException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
@@ -17,7 +18,7 @@ import {
   type InvoiceAuditOutboxMeta, type InvoiceListFilters, type QueryableManager,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.helpers.js';
 import type {
-  SuperadminBillingInvoiceRecord, SuperadminPaymentFailurePolicy,
+  SuperadminBillingInvoiceRecord, SuperadminBillingInvoicesKpiSummary, SuperadminPaymentFailurePolicy,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 const INVOICE_UPSERT_SQL = `INSERT INTO public.superadmin_billing_invoices_records (${INVOICE_INSERT_COLUMNS_SQL})
@@ -114,7 +115,7 @@ export async function saveInvoiceWithAuditAndOutboxTx(
   try {
     await ds.transaction(async (manager) => {
       if (typeof params.expectedRevision === 'number') {
-        const updated = (await manager.query(
+        const updated = extractReturningRows<{ id?: string }>(await manager.query(
           `UPDATE public.superadmin_billing_invoices_records SET
              status = $2, method = $3, gateway = $4, paid_amount = $5, balance_due = $6,
              retry_count = $7, failure_reason = $8, webhook_verified = $9, credit_note_id = $10,
@@ -127,8 +128,8 @@ export async function saveInvoiceWithAuditAndOutboxTx(
             record.failureReason ?? null, Boolean(record.webhookVerified), record.creditNoteId ?? null,
             Number(record.revision ?? 0), params.expectedRevision,
           ],
-        )) as Array<{ id?: string }>;
-        if (!Array.isArray(updated) || updated.length !== 1) {
+        ));
+        if (updated.length !== 1) {
           throw new SuperadminBillingInvoicesConflictException(
             `BILLING.INVOICES.REVISION_MISMATCH:expected=${params.expectedRevision}`,
           );
@@ -188,5 +189,47 @@ export async function queryPaginatedInvoices(
   } catch (error: unknown) {
     if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
     throw new SuperadminBillingInvoicesInternalException('Failed to query paginated billing invoices from PostgreSQL');
+  }
+}
+
+export async function computeInvoicesSummarySql(ds: DataSource): Promise<SuperadminBillingInvoicesKpiSummary> {
+  try {
+    const rows = (await ds.query(`
+      SELECT
+        COUNT(*)::int AS total_invoices,
+        COUNT(*) FILTER (WHERE status = 'Paid')::int AS paid_count,
+        COUNT(*) FILTER (WHERE status = 'Overdue')::int AS overdue_count,
+        COUNT(*) FILTER (WHERE status = 'Pending')::int AS pending_count,
+        COUNT(*) FILTER (WHERE status = 'Partially Paid')::int AS partially_paid_count,
+        COUNT(*) FILTER (WHERE status = 'Failed')::int AS failed_count,
+        COUNT(*) FILTER (WHERE status = 'Refunded')::int AS refunded_count,
+        COALESCE(SUM(amount), 0)::numeric(18,2)::text AS total_billed_amount,
+        COALESCE(SUM(paid_amount), 0)::numeric(18,2)::text AS total_collected_amount,
+        COALESCE(SUM(balance_due), 0)::numeric(18,2)::text AS total_outstanding_amount,
+        COALESCE(SUM(balance_due) FILTER (WHERE status IN ('Overdue', 'Failed')), 0)::numeric(18,2)::text AS overdue_amount,
+        COALESCE(SUM(balance_due) FILTER (WHERE status = 'Pending'), 0)::numeric(18,2)::text AS pending_amount,
+        COALESCE(SUM(cgst + sgst + igst), 0)::numeric(18,2)::text AS total_tax_amount
+      FROM public.superadmin_billing_invoices_records
+      WHERE deleted_at IS NULL
+    `)) as Array<Record<string, string | number>>;
+    const r = rows[0] ?? {};
+    return Object.freeze({
+      totalInvoices: Number(r.total_invoices ?? 0),
+      paidCount: Number(r.paid_count ?? 0),
+      overdueCount: Number(r.overdue_count ?? 0),
+      pendingCount: Number(r.pending_count ?? 0),
+      partiallyPaidCount: Number(r.partially_paid_count ?? 0),
+      failedCount: Number(r.failed_count ?? 0),
+      refundedCount: Number(r.refunded_count ?? 0),
+      totalBilledAmount: Number(r.total_billed_amount ?? 0),
+      totalCollectedAmount: Number(r.total_collected_amount ?? 0),
+      totalOutstandingAmount: Number(r.total_outstanding_amount ?? 0),
+      overdueAmount: Number(r.overdue_amount ?? 0),
+      pendingAmount: Number(r.pending_amount ?? 0),
+      totalTaxAmount: Number(r.total_tax_amount ?? 0),
+    });
+  } catch (error: unknown) {
+    if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+    throw new SuperadminBillingInvoicesInternalException('Failed to compute billing invoices summary from PostgreSQL');
   }
 }

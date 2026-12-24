@@ -90,6 +90,13 @@ portability_score: "NOT_VERIFIED_HOST_RUNTIME"
 - No interactive forms or destructive mutations exist in this read-only ledger (Rules 20/21 non-applicable).
 
 ## 22. Deliverables & Version History
+- **V3 (2026-12-24 Unit 05 Combined FE+BE Audit & Repair):**
+  - Added `utils/SuperadminBillingTransactionsError.ts` (`BillingTransactionsRequestError`, closed statusCode/errorCode tag helper).
+  - Updated `api/`, `hooks/`, and `Ledger.tsx` to surface status-aware `401`/`403`/`404`/`timeout` alerts without leaking raw server error text; fixed unhandled promise rejection on `Retry Query` button.
+  - Added `id`/`name` attributes and `min-h-11` (`44px`) touch targets across header, nav links, search, filter selects, reset, table actions, and pagination controls.
+  - Added `safePage` clamping, explicit `GATEWAY_MAP` (removed `as` cast), composite React `key={`${txn.id}-${txn.invoiceId}`}`, localized EN/HI status badges (`Record<string, string>`), distinct `Refunded` (`bg-purple-bg text-purple-text`) badge, optional `failureReason` display, and `displayValue(txn.utr)` inside `AUDIT_INFO` toast.
+  - Updated `BADGE_LIVE` honestly to `PostgreSQL Projection` / `PostgreSQL लेजर प्रोजेक्शन` and disabled CSV export when zero rows match.
+  - Synced all EN/HI keys into `frontend/src/lib/locales/superadmin_merged_{en,hi}.json`.
 - **V2 (2026-12-19 Enterprise Audit & Repair):**
   - Removed all 3 role-bucket cross-imports (`SuperadminTablePagination`, `extractSuperadminArray`, `SuperadminLoader`).
   - Added leaf-local `Pagination`, `Skeleton`, `EmptyState`, `SectionBoundary`, `Envelope`, `Formatters`, `ExportUtils`.

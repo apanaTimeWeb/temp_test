@@ -6,6 +6,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   SuperadminFeaturesOverviewConflictException,
   SuperadminFeaturesOverviewInternalException,
@@ -73,7 +74,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
   async saveAsync(record: PlatformModuleStateRecord, auditCtx?: FeatureGovernanceAuditContext): Promise<void> {
     try {
       await this.runWithTransaction(async (query) => {
-        const rows = (await query(
+        const rows = extractReturningRows<{ module_id?: string }>(await query(
           `INSERT INTO public.superadmin_features_overview_records (
              module_id, module_key, name, description, category, min_plan_tier,
              api_endpoints, platform_default, starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed,
@@ -94,8 +95,8 @@ export class SuperadminFeaturesOverviewSearchRepository {
             Boolean(record.starterPlanAllowed), Boolean(record.professionalPlanAllowed), Boolean(record.enterprisePlanAllowed),
             record.portalScope ?? 'BOTH', record.parentModuleId ?? null, Boolean(record.isCore),
           ],
-        )) as Array<{ module_id?: string }> | undefined;
-        if (Array.isArray(rows) && rows.length === 0) {
+        ));
+        if (rows.length === 0) {
           throw new SuperadminFeaturesOverviewConflictException('FEATURES.OVERVIEW.MODULE_DELETED', `Module ${record.moduleId} is soft-deleted and cannot be overwritten.`);
         }
         const outboxId = randomUUID();

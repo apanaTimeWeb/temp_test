@@ -22,6 +22,7 @@ import {
   SuperadminFeaturesOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import { SuperadminFeaturesOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-response.mapper.js';
+import { formatFeaturesZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-helpers.js';
 import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
 import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-authorization.service.js';
 
@@ -55,7 +56,7 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
     );
     const parsed = SuperadminFeaturesOverviewPlanEntitlementUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
+      throw new SuperadminFeaturesOverviewValidationException(formatFeaturesZodIssues(parsed.error));
     }
 
     const existing =

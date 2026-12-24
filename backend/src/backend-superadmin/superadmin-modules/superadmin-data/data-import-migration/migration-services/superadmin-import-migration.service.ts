@@ -19,6 +19,7 @@ import {
   type ImportBatchRecord, type ImportOverviewMetrics,
   type PreflightValidationResultRecord, SuperadminImportMigrationStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-store.repository.js';
+import { formatImportZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-store-helpers.js';
 
 export {
   BATCH_STATUS_FILTER_ENUM, DUPLICATE_STRATEGY_ENUM, IMPORT_ENTITY_TYPE_ENUM,
@@ -49,7 +50,7 @@ export class SuperadminImportMigrationService {
     assertSuperadminActor(actor, 'superadmin.import.view', 'IMPORT.MIGRATION.FORBIDDEN');
     const parsedFilter = ImportBatchFilterSchema.safeParse(rawFilter ?? {});
     if (!parsedFilter.success) {
-      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_FILTER', parsedFilter.error.message);
+      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_FILTER', formatImportZodIssues(parsedFilter.error));
     }
     return this.assertRepository().listAsync(parsedFilter.data);
   }
@@ -67,7 +68,7 @@ export class SuperadminImportMigrationService {
     assertSuperadminActor(actor, 'superadmin.import.create', 'IMPORT.MIGRATION.FORBIDDEN');
     const parsed = ImportBatchSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_REQUEST', parsed.error.message);
+      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_REQUEST', formatImportZodIssues(parsed.error));
     }
     const data = parsed.data;
     const libraryId = (data.libraryId ?? data.tenantId)!;
@@ -112,7 +113,7 @@ export class SuperadminImportMigrationService {
     assertSuperadminActor(actor, 'superadmin.import.commit', 'IMPORT.MIGRATION.FORBIDDEN');
     const parsedCommit = ImportBatchCommitSchema.safeParse(rawInput);
     if (!parsedCommit.success) {
-      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_COMMIT_REQUEST', parsedCommit.error.message);
+      throw new SuperadminImportMigrationValidationException('IMPORT.MIGRATION.INVALID_COMMIT_REQUEST', formatImportZodIssues(parsedCommit.error));
     }
     const targetBatchId = (parsedCommit.data.batchId ?? parsedCommit.data.preflightId)!;
     const repo = this.assertRepository();

@@ -22,6 +22,7 @@ import SuperadminPaymentFailureRulesModal from '@/app/frontend_superadmin/supera
 import SuperadminBillingCreditNoteModal from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreditNoteModal';
 import SuperadminBillingInvoicesMarkPaidModal from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesMarkPaidModal';
 import SuperadminBillingInvoicesAutoGenerateModal from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesAutoGenerateModal';
+import { BillingInvoicesRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 import SuperadminBillingInvoicesSectionBoundary from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesSectionBoundary';
 import { useSuperadminBillingInvoicesColumns } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesTableColumns';
 
@@ -48,11 +49,20 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   }, [searchQuery]);
 
   const {
-    invoices, total, summary, isLoading, isFetching, isError, refetch,
+    invoices, total, summary, isLoading, isFetching, isError, error, refetch,
     handleCreateInvoice, handleMarkPaid, handleRunAutoGenerate, handleIssueCreditNote,
     resetCreateIntent, resetMarkPaidIntent, resetAutoGenerateIntent, resetCreditNoteIntent,
     isCreating, isMarkingPaid, isAutoGenerating, isIssuingCreditNote,
   } = useSuperadminBillingInvoices({ search: debouncedSearch, status: statusFilter, method: methodFilter, page, limit: pageSize });
+
+  const errorBannerText = useMemo(() => {
+    const status = error instanceof BillingInvoicesRequestError ? error.statusCode : 0;
+    if (status === 401) return tCopy('INVOICES.LOAD_ERROR_401');
+    if (status === 403) return tCopy('INVOICES.LOAD_ERROR_403');
+    if (status === 404) return tCopy('INVOICES.LOAD_ERROR_404');
+    if (status === 408 || status === 504) return tCopy('INVOICES.LOAD_ERROR_TIMEOUT');
+    return tCopy('INVOICES.LOAD_ERROR');
+  }, [error, tCopy]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   useEffect(() => { if (page > totalPages) setPage(totalPages); }, [page, totalPages]);
@@ -128,7 +138,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
 
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{tCopy('INVOICES.LOAD_ERROR')}</span>
+          <span>{errorBannerText}</span>
           <button type="button" onClick={() => void refetch()} className="min-h-11 font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">{tCopy('COPY.RETRY_MODULE_ROUTE')}</button>
         </div>
       )}
@@ -158,7 +168,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
                 <span>{total === 0 ? tCopy('COPY.TABLE_ROWS_ZERO') : tCopy('COPY.TABLE_ROWS_RANGE', { start: rangeStart, end: rangeEnd, total })}</span>
                 <label className="inline-flex items-center gap-1.5">
                   <span>{tCopy('INVOICES.PAGINATION_ROWS_LABEL')}</span>
-                  <select aria-label={tCopy('INVOICES.PAGINATION_ROWS_LABEL')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className="min-h-11 rounded-xl border border-border bg-input px-2.5 text-text-primary cursor-pointer focus:outline-none focus:ring-2 focus:ring-focus-ring">
+                  <select id="billing-invoices-page-size" name="billing-invoices-page-size" aria-label={tCopy('INVOICES.PAGINATION_ROWS_LABEL')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className="min-h-11 rounded-xl border border-border bg-input px-2.5 text-text-primary cursor-pointer focus:outline-none focus:ring-2 focus:ring-focus-ring">
                     {[10, 20, 50, 100].map((size) => <option key={size} value={size} className="bg-popover text-text-primary">{size}</option>)}
                   </select>
                 </label>
@@ -183,7 +193,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       {creditNoteInvoice && (
         <SuperadminBillingCreditNoteModal
           invoice={creditNoteInvoice} onClose={() => setCreditNoteInvoice(null)} isSubmitting={isIssuingCreditNote}
-          onCreditNoteIssued={(cnId, amt, rsn) => handleIssueCreditNote({ invoiceId: creditNoteInvoice.backendId ?? creditNoteInvoice.id, cnId, amount: amt, reason: rsn })}
+          onCreditNoteIssued={(cnId, amt, rsn) => handleIssueCreditNote({ invoiceId: creditNoteInvoice.backendId ?? creditNoteInvoice.id, cnId, amount: amt, reason: rsn, expectedRevision: creditNoteInvoice.revision })}
         />
       )}
     </div>

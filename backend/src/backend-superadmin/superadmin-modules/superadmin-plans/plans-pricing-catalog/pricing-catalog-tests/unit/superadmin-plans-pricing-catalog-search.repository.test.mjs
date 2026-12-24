@@ -20,6 +20,9 @@ test('default paging and explicit filter mapping retain actual persisted enum an
  assert.deepEqual(f.calls[4][1],[database,'%Test%','PROFESSIONAL',false,true]);
  assert.match(f.calls[5][0],/ORDER BY monthly_minor DESC, id ASC/);
  assert.match(f.calls[5][0],/deleted_at IS NULL/);
+ assert.match(f.calls[5][0],/ILIKE \$2 ESCAPE '\\'/);
+ await f.repo.searchPage(f.q,{search:'100%_\\test'});
+ assert.deepEqual(f.calls[7][1],[database,'%100\\%\\_\\\\test%',null,null,null]);
 });
 test('invalid sort, prototype keys, enum and malformed filters fail before any SQL',async()=>{
  const f=fixture();

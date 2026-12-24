@@ -13,7 +13,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
   const { register } = useFormContext<SuperadminSettingsFormValues>();
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
+    <div className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-bg border border-border text-purple-text">

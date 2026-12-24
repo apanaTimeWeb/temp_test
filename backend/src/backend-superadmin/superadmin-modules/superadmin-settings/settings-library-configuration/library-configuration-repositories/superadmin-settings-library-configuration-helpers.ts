@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Row mappers, audit/outbox writers, and safe PG error mapping for settings-library-configuration.
+// RESPONSIBILITY: Row mappers, audit/outbox writers, and safe PG error mapping for settings-library-configuration (Rule 75 <=120L).
 // FLOW: SuperadminSettingsLibraryConfigurationReadRepository -> superadmin-settings-library-configuration-helpers.ts
 
 import { randomUUID } from 'node:crypto';
@@ -13,9 +13,7 @@ import {
   SuperadminSettingsLibraryConfigurationValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-exceptions/superadmin-settings-library-configuration-exceptions.js';
 import type {
-  LibraryConfigNotificationChannel,
-  LibraryConfigurationAuditMeta,
-  SuperadminLibraryConfigurationDefaultsRecord,
+  LibraryConfigNotificationChannel, LibraryConfigurationAuditMeta, SuperadminLibraryConfigurationDefaultsRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-types/superadmin-settings-library-configuration-types.js';
 
 export const LIBRARY_CONFIG_SELECT_COLUMNS =
@@ -33,45 +31,28 @@ export interface LibraryConfigRow {
   readonly library_timezone: string; readonly library_currency: string; readonly updated_at: Date | string;
 }
 
-export interface SqlExecutor {
-  query(sql: string, params?: unknown[]): Promise<unknown>;
-}
+export interface SqlExecutor { query(sql: string, params?: unknown[]): Promise<unknown>; }
 
 const { DEFAULT_CONFIG_KEY, UUID_REGEX } = SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_CONSTANTS;
 
 export function mapLibraryConfigRow(row: LibraryConfigRow): SuperadminLibraryConfigurationDefaultsRecord {
   return {
-    appName: row.app_name,
-    primaryColor: row.primary_color,
-    secondaryColor: row.secondary_color,
-    logoUrl: row.logo_url ?? null,
-    logoFileName: row.logo_file_name ?? null,
-    gracePeriod: Number(row.grace_period ?? 3),
-    penaltyPerDay: Number(row.penalty_per_day ?? 0),
-    enableLateFees: Boolean(row.enable_late_fees),
-    daysBefore: Number(row.days_before ?? 7),
-    enableAutoSuspend: Boolean(row.enable_auto_suspend),
-    enableAutoRestore: Boolean(row.enable_auto_restore),
-    upiId: row.upi_id,
-    upiQrUrl: row.upi_qr_url ?? null,
-    upiQrFileName: row.upi_qr_file_name ?? null,
-    acceptCash: Boolean(row.accept_cash),
-    acceptUpi: Boolean(row.accept_upi),
-    acceptCard: Boolean(row.accept_card),
-    acceptBank: Boolean(row.accept_bank),
-    notificationsEnabled: Boolean(row.notifications_enabled),
-    notificationChannel: row.notification_channel ?? 'EMAIL',
-    notificationSenderId: row.notification_sender_id ?? null,
-    libraryName: row.library_name,
-    libraryTimezone: row.library_timezone,
-    libraryCurrency: row.library_currency,
+    appName: row.app_name, primaryColor: row.primary_color, secondaryColor: row.secondary_color,
+    logoUrl: row.logo_url ?? null, logoFileName: row.logo_file_name ?? null,
+    gracePeriod: Number(row.grace_period ?? 3), penaltyPerDay: Number(row.penalty_per_day ?? 0),
+    enableLateFees: Boolean(row.enable_late_fees), daysBefore: Number(row.days_before ?? 7),
+    enableAutoSuspend: Boolean(row.enable_auto_suspend), enableAutoRestore: Boolean(row.enable_auto_restore),
+    upiId: row.upi_id, upiQrUrl: row.upi_qr_url ?? null, upiQrFileName: row.upi_qr_file_name ?? null,
+    acceptCash: Boolean(row.accept_cash), acceptUpi: Boolean(row.accept_upi),
+    acceptCard: Boolean(row.accept_card), acceptBank: Boolean(row.accept_bank),
+    notificationsEnabled: Boolean(row.notifications_enabled), notificationChannel: row.notification_channel ?? 'EMAIL',
+    notificationSenderId: row.notification_sender_id ?? null, libraryName: row.library_name,
+    libraryTimezone: row.library_timezone, libraryCurrency: row.library_currency,
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
   };
 }
 
-export function normalizeAuditMeta(meta: LibraryConfigurationAuditMeta): {
-  requestId: string | null; actorRole: string; ipAddress: string | null;
-} {
+export function normalizeAuditMeta(meta: LibraryConfigurationAuditMeta): { requestId: string | null; actorRole: string; ipAddress: string | null } {
   const requestId = meta.requestId && UUID_REGEX.test(meta.requestId) ? meta.requestId : null;
   const actorRole = meta.roleId?.trim() || 'SUPERADMIN';
   const ipCandidate = meta.ipAddress?.trim() || '';
@@ -86,10 +67,7 @@ async function resolveAuditableActorId(tx: SqlExecutor, actorId: string): Promis
 }
 
 export async function appendLibraryConfigAuditAndOutbox(
-  tx: SqlExecutor,
-  operation: string,
-  meta: LibraryConfigurationAuditMeta,
-  defaults: SuperadminLibraryConfigurationDefaultsRecord,
+  tx: SqlExecutor, operation: string, meta: LibraryConfigurationAuditMeta, defaults: SuperadminLibraryConfigurationDefaultsRecord,
 ): Promise<void> {
   const auditableActorId = await resolveAuditableActorId(tx, meta.actorId);
   const auditMeta = normalizeAuditMeta(meta);
@@ -98,22 +76,17 @@ export async function appendLibraryConfigAuditAndOutbox(
     appName: defaults.appName, libraryName: defaults.libraryName,
     libraryTimezone: defaults.libraryTimezone, libraryCurrency: defaults.libraryCurrency,
     notificationsEnabled: defaults.notificationsEnabled ?? true,
-    notificationChannel: defaults.notificationChannel ?? 'EMAIL',
-    updatedAt: defaults.updatedAt,
+    notificationChannel: defaults.notificationChannel ?? 'EMAIL', updatedAt: defaults.updatedAt,
   };
   await tx.query(
-    `INSERT INTO public.audit_logs (
-       id, actor_id, actor_role, operation, occurred_at, outcome,
-       resource_type, resource_id, request_id, new_value, ip_address
-     ) VALUES ($1::uuid, $2::uuid, $3, $4, CURRENT_TIMESTAMP, 'SUCCESS', 'LIBRARY_CONFIGURATION', $5::text, $6::uuid, $7::jsonb, $8::inet)`,
+    `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, new_value, ip_address)
+     VALUES ($1::uuid, $2::uuid, $3, $4, CURRENT_TIMESTAMP, 'SUCCESS', 'LIBRARY_CONFIGURATION', $5::text, $6::uuid, $7::jsonb, $8::inet)`,
     [randomUUID(), auditableActorId, auditMeta.actorRole, operation, DEFAULT_CONFIG_KEY, auditMeta.requestId, JSON.stringify(auditSummary), auditMeta.ipAddress],
   );
-  const outboxAggregateId = auditableActorId ?? randomUUID();
   await tx.query(
-    `INSERT INTO public.outbox_events (
-       id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
-    [randomUUID(), randomUUID(), eventType, outboxAggregateId, JSON.stringify({ resourceId: DEFAULT_CONFIG_KEY, actorId: meta.actorId, ...auditSummary })],
+    `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
+     VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
+    [randomUUID(), randomUUID(), eventType, auditableActorId ?? randomUUID(), JSON.stringify({ resourceId: DEFAULT_CONFIG_KEY, actorId: meta.actorId, ...auditSummary })],
   );
 }
 

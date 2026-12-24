@@ -124,10 +124,10 @@ export default function SuperadminSettingsGeneralPageClient() {
         <FormProvider {...methods}>
         <form ref={settingsFormRef} onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-6">
           {/* Hero Header matching Superadmin Support Luxury Palette */}
-          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1.5 min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-warning-border bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
+                <div className="inline-flex items-center gap-2 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
                   <Settings size={13} />
                   <span>Global Configuration &amp; Governance Hub</span>
                 </div>
@@ -144,7 +144,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => void refetch()}
                   disabled={isRefreshing}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-refresh-btn"
                 >
                   <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
@@ -153,7 +153,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                 <button
                   type="button"
                   onClick={() => setIsExportOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
+                  className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
                   data-testid="settings-top-export-btn"
                 >
                   <FileDown size={14} aria-hidden="true" />
@@ -163,7 +163,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => setIsResetOpen(true)}
                   disabled={resetSettings.isPending}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger-border bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-reset-btn"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
@@ -172,7 +172,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                 <button
                   type="submit"
                   disabled={updateSettings.isPending || isDataLoading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50"
+                  className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs motion-safe:transition-all shadow-sm cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-save-btn"
                 >
                   {updateSettings.isPending ? (
@@ -190,7 +190,7 @@ export default function SuperadminSettingsGeneralPageClient() {
           {isLoadError && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
             >
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
@@ -201,7 +201,7 @@ export default function SuperadminSettingsGeneralPageClient() {
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="rounded-xl border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+                className="min-h-11 rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
               >
                 {tCopy('COPY.RETRY_MODULE_ROUTE')}
               </button>
@@ -215,7 +215,7 @@ export default function SuperadminSettingsGeneralPageClient() {
           <nav
             role="tablist"
             aria-label="Settings Categories"
-            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-card border border-border shadow-card overflow-x-auto max-w-full hide-scrollbar"
+            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-card border border-border shadow-sm overflow-x-auto max-w-full hide-scrollbar"
           >
             {SETTINGS_SECTION_PILLS.map((pill) => {
               const Icon = pill.icon;
@@ -227,7 +227,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveSection(pill.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
+                  className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-primary-subtle text-primary-text border border-border-focus shadow-sm font-semibold'
                       : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'

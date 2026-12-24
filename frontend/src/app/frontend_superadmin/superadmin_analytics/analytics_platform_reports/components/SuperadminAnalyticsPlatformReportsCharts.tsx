@@ -85,10 +85,19 @@ export function SuperadminAnalyticsPlatformReportsCharts({
                     : item.status === 'CHURNED'
                       ? 'bg-danger'
                       : 'bg-text-disabled';
+              const statusKeyMap: Readonly<Record<string, string>> = {
+                ACTIVE: 'STATUS_LABEL_ACTIVE',
+                SUSPENDED: 'STATUS_LABEL_SUSPENDED',
+                INACTIVE: 'STATUS_LABEL_INACTIVE',
+                CHURNED: 'STATUS_LABEL_CHURNED',
+              };
+              const statusKey = statusKeyMap[item.status];
               return (
                 <div key={item.status} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className={`font-semibold ${colorCfg.text}`}>{item.status}</span>
+                    <span className={`font-semibold ${colorCfg.text}`}>
+                      {statusKey ? t(statusKey) : item.status}
+                    </span>
                     <span className="text-text-secondary font-mono">{item.count} ({item.percentage}%)</span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-input border border-border overflow-hidden">

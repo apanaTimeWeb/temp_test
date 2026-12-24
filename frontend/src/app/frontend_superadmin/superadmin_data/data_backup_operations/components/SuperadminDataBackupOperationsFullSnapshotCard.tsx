@@ -48,7 +48,7 @@ export function SuperadminDataBackupOperationsFullSnapshotCard({
       <button
         type="button"
         onClick={onTriggerFullBackup}
-        className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97] shrink-0 cursor-pointer"
+        className="min-h-11 group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97] shrink-0 cursor-pointer"
         data-testid="data_backup-trigger-full-btn"
       >
         <span className="p-1 rounded-md bg-surface text-primary-text border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">

@@ -82,7 +82,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
                         endDate: range.id === 'custom' ? filters.endDate : '',
                       })
                     }
-                    className={`min-h-11 sm:min-h-9 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
+                    className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
                       isActive
                         ? 'bg-primary text-on-primary shadow-sm'
                         : 'bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
@@ -99,7 +99,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-danger-text bg-danger-bg border border-border hover:opacity-90 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer self-end md:self-auto"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-danger-text bg-danger-bg border border-border hover:opacity-90 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer self-end md:self-auto"
             >
               <RotateCcw size={12} aria-hidden="true" />
               <span>Reset Filters</span>
@@ -115,6 +115,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
               </label>
               <input
                 id="filter-start-date"
+                name="startDate"
                 type="date"
                 value={filters.startDate}
                 max={filters.endDate || undefined}
@@ -129,6 +130,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
               </label>
               <input
                 id="filter-end-date"
+                name="endDate"
                 type="date"
                 value={filters.endDate}
                 min={filters.startDate || undefined}

@@ -29,6 +29,7 @@ import {
   type BackupOperationRecord,
   SuperadminBackupOperationsStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store.repository.js';
+import { sanitizeBackupExecutionError } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store-helpers.js';
 
 export {
   BackupScheduleCreateSchema,
@@ -141,14 +142,13 @@ export class SuperadminBackupOperationsService {
         status: 'FAILED',
         createdAt: now,
       };
+      const safeError = sanitizeBackupExecutionError(err);
       await repo.saveAsync(failureEntry, {
         actorId: actor.actorId,
         operation: 'BACKUP.OPERATION.FAILED',
-        detail: err instanceof Error ? err.message : 'Local pg_dump execution failed',
+        detail: safeError,
       }).catch(() => undefined);
-      throw new SuperadminBackupOperationsInternalException(
-        err instanceof Error ? err.message : 'Local pg_dump execution failed',
-      );
+      throw new SuperadminBackupOperationsInternalException(safeError);
     }
   }
 

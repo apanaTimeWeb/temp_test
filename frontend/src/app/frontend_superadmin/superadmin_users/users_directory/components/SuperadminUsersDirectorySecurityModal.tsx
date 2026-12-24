@@ -114,12 +114,12 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
 
         <div className="my-4 space-y-4 overflow-y-auto pr-1 text-xs">
           {inlineErr && (
-            <p role="alert" data-testid="superadmin_users_directory-security-error" className="rounded-xl border border-danger-border bg-danger-bg px-3 py-2 font-semibold text-danger-text">
+            <p role="alert" data-testid="superadmin_users_directory-security-error" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 font-semibold text-danger-text">
               {inlineErr}
             </p>
           )}
           {sec.isError && (
-            <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-danger-border bg-danger-bg px-3 py-2 text-danger-text">
+            <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-danger-text">
               <span>Failed to load live security state.</span>
               <button type="button" onClick={() => void sec.refetch()} className="inline-flex min-h-11 items-center gap-1 font-bold underline cursor-pointer">
                 <RefreshCw size={14} strokeWidth={2} /> Retry
@@ -200,7 +200,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
                   onClick={() => setConfirmMfa(true)}
                   disabled={sec.isBusy || !mfaEnabled}
                   data-testid="superadmin_users_directory-security-mfa-reset-btn"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2 font-bold text-danger-text hover:opacity-90 cursor-pointer disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 font-bold text-danger-text hover:opacity-90 cursor-pointer disabled:opacity-50"
                 >
                   <ShieldAlert size={14} strokeWidth={2} />
                   <span>Reset MFA Token</span>
@@ -220,7 +220,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
               <p className="font-bold text-text-primary">Active Sessions ({sec.detail?.activeSessions.length ?? 0})</p>
               {(sec.detail?.activeSessions.length ?? 0) > 0 && (
                 !confirmRevokeAll ? (
-                  <button type="button" onClick={() => setConfirmRevokeAll(true)} disabled={sec.isBusy} data-testid="superadmin_users_directory-security-revoke-all-btn" className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-danger-border bg-danger-bg px-3 py-1.5 font-bold text-danger-text cursor-pointer">
+                  <button type="button" onClick={() => setConfirmRevokeAll(true)} disabled={sec.isBusy} data-testid="superadmin_users_directory-security-revoke-all-btn" className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-danger bg-danger-bg px-3 py-1.5 font-bold text-danger-text cursor-pointer">
                     <LogOut size={14} strokeWidth={2} /> Revoke All
                   </button>
                 ) : (
@@ -243,7 +243,7 @@ export default function SuperadminUsersDirectorySecurityModal({ user, onClose }:
                       <p className="font-semibold text-text-primary truncate">{s.device}</p>
                       <p className="text-text-secondary">Started {fmtTime(s.startedAt)} · Last seen {fmtTime(s.lastSeenAt)}</p>
                     </div>
-                    <button type="button" onClick={() => void handleRevokeOne(s.sessionId)} disabled={sec.isBusy} className="min-h-11 rounded-lg border border-danger-border bg-danger-bg px-3 py-1 font-semibold text-danger-text cursor-pointer">Revoke</button>
+                    <button type="button" onClick={() => void handleRevokeOne(s.sessionId)} disabled={sec.isBusy} className="min-h-11 rounded-lg border border-danger bg-danger-bg px-3 py-1 font-semibold text-danger-text cursor-pointer">Revoke</button>
                   </div>
                 ))}
               </div>

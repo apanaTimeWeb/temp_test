@@ -12,6 +12,7 @@ import {
   SuperadminIntegrationEntitlementsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-exceptions/superadmin-integration-entitlements-plan-access-exceptions.js';
 import { SuperadminIntegrationEntitlementsPlanAccessReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-repositories/superadmin-integration-entitlements-plan-access-read.repository.js';
+import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-types/superadmin-integration-entitlements-plan-access-record.types.js';
 
 export type { PlanProviderEntitlementRecord };
@@ -75,7 +76,7 @@ export class SuperadminIntegrationEntitlementsPlanAccessService {
     if (!parsedFilter.success) {
       throw new SuperadminIntegrationEntitlementsValidationException(
         'INTEGRATION_ENTITLEMENTS.INVALID_FILTER',
-        parsedFilter.error.message,
+        formatIntegrationsZodIssues(parsedFilter.error),
       );
     }
     const items = await this.assertRepository().findAllAsync(parsedFilter.data);
@@ -94,7 +95,7 @@ export class SuperadminIntegrationEntitlementsPlanAccessService {
     if (!parsed.success) {
       throw new SuperadminIntegrationEntitlementsValidationException(
         'INTEGRATION_ENTITLEMENTS.INVALID_REQUEST',
-        parsed.error.message,
+        formatIntegrationsZodIssues(parsed.error),
       );
     }
     const key = `${parsed.data.planCode}:${parsed.data.providerKey}`;

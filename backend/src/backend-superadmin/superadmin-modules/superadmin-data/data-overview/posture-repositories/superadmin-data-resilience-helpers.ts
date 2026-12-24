@@ -38,6 +38,19 @@ export function mapPgError(error: unknown, fallbackCode: string, fallbackMessage
   if (pgCode === '22P02') throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_INPUT_SYNTAX', 'Invalid identifier or value syntax for data overview query.');
   throw new SuperadminDataResilienceInternalException(fallbackMessage, fallbackCode);
 }
+export function unwrapReturningRows<T>(result: unknown): T[] {
+  if (!Array.isArray(result)) return [];
+  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') return result[0] as T[];
+  return result as T[];
+}
+const KNOWN_BACKUP_CODES = new Set(['DATA_RESILIENCE.PG_DUMP_MISSING', 'DATA_RESILIENCE.PG_RESTORE_MISSING', 'DATA_RESILIENCE.DB_CONFIG_MISSING', 'DATA_RESILIENCE.BACKUP_PATH_INVALID']);
+export function sanitizeBackupEngineError(error: unknown): string {
+  const msg = error instanceof Error ? error.message.trim() : '';
+  return KNOWN_BACKUP_CODES.has(msg) ? msg : 'Local pg_dump execution failed';
+}
+export function formatResilienceZodIssues(error: { readonly issues: ReadonlyArray<{ readonly path: readonly PropertyKey[]; readonly message: string }> }): string {
+  return error.issues.map((i) => (i.path.length > 0 ? `${i.path.map(String).join('.')}: ${i.message}` : i.message)).join('; ');
+}
 
 export function resolveConfiguredQuotaGb(): number | null {
   const num = Number(process.env.DB_STORAGE_QUOTA_GB?.trim() ?? '');

@@ -17,10 +17,10 @@ export const SUPERADMIN_SYSTEM_BUTTON_SIZE = {
 
 /** Static module-owned options/status mapping extracted from SuperadminSettingsBrandingButton.tsx. */
 export const SUPERADMIN_SYSTEM_BUTTON_VARIANT = {
-  primary: 'inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all shadow-card disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
-  ghost: 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all cursor-pointer',
-  destructive: 'inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-danger hover:brightness-110 text-on-danger motion-safe:transition-all shadow-card cursor-pointer',
-  secondary: 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold border border-border bg-surface text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer',
+  primary: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
+  ghost: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-semibold border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all cursor-pointer',
+  destructive: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-bold bg-danger hover:brightness-110 text-on-danger motion-safe:transition-all shadow-sm cursor-pointer',
+  secondary: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-semibold border border-border bg-surface text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer',
   link: 'text-purple-text underline-offset-4 hover:underline text-xs sm:text-sm font-medium cursor-pointer',
 };
 

@@ -120,7 +120,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(objectUrl);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }, [filtered, t]);
 
   const closeSelected = useCallback(() => setSelected(null), []);
@@ -135,12 +135,12 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {error && (
-        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <span>{t('COPY.AUDIT_LOGS_LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={reload}
-            className="min-h-11 shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 shrink-0 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             {t('COPY.RETRY')}
           </button>
@@ -153,7 +153,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
       <SuperadminAuditLogsOverviewKpiCards stats={stats} />
 
       <SuperadminAuditLogsSectionBoundary title="Audit logs table could not be displayed.">
-        <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
           <SuperadminAuditLogsOverviewToolbar
             t={t}
             searchTerm={searchTerm}

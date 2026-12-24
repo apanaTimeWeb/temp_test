@@ -56,7 +56,7 @@ export function useSuperadminNavigationShellContext() {
   }, [contextQuery.data?.density]);
 
   const prefsMutation = useMutation({
-    mutationFn: async (nextDensity: SuperadminNavigationDensity) => {
+    mutationFn: async ({ nextDensity }: { nextDensity: SuperadminNavigationDensity; prevDensity: SuperadminNavigationDensity }) => {
       const key = prefIntentRef.current?.density === nextDensity ? prefIntentRef.current.key : createIdempotencyKey();
       prefIntentRef.current = { density: nextDensity, key };
       const result = await updateNavigationShellPreferences(nextDensity, key);
@@ -64,8 +64,8 @@ export function useSuperadminNavigationShellContext() {
       return result;
     },
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: contextKey }),
+    onError: (_err, vars) => { setDensityState(vars.prevDensity); writeSuperadminNavigationDensity(vars.prevDensity); setActionError('Failed to save display density preference.'); },
   });
-
   const markReadMutation = useMutation({
     mutationFn: async (alertId: string) => {
       const key = readOneKeysRef.current.get(alertId) ?? createIdempotencyKey();
@@ -77,7 +77,6 @@ export function useSuperadminNavigationShellContext() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: scopedAllKey }),
     onError: () => setActionError('Failed to mark notification read.'),
   });
-
   const markAllMutation = useMutation({
     mutationFn: async () => {
       const key = readAllIntentRef.current ?? createIdempotencyKey();
@@ -89,61 +88,25 @@ export function useSuperadminNavigationShellContext() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: scopedAllKey }),
     onError: () => setActionError('Failed to mark all notifications read.'),
   });
-
   const { mutate: mutatePrefs } = prefsMutation;
   const { mutateAsync: mutateMarkReadAsync } = markReadMutation;
   const { mutateAsync: mutateMarkAllAsync } = markAllMutation;
-
   const setDensity = useCallback((nextDensity: SuperadminNavigationDensity) => {
-    setDensityState(nextDensity);
-    writeSuperadminNavigationDensity(nextDensity);
-    if (hasAuthSessionToken()) mutatePrefs(nextDensity);
-  }, [mutatePrefs]);
-
-  const refreshShellContext = useCallback(async () => {
-    if (!hasAuthSessionToken()) return;
-    setActionError('');
-    await refetchContext();
-  }, [refetchContext]);
-
-  const refreshAlerts = useCallback(async () => {
-    if (!hasAuthSessionToken()) return;
-    setActionError('');
-    await refetchAlerts();
-  }, [refetchAlerts]);
-
-  const handleMarkAlertRead = useCallback(async (alertId: string) => {
-    if (!hasAuthSessionToken()) return;
-    setActionError('');
-    await mutateMarkReadAsync(alertId).catch(() => undefined);
-  }, [mutateMarkReadAsync]);
-
-  const handleMarkAllAlertsRead = useCallback(async () => {
-    if (!hasAuthSessionToken()) return;
-    setActionError('');
-    await mutateMarkAllAsync().catch(() => undefined);
-  }, [mutateMarkAllAsync]);
-
-  const alertsError =
-    actionError ||
-    (alertsQuery.isError ? 'Failed to load notifications.' : contextQuery.isError ? 'Failed to load shell context.' : '');
-
+    const prevDensity = density; setActionError(''); setDensityState(nextDensity); writeSuperadminNavigationDensity(nextDensity);
+    if (hasAuthSessionToken()) mutatePrefs({ nextDensity, prevDensity });
+  }, [density, mutatePrefs]);
+  const refreshShellContext = useCallback(async () => { if (!hasAuthSessionToken()) return; setActionError(''); await refetchContext(); }, [refetchContext]);
+  const refreshAlerts = useCallback(async () => { if (!hasAuthSessionToken()) return; setActionError(''); await refetchAlerts(); }, [refetchAlerts]);
+  const handleMarkAlertRead = useCallback(async (alertId: string) => { if (!hasAuthSessionToken()) return; setActionError(''); await mutateMarkReadAsync(alertId).catch(() => undefined); }, [mutateMarkReadAsync]);
+  const handleMarkAllAlertsRead = useCallback(async (): Promise<boolean> => { if (!hasAuthSessionToken()) return true; setActionError(''); try { await mutateMarkAllAsync(); return true; } catch { return false; } }, [mutateMarkAllAsync]);
+  const alertsError = actionError || (alertsQuery.isError ? 'Failed to load notifications.' : contextQuery.isError ? 'Failed to load shell context.' : '');
   return {
-    density,
-    setDensity,
-    userName: contextQuery.data?.name || fallbackUserName,
-    setUserName: setFallbackUserName,
-    userEmail: contextQuery.data?.email || fallbackUserEmail,
-    setUserEmail: setFallbackUserEmail,
-    userRole: contextQuery.data?.role || 'SUPERADMIN',
-    userStatus: contextQuery.data?.status || 'ACTIVE',
+    density, setDensity, userName: contextQuery.data?.name || fallbackUserName, setUserName: setFallbackUserName,
+    userEmail: contextQuery.data?.email || fallbackUserEmail, setUserEmail: setFallbackUserEmail,
+    userRole: contextQuery.data?.role || 'SUPERADMIN', userStatus: contextQuery.data?.status || 'ACTIVE',
     alerts: alertsQuery.data?.items ?? contextQuery.data?.alerts ?? [],
     unreadAlertsCount: alertsQuery.data?.unreadCount ?? contextQuery.data?.unreadAlertsCount ?? 0,
-    isLoadingAlerts: contextQuery.isFetching || alertsQuery.isFetching,
-    alertsError,
-    refreshShellContext,
-    refreshAlerts,
-    handleMarkAlertRead,
-    handleMarkAllAlertsRead,
+    isLoadingAlerts: contextQuery.isFetching || alertsQuery.isFetching, alertsError,
+    refreshShellContext, refreshAlerts, handleMarkAlertRead, handleMarkAllAlertsRead,
   };
 }

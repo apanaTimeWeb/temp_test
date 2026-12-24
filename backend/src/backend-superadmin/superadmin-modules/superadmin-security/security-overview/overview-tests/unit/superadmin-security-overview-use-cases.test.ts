@@ -157,3 +157,14 @@ test('security-overview helpers emit canonical Rule 50 events, cast resource_id,
 
   assert.equal(Object.keys(OVERVIEW_MOCK_SCENARIOS).length, 8);
 });
+
+test('security-overview unwraps nested driverError.code on PG constraint errors', () => {
+  assert.throws(
+    () => mapOverviewPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityOverviewConflictException,
+  );
+  assert.throws(
+    () => mapOverviewPgError({ driverError: { code: '22P02' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityOverviewValidationException,
+  );
+});

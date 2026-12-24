@@ -3,6 +3,7 @@
 
 import { ImportBatchRecordSchema } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/schemas/superadmin_data_import_migration.schemas';
 import type { ImportBatchRecord } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
+import { ImportMigrationRequestError } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/utils/SuperadminDataImportMigrationError';
 
 export function safeApiError(res: unknown, fallback = 'Request failed'): string {
   const code =
@@ -19,7 +20,8 @@ export function safeApiError(res: unknown, fallback = 'Request failed'): string 
 
 export function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(safeApiError(res, 'Request failed'));
+    const meta = res as { statusCode?: number; errorCode?: string };
+    throw new ImportMigrationRequestError(safeApiError(res, 'Request failed'), meta.statusCode, meta.errorCode);
   }
 }
 

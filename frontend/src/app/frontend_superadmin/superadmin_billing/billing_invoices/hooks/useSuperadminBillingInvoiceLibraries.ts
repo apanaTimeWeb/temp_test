@@ -12,6 +12,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
 import type { LibraryTenantOption } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { unwrapBillingInvoicesArray } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesEnvelope';
+import { BillingInvoicesRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 function readSessionScope(): BillingInvoicesQueryScope {
   const user = getCurrentUser('superadmin');
@@ -53,7 +54,7 @@ export function useSuperadminBillingInvoiceLibraries(enabled: boolean) {
     queryFn: async (): Promise<LibraryTenantOption[]> => {
       const res = await fetchBillingInvoiceLibraries();
       if (!res.success) {
-        throw new Error('Failed to load library tenants');
+        throw new BillingInvoicesRequestError('Failed to load library tenants', res.statusCode, res.errorCode);
       }
       const items = unwrapBillingInvoicesArray(res) ?? [];
       return items.map(mapLibraryTenantOption).filter((x): x is LibraryTenantOption => x !== null);

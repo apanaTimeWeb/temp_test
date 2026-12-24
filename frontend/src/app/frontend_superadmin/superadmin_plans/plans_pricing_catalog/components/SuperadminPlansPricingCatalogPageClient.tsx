@@ -135,7 +135,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span className="min-w-0 flex-1">{t('COPY.PLANS_LOAD_ERROR')}</span>
@@ -143,7 +143,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
           <button
             type="button"
             onClick={() => void refetchPlans()}
-            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('COPY.RETRY_MODULE_ROUTE')}
           </button>
@@ -175,6 +175,8 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         <div className="relative flex-1 max-w-sm">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
+            id="plans-catalog-search"
+            name="search"
             type="search"
             maxLength={100}
             value={searchQuery}
@@ -204,7 +206,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('COPY.PLANS_FILTER_RESET')}
             </button>

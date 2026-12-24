@@ -56,10 +56,18 @@ export class SuperadminSettingsLibraryConfigurationQueryController {
   @Get()
   async getDefaults(
     @Req() req: ReqShape,
-    @Query('format') format?: string,
+    @Query() query: Record<string, unknown>,
   ): Promise<
     SuperadminLibraryConfigurationDefaults | { format: 'rag'; markdown: string; data: SuperadminLibraryConfigurationDefaults }
   > {
+    const { format, ...extra } = query ?? {};
+    if (Object.keys(extra).length > 0) {
+      throw new SuperadminSettingsLibraryConfigurationValidationException(
+        'SETTINGS.LIBRARY_CONFIG.VALIDATION_FAILED',
+        'Unexpected query parameters are not allowed.',
+        'errors.validation_failed',
+      );
+    }
     if (format !== undefined && format !== 'json' && format !== 'rag') {
       throw new SuperadminSettingsLibraryConfigurationValidationException(
         'SETTINGS.LIBRARY_CONFIG.INVALID_FORMAT',

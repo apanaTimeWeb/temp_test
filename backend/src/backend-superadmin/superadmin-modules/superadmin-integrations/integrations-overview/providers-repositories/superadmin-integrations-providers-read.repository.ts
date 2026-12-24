@@ -6,6 +6,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -129,7 +130,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
     const ds = this.assertDataSource();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
-        const rows = (await exec(
+        const rows = extractReturningRows<IntegrationProviderRow>(await exec(
           `INSERT INTO public.superadmin_integrations_providers_records (
              provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at
            )
@@ -153,7 +154,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
             record.credentialsMasked ? JSON.stringify(record.credentialsMasked) : null,
             record.notes ?? null,
           ],
-        )) as IntegrationProviderRow[];
+        ));
         if (!rows[0]) {
           throw new ConflictException({
             errorCode: 'INTEGRATIONS.PROVIDERS.CONFLICT_DELETED',

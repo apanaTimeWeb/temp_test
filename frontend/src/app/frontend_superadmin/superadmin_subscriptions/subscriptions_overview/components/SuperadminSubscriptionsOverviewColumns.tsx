@@ -119,10 +119,10 @@ export function buildSubscriptionsOverviewColumns({
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
               isGood
-                ? 'border-success-border bg-success-bg text-success-text'
+                ? 'border-success bg-success-bg text-success-text'
                 : isWarning
-                  ? 'border-warning-border bg-warning-bg text-warning-text'
-                  : 'border-danger-border bg-danger-bg text-danger-text'
+                  ? 'border-warning bg-warning-bg text-warning-text'
+                  : 'border-danger bg-danger-bg text-danger-text'
             }`}
           >
             {isGood ? <CheckCircle size={12} aria-hidden="true" /> : isWarning ? <Clock size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
@@ -173,7 +173,7 @@ export function buildSubscriptionsOverviewColumns({
                   if (popup) popup.opener = null;
                   onShowToast(t('COPY.TOAST_WHATSAPP_OPENED', { tenant: sub.tenant }), `whatsapp-${sub.id}`);
                 }}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 aria-label={t('COPY.ACTION_WHATSAPP_ARIA', { tenant: sub.tenant })}
                 title={t('COPY.ACTION_WHATSAPP_TITLE')}
               >

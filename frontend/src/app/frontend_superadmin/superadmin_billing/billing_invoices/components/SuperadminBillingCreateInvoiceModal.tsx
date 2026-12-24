@@ -80,7 +80,7 @@ export default function SuperadminBillingCreateInvoiceModal({
             disabled={isSubmitting}
             onClick={() => { if (!isSubmitting) void requestClose(); }}
             aria-label={tCopy('INVOICES.CREATE_CLOSE_ARIA')}
-            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <X size={18} />
           </button>

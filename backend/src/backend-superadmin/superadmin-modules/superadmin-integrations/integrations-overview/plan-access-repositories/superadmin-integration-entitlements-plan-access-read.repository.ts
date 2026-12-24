@@ -6,6 +6,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -104,7 +105,7 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
     const ds = this.assertDataSource();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
-        const rows = (await exec(
+        const rows = extractReturningRows<PlanEntitlementRow>(await exec(
           `INSERT INTO public.superadmin_integration_entitlements_records (id, plan_code, provider_key, allowed, updated_at)
            VALUES ($1, $2, $3, $4, NOW())
            ON CONFLICT (id) DO UPDATE SET
@@ -115,7 +116,7 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
            WHERE public.superadmin_integration_entitlements_records.deleted_at IS NULL
            RETURNING ${ENTITLEMENT_SELECT_COLUMNS}`,
           [key, record.planCode, record.providerKey, Boolean(record.allowed)],
-        )) as PlanEntitlementRow[];
+        ));
         if (!rows[0]) {
           throw new ConflictException({
             errorCode: 'INTEGRATION_ENTITLEMENTS.CONFLICT_DELETED',

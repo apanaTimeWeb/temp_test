@@ -124,6 +124,7 @@ test('repository enforces page <= 10000, maps PG errors, RAG sanitizes newlines,
   await assert.rejects(() => repo.findByFilterAsync({ page: 10001 }), /between 1 and 10000/i);
 
   assert.equal(mapAuditLogsPgError({ code: '22P02' }).getStatus(), HttpStatus.BAD_REQUEST);
+  assert.equal(mapAuditLogsPgError({ driverError: { code: '22P02' } }).getStatus(), HttpStatus.BAD_REQUEST);
   assert.equal(mapAuditLogsPgError(new Error('raw')).getStatus(), HttpStatus.INTERNAL_SERVER_ERROR);
 
   const injected = mapSecurityAuditLogsResponse(

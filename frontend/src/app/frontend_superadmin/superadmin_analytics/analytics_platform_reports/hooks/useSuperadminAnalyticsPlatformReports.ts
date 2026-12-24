@@ -13,10 +13,16 @@ import {
 import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import type {
   ExportFormatType,
+  PlatformReportsOverviewData,
   SuperadminAnalyticsPlatformReportsFilters,
   PlatformReportTableRecord,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
 import { readPlatformReportsCacheScope } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsScope';
+
+export interface PlatformExportResult {
+  readonly report?: PlatformReportsOverviewData;
+  readonly message?: string;
+}
 
 export function useSuperadminAnalyticsPlatformReports() {
   const cacheScope = useMemo(() => readPlatformReportsCacheScope(), []);
@@ -31,6 +37,7 @@ export function useSuperadminAnalyticsPlatformReports() {
 
   const handleSearchChange = useCallback((text: string) => {
     setSearchInput(text);
+    exportIntentRef.current = null;
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => {
       setFilters((prev) => ({ ...prev, searchQuery: text, page: 1 }));
@@ -44,11 +51,7 @@ export function useSuperadminAnalyticsPlatformReports() {
       cacheScope,
       queryFilters as unknown as Record<string, unknown>,
     ),
-    queryFn: async () => {
-      const res = await fetchPlatformReportsOverview(filters);
-      if (!res.success) throw new Error('Failed to load platform reports');
-      return res;
-    },
+    queryFn: async () => fetchPlatformReportsOverview(filters),
   });
 
   const reportData = response?.data;
@@ -56,10 +59,12 @@ export function useSuperadminAnalyticsPlatformReports() {
   const filteredRecords: PlatformReportTableRecord[] = reportData?.items ?? [];
 
   const updateFilter = useCallback((key: keyof SuperadminAnalyticsPlatformReportsFilters, val: unknown) => {
-    setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
+    exportIntentRef.current = null;
+    setFilters((prev) => (key === 'page' ? { ...prev, page: Number(val) } : { ...prev, [key]: val, page: 1 }));
   }, []);
 
   const handleSortChange = useCallback((sortBy: string) => {
+    exportIntentRef.current = null;
     setFilters((prev) => ({
       ...prev,
       sortBy,
@@ -69,6 +74,7 @@ export function useSuperadminAnalyticsPlatformReports() {
   }, []);
 
   const resetFilters = useCallback(() => {
+    exportIntentRef.current = null;
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setFilters(DEFAULT_PLATFORM_REPORTS_FILTERS);
     setSearchInput('');
@@ -79,16 +85,15 @@ export function useSuperadminAnalyticsPlatformReports() {
       const sig = JSON.stringify({ format, filters });
       if (exportIntentRef.current?.sig !== sig) exportIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await requestPlatformReportExport({ format, filters, idempotencyKey: exportIntentRef.current.key });
-      if (!res.success) throw new Error('Failed to export platform report');
       exportIntentRef.current = null;
       return res;
     },
   });
 
-  const exportReport = useCallback(
-    async (format: ExportFormatType) => (await exportMutation.mutateAsync(format)).data?.report,
-    [exportMutation],
-  );
+  const exportReport = useCallback(async (format: ExportFormatType): Promise<PlatformExportResult> => {
+    const res = await exportMutation.mutateAsync(format);
+    return { report: res.data?.report, message: res.data?.message };
+  }, [exportMutation]);
 
   return {
     filters, searchInput, setSearchInput, handleSearchChange, updateFilter, handleSortChange, resetFilters,

@@ -19,7 +19,7 @@ export function SuperadminDataArchiveRetentionMain() {
   const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
   const [confirmState, setConfirmState] = React.useState<ArchiveConfirmState | null>(null);
   const {
-    overview, isRefreshing, refetchAll, rules, isRulesPending, rulesError,
+    overview, overviewError, isRefreshing, refetchAll, rules, isRulesPending, rulesError,
     records, isRecordsPending, recordsError,
     createRule, isCreatingRule, updateRule, isUpdatingRule,
     runSweep, isSweeping,
@@ -30,7 +30,7 @@ export function SuperadminDataArchiveRetentionMain() {
 
   if (isRulesPending || isRecordsPending) return <SuperadminDataArchiveRetentionSkeleton />;
 
-  if (rulesError || recordsError) {
+  if (overviewError || rulesError || recordsError) {
     return (
       <div className="p-4 rounded-xl bg-danger-bg border border-border text-danger-text flex flex-wrap items-center justify-between gap-3" role="alert">
         <div className="flex items-center gap-3">

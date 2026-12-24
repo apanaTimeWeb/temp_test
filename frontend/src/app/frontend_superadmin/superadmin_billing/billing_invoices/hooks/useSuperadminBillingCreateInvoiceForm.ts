@@ -12,7 +12,10 @@ import {
   type SuperadminCreateInvoiceFormValues,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/schemas/superadmin_billing_invoices.schema';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
-import { buildInvoiceFromFormValues } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
+import {
+  buildInvoiceFromFormValues,
+  computeInvoiceGstSplit,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
 import { formatBillingInvoicesErrorTag } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 interface UseCreateInvoiceFormArgs {
@@ -92,8 +95,11 @@ export function useSuperadminBillingCreateInvoiceForm({
     onClose();
   }, [isDirty, confirm, dirtyWarning, onClose]);
 
-  const taxableAmount = Math.max(0, (Number(watch('subtotal')) || 0) - (Number(watch('discount')) || 0));
-  const totalAmount = taxableAmount + Math.round(taxableAmount * 0.18);
+  const totalAmount = computeInvoiceGstSplit({
+    subtotal: Number(watch('subtotal')) || 0,
+    discount: Number(watch('discount')) || 0,
+    taxType: watch('taxType') === 'inter' ? 'inter' : 'intra',
+  }).totalAmount;
 
   const focusFirstInvalid = (fieldErrors: FieldErrors<SuperadminCreateInvoiceFormValues>) => {
     const firstKey = Object.keys(fieldErrors)[0] as keyof SuperadminCreateInvoiceFormValues | undefined;

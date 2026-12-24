@@ -26,7 +26,7 @@ export function mapOverdueRecords(rawItems: unknown[]): OverdueTenantRecord[] {
     const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     return {
       id: String(r.invoiceId ?? r.libraryId ?? idx),
-      tenant: String(r.tenant ?? 'Library Tenant'),
+      tenant: String(r.tenant ?? '').trim(),
       invoiceId: String(r.invoiceId ?? '—'),
       daysOverdue: Number(r.daysOverdue ?? 0),
       amount: Number(r.outstandingAmount ?? r.amount ?? 0),

@@ -83,6 +83,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
         className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
+        aria-labelledby="superadmin-branch-close-title"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -100,7 +101,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             <XCircle size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-text-primary">Pre-Flight Branch Closure Check</h2>
+            <h2 id="superadmin-branch-close-title" className="text-lg font-bold text-text-primary">Pre-Flight Branch Closure Check</h2>
             <p className="text-xs text-text-secondary">Policy verification for {branch.name} ({branch.code})</p>
           </div>
         </div>
@@ -193,8 +194,10 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
               {/* SuperAdmin Software Decommissioning Override */}
               <div className="p-3 rounded-xl border border-border bg-success-bg space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-success-text">
+                <label htmlFor="superadmin-branch-close-override" className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-success-text">
                   <input
+                    id="superadmin-branch-close-override"
+                    name="superadminCloseOverride"
                     type="checkbox"
                     checked={isSuperadminOverride}
                     onChange={(e) => { setIsSuperadminOverride(e.target.checked); if (errorMsg) setErrorMsg(''); }}
@@ -217,16 +220,18 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
           {/* Archival Notes Input */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-text-secondary font-semibold">
+            <label htmlFor="superadmin-branch-close-notes" className="block text-text-secondary font-semibold">
               Mandatory Archival Reason / Closure Justification:
             </label>
             <textarea
+              id="superadmin-branch-close-notes"
+              name="closureNotes"
               maxLength={1000}
               value={closingNotes}
               onChange={(e) => { setClosingNotes(e.target.value); if (errorMsg) setErrorMsg(''); }}
               placeholder="e.g. Lease expired, operations merged into central hub, management decision..."
               aria-invalid={Boolean(errorMsg) && closingNotes.trim().length < 5}
-              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger-border"
+              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger"
               required
             />
           </div>
@@ -244,7 +249,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl border border-border hover:bg-surface-elevated text-text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+            className="min-h-11 px-4 py-2 rounded-xl border border-border hover:bg-surface-hover text-text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -252,7 +257,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit || isSubmitting}
-            className={`px-5 py-2 rounded-xl text-xs font-bold motion-safe:transition-all ${
+            className={`min-h-11 px-5 py-2 rounded-xl text-xs font-bold motion-safe:transition-all ${
               canSubmit && !isSubmitting
                 ? 'bg-danger hover:opacity-90 text-on-danger shadow-sm cursor-pointer'
                 : 'bg-surface text-text-disabled cursor-not-allowed'

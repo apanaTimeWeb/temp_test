@@ -69,6 +69,7 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
                 <th
                   key={field}
                   scope="col"
+                  aria-sort={canSort ? (sort?.field === field ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   className={`border-b border-border px-4 py-3 font-semibold ${getColumnWidthClass(
                     column.width,
                     column.minWidth,

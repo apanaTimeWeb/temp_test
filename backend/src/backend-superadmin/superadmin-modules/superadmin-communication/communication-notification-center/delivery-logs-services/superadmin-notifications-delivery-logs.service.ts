@@ -59,9 +59,10 @@ export class SuperadminNotificationsDeliveryLogsService {
     };
     const parsed = NotificationDeliveryLogFilterSchema.safeParse(mergedFilter);
     if (!parsed.success) {
+      const msg = parsed.error.issues.map((i) => `${i.path.join('.') || 'filter'}: ${i.message}`).join('; ') || 'Invalid delivery log filter.';
       throw new SuperadminNotificationsDeliveryLogsValidationException(
         'NOTIFICATIONS.DELIVERY_LOGS.INVALID_FILTER',
-        parsed.error.message,
+        msg,
       );
     }
     return this.assertRepository().findByFilterAsync(parsed.data);

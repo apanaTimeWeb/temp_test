@@ -18,6 +18,10 @@ import {
   SuperadminRestoreOperationsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-exceptions/superadmin-restore-operations-exceptions.js';
 import {
+  formatRestoreZodIssues,
+  sanitizeVerifyError,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-helpers.js';
+import {
   type BackupSnapshotViewRecord,
   type RestoreDrillViewRecord,
   type RestoreJobRecord,
@@ -82,7 +86,7 @@ export class SuperadminRestoreOperationsService {
       await this.repository.markChecksumVerifiedAsync(snapshotId, { actorId: actor.actorId, actorRole: actor.roleId }, 'FAILED').catch(() => undefined);
       throw new SuperadminRestoreOperationsConflictException(
         'RESTORE.OPERATIONS.ARCHIVE_UNREADABLE',
-        err instanceof Error ? err.message : 'Backup dump verification failed.',
+        sanitizeVerifyError(err),
       );
     }
     if (!result.checksumMatch) {
@@ -103,7 +107,7 @@ export class SuperadminRestoreOperationsService {
     assertSuperadminActor(actor, 'superadmin.restore.execute', 'RESTORE.OPERATIONS.FORBIDDEN');
     const parsed = RestoreRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', parsed.error.message);
+      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', formatRestoreZodIssues(parsed.error));
     }
     const targetLibraryId = parsed.data.targetLibraryId ?? parsed.data.targetTenantId ?? null;
     if (parsed.data.targetType && parsed.data.confirmationText !== 'CONFIRM-RESTORE') {
@@ -149,7 +153,7 @@ export class SuperadminRestoreOperationsService {
     assertSuperadminActor(actor, 'superadmin.restore.execute', 'RESTORE.OPERATIONS.FORBIDDEN');
     const parsed = SandboxDrillRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', parsed.error.message);
+      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', formatRestoreZodIssues(parsed.error));
     }
     const targetLibraryId = parsed.data.targetLibraryId ?? null;
     if (targetLibraryId && !(await this.repository.libraryExistsAsync(targetLibraryId))) {

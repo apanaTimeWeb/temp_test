@@ -67,6 +67,8 @@ export function resolvePaginationBounds(pageInput?: number, limitInput?: number)
   return { page, limit, offset: (page - 1) * limit };
 }
 
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 /**
  * Resolves ISO-8601 date bounds from explicit startDate/endDate or dateRange preset in UTC (Rule 71).
  */
@@ -75,7 +77,12 @@ export function resolveDateBounds(
   now: Date = new Date(),
 ): { readonly startDate?: string; readonly endDate?: string } {
   if (filter.startDate || filter.endDate) {
-    return { startDate: filter.startDate, endDate: filter.endDate };
+    const startRaw = filter.startDate?.trim();
+    const endRaw = filter.endDate?.trim();
+    return {
+      startDate: startRaw && DATE_ONLY_REGEX.test(startRaw) ? `${startRaw}T00:00:00.000Z` : startRaw,
+      endDate: endRaw && DATE_ONLY_REGEX.test(endRaw) ? `${endRaw}T23:59:59.999Z` : endRaw,
+    };
   }
   switch (filter.dateRange) {
     case 'today': {

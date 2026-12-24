@@ -30,9 +30,24 @@ export function mapGeneralSettingsToRagMarkdown(state: SuperadminSettingsGeneral
     `| Updated At | ${sanitizeCell(state.updatedAt)} |`,
   ];
 
+  const sanitizedData: SuperadminSettingsGeneralRecord = {
+    ...state,
+    generalConfig: {
+      ...state.generalConfig,
+      supportPhone: state.generalConfig.supportPhone ? '[redacted]' : '',
+    },
+    maintenance: state.maintenance
+      ? {
+          ...state.maintenance,
+          emergencyBypassKey: state.maintenance.emergencyBypassKey ? '[redacted]' : '',
+          whitelistedIps: state.maintenance.whitelistedIps ? '[redacted]' : '',
+        }
+      : state.maintenance,
+  };
+
   return {
     format: 'rag',
     markdown: lines.join('\n'),
-    data: state,
+    data: sanitizedData,
   };
 }

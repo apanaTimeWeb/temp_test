@@ -145,7 +145,7 @@ export function useSuperadminCommunicationNoticesColumns({
           <button
             type="button"
             onClick={() => openEdit(params.data)}
-            className="p-2 rounded-lg border border-border bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg border border-border bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
             title={tCopy('COPY.EDIT')}
             aria-label={tCopy('COPY.EDIT')}
             data-testid={`superadmin-communication-communication-notices-edit-1-${getSuperadminInteractiveTestIdSuffix(params.data)}`}
@@ -155,7 +155,7 @@ export function useSuperadminCommunicationNoticesColumns({
           <button
             type="button"
             onClick={() => setBroadcastItem(params.data)}
-            className="p-2 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
             title={tCopy('COPY.BROADCAST')}
             aria-label={tCopy('COPY.BROADCAST')}
             data-testid={`superadmin-communication-communication-notices-broadcast-2-${getSuperadminInteractiveTestIdSuffix(params.data)}`}
@@ -165,7 +165,7 @@ export function useSuperadminCommunicationNoticesColumns({
           <button
             type="button"
             onClick={() => setDeleteItem(params.data)}
-            className="p-2 rounded-lg border border-border bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg border border-border bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
             title={tCopy('COPY.DELETE')}
             aria-label={tCopy('COPY.DELETE')}
             data-testid={`superadmin-communication-communication-notices-delete-3-${getSuperadminInteractiveTestIdSuffix(params.data)}`}

@@ -20,6 +20,7 @@ import {
   SuperadminTenantOverridesNotFoundException,
   SuperadminTenantOverridesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-exceptions/superadmin-features-tenant-overrides-exceptions.js';
+import { formatTenantOverrideZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-repositories/superadmin-features-tenant-overrides-helpers.js';
 import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';
 
 import type {
@@ -71,7 +72,7 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.SAVE);
     const parsed = SuperadminTenantModuleOverrideSaveSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminTenantOverridesValidationException(parsed.error.message);
+      throw new SuperadminTenantOverridesValidationException(formatTenantOverrideZodIssues(parsed.error));
     }
 
     if (parsed.data.overrideStatus === 'Force_Disabled' && isCoreModuleId(parsed.data.moduleId)) {

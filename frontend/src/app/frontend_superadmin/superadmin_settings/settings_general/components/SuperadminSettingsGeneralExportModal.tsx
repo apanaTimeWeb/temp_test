@@ -76,7 +76,7 @@ export function SuperadminSettingsGeneralExportModal({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -107,7 +107,7 @@ export function SuperadminSettingsGeneralExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} aria-hidden="true" />
@@ -124,7 +124,7 @@ export function SuperadminSettingsGeneralExportModal({
           <button
             type="button"
             onClick={handleCopy}
-            className="px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
+            className="min-h-11 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
             data-testid="settings-export-copy-btn"
           >
             {copied ? <Check size={14} className="text-success-text" /> : <Copy size={14} />}
@@ -133,7 +133,7 @@ export function SuperadminSettingsGeneralExportModal({
           <button
             type="button"
             onClick={handleDownload}
-            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold inline-flex items-center gap-2 motion-safe:transition-all shadow-card cursor-pointer"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold inline-flex items-center gap-2 motion-safe:transition-all shadow-sm cursor-pointer"
             data-testid="settings-export-download-btn"
           >
             <Download size={14} />

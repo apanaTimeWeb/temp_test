@@ -6,6 +6,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -120,7 +121,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     const ds = this.assertDataSource();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
-        const rows = (await exec(
+        const rows = extractReturningRows<WebhookDeliveryRow>(await exec(
           `INSERT INTO public.superadmin_webhook_deliveries_records (
              id, endpoint_id, event_type, status, attempt_count, last_attempt_at,
              target_url, status_code, error_message, max_attempts, payload_snippet, updated_at
@@ -153,7 +154,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
             record.maxAttempts ?? null,
             record.payloadSnippet ?? null,
           ],
-        )) as WebhookDeliveryRow[];
+        ));
         if (!rows[0]) {
           throw new ConflictException({
             errorCode: 'WEBHOOK_DELIVERIES.CONFLICT_DELETED',

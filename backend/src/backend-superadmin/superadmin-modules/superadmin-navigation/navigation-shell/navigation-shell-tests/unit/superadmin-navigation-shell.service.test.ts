@@ -126,4 +126,39 @@ test('navigation shell RAG masks email, 8-state mock catalog complete, and repos
     },
   } as never);
   await assert.rejects(() => badUuidRepo.listAlerts(ACTOR.actorId, 1, 10), BadRequestException);
+
+  // Tuple-safe RETURNING unwrapping: TypeORM 1.1.3 returns [rows, affectedCount] on INSERT/UPDATE ... RETURNING
+  const auditPayloads: Array<Record<string, unknown>> = [];
+  const tupleRepo = new SuperadminNavigationShellRepository({
+    isInitialized: true,
+    transaction: async (fn: (tx: { query: (sql: string, params?: unknown[]) => Promise<unknown> }) => Promise<unknown>) =>
+      fn({
+        query: async (sql: string, params?: unknown[]) => {
+          if (sql.includes('INSERT INTO public.superadmin_navigation_shell_alert_reads')) {
+            return [[], 0];
+          }
+          if (sql.includes('UPDATE public.user_sessions')) {
+            return [[], 0];
+          }
+          if (sql.includes('SELECT 1 FROM public.users')) return [{ '?column?': 1 }];
+          if (sql.includes('INSERT INTO public.audit_logs')) {
+            auditPayloads.push(JSON.parse(String(params?.[6] ?? '{}')) as Record<string, unknown>);
+          }
+          return [];
+        },
+      }),
+  } as never);
+  const markAllRes = await tupleRepo.markAllAlertsRead(ACTOR.actorId, {
+    requestId: ACTOR.requestId,
+    roleId: ACTOR.roleId,
+    ipAddress: ACTOR.ipAddress,
+  });
+  assert.equal(markAllRes.markedCount, 0, 'empty tuple [[], 0] must yield markedCount=0, not 2');
+
+  await tupleRepo.signOut(ACTOR.actorId, ACTOR.sessionId, {
+    requestId: ACTOR.requestId,
+    roleId: ACTOR.roleId,
+    ipAddress: ACTOR.ipAddress,
+  });
+  assert.equal(auditPayloads[1]?.sessionRevoked, false, 'empty tuple [[], 0] must record sessionRevoked=false');
 });

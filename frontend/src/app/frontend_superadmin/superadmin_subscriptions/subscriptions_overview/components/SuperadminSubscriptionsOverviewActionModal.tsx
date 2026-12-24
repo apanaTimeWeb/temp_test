@@ -100,7 +100,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
                   if (found) setValue('mrr', found.price, { shouldDirty: true });
                 },
               })}
-              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.plan ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
+              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.plan ? 'border-danger' : 'border-border focus:border-border-focus'}`}
             >
               {selectedPlan && !planCatalog.some((p) => p.name === selectedPlan) && <option value={selectedPlan}>{selectedPlan}</option>}
               {planCatalog.map((p) => (
@@ -145,7 +145,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
             </div>
             <div>
               <label htmlFor="action-sub-price" className="block font-semibold text-text-primary mb-1">{t('COPY.PRICE_MO')}</label>
-              <input id="action-sub-price" type="number" min={0} step="0.01" aria-invalid={Boolean(errors.mrr)} aria-describedby={errors.mrr ? 'action-sub-price-error' : undefined} {...register('mrr', { valueAsNumber: true })} className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.mrr ? 'border-danger-border' : 'border-border focus:border-border-focus'}`} />
+              <input id="action-sub-price" type="number" min={0} step="0.01" aria-invalid={Boolean(errors.mrr)} aria-describedby={errors.mrr ? 'action-sub-price-error' : undefined} {...register('mrr', { valueAsNumber: true })} className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.mrr ? 'border-danger' : 'border-border focus:border-border-focus'}`} />
               {errors.mrr && <p id="action-sub-price-error" role="alert" className="mt-1 text-danger-text text-xs">{errors.mrr.message}</p>}
             </div>
           </div>
@@ -153,12 +153,12 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label htmlFor="action-sub-grace" className="block font-semibold text-text-primary mb-1">{t('COPY.ACTION_GRACE_LABEL')}</label>
-              <input id="action-sub-grace" type="number" min={0} max={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS} step={1} aria-invalid={Boolean(errors.gracePeriodDays)} aria-describedby={errors.gracePeriodDays ? 'action-sub-grace-error' : undefined} {...register('gracePeriodDays', { valueAsNumber: true })} className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.gracePeriodDays ? 'border-danger-border' : 'border-border focus:border-border-focus'}`} />
+              <input id="action-sub-grace" type="number" min={0} max={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS} step={1} aria-invalid={Boolean(errors.gracePeriodDays)} aria-describedby={errors.gracePeriodDays ? 'action-sub-grace-error' : undefined} {...register('gracePeriodDays', { valueAsNumber: true })} className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.gracePeriodDays ? 'border-danger' : 'border-border focus:border-border-focus'}`} />
               {errors.gracePeriodDays && <p id="action-sub-grace-error" role="alert" className="mt-1 text-danger-text text-xs">{errors.gracePeriodDays.message}</p>}
             </div>
             <div>
               <label htmlFor="action-sub-discount" className="block font-semibold text-text-primary mb-1">{t('COPY.ACTION_DISCOUNT_LABEL')}</label>
-              <input id="action-sub-discount" type="number" min={0} max={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT} step="0.1" aria-invalid={Boolean(errors.discountPercent)} aria-describedby={errors.discountPercent ? 'action-sub-discount-error' : undefined} {...register('discountPercent', { valueAsNumber: true })} className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.discountPercent ? 'border-danger-border' : 'border-border focus:border-border-focus'}`} />
+              <input id="action-sub-discount" type="number" min={0} max={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT} step="0.1" aria-invalid={Boolean(errors.discountPercent)} aria-describedby={errors.discountPercent ? 'action-sub-discount-error' : undefined} {...register('discountPercent', { valueAsNumber: true })} className={`w-full min-h-11 rounded-xl border bg-input px-3 py-1.5 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.discountPercent ? 'border-danger' : 'border-border focus:border-border-focus'}`} />
               {errors.discountPercent && <p id="action-sub-discount-error" role="alert" className="mt-1 text-danger-text text-xs">{errors.discountPercent.message}</p>}
             </div>
           </div>
@@ -176,14 +176,14 @@ export default function SuperadminSubscriptionsOverviewActionModal({
             </div>
           </label>
 
-          <div className="p-2.5 rounded-xl border border-success-border bg-success-bg text-success-text text-xs flex items-start gap-1.5">
+          <div className="p-2.5 rounded-xl border border-success bg-success-bg text-success-text text-xs flex items-start gap-1.5">
             <ShieldAlert size={14} className="text-success-text shrink-0 mt-0.5" aria-hidden="true" />
             <span><strong>{t('COPY.SAFETY_POLICY_TITLE')}</strong> {t('COPY.SAFETY_POLICY_BODY')}</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-border">
             <button type="button" onClick={() => void handleRequestClose()} className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('COPY.CANCEL')}</button>
-            <button type="submit" disabled={isSaving} className="inline-flex min-h-11 min-w-36 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer">
+            <button type="submit" disabled={isSaving} className="inline-flex min-h-11 min-w-36 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 font-semibold text-on-primary shadow-sm motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer">
               {isSaving ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
               <span>{isSaving ? t('COPY.APPLYING_CHANGES') : t('COPY.APPLY_CHANGES')}</span>
             </button>

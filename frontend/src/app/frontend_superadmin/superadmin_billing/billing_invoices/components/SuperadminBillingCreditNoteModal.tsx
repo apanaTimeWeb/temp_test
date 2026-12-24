@@ -37,10 +37,11 @@ export default function SuperadminBillingCreditNoteModal({
   useModalScrollLock(true);
 
   const maxCreditable = Math.max(0, Number(invoice.balanceDue ?? invoice.amount));
+  const hasCreditableBalance = maxCreditable >= 1;
 
   const { register, handleSubmit, formState: { isDirty, errors } } = useForm<SuperadminCreditNoteFormValues>({
     resolver: zodResolver(SUPERADMIN_CREDIT_NOTE_SCHEMA),
-    defaultValues: { amount: maxCreditable || invoice.amount, reason: 'Cancellation', notes: '' },
+    defaultValues: { amount: hasCreditableBalance ? maxCreditable : 0, reason: 'Cancellation', notes: '' },
   });
 
   const requestClose = useCallback(async () => {
@@ -104,7 +105,7 @@ export default function SuperadminBillingCreditNoteModal({
           type="button"
           disabled={isSubmitting}
           onClick={() => { if (!isSubmitting) void requestClose(); }}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label={tCopy('INVOICES.CREDIT_NOTE_CLOSE_ARIA')}
         >
           <X size={18} />
@@ -121,6 +122,11 @@ export default function SuperadminBillingCreditNoteModal({
         </div>
 
         <form onSubmit={handleSubmit(onValid, focusFirstInvalid)} noValidate className="space-y-4 text-xs">
+          {!hasCreditableBalance && (
+            <div className="rounded-xl border border-border bg-warning-bg p-3 text-xs text-warning-text" role="status">
+              {tCopy('INVOICES.CREDIT_NOTE_NO_BALANCE')}
+            </div>
+          )}
           {submitError && (
             <div className="rounded-xl border border-border bg-danger-bg p-3 text-xs text-danger-text" role="alert">
               {submitError}
@@ -196,8 +202,8 @@ export default function SuperadminBillingCreditNoteModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSubmitting || !hasCreditableBalance}
+              className="min-h-11 px-4 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? tCopy('INVOICES.CREDIT_NOTE_ISSUING') : tCopy('INVOICES.CREDIT_NOTE_SUBMIT')}
             </button>

@@ -85,8 +85,10 @@ export class SuperadminCommunicationNoticesService {
       const lines = [
         '# Superadmin Communication Notices',
         ...items.map(
-          (n) =>
-            `- [${n.id}] [${n.priority}] ${n.title} (${n.category}, Valid till ${n.validTill}) | ${n.status} | Roles: ${n.targetRoles.join(',')} | Channels: ${n.deliveryChannels.join(',')} | By: ${n.postedByName ?? 'SuperAdmin'}`,
+          (n) => {
+            const safeAuthor = n.postedByName && !n.postedByName.includes('@') ? n.postedByName : 'SuperAdmin';
+            return `- [${n.id}] [${n.priority}] ${n.title} (${n.category}, Valid till ${n.validTill}) | ${n.status} | Roles: ${n.targetRoles.join(',')} | Channels: ${n.deliveryChannels.join(',')} | By: ${safeAuthor}`;
+          },
         ),
       ];
       return { format: 'rag' as const, module: 'superadmin-communication-notices' as const, document: lines.join('\n') };

@@ -16,6 +16,7 @@ const row = {
   discount_percent: '20.0000',
   expires_at: new Date('2030-01-01T00:00:00.000Z'),
   max_uses: 100,
+  applicable_plan_ids: null,
   revision: 0,
 };
 
@@ -49,6 +50,12 @@ test('promotions search repository maps explicit filters and allowlisted sorting
   assert.deepEqual(f.calls[1][1], [database, '%PROMO%', true, 'PERCENT']);
   assert.match(f.calls[2][0], /ORDER BY code DESC, id ASC/);
   assert.match(f.calls[2][0], /deleted_at IS NULL/);
+  assert.match(f.calls[2][0], /ILIKE \$2 ESCAPE '\\'/);
+  assert.match(f.calls[2][0], /applicable_plan_ids/);
+
+  const fEsc = fixture();
+  await fEsc.repo.searchPage(fEsc.q, { search: '100%_\\SAVE' });
+  assert.deepEqual(fEsc.calls[1][1], [database, '%100\\%\\_\\\\SAVE%', null, null]);
 });
 
 test('promotions search repository rejects unallowlisted sort, invalid filters, prototype keys, and getters before SQL', async () => {

@@ -14,6 +14,7 @@ import {
   SuperadminIntegrationsProvidersValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-exceptions/superadmin-integrations-providers-exceptions.js';
 import { SuperadminIntegrationsProvidersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-repositories/superadmin-integrations-providers-read.repository.js';
+import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-types/superadmin-integrations-providers-record.types.js';
 
 export type { IntegrationProviderRecord };
@@ -123,7 +124,7 @@ export class SuperadminIntegrationsProvidersService {
     if (!parsedFilter.success) {
       throw new SuperadminIntegrationsProvidersValidationException(
         'INTEGRATIONS.PROVIDERS.INVALID_FILTER',
-        parsedFilter.error.message,
+        formatIntegrationsZodIssues(parsedFilter.error),
       );
     }
     const items = await this.assertRepository().findAllAsync(parsedFilter.data);
@@ -155,7 +156,7 @@ export class SuperadminIntegrationsProvidersService {
     if (!parsed.success) {
       throw new SuperadminIntegrationsProvidersValidationException(
         'INTEGRATIONS.PROVIDERS.INVALID_REQUEST',
-        parsed.error.message,
+        formatIntegrationsZodIssues(parsed.error),
       );
     }
     const repo = this.assertRepository();
@@ -185,7 +186,7 @@ export class SuperadminIntegrationsProvidersService {
     if (!parsed.success) {
       throw new SuperadminIntegrationsProvidersValidationException(
         'INTEGRATIONS.PROVIDERS.INVALID_REQUEST',
-        parsed.error.message,
+        formatIntegrationsZodIssues(parsed.error),
       );
     }
     if (parsed.data.providerKey !== providerKey) {
@@ -223,7 +224,7 @@ export class SuperadminIntegrationsProvidersService {
     if (!parsed.success) {
       throw new SuperadminIntegrationsProvidersValidationException(
         'INTEGRATIONS.PROVIDERS.INVALID_REQUEST',
-        parsed.error.message,
+        formatIntegrationsZodIssues(parsed.error),
       );
     }
     const repo = this.assertRepository();

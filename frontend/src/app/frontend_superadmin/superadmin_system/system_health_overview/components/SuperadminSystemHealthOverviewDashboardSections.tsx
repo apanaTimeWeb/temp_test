@@ -95,7 +95,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-success-bg text-success-text border border-success-border shadow-xs'
+                  ? 'bg-success-bg text-success-text border border-success shadow-xs'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
               data-testid={`system-health-tab-${tab.id}`}

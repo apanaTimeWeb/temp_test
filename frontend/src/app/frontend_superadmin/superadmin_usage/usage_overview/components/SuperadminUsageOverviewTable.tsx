@@ -64,7 +64,7 @@ export function SuperadminUsageOverviewTable({
   }, [categoryTab, visibleIds]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
       <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[780px] text-left border-collapse text-xs">
           <thead>
@@ -128,7 +128,14 @@ export function SuperadminUsageOverviewTable({
                         </span>
                       </div>
                       <div className="w-full bg-surface border border-border h-1.5 rounded-full mt-1.5 overflow-hidden">
-                        <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(branchPct)))} rounded-full ${branchColor.bar}`} />
+                        <div
+                          role="progressbar"
+                          aria-valuenow={Math.max(0, Math.min(100, Math.round(branchPct)))}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          className={`h-full rounded-full ${branchColor.bar}`}
+                          style={{ width: `${Math.max(0, Math.min(100, Math.round(branchPct)))}%` }}
+                        />
                       </div>
                       {lib.branchUsage.limit > 0 && lib.branchUsage.current >= lib.branchUsage.limit && (
                         <div className="flex items-center gap-1 text-xs text-danger-text mt-1 font-semibold">
@@ -154,7 +161,14 @@ export function SuperadminUsageOverviewTable({
                         <span className="text-text-secondary">/ {lib.memberUsage.limit > 0 ? lib.memberUsage.limit : '∞'}</span>
                       </div>
                       <div className="w-full bg-surface border border-border h-1.5 rounded-full mt-1.5 overflow-hidden">
-                        <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(memberPct)))} rounded-full ${memberColor.bar}`} />
+                        <div
+                          role="progressbar"
+                          aria-valuenow={Math.max(0, Math.min(100, Math.round(memberPct)))}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          className={`h-full rounded-full ${memberColor.bar}`}
+                          style={{ width: `${Math.max(0, Math.min(100, Math.round(memberPct)))}%` }}
+                        />
                       </div>
                     </td>
                   )}
@@ -212,7 +226,7 @@ export function SuperadminUsageOverviewTable({
                           e.stopPropagation();
                           onSelectLibrary(lib.id);
                         }}
-                        className="inline-flex items-center gap-1.5 min-h-11 rounded-xl border border-info-border bg-info-bg px-3 py-1.5 text-xs font-bold text-info-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-95"
+                        className="inline-flex items-center gap-1.5 min-h-11 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-bold text-info-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-95"
                       >
                         <Eye className="h-3.5 w-3.5 text-info-text" aria-hidden="true" /> View Details
                       </button>

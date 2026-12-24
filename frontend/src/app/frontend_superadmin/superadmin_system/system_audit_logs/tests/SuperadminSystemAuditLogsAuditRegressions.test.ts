@@ -70,4 +70,27 @@ describe('system_audit_logs audit regressions', () => {
     expect(notFound).toContain('min-h-11');
     expect(csvUtil).toContain('[\\t\\r]');
   });
+
+  it('uses only defined semantic Tailwind tokens, delays CSV objectUrl revoke, and handles clipboard failures', () => {
+    const files = [
+      'components/SuperadminAuditLogsOverviewColumns.tsx',
+      'components/SuperadminAuditLogsOverviewDetailDrawer.tsx',
+      'components/SuperadminAuditLogsOverviewHeroHeader.tsx',
+      'components/SuperadminAuditLogsOverviewKpiCards.tsx',
+      'components/SuperadminAuditLogsOverviewPageClient.tsx',
+      'components/SuperadminAuditLogsOverviewSemanticTable.tsx',
+      'components/SuperadminAuditLogsOverviewToolbar.tsx',
+      'components/SuperadminAuditLogsPagination.tsx',
+      'components/SuperadminAuditLogsSectionBoundary.tsx',
+    ];
+    for (const rel of files) {
+      const content = readFileSync(resolve(ROOT, rel), 'utf8');
+      expect(content, rel).not.toMatch(/\bshadow-card\b/);
+      expect(content, rel).not.toMatch(/\bborder-(?:primary|success|warning|danger|info)-border\b/);
+    }
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsOverviewPageClient.tsx'), 'utf8');
+    expect(pageClient).toContain('setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)');
+    const drawer = readFileSync(resolve(ROOT, 'components/SuperadminAuditLogsOverviewDetailDrawer.tsx'), 'utf8');
+    expect(drawer).toContain('.catch(() =>');
+  });
 });

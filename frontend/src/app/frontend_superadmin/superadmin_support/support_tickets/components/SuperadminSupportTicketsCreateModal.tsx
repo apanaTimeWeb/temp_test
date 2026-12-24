@@ -99,7 +99,7 @@ export default function SuperadminSupportTicketsCreateModal({ isOpen, onClose, o
       <div role="dialog" aria-modal="true" aria-labelledby="create-ticket-title" className="w-full max-w-xl rounded-2xl border border-border bg-overlay shadow-dialog flex flex-col max-h-[90vh] my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 shrink-0 bg-surface">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary-subtle border border-primary-border flex items-center justify-center text-primary-text shrink-0"><Ticket size={20} /></div>
+            <div className="h-10 w-10 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-primary-text shrink-0"><Ticket size={20} /></div>
             <div>
               <h2 id="create-ticket-title" className="text-base sm:text-lg font-bold text-text-primary">{t('COPY.CREATE_MODAL_TITLE')}</h2>
               <p className="text-xs text-text-secondary">{t('COPY.CREATE_MODAL_SUBTITLE')}</p>
@@ -140,18 +140,18 @@ export default function SuperadminSupportTicketsCreateModal({ isOpen, onClose, o
             </div>
             <div>
               <label htmlFor="support-ticket-subject" className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5"><FileText size={13} className="text-primary-text" /><span>{t('COPY.CREATE_SUBJECT_LABEL')}</span><span className="text-danger-text">*</span></label>
-              <input id="support-ticket-subject" maxLength={240} type="text" placeholder={t('COPY.CREATE_SUBJECT_PLACEHOLDER')} aria-invalid={Boolean(subjectError)} aria-describedby={subjectError ? 'support-ticket-subject-error' : undefined} {...register('subject')} className={`w-full min-h-11 rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${subjectError ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'}`} />
+              <input id="support-ticket-subject" maxLength={240} type="text" placeholder={t('COPY.CREATE_SUBJECT_PLACEHOLDER')} aria-invalid={Boolean(subjectError)} aria-describedby={subjectError ? 'support-ticket-subject-error' : undefined} {...register('subject')} className={`w-full min-h-11 rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${subjectError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`} />
               {subjectError && <p id="support-ticket-subject-error" role="alert" className="text-xs text-danger-text mt-1">{subjectError}</p>}
             </div>
             <div>
               <label htmlFor="support-ticket-desc" className="block text-xs font-semibold text-text-secondary mb-1.5">{t('COPY.CREATE_DESC_LABEL')} <span className="text-danger-text">*</span></label>
-              <textarea id="support-ticket-desc" maxLength={5000} rows={4} placeholder={t('COPY.CREATE_DESC_PLACEHOLDER')} aria-invalid={Boolean(descError)} aria-describedby={descError ? 'support-ticket-desc-error' : undefined} {...register('desc')} className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${descError ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'}`} />
+              <textarea id="support-ticket-desc" maxLength={5000} rows={4} placeholder={t('COPY.CREATE_DESC_PLACEHOLDER')} aria-invalid={Boolean(descError)} aria-describedby={descError ? 'support-ticket-desc-error' : undefined} {...register('desc')} className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${descError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`} />
               {descError && <p id="support-ticket-desc-error" role="alert" className="text-xs text-danger-text mt-1">{descError}</p>}
             </div>
           </div>
           <div className="flex items-center justify-end gap-3 p-4 border-t border-border bg-surface shrink-0">
             <button type="button" onClick={() => void requestClose()} className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer motion-safe:active:scale-[0.97]">{t('COPY.CONFIRM_DIALOG_CANCEL')}</button>
-            <button type="submit" disabled={isSubmitting} className="min-h-11 inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-all motion-safe:duration-150 cursor-pointer motion-safe:active:scale-[0.97] disabled:opacity-50 group"><Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" /><span>{t('COPY.CREATE_SUBMIT_LABEL')}</span></button>
+            <button type="submit" disabled={isSubmitting} className="min-h-11 inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary-hover shadow-sm motion-safe:transition-all motion-safe:duration-150 cursor-pointer motion-safe:active:scale-[0.97] disabled:opacity-50 group"><Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" /><span>{t('COPY.CREATE_SUBMIT_LABEL')}</span></button>
           </div>
         </form>
       </div>

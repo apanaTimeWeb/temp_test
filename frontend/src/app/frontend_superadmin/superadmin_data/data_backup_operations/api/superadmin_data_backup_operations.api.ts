@@ -16,11 +16,17 @@ import {
   normalizeBackupSchedule,
   unwrapBackupPayloadObject,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/utils/SuperadminDataBackupOperationsNormalizers';
+import { BackupOperationsRequestError } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/utils/SuperadminDataBackupOperationsError';
 
 const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
 function safeApiError(res: unknown, fallback: string): string {
   const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
   return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
+
+function toRequestError(res: unknown, fallback: string): BackupOperationsRequestError {
+  const meta = res && typeof res === 'object' ? (res as { statusCode?: number; errorCode?: string }) : {};
+  return new BackupOperationsRequestError(safeApiError(res, fallback), meta.statusCode, meta.errorCode);
 }
 
 function buildScheduleBody(payload: SuperadminBackupScheduleFormValues): string {
@@ -72,7 +78,7 @@ export async function createSuperadminBackupSchedule(
   if (obj && 'id' in obj) {
     return { ...(res as ApiResponse<unknown>), success: true, data: normalizeBackupSchedule(obj) };
   }
-  throw new Error(safeApiError(res, 'Unexpected response from create backup schedule endpoint'));
+  throw toRequestError(res, 'Unexpected response from create backup schedule endpoint');
 }
 
 export async function updateSuperadminBackupSchedule(
@@ -90,7 +96,7 @@ export async function updateSuperadminBackupSchedule(
   if (obj && 'id' in obj) {
     return { ...(res as ApiResponse<unknown>), success: true, data: normalizeBackupSchedule(obj) };
   }
-  throw new Error(safeApiError(res, 'Failed to update backup schedule'));
+  throw toRequestError(res, 'Failed to update backup schedule');
 }
 
 export async function toggleSuperadminBackupScheduleStatus(
@@ -112,7 +118,7 @@ export async function toggleSuperadminBackupScheduleStatus(
       data: normalizeBackupSchedule({ ...obj, id: obj.id ?? obj.scheduleId }),
     };
   }
-  throw new Error(safeApiError(res, 'Failed to toggle backup schedule status'));
+  throw toRequestError(res, 'Failed to toggle backup schedule status');
 }
 
 export async function triggerSuperadminFullPlatformBackup(
@@ -145,7 +151,7 @@ export async function triggerSuperadminFullPlatformBackup(
       data: { snapshotId, status: parsed.status, estimatedCompletionTime: parsed.estimatedCompletionTime },
     };
   }
-  throw new Error(safeApiError(res, 'Failed to trigger full platform backup'));
+  throw toRequestError(res, 'Failed to trigger full platform backup');
 }
 
 export async function downloadSuperadminBackup(id: string): Promise<Blob> {

@@ -33,6 +33,7 @@ export interface SuperadminBranchRecord {
   status: BranchOperatingStatus;
   allowedModules: Record<string, boolean>;
   createdAt: string;
+  revision?: number;
   lastAuditAction?: string;
   isArchived?: boolean;
 }

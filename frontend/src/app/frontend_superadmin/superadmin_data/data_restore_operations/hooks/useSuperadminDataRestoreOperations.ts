@@ -12,6 +12,7 @@ import {
 import { useSuperadminDataRestoreOperationsStore } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/state/useSuperadminDataRestoreOperationsStore';
 import type { RestoreExecutionRequest } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 import { readRestoreOperationsCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/utils/SuperadminDataRestoreOperationsScope';
+import { formatRestoreErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/utils/SuperadminDataRestoreOperationsError';
 
 type IntentKey = { sig: string; key: string };
 const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: unknown) => {
@@ -64,7 +65,7 @@ export function useSuperadminDataRestoreOperations() {
       toast.success(t('toast_restore_ok'), { id: 'restore-exec-ok' });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedAll(cacheScope) });
     },
-    onError: () => toast.error(t('toast_restore_err'), { id: 'restore-exec-err' }),
+    onError: (err) => toast.error(`${t('toast_restore_err')}${formatRestoreErrorTag(err)}`, { id: 'restore-exec-err' }),
   });
 
   const drillMutation = useMutation({
@@ -77,7 +78,7 @@ export function useSuperadminDataRestoreOperations() {
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedDrills(cacheScope) });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedOverview(cacheScope) });
     },
-    onError: () => toast.error(t('toast_drill_err'), { id: 'restore-drill-err' }),
+    onError: (err) => toast.error(`${t('toast_drill_err')}${formatRestoreErrorTag(err)}`, { id: 'restore-drill-err' }),
   });
 
   const verifyChecksumMutation = useMutation({
@@ -92,7 +93,7 @@ export function useSuperadminDataRestoreOperations() {
       toast.success(t('toast_checksum_ok'), { id: 'verify-checksum-ok' });
       void queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.scopedAll(cacheScope) });
     },
-    onError: () => toast.error(t('toast_checksum_err'), { id: 'verify-checksum-err' }),
+    onError: (err) => toast.error(`${t('toast_checksum_err')}${formatRestoreErrorTag(err)}`, { id: 'verify-checksum-err' }),
   });
 
   const refetchAll = async () => {

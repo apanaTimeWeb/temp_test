@@ -3,6 +3,7 @@
 
 'use client';
 
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -19,6 +20,7 @@ export interface SuperadminDataImportMigrationPaginationProps {
 export default function SuperadminDataImportMigrationPagination({
   page, pageSize, totalItems, onPageChange, onPageSizeChange,
 }: SuperadminDataImportMigrationPaginationProps) {
+  const pageSizeId = useId();
   const t = useTranslations('SUPERADMIN_DATA_IMPORT_MIGRATION');
   const safePageSize = Math.max(1, pageSize);
   const totalPages = Math.max(1, Math.ceil(Math.max(0, totalItems) / safePageSize));
@@ -33,9 +35,11 @@ export default function SuperadminDataImportMigrationPagination({
           {totalItems === 0 ? t('pagination_zero') : t('pagination_showing', { start, end, total: totalItems })}
         </span>
         {onPageSizeChange && (
-          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+          <label htmlFor={pageSizeId} className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>{t('pagination_rows')}</span>
             <select
+              id={pageSizeId}
+              name="pageSize"
               aria-label={t('pagination_rows_aria')}
               value={safePageSize}
               onChange={(e) => onPageSizeChange(Number(e.currentTarget.value))}

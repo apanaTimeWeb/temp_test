@@ -29,8 +29,9 @@ export const SuperadminSettingsBrandingThemePresets: FC<SuperadminSettingsBrandi
           <button
             key={preset.name}
             type="button"
+            aria-pressed={isActive}
             onClick={() => onSelectPreset(preset.primary, preset.accent)}
-            className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer ${
+            className={`min-h-11 px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer ${
               isActive
                 ? 'border-border-focus bg-purple-bg text-purple-text shadow-sm font-bold'
                 : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-focus'

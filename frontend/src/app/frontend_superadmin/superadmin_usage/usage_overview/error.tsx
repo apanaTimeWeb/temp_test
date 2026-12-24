@@ -12,7 +12,7 @@ export default function SuperadminUsageOverviewError({
   const t = useTranslations('SUPERADMIN_USAGE_OVERVIEW');
   return (
     <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center backdrop-blur-xl" role="alert">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-bg text-danger-text border border-danger-border shadow-lg">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-bg text-danger-text border border-danger shadow-lg">
         <AlertTriangle className="h-7 w-7" aria-hidden="true" />
       </div>
       <h2 className="mt-4 text-base font-bold text-text-primary">{t('route_error_title')}</h2>

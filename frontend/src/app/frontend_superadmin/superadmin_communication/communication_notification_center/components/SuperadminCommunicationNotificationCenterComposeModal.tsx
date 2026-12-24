@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Compose and dispatch a global or account-specific notification with validation in Cyber-Luxury styling.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> ComposeModal -> useDispatchNotificationMutation.
 
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Send, Loader2 } from 'lucide-react';
@@ -29,8 +30,19 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
   const { data: accounts } = useSuperadminTargetAccountsQuery();
   const { data: templates } = useSuperadminTemplatesQuery();
   const dispatchMutation = useDispatchNotificationMutation();
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   useModalScrollLock(isComposeOpen);
+
+  useEffect(() => {
+    if (!isComposeOpen) {
+      idempotencyKeyRef.current = null;
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsComposeOpen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isComposeOpen, setIsComposeOpen]);
 
   const {
     register,
@@ -89,13 +101,15 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
       setError('targetAccountId', { type: 'manual', message: 'Please select a target library account.' });
       return;
     }
-    const idempotencyKey = createIdempotencyKey();
+    const idempotencyKey = idempotencyKeyRef.current ?? createIdempotencyKey();
+    idempotencyKeyRef.current = idempotencyKey;
     try {
       await dispatchMutation.mutateAsync({ dto: values, idempotencyKey });
+      idempotencyKeyRef.current = null;
       reset();
       setIsComposeOpen(false);
     } catch {
-      // Error handled by mutation onError toast
+      // Error handled by mutation onError toast; preserve key for safe retry
     }
   };
 
@@ -132,7 +146,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           <button
             type="button"
             onClick={() => setIsComposeOpen(false)}
-            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -203,19 +217,24 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
               Optional Test Transmission Override
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input maxLength={254}
+              <input
+                id="compose-test-email"
+                aria-label="Test email override"
+                maxLength={254}
                 type="email"
                 {...register('testRecipient.email')}
                 placeholder="Test email (e.g. admin@test.com)"
-                className="px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
+                className="min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
               />
               <input
+                id="compose-test-phone"
+                aria-label="Test phone override"
                 type="tel"
                 maxLength={24}
                 inputMode="tel"
                 {...register('testRecipient.phone')}
                 placeholder="Test phone (+919800000000)"
-                className="px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
+                className="min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
               />
             </div>
           </div>
@@ -227,14 +246,14 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
             <button
               type="button"
               onClick={() => setIsComposeOpen(false)}
-              className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
+              className="min-h-11 px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm"
+              className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm"
               data-testid="dispatch-submit-btn"
             >
               {isSubmitting ? (

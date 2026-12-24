@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Shared SQL FROM/WHERE builder and allowlisted sort resolver for analytics-billing-reports (Rule 92).
 // FLOW: ReadRepository | AnalyticsRepository -> superadmin-analytics-billing-reports-filter.mapper.ts -> parameterized SQL
 
-import { SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_COLUMN_MAP } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
+import {
+  BILLING_INVOICE_DATE_SQL_EXPR,
+  SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_COLUMN_MAP,
+} from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
 import { escapeLikePattern } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-domain/superadmin-analytics-billing-reports.domain.js';
 
 import type { BillingInvoiceTotalsFilter } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-types/superadmin-analytics-billing-reports.types.js';
@@ -35,8 +38,8 @@ export function buildBillingInvoiceFilterPredicate(filter: BillingInvoiceTotalsF
   const whereClause = `
     i.deleted_at IS NULL
     AND ($1::uuid IS NULL OR i.library_id = $1::text)
-    AND ($2::timestamptz IS NULL OR i.updated_at >= $2::timestamptz)
-    AND ($3::timestamptz IS NULL OR i.updated_at <= $3::timestamptz)
+    AND ($2::timestamptz IS NULL OR ${BILLING_INVOICE_DATE_SQL_EXPR} >= $2::timestamptz)
+    AND ($3::timestamptz IS NULL OR ${BILLING_INVOICE_DATE_SQL_EXPR} <= $3::timestamptz)
     AND ($4::text IS NULL OR UPPER(COALESCE(i.status, 'PENDING')) = UPPER($4::text))
     AND ($5::text IS NULL OR COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct') = $5::text)
     AND (

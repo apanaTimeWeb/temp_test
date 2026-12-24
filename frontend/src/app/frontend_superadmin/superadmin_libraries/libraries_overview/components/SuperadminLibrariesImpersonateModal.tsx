@@ -119,7 +119,7 @@ export default function SuperadminLibrariesImpersonateModal({
 
           <div>
             <label htmlFor="impersonate-reason" className="block text-text-secondary mb-1 font-medium">Support Reason (Mandatory for SOC-2 Compliance)</label>
-            <input id="impersonate-reason" maxLength={250}
+            <input id="impersonate-reason" name="reason" maxLength={250}
               type="text"
               value={reason}
               aria-invalid={validationError?.field === 'reason'}
@@ -128,7 +128,7 @@ export default function SuperadminLibrariesImpersonateModal({
                 setReason(e.target.value);
                 if (validationError?.field === 'reason') setValidationError(null);
               }}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
             {validationError?.field === 'reason' && (
@@ -140,7 +140,7 @@ export default function SuperadminLibrariesImpersonateModal({
 
           <div>
             <label htmlFor="impersonate-ticket-ref" className="block text-text-secondary mb-1 font-medium">Linked Support Ticket Reference</label>
-            <input id="impersonate-ticket-ref" maxLength={100}
+            <input id="impersonate-ticket-ref" name="ticketRef" maxLength={100}
               type="text"
               value={ticketRef}
               aria-invalid={validationError?.field === 'ticketRef'}
@@ -149,7 +149,7 @@ export default function SuperadminLibrariesImpersonateModal({
                 setTicketRef(e.target.value);
                 if (validationError?.field === 'ticketRef') setValidationError(null);
               }}
-              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger-border focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger focus:ring-focus-ring' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
             {validationError?.field === 'ticketRef' && (
@@ -163,14 +163,14 @@ export default function SuperadminLibrariesImpersonateModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card cursor-pointer disabled:opacity-50"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card cursor-pointer disabled:opacity-50"
             >
               <ExternalLink size={14} />
               <span>{isSubmitting ? 'Authorizing...' : 'Launch Impersonated Admin Session'}</span>

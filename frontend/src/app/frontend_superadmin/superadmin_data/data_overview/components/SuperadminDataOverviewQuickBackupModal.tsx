@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Play, ShieldAlert, X } from 'lucide-react';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { useTranslations } from 'next-intl';
 import {
   SuperadminDataQuickBackupPayloadSchema,
@@ -27,6 +28,7 @@ export function SuperadminDataOverviewQuickBackupModal({
 }: SuperadminDataOverviewQuickBackupModalProps) {
   const t = useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY');
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  useModalScrollLock(isOpen);
   const {
     register,
     handleSubmit,
@@ -89,7 +91,7 @@ export function SuperadminDataOverviewQuickBackupModal({
             type="button"
             onClick={handleModalClose}
             disabled={isSubmitting}
-            className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
             aria-label={t('MODAL_CLOSE_ARIA')}
           >
             <X size={16} aria-hidden="true" />

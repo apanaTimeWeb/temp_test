@@ -3,10 +3,24 @@ import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/s
 const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 export function generateSuperadminInvoicePrintHtml(invoice: SuperadminBillingInvoiceSample): string {
-  const isPaid = invoice.status === 'Paid';
-  const subtotal = invoice.subtotal ?? (invoice.amount ? Math.round(invoice.amount / 1.18) : 2999);
-  const totalTax = invoice.amount ? invoice.amount - subtotal : Math.round(subtotal * 0.18);
+  const amountPaise = Math.round((Number(invoice.amount) || 0) * 100);
+  const subtotalPaise = invoice.subtotal !== undefined
+    ? Math.round(Number(invoice.subtotal) * 100)
+    : Math.round(amountPaise / 1.18);
+  const totalTaxPaise = amountPaise > 0 ? Math.max(0, amountPaise - subtotalPaise) : Math.round(subtotalPaise * 0.18);
+  const subtotal = subtotalPaise / 100;
+  const totalTax = totalTaxPaise / 100;
+  const cgstVal = invoice.cgst ?? Math.floor(totalTaxPaise / 2) / 100;
+  const sgstVal = invoice.sgst ?? (totalTaxPaise - Math.floor(totalTaxPaise / 2)) / 100;
   const isIntraState = Boolean(invoice.cgst && invoice.sgst);
+  const badgeClass =
+    invoice.status === 'Paid'
+      ? 'badge-paid'
+      : invoice.status === 'Overdue' || invoice.status === 'Failed'
+        ? 'badge-due'
+        : invoice.status === 'Refunded'
+          ? 'badge-refunded'
+          : 'badge-pending';
 
   return `
     <!DOCTYPE html><html><head><title>Tax Invoice - #${escapeHtml(invoice.id)}</title><style>
@@ -26,13 +40,13 @@ td { padding: 6px 8px; border: 1px solid rgb(226, 232, 240); } .text-right { tex
 .totals-table tr.grand-total td { font-size: 11pt; font-weight: 800; border-top: 2px solid rgb(49, 46, 129); color: rgb(49, 46, 129); }
 .footer { margin-top: 24px; border-top: 1px solid rgb(226, 232, 240); padding-top: 8px; font-size: 8pt; color: rgb(148, 163, 184); display: flex; justify-content: space-between; }
 .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 8pt; }
-.badge-paid { background: rgb(220, 252, 231); color: rgb(21, 128, 61); } .badge-due { background: rgb(254, 226, 226); color: rgb(185, 28, 28); }
+.badge-paid { background: rgb(220, 252, 231); color: rgb(21, 128, 61); } .badge-due { background: rgb(254, 226, 226); color: rgb(185, 28, 28); } .badge-pending { background: rgb(254, 243, 199); color: rgb(180, 83, 9); } .badge-refunded { background: rgb(237, 233, 254); color: rgb(109, 40, 217); }
 </style></head><body>
-<div class="header"><div><div class="company-name">SMART LIBRARY SAAS PLATFORM</div><div class="muted">Cloud Library ERP & Management Solutions</div><div class="muted">GSTIN: 07AAACS9988D1Z2 · SAC: 998313 (IT SaaS Provisioning)</div></div><div class="text-right"><div style="font-size: 14px; font-weight: 800;">TAX INVOICE #${escapeHtml(invoice.id)}</div><div class="muted">Date: <strong>${escapeHtml(invoice.date)}</strong></div><div class="muted">Due Date: <strong>${escapeHtml(invoice.dueDate || 'Upon Receipt')}</strong></div><div style="margin-top: 4px;"><span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${escapeHtml(invoice.status)}</span></div></div></div>
-<div class="grid-2"><div class="box"><div class="box-title">Billed To (Customer)</div><div style="font-weight: 700; font-size: 10pt;">${escapeHtml(invoice.tenant)}</div>${invoice.legalName ? `<div>${escapeHtml(invoice.legalName)}</div>` : ''}<div class="muted">${escapeHtml(invoice.billingAddress || 'Central Premises')}</div><div class="muted">${escapeHtml(invoice.cityStatePin || 'India')}</div></div><div class="box"><div class="box-title">Tax & Payment Profile</div><div><strong>GSTIN:</strong> ${escapeHtml(invoice.gst || 'URP / Not Registered')}</div><div><strong>Contact:</strong> ${escapeHtml(invoice.contact || 'Account Admin')}</div><div class="muted"><strong>Email:</strong> ${escapeHtml(invoice.email || 'billing@customer.com')}</div><div class="muted"><strong>Payment Mode:</strong> ${escapeHtml(invoice.method || 'Online')} (${escapeHtml(invoice.gateway || 'Razorpay')})</div></div></div>
+<div class="header"><div><div class="company-name">SMART LIBRARY SAAS PLATFORM</div><div class="muted">Cloud Library ERP & Management Solutions</div><div class="muted">GSTIN: 07AAACS9988D1Z2 · SAC: 998313 (IT SaaS Provisioning)</div></div><div class="text-right"><div style="font-size: 14px; font-weight: 800;">TAX INVOICE #${escapeHtml(invoice.id)}</div><div class="muted">Date: <strong>${escapeHtml(invoice.date)}</strong></div><div class="muted">Due Date: <strong>${escapeHtml(invoice.dueDate || '—')}</strong></div><div style="margin-top: 4px;"><span class="badge ${badgeClass}">${escapeHtml(invoice.status)}</span></div></div></div>
+<div class="grid-2"><div class="box"><div class="box-title">Billed To (Customer)</div><div style="font-weight: 700; font-size: 10pt;">${escapeHtml(invoice.tenant)}</div>${invoice.legalName ? `<div>${escapeHtml(invoice.legalName)}</div>` : ''}<div class="muted">${escapeHtml(invoice.billingAddress || '—')}</div><div class="muted">${escapeHtml(invoice.cityStatePin || '—')}</div></div><div class="box"><div class="box-title">Tax & Payment Profile</div><div><strong>GSTIN:</strong> ${escapeHtml(invoice.gst || '—')}</div><div><strong>Contact:</strong> ${escapeHtml(invoice.contact || '—')}</div><div class="muted"><strong>Email:</strong> ${escapeHtml(invoice.email || '—')}</div><div class="muted"><strong>Payment Mode:</strong> ${escapeHtml(invoice.method || '—')} (${escapeHtml(invoice.gateway || '—')})</div></div></div>
 <table><thead><tr><th scope="col">Item & Description</th><th scope="col" class="text-center" style="width: 14%;">SAC Code</th><th scope="col" class="text-center" style="width: 10%;">Qty</th><th scope="col" class="text-right" style="width: 18%;">Rate</th><th scope="col" class="text-right" style="width: 20%;">Taxable Amount</th></tr></thead>
 <tbody>${(invoice.items || [{ description: invoice.planName || 'Platform SaaS Subscription', quantity: 1, rate: subtotal, amount: subtotal, sacCode: '998313' }]).map((item) => `<tr><td><strong>${escapeHtml(item.description)}</strong></td><td class="text-center">${escapeHtml(item.sacCode || '998313')}</td><td class="text-center">${item.quantity}</td><td class="text-right">₹${item.rate.toLocaleString('en-IN')}</td><td class="text-right"><strong>₹${item.amount.toLocaleString('en-IN')}</strong></td></tr>`).join('')}</tbody></table>
-<table class="totals-table"><tr><td>Subtotal:</td><td class="text-right">₹${subtotal.toLocaleString('en-IN')}</td></tr>${isIntraState ? `<tr><td>CGST (9%):</td><td class="text-right">₹${(invoice.cgst ?? Math.round(totalTax / 2)).toLocaleString('en-IN')}</td></tr><tr><td>SGST (9%):</td><td class="text-right">₹${(invoice.sgst ?? Math.round(totalTax / 2)).toLocaleString('en-IN')}</td></tr>` : `<tr><td>IGST (18%):</td><td class="text-right">₹${(invoice.igst ?? totalTax).toLocaleString('en-IN')}</td></tr>`}<tr class="grand-total"><td>Total Amount:</td><td class="text-right">₹${invoice.amount.toLocaleString('en-IN')}</td></tr></table>
+<table class="totals-table"><tr><td>Subtotal:</td><td class="text-right">₹${subtotal.toLocaleString('en-IN')}</td></tr>${isIntraState ? `<tr><td>CGST (9%):</td><td class="text-right">₹${cgstVal.toLocaleString('en-IN')}</td></tr><tr><td>SGST (9%):</td><td class="text-right">₹${sgstVal.toLocaleString('en-IN')}</td></tr>` : `<tr><td>IGST (18%):</td><td class="text-right">₹${(invoice.igst ?? totalTax).toLocaleString('en-IN')}</td></tr>`}<tr class="grand-total"><td>Total Amount:</td><td class="text-right">₹${invoice.amount.toLocaleString('en-IN')}</td></tr></table>
 <div class="footer"><span>Computer Generated Invoice · Valid without Physical Signature</span><span>Page 1 of 1</span></div>
 <script>window.onload = function() { window.print(); }</script></body></html>`.trim();
 }

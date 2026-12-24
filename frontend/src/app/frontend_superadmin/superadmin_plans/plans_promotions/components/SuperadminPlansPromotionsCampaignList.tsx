@@ -67,6 +67,8 @@ export default function SuperadminPlansPromotionsCampaignList({
           <div className="relative">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
+              id="plans-promotions-search"
+              name="search"
               type="search"
               maxLength={64}
               value={searchQuery}
@@ -101,7 +103,7 @@ export default function SuperadminPlansPromotionsCampaignList({
             <button
               type="button"
               onClick={onResetFilters}
-              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {tCopy('COPY.PROMO_FILTER_RESET')}
             </button>

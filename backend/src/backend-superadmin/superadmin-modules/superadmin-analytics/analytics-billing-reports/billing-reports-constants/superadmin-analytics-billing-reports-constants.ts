@@ -78,12 +78,15 @@ export const SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS = {
   MAX_PLAN_OPTIONS: 100,
   MAX_SEARCH_LENGTH: 100,
   MAX_FILTER_TEXT_LENGTH: 100,
-  MAX_BRANCH_TEXT_LENGTH: 64,
+  MAX_BRANCH_TEXT_LENGTH: 120,
   MAX_IDEMPOTENCY_KEY_LENGTH: 128,
 } as const;
 
+export const BILLING_INVOICE_DATE_SQL_EXPR =
+  "(CASE WHEN NULLIF(BTRIM(i.invoice_date), '') ~ '^\\d{4}-\\d{2}-\\d{2}' THEN (SUBSTRING(BTRIM(i.invoice_date) FROM 1 FOR 10) || 'T00:00:00Z')::timestamptz ELSE i.updated_at END)";
+
 export const SUPERADMIN_ANALYTICS_BILLING_REPORTS_SORT_COLUMN_MAP: Readonly<Record<string, string>> = {
-  invoiceDate: 'i.updated_at',
+  invoiceDate: BILLING_INVOICE_DATE_SQL_EXPR,
   createdAt: 'i.updated_at',
   amountMinor: 'ROUND(COALESCE(i.amount, 0) * 100)::bigint',
   paymentStatus: "UPPER(COALESCE(i.status, 'PENDING'))",

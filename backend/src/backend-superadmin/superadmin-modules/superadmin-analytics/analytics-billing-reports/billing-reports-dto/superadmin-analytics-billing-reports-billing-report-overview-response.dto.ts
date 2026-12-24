@@ -51,6 +51,21 @@ export class SuperadminAnalyticsBillingReportsBillingReportOverviewResponseDto {
   @ApiProperty({ example: 25 })
   declare totalCount: number;
 
+  @ApiProperty({ example: 1, required: false })
+  declare page?: number;
+
+  @ApiProperty({ example: 10, required: false })
+  declare limit?: number;
+
+  @ApiProperty({ example: 3, required: false })
+  declare totalPages?: number;
+
+  @ApiProperty({ example: true, required: false })
+  declare hasNextPage?: boolean;
+
+  @ApiProperty({ example: false, required: false })
+  declare hasPrevPage?: boolean;
+
   @ApiProperty({ type: BillingReportFilterOptionsResponseDto })
   declare filterOptions: BillingReportFilterOptionsResponseDto;
 }

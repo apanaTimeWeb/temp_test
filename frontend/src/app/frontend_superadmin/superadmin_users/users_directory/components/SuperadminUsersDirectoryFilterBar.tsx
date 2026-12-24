@@ -47,7 +47,7 @@ export default function SuperadminUsersDirectoryFilterBar({
   totalCount,
 }: SuperadminUsersDirectoryFilterBarProps) {
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-2xl bg-card border border-border shadow-card backdrop-blur-sm">
+    <div className="flex flex-col gap-3 p-4 rounded-2xl bg-card border border-border shadow-sm backdrop-blur-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
@@ -141,7 +141,7 @@ export default function SuperadminUsersDirectoryFilterBar({
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-danger-border bg-danger-bg px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Reset all active search and filters"
             >
               <RotateCcw size={12} />

@@ -79,18 +79,20 @@ export class SuperadminSecurityThreatsService {
     rawQuery: Record<string, unknown> = {},
   ): Promise<SecurityThreatsListResult> {
     this.assertAuthorized(actor, PERMISSIONS.VIEW);
+    const { page, limit, severity, status, search, ...extra } = rawQuery;
     const parsed = ListSecurityThreatsQuerySchema.safeParse({
-      page: rawQuery.page ?? PAGINATION.DEFAULT_PAGE,
-      limit: rawQuery.limit ?? PAGINATION.DEFAULT_LIMIT,
+      ...extra,
+      page: page ?? PAGINATION.DEFAULT_PAGE,
+      limit: limit ?? PAGINATION.DEFAULT_LIMIT,
       severity:
-        typeof rawQuery.severity === 'string' && rawQuery.severity.trim().length > 0
-          ? rawQuery.severity.trim().toUpperCase()
+        typeof severity === 'string' && severity.trim().length > 0
+          ? severity.trim().toUpperCase()
           : 'ALL',
       status:
-        typeof rawQuery.status === 'string' && rawQuery.status.trim().length > 0
-          ? rawQuery.status.trim().toUpperCase()
+        typeof status === 'string' && status.trim().length > 0
+          ? status.trim().toUpperCase()
           : 'ALL',
-      search: typeof rawQuery.search === 'string' ? rawQuery.search : '',
+      search: typeof search === 'string' ? search : '',
     });
     if (!parsed.success) {
       throw new SuperadminSecurityThreatsValidationException(

@@ -51,10 +51,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'rose',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-danger-bg border border-danger-border text-danger-text',
+      iconBoxBg: 'bg-danger-bg border border-danger text-danger-text',
       barColor: 'bg-danger',
       badge: 'Critical Threshold',
-      badgeClass: 'bg-danger-bg text-danger-text border-danger-border',
+      badgeClass: 'bg-danger-bg text-danger-text border-danger',
     },
     {
       id: 'active-sessions',
@@ -64,10 +64,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'emerald',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-success-bg border border-success-border text-success-text',
+      iconBoxBg: 'bg-success-bg border border-success text-success-text',
       barColor: 'bg-success',
       badge: 'Live Monitored',
-      badgeClass: 'bg-success-bg text-success-text border-success-border',
+      badgeClass: 'bg-success-bg text-success-text border-success',
     },
     {
       id: 'compliance-score',
@@ -101,7 +101,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -110,7 +110,7 @@ export default function SuperadminSecurityOverviewPageClient() {
       )}
 
       {/* Hero Header */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
@@ -120,7 +120,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {t('COPY.SECURITY_CENTER')}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 Security Engine Active
               </span>
@@ -135,7 +135,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               type="button"
               onClick={refetch}
               disabled={isRefreshing}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -144,7 +144,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               type="button"
               onClick={handleRunThreatScan}
               disabled={isScanning}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               data-testid="superadmin-security-overview-scan-threats"
             >
               <Radar size={14} className={isScanning ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />

@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { X, Settings, ShieldCheck, Info } from 'lucide-react';
 import type { RetentionRuleRecord } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 import { RetentionRuleFormSchema, type RetentionRuleFormData } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/schemas/superadmin_data_archive_retention.schemas';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface RuleModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ interface RuleModalProps {
 
 export function SuperadminDataArchiveRetentionRuleModal({ isOpen, mode, rule, onClose, onSave, isSaving }: RuleModalProps) {
   const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
+  useModalScrollLock(isOpen);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<RetentionRuleFormData>({
     resolver: zodResolver(RetentionRuleFormSchema),

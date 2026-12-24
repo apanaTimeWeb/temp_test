@@ -22,13 +22,13 @@ type ControllerRequest = { user?: Record<string, unknown>; headers?: Record<stri
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
-@UseInterceptors(SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - users-directory')
 @Controller([SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX}`])
 export class SuperadminUsersDirectorySecurityController {
   constructor(private readonly service: SuperadminUsersDirectorySecurityService) {}
 
+  @UseInterceptors(SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'GET users-directory (:id/security)' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: HttpStatus.OK, description: 'Live user security state, sessions, and login history.' })
@@ -37,7 +37,7 @@ export class SuperadminUsersDirectorySecurityController {
     return this.service.getSecurityDetail(resolveVerifiedSuperadminActor(req), id);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (:id/lock)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Account locked or unlocked.' })
   @Post(':id/lock')
@@ -45,7 +45,7 @@ export class SuperadminUsersDirectorySecurityController {
     return this.service.lockAccount(resolveVerifiedSuperadminActor(req), id, body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (:id/reset-password)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Account marked for mandatory password reset on next login.' })
   @Post(':id/reset-password')
@@ -53,7 +53,7 @@ export class SuperadminUsersDirectorySecurityController {
     return this.service.markPasswordReset(resolveVerifiedSuperadminActor(req), id);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (:id/reset-mfa)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'User MFA enrollment reset.' })
   @Post(':id/reset-mfa')
@@ -61,7 +61,7 @@ export class SuperadminUsersDirectorySecurityController {
     return this.service.resetMfa(resolveVerifiedSuperadminActor(req), id);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (:id/sessions/revoke)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Single session revoked.' })
   @Post(':id/sessions/revoke')
@@ -69,7 +69,7 @@ export class SuperadminUsersDirectorySecurityController {
     return this.service.revokeSession(resolveVerifiedSuperadminActor(req), id, body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (:id/sessions/revoke-all)' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'All active sessions revoked.' })
   @Post(':id/sessions/revoke-all')

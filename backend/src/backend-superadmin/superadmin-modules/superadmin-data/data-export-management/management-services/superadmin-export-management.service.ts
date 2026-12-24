@@ -28,6 +28,7 @@ import {
   type ExportTenantLookupItem,
   SuperadminExportManagementStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store.repository.js';
+import { sanitizeExportError } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store-helpers.js';
 
 export { ExportJobFilterSchema, ExportJobRequestSchema, ExportResponseFormatSchema, type SuperadminActorContext };
 
@@ -159,7 +160,7 @@ export class SuperadminExportManagementService {
       const ready = await repo.markReadyAsync(jobId, actor.actorId, artifact);
       return ready ?? processing;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Export artifact generation failed.';
+      const message = sanitizeExportError(err);
       await repo.markFailedAsync?.(jobId, actor.actorId, message);
       throw new SuperadminExportManagementInternalException('EXPORT.MANAGEMENT.GENERATION_FAILED', message);
     }

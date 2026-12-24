@@ -39,6 +39,7 @@ export async function updateSuperadminBranchApi(
     pinCode?: string | null;
     phone?: string | null;
     email?: string | null;
+    expectedRevision?: number;
   },
   idempotencyKey = createIdempotencyKey(),
 ): Promise<ApiResponse<SuperadminBranchRecord>> {
@@ -55,7 +56,7 @@ export async function updateSuperadminBranchStatusApi(
   status: SuperadminBranchRecord['status'],
   reason?: string,
   idempotencyKey = createIdempotencyKey(),
-  extra?: { outstandingBooks?: number; memberDuesMinor?: number; forceOverride?: boolean },
+  extra?: { outstandingBooks?: number; memberDuesMinor?: number; forceOverride?: boolean; expectedRevision?: number },
 ): Promise<ApiResponse<{ branchId: string; status: string; reason?: string }>> {
   const closureNotes = reason && reason.trim().length >= 5 ? reason.trim() : `Status changed to ${status}`;
   if (status === 'closed') {
@@ -74,7 +75,13 @@ export async function updateSuperadminBranchStatusApi(
   }
   return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.updateStatus(branchId), {
     method: 'PATCH',
-    body: JSON.stringify({ status, reason: closureNotes }),
+    body: JSON.stringify({
+      status,
+      reason: closureNotes,
+      ...(typeof extra?.expectedRevision === 'number' && Number.isInteger(extra.expectedRevision)
+        ? { expectedRevision: extra.expectedRevision }
+        : {}),
+    }),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });

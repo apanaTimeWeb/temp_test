@@ -28,7 +28,7 @@ export const SuperadminSubscriptionsOverviewFilterSchema = z.object({
     .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_LIMIT)
     .default(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_LIMIT),
   format: z.enum(['json', 'rag']).optional(),
-});
+}).strict();
 
 export type SuperadminSubscriptionsOverviewFilterInput = z.infer<
   typeof SuperadminSubscriptionsOverviewFilterSchema

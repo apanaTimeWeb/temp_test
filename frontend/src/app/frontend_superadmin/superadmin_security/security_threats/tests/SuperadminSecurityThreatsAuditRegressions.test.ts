@@ -82,4 +82,27 @@ describe('superadmin_security/security_threats audit regressions', () => {
       expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
     }
   });
+
+  it('replaces undefined border/shadow tokens, adds id/name and min-h-11, and delays CSV revokeObjectURL', () => {
+    const files = [
+      'components/SuperadminSecurityThreatsPageClient.tsx',
+      'components/SuperadminSecurityThreatsOperationsPanels.tsx',
+      'components/SuperadminSecurityThreatsReportForm.tsx',
+      'components/SuperadminSecurityThreatsPagination.tsx',
+      'components/SuperadminSecurityThreatsErrorFallback.tsx',
+      'components/SuperadminSecurityThreatsSectionBoundary.tsx',
+    ];
+    for (const rel of files) {
+      const content = read(rel);
+      expect(content).not.toMatch(/\bborder-(?:danger|success|warning|info|primary)-border\b/);
+      expect(content).not.toContain('shadow-card');
+      expect(content).toContain('min-h-11');
+    }
+    expect(read('components/SuperadminSecurityThreatsOperationsPanels.tsx')).toContain('id="security-threats-search"');
+    expect(read('components/SuperadminSecurityThreatsOperationsPanels.tsx')).toContain('id="security-threats-severity-filter"');
+    expect(read('components/SuperadminSecurityThreatsOperationsPanels.tsx')).toContain('id="security-threats-status-filter"');
+    expect(read('components/SuperadminSecurityThreatsReportForm.tsx')).toContain('id="security-threat-source-ip"');
+    expect(read('components/SuperadminSecurityThreatsPagination.tsx')).toContain('id="security-threats-page-size"');
+    expect(read('utils/SuperadminSecurityThreatsCsv.ts')).toContain('1000');
+  });
 });

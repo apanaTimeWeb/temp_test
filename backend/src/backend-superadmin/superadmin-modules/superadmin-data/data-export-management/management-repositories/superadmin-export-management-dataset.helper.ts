@@ -23,13 +23,13 @@ const ENTITY_QUERIES: Record<string, QueryBuilder> = {
   EXPENSES: (lib, br) =>
     `SELECT id::text, library_id::text, branch_id::text, expense_date, category_name, description, amount_minor, currency, mode, vendor_name, voucher_no, status FROM public.admin_expenses WHERE deleted_at IS NULL${lib ? ` AND library_id = $${lib}::uuid` : ''}${br ? ` AND branch_id = $${br}::uuid` : ''} ORDER BY created_at DESC LIMIT 5000`,
   SUBSCRIPTIONS: (lib) =>
-    `SELECT id::text, library_id::text, plan_name, status, billing_cycle, amount_minor, currency, current_period_end, created_at FROM public.superadmin_saas_subscriptions WHERE deleted_at IS NULL${lib ? ` AND library_id = $${lib}::uuid` : ''} ORDER BY created_at DESC LIMIT 5000`,
+    `SELECT id::text, library_id::text, plan_id::text, status, billing_cycle, recurring_amount_minor, currency, starts_at, expires_at, renewal_date, created_at FROM public.superadmin_saas_subscriptions WHERE deleted_at IS NULL${lib ? ` AND library_id = $${lib}::uuid` : ''} ORDER BY created_at DESC LIMIT 5000`,
   INVOICES: (lib) =>
-    `SELECT id::text, invoice_number, library_name, plan_name, billing_cycle, amount, tax_amount, total_amount, status, due_date, created_at FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL${lib ? ` AND library_id::text = $${lib}::text` : ''} ORDER BY created_at DESC LIMIT 5000`,
+    `SELECT id::text, invoice_number, library_id::text, tenant, plan_name, billing_cycle, invoice_date, due_date, amount, subtotal, discount, cgst, sgst, igst, tax_type, paid_amount, balance_due, status, updated_at FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL${lib ? ` AND library_id::text = $${lib}::text` : ''} ORDER BY updated_at DESC LIMIT 5000`,
   AUDIT_LOGS: (lib) =>
     `SELECT id::text, actor_role, operation, outcome, resource_type, resource_id, library_id::text, reason, occurred_at FROM public.audit_logs WHERE 1=1${lib ? ` AND library_id = $${lib}::uuid` : ''} ORDER BY occurred_at DESC LIMIT 5000`,
   SUPPORT_TICKETS: (lib) =>
-    `SELECT id::text, ticket_number, library_name, subject, category, priority, status, created_at FROM public.superadmin_support_tickets_records WHERE deleted_at IS NULL${lib ? ` AND library_id::text = $${lib}::text` : ''} ORDER BY created_at DESC LIMIT 5000`,
+    `SELECT id::text, library_id::text, tenant_name, subject, category, priority, status, created_at FROM public.superadmin_support_tickets_records WHERE deleted_at IS NULL${lib ? ` AND library_id::text = $${lib}::text` : ''} ORDER BY created_at DESC LIMIT 5000`,
 };
 
 const BRANCH_SCOPED_ENTITIES = new Set(['BRANCHES', 'MEMBERS', 'SEATS', 'LOCKERS', 'PAYMENTS', 'SHIFTS', 'EXPENSES']);

@@ -40,9 +40,18 @@ export function mapSecurityThreatsToRagMarkdown(result: SecurityThreatsListResul
     ),
   ];
 
+  const maskedItems = result.items.map((item) => ({
+    ...item,
+    sourceIp: maskIp(sanitizeCell(item.sourceIp)),
+    targetEmail: item.targetEmail ? '[redacted]' : null,
+  }));
+
   return {
     format: 'rag',
     markdown: lines.join('\n'),
-    data: result,
+    data: {
+      ...result,
+      items: maskedItems,
+    },
   };
 }

@@ -8,6 +8,7 @@ import type { DataSource } from 'typeorm';
 
 import { SuperadminWebhooksEndpointsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-exceptions/superadmin-webhooks-endpoints-exceptions.js';
 import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-types/superadmin-webhooks-endpoints-record.types.js';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -108,11 +109,10 @@ export class SuperadminWebhooksEndpointsReadRepository {
     const ds = this.assertDataSource();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
-        const result = (await exec(
+        const updatedRows = extractReturningRows<{ id: string }>(await exec(
           `UPDATE public.superadmin_webhooks_endpoints_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
           [id],
-        )) as unknown[];
-        const updatedRows = Array.isArray(result[0]) ? (result[0] as Array<{ id: string }>) : (result as Array<{ id: string }>);
+        ));
         const deleted = updatedRows.length > 0;
         if (deleted) {
           await appendIntegrationsAuditAndOutbox(exec, {
@@ -142,7 +142,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
     const ds = this.assertDataSource();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
-        const rows = (await exec(
+        const rows = extractReturningRows<WebhookEndpointRow>(await exec(
           `INSERT INTO public.superadmin_webhooks_endpoints_records (
              id, library_id, url, description, secret_masked, events, enabled,
              last_delivered_at, success_rate, created_at, updated_at, deleted_at
@@ -172,7 +172,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
             record.successRate ?? null,
             record.createdAt,
           ],
-        )) as WebhookEndpointRow[];
+        ));
         if (!rows[0]) {
           throw new ConflictException({
             errorCode: 'WEBHOOKS.ENDPOINTS.CONFLICT_DELETED',

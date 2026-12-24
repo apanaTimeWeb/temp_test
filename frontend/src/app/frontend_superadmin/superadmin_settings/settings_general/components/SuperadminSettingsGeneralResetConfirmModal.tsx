@@ -50,11 +50,11 @@ export function SuperadminSettingsGeneralResetConfirmModal({
     >
       <div
         ref={modalRef}
-        className="rounded-2xl border border-danger-border bg-overlay max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
+        className="rounded-2xl border border-danger bg-overlay max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
       >
         <div className="flex items-start justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-danger-bg border border-danger-border text-danger-text">
+            <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger-text">
               <AlertTriangle size={24} aria-hidden="true" />
             </div>
             <div>
@@ -69,7 +69,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer"
             aria-label="Close dialog"
             disabled={isPending}
           >
@@ -88,6 +88,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
           <input
             ref={confirmInputRef}
             id="reset-confirm-phrase"
+            name="resetConfirmPhrase"
             type="text"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
@@ -104,7 +105,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer"
+            className="min-h-11 px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer"
           >
             Cancel
           </button>
@@ -115,7 +116,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
               onConfirm();
             }}
             disabled={isPending || !isConfirmed}
-            className="px-4 py-2 rounded-xl border border-danger-border bg-danger hover:bg-danger text-xs font-bold text-on-danger shadow-card inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-11 px-4 py-2 rounded-xl border border-danger bg-danger hover:bg-danger text-xs font-bold text-on-danger shadow-sm inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="settings-reset-modal-confirm-btn"
           >
             <RotateCcw size={14} className={isPending ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />

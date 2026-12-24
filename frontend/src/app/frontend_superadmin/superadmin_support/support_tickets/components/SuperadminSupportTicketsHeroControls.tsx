@@ -51,10 +51,10 @@ export default function SuperadminSupportTicketsHeroControls({
 }: SuperadminSupportTicketsHeroControlsProps) {
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5 min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-danger-border bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
+            <div className="inline-flex items-center gap-2 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
               <Ticket size={14} className="text-danger-text" aria-hidden="true" />
               <span>{t('COPY.HELPDESK_BADGE')}</span>
             </div>
@@ -77,7 +77,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={onOpenCreate}
-              className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary shadow-sm hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0"
             >
               <Ticket size={16} strokeWidth={2.2} className="shrink-0" aria-hidden="true" />
               <span>{t('COPY.CREATE_SUPPORT_TICKET')}</span>
@@ -86,7 +86,7 @@ export default function SuperadminSupportTicketsHeroControls({
               type="button"
               onClick={exportSampleTicketsExcel}
               disabled={isExporting}
-              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97] disabled:opacity-60"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97] disabled:opacity-60"
               title={t('COPY.EXPORT_EXCEL')}
             >
               <FileSpreadsheet size={16} className="text-success-text" aria-hidden="true" />
@@ -96,7 +96,7 @@ export default function SuperadminSupportTicketsHeroControls({
               type="button"
               onClick={printTicketsRoster}
               disabled={isExporting}
-              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97] disabled:opacity-60"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-primary bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 motion-safe:active:scale-[0.97] disabled:opacity-60"
               title={t('COPY.PRINT_ROSTER')}
             >
               <Printer size={16} className="text-primary-text" aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={resetAllFilters}
-              className="min-h-11 inline-flex items-center gap-1.5 text-xs text-danger-text hover:opacity-80 px-3 py-2 rounded-lg border border-danger-border bg-danger-bg cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1.5 text-xs text-danger-text hover:opacity-80 px-3 py-2 rounded-lg border border-danger bg-danger-bg cursor-pointer"
             >
               <RotateCcw size={13} aria-hidden="true" />
               <span>{t('COPY.RESET')}</span>

@@ -67,7 +67,7 @@ export function exportSystemHealthCSV(serviceNodes: SystemHealthServiceExportNod
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast.success('CSV service health matrix exported', { id: 'superadmin:system_health:export-csv' });
 }
 

@@ -22,6 +22,7 @@ export interface BranchStatusWritePort {
     branchId: string,
     status: BranchOperatingStatus,
     reason?: string,
+    expectedRevision?: number,
   ): Promise<BranchOverviewDomainRecord>;
 }
 
@@ -61,6 +62,7 @@ export class SuperadminBranchesOverviewBranchStatusService {
       branchId,
       parsed.data.status,
       parsed.data.reason,
+      parsed.data.expectedRevision,
     );
     return mapBranchCommandResponse(updated, context.requestId, 'Branch status updated', HttpStatus.OK);
   }

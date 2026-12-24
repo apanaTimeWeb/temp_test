@@ -65,7 +65,7 @@ export class SuperadminSecurityMfaReadRepository {
              enforced_for_library_admin = EXCLUDED.enforced_for_library_admin,
              step_up_auth = EXCLUDED.step_up_auth, allowed_methods = EXCLUDED.allowed_methods,
              grace_logins = EXCLUDED.grace_logins, updated_at = NOW(), deleted_at = NULL`,
-          [DEFAULT_POLICY_KEY, Boolean(policy.enabled), Boolean(policy.enforcedForSuperadmin), Boolean(policy.enforcedForLibraryAdmin), Boolean(policy.stepUpAuth), JSON.stringify(policy.allowedMethods ?? []), Number(policy.graceLogins ?? 3)],
+          [DEFAULT_POLICY_KEY, Boolean(policy.enabled), Boolean(policy.enforcedForSuperadmin), Boolean(policy.enforcedForLibraryAdmin), Boolean(policy.stepUpAuth), JSON.stringify(policy.allowedMethods ?? []), Number(policy.graceLogins ?? SUPERADMIN_SECURITY_MFA_CONSTANTS.DEFAULT_VALUES.graceLogins)],
         );
         if (auditMeta) {
           await appendMfaAuditAndOutbox(tx, 'MFA_POLICY_UPDATED', 'MFA_POLICY', DEFAULT_POLICY_KEY, auditMeta, {

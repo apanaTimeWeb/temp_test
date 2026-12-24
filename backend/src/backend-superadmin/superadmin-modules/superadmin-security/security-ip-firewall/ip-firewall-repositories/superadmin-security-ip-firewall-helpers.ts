@@ -76,8 +76,13 @@ export function normalizeAuditMeta(meta: IpFirewallAuditMeta): {
 
 export function mapIpFirewallPgError(err: unknown, fallbackCode: string, fallbackMessage: string): HttpException {
   if (err instanceof HttpException) return err;
+  const rawObj = err && typeof err === 'object' ? (err as { code?: unknown; driverError?: { code?: unknown } }) : null;
   const pgCode =
-    err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+    rawObj?.code !== undefined
+      ? String(rawObj.code)
+      : rawObj?.driverError?.code !== undefined
+        ? String(rawObj.driverError.code)
+        : '';
   if (pgCode === '23505') {
     return new HttpException(
       {

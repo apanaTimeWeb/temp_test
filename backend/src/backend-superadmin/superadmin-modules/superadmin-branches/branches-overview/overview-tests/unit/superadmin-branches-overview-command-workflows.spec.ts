@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { INTERCEPTORS_METADATA } from '@nestjs/common/constants.js';
+import { ForbiddenException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
@@ -27,7 +28,7 @@ test('listBranches joins libraries, escapes LIKE wildcards, honors allowlisted s
     isInitialized: true,
     query: async (sql: string, params?: unknown[]) => {
       captured.push({ sql, params });
-      if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+      if (sql.trimStart().startsWith('SELECT COUNT(*)')) return [{ total: 1 }];
       if (sql.includes('FROM public.audit_logs')) {
         return [{ id: 'aud-1', actor_role: 'SUPERADMIN', action: 'EDIT', target_id: '00000000-0000-4000-8000-000000000010', new_value: { branchCode: 'BR-01', branchName: 'North', details: 'Capacity increased' }, created_at: '2026-12-15T10:00:00.000Z' }];
       }
@@ -101,7 +102,7 @@ test('runtime repository maps 23505 to 409, blocks already-closed re-close, and 
   const alreadyClosedDs = {
     isInitialized: true,
     transaction: async <T>(fn: (m: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>) =>
-      fn({ query: async (sql: string) => (sql.includes('SELECT status') ? [{ status: 'closed' }] : []) }),
+      fn({ query: async (sql: string) => (sql.includes('FOR UPDATE') ? [{ library_id: '00000000-0000-4000-8000-000000000001', status: 'closed' }] : []) }),
   } as unknown as DataSource;
   const closedRepo = new SuperadminBranchesOverviewRuntimeRepository(alreadyClosedDs);
   await assert.rejects(
@@ -212,4 +213,56 @@ test('BranchUpdateRequestSchema normalizes cleared optional contact/address fiel
   assert.deepEqual(updateQ.params?.slice(13, 17), [false, false, true, true]);
   assert.equal(updateQ.params?.[10], null);
   assert.equal(updateQ.params?.[11], null);
+});
+
+test('updateBranchStatus blocks already-closed re-close and stale expectedRevision with 409', async () => {
+  const closedDs = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>) =>
+      fn({ query: async () => [{ library_id: '00000000-0000-4000-8000-000000000001', status: 'closed', revision: 3 }] }),
+  } as unknown as DataSource;
+  const repo = new SuperadminBranchesOverviewRuntimeRepository(closedDs);
+  await assert.rejects(
+    () => repo.updateBranchStatus('a1', '00000000-0000-4000-8000-000000000010', 'closed', 'Duplicate close'),
+    (err: unknown) => err instanceof SuperadminBranchesOverviewException && err.getStatus() === 409 && err.errorCode === 'BRANCHES.BRANCH.ALREADY_CLOSED',
+  );
+  await assert.rejects(
+    () => repo.updateBranchStatus('a1', '00000000-0000-4000-8000-000000000010', 'active', 'Stale restore', 1),
+    (err: unknown) => err instanceof SuperadminBranchesOverviewException && err.getStatus() === 409 && err.errorCode === 'BRANCHES.BRANCH.REVISION_MISMATCH',
+  );
+  await assert.rejects(
+    () => repo.updateBranch('a1', '00000000-0000-4000-8000-000000000010', { name: 'Stale edit', expectedRevision: 1 }),
+    (err: unknown) => err instanceof SuperadminBranchesOverviewException && err.getStatus() === 409 && err.errorCode === 'BRANCHES.BRANCH.REVISION_MISMATCH',
+  );
+});
+
+test('createBranch preserves HttpException status and errorCode from CoreQuotaPolicyService instead of masking as 500', async () => {
+  const ds = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: () => Promise<unknown[]> }) => Promise<T>) =>
+      fn({ query: async () => [] }),
+  } as unknown as DataSource;
+  const quotaPolicy = {
+    assertCanCreate: async () => {
+      throw new ForbiddenException({ errorCode: 'QUOTA.LIMIT.EXCEEDED', message: 'Branch quota exceeded.' });
+    },
+  };
+  const repo = new SuperadminBranchesOverviewRuntimeRepository(ds, quotaPolicy as never);
+  await assert.rejects(
+    () =>
+      repo.createBranch('a1', 'k1', {
+        name: 'Third Branch',
+        libraryId: '00000000-0000-4000-8000-000000000001',
+        city: 'Patna',
+        address: 'Boring Road Patna',
+        openingDate: '2026-12-01',
+        workingHours: '06:00 AM - 10:00 PM',
+        status: 'active',
+        allowedModules: ['seats'],
+      }),
+    (err: unknown) =>
+      err instanceof SuperadminBranchesOverviewException &&
+      err.getStatus() === 403 &&
+      err.errorCode === 'QUOTA.LIMIT.EXCEEDED',
+  );
 });

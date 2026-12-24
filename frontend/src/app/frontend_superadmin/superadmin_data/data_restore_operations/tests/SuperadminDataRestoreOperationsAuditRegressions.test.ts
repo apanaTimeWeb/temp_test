@@ -90,4 +90,32 @@ describe('superadmin_data/data_restore_operations audit regressions', () => {
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
   });
+
+  it('enforces Unit 15 audit fixes: border-danger, error tagging, surfaced errors, scroll lock, a11y ids, and 44px targets', () => {
+    const boundary = read('components/SuperadminDataRestoreOperationsSectionBoundary.tsx');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).toContain('min-h-11');
+
+    const api = read('api/superadmin_data_restore_operations.api.ts');
+    expect(api).toContain('RestoreOperationsRequestError');
+    const hook = read('hooks/useSuperadminDataRestoreOperations.ts');
+    expect(hook).toContain('formatRestoreErrorTag');
+
+    const main = read('components/SuperadminDataRestoreOperationsMain.tsx');
+    expect(main).toContain('overviewError');
+    expect(main).toContain('drillsError');
+    expect(main).toContain('min-h-11');
+
+    const modal = read('components/SuperadminDataRestoreOperationsRestoreModal.tsx');
+    expect(modal).toContain('useModalScrollLock(isOpen)');
+
+    const table = read('components/SuperadminDataRestoreOperationsSnapshotsTable.tsx');
+    expect(table).toContain('id="restore-snapshots-search"');
+    expect(table).toContain('min-h-11 min-w-11');
+
+    const pagination = read('components/SuperadminDataRestoreOperationsPagination.tsx');
+    expect(pagination).toContain('useId()');
+    expect(pagination).toContain('htmlFor={rowsSelectId}');
+  });
 });

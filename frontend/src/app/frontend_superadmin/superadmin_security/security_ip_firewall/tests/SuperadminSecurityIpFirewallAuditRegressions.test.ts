@@ -72,4 +72,23 @@ describe('security_ip_firewall audit regressions', () => {
     expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
     expect(notFound).toContain('min-h-11');
   });
+
+  it('replaces undefined border-*-border tokens and enforces id/name, aria-pressed, and >=44px touch targets', () => {
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminSecurityIpFirewallPageClient.tsx'), 'utf8');
+    const panels = readFileSync(resolve(ROOT, 'components/SuperadminSecurityIpFirewallOperationsPanels.tsx'), 'utf8');
+    const pagination = readFileSync(resolve(ROOT, 'components/SuperadminSecurityIpFirewallPagination.tsx'), 'utf8');
+    const boundary = readFileSync(resolve(ROOT, 'components/SuperadminSecurityIpFirewallSectionBoundary.tsx'), 'utf8');
+    const fallback = readFileSync(resolve(ROOT, 'components/SuperadminSecurityIpFirewallErrorFallback.tsx'), 'utf8');
+
+    for (const src of [pageClient, panels, boundary]) {
+      expect(src).not.toMatch(/border-(?:danger|success|warning)-border/);
+    }
+    expect(panels).toContain('id="security-ip-firewall-cidr"');
+    expect(panels).toContain('id="security-ip-firewall-search"');
+    expect(panels).toContain('aria-pressed={actionFilter === filterKey}');
+    expect(pagination).toContain('id="security-ip-firewall-page-size"');
+    for (const src of [pageClient, panels, pagination, boundary, fallback]) {
+      expect(src).toContain('min-h-11');
+    }
+  });
 });

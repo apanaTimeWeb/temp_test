@@ -57,7 +57,7 @@ test('profile query & update services enforce DTO validation, auth, and RAG proj
   );
   await assert.rejects(
     updateService.execute(actor, '11111111-1111-4111-8111-111111111111', { fullName: 'A', email: 'bad', phone: 'x' }),
-    /validation/i,
+    /validation.*fullName|email/i,
   );
   const updatedNoPhone = await updateService.execute(actor, '11111111-1111-4111-8111-111111111111', {
     fullName: 'Superadmin Lead',
@@ -92,6 +92,14 @@ test('profile query & update services enforce DTO validation, auth, and RAG proj
       newPassword: 'SamePassword!1',
     }),
     /differ/i,
+  );
+  await assert.rejects(
+    updateService.executePasswordChange(actor, '22222222-2222-4222-8222-222222222222', {
+      currentPassword: 'OldPassword!1',
+      newPassword: 'NewPassword!2',
+      role: 'SUPERADMIN',
+    }),
+    /validation.*unrecognized/i,
   );
   const pwRes = await updateService.executePasswordChange(actor, '22222222-2222-4222-8222-222222222222', {
     currentPassword: 'OldPassword!1',
@@ -255,6 +263,14 @@ test('avatar helper saves PNG to platform/avatars/, rejects spoofed/0-byte/overs
     assert.equal(removed.hasAvatar, false);
     assert.equal(storedKey, null);
     await assert.rejects(() => readOwnAvatar(fakeDs, actorId), NotFoundException);
+
+    const badReadDs = {
+      isInitialized: true,
+      query: async () => {
+        throw { code: '22P02' };
+      },
+    } as unknown as DataSource;
+    await assert.rejects(() => readOwnAvatar(badReadDs, 'not-a-uuid'), BadRequestException);
   } finally {
     if (prevRoot === undefined) delete process.env.UPLOAD_ROOT;
     else process.env.UPLOAD_ROOT = prevRoot;

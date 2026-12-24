@@ -13,7 +13,7 @@ portability_score: "SOURCE_AUDITED_HOST_DEPS_NOTED"
 
 ## 1. Scope and Non-Scope
 - **In-Scope**: 3 HTTP routes under `/api/v1/superadmin/analytics/platform-reports` (`GET /`, `POST /`, `POST /export`) serving platform library lifecycle KPIs, growth timeline, status distribution, paginated directory rows, filter dropdowns, PII-free RAG markdown (`?format=rag`), and audited exports.
-- **In-Scope**: Read-only joins across `public.libraries`, `public.branches`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, and `public.superadmin_billing_invoices`, plus atomic `audit_logs` + `outbox_events` export writes.
+- **In-Scope**: Read-only joins across `public.libraries`, `public.branches`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, and `public.superadmin_billing_invoices_records`, plus atomic `audit_logs` + `outbox_events` export writes.
 - **Non-Scope / Delegated**: Auth/RBAC guards, idempotency table storage, response envelope, and DDL ownership belong to host/owning modules.
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -55,7 +55,7 @@ Total non-test `.ts` source files (excluding `contracts/core-contracts.stub.ts`)
 | `SuperadminAnalyticsPlatformReportsCommandController.exportReport` | POST | `/api/v1/superadmin/analytics/platform-reports/export` | Audited export snapshot (`CSV`/`JSON`) | `CREATED`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `CONFLICT`, `INTERNAL_SERVER_ERROR` | `SuperadminJwtAuthGuard`, `SuperadminRolesGuard` |
 
 ## 4. Frozen API Contract
-- Overview response mirrors frontend `platformReportsOverviewSchema` plus legacy `activeLibraries`, `netRetentionPercent`, `churnRatePercent`, `generatedAt`.
+- Overview response mirrors frontend `platformReportsOverviewSchema` plus legacy `activeLibraries`, `netRetentionPercent`, `churnRatePercent`, `generatedAt`, and additive pagination metadata (`page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`).
 - Export response mirrors `platformReportExportResponseSchema` (`exportedAt`, `format`, `message`, `report`).
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
@@ -75,7 +75,7 @@ Verified read-only against `frontend/src/app/frontend_superadmin/superadmin_anal
 
 ## 8. Data and State Architecture
 - Owned tables: None.
-- Read-only tables (`MASTER_DB`): `libraries`, `branches`, `superadmin_saas_subscriptions`, `superadmin_saas_plans`, `superadmin_billing_invoices`, `users` (all soft-delete `deleted_at IS NULL`).
+- Read-only tables (`MASTER_DB`): `libraries`, `branches`, `superadmin_saas_subscriptions`, `superadmin_saas_plans`, `superadmin_billing_invoices_records`, `users` (all soft-delete `deleted_at IS NULL`).
 - Write targets (`MASTER_DB`): `audit_logs`, `outbox_events`.
 
 ## 9. Repository Layer & Query Methods
@@ -121,8 +121,8 @@ Verified read-only against `frontend/src/app/frontend_superadmin/superadmin_anal
 - Every file starts with `// RESPONSIBILITY:` + `// FLOW:` (`Rules 76, 79`) and fits within `Rule 75` line ceilings. Exceptions: None.
 
 ## 18. ADR & Known Contract Gaps
-- **ADR-001 (Growth Rate Formula)**: Unified `growthRate` to `0` when `totalCount === 0` (matching previous repository behavior) and `netRetentionPercent` when `totalCount > 0`. Period-over-period growth delta formula requires owner product contract if needed.
-- **Host/Shared Follow-Ups**: Register `ANALYTICS.PLATFORM_REPORT.EXPORTED` in `src/core/event-registry.constants.ts`; `CoreApiExceptionFilter` strips field `validationErrors`; `SuperadminIdempotencyInterceptor` non-durable fallback when actor UUID absent.
+- **ADR-001 (Growth Rate Formula)**: Real growth rate is `newInPeriod / priorBaseline * 100` (`0%` when `totalCount === 0` or `priorBaseline <= 0`). Period-cohort filter applies exclusive `l.created_at < startDate` via explicit `endExclusive` predicate. Latest invoice join orders by real `invoice_date` (fallback UTC `updated_at`), UTC `DATE_TRUNC`, honest `'Unassigned'` plan and empty `adminName` when DB column is `NULL`, and `MAX_BRANCH_TEXT_LENGTH = 120`.
+- **Host/Shared Follow-Ups**: Register `ANALYTICS.PLATFORM_REPORT.EXPORTED` in `src/core/event-registry.constants.ts`; `CoreApiExceptionFilter` strips field `validationErrors`; `SuperadminResponseInterceptor` omits `message`/`requestId`; `SuperadminIdempotencyInterceptor` uses raw `JSON.stringify` hash without stale `PENDING` lock recovery; async BullMQ/S3 export (>100 rows) not yet wired.
 
 ## 19. Rule Compliance Checklist
 - Full 01–34 matrix maintained in `backend/BACKEND_RULE_CHECKLIST.md`.
@@ -141,5 +141,6 @@ Verified read-only against `frontend/src/app/frontend_superadmin/superadmin_anal
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| `1.2.0` | `2026-12-24` | AI Auditor | Unit 02 audit fixes: `invoice_date` ordering on invoice join, `endExclusive` priorCohort predicate, UTC `DATE_TRUNC`, date-only `startDate`/`endDate` expansion, honest `'Unassigned'` plan & empty `owner_name`, additive `PaginationMeta`, RAG pagination summary, `MAX_BRANCH_TEXT_LENGTH` 64→120, corrected `superadmin_billing_invoices_records` & ADR-001 docs |
 | `1.1.0` | `2026-12-20` | AI Auditor | Split 532L repo into Read/Analytics/Write + Domain/Types/Mappers; fixed `growthRate` mismatch, DTO `exportFormat` default, fake fallback + test, raw `err.message` leak, canonical event, `ILIKE` escape, `Object.hasOwn` sort, PII stripping in RAG, EN/HI locales, 8-state catalog, harness, and read-only PG test |
 | `1.0.0` | `2026-12-10` | AI Architect | Initial static scan doc |

@@ -19,11 +19,13 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesCreditNoteIssueSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-credit-note-issue-request.dto.js';
 import {
+  SuperadminBillingInvoicesConflictException,
   SuperadminBillingInvoicesNotFoundException,
   SuperadminBillingInvoicesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
 import { SuperadminBillingInvoicesCreditNoteAndPaymentRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note-and-payment.repository.js';
+import { formatZodValidationMessage } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.helpers.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
@@ -58,7 +60,7 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
     this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.CREDIT_NOTE_ISSUE);
     const parsed = SuperadminBillingInvoicesCreditNoteIssueSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
+      throw new SuperadminBillingInvoicesValidationException(formatZodValidationMessage(parsed.error));
     }
 
     const input = parsed.data;
@@ -71,9 +73,17 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         : this.stubs.idempotency);
 
     return runner.execute(key, 'billing.invoices.credit_note', async () => {
-      const existing = await this.repository.findByIdOrNumberAsync(input.invoiceId);
+      const existing = await this.repository.findByIdOrNumberAsync(input.invoiceId.trim());
       if (!existing) {
         throw new SuperadminBillingInvoicesNotFoundException(input.invoiceId);
+      }
+      if (
+        typeof input.expectedRevision === 'number' &&
+        input.expectedRevision !== existing.revision
+      ) {
+        throw new SuperadminBillingInvoicesConflictException(
+          `BILLING.INVOICES.REVISION_MISMATCH:expected=${input.expectedRevision}:actual=${existing.revision}`,
+        );
       }
       if (toMinorPaise(input.creditAmount) > toMinorPaise(existing.amount)) {
         throw new SuperadminBillingInvoicesValidationException(

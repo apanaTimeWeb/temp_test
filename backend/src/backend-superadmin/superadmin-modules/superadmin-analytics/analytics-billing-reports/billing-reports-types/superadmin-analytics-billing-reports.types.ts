@@ -80,7 +80,10 @@ export interface BillingAnalyticsReportOverview {
   readonly mrrInr: number; readonly arrInr: number; readonly paidMinor: string; readonly totalMinor: string;
   readonly currency: string; readonly collectionEfficiencyPercent: number; readonly generatedAt: string;
   readonly kpis: BillingReportKpis; readonly revenueTrend: BillingReportTrendPoint[];
-  readonly items: BillingReportTableRecordItem[]; readonly totalCount: number; readonly filterOptions: BillingReportFilterOptions;
+  readonly items: BillingReportTableRecordItem[]; readonly totalCount: number;
+  readonly page?: number; readonly limit?: number; readonly totalPages?: number;
+  readonly hasNextPage?: boolean; readonly hasPrevPage?: boolean;
+  readonly filterOptions: BillingReportFilterOptions;
 }
 
 export interface BillingAnalyticsExportResult {

@@ -36,7 +36,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
   const columns = (columnDefs ?? []).filter((column) => !column.hide);
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-sm shadow-card ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
+    <div className={`overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-sm shadow-sm ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {/* Search Header */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border bg-surface">
         <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider hidden sm:inline">
@@ -142,7 +142,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary-text hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-users-users-semantic-table-table-previous-3"
@@ -152,7 +152,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary-text hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-users-users-semantic-table-table-next-4"

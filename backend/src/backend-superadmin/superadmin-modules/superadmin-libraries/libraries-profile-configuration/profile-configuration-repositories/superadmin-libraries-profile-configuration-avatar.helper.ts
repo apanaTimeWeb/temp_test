@@ -96,13 +96,13 @@ export async function readOwnAvatar(
   actorId: string,
 ): Promise<{ buffer: Buffer; mimeType: string }> {
   const ds = assertProfileDataSource(dataSource);
-  const rows = (await ds.query(
-    `SELECT avatar_storage_key, avatar_mime FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-    [actorId],
-  )) as Array<{ avatar_storage_key: string | null; avatar_mime: string | null }>;
-  const key = rows[0]?.avatar_storage_key;
-  if (!key) throw new NotFoundException(CODES.AVATAR_NOT_FOUND);
   try {
+    const rows = (await ds.query(
+      `SELECT avatar_storage_key, avatar_mime FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [actorId],
+    )) as Array<{ avatar_storage_key: string | null; avatar_mime: string | null }>;
+    const key = rows[0]?.avatar_storage_key;
+    if (!key) throw new NotFoundException(CODES.AVATAR_NOT_FOUND);
     const buffer = await readScopedFile(resolvePlatformStorageDir('avatars'), key);
     return { buffer, mimeType: rows[0]?.avatar_mime || 'application/octet-stream' };
   } catch (err) {

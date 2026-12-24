@@ -6,6 +6,7 @@ import { InternalServerErrorException } from '@nestjs/common';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import { mapPromotion, own, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import { escapePromoLikePattern } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-summary.helpers.js';
 
 import type { NumberedPage } from '@/core/types/pagination.types.js';
 import type { PromotionFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
@@ -15,7 +16,7 @@ export interface PromotionSearchQueryRunner {
 }
 
 const COLUMNS =
-  'id::text AS id,code,description,active,discount_kind,discount_amount_minor::text AS discount_amount_minor,currency,discount_percent::text AS discount_percent,expires_at,max_uses,revision';
+  'id::text AS id,code,description,active,discount_kind,discount_amount_minor::text AS discount_amount_minor,currency,discount_percent::text AS discount_percent,expires_at,max_uses,applicable_plan_ids,revision';
 const GUARD =
   "deleted_at IS NULL AND current_database()=$1 AND current_setting('transaction_read_only',true)='on' AND current_setting('transaction_isolation',true)='repeatable read'";
 
@@ -105,7 +106,8 @@ export class SuperadminPlansPromotionsSearchRepository {
       throw new InternalServerErrorException(error);
     }
 
-    const searchPattern = typeof search === 'string' && search.trim().length > 0 ? `%${search.trim()}%` : null;
+    const searchPattern =
+      typeof search === 'string' && search.trim().length > 0 ? `%${escapePromoLikePattern(search.trim())}%` : null;
     const active = enabled ?? null;
     const discountKind = kind ?? null;
     const sortColumn = SORT_COLUMN_MAP[sortBy];
@@ -113,7 +115,7 @@ export class SuperadminPlansPromotionsSearchRepository {
     await this.verifyReadIsolation(q);
 
     const whereClause = `${GUARD}
-      AND ($2::text IS NULL OR code ILIKE $2)
+      AND ($2::text IS NULL OR code ILIKE $2 ESCAPE '\\')
       AND ($3::boolean IS NULL OR active = $3)
       AND ($4::text IS NULL OR discount_kind = $4)`;
     const filterParams: unknown[] = [this.masterDatabase, searchPattern, active, discountKind];

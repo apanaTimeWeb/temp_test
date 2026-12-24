@@ -36,7 +36,7 @@ export default function SuperadminSupportTicketsDetailNavTabs({
         type="button"
         onClick={() => setActiveTab('internal_notes')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'internal_notes' ? 'bg-warning-bg text-warning-text border border-warning-border shadow-xs' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+          activeTab === 'internal_notes' ? 'bg-warning-bg text-warning-text border border-warning shadow-xs' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
         }`}
       >
         <Lock size={12} />
@@ -46,7 +46,7 @@ export default function SuperadminSupportTicketsDetailNavTabs({
         type="button"
         onClick={() => setActiveTab('attachments')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'attachments' ? 'bg-info-bg text-info-text border border-info-border shadow-xs' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+          activeTab === 'attachments' ? 'bg-info-bg text-info-text border border-info shadow-xs' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
         }`}
       >
         <Paperclip size={12} />
@@ -56,7 +56,7 @@ export default function SuperadminSupportTicketsDetailNavTabs({
         type="button"
         onClick={() => setActiveTab('sla_escalation')}
         className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.97] ${
-          activeTab === 'sla_escalation' ? 'bg-danger-bg text-danger-text border border-danger-border shadow-xs' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+          activeTab === 'sla_escalation' ? 'bg-danger-bg text-danger-text border border-danger shadow-xs' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
         }`}
       >
         <Timer size={12} />

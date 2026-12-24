@@ -112,9 +112,14 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
   });
 
   const creditNoteMutation = useMutation({
-    mutationFn: async (input: { invoiceId: string; cnId: string; amount: number; reason: string }) => {
+    mutationFn: async (input: { invoiceId: string; cnId: string; amount: number; reason: string; expectedRevision?: number }) => {
       const reason = input.reason.trim().slice(0, 500);
-      const body = { invoiceId: input.invoiceId, creditAmount: Math.max(1, Number(input.amount) || 1), reason: reason.length >= 3 ? reason : 'Billing adjustment credit note' };
+      const body = {
+        invoiceId: input.invoiceId,
+        creditAmount: Math.max(1, Number(input.amount) || 1),
+        reason: reason.length >= 3 ? reason : 'Billing adjustment credit note',
+        ...(typeof input.expectedRevision === 'number' ? { expectedRevision: input.expectedRevision } : {}),
+      };
       const sig = JSON.stringify(body);
       if (creditNoteKeyRef.current?.sig !== sig) creditNoteKeyRef.current = { sig, key: createIdempotencyKey() };
       const res = await issueCreditNote(body, creditNoteKeyRef.current.key);
@@ -136,7 +141,7 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
     handleCreateInvoice: useCallback(async (inv: SuperadminBillingInvoiceSample) => { await createMutation.mutateAsync(inv); }, [createMutation]),
     handleMarkPaid: useCallback(async (input: { invoiceId: string; paidAmount: number; method: string; paymentReference: string; expectedRevision?: number }) => { await markPaidMutation.mutateAsync(input); }, [markPaidMutation]),
     handleRunAutoGenerate: useCallback(async (input: { billingMonth: string; dryRun: boolean }) => autoGenerateMutation.mutateAsync(input), [autoGenerateMutation]),
-    handleIssueCreditNote: useCallback(async (input: { invoiceId: string; cnId: string; amount: number; reason: string }) => { await creditNoteMutation.mutateAsync(input); }, [creditNoteMutation]),
+    handleIssueCreditNote: useCallback(async (input: { invoiceId: string; cnId: string; amount: number; reason: string; expectedRevision?: number }) => { await creditNoteMutation.mutateAsync(input); }, [creditNoteMutation]),
     resetCreateIntent: useCallback(() => { createKeyRef.current = null; }, []),
     resetMarkPaidIntent: useCallback(() => { markPaidKeyRef.current = null; }, []),
     resetAutoGenerateIntent: useCallback(() => { autoGenKeyRef.current = null; }, []),

@@ -56,7 +56,7 @@ export default function SuperadminBranchesOverviewHeader({
                 type="button"
                 onClick={onRefresh}
                 disabled={isRefreshing}
-                className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('REFRESH')}
                 aria-label={t('REFRESH')}
               >
@@ -66,7 +66,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onExportCsv}
-              className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title={t('EXPORT_CSV_LABEL')}
               aria-label={t('EXPORT_CSV_LABEL')}
             >
@@ -75,7 +75,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onExportExcel}
-              className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title={t('EXPORT_EXCEL_LABEL')}
               aria-label={t('EXPORT_EXCEL_LABEL')}
             >
@@ -84,7 +84,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onPrint}
-              className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title={t('PRINT_LABEL')}
               aria-label={t('PRINT_LABEL')}
             >
@@ -96,7 +96,7 @@ export default function SuperadminBranchesOverviewHeader({
             type="button"
             onClick={onCreateBranch}
             id="superadmin-create-branch-btn"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shadow-sm motion-safe:transition-all motion-safe:hover:scale-[1.02] motion-safe:active:scale-95 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold shadow-sm motion-safe:transition-all motion-safe:hover:scale-[1.02] motion-safe:active:scale-95 cursor-pointer"
           >
             <Plus size={16} className="text-on-primary" aria-hidden="true" />
             <span>{t('CREATE_BRANCH')}</span>

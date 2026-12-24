@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Renders the table of active automated backup schedules with search, status toggles, and frequency indicators. No direct API calls.
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import SuperadminDataBackupOperationsPagination from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsPagination';
 import { CalendarClock, Edit3, Search } from 'lucide-react';
 import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
@@ -30,10 +30,27 @@ export function SuperadminDataBackupOperationsSchedulesTable({
 }: SuperadminDataBackupOperationsSchedulesTableProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [localSearch, setLocalSearch] = useState(searchFilter);
+
+  useEffect(() => {
+    setLocalSearch(searchFilter);
+  }, [searchFilter]);
+
+  useEffect(() => {
+    if (localSearch === searchFilter) return;
+    const timer = window.setTimeout(() => {
+      onSearchChange(localSearch);
+      setPage(0);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [localSearch, searchFilter, onSearchChange]);
+
+  const totalPages = Math.max(1, Math.ceil(schedules.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
 
   const paginatedSchedules = useMemo(() => {
-    return schedules.slice(page * pageSize, (page + 1) * pageSize);
-  }, [schedules, page, pageSize]);
+    return schedules.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  }, [schedules, safePage, pageSize]);
   return (
     <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden" data-testid="data_backup-schedules-table-container">
       {/* ── Table Toolbar ── */}
@@ -45,13 +62,16 @@ export function SuperadminDataBackupOperationsSchedulesTable({
 
         <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input maxLength={100}
+          <input
+            id="backup-schedules-search"
+            name="search"
+            maxLength={100}
             type="text"
             aria-label="Search backup schedules"
-            value={searchFilter}
-            onChange={(e) => { onSearchChange(e.target.value); setPage(0); }}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Search schedules..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
+            className="min-h-11 w-full pl-9 pr-3 py-2 rounded-lg bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
           />
         </div>
       </div>
@@ -118,7 +138,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                         <button
                           type="button"
                           onClick={() => onEditSchedule(schedule)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-colors cursor-pointer"
+                          className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-colors cursor-pointer"
                           title={`Edit ${schedule.name}`}
                         >
                           <Edit3 size={12} aria-hidden="true" />
@@ -162,7 +182,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
           </table>
         </div>
         <SuperadminDataBackupOperationsPagination
-          page={page}
+          page={safePage}
           pageSize={pageSize}
           totalItems={schedules.length}
           onPageChange={setPage}

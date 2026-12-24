@@ -168,6 +168,19 @@ export function filterInvoicesSlice(
   };
 }
 
+export function formatZodValidationMessage(error: {
+  readonly issues?: readonly { readonly path?: readonly (string | number | symbol)[]; readonly message?: string }[];
+}): string {
+  const issues = Array.isArray(error.issues) ? error.issues : [];
+  if (issues.length === 0) return 'Invalid billing invoices request payload.';
+  const parts = issues.slice(0, 4).map((issue) => {
+    const field = Array.isArray(issue.path) && issue.path.length > 0 ? issue.path.map(String).join('.') : 'payload';
+    const msg = String(issue.message ?? 'Invalid value').replace(/[\r\n]+/g, ' ').trim();
+    return `${field}: ${msg}`;
+  });
+  return parts.join('; ').slice(0, 240);
+}
+
 export function mapLibraryOptionRow(r: Record<string, unknown>): Record<string, unknown> {
   return {
     id: String(r.id ?? ''),

@@ -20,7 +20,7 @@ export interface BranchCreatePayload {
 export interface BranchUpdatePayload {
   name?: string; city?: string; state?: string; address?: string | null; pinCode?: string | null; postalCode?: string | null;
   phone?: string | null; email?: string | null; capacity?: number; shifts?: number; workingHours?: string;
-  weeklyHolidays?: string; allowedModules?: Record<string, boolean> | string[];
+  weeklyHolidays?: string; allowedModules?: Record<string, boolean> | string[]; expectedRevision?: number;
 }
 
 async function generateUniqueBranchCode(runner: { query(sql: string, params?: unknown[]): Promise<unknown> }, city: string): Promise<string> {
@@ -122,8 +122,16 @@ export async function execUpdateBranch(ds: DataSource, actorId: string, branchId
   const hasPhone = Object.hasOwn(p, 'phone') && p.phone !== undefined;
   const hasEmail = Object.hasOwn(p, 'email') && p.email !== undefined;
   const postalVal = p.postalCode !== undefined ? p.postalCode : p.pinCode;
+  const hasExpectedRevision = typeof p.expectedRevision === 'number' && Number.isInteger(p.expectedRevision);
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
+      if (hasExpectedRevision) {
+        const current = unwrapRows(await runner.query('SELECT revision FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
+        if (current.length === 0) throw new BranchNotFoundException(branchId);
+        if (Number(current[0]?.revision ?? 0) !== p.expectedRevision) {
+          throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.REVISION_MISMATCH', `Branch ${branchId} was modified by another request. Reload and retry.`, HttpStatus.CONFLICT);
+        }
+      }
       const rows = unwrapRows(
         await runner.query(
           `UPDATE public.branches
@@ -160,12 +168,19 @@ export async function execUpdateBranch(ds: DataSource, actorId: string, branchId
   }
 }
 
-export async function execUpdateBranchStatus(ds: DataSource, actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string): Promise<BranchOverviewDomainRecord> {
+export async function execUpdateBranchStatus(ds: DataSource, actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string, expectedRevision?: number): Promise<BranchOverviewDomainRecord> {
   const eventType = status === 'closed' ? SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_CLOSED : SUPERADMIN_BRANCHES_OVERVIEW_EVENTS.BRANCH_STATUS_CHANGED;
+  const hasExpectedRevision = typeof expectedRevision === 'number' && Number.isInteger(expectedRevision);
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
-      const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
+      const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id, status, revision FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
       if (locked.length === 0) throw new BranchNotFoundException(branchId);
+      if (hasExpectedRevision && Number(locked[0]?.revision ?? 0) !== expectedRevision) {
+        throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.REVISION_MISMATCH', `Branch ${branchId} was modified by another request. Reload and retry.`, HttpStatus.CONFLICT);
+      }
+      if (status === 'closed' && String(locked[0]?.status ?? '') === 'closed') {
+        throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
+      }
       const lockedLibId = String(locked[0]?.library_id ?? '');
       if (status === 'closed') {
         const realDuesMinor = await readBranchDuesMinor(runner, branchId, lockedLibId);

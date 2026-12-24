@@ -70,7 +70,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
+    <div className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex items-center gap-3">
@@ -80,7 +80,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-text-primary">GST, Legal Entity & Tax Configuration</h2>
-              <span className="rounded-full bg-success-bg border border-success-border px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
+              <span className="rounded-full bg-success-bg border border-success px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
                 <ShieldCheck size={10} /> Active
               </span>
             </div>
@@ -92,7 +92,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
           type="button"
           onClick={handleSave}
           disabled={isSavingTax}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer disabled:opacity-50"
         >
           {isSavingTax ? <RefreshCw size={13} className="motion-safe:animate-spin" /> : <Save size={13} />}
           <span>{isSavingTax ? 'Saving...' : 'Save Tax Profile'}</span>

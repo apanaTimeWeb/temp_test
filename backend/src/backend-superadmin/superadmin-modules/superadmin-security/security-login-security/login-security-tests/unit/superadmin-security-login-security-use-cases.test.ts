@@ -109,6 +109,7 @@ test('security-login-security validates, updates, retrieves policy and manages l
   assert.equal(lockedList.total, 1);
 
   await assert.rejects(() => service.listLockedAccounts(SUPERADMIN_ACTOR, { page: 10001 }), /Invalid locked accounts/i);
+  await assert.rejects(() => service.listLockedAccounts(SUPERADMIN_ACTOR, { page: 1, bogus: 'x' }), /Invalid locked accounts/i);
 
   const recovery = await service.sendRecoveryLink(SUPERADMIN_ACTOR, 'lock-1');
   assert.equal(recovery.sent, true);
@@ -151,6 +152,7 @@ test('security-login-security rejects unauthorized actor; RAG, PG error map, and
   assert.match(rag, /MaxFailed: 5/);
 
   assert.equal(mapLoginSecurityPgError({ code: '23505' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
+  assert.equal(mapLoginSecurityPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
   assert.equal(mapLoginSecurityPgError({ code: '22P02' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.BAD_REQUEST);
   assert.equal(
     mapLoginSecurityPgError(new SuperadminSecurityLoginSecurityNotFoundException(), 'FALLBACK', 'msg').getStatus(),

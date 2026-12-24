@@ -87,6 +87,8 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
+              id="restore-snapshots-search"
+              name="search"
               maxLength={100}
               type="text"
               value={searchQuery}
@@ -151,7 +153,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                           onClick={() => handleCopyHash(s.sha256Checksum)}
                           title={t('copy_sha_title')}
                           aria-label={t('copy_sha_aria')}
-                          className="p-1 hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+                          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                         >
                           <Copy className="w-3 h-3" aria-hidden="true" />
                         </button>

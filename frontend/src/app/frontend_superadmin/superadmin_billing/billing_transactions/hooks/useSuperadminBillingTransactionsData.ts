@@ -15,6 +15,7 @@ import {
   type BillingTransactionsQueryScope,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/api/superadmin_billing_transactions.query_keys';
 import { extractBillingTransactionsArray } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/utils/SuperadminBillingTransactionsEnvelope';
+import { BillingTransactionsRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/utils/SuperadminBillingTransactionsError';
 import type { SuperadminPaymentTransaction } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/types/SuperadminBillingTransactionsTypes';
 
 function readSessionScope(): BillingTransactionsQueryScope {
@@ -46,7 +47,12 @@ export function useSuperadminBillingTransactionsData(filters?: BillingTransactio
         ? await fetchBillingTransactionsLedger(stableFilters)
         : await fetchBillingTransactionsLedger();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error('Failed to load transactions ledger');
+        const failure = res as { statusCode?: number; errorCode?: string };
+        throw new BillingTransactionsRequestError(
+          'Failed to load transactions ledger',
+          failure.statusCode,
+          failure.errorCode,
+        );
       }
       return extractBillingTransactionsArray(res) as SuperadminPaymentTransaction[];
     },

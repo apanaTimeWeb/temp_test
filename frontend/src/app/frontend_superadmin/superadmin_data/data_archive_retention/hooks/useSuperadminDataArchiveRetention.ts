@@ -12,6 +12,7 @@ import {
 import { useSuperadminDataArchiveRetentionStore } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/state/useSuperadminDataArchiveRetentionStore';
 import type { CreateRetentionRulePayload, UpdateRetentionRulePayload } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 import { readArchiveRetentionCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/utils/SuperadminDataArchiveRetentionScope';
+import { formatArchiveRetentionErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/utils/SuperadminDataArchiveRetentionApiHelpers';
 
 type IntentKey = { sig: string; key: string };
 const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: unknown) => {
@@ -59,7 +60,7 @@ export function useSuperadminDataArchiveRetention() {
       closeRuleModal();
       invalidateAll();
     },
-    onError: () => toast.error(t('toast_rule_create_error'), { id: 'retention-rule-create-error' }),
+    onError: (err) => toast.error(`${t('toast_rule_create_error')}${formatArchiveRetentionErrorTag(err)}`, { id: 'retention-rule-create-error' }),
   });
 
   const updateRuleMutation = useMutation({
@@ -70,7 +71,7 @@ export function useSuperadminDataArchiveRetention() {
       closeRuleModal();
       invalidateAll();
     },
-    onError: () => toast.error(t('toast_rule_error'), { id: 'retention-rule-error' }),
+    onError: (err) => toast.error(`${t('toast_rule_error')}${formatArchiveRetentionErrorTag(err)}`, { id: 'retention-rule-error' }),
   });
 
   const sweepMutation = useMutation({
@@ -83,7 +84,7 @@ export function useSuperadminDataArchiveRetention() {
       toast.success(t('toast_sweep_ok', { rules: res.scannedRules, eligible: res.archivedRecords }), { id: 'retention-sweep-ok' });
       invalidateAll();
     },
-    onError: () => toast.error(t('toast_sweep_err'), { id: 'retention-sweep-err' }),
+    onError: (err) => toast.error(`${t('toast_sweep_err')}${formatArchiveRetentionErrorTag(err)}`, { id: 'retention-sweep-err' }),
   });
 
   const unarchiveMutation = useMutation({
@@ -99,7 +100,7 @@ export function useSuperadminDataArchiveRetention() {
       void queryClient.invalidateQueries({ queryKey: recordsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error(t('toast_unarchive_error'), { id: 'record-unarchive-error' }),
+    onError: (err) => toast.error(`${t('toast_unarchive_error')}${formatArchiveRetentionErrorTag(err)}`, { id: 'record-unarchive-error' }),
   });
 
   const legalHoldMutation = useMutation({
@@ -111,7 +112,7 @@ export function useSuperadminDataArchiveRetention() {
       void queryClient.invalidateQueries({ queryKey: recordsPrefixKey });
       invalidateAll();
     },
-    onError: () => toast.error(t('toast_hold_error'), { id: 'legal-hold-error' }),
+    onError: (err) => toast.error(`${t('toast_hold_error')}${formatArchiveRetentionErrorTag(err)}`, { id: 'legal-hold-error' }),
   });
 
   return {

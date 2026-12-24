@@ -188,7 +188,7 @@ export function SuperadminDataImportMigrationUploadWizard({
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-medium text-text-primary">{t('wizard_file_label')}</label>
+            <label htmlFor="import-file-input" className="block text-xs font-medium text-text-primary">{t('wizard_file_label')}</label>
             {selectedFile && (
               <button
                 type="button"
@@ -202,6 +202,7 @@ export function SuperadminDataImportMigrationUploadWizard({
           </div>
           <div className="relative border-2 border-dashed border-border hover:border-border-focus rounded-xl p-5 text-center motion-safe:transition-colors bg-surface">
             <input
+              id="import-file-input"
               ref={fileInputRef}
               type="file"
               accept={SUPPORTED_IMPORT_EXTENSIONS.join(',')}

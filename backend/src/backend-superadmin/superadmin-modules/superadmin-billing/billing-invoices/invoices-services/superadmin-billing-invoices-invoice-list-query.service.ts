@@ -12,6 +12,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-rag.mapper.js';
 import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { formatZodValidationMessage } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.helpers.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
 import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.js';
@@ -38,25 +39,28 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
     this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW);
     const parsed = SuperadminBillingInvoicesFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
+      throw new SuperadminBillingInvoicesValidationException(formatZodValidationMessage(parsed.error));
     }
 
-    const pageResult = await this.repository.listAsync({
-      search: parsed.data.search,
-      status: parsed.data.status,
-      billingCycle: parsed.data.billingCycle,
-      method: parsed.data.method,
-      gateway: parsed.data.gateway,
-      page: parsed.data.page,
-      limit: parsed.data.limit,
-    });
+    const [pageResult, summary] = await Promise.all([
+      this.repository.listAsync({
+        search: parsed.data.search,
+        status: parsed.data.status,
+        billingCycle: parsed.data.billingCycle,
+        method: parsed.data.method,
+        gateway: parsed.data.gateway,
+        page: parsed.data.page,
+        limit: parsed.data.limit,
+      }),
+      this.repository.computeSummaryAsync(),
+    ]);
 
     const response = this.responseMapper.toListResponse({
       items: pageResult.items,
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: await this.repository.allAsync(),
+      summary,
     });
 
     if (parsed.data.format === 'rag') {

@@ -29,3 +29,9 @@ Pipe: `SuperadminValidationPipe`
 
 ## Consumed Events
 - None.
+
+## Hardening & Live E2E Repairs (2026-12-24 — Unit 04 Audit)
+- **P0 Fix — TypeORM `UPDATE ... RETURNING` tuple unwrapping:** `applyLateFee()` in `write.repository.ts` now unwraps `[rows, affectedCount]` tuples via `extractReturningRows()` (previously `rows[0]` was an array, corrupting `invoiceId`/`amount` and failing live PG writes!).
+- **Financial Date & Paise Precision:** `getCollectedRevenueSummary()` uses real `invoice_date` (fallback `updated_at`) with UTC `DATE_TRUNC` and preserves exact decimal paise (removed `Math.round`).
+- **Overdue Queue Accuracy:** `listOutstanding()` excludes future-dated `Pending` invoices (`due_date < UTC today`); removed `'Library Tenant'` fake fallback.
+- **Optimistic Lock & Validation Hygiene:** Added optional `expectedRevision` (`409` on mismatch vs `404` on missing/settled invoice) to `POST /late-fee`; sanitized Zod error messages in `command.service.ts`; sanitized RAG markdown control chars/newlines/pipes in `rag.mapper.ts`.

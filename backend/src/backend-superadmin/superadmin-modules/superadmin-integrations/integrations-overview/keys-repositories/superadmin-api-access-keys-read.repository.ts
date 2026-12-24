@@ -9,6 +9,7 @@ import type { DataSource } from 'typeorm';
 import type { SuperadminApiAccessKeyStatus } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-constants/superadmin-api-access-keys-constants.js';
 import { SuperadminApiAccessKeysInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-exceptions/superadmin-api-access-keys-exceptions.js';
 import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-types/superadmin-api-access-keys-record.types.js';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -119,7 +120,7 @@ export class SuperadminApiAccessKeysReadRepository {
     const ds = this.assertReady();
     try {
       const saved = await runInIntegrationsTransaction(ds, async (exec) => {
-        const rows = (await exec(
+        const rows = extractReturningRows<ApiAccessKeyRow>(await exec(
           `INSERT INTO public.superadmin_api_access_keys_records (
              id, library_id, label, key_prefix, key_hash, scopes, ip_allowlist,
              rate_limit_rpm, last_used_at, status, created_at, updated_at
@@ -136,7 +137,7 @@ export class SuperadminApiAccessKeysReadRepository {
             JSON.stringify(record.scopes ?? []), record.ipAllowlist ? JSON.stringify(record.ipAllowlist) : null,
             record.rateLimitRpm ?? null, record.lastUsedAt ?? null, record.status, record.createdAt,
           ],
-        )) as ApiAccessKeyRow[];
+        ));
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId, actorRole: actor?.roleId,
           operation: actor?.operation ?? 'API_ACCESS_KEY_UPSERT',

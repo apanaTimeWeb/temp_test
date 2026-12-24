@@ -19,7 +19,10 @@ export function SuperadminAnalyticsBillingReportsCharts({
 }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
   const locale = useLocale();
-  const maxCollected = Math.max(...revenueTrend.map((p) => p.collectedMinor), 10000000);
+  const maxCollected = Math.max(
+    ...revenueTrend.flatMap((p) => [p.collectedMinor, p.pendingMinor]),
+    1,
+  );
   const topPlan = planWiseIncome.reduce<PlanWiseIncomeItem | null>(
     (best, cur) => (!best || cur.percentage > best.percentage ? cur : best),
     null

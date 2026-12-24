@@ -77,9 +77,10 @@ export class SuperadminMessagingWalletsCreditOverviewQueryService {
     }
     const bodyParsed = WalletTopUpSchema.safeParse(rawInput);
     if (!bodyParsed.success) {
+      const msg = bodyParsed.error.issues.map((i) => `${i.path.join('.') || 'body'}: ${i.message}`).join('; ') || 'Invalid wallet top-up payload.';
       throw new SuperadminMessagingWalletsValidationException(
         'MESSAGING_WALLETS.INVALID_REQUEST',
-        bodyParsed.error.message,
+        msg,
       );
     }
     return this.assertRepository().topUpTenantWalletAsync(idParsed.data, bodyParsed.data.amountInr, {

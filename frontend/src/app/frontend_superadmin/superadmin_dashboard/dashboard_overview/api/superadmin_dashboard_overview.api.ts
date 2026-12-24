@@ -21,6 +21,24 @@ function safeApiError(res: unknown, fallback: string): string {
   const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
   return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
 }
+export class DashboardOverviewRequestError extends Error {
+  readonly statusCode: number;
+  readonly errorCode: string;
+  constructor(message: string, statusCode?: number, errorCode?: string) {
+    super(message);
+    this.name = 'DashboardOverviewRequestError';
+    this.statusCode = typeof statusCode === 'number' ? statusCode : 0;
+    this.errorCode = typeof errorCode === 'string' && /^[A-Z0-9._-]{1,80}$/.test(errorCode) ? errorCode : '';
+  }
+}
+function toRequestError(res: unknown, fallback: string): DashboardOverviewRequestError {
+  const obj = res && typeof res === 'object' ? (res as { statusCode?: unknown; errorCode?: unknown }) : undefined;
+  return new DashboardOverviewRequestError(
+    safeApiError(res, fallback),
+    typeof obj?.statusCode === 'number' ? obj.statusCode : undefined,
+    typeof obj?.errorCode === 'string' ? obj.errorCode : undefined,
+  );
+}
 
 function unwrapDashboardPayload(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -62,5 +80,5 @@ export async function fetchSuperadminDashboardOverview(
       };
     }
   }
-  throw new Error(safeApiError(res, 'Failed to load dashboard overview telemetry'));
+  throw toRequestError(res, 'Failed to load dashboard overview telemetry');
 }

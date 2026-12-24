@@ -303,7 +303,30 @@
       "ACTION_WHATSAPP_TITLE": "Share Invoice on WhatsApp (Free Web)",
       "ACTION_EMAIL_TITLE": "Email Invoice (Free Client)",
       "ACTION_CREDIT_NOTE": "Credit Note",
-      "ACTION_CREDIT_NOTE_TITLE": "Issue Credit Note / Refund"
+      "ACTION_CREDIT_NOTE_TITLE": "Issue Credit Note / Refund",
+      "LOAD_ERROR_401": "Your session has expired. Please sign in again to view billing invoices.",
+      "LOAD_ERROR_403": "You do not have permission to view billing invoices.",
+      "LOAD_ERROR_404": "The billing invoices endpoint or requested record could not be found.",
+      "LOAD_ERROR_TIMEOUT": "The billing invoices request timed out. Please retry.",
+      "CREDIT_NOTE_NO_BALANCE": "No remaining balance due is available to issue a credit note on this invoice.",
+      "POLICY_BADGE_MANUAL": "Manual",
+      "POLICY_BADGE_ACTIVE_RULE": "Active Rule",
+      "POLICY_BADGE_POLICY_ONLY": "Policy Only",
+      "POLICY_BADGE_PROTECTED": "Protected",
+      "POLICY_COND_1_TITLE": "Offline / Manual Verification",
+      "POLICY_COND_1_DESC": "Superadmin records UTR / bank reference via Mark Paid. Status updates to Paid or Partially Paid with audit trail (webhookVerified remains false).",
+      "POLICY_COND_2_TITLE": "Payment Pending",
+      "POLICY_COND_2_DESC": "Invoices created manually or via Run Auto-Invoice Job start in Pending status until payment is verified.",
+      "POLICY_COND_3_TITLE": "Grace Buffer Policy (Active)",
+      "POLICY_COND_3_DESC": "Configured {graceDays} days buffer is stored in database and applied when Run Auto-Invoice Job calculates invoice due dates.",
+      "POLICY_COND_4_TITLE": "Max Retry Policy (Saved)",
+      "POLICY_COND_4_DESC": "Configured max {maxRetries} retries is stored for future Razorpay/Stripe auto-charge worker execution (not running without gateway keys).",
+      "POLICY_COND_5_TITLE": "Duplicate Run Protection",
+      "POLICY_COND_5_DESC": "Idempotency keys and deterministic INV-YYYYMM-<sub8> numbers prevent duplicate invoices when Run Auto-Invoice Job is re-run.",
+      "POLICY_COND_6_TITLE": "Automated Suspension (Not Active)",
+      "POLICY_COND_6_DESC": "No background cron auto-suspends overdue libraries yet. Existing tenant data is never deleted; suspend manually in Libraries Overview if required.",
+      "POLICY_COND_7_TITLE": "Credit Note / Refund Ledger",
+      "POLICY_COND_7_DESC": "Issuing a credit note writes an immutable append-only credit note ledger record and recalculates remaining invoice balance due."
     }
   }
 }

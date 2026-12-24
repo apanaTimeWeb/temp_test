@@ -206,7 +206,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97]"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97]"
               disabled={activePage === 0}
               onClick={() => {
                 const nextPage = Math.max(0, activePage - 1);
@@ -240,7 +240,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
 
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97]"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97]"
               disabled={activePage + 1 >= pageCount}
               onClick={() => {
                 const nextPage = Math.min(pageCount - 1, activePage + 1);

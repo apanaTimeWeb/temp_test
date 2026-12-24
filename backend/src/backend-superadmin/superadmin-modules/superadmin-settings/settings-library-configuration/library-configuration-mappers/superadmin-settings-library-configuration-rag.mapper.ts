@@ -41,9 +41,17 @@ export function mapLibraryConfigToRagMarkdown(
     `| Updated At | ${sanitizeCell(defaults.updatedAt)} |`,
   ];
 
+  const sanitizeImageUrl = (url: string | null | undefined): string | null =>
+    typeof url === 'string' && url.startsWith('data:') ? '[omitted-data-url]' : (url ?? null);
+
   return {
     format: 'rag',
     markdown: lines.join('\n'),
-    data: defaults,
+    data: {
+      ...defaults,
+      upiId: maskUpi(sanitizeCell(defaults.upiId)),
+      logoUrl: sanitizeImageUrl(defaults.logoUrl),
+      upiQrUrl: sanitizeImageUrl(defaults.upiQrUrl),
+    },
   };
 }

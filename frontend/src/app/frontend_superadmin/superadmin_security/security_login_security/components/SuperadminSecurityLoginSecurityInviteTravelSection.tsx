@@ -33,8 +33,9 @@ export default function SuperadminSecurityLoginSecurityInviteTravelSection({
             <button
               key={hours}
               type="button"
+              aria-pressed={inviteExpiryHours === hours}
               onClick={() => setPolicyValue('inviteExpiryHours', hours, { shouldDirty: true, shouldValidate: true })}
-              className={`flex-1 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
+              className={`min-h-11 flex-1 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 inviteExpiryHours === hours
                   ? 'border-border-focus bg-primary-subtle text-primary-text shadow-sm'
                   : 'border-border bg-card text-text-secondary hover:text-text-primary'

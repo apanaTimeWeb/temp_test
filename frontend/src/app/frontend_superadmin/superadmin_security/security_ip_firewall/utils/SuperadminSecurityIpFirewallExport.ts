@@ -37,5 +37,5 @@ export function exportIpFirewallRulesCsv(ipRules: readonly SuperadminSecurityIpR
   anchor.href = url;
   anchor.download = `superadmin_ip_firewall_rules_${new Date().toISOString().split('T')[0]}.csv`;
   anchor.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

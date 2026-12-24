@@ -19,6 +19,7 @@ import {
 import { useSuperadminDataOverviewStore } from '@/app/frontend_superadmin/superadmin_data/data_overview/state/useSuperadminDataOverviewStore';
 import type { SuperadminDataQuickBackupPayload } from '@/app/frontend_superadmin/superadmin_data/data_overview/schemas/superadmin_data_overview.schemas';
 import { readDataOverviewCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewScope';
+import { formatDataOverviewErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewError';
 
 function unwrapDataPayload<T>(res: { success?: boolean; data?: T | null }): T | undefined {
   if (res && typeof res === 'object' && 'success' in res && !res.success) {
@@ -73,8 +74,8 @@ export function useSuperadminDataOverview() {
       toast.success(t('TOAST_QUICK_BACKUP_OK'), { id: 'quick-backup-success' });
       closeQuickBackupModal();
     },
-    onError: () => {
-      toast.error(t('TOAST_QUICK_BACKUP_ERR'), { id: 'quick-backup-error' });
+    onError: (err) => {
+      toast.error(`${t('TOAST_QUICK_BACKUP_ERR')}${formatDataOverviewErrorTag(err)}`, { id: 'quick-backup-error' });
     },
   });
 
@@ -89,8 +90,8 @@ export function useSuperadminDataOverview() {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.scopedAll(cacheScope) });
       toast.success(t('TOAST_DRILL_OK', { tables: data?.tablesVerified ?? 0, ms: data?.durationMs ?? 0 }), { id: 'drill-success' });
     },
-    onError: () => {
-      toast.error(t('TOAST_DRILL_ERR'), { id: 'drill-error' });
+    onError: (err) => {
+      toast.error(`${t('TOAST_DRILL_ERR')}${formatDataOverviewErrorTag(err)}`, { id: 'drill-error' });
     },
     onSettled: () => setIsSimulatingDrill(false),
   });

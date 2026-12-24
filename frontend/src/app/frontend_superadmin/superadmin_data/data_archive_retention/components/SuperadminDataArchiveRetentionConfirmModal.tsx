@@ -6,6 +6,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { ShieldAlert, RotateCcw, X } from 'lucide-react';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 export interface ArchiveConfirmState {
   kind: 'UNARCHIVE' | 'HOLD_APPLY' | 'HOLD_RELEASE';
@@ -22,6 +23,7 @@ interface ConfirmModalProps {
 
 export function SuperadminDataArchiveRetentionConfirmModal({ state, isBusy, onClose, onConfirm }: ConfirmModalProps) {
   const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
+  useModalScrollLock(Boolean(state));
   const [reason, setReason] = React.useState('');
   const prevFocusRef = React.useRef<HTMLElement | null>(null);
 

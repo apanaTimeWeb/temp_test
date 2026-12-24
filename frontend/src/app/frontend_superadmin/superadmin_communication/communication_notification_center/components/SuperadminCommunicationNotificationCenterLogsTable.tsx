@@ -4,7 +4,7 @@ import { SuperadminCommunicationNotificationCenterPagination } from '@/app/front
 // RESPONSIBILITY: Delivery tracking table with delivery status, failure reasons, and 1-click retry with Cyber-Luxury styling.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> LogsTable -> Detail drawer / Retry mutation.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   AlertTriangle,
@@ -38,18 +38,27 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
   const [retryingId, setRetryingId] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [channelFilter, setChannelFilter] = useState('ALL');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(0);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const filteredLogs = useMemo(() => {
     if (!notifications) return [];
     return notifications.filter((item) => {
       if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
       if (channelFilter !== 'ALL' && !item.channels.includes(channelFilter as never)) return false;
-      if (search.trim()) {
-        const q = search.toLowerCase();
+      if (debouncedSearch.trim()) {
+        const q = debouncedSearch.toLowerCase();
         const m1 = item.title.toLowerCase().includes(q);
         const m2 = item.targetRecipient.name.toLowerCase().includes(q);
         const m3 = item.targetAccount?.name.toLowerCase().includes(q) ?? false;
@@ -58,11 +67,14 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
       }
       return true;
     });
-  }, [notifications, statusFilter, channelFilter, search]);
+  }, [notifications, statusFilter, channelFilter, debouncedSearch]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
 
   const paginatedLogs = useMemo(() => {
-    return filteredLogs.slice(page * pageSize, (page + 1) * pageSize);
-  }, [filteredLogs, page, pageSize]);
+    return filteredLogs.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  }, [filteredLogs, safePage, pageSize]);
 
   const handleRetry = async (record: NotificationRecord, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -70,6 +82,8 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
     const idempotencyKey = createIdempotencyKey();
     try {
       await retryMutation.mutateAsync({ id: record.id, idempotencyKey });
+    } catch {
+      // Error surfaced via mutation onError toast
     } finally {
       setRetryingId(null);
     }
@@ -90,8 +104,8 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
         <p className="text-sm font-semibold text-danger-text">{t('LOGS_LOAD_ERROR')}</p>
         <button
           type="button"
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+          onClick={() => { void refetch(); }}
+          className="inline-flex min-h-11 items-center px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
           {t('LOGS_RETRY_FETCH')}
         </button>
@@ -105,22 +119,27 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-card">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" />
-          <input maxLength={250}
+          <input
+            id="notif-logs-search"
+            name="logsSearch"
+            maxLength={250}
             type="text"
             aria-label="Search delivery logs"
             placeholder="Search delivery logs by recipient, library, or failure reason..."
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
+            onChange={(e) => setSearch(e.target.value)}
+            className="min-h-11 w-full pl-10 pr-4 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <select
+            id="notif-logs-status"
+            name="logsStatusFilter"
             aria-label="Filter delivery logs by status"
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
-            className="px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
+            className="min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="DELIVERED">Delivered</option>
@@ -131,10 +150,12 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
           </select>
 
           <select
+            id="notif-logs-channel"
+            name="logsChannelFilter"
             aria-label="Filter delivery logs by channel"
             value={channelFilter}
             onChange={(e) => { setChannelFilter(e.target.value); setPage(0); }}
-            className="px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
+            className="min-h-11 px-3 py-2 rounded-xl bg-input border border-border text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
           >
             <option value="ALL">All Channels</option>
             <option value="EMAIL">Email</option>
@@ -247,8 +268,8 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
                         <button
                           type="button"
                           disabled={isRetrying}
-                          onClick={(e) => handleRetry(log, e)}
-                          className="px-3 py-1 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer shadow-sm motion-safe:active:scale-95 min-w-18 justify-center"
+                          onClick={(e) => { void handleRetry(log, e); }}
+                          className="min-h-11 px-3 py-1.5 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer shadow-sm motion-safe:active:scale-95 min-w-20 justify-center"
                           data-testid={`table-retry-btn-${log.id}`}
                         >
                           <RefreshCw className={`w-3 h-3 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} />
@@ -259,7 +280,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
                       <button
                         type="button"
                         onClick={() => setSelectedNotification(log)}
-                        className="p-1.5 rounded-xl text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                         title="View Full Timeline"
                         aria-label="View Full Timeline"
                       >
@@ -273,7 +294,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
           </tbody>
         </table>
         <SuperadminCommunicationNotificationCenterPagination
-          page={page}
+          page={safePage}
           pageSize={pageSize}
           totalItems={filteredLogs.length}
           onPageChange={setPage}

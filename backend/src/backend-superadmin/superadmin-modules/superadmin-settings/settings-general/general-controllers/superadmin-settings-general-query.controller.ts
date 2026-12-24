@@ -56,10 +56,18 @@ export class SuperadminSettingsGeneralQueryController {
   @Get()
   async getGeneral(
     @Req() req: ReqShape,
-    @Query('format') format?: string,
+    @Query() query: Record<string, unknown>,
   ): Promise<
     SuperadminSettingsGeneralState | { format: 'rag'; markdown: string; data: SuperadminSettingsGeneralState }
   > {
+    const { format, ...extra } = query ?? {};
+    if (Object.keys(extra).length > 0) {
+      throw new SuperadminSettingsGeneralValidationException(
+        'SETTINGS.GENERAL.VALIDATION_FAILED',
+        'Unexpected query parameters are not allowed.',
+        'errors.validation_failed',
+      );
+    }
     if (format !== undefined && format !== 'json' && format !== 'rag') {
       throw new SuperadminSettingsGeneralValidationException(
         'SETTINGS.GENERAL.INVALID_FORMAT',

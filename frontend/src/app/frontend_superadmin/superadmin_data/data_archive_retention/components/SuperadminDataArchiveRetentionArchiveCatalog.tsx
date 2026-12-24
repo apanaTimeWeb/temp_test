@@ -30,7 +30,9 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
   const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const paginatedRecords = useMemo(() => records.slice(page * pageSize, (page + 1) * pageSize), [records, page, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(records.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const paginatedRecords = useMemo(() => records.slice(safePage * pageSize, (safePage + 1) * pageSize), [records, safePage, pageSize]);
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
@@ -42,6 +44,8 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
 
         <div className="flex flex-wrap items-center gap-3">
           <select
+            id="archive-catalog-entity-filter"
+            name="entityType"
             aria-label={t('cat_filter_entity_aria')}
             value={filterEntityType}
             onChange={(e) => { onFilterEntityTypeChange(e.target.value); setPage(0); }}
@@ -56,6 +60,8 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
           </select>
 
           <select
+            id="archive-catalog-tier-filter"
+            name="storageTier"
             aria-label={t('cat_filter_tier_aria')}
             value={filterTier}
             onChange={(e) => { onFilterTierChange(e.target.value); setPage(0); }}
@@ -155,7 +161,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
             </table>
           </div>
           <SuperadminDataArchiveRetentionPagination
-            page={page}
+            page={safePage}
             pageSize={pageSize}
             totalItems={records.length}
             onPageChange={setPage}

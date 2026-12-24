@@ -42,7 +42,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
         onClick={() => toggleStatus('Active')}
         aria-pressed={activeStatusFilter === 'Active'}
         className={`relative overflow-hidden rounded-2xl border bg-card p-5 text-left shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Active' ? 'border-success-border' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Active' ? 'border-success' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -97,7 +97,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
         onClick={() => toggleStatus('Expired')}
         aria-pressed={activeStatusFilter === 'Expired'}
         className={`relative overflow-hidden rounded-2xl border bg-card p-5 text-left shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Expired' ? 'border-danger-border' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Expired' ? 'border-danger' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">

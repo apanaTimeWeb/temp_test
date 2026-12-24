@@ -13,7 +13,7 @@ import { executeImportRollbackAsync, lookupExistingImportKeysAsync } from '@/bac
 import { SuperadminImportMigrationReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-read.repository.js';
 import {
   type AuditOutboxContext, type ImportBatchFilter, type ImportBatchRecord, type ImportBatchRow,
-  type ImportOverviewMetrics, type ImportValidationIssueRecord, mapBatchRow, mapPgError, toNullableUuid,
+  type ImportOverviewMetrics, type ImportValidationIssueRecord, mapBatchRow, mapPgError, toNullableUuid, unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-store-helpers.js';
 import type { ImportBranchOption } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-types/superadmin-import-migration.types.js';
 
@@ -82,11 +82,11 @@ export class SuperadminImportMigrationStoreRepository {
     }
     try {
       const saved = await this.runWithTransaction(async (query) => {
-        const rows = (await query(
+        const rows = unwrapReturningRows<ImportBatchRow>(await query(
           `INSERT INTO public.superadmin_import_migration_batches (id, library_id, entity_type, row_count, status, requested_by, batch_number, original_file_name, file_size_bytes, duplicate_strategy, total_records, imported_records, failed_records, duplicate_records, metadata, created_at, updated_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, $13, $14::jsonb, NOW(), NOW()) RETURNING ${BATCH_COLS}`,
           [batch.id, batch.libraryId, batch.entityType, batch.rowCount, batch.status, batch.requestedBy ?? null, batch.batchNumber, batch.originalFileName, batch.fileSizeBytes, batch.duplicateStrategy, batch.rowCount, batch.invalidRows, batch.duplicateRows, JSON.stringify({ branchId: batch.branchId, branchName: batch.branchName, duplicateStrategy: batch.duplicateStrategy, fileSizeBytes: batch.fileSizeBytes, originalFileName: batch.originalFileName, artifactRef: artifactMeta.artifactRef, sha256Checksum: artifactMeta.sha256Checksum, stagedBytes: artifactMeta.sizeBytes, executionMode: 'LIVE_DB_TRANSACTION' })],
-        )) as ImportBatchRow[];
+        ));
         const row = rows[0];
         if (!row) throw new SuperadminImportMigrationInternalException('IMPORT.MIGRATION.SAVE_FAILED', 'Import batch persistence returned no row.');
         for (const issue of batch.issues ?? []) {
@@ -121,7 +121,7 @@ export class SuperadminImportMigrationStoreRepository {
         const execMeta = await executeImportCommitAsync(query, { entityType: String(current.entity_type), libraryId: String(current.library_id), branchId, duplicateStrategy: strategy, rows: artifact.rows });
         const importedTotal = execMeta.insertedCount + execMeta.overwrittenCount;
         const nextMeta = { ...meta, branchId, executionMode: 'LIVE_DB_TRANSACTION', insertedIds: execMeta.insertedIds, overwrittenRows: execMeta.overwrittenRows, insertedCount: execMeta.insertedCount, overwrittenCount: execMeta.overwrittenCount, skippedCount: execMeta.skippedCount };
-        const updated = (await query(`UPDATE public.superadmin_import_migration_batches SET status = 'COMPLETED', duplicate_strategy = $2, rollback_snapshot_id = $3, imported_records = $4, metadata = $5::jsonb, completed_at = NOW(), updated_at = NOW() WHERE id = $1::uuid AND status = 'VALIDATED' RETURNING ${BATCH_COLS}`, [input.batchId, strategy, snapshotId, importedTotal, JSON.stringify(nextMeta)])) as ImportBatchRow[];
+        const updated = unwrapReturningRows<ImportBatchRow>(await query(`UPDATE public.superadmin_import_migration_batches SET status = 'COMPLETED', duplicate_strategy = $2, rollback_snapshot_id = $3, imported_records = $4, metadata = $5::jsonb, completed_at = NOW(), updated_at = NOW() WHERE id = $1::uuid AND status = 'VALIDATED' RETURNING ${BATCH_COLS}`, [input.batchId, strategy, snapshotId, importedTotal, JSON.stringify(nextMeta)]));
         const row = updated[0];
         if (!row) return null;
         await this.recordAuditAndOutbox(query, { actorId: input.actorId, actorRole: input.actorRole, operation: 'IMPORT_MIGRATION_COMMITTED', resourceId: String(row.id), libraryId: String(row.library_id), eventType: 'IMPORT.BATCH.COMMITTED', oldValue: { status: 'VALIDATED' }, newValue: { status: 'COMPLETED', branchId, insertedCount: execMeta.insertedCount, overwrittenCount: execMeta.overwrittenCount, skippedCount: execMeta.skippedCount, rollbackSnapshotId: snapshotId }, detail: `Committed import batch ${row.batch_number ?? row.id} (${importedTotal} rows written)` });
@@ -141,7 +141,7 @@ export class SuperadminImportMigrationStoreRepository {
         if (!current) return null;
         const meta = (current.metadata && typeof current.metadata === 'object' ? current.metadata : {}) as Record<string, unknown>;
         const revertedCount = current.status === 'VALIDATED' ? 0 : await executeImportRollbackAsync(query, String(current.entity_type), String(current.library_id), meta);
-        const rows = (await query(`UPDATE public.superadmin_import_migration_batches SET status = 'ROLLED_BACK', rolled_back_by = $2, updated_at = NOW() WHERE id = $1::uuid AND status IN ('VALIDATED', 'COMMITTED', 'COMPLETED') RETURNING ${BATCH_COLS}`, [batchId, actorId])) as ImportBatchRow[];
+        const rows = unwrapReturningRows<ImportBatchRow>(await query(`UPDATE public.superadmin_import_migration_batches SET status = 'ROLLED_BACK', rolled_back_by = $2, updated_at = NOW() WHERE id = $1::uuid AND status IN ('VALIDATED', 'COMMITTED', 'COMPLETED') RETURNING ${BATCH_COLS}`, [batchId, actorId]));
         const row = rows[0];
         if (!row) return null;
         await this.recordAuditAndOutbox(query, { actorId, actorRole, operation: 'IMPORT_MIGRATION_ROLLED_BACK', resourceId: String(row.id), libraryId: String(row.library_id), eventType: 'IMPORT.BATCH.ROLLED_BACK', oldValue: { status: previousStatus }, newValue: { status: 'ROLLED_BACK', rolledBackBy: actorId, revertedCount }, detail: `Rolled back import batch ${row.batch_number ?? row.id} (${revertedCount} rows reverted)` });

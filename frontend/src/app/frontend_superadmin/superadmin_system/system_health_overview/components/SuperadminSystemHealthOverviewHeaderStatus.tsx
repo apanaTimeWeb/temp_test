@@ -66,12 +66,12 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
   const bannerTone = !hasServices
     ? { bar: 'border-border bg-surface text-text-secondary', card: 'border-border', iconBox: 'border-border bg-surface text-text-secondary', heading: 'text-text-primary' }
     : allHealthy
-      ? { bar: 'border-success-border bg-success-bg text-success-text', card: 'border-success-border', iconBox: 'border-success-border bg-success-bg text-success-text', heading: 'text-success-text' }
-      : { bar: 'border-warning-border bg-warning-bg text-warning-text', card: 'border-warning-border', iconBox: 'border-warning-border bg-warning-bg text-warning-text', heading: 'text-warning-text' };
+      ? { bar: 'border-success bg-success-bg text-success-text', card: 'border-success', iconBox: 'border-success bg-success-bg text-success-text', heading: 'text-success-text' }
+      : { bar: 'border-warning bg-warning-bg text-warning-text', card: 'border-warning', iconBox: 'border-warning bg-warning-bg text-warning-text', heading: 'text-warning-text' };
 
   return (
     <>
-      <div className={`mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs shadow-card ${bannerTone.bar}`}>
+      <div className={`mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs shadow-sm ${bannerTone.bar}`}>
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="relative flex h-2.5 w-2.5">
             <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${allHealthy ? 'bg-success-text' : 'bg-warning-text'}`} />
@@ -90,11 +90,11 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card mb-6 relative overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm mb-6 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-info-bg text-info-text border border-info-border">
+              <span className="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-info-bg text-info-text border border-info">
                 Observability Control Plane
               </span>
               <span className="text-xs text-text-secondary font-mono">{hostLabel}</span>
@@ -131,12 +131,12 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
               </div>
             )}
 
-            <button type="button" onClick={handleManualRefresh} disabled={isRefreshing} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50" data-testid="superadmin-system-health-refresh-telemetry-btn">
+            <button type="button" onClick={handleManualRefresh} disabled={isRefreshing} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50" data-testid="superadmin-system-health-refresh-telemetry-btn">
               <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : t('COPY.REFRESH_TELEMETRY')}</span>
             </button>
 
-            <button type="button" onClick={() => setDiagnosticsOpen(true)} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold shadow-sm cursor-pointer">
+            <button type="button" onClick={() => setDiagnosticsOpen(true)} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-info bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold shadow-sm cursor-pointer">
               <Stethoscope size={14} className="text-info-text" aria-hidden="true" />
               <span>{t('COPY.RUN_DIAGNOSTICS')}</span>
             </button>
@@ -149,7 +149,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
         </div>
       </div>
 
-      <section className={`rounded-2xl border bg-card p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden shadow-card ${bannerTone.card}`} aria-labelledby="superadmin-system-health-status-title">
+      <section className={`rounded-2xl border bg-card p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden shadow-sm ${bannerTone.card}`} aria-labelledby="superadmin-system-health-status-title">
         <div className="flex items-center gap-4 relative z-10">
           <div className={`flex h-14 w-14 items-center justify-center rounded-2xl border shadow-inner shrink-0 ${bannerTone.iconBox}`}>
             {allHealthy ? <ShieldCheck size={28} aria-hidden="true" /> : <AlertTriangle size={28} aria-hidden="true" />}
@@ -160,7 +160,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
                 {!hasServices ? 'Loading Service Telemetry…' : allHealthy ? t('COPY.SYSTEM_OPERATIONAL') : 'System Degraded — Attention Needed'}
               </h2>
               {allHealthy && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success-border text-success-text flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success text-success-text flex items-center gap-1">
                   <CheckCircle2 size={10} aria-hidden="true" />
                   Live Check
                 </span>

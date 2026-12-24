@@ -85,7 +85,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   <Link
                     href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-all cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-all cursor-pointer"
                   >
                     <Check size={12} />
                     <span>Approve</span>
@@ -166,7 +166,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   <Link
                     href={req.href || SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.PLANS}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-all cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-all cursor-pointer"
                   >
                     <ShieldCheck size={12} aria-hidden="true" />
                     <span>Review Request</span>

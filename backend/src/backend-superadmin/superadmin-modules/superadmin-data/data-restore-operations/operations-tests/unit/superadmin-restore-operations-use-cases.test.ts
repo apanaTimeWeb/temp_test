@@ -10,6 +10,11 @@ import {
   SuperadminRestoreOperationsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-exceptions/superadmin-restore-operations-exceptions.js';
 import { SuperadminRestoreOperationsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-store.repository.js';
+import {
+  formatRestoreZodIssues,
+  sanitizeVerifyError,
+  unwrapReturningRows,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-helpers.js';
 import { SuperadminRestoreOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-services/superadmin-restore-operations.service.js';
 
 const SUPERADMIN_ACTOR = {
@@ -190,4 +195,30 @@ test('restore-operations fails closed, maps PG 23505/22P02, and enforces RBAC + 
 
   await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: 'not-a-uuid', targetLibraryId: LIBRARY_ID, reason: 'Invalid uuid' }), SuperadminRestoreOperationsValidationException);
   await assert.rejects(() => service.list({ actorId: 'viewer-1', roleId: 'STAFF', permissions: [] }), /FORBIDDEN|permission|role|superadmin/i);
+});
+
+test('Unit 15 regressions: unwraps TypeORM RETURNING tuples, sanitizes verify errors, and formats Zod issues', async () => {
+  assert.deepEqual(unwrapReturningRows([[{ id: 'x' }], 1]), [{ id: 'x' }]);
+  assert.deepEqual(unwrapReturningRows([[], 0]), []);
+  assert.deepEqual(unwrapReturningRows([{ id: 'y' }]), [{ id: 'y' }]);
+
+  const tupleDs = {
+    isInitialized: true,
+    async transaction<T>(fn: (m: { query: (sql: string) => Promise<unknown> }) => Promise<T>): Promise<T> {
+      return fn({
+        async query(sql: string) {
+          if (sql.includes('UPDATE public.superadmin_restore_operations_records')) return [[], 0];
+          if (sql.includes('UPDATE public.superadmin_backup_operations_records')) return [[], 0];
+          return [];
+        },
+      });
+    },
+    async query() { return []; },
+  };
+  const tupleRepo = new SuperadminRestoreOperationsStoreRepository(tupleDs as never);
+  assert.equal(await tupleRepo.markChecksumVerifiedAsync(SNAPSHOT_ID), null);
+
+  assert.equal(sanitizeVerifyError(new Error('RESTORE.OPERATIONS.PG_RESTORE_MISSING')), 'RESTORE.OPERATIONS.PG_RESTORE_MISSING');
+  assert.equal(sanitizeVerifyError(new Error('ENOENT: C:\\secret\\path.dump')), 'Backup dump verification failed on disk.');
+  assert.equal(formatRestoreZodIssues({ issues: [{ path: ['snapshotId'], message: 'Invalid uuid' }] }), 'snapshotId: Invalid uuid');
 });

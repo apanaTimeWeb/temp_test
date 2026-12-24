@@ -39,6 +39,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         onClick={() => onView(branch)}
         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         title="View Full Branch Profile"
+        aria-label={`View full profile for ${branch.name}`}
       >
         <Eye size={14} />
       </button>
@@ -50,6 +51,7 @@ export default function SuperadminBranchesOverviewActionButtons({
           onClick={() => onEdit(branch)}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Edit Branch Address & Details"
+          aria-label={`Edit ${branch.name}`}
         >
           <Edit2 size={14} />
         </button>
@@ -63,6 +65,7 @@ export default function SuperadminBranchesOverviewActionButtons({
             onClick={() => onSuspend(branch)}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-danger-bg text-danger-text hover:bg-danger-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
             title="Temporarily Suspend Branch (Siblings Unaffected)"
+            aria-label={`Suspend ${branch.name}`}
           >
             <ShieldAlert size={14} />
           </button>
@@ -72,6 +75,7 @@ export default function SuperadminBranchesOverviewActionButtons({
             onClick={() => onActivate(branch.id)}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-success-bg text-success-text hover:bg-success-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
             title="Activate Branch"
+            aria-label={`Activate ${branch.name}`}
           >
             <CheckCircle2 size={14} />
           </button>
@@ -85,6 +89,7 @@ export default function SuperadminBranchesOverviewActionButtons({
           onClick={() => onCloseSafety(branch)}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-warning-bg text-warning-text hover:bg-warning-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Safe Close Branch (Pre-flight checks required)"
+          aria-label={`Safe close ${branch.name}`}
         >
           <XCircle size={14} />
         </button>
@@ -97,6 +102,7 @@ export default function SuperadminBranchesOverviewActionButtons({
           onClick={() => onRestore(branch.id)}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Restore Closed Branch"
+          aria-label={`Restore ${branch.name}`}
         >
           <RotateCcw size={14} />
         </button>
@@ -108,6 +114,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         onClick={() => onViewActivity(branch)}
         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-90 motion-safe:transition-colors shadow-card motion-safe:active:scale-95 cursor-pointer shrink-0"
         title="View Branch Audit Trail"
+        aria-label={`View audit trail for ${branch.name}`}
       >
         <Clock size={14} />
       </button>
@@ -118,6 +125,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         onClick={() => onViewReports(branch)}
         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-info-bg text-info-text hover:bg-info-bg motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         title="Branch Performance Reports"
+        aria-label={`View performance reports for ${branch.name}`}
       >
         <BarChart2 size={14} />
       </button>
@@ -129,6 +137,7 @@ export default function SuperadminBranchesOverviewActionButtons({
           onClick={() => onDuplicate(branch)}
           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Clone Branch Configuration"
+          aria-label={`Duplicate ${branch.name}`}
         >
           <Copy size={14} />
         </button>

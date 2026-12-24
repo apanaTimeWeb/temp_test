@@ -76,7 +76,14 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
         `SELECT id::text AS id, library_id, tenant, invoice_number, due_date, amount, balance_due, subtotal, status, email, contact, phone, updated_at
          FROM public.superadmin_billing_invoices_records
          WHERE deleted_at IS NULL
-           AND UPPER(status) IN ('OVERDUE', 'FAILED', 'PARTIALLY PAID', 'PENDING')
+           AND (
+             UPPER(status) IN ('OVERDUE', 'FAILED', 'PARTIALLY PAID')
+             OR (
+               UPPER(status) = 'PENDING'
+               AND due_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
+               AND SUBSTRING(due_date FROM 1 FOR 10)::date < (TIMEZONE('UTC', NOW()))::date
+             )
+           )
          ORDER BY updated_at DESC
          LIMIT $1::int`,
         [SUPERADMIN_BILLING_OUTSTANDING_REPORTS_LIMITS.MAX_OUTSTANDING_ROWS],
@@ -94,7 +101,7 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
 
         return {
           libraryId: String(r.library_id && r.library_id.trim() ? r.library_id : r.id),
-          tenant: String(r.tenant && r.tenant.trim() ? r.tenant : 'Library Tenant'),
+          tenant: String(r.tenant ?? '').trim(),
           invoiceId: String(r.invoice_number && r.invoice_number.trim() ? r.invoice_number : r.id),
           dueDate: dueStr,
           daysOverdue,
@@ -126,17 +133,26 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository implements
     try {
       const [row] = (await ds.query(
         `SELECT
-           COALESCE(SUM(CASE WHEN updated_at >= DATE_TRUNC('month', NOW()) AND UPPER(status) = 'PAID' THEN COALESCE(amount, 0) ELSE 0 END), 0)::numeric(18,2)::text AS monthly_collected,
-           COALESCE(SUM(CASE WHEN updated_at >= DATE_TRUNC('year', NOW()) AND UPPER(status) IN ('PAID', 'PARTIALLY PAID') THEN CASE WHEN COALESCE(paid_amount, 0) > 0 THEN paid_amount ELSE COALESCE(amount, 0) END ELSE 0 END), 0)::numeric(18,2)::text AS annual_revenue,
-           COALESCE(SUM(CASE WHEN updated_at >= DATE_TRUNC('year', NOW()) AND UPPER(status) IN ('PAID', 'PARTIALLY PAID') THEN COALESCE(cgst, 0) + COALESCE(sgst, 0) + COALESCE(igst, 0) ELSE 0 END), 0)::numeric(18,2)::text AS annual_gst
+           COALESCE(SUM(CASE
+             WHEN (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END) >= DATE_TRUNC('month', TIMEZONE('UTC', NOW()))::date
+              AND UPPER(status) = 'PAID'
+             THEN COALESCE(amount, 0) ELSE 0 END), 0)::numeric(18,2)::text AS monthly_collected,
+           COALESCE(SUM(CASE
+             WHEN (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END) >= DATE_TRUNC('year', TIMEZONE('UTC', NOW()))::date
+              AND UPPER(status) IN ('PAID', 'PARTIALLY PAID')
+             THEN CASE WHEN COALESCE(paid_amount, 0) > 0 THEN paid_amount ELSE COALESCE(amount, 0) END ELSE 0 END), 0)::numeric(18,2)::text AS annual_revenue,
+           COALESCE(SUM(CASE
+             WHEN (CASE WHEN invoice_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN SUBSTRING(invoice_date FROM 1 FOR 10)::date ELSE (TIMEZONE('UTC', updated_at))::date END) >= DATE_TRUNC('year', TIMEZONE('UTC', NOW()))::date
+              AND UPPER(status) IN ('PAID', 'PARTIALLY PAID')
+             THEN COALESCE(cgst, 0) + COALESCE(sgst, 0) + COALESCE(igst, 0) ELSE 0 END), 0)::numeric(18,2)::text AS annual_gst
          FROM public.superadmin_billing_invoices_records
          WHERE deleted_at IS NULL`,
       )) as Array<{ monthly_collected?: string | number; annual_revenue?: string | number; annual_gst?: string | number }>;
 
       return {
-        monthlyCollectionsInr: Math.round(Number(row?.monthly_collected ?? 0)),
-        annualRevenueInr: Math.round(Number(row?.annual_revenue ?? 0)),
-        annualGstInr: Math.round(Number(row?.annual_gst ?? 0)),
+        monthlyCollectionsInr: Number(row?.monthly_collected ?? 0),
+        annualRevenueInr: Number(row?.annual_revenue ?? 0),
+        annualGstInr: Number(row?.annual_gst ?? 0),
       };
     } catch (error: unknown) {
       if (error instanceof SuperadminOutstandingRevenueReportsInternalException) throw error;

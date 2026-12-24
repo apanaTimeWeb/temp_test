@@ -169,5 +169,32 @@ test('security-threats helpers sanitize SQL errors, escape LIKE, emit Rule 50 ev
   assert.equal(rag.format, 'rag');
   assert.ok(rag.markdown.includes('203.0.x.x'));
   assert.ok(!rag.markdown.includes('|injected'));
+  assert.equal(rag.data.items[0].sourceIp, '203.0.x.x');
+  assert.ok(!JSON.stringify(rag.data).includes('203.0.113.'));
   assert.equal(Object.keys(THREATS_MOCK_SCENARIOS).length, 8);
+});
+
+test('security-threats rejects unknown query/body keys (.strict), unwraps tuple RETURNING, and handles nested driverError.code', async () => {
+  const { port } = createPortDouble();
+  const service = new SuperadminSecurityThreatsService(port);
+  await assert.rejects(
+    () => service.list(THREATS_MOCK_ACTOR, { page: 1, bogus: 'x' }),
+    (err: unknown) => err instanceof SuperadminSecurityThreatsValidationException,
+  );
+  await assert.rejects(
+    () => service.report(THREATS_MOCK_ACTOR, { severity: 'HIGH', sourceIp: '203.0.113.10', description: 'Valid desc', extra: 1 } as never),
+    (err: unknown) => err instanceof SuperadminSecurityThreatsValidationException,
+  );
+  const tupleDs = {
+    isInitialized: true,
+    async transaction<T>(fn: (tx: { query(sql: string, params?: unknown[]): Promise<unknown> }) => Promise<T>): Promise<T> {
+      return fn({ async query(sql: string) { return sql.includes('RETURNING id') ? [[{ id: THREATS_MOCK_RECORD.id }], 1] : []; } });
+    },
+  };
+  const saved = await new SuperadminSecurityThreatsReadRepository(tupleDs as never).saveAsync(THREATS_MOCK_RECORD, { actorId: THREATS_MOCK_ACTOR.actorId, roleId: 'SUPERADMIN' });
+  assert.equal(saved.id, THREATS_MOCK_RECORD.id);
+  assert.throws(
+    () => mapThreatsPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityThreatsConflictException,
+  );
 });

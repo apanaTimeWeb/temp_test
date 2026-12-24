@@ -60,7 +60,7 @@ export class SuperadminAnalyticsPlatformReportsAnalyticsRepository {
     const ds = this.assertReady();
     const { whereClause, params } = buildPlatformLibraryFilterPredicate(filter);
     const priorCohort = filter.startDate
-      ? buildPlatformLibraryFilterPredicate({ ...filter, startDate: undefined, endDate: filter.startDate })
+      ? buildPlatformLibraryFilterPredicate({ ...filter, startDate: undefined, endDate: filter.startDate, endExclusive: true })
       : null;
 
     try {
@@ -76,12 +76,12 @@ export class SuperadminAnalyticsPlatformReportsAnalyticsRepository {
           params,
         ) as Promise<LibraryLifecycleSqlRow[]>,
         ds.query(
-          `SELECT TO_CHAR(DATE_TRUNC('month', l.created_at), 'YYYY-MM') AS period,
+          `SELECT TO_CHAR(DATE_TRUNC('month', l.created_at AT TIME ZONE 'UTC'), 'YYYY-MM') AS period,
                   count(*)::int AS new_libraries,
                   COALESCE(SUM(COALESCE(br.branch_count, 0)), 0)::int AS new_branches,
                   count(*) FILTER (WHERE UPPER(l.status) IN ('ACTIVE', 'TRIAL'))::int AS active_total
            ${PLATFORM_LIBRARIES_FROM_JOINS} WHERE ${whereClause}
-           GROUP BY DATE_TRUNC('month', l.created_at) ORDER BY DATE_TRUNC('month', l.created_at) ASC`,
+           GROUP BY DATE_TRUNC('month', l.created_at AT TIME ZONE 'UTC') ORDER BY DATE_TRUNC('month', l.created_at AT TIME ZONE 'UTC') ASC`,
           params,
         ) as Promise<PlatformGrowthSqlRow[]>,
         ds.query(
@@ -98,7 +98,7 @@ export class SuperadminAnalyticsPlatformReportsAnalyticsRepository {
         ) as Promise<PlatformStatusSqlRow[]>,
         priorCohort
           ? (ds.query(
-              `SELECT count(*)::int AS cnt ${PLATFORM_LIBRARIES_FROM_JOINS} WHERE ${priorCohort.whereClause.replace('l.created_at <= $3::timestamptz', 'l.created_at < $3::timestamptz')}`,
+              `SELECT count(*)::int AS cnt ${PLATFORM_LIBRARIES_FROM_JOINS} WHERE ${priorCohort.whereClause}`,
               priorCohort.params,
             ) as Promise<Array<{ cnt?: number | string | null }>>)
           : Promise.resolve([]),

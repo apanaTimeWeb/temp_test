@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { LogOut, Shield } from 'lucide-react';
 
@@ -23,14 +23,19 @@ export default function SuperadminNavigationShellSignoutModal({
   userRole = 'SUPERADMIN',
   t,
 }: SignoutModalProps) {
+  useEffect(() => {
+    if (!show || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [show]);
+
   if (!show || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="superadmin-logout-title"
-      aria-describedby="superadmin-logout-description"
       className="fixed inset-0 z-30 flex items-center justify-center p-4"
       data-testid="superadmin-logout-overlay"
     >
@@ -84,14 +89,14 @@ export default function SuperadminNavigationShellSignoutModal({
             type="button"
             autoFocus
             onClick={onClose}
-            className="border border-border bg-surface rounded-lg px-4 py-2 text-sm text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="min-h-11 border border-border bg-surface rounded-lg px-4 py-2 text-sm text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             {t('COPY.CANCEL')}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="bg-danger text-on-danger rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 bg-danger text-on-danger rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <LogOut size={14} strokeWidth={2} aria-hidden="true" />
             <span>{t('COPY.LOG_OUT')}</span>

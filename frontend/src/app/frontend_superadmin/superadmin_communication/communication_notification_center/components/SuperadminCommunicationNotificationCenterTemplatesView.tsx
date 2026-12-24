@@ -50,8 +50,8 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
         <p className="text-sm font-semibold text-danger-text">Failed to load notification templates</p>
         <button
           type="button"
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+          onClick={() => { void refetch(); }}
+          className="inline-flex min-h-11 items-center px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
           Retry Fetch
         </button>
@@ -80,7 +80,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
           <button
             type="button"
             onClick={() => setChannelFilter('ALL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               channelFilter === 'ALL'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -91,7 +91,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
           <button
             type="button"
             onClick={() => setChannelFilter('EMAIL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               channelFilter === 'EMAIL'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -103,7 +103,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
           <button
             type="button"
             onClick={() => setChannelFilter('SMS')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               channelFilter === 'SMS'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -115,7 +115,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
           <button
             type="button"
             onClick={() => setChannelFilter('WHATSAPP')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               channelFilter === 'WHATSAPP'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -214,7 +214,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                 <button
                   type="button"
                   onClick={() => handleEdit(tmpl)}
-                  className="px-3.5 py-1.5 rounded-xl bg-primary-subtle hover:opacity-90 text-primary-text border border-border text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer motion-safe:active:scale-95"
+                  className="min-h-11 px-3.5 py-2 rounded-xl bg-primary-subtle hover:opacity-90 text-primary-text border border-border text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer motion-safe:active:scale-95"
                   data-testid={`edit-template-btn-${tmpl.id}`}
                 >
                   <Edit3 className="w-3.5 h-3.5 text-primary-text" />

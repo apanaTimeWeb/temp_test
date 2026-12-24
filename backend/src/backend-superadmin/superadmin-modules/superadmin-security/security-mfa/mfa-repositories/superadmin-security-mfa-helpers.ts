@@ -81,7 +81,7 @@ export function mapMfaPolicyRow(row: MfaPolicyRow): Partial<SuperadminSecurityMf
     enforcedForLibraryAdmin: Boolean(row.enforced_for_library_admin),
     stepUpAuth: Boolean(row.step_up_auth),
     allowedMethods: parseStringArray<MfaMethodCode>(row.allowed_methods),
-    graceLogins: Number(row.grace_logins ?? 3),
+    graceLogins: Number(row.grace_logins ?? SUPERADMIN_SECURITY_MFA_CONSTANTS.DEFAULT_VALUES.graceLogins),
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
   };
 }

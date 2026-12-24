@@ -29,6 +29,7 @@ import {
   getPgErrorCode,
   mapBackupOpRow,
   normalizeUuidOrNull,
+  unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store-helpers.js';
 
 export type { BackupOperationAuditContext, BackupOperationListFilter, BackupOperationRecord };
@@ -158,7 +159,7 @@ export class SuperadminBackupOperationsStoreRepository {
     const ds = this.assertReady();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(UPSERT_BACKUP_OP_SQL, [
+        const rawRows = await executor.query(UPSERT_BACKUP_OP_SQL, [
           entry.id, entry.kind ?? null, entry.name ?? null, entry.frequency ?? null, entry.cronExpression ?? null,
           entry.enabled ?? null, entry.isActive ?? null, entry.scope, entry.storageTarget ?? null,
           entry.retentionDays ?? null, entry.encryptionStandard ?? null, entry.libraryId ?? null,
@@ -168,7 +169,8 @@ export class SuperadminBackupOperationsStoreRepository {
           entry.totalRecords ?? null, entry.durationSeconds ?? null, entry.encryptionMode ?? null,
           entry.databaseVersion ?? null, entry.lastRunTimestamp ?? null, entry.lastRunStatus ?? null,
           entry.nextRunTimestamp ?? null, entry.status, entry.createdAt,
-        ])) as BackupOperationRow[];
+        ]);
+        const rows = unwrapReturningRows<BackupOperationRow>(rawRows);
         if (!rows[0]) throw new SuperadminBackupOperationsNotFoundException(entry.id);
         if (audit) {
           const actorUuid = normalizeUuidOrNull(audit.actorId);

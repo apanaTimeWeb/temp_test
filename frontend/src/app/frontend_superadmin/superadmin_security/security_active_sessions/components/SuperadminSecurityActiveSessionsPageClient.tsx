@@ -47,12 +47,6 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
         </div>
       )}
 
-      {sessions.length === 0 && !errorMessage && (
-        <SuperadminSecurityActiveSessionsEmptyState
-          filtered={Boolean(searchQuery.trim() || sessionScope !== 'all')}
-        />
-      )}
-
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -87,7 +81,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               type="button"
               onClick={refetch}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -156,8 +150,9 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
             <div className="inline-flex flex-wrap rounded-xl bg-card p-1 border border-border gap-1">
               <button
                 type="button"
+                aria-pressed={sessionScope === 'all'}
                 onClick={() => setSessionScope('all')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   sessionScope === 'all'
                     ? 'bg-primary text-on-primary shadow-xs'
                     : 'text-text-secondary hover:text-text-primary'
@@ -167,8 +162,9 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               </button>
               <button
                 type="button"
+                aria-pressed={sessionScope === 'superadmin'}
                 onClick={() => setSessionScope('superadmin')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   sessionScope === 'superadmin'
                     ? 'bg-primary text-on-primary shadow-xs'
                     : 'text-text-secondary hover:text-text-primary'
@@ -178,8 +174,9 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               </button>
               <button
                 type="button"
+                aria-pressed={sessionScope === 'library_admin'}
                 onClick={() => setSessionScope('library_admin')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   sessionScope === 'library_admin'
                     ? 'bg-primary text-on-primary shadow-xs'
                     : 'text-text-secondary hover:text-text-primary'
@@ -194,12 +191,14 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
             <div className="relative flex-1 sm:w-64">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
               <input
+                id="security-active-sessions-search"
+                name="search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search user, IP, device, location..."
                 aria-label="Search active sessions"
-                className="w-full rounded-xl border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-11 rounded-xl border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               />
             </div>
             <span className="text-xs font-mono text-primary-text bg-primary-subtle px-3 py-1 rounded-lg border border-border">
@@ -209,14 +208,22 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
         </div>
 
         <SuperadminSecurityActiveSessionsSectionBoundary title="Active sessions list could not be displayed.">
-          <SuperadminSecurityActiveSessionsOperationsPanels
-            activeTab={activeTab}
-            sessions={sessions}
-            handleForceLogout={handleForceLogout}
-            handleRevokeAll={handleRevokeAll}
-            isRevoking={isRevoking}
-            revokingSessionId={revokingSessionId}
-          />
+          {sessions.length === 0 && !errorMessage ? (
+            <div className="p-6">
+              <SuperadminSecurityActiveSessionsEmptyState
+                filtered={Boolean(searchQuery.trim() || sessionScope !== 'all')}
+              />
+            </div>
+          ) : (
+            <SuperadminSecurityActiveSessionsOperationsPanels
+              activeTab={activeTab}
+              sessions={sessions}
+              handleForceLogout={handleForceLogout}
+              handleRevokeAll={handleRevokeAll}
+              isRevoking={isRevoking}
+              revokingSessionId={revokingSessionId}
+            />
+          )}
         </SuperadminSecurityActiveSessionsSectionBoundary>
 
         {/* Pagination Controls */}
@@ -229,7 +236,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               type="button"
               disabled={!meta.hasPrevPage}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <ChevronLeft size={14} aria-hidden="true" />
               <span>Previous</span>
@@ -238,7 +245,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               type="button"
               disabled={!meta.hasNextPage}
               onClick={() => setPage((p) => p + 1)}
-              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight size={14} aria-hidden="true" />

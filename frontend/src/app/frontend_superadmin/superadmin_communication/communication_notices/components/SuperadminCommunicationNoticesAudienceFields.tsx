@@ -238,7 +238,7 @@ export function SuperadminCommunicationNoticesAudienceFields({
                   data-testid={`superadmin_communication_notices-channel-${channel.toLowerCase()}`}
                   className={`min-h-11 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     active
-                      ? 'border-success-border bg-success-bg text-success-text'
+                      ? 'border-success bg-success-bg text-success-text'
                       : 'border-border bg-card text-text-secondary hover:bg-surface-hover'
                   }`}
                 >

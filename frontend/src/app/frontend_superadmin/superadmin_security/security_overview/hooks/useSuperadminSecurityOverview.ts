@@ -3,7 +3,7 @@
 // RESPONSIBILITY: TanStack Query server-state hook for security_overview posture, 300ms debounced threat filtering, threat scan, and CSV export.
 // FLOW: SuperadminSecurityOverviewPageClient -> useSuperadminSecurityOverview -> superadmin_security_overview.api.ts
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { fetchSecurityOverview } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api';
@@ -94,6 +94,11 @@ export function useSuperadminSecurityOverview() {
     }
   }, [postureKey, queryClient]);
 
+  const revokeTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (revokeTimerRef.current !== null) window.clearTimeout(revokeTimerRef.current);
+  }, []);
+
   const handleExportSecurityAudit = useCallback(() => {
     if (threatEvents.length === 0) {
       toast.info('No security threat events available to export.', {
@@ -107,7 +112,8 @@ export function useSuperadminSecurityOverview() {
     a.href = url;
     a.download = `security_threat_audit_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
-    URL.revokeObjectURL(url);
+    if (revokeTimerRef.current !== null) window.clearTimeout(revokeTimerRef.current);
+    revokeTimerRef.current = window.setTimeout(() => { revokeTimerRef.current = null; URL.revokeObjectURL(url); }, 1000);
     toast.success('Security audit log downloaded', {
       id: 'superadmin:security_overview:audit-export-success',
     });

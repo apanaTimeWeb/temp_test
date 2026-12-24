@@ -8,6 +8,7 @@ import {
   computePlatformRetentionMetrics,
   escapeLikePattern,
   normalizeAuditIpAddress,
+  resolveDateBounds,
   resolvePaginationBounds,
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-domain/superadmin-analytics-platform-reports.domain.js';
 import {
@@ -125,11 +126,20 @@ test('filter predicate escapes ILIKE wildcards, guards sortBy prototype keys, an
   assert.equal(resolvePlatformSortExpression('libraryName'), 'l.name');
 
   const mapped = mapPlatformLibraryItemRows([
-    { id: '33333333-3333-4333-8333-333333333333', created_at: null, updated_at: null, branch_count: 0 },
+    { id: '33333333-3333-4333-8333-333333333333', created_at: null, updated_at: null, branch_count: 0, owner_name: null, plan_name: null },
   ]);
   assert.equal(mapped[0].createdDate, '');
   assert.equal(mapped[0].lastActiveDate, '');
   assert.equal(mapped[0].branchCount, 0);
+  assert.equal(mapped[0].adminName, '');
+  assert.equal(mapped[0].plan, 'Unassigned');
+
+  assert.deepEqual(resolveDateBounds({ startDate: '2026-12-01', endDate: '2026-12-11' }), {
+    startDate: '2026-12-01T00:00:00.000Z',
+    endDate: '2026-12-11T23:59:59.999Z',
+  });
+  const excl = buildPlatformLibraryFilterPredicate({ endDate: '2026-12-01T00:00:00.000Z', endExclusive: true });
+  assert.ok(excl.whereClause.includes('l.created_at < $3::timestamptz'));
 
   assert.deepEqual(resolvePaginationBounds(Number.NaN, 999), { page: 1, limit: 100, offset: 0 });
   assert.equal(normalizeAuditIpAddress('invalid'), null);
@@ -165,4 +175,25 @@ test('analytics repository anchors 30d growth window to endDate when startDate i
   const res = await repo.getKpiAndBreakdown({ endDate: '2026-06-30T23:59:59.000Z' });
   assert.equal(res.kpis.growthRate, 25);
   assert.ok(captured[0].sql.includes("COALESCE($3::timestamptz, NOW()) - INTERVAL '30 days'"));
+  assert.ok(captured[1].sql.includes("DATE_TRUNC('month', l.created_at AT TIME ZONE 'UTC')"));
+  assert.ok(captured[0].sql.includes('i.invoice_date'));
+});
+
+test('service returns additive PaginationMeta and priorCohort uses exclusive end bound', async () => {
+  const active = createAnalyticsPlatformReportsHarness({ mode: 'ACTIVE' });
+  const report = await active.service.getReport(ACTOR, {
+    startDate: '2026-06-01T00:00:00.000Z',
+    endDate: '2026-06-30T23:59:59.000Z',
+    page: 1,
+    limit: 10,
+  });
+  assert.equal(report.page, 1);
+  assert.equal(report.limit, 10);
+  assert.equal(report.totalPages, 1);
+  assert.equal(report.hasNextPage, false);
+  assert.equal(report.hasPrevPage, false);
+  const priorQ = active.executedQueries.find((q) => q.sql.includes('AS cnt FROM') || (q.sql.includes('SELECT count(*)::int AS cnt') && q.sql.includes('l.created_at < $3::timestamptz')));
+  assert.ok(priorQ);
+  const rag = SuperadminAnalyticsPlatformReportsRagMapper.toRagDocument(report);
+  assert.ok(rag.document.includes('page 1 of 1'));
 });

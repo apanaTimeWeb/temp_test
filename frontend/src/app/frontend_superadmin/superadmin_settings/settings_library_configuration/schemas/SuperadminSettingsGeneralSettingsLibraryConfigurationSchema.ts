@@ -9,9 +9,9 @@ const safeImageDataUrlSchema = z
   .refine(
     (value) =>
       value.startsWith('https://') ||
-      /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(value),
+      /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value),
     {
-      message: 'Image URL must be a valid HTTPS URL or PNG/JPG/WEBP/SVG image.',
+      message: 'Image URL must be a valid HTTPS URL or PNG/JPG/WEBP image.',
     },
   );
 

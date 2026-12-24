@@ -17,6 +17,7 @@ import {
 import {
   mapPgError,
   toNullableUuid,
+  unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-helpers.js';
 import { SuperadminRestoreOperationsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-read.repository.js';
 import type {
@@ -127,18 +128,18 @@ export class SuperadminRestoreOperationsStoreRepository {
     try {
       const verified = verificationStatus === 'VERIFIED';
       return await this.runWithTransaction(async (query) => {
-        const restoreRows = (await query(
+        const restoreRows = unwrapReturningRows<RestoreOperationRow>(await query(
           `UPDATE public.superadmin_restore_operations_records SET checksum_verified = $2
            WHERE snapshot_id = $1::uuid AND deleted_at IS NULL
            RETURNING id, snapshot_id::text AS snapshot_id, target_library_id::text AS target_library_id,
                      operation_type, status, reason, actor_id, checksum_verified, created_at`,
           [snapshotId, verified],
-        )) as RestoreOperationRow[];
-        const backupRows = (await query(
+        ));
+        const backupRows = unwrapReturningRows<{ id: string }>(await query(
           `UPDATE public.superadmin_backup_operations_records SET verification_status = $2, updated_at = NOW()
            WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
           [snapshotId, verificationStatus],
-        )) as Array<{ id: string }>;
+        ));
         if (restoreRows.length === 0 && backupRows.length === 0) return null;
         const effectiveStatus = verified ? (restoreRows[0]?.status ?? 'VERIFIED') : 'FAILED';
         await this.recordAuditAndOutbox(query, {

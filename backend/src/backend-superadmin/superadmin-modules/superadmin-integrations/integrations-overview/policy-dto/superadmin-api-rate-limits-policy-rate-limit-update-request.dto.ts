@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Request DTO for upserting a superadmin API rate-limit policy.
 // FLOW: HTTP PUT -> SuperadminValidationPipe -> SuperadminApiRateLimitsPolicyRateLimitUpdateRequestDto
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, Max, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
   SUPERADMIN_API_RATE_LIMITS_PLAN_CODES,
@@ -35,4 +35,26 @@ export class SuperadminApiRateLimitsPolicyRateLimitUpdateRequestDto {
   @Min(10)
   @Max(200000)
   burstLimit!: number;
+
+  @ApiPropertyOptional({ description: 'Daily API request quota (0..100000000).', example: 500000 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(100000000)
+  dailyQuota?: number;
+
+  @ApiPropertyOptional({ description: 'Enforce global IP CIDR allowlist on API keys.', example: false })
+  @IsOptional()
+  @IsBoolean()
+  enforceIpAllowlist?: boolean;
+
+  @ApiPropertyOptional({ description: 'Global IP CIDR allowlist entries (max 128).', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(128)
+  @IsString({ each: true })
+  @MinLength(1, { each: true })
+  @MaxLength(64, { each: true })
+  globalIpAllowlist?: string[];
 }

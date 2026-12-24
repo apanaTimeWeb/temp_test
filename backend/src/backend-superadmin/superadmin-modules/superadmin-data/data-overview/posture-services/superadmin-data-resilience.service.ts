@@ -20,6 +20,7 @@ import {
   type RestoreDrillCommandRecord,
   SuperadminDataResilienceRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience.repository.js';
+import { formatResilienceZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience-helpers.js';
 
 export { DataResilienceFormatSchema, QuickBackupRequestSchema, type SuperadminDataResilienceActor };
 
@@ -65,7 +66,7 @@ export class SuperadminDataResilienceService {
     assertSuperadminActor(actor, 'superadmin.data_resilience.manage', 'DATA_RESILIENCE.FORBIDDEN');
     const parsed = QuickBackupRequestSchema.safeParse(rawBody && typeof rawBody === 'object' ? rawBody : {});
     if (!parsed.success) {
-      throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_QUICK_BACKUP', parsed.error.message);
+      throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_QUICK_BACKUP', formatResilienceZodIssues(parsed.error));
     }
     const id = randomUUID();
     const dateStamp = new Date().toISOString().slice(0, 10);

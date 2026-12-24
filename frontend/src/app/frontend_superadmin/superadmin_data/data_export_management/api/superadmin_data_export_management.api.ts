@@ -6,6 +6,7 @@
 
 import { apiFetch, apiFetchBlob, createIdempotencyKey } from '@/lib/api';
 import { extractExportManagementArray } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementEnvelope';
+import { ExportManagementRequestError } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementError';
 import { EXPORT_MANAGEMENT_URLS } from '@/app/frontend_superadmin/superadmin_data/data_export_management/config/superadmin_data_export_management.url_config';
 import {
   BranchOptionResponseSchema,
@@ -31,7 +32,8 @@ function safeApiError(res: unknown, fallback: string): string {
 
 function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(safeApiError(res, 'Request failed'));
+    const meta = res as { statusCode?: number; errorCode?: string };
+    throw new ExportManagementRequestError(safeApiError(res, 'Request failed'), meta.statusCode, meta.errorCode);
   }
 }
 

@@ -25,6 +25,7 @@ import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/s
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SUPERADMIN_SUPPORT_TICKETS_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-constants/superadmin-support-tickets-constants.js';
+import { SuperadminSupportTicketsValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
 import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
@@ -52,23 +53,30 @@ export class SuperadminSupportTicketsQueryController {
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Persistence error.' })
   @Get()
-  list(
-    @Query('status') status?: string,
-    @Query('priority') priority?: string,
-    @Query('category') category?: string,
-    @Query('search') search?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('format') format: 'json' | 'rag' = 'json',
-  ) {
+  list(@Query() query: Record<string, unknown>) {
+    const { format, status, priority, category, search, page, limit, ...extra } = query ?? {};
+    if (Object.keys(extra).length > 0) {
+      throw new SuperadminSupportTicketsValidationException(
+        'SUPPORT.TICKETS.INVALID_QUERY',
+        'Unexpected query parameters are not allowed.',
+      );
+    }
+    if (format !== undefined && format !== 'json' && format !== 'rag') {
+      throw new SuperadminSupportTicketsValidationException(
+        'SUPPORT.TICKETS.INVALID_FORMAT',
+        'Supported format values are json or rag.',
+      );
+    }
+    const pageStr = typeof page === 'string' ? page.trim() : '';
+    const limitStr = typeof limit === 'string' ? limit.trim() : '';
     return this.service.list(
       {
-        status,
-        priority,
-        category,
-        search,
-        ...(page !== undefined && page.trim() !== '' ? { page: Number(page) } : {}),
-        ...(limit !== undefined && limit.trim() !== '' ? { limit: Number(limit) } : {}),
+        status: typeof status === 'string' ? status : undefined,
+        priority: typeof priority === 'string' ? priority : undefined,
+        category: typeof category === 'string' ? category : undefined,
+        search: typeof search === 'string' ? search : undefined,
+        ...(pageStr !== '' ? { page: Number(pageStr) } : {}),
+        ...(limitStr !== '' ? { limit: Number(limitStr) } : {}),
       },
       format === 'rag' ? 'rag' : 'json',
     );

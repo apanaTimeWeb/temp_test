@@ -10,7 +10,7 @@ import { NOTICE_DEFAULT_CATEGORY, normalizeNoticePriority } from '@/backend-supe
 import { SuperadminCommunicationNoticesInternalException, SuperadminCommunicationNoticesNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-exceptions/superadmin-communication-notices-exceptions.js';
 import {
   mapNoticeRow, NOTICE_RETURNING_COLUMNS, NOTICE_SELECT_WITH_AUTHOR_SQL, resolveNoticeAuthorNameAsync,
-  writeNoticeAuditAndOutboxAsync, type CommunicationNoticeRow, type QueryRunnerLike,
+  unwrapNoticeRows, writeNoticeAuditAndOutboxAsync, type CommunicationNoticeRow, type QueryRunnerLike,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-overview-helpers.js';
 import { softDeleteSyncedAdminNoticesAsync, syncNoticeToAdminNoticesAsync } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-sync.helper.js';
 import type { CommunicationNoticeAuditContext, CommunicationNoticeRecord, CommunicationNoticeTargetLibrary } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
@@ -88,7 +88,7 @@ export class SuperadminCommunicationNoticesOverviewRepository {
           `UPDATE public.superadmin_communication_notices_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
           [id.trim()],
         )) as unknown[];
-        const updatedRows = Array.isArray(result[0]) ? (result[0] as Array<{ id: string }>) : (result as Array<{ id: string }>);
+        const updatedRows = unwrapNoticeRows<{ id: string }>(result);
         const deleted = updatedRows.length > 0;
         if (deleted) await softDeleteSyncedAdminNoticesAsync(executor, id.trim());
         if (deleted && audit) await writeNoticeAuditAndOutboxAsync(executor, id.trim(), audit);
@@ -127,15 +127,17 @@ export class SuperadminCommunicationNoticesOverviewRepository {
     const ds = this.assertReady();
     try {
       const executeSave = async (executor: QueryRunnerLike): Promise<CommunicationNoticeRecord> => {
-        const rows = (await executor.query(SAVE_NOTICE_SQL, [
-          record.id, record.title, record.message, record.validTill,
-          normalizeNoticePriority(record.priority), record.category?.trim() || NOTICE_DEFAULT_CATEGORY,
-          Number(record.targetLibrariesCount ?? 0), record.audienceScope,
-          JSON.stringify(record.targetLibraryIds ?? []),
-          JSON.stringify(record.targetRoles ?? ['ADMIN', 'MANAGER']),
-          JSON.stringify(record.deliveryChannels ?? ['IN_APP']),
-          record.status, record.postedBy ?? null, record.createdAt, record.lastBroadcastAt ?? null,
-        ])) as CommunicationNoticeRow[];
+        const rows = unwrapNoticeRows<CommunicationNoticeRow>(
+          await executor.query(SAVE_NOTICE_SQL, [
+            record.id, record.title, record.message, record.validTill,
+            normalizeNoticePriority(record.priority), record.category?.trim() || NOTICE_DEFAULT_CATEGORY,
+            Number(record.targetLibrariesCount ?? 0), record.audienceScope,
+            JSON.stringify(record.targetLibraryIds ?? []),
+            JSON.stringify(record.targetRoles ?? ['ADMIN', 'MANAGER']),
+            JSON.stringify(record.deliveryChannels ?? ['IN_APP']),
+            record.status, record.postedBy ?? null, record.createdAt, record.lastBroadcastAt ?? null,
+          ]),
+        );
         if (!rows[0]) throw new SuperadminCommunicationNoticesNotFoundException(record.id);
         const mapped = mapNoticeRow(rows[0]);
         const postedByName = await resolveNoticeAuthorNameAsync(executor, mapped.postedBy);

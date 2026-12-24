@@ -39,12 +39,40 @@ describe('superadmin_analytics/analytics_platform_reports audit regressions', ()
     const formatters = read('utils/SuperadminAnalyticsPlatformReportsFormatters.ts');
     expect(formatters).not.toContain('export { printPlatformReportsRoster }');
     expect(formatters).toContain('escapeExcelHtmlCell');
+    expect(formatters).toContain('SAFE_CSS_COLOR_RE');
+    expect(formatters.split(/\r?\n/).length).toBeLessThanOrEqual(120);
 
     const api = read('api/superadmin_analytics_platform_reports.api.ts');
     expect(api).not.toContain("requestId: ''");
+    expect(api).toContain('ApiResponseError');
+    expect(api).toContain('JSON.stringify({ format, filters })');
+
+    const filterBar = read('components/SuperadminAnalyticsPlatformReportsFilterBar.tsx');
+    for (const id of [
+      'id="platform-reports-search"',
+      'id="platform-reports-date-range"',
+      'id="platform-reports-plan"',
+      'id="platform-reports-status"',
+      'id="platform-reports-payment-status"',
+    ]) {
+      expect(filterBar, `FilterBar missing ${id}`).toContain(id);
+    }
+
+    const tableSrc = read('components/SuperadminAnalyticsPlatformReportsTable.tsx');
+    expect(tableSrc).toContain('aria-sort');
+    expect(tableSrc).toContain('platform-reports-mobile-cards');
+
+    const scopeSrc = read('utils/SuperadminAnalyticsPlatformReportsScope.ts');
+    expect(scopeSrc).toContain('user_superadmin');
+
+    const printSrc = read('utils/SuperadminAnalyticsPlatformReportsPrintUtils.ts');
+    expect(printSrc).not.toContain('Multi-Region');
+    expect(printSrc).toContain('badge-suspended');
 
     expect(hook).not.toContain('reportData.items.filter');
     expect(main).not.toContain("error ? t('LOAD_ERROR') : t('LOAD_ERROR')");
+    expect(main).toContain('attachModalFocusTrap');
+    expect(read('components/SuperadminAnalyticsPlatformReportsExportModal.tsx')).toContain('attachModalFocusTrap');
   });
 
   it('keeps EN and HI locale keys synchronized with no BOM', () => {
@@ -65,6 +93,10 @@ describe('superadmin_analytics/analytics_platform_reports audit regressions', ()
     expect(read('error.tsx')).not.toContain('error?.message');
     expect(read('components/SuperadminAnalyticsPlatformReportsMain.tsx')).not.toContain('error?.message');
 
+    const focusSrc = read('utils/SuperadminAnalyticsPlatformReportsFocus.ts');
+    expect(focusSrc).toContain('Escape');
+    expect(focusSrc).toContain('Tab');
+
     for (const rel of [
       'components/SuperadminAnalyticsPlatformReportsMain.tsx',
       'components/SuperadminAnalyticsPlatformReportsExportModal.tsx',
@@ -73,7 +105,7 @@ describe('superadmin_analytics/analytics_platform_reports audit regressions', ()
       expect(src, `${rel} z-50`).not.toContain('z-50');
       expect(src, `${rel} z-30`).toContain('z-30');
       expect(src, `${rel} bg-overlay`).toContain('bg-overlay ');
-      expect(src, `${rel} Escape`).toContain('Escape');
+      expect(src, `${rel} attachModalFocusTrap`).toContain('attachModalFocusTrap');
     }
   });
 });

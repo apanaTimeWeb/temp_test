@@ -106,6 +106,28 @@ export function getPgErrorCode(error: unknown): string | undefined {
   return typeof driver === 'string' ? driver : undefined;
 }
 
+/** Unwraps TypeORM/pg RETURNING results whether returned as `rows[]` or `[rows[], rowCount]`. */
+export function unwrapReturningRows<T>(result: unknown): T[] {
+  if (!Array.isArray(result)) return [];
+  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
+    return result[0] as T[];
+  }
+  return result as T[];
+}
+
+const KNOWN_BACKUP_EXEC_CODES = new Set([
+  'BACKUP.OPERATIONS.PG_DUMP_MISSING',
+  'BACKUP.OPERATIONS.PG_RESTORE_MISSING',
+  'BACKUP.OPERATIONS.DB_CONFIG_MISSING',
+  'BACKUP.OPERATIONS.BACKUP_PATH_INVALID',
+]);
+
+/** Prevents leaking pg_dump paths, hostnames, ports, or CLI args to audit logs or HTTP 500 responses. */
+export function sanitizeBackupExecutionError(error: unknown): string {
+  const msg = error instanceof Error ? error.message.trim() : '';
+  return KNOWN_BACKUP_EXEC_CODES.has(msg) ? msg : 'Local pg_dump execution failed';
+}
+
 export function mapBackupOpRow(row: BackupOperationRow): BackupOperationRecord {
   return {
     id: row.id,

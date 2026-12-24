@@ -3,6 +3,7 @@
 
 'use client';
 
+import { useId } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -26,6 +27,7 @@ export default function SuperadminDataRestoreOperationsPagination({
   itemLabel,
 }: SuperadminDataRestoreOperationsPaginationProps) {
   const t = useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS');
+  const rowsSelectId = useId();
   const resolvedLabel = itemLabel ?? t('pagination_items');
   const safePageSize = Math.max(1, pageSize);
   const totalPages = Math.max(1, Math.ceil(Math.max(0, totalItems) / safePageSize));
@@ -42,9 +44,11 @@ export default function SuperadminDataRestoreOperationsPagination({
             : t('pagination_showing', { start, end, total: totalItems, label: resolvedLabel })}
         </span>
         {onPageSizeChange && (
-          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+          <label htmlFor={rowsSelectId} className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>{t('pagination_rows')}</span>
             <select
+              id={rowsSelectId}
+              name="rowsPerPage"
               aria-label={t('pagination_rows_aria')}
               value={safePageSize}
               onChange={(e) => onPageSizeChange(Number(e.currentTarget.value))}

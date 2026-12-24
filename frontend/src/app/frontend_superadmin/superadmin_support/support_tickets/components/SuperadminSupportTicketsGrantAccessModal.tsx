@@ -40,7 +40,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="grant-access-modal-title"
-        className="bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-card text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out"
+        className="bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-sm text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
@@ -102,7 +102,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-warning-bg border border-warning-border text-xs text-text-secondary space-y-1">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning text-xs text-text-secondary space-y-1">
             <p className="flex items-center gap-1.5 text-warning-text font-semibold"><ShieldCheck size={13} />{t('COPY.AUDIT_RECORD_ONLY_TITLE')}</p>
             <p className="text-text-primary">{t('COPY.AUDIT_RECORD_ONLY_BODY')}</p>
           </div>

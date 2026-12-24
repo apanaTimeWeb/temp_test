@@ -7,12 +7,12 @@ export interface SuperadminBackupSchedule {
   frequency: 'HOURLY_WAL' | 'DAILY' | 'TWICE_DAILY' | 'WEEKLY';
   cronExpression: string;
   scope: 'FULL_PLATFORM' | 'TENANT_DATABASES' | 'BINARY_BLOBS';
-  storageTarget: 'DUAL_REGION' | 'PRIMARY_ONLY' | 'GLACIER_ARCHIVE';
+  storageTarget: 'LOCAL_DISK' | 'DUAL_REGION' | 'PRIMARY_ONLY' | 'GLACIER_ARCHIVE';
   retentionDays: number;
-  encryptionStandard: 'AES_256_GCM' | 'CHACHA20';
+  encryptionStandard: 'NONE' | 'AES_256_GCM' | 'CHACHA20';
   isActive: boolean;
   lastRunTimestamp?: string;
-  lastRunStatus?: 'SUCCESS' | 'FAILED' | 'IN_PROGRESS';
+  lastRunStatus?: 'SUCCESS' | 'VERIFIED' | 'FAILED' | 'IN_PROGRESS';
   nextRunTimestamp: string;
 }
 

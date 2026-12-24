@@ -118,7 +118,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
     link.href = url;
     link.download = `diagnostics-report-${Date.now()}.txt`;
     link.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast.success('Diagnostics report log downloaded', {
       id: 'superadmin:system_health:diagnostics-download',
     });
@@ -126,11 +126,11 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-card text-text-primary flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-success-bg border border-success-border text-success-text">
+            <div className="p-2.5 rounded-xl bg-success-bg border border-success text-success-text">
               <Activity size={20} className={isRunning ? 'motion-safe:animate-spin' : ''} />
             </div>
             <div>
@@ -143,7 +143,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -158,9 +158,14 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
             </span>
             <span className="text-success-text font-mono">{progressPct}%</span>
           </div>
-          <div className="h-2 w-full rounded-full bg-surface overflow-hidden border border-success-border">
+          <div className="h-2 w-full rounded-full bg-surface overflow-hidden border border-success">
             <div
-              className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPct)))} bg-primary motion-safe:transition-all motion-safe:duration-300 rounded-full`}
+              role="progressbar"
+              aria-valuenow={Math.max(0, Math.min(100, Math.round(progressPct)))}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-full bg-primary motion-safe:transition-all motion-safe:duration-300 rounded-full"
+              style={{ width: `${Math.max(0, Math.min(100, Math.round(progressPct)))}%` }}
             />
           </div>
         </div>
@@ -174,9 +179,9 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
                 key={step.id}
                 className={`flex items-center justify-between p-3 rounded-xl border text-xs motion-safe:transition-all ${
                   step.status === 'running'
-                    ? 'border-success-border bg-success-bg shadow-sm'
+                    ? 'border-success bg-success-bg shadow-sm'
                     : step.status === 'passed'
-                    ? 'border-success-border bg-surface'
+                    ? 'border-success bg-surface'
                     : 'border-border bg-surface opacity-60'
                 }`}
               >
@@ -184,9 +189,9 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
                   <div
                     className={`p-1.5 rounded-lg border ${
                       step.status === 'passed'
-                        ? 'border-success-border bg-success-bg text-success-text'
+                        ? 'border-success bg-success-bg text-success-text'
                         : step.status === 'running'
-                        ? 'border-info-border bg-info-bg text-info-text motion-safe:animate-pulse'
+                        ? 'border-info bg-info-bg text-info-text motion-safe:animate-pulse'
                         : 'border-border bg-card text-text-secondary'
                     }`}
                   >
@@ -247,7 +252,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
               type="button"
               onClick={() => void executeScan()}
               disabled={isRunning}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold disabled:opacity-50 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-success bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold disabled:opacity-50 motion-safe:transition-all cursor-pointer"
             >
               <RefreshCw size={13} className={isRunning ? 'motion-safe:animate-spin' : ''} />
               <span>Re-run Diagnostics</span>
@@ -255,7 +260,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary text-on-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+              className="min-h-11 px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             >
               Done
             </button>

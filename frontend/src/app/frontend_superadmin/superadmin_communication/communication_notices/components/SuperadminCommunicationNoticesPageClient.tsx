@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Primary client orchestrator for Platform Notices with priority, category, IST status, role sync, and honest broadcast feedback.
 // FLOW: Route page.tsx -> SuperadminCommunicationNoticesPageClient -> Header, Filters, Table, Modals.
 
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -47,7 +47,13 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   const [deleteItem, setDeleteItem] = useState<Notice | null>(null);
   const [broadcastItem, setBroadcastItem] = useState<Notice | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'Expired'>('All');
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
   const targetLibrariesQuery = useSuperadminCommunicationTargetLibrariesQuery(showAdd);
   const targetLibraries = useMemo(() => targetLibrariesQuery.data ?? [], [targetLibrariesQuery.data]);
 
@@ -135,14 +141,14 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   };
 
   const filteredNotices = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return notices.filter((n) => {
       const author = (n.postedByName || tCopy('COPY.NOTICES_AUTHOR_FALLBACK')).toLowerCase();
       const matchesSearch = !q || n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q) || (n.category?.toLowerCase().includes(q) ?? false) || (n.priority?.toLowerCase().includes(q) ?? false) || author.includes(q);
       const matchesStatus = statusFilter === 'All' || (statusFilter === 'Active' && n.status === 'Active') || (statusFilter === 'Expired' && n.status !== 'Active');
       return matchesSearch && matchesStatus;
     });
-  }, [notices, searchTerm, statusFilter, tCopy]);
+  }, [notices, debouncedSearch, statusFilter, tCopy]);
 
   const stats = useMemo(() => {
     const active = notices.filter((n) => n.status === 'Active').length;
@@ -158,8 +164,8 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
           {tCopy('COPY.COULD_NOT_LOAD_NOTICES_FROM_THE_CONFIGURED_ENDPOINT')}{' '}
           <button
             type="button"
-            className="underline ml-2 text-danger-text font-semibold cursor-pointer"
-            onClick={() => { void invalidateNotices(); void noticesQuery.refetch(); }}
+            className="inline-flex min-h-11 items-center underline ml-2 text-danger-text font-semibold cursor-pointer"
+            onClick={() => { void invalidateNotices().catch(() => {}); void noticesQuery.refetch().catch(() => {}); }}
             data-testid="superadmin-communication-communication-notices-retry-4"
           >
             {tCopy('COPY.RETRY')}
@@ -212,7 +218,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
             </button>
           </div>
         ) : (
-          <div className="h-125">
+          <div className="min-w-0">
             <SuperadminCommunicationNoticesSemanticTable
               rowData={filteredNotices}
               columnDefs={colDefs}

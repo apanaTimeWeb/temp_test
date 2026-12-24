@@ -104,3 +104,11 @@ export function mapOverviewPgError(error: unknown, fallbackCode: string, fallbac
   if (pgCode === '22P02') throw new SuperadminFeaturesOverviewValidationException('Invalid identifier or value syntax for features overview query.', 'FEATURES.OVERVIEW.INVALID_INPUT_SYNTAX');
   throw new SuperadminFeaturesOverviewInternalException(fallbackCode, fallbackMessage);
 }
+
+export function formatFeaturesZodIssues(error: { issues?: ReadonlyArray<{ path?: ReadonlyArray<PropertyKey>; message?: string }> }): string {
+  const parts = (error.issues ?? []).slice(0, 5).map((issue) => {
+    const field = (issue.path ?? []).map(String).filter(Boolean).join('.');
+    return field ? `${field}: ${issue.message ?? 'Invalid value'}` : (issue.message ?? 'Invalid value');
+  });
+  return parts.length > 0 ? parts.join('; ') : 'Invalid features overview request payload.';
+}

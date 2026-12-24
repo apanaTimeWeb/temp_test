@@ -47,7 +47,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
     searchQuery !== '' || statusFilter !== 'all' || planFilter !== 'all' || cycleFilter !== 'all';
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-card flex-wrap">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-sm flex-wrap">
       <div className="relative flex-1 min-w-48">
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
         <input
@@ -115,7 +115,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           aria-label={t('COPY.FILTER_RESET')}
           title={t('COPY.FILTER_RESET')}
         >
@@ -128,7 +128,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
           type="button"
           onClick={onOpenBulkWhatsApp}
           disabled={filteredCount === 0}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           title={t('COPY.BULK_WHATSAPP_TITLE')}
           data-testid="superadmin-subscriptions-overview-bulk-wa-btn"
         >
@@ -147,7 +147,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           title={t('COPY.EXPORT_EXCEL_TITLE')}
         >
           <FileSpreadsheet size={14} aria-hidden="true" />

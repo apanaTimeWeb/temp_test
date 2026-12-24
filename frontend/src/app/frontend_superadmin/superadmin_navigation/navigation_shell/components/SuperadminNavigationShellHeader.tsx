@@ -13,7 +13,7 @@ import { clearAuthState, getCurrentUser, revokeSessionBestEffort } from '@/lib/a
 import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
 import { toast } from 'sonner';
 import { signOutNavigationShell } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/api/superadmin_navigation_shell.api';
-import SuperadminNavigationShellAlertsDropdown, { type SystemAlert, DEFAULT_SYSTEM_ALERTS } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellAlertsDropdown';
+import SuperadminNavigationShellAlertsDropdown, { type SystemAlert } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellAlertsDropdown';
 import SuperadminNavigationShellAccountMenu from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellAccountMenu';
 import SuperadminNavigationShellSignoutModal from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellSignoutModal';
 
@@ -56,9 +56,15 @@ export default function SuperadminNavigationShellHeader({
       ? propUnreadAlertsCount
       : alerts.filter((a) => a.unread).length;
 
-  const handleMarkAllRead = () => {
+  const handleMarkAllRead = async () => {
     if (onMarkAllAlertsRead) {
-      void onMarkAllAlertsRead();
+      const ok = await onMarkAllAlertsRead();
+      if (ok === false) {
+        toast.error('Failed to mark all notifications as read', {
+          id: 'superadmin:navigation_shell:mark-all-read-err',
+        });
+        return;
+      }
     } else {
       setLocalAlerts((prev) => prev.map((a) => ({ ...a, unread: false })));
     }
@@ -234,7 +240,7 @@ export default function SuperadminNavigationShellHeader({
               isLoading={isLoadingAlerts}
               errorMessage={alertsError}
               onRefresh={onRefreshAlerts}
-              onMarkAllRead={handleMarkAllRead}
+              onMarkAllRead={() => { void handleMarkAllRead(); }}
               onMarkAlertRead={handleMarkAlertRead}
               onClose={() => setNotifOpen(false)}
               t={t}

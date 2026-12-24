@@ -3,7 +3,7 @@ feature: "superadmin-analytics-billing-reports"
 owner_role: "superadmin"
 module_version: "1.1.0"
 api_contract_source: "analytics-billing-reports-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-24"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "COMPLETE"
 portability_score: "SOURCE_AUDITED_HOST_DEPS_NOTED"
@@ -13,9 +13,10 @@ portability_score: "SOURCE_AUDITED_HOST_DEPS_NOTED"
 
 ## 1. Scope and Non-Scope
 - **In-Scope**: 3 HTTP routes under `/api/v1/superadmin/analytics/billing-reports` (`GET /`, `POST /`, `POST /export`) serving platform billing KPIs, revenue trends, plan-wise breakdown, paginated invoice ledger, filter dropdown options, RAG markdown projection (`?format=rag`), and audited exports.
-- **In-Scope**: Read-only joins across `public.superadmin_billing_invoices`, `public.libraries`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, `public.superadmin_billing_payment_receipts`, and `public.superadmin_billing_credit_notes`, plus transactional append-only audit/outbox writes to `public.audit_logs` and `public.outbox_events`.
+- **In-Scope**: Read-only joins across `public.superadmin_billing_invoices_records`, `public.libraries`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, and `public.superadmin_billing_credit_note_records`, plus transactional append-only audit/outbox writes to `public.audit_logs` and `public.outbox_events`.
 - **In-Scope**: Permissions `superadmin.analytics.view` (VIEW & EXPORT) and local event constant `ANALYTICS.BILLING_REPORT.EXPORTED`.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency storage (`SuperadminIdempotencyInterceptor`), response envelope (`SuperadminResponseInterceptor`), and table DDL ownership (owned by `superadmin-billing`, `superadmin-libraries`, `superadmin-plans`, `superadmin-subscriptions`, and `src/core/`).
+- **Verified Fixes (2026-12-24)**: Mapped DB `billing_cycle = 'Annual'` to `'YEARLY'`; switched SQL date filter, sort, trend grouping, and ledger display from `i.updated_at` to real `i.invoice_date` (UTC parsed with `updated_at` fallback); fixed `trendRows` `pending_minor` to exclude `FAILED`/`REFUNDED`/`VOID`; aligned `planRows` ordering to collected `revenue_minor` DESC; bumped `MAX_BRANCH_TEXT_LENGTH` to `120`; added additive `PaginationMeta` (`page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`); sanitized RAG markdown bullets against injected newlines.
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |

@@ -18,14 +18,14 @@ export function determineQuotaSeverity(current: number, limit: number): QuotaSev
 export function getQuotaColorClasses(severity: QuotaSeverity): { text: string; bg: string; bar: string } {
   switch (severity) {
     case 'EXCEEDED_100':
-      return { text: 'text-danger-text', bg: 'bg-danger-bg border-danger-border', bar: 'bg-danger-text' };
+      return { text: 'text-danger-text', bg: 'bg-danger-bg border-danger', bar: 'bg-danger-text' };
     case 'CRITICAL_90':
-      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning-border', bar: 'bg-warning-text' };
+      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning', bar: 'bg-warning-text' };
     case 'WARNING_80':
-      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning-border', bar: 'bg-warning-text' };
+      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning', bar: 'bg-warning-text' };
     case 'NORMAL':
     default:
-      return { text: 'text-success-text', bg: 'bg-success-bg border-success-border', bar: 'bg-success-text' };
+      return { text: 'text-success-text', bg: 'bg-success-bg border-success', bar: 'bg-success-text' };
   }
 }
 

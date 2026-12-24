@@ -122,4 +122,18 @@ describe('integrations_overview audit regressions', () => {
       }).success,
     ).toBe(true);
   });
+
+  it('enforces Unit 17 audit fixes: border-danger across 3 components and min-h-11 in ApiGuardSimulatorModal', () => {
+    for (const rel of [
+      'components/SuperadminIntegrationsOverviewApiGuardSimulatorModal.tsx',
+      'components/SuperadminIntegrationsOverviewRateLimitForm.tsx',
+      'components/SuperadminIntegrationsOverviewSectionBoundary.tsx',
+    ]) {
+      const src = readFileSync(resolve(LEAF_DIR, rel), 'utf8');
+      expect(src, `${rel} undefined token`).not.toContain('border-danger-border');
+      expect(src, `${rel} semantic token`).toContain('border-danger');
+    }
+    const sim = readFileSync(resolve(LEAF_DIR, 'components/SuperadminIntegrationsOverviewApiGuardSimulatorModal.tsx'), 'utf8');
+    expect(sim).toContain('min-h-11 min-w-11');
+  });
 });

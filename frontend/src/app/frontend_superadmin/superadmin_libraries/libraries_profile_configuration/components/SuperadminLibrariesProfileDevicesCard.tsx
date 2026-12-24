@@ -126,7 +126,7 @@ export default function SuperadminLibrariesProfileDevicesCard({
                 </span>
                 <Link
                   href={urls.SECURITY_MFA}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   <span>{tCopy('COPY.PROFILE_MANAGE_2FA_POLICY')}</span>
                   <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
@@ -146,7 +146,7 @@ export default function SuperadminLibrariesProfileDevicesCard({
                 </h4>
                 <Link
                   href={urls.ACTIVE_SESSIONS}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-info-text hover:underline"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-xs font-semibold text-info-text hover:underline"
                 >
                   <span>{tCopy('COPY.PROFILE_VIEW_ALL_SESSIONS')}</span>
                   <ArrowUpRight size={12} strokeWidth={2} aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function SuperadminLibrariesProfileDevicesCard({
                             type="button"
                             disabled={isRevoking}
                             onClick={() => { void handleRevokeClick(session); }}
-                            className="inline-flex min-h-8 items-center rounded-lg border border-border bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shrink-0"
+                            className="inline-flex min-h-11 sm:min-h-9 items-center rounded-lg border border-border bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shrink-0"
                             data-testid={`superadmin_libraries_profile_configuration-revoke-session-${session.id}`}
                           >
                             {isRevoking ? tCopy('COPY.PROFILE_SESSION_REVOKING') : tCopy('COPY.PROFILE_SESSION_REVOKE_BTN')}

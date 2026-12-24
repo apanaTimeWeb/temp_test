@@ -30,6 +30,7 @@ import {
   getPgErrorCode,
   mapRecordActionRow,
   mapRuleRow,
+  unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-row-mappers.js';
 import {
   type ArchivalSweepResult,
@@ -86,7 +87,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
     const ds = this.assertReady();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows(await executor.query(
           `INSERT INTO public.superadmin_data_archival_policies_records (id, archive_after_days, purge_after_days, legal_hold_enabled, updated_at)
            VALUES ('default', $1, $2, $3, NOW())
            ON CONFLICT (id) DO UPDATE SET archive_after_days = EXCLUDED.archive_after_days,
@@ -94,7 +95,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
            WHERE public.superadmin_data_archival_policies_records.deleted_at IS NULL
            RETURNING ${POLICY_SELECT_COLUMNS}`,
           [Number(policy.archiveAfterDays), Number(policy.purgeAfterDays), Boolean(policy.legalHoldEnabled)],
-        )) as Array<Record<string, unknown>>;
+        ));
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException('default');
         await this.writeAuditAndOutbox(executor, {
           actorId, operation: 'DATA_ARCHIVAL.POLICY.UPDATED', resourceType: 'RETENTION_POLICY',
@@ -113,7 +114,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
     const hydrated = hydrateRule(rule);
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows(await executor.query(
           `INSERT INTO public.superadmin_data_archival_policies_records (
              id, rule_id, entity_type, description, retention_period_days, post_retention_action,
              target_storage_tier, is_enabled, legal_hold_count, auto_purge_schedule,
@@ -135,7 +136,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
             hydrated.lastRunAt ?? null, hydrated.nextRunAt ?? null, Number(hydrated.archiveAfterDays),
             Number(hydrated.purgeAfterDays), Boolean(hydrated.legalHoldEnabled),
           ],
-        )) as Array<Record<string, unknown>>;
+        ));
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException(hydrated.id);
         await this.writeAuditAndOutbox(executor, {
           actorId, operation: 'DATA_ARCHIVAL.RULE.SAVED', resourceType: 'RETENTION_RULE',
@@ -154,7 +155,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
     const ds = this.assertReady();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows(await executor.query(
           `INSERT INTO public.superadmin_data_archival_policies_records (id, record_id, status, legal_hold, reason, actor_id, updated_at)
            VALUES ($1, $2, $3, $4, $5, $6, NOW())
            ON CONFLICT (id) DO UPDATE SET record_id = EXCLUDED.record_id, status = EXCLUDED.status,
@@ -162,7 +163,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
            WHERE public.superadmin_data_archival_policies_records.deleted_at IS NULL
            RETURNING ${RECORD_ACTION_SELECT_COLUMNS}`,
           [`record:${action.recordId}`, action.recordId, action.status ?? null, Boolean(action.legalHold), action.reason ?? null, action.actorId],
-        )) as Array<Record<string, unknown>>;
+        ));
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException(action.recordId);
         await this.writeAuditAndOutbox(executor, {
           actorId: action.actorId,

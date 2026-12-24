@@ -6,6 +6,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
 import { computeGstSplit, fromMinorPaise } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
@@ -80,7 +81,10 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
           INNER JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
           LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
           WHERE s.deleted_at IS NULL
-            AND UPPER(s.status) IN ('ACTIVE', 'PAST_DUE', 'GRACE_PERIOD')
+            AND (
+              UPPER(s.status) IN ('PAST_DUE', 'GRACE_PERIOD')
+              OR (UPPER(s.status) = 'ACTIVE' AND (s.expires_at IS NULL OR s.expires_at > NOW()))
+            )
             AND COALESCE(s.recurring_amount_minor, 0) > 0
           ORDER BY s.updated_at DESC, s.id DESC
         `) as Promise<BillableSubRow[]>,
@@ -132,10 +136,16 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
             revision: 0, updatedAt: new Date().toISOString(),
           });
 
-          await manager.query(
-            `INSERT INTO public.superadmin_billing_invoices_records (${INVOICE_INSERT_COLUMNS_SQL}) VALUES (${INVOICE_INSERT_VALUES_SQL})`,
+          const inserted = extractReturningRows<{ id?: string }>(await manager.query(
+            `INSERT INTO public.superadmin_billing_invoices_records (${INVOICE_INSERT_COLUMNS_SQL}) VALUES (${INVOICE_INSERT_VALUES_SQL})
+             ON CONFLICT (invoice_number) WHERE deleted_at IS NULL DO NOTHING
+             RETURNING id`,
             buildInvoiceWriteParams(record),
-          );
+          ));
+          if (inserted.length === 0) {
+            skippedCount += 1;
+            continue;
+          }
           await writeAuditAndOutboxWithManager(manager, {
             actorId: params.actor.actorId, actorRole: params.actor.roleId,
             operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_AUTO_GENERATED,

@@ -12,6 +12,7 @@ import {
 import { useSuperadminDataExportManagementStore } from '@/app/frontend_superadmin/superadmin_data/data_export_management/state/useSuperadminDataExportManagementStore';
 import type { CreateExportPayload } from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 import { readExportManagementCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementScope';
+import { formatExportErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementError';
 
 export function useSuperadminDataExportManagement() {
   const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
@@ -58,7 +59,7 @@ export function useSuperadminDataExportManagement() {
       void queryClient.invalidateQueries({ queryKey: jobsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error(t('toast_export_err'), { id: 'export-trigger-err' }),
+    onError: (err) => toast.error(`${t('toast_export_err')}${formatExportErrorTag(err)}`, { id: 'export-trigger-err' }),
   });
 
   const cancelMutation = useMutation({
@@ -74,7 +75,7 @@ export function useSuperadminDataExportManagement() {
       void queryClient.invalidateQueries({ queryKey: jobsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error(t('toast_cancel_err'), { id: 'export-cancel-err' }),
+    onError: (err) => toast.error(`${t('toast_cancel_err')}${formatExportErrorTag(err)}`, { id: 'export-cancel-err' }),
   });
 
   const handleDownloadExport = useCallback(async (jobId: string, exportNumber: string, format: string) => {

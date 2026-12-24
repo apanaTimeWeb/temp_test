@@ -121,4 +121,28 @@ describe('plans_promotions audit regressions', () => {
     }
     expect(notFoundSrc).toContain('min-h-11');
   });
+
+  it('replaces undefined danger/success/warning border tokens, locks modal body scroll, and adds search id/name', () => {
+    const root = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_plans/plans_promotions');
+    const files = [
+      'components/SuperadminPlansPromotionsCampaignCard.tsx',
+      'components/SuperadminPlansPromotionsCampaignList.tsx',
+      'components/SuperadminPlansPromotionsKpiGrid.tsx',
+      'components/SuperadminPlansPromotionsPageClient.tsx',
+      'components/SuperadminPlansPromotionsSectionBoundary.tsx',
+    ];
+    for (const rel of files) {
+      const src = readFileSync(resolve(root, rel), 'utf8');
+      expect(src).not.toContain('border-danger-border');
+      expect(src).not.toContain('border-success-border');
+      expect(src).not.toContain('border-warning-border');
+    }
+    const pageSrc = readFileSync(resolve(root, 'components/SuperadminPlansPromotionsPageClient.tsx'), 'utf8');
+    expect(pageSrc).toContain("document.body.style.overflow = 'hidden'");
+    const listSrc = readFileSync(resolve(root, 'components/SuperadminPlansPromotionsCampaignList.tsx'), 'utf8');
+    expect(listSrc).toContain('id="plans-promotions-search"');
+    expect(listSrc).toContain('name="search"');
+    const fallbackSrc = readFileSync(resolve(root, 'components/SuperadminPlansPromotionsErrorFallback.tsx'), 'utf8');
+    expect(fallbackSrc).toContain('min-h-11');
+  });
 });

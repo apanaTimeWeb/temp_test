@@ -70,3 +70,11 @@ export function mapTenantOverridePgError(error: unknown, fallbackCode: string, f
   if (pgCode === '22P02') throw new SuperadminTenantOverridesValidationException('Invalid identifier or value syntax for tenant overrides query.', 'FEATURES.TENANT_OVERRIDES.INVALID_INPUT_SYNTAX');
   throw new SuperadminTenantOverridesInternalException(fallbackCode, fallbackMessage);
 }
+
+export function formatTenantOverrideZodIssues(error: { issues?: ReadonlyArray<{ path?: ReadonlyArray<PropertyKey>; message?: string }> }): string {
+  const parts = (error.issues ?? []).slice(0, 5).map((issue) => {
+    const field = (issue.path ?? []).map(String).filter(Boolean).join('.');
+    return field ? `${field}: ${issue.message ?? 'Invalid value'}` : (issue.message ?? 'Invalid value');
+  });
+  return parts.length > 0 ? parts.join('; ') : 'Invalid tenant override request payload.';
+}

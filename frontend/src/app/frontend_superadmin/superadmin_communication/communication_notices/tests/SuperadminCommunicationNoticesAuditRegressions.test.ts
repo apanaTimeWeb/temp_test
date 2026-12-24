@@ -87,5 +87,10 @@ describe('communication_notices audit regressions', () => {
     for (const src of [modalsSrc, confirmModalsSrc, pageClientSrc, colsSrc, audienceSrc]) {
       expect(src.split(/\r?\n/).length).toBeLessThanOrEqual(300);
     }
+    expect(pageClientSrc).not.toContain('h-125');
+    expect(pageClientSrc).toContain('debouncedSearch');
+    expect(audienceSrc).not.toContain('border-success-border');
+    expect(readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesFilters.tsx'), 'utf8')).toContain('id="communication-notices-search"');
+    expect(readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesSemanticTable.tsx'), 'utf8')).toContain('aria-current={page === pageIndex ? \'page\' : undefined}');
   });
 });

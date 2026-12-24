@@ -2,7 +2,7 @@
 // FLOW: RuntimeRepository / RuntimeWriteRepository -> superadmin-branches-overview-runtime-helpers.ts -> PostgreSQL (audit_logs, outbox_events)
 
 import { randomUUID } from 'node:crypto';
-import { HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
@@ -80,6 +80,13 @@ export async function runWithOptionalTransaction<T>(ds: DataSource, fn: (runner:
 
 export function mapBranchDbError(error: unknown, fallbackMessage: string): SuperadminBranchesOverviewException {
   if (error instanceof SuperadminBranchesOverviewException) return error;
+  if (error instanceof HttpException) {
+    const resp = error.getResponse();
+    const obj = resp && typeof resp === 'object' ? (resp as Record<string, unknown>) : null;
+    const errCode = typeof obj?.errorCode === 'string' && obj.errorCode.trim() ? obj.errorCode.trim() : 'BRANCHES.OVERVIEW.POLICY_DENIED';
+    const msg = typeof obj?.message === 'string' && obj.message.trim() ? obj.message.trim() : error.message;
+    return new SuperadminBranchesOverviewException(errCode, msg, error.getStatus());
+  }
   const errObj = error as { code?: string; driverError?: { code?: string } } | null;
   const code = errObj?.code ?? errObj?.driverError?.code;
   if (code === '23505') {

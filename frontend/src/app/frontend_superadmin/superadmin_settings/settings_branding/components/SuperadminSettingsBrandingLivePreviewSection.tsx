@@ -36,13 +36,14 @@ export default function SuperadminSettingsBrandingLivePreviewSection({
               <CardTitle>{tCopy('COPY.LIVE_PREVIEW')}</CardTitle>
               <CardDescription>{tCopy('COPY.SEE_HOW_YOUR_BRANDING_LOOKS_ACROSS_DIFFERENT_PARTS_OF_THE_APP')}</CardDescription>
             </div>
-            <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-surface border border-border shadow-card self-start sm:self-auto shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-surface border border-border shadow-sm self-start sm:self-auto shrink-0">
               {(['all', 'sidebar', 'login', 'idcard'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
+                  aria-pressed={activePreviewTab === tab}
                   onClick={() => setActivePreviewTab(tab)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer capitalize ${
+                  className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer capitalize ${
                     activePreviewTab === tab
                       ? 'bg-primary-subtle text-primary-text border border-border-focus shadow-sm font-bold'
                       : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'

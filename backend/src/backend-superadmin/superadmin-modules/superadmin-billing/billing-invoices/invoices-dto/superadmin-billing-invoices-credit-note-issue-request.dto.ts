@@ -10,6 +10,7 @@ export const SuperadminBillingInvoicesCreditNoteIssueSchema = z
     invoiceId: z.string().trim().min(1),
     creditAmount: z.coerce.number().positive(),
     reason: z.string().trim().min(3).max(500),
+    expectedRevision: z.coerce.number().int().min(0).optional(),
   })
   .strict();
 
@@ -20,4 +21,6 @@ export class SuperadminBillingInvoicesCreditNoteIssueRequestDto {
   declare creditAmount: number;
   @ApiProperty()
   declare reason: string;
+  @ApiProperty({ required: false })
+  expectedRevision?: number;
 }

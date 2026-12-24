@@ -17,18 +17,29 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
 import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-command-response.dto.js';
 
-const LibraryProfilePasswordChangeSchema = z.object({
-  currentPassword: z.string().min(1).max(128),
-  newPassword: z
-    .string()
-    .min(8)
-    .max(128)
-    .regex(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_NUMBER_REGEX, 'Password must include a number.')
-    .regex(
-      SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_SYMBOL_REGEX,
-      'Password must include a special symbol.',
-    ),
-});
+const LibraryProfilePasswordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(128),
+    newPassword: z
+      .string()
+      .min(8)
+      .max(128)
+      .regex(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_NUMBER_REGEX, 'Password must include a number.')
+      .regex(
+        SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PASSWORD_SYMBOL_REGEX,
+        'Password must include a special symbol.',
+      ),
+  })
+  .strict();
+
+function formatProfileZodIssues(error: z.ZodError, fallback: string): string {
+  const parts = error.issues.slice(0, 3).map((issue) => {
+    const field = issue.path.length > 0 ? String(issue.path.join('.')).replace(/[^a-zA-Z0-9._-]/g, '') : 'payload';
+    const msg = issue.message.replace(/\s+/g, ' ').trim().slice(0, 100);
+    return `${field}: ${msg}`;
+  });
+  return parts.length > 0 ? `${fallback} (${parts.join('; ')})` : fallback;
+}
 
 export interface LibraryProfileWritePort {
   updateProfile(
@@ -74,7 +85,7 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
     if (!parsed.success) {
       throw new SuperadminLibrariesProfileConfigurationException(
         SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
-        'Profile update payload failed DTO validation.',
+        formatProfileZodIssues(parsed.error, 'Profile update payload failed DTO validation.'),
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -103,9 +114,12 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
     }
     const parsed = LibraryProfilePasswordChangeSchema.safeParse(payload);
     if (!parsed.success) {
+      const hasUnrecognizedKey = parsed.error.issues.some((issue) => issue.code === 'unrecognized_keys');
       throw new SuperadminLibrariesProfileConfigurationException(
         SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
-        'New password must be at least 8 characters and include a number and a special symbol.',
+        hasUnrecognizedKey
+          ? formatProfileZodIssues(parsed.error, 'Password update payload failed DTO validation.')
+          : 'New password must be at least 8 characters and include a number and a special symbol.',
         HttpStatus.BAD_REQUEST,
       );
     }

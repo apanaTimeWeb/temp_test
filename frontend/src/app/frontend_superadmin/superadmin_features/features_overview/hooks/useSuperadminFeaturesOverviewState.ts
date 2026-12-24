@@ -94,8 +94,8 @@ export function useSuperadminFeaturesOverviewState() {
     keysRef.current.set(intent, key);
     setPlatformStates(prev.map((s) => (s.moduleId === moduleId ? { ...s, [field]: next } : s)));
     void updatePlatformToggle(moduleId, field, next, key)
-      .then((res) => { if (!res.success) throw new Error(t('toast_op_failed')); keysRef.current.delete(intent); showNotification(msg, 'info'); })
-      .catch(() => { setPlatformStates(prev); toast.error(t('toast_op_failed'), { id: toastId }); });
+      .then(({ success, message: safeFailure }) => { if (!success) throw new Error(safeFailure ?? t('toast_op_failed')); keysRef.current.delete(intent); showNotification(msg, 'info'); })
+      .catch((err) => { setPlatformStates(prev); toast.error(err instanceof Error && err.message ? err.message : t('toast_op_failed'), { id: toastId }); });
   }, [platformStates, showNotification, t]);
 
   const togglePlatformDefault = useCallback((id: string) => runToggle(id, 'platformDefault', 'Platform default killswitch updated.', 'superadmin:features_overview:platform-toggle-error'), [runToggle]);

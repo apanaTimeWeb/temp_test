@@ -13,9 +13,31 @@ export function safeApiError(res: unknown, fallback: string): string {
     : fallback;
 }
 
+export class ArchiveRetentionRequestError extends Error {
+  readonly statusCode: number;
+  readonly errorCode: string;
+  constructor(message: string, statusCode?: number, errorCode?: string) {
+    super(message);
+    this.name = 'ArchiveRetentionRequestError';
+    this.statusCode = typeof statusCode === 'number' ? statusCode : 0;
+    this.errorCode = typeof errorCode === 'string' && /^[A-Z0-9._-]{1,80}$/.test(errorCode) ? errorCode : '';
+  }
+}
+
+export function formatArchiveRetentionErrorTag(err: unknown): string {
+  if (!(err instanceof ArchiveRetentionRequestError)) return '';
+  const parts = [err.statusCode ? `HTTP ${err.statusCode}` : '', err.errorCode].filter(Boolean);
+  return parts.length > 0 ? ` (${parts.join(' / ')})` : '';
+}
+
 export function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(safeApiError(res, 'Request failed'));
+    const obj = res as { statusCode?: unknown; errorCode?: unknown };
+    throw new ArchiveRetentionRequestError(
+      safeApiError(res, 'Request failed'),
+      typeof obj.statusCode === 'number' ? obj.statusCode : undefined,
+      typeof obj.errorCode === 'string' ? obj.errorCode : undefined,
+    );
   }
 }
 

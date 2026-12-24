@@ -86,7 +86,7 @@ export function useUsersDirectoryColumns({
                     <button
                       type="button"
                       onClick={() => handleQuickWhatsApp(user)}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-success-border bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-success bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
                       title={`WhatsApp chat with ${user.name}`}
                       aria-label={`WhatsApp chat with ${user.name}`}
                     >
@@ -118,7 +118,7 @@ export function useUsersDirectoryColumns({
                 p.value === 'SuperAdmin'
                   ? 'bg-primary-subtle text-primary-text border-border'
                   : p.value === 'Admin'
-                  ? 'bg-info-bg text-info-text border-info-border'
+                  ? 'bg-info-bg text-info-text border-info'
                   : 'bg-surface text-text-primary border-border'
               }`}
             >
@@ -173,10 +173,10 @@ export function useUsersDirectoryColumns({
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                 isActive
-                  ? 'bg-success-bg text-success-text border-success-border'
+                  ? 'bg-success-bg text-success-text border-success'
                   : isLocked
-                    ? 'bg-warning-bg text-warning-text border-warning-border'
-                    : 'bg-danger-bg text-danger-text border-danger-border'
+                    ? 'bg-warning-bg text-warning-text border-warning'
+                    : 'bg-danger-bg text-danger-text border-danger'
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-success motion-safe:animate-pulse' : isLocked ? 'bg-warning' : 'bg-danger'}`} />
@@ -205,7 +205,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => handleOpenEdit(p.data!)}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-success-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-success bg-success-bg text-success-text hover:bg-success-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                 title="Edit User Permissions"
                 data-testid={`superadmin-users-users-overview-edit-1-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -215,7 +215,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => (p.data!.status === 'Locked' ? handleOpenSecurity(p.data!) : toggleStatus(p.data!.id, p.data!.status))}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-warning-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-warning bg-warning-bg text-warning-text hover:bg-warning-bg text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                 title={p.data.status === 'Active' ? 'Suspend Account' : p.data.status === 'Locked' ? 'Unlock via Security & Sessions' : 'Activate Account'}
                 data-testid={`superadmin-users-users-overview-action-suspend-2-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -225,7 +225,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => handleResetPassword(p.data!)}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-primary bg-primary-subtle text-primary-text hover:bg-primary-subtle text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                 title="Require Password Reset on Next Login"
                 data-testid={`superadmin-users-users-overview-reset-pwd-3-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -235,7 +235,7 @@ export function useUsersDirectoryColumns({
               <button
                 type="button"
                 onClick={() => handleOpenSecurity(p.data!)}
-                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-info-border bg-info-bg text-info-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors col-span-2"
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors col-span-2"
                 title="Security, Lock, MFA & Sessions"
                 data-testid={`superadmin-users-users-overview-security-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
               >
@@ -249,7 +249,7 @@ export function useUsersDirectoryColumns({
                     e.stopPropagation();
                     handleDeleteUser(p.data!);
                   }}
-                  className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-danger-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                  className="inline-flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                   title={t('COPY.DELETE')}
                   aria-label={`${t('COPY.DELETE')} ${p.data.name}`}
                   data-testid={`superadmin-users-users-overview-delete-4-${getSuperadminInteractiveTestIdSuffix(p.data)}`}

@@ -45,7 +45,7 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppModal({
       <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 sm:px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success-border">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success">
               <MessageSquare size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -89,7 +89,7 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppModal({
                   onClick={() => wa.selectTemplate(tpl.id, tpl.text)}
                   className={`min-h-11 rounded-xl border p-2.5 text-left motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
                     wa.selectedTemplateId === tpl.id
-                      ? 'border-success-border bg-success-bg text-success-text font-semibold shadow-sm'
+                      ? 'border-success bg-success-bg text-success-text font-semibold shadow-sm'
                       : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-border-focus'
                   }`}
                 >

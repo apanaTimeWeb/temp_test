@@ -19,6 +19,7 @@ import {
   SuperadminApiRateLimitsPolicyValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-exceptions/superadmin-api-rate-limits-policy-exceptions.js';
 import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
+import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 
 export const ApiRateLimitPolicySchema = z
   .object({
@@ -91,7 +92,7 @@ export class SuperadminApiRateLimitsPolicyService {
     );
     const parsed = ApiRateLimitPolicySchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminApiRateLimitsPolicyValidationException(parsed.error.message);
+      throw new SuperadminApiRateLimitsPolicyValidationException(formatIntegrationsZodIssues(parsed.error));
     }
     const { dailyQuota, enforceIpAllowlist, globalIpAllowlist } = parsed.data;
     if (dailyQuota !== undefined || enforceIpAllowlist !== undefined || globalIpAllowlist !== undefined) {

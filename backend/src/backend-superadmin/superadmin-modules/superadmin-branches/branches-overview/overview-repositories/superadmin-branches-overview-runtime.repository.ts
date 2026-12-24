@@ -188,7 +188,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
     return execUpdateBranch(this.assertReady(), actorId, branchId, payload);
   }
 
-  async updateBranchStatus(actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string): Promise<BranchOverviewDomainRecord> {
-    return execUpdateBranchStatus(this.assertReady(), actorId, branchId, status, reason);
+  async updateBranchStatus(actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string, expectedRevision?: number): Promise<BranchOverviewDomainRecord> {
+    return execUpdateBranchStatus(this.assertReady(), actorId, branchId, status, reason, expectedRevision);
   }
 }

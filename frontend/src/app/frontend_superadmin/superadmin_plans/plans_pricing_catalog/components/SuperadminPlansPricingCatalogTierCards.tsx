@@ -238,8 +238,8 @@ export default function SuperadminPlansPricingCatalogTierCards({
                   data-testid={`superadmin_plans_pricing_catalog-toggle-active-${String(p.id)}`}
                   className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border px-3 py-2.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
                     isActive
-                      ? 'border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover'
-                      : 'border-success-border bg-success-bg text-success-text hover:bg-surface-hover'
+                      ? 'border-danger bg-danger-bg text-danger-text hover:bg-surface-hover'
+                      : 'border-success bg-success-bg text-success-text hover:bg-surface-hover'
                   }`}
                 >
                   {isActive ? <Archive className="h-4 w-4" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}

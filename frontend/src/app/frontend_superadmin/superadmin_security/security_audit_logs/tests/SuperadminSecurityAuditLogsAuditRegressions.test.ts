@@ -54,4 +54,21 @@ describe('security_audit_logs audit regressions', () => {
     expect(notFound).toContain('min-h-11');
     expect(notFound).toContain("getTranslations('SUPERADMIN_AUDIT_LOGS_COPY')");
   });
+
+  it('uses valid border-danger token, filter input id/name, and >=44px touch targets', () => {
+    const main = readFileSync(resolve(ROOT, 'components/SuperadminSecurityAuditLogsMain.tsx'), 'utf8');
+    const boundary = readFileSync(resolve(ROOT, 'components/SuperadminSecurityAuditLogsSectionBoundary.tsx'), 'utf8');
+    const errorPage = readFileSync(resolve(ROOT, 'error.tsx'), 'utf8');
+
+    expect(main).not.toContain('border-danger-border');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(errorPage).not.toContain('border-danger-border');
+    expect(main).toContain('id="security-audit-logs-operation"');
+    expect(main).toContain('name="operation"');
+    expect(main).toContain('id="security-audit-logs-actor-id"');
+    expect(main).toContain('name="actorId"');
+    expect(main).toContain('min-h-11');
+    expect(boundary).toContain('min-h-11');
+    expect(errorPage).toContain('min-h-11');
+  });
 });

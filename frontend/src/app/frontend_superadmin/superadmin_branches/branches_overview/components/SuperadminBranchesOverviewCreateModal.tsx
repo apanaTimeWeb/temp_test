@@ -176,16 +176,16 @@ export default function SuperadminBranchesOverviewCreateModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLimitReached}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 ${
+              className={`min-h-11 px-5 py-2.5 rounded-xl text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 ${
                 isLimitReached
-                  ? 'bg-surface opacity-60 cursor-not-allowed text-muted'
+                  ? 'bg-surface opacity-60 cursor-not-allowed text-text-secondary'
                   : 'bg-primary hover:bg-primary-hover'
               }`}
             >

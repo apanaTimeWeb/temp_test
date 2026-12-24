@@ -11,6 +11,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { X, Download, Info } from 'lucide-react';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import type {
   TenantOption,
   BranchOption,
@@ -43,6 +44,7 @@ export function SuperadminDataExportManagementExportModal({
 }: ExportModalProps) {
   const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  useModalScrollLock(isOpen);
   const { register, handleSubmit, watch, control, reset, formState: { errors } } = useForm<CreateExportFormData>({
     resolver: zodResolver(CreateExportSchema),
     defaultValues: {

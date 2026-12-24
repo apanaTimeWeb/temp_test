@@ -33,7 +33,7 @@ export default function SuperadminSupportTicketsConversationThread({
 }: SuperadminSupportTicketsConversationThreadProps) {
   return (
     <div className="flex-1 min-h-0 flex flex-col p-3 sm:p-4 gap-2.5 overflow-hidden">
-      <div className="flex-1 min-h-[160px] flex flex-col rounded-xl border border-border bg-surface p-3 shadow-card overflow-hidden">
+      <div className="flex-1 min-h-[160px] flex flex-col rounded-xl border border-border bg-surface p-3 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between pb-2 border-b border-border shrink-0">
           <div className="flex items-center gap-2">
             <MessageSquare size={14} className="text-primary-text" />
@@ -60,18 +60,18 @@ export default function SuperadminSupportTicketsConversationThread({
             }
             return (
               <div key={msg.id} className={`flex items-start gap-3 ${isStaff ? 'flex-row-reverse' : ''}`}>
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${isStaff ? 'bg-success-bg border border-success-border text-success-text' : 'bg-primary-subtle border border-primary-border text-primary-text'}`}>
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm font-bold text-xs ${isStaff ? 'bg-success-bg border border-success text-success-text' : 'bg-primary-subtle border border-primary text-primary-text'}`}>
                   {isStaff ? <Headphones size={15} /> : msg.sender.charAt(0)}
                 </div>
                 <div className={`flex-1 min-w-0 flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}>
                   <div className={`flex items-center gap-2 mb-0.5 ${isStaff ? 'flex-row-reverse' : ''}`}>
                     <span className="text-xs font-bold text-text-primary">{msg.sender}</span>
-                    <span className={`text-xs uppercase font-bold px-1.5 py-0.5 rounded ${isStaff ? 'bg-success-bg text-success-text border border-success-border' : 'bg-primary-subtle text-primary-text border border-primary-border'}`}>
+                    <span className={`text-xs uppercase font-bold px-1.5 py-0.5 rounded ${isStaff ? 'bg-success-bg text-success-text border border-success' : 'bg-primary-subtle text-primary-text border border-primary'}`}>
                       {isStaff ? 'Support Staff' : 'Library Admin'}
                     </span>
                     <span className="text-xs text-text-secondary">{msg.timestamp}</span>
                   </div>
-                  <div className={`p-3 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm max-w-2xl ${isStaff ? 'bg-card border border-success-border rounded-tr-xs text-text-primary' : 'bg-card border border-primary-border rounded-tl-xs text-text-primary'}`}>
+                  <div className={`p-3 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm max-w-2xl ${isStaff ? 'bg-card border border-success rounded-tr-xs text-text-primary' : 'bg-card border border-primary rounded-tl-xs text-text-primary'}`}>
                     <p className="whitespace-pre-wrap">{msg.text}</p>
                   </div>
                 </div>
@@ -82,9 +82,9 @@ export default function SuperadminSupportTicketsConversationThread({
         </div>
       </div>
 
-      <div className="shrink-0 rounded-xl border border-border bg-surface p-3 shadow-card space-y-2">
+      <div className="shrink-0 rounded-xl border border-border bg-surface p-3 shadow-sm space-y-2">
         {operationMessage && (
-          <div className="rounded-lg border border-warning-border bg-warning-bg p-2 text-xs text-warning-text flex items-center gap-2" role="alert">
+          <div className="rounded-lg border border-warning bg-warning-bg p-2 text-xs text-warning-text flex items-center gap-2" role="alert">
             <span>{operationMessage}</span>
           </div>
         )}
@@ -103,7 +103,7 @@ export default function SuperadminSupportTicketsConversationThread({
             <button
               type="button"
               aria-pressed={isInternalNote}
-              className={`min-h-11 text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 motion-safe:active:scale-[0.97] ${isInternalNote ? 'bg-warning-bg text-warning-text border border-warning-border shadow-md' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
+              className={`min-h-11 text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 motion-safe:active:scale-[0.97] ${isInternalNote ? 'bg-warning-bg text-warning-text border border-warning shadow-md' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
               onClick={() => setIsInternalNote(true)}
               data-testid="superadmin-support-tickets-support-tickets-detail-internal-note-hidden-6"
             >
@@ -113,7 +113,7 @@ export default function SuperadminSupportTicketsConversationThread({
           </div>
           <span className="text-xs text-text-secondary">{isInternalNote ? '🔒 Visible only to platform team' : '✉️ Visible to library admin'}</span>
         </div>
-        <div className={`relative rounded-xl border motion-safe:transition-colors ${isInternalNote ? 'border-warning-border bg-warning-bg text-warning-text' : 'border-border bg-input text-text-primary'} p-2.5 shadow-inner`}>
+        <div className={`relative rounded-xl border motion-safe:transition-colors ${isInternalNote ? 'border-warning bg-warning-bg text-warning-text' : 'border-border bg-input text-text-primary'} p-2.5 shadow-inner`}>
           <label htmlFor="superadmin-support-ticket-reply-text" className="sr-only">{isInternalNote ? t('COPY.INTERNAL_NOTE_TEXT') : t('COPY.PUBLIC_REPLY_TEXT')}</label>
           <textarea
             id="superadmin-support-ticket-reply-text"
@@ -141,7 +141,7 @@ export default function SuperadminSupportTicketsConversationThread({
             </button>
             <button
               type="button"
-              className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold motion-safe:transition-all shadow-md motion-safe:active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isInternalNote ? 'bg-warning-bg border border-warning-border text-warning-text hover:bg-surface-hover' : 'bg-primary hover:bg-primary-hover text-on-primary'}`}
+              className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold motion-safe:transition-all shadow-md motion-safe:active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isInternalNote ? 'bg-warning-bg border border-warning text-warning-text hover:bg-surface-hover' : 'bg-primary hover:bg-primary-hover text-on-primary'}`}
               onClick={handleSendReply}
               disabled={!replyText.trim()}
               data-testid="superadmin-support-tickets-support-tickets-detail-add-note-9"

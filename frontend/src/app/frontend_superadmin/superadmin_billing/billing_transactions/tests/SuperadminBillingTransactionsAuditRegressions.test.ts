@@ -76,9 +76,23 @@ describe('billing_transactions audit regressions', () => {
     expect(ledgerSrc).not.toContain('error.message');
     expect(ledgerSrc).toContain('scope="col"');
     expect(ledgerSrc).toContain("tCopy('STATUS_FAILED')");
+    expect(ledgerSrc).toContain("tCopy('LOAD_ERROR_403')");
+    expect(ledgerSrc).toContain('BillingTransactionsRequestError');
+    expect(ledgerSrc).toContain('safePage');
+    expect(ledgerSrc).toContain('bg-purple-bg text-purple-text');
+    expect(ledgerSrc).toContain('id="billing-transactions-search"');
+    expect(ledgerSrc).toContain('id="billing-transactions-method"');
+    expect(ledgerSrc).toContain('id="billing-transactions-gateway"');
+    expect(ledgerSrc).toContain('id="billing-transactions-status"');
+    expect(ledgerSrc).toContain('displayValue(txn.utr)');
+    expect(ledgerSrc).not.toContain("gatewayFilter as BillingTransactionsFilterParams['gateway']");
+    expect(readMod('components/SuperadminBillingTransactionsPagination.tsx')).toContain('id="billing-transactions-page-size"');
+    expect(readMod('components/SuperadminBillingTransactionsPagination.tsx')).toContain('min-h-11');
 
     expect(readMod('api/superadmin_billing_transactions.api.ts')).toContain('Unexpected response envelope');
+    expect(readMod('api/superadmin_billing_transactions.api.ts')).toContain('BillingTransactionsRequestError');
     expect(readMod('hooks/useSuperadminBillingTransactionsData.ts')).toContain("useTranslations('SUPERADMIN_BILLING_TRANSACTIONS')");
+    expect(readMod('hooks/useSuperadminBillingTransactionsData.ts')).toContain('BillingTransactionsRequestError');
     expect(readMod('not-found.tsx')).toContain("getTranslations('SUPERADMIN_BILLING_TRANSACTIONS')");
     expect(readMod('not-found.tsx')).toContain('min-h-11');
 

@@ -10,6 +10,7 @@ import type {
   SemanticCellParams as ICellRendererParams,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesSemanticTable';
 import { displayValue } from '@/lib/display_value';
+import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
 import { SuperadminBillingDownloadSampleInvoicePdf } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesSamplePdf';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
@@ -49,7 +50,9 @@ export function useSuperadminBillingInvoicesColumns({
       field: 'amount',
       flex: 1,
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => (
-        <span className="text-xs font-bold text-success-text font-mono">₹{Number(p.value ?? 0).toLocaleString(locale)}</span>
+        <span className="text-xs font-bold text-success-text font-mono">
+          {FormatCurrency(Math.round(Number(p.value ?? 0) * 100), 'INR', locale)}
+        </span>
       ),
     },
     {
@@ -58,19 +61,34 @@ export function useSuperadminBillingInvoicesColumns({
       flex: 1,
       cellRenderer: (p: ICellRendererParams<SuperadminBillingInvoiceSample>) => {
         const val = String(p.value ?? '');
+        const STATUS_LABEL_KEYS: Readonly<Record<string, string>> = {
+          Paid: 'COPY.PAID',
+          Overdue: 'COPY.OVERDUE',
+          Pending: 'INVOICES.STATUS_PENDING',
+          'Partially Paid': 'INVOICES.STATUS_PARTIALLY_PAID',
+          Failed: 'INVOICES.STATUS_FAILED',
+          Refunded: 'INVOICES.STATUS_REFUNDED',
+        };
+        const label = STATUS_LABEL_KEYS[val] ? tCopy(STATUS_LABEL_KEYS[val]) : displayValue(val);
         const isPaid = val === 'Paid';
         const isOverdue = val === 'Overdue' || val === 'Failed';
+        const isRefunded = val === 'Refunded';
         const ref = p.data?.paymentReference || p.data?.utr;
+        const badgeClass = isPaid
+          ? 'border-border bg-success-bg text-success-text'
+          : isOverdue
+            ? 'border-border bg-danger-bg text-danger-text'
+            : isRefunded
+              ? 'border-border bg-purple-bg text-purple-text'
+              : 'border-border bg-warning-bg text-warning-text';
         return (
           <div className="space-y-0.5">
             <span
               title={isPaid && ref ? `${tCopy('INVOICES.MARK_PAID_REF_SHORT')}: ${ref}` : undefined}
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border ${
-                isPaid ? 'border-border bg-success-bg text-success-text' : isOverdue ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'
-              }`}
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border ${badgeClass}`}
             >
               {isPaid ? <CheckCircle size={10} /> : <AlertCircle size={10} />}
-              <span>{displayValue(val)}</span>
+              <span>{label}</span>
             </span>
             {ref && <div className="text-xs font-mono text-text-secondary truncate max-w-28" title={ref}>{ref}</div>}
           </div>
@@ -96,7 +114,13 @@ export function useSuperadminBillingInvoicesColumns({
                 <CheckCircle2 size={14} aria-hidden="true" /> <span>{tCopy('INVOICES.ACTION_MARK_PAID')}</span>
               </button>
             )}
-            <button type="button" onClick={() => SuperadminBillingDownloadSampleInvoicePdf(inv)} className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_PDF_TITLE')} aria-label={tCopy('INVOICES.ACTION_PDF_TITLE')}>
+            <button type="button" onClick={() => {
+              try {
+                SuperadminBillingDownloadSampleInvoicePdf(inv);
+              } catch {
+                showToast(tCopy('COPY.SAMPLE_PDF_ENGLISH_ONLY'));
+              }
+            }} className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-border bg-success-bg text-success-text hover:opacity-90 cursor-pointer" title={tCopy('INVOICES.ACTION_PDF_TITLE')} aria-label={tCopy('INVOICES.ACTION_PDF_TITLE')}>
               <Download size={16} aria-hidden="true" />
             </button>
             <button

@@ -105,6 +105,18 @@ test('communication-notices publishes, updates, broadcasts, soft-deletes, emits 
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /Updated Maintenance Window/);
 
+  const emailNotice = await service.publish(actor, {
+    title: 'RAG Email Redaction Test',
+    message: 'Ensures email fallback author never leaks in RAG output.',
+    validTill: '2026-12-31',
+    targetLibrariesCount: 1,
+  });
+  await service.update(actor, emailNotice.id, { postedByName: 'secret-owner@example.com' } as never).catch(() => {});
+  const redactedRag = await new SuperadminCommunicationNoticesService({
+    findAllAsync: async () => [{ ...emailNotice, postedByName: 'secret-owner@example.com' }],
+  } as unknown as SuperadminCommunicationNoticesOverviewRepository).list(actor, 'rag');
+  assert.ok('format' in redactedRag && !redactedRag.document.includes('secret-owner@example.com'));
+
   const removed = await service.remove(actor, published.id);
   assert.equal(removed.deleted, true);
 });

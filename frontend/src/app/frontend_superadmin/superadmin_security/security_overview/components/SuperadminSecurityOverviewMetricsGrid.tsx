@@ -33,7 +33,7 @@ export const SuperadminSecurityOverviewMetricsGrid: React.FC<
         return (
           <article
             key={metric.id}
-            className={`relative overflow-hidden rounded-2xl border ${metric.borderColor} ${metric.bgGlow} p-5 shadow-card motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus`}
+            className={`relative overflow-hidden rounded-2xl border ${metric.borderColor} ${metric.bgGlow} p-5 shadow-sm motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus`}
           >
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
@@ -58,7 +58,13 @@ export const SuperadminSecurityOverviewMetricsGrid: React.FC<
             <div className="mt-4">
               <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden">
                 <div
-                  className={`h-full sa-w-${Math.max(25, Math.min(100, Math.round(metric.count * 15)))} rounded-full ${metric.barColor}`}
+                  role="progressbar"
+                  aria-label={metric.label}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.max(25, Math.min(100, Math.round(metric.count * 15)))}
+                  style={{ width: `${Math.max(25, Math.min(100, Math.round(metric.count * 15)))}%` }}
+                  className={`h-full rounded-full ${metric.barColor}`}
                 />
               </div>
             </div>

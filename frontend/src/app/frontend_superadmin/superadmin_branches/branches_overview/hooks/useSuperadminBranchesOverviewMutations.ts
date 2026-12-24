@@ -59,11 +59,12 @@ export function useSuperadminBranchesOverviewMutations({
         return { success: false, error: errMsg };
       }
       clearKey(slot);
-      const createdObj = res.data && typeof res.data === 'object' ? (res.data as { id?: string; code?: string }) : null;
+      const createdObj = res.data && typeof res.data === 'object' ? (res.data as { id?: string; code?: string; revision?: number }) : null;
       const createdId = createdObj?.id ? String(createdObj.id) : `br-${Date.now()}`;
       const serverCode = createdObj?.code ? String(createdObj.code) : normalizedCode;
       const confirmed: SuperadminBranchRecord = {
         ...data, id: createdId, code: serverCode, status: 'active',
+        revision: typeof createdObj?.revision === 'number' ? createdObj.revision : 0,
         createdAt: new Date().toISOString().slice(0, 10), lastAuditAction: 'Branch Created (SuperAdmin)',
       };
       setBranchesCache((prev) => [confirmed, ...prev.filter((b) => b.id !== createdId)]);
@@ -79,7 +80,10 @@ export function useSuperadminBranchesOverviewMutations({
 
   const updateBranch = useCallback(async (id: string, updates: Partial<SuperadminBranchRecord>): Promise<{ success: boolean; error?: string }> => {
     const target = branches.find((b) => b.id === id);
-    const payload = buildBranchUpdatePayload(updates);
+    const payload = buildBranchUpdatePayload({
+      ...updates,
+      ...(typeof target?.revision === 'number' ? { expectedRevision: target.revision } : {}),
+    });
     const slot = `update:${id}:${JSON.stringify(payload)}`;
     try {
       const res = await updateSuperadminBranchApi(id, payload, getKey(slot));
@@ -89,7 +93,9 @@ export function useSuperadminBranchesOverviewMutations({
         return { success: false, error: msg };
       }
       clearKey(slot);
-      setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b)));
+      const updatedObj = res.data && typeof res.data === 'object' ? (res.data as { revision?: number }) : null;
+      const nextRev = typeof updatedObj?.revision === 'number' ? updatedObj.revision : (typeof target?.revision === 'number' ? target.revision + 1 : undefined);
+      setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, ...updates, ...(nextRev !== undefined ? { revision: nextRev } : {}), lastAuditAction: 'Details Updated' } : b)));
       if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
       return { success: true };
     } catch {
@@ -101,10 +107,15 @@ export function useSuperadminBranchesOverviewMutations({
     const target = branches.find((b) => b.id === id);
     const slot = `status:${id}:${status}:${extra?.forceOverride ? 'override' : 'std'}:${reason ?? ''}`;
     try {
-      const res = await updateSuperadminBranchStatusApi(id, status, reason, getKey(slot), extra);
+      const nextExtra = {
+        ...(extra ?? {}),
+        ...(typeof target?.revision === 'number' && status !== 'closed' ? { expectedRevision: target.revision } : {}),
+      };
+      const res = await updateSuperadminBranchStatusApi(id, status, reason, getKey(slot), nextExtra);
       if (!res.success) { const msg = formatApiErr(res, t('TOAST_STATUS_ERROR')); toast.error(msg, { id: `superadmin-branch-status-error:${id}` }); return { success: false, error: msg }; }
       clearKey(slot);
-      setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b)));
+      const updatedRev = typeof target?.revision === 'number' ? target.revision + 1 : undefined;
+      setBranchesCache((prev) => prev.map((b) => (b.id === id ? { ...b, status, ...(updatedRev !== undefined ? { revision: updatedRev } : {}), ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b)));
       if (status === 'closed' || action === 'RESTORE') onBranchQuotaChange?.();
       if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
       return { success: true };

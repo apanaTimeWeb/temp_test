@@ -117,7 +117,14 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
         <div className="mt-4 space-y-1.5">
           {hasQuota && (
             <div className="w-full bg-surface border border-border rounded-full h-2 overflow-hidden p-0.5">
-              <div className={`h-full sa-w-${storagePercentage} rounded-full motion-safe:transition-all motion-safe:duration-500 ${storagePercentage > 85 ? 'bg-danger' : 'bg-primary'}`} />
+              <div
+                role="progressbar"
+                aria-valuenow={storagePercentage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                style={{ width: `${storagePercentage}%` }}
+                className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${storagePercentage > 85 ? 'bg-danger' : 'bg-primary'}`}
+              />
             </div>
           )}
           <div className="flex items-center justify-between gap-2 text-xs text-text-secondary pt-1">

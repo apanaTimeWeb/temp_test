@@ -67,4 +67,17 @@ describe('libraries_overview audit regressions', () => {
       SUPERADMIN_LIBRARIES_OVERVIEW_QUERY_KEYS.scopedList({ tenantId: 't1', branchId: 'b1', userId: 'u1' }, { limit: 100 }),
     ).toEqual(['superadmin', 'superadmin_libraries', 'libraries_overview', 't1', 'b1', 'u1', 'list', { limit: 100 }]);
   });
+
+  it('enforces Unit 18 audit fixes: border-danger, real progressbar widths, name attrs, and 44px targets', () => {
+    const imp = readMod('components/SuperadminLibrariesImpersonateModal.tsx');
+    expect(imp).not.toContain('border-danger-border');
+    expect(imp).toContain('border-danger');
+    expect(imp).toContain('name="reason"');
+    expect(imp).toContain('name="ticketRef"');
+    expect(imp).toContain('min-h-11');
+
+    const stats = readMod('components/SuperadminLibrariesOverviewStatsCards.tsx');
+    expect(stats).not.toContain('sa-w-');
+    expect(stats).toContain('role="progressbar"');
+  });
 });

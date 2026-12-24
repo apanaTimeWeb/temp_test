@@ -57,7 +57,7 @@ export function SuperadminDataBackupOperationsMain() {
         <button
           type="button"
           onClick={refetch}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger motion-safe:transition-colors cursor-pointer"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger motion-safe:transition-colors cursor-pointer"
         >
           <RefreshCw size={12} aria-hidden="true" />
           {t('retry')}
@@ -92,7 +92,7 @@ export function SuperadminDataBackupOperationsMain() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
+            className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
             data-testid="data_backup-refresh-btn"
           >
             <RefreshCw size={13} className={isFetching ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
@@ -101,7 +101,7 @@ export function SuperadminDataBackupOperationsMain() {
 
           <Link
             href={SUPERADMIN_DATA_BACKUP_OPERATIONS_ROUTES.restore}
-            className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-success-bg hover:opacity-90 text-success-text motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:active:scale-[0.97] cursor-pointer"
+            className="min-h-11 group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-success-bg hover:opacity-90 text-success-text motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:active:scale-[0.97] cursor-pointer"
             data-testid="data_backup-view-history-btn"
           >
             <span className="p-1 rounded-md bg-card text-success-text border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
@@ -113,7 +113,7 @@ export function SuperadminDataBackupOperationsMain() {
           <button
             type="button"
             onClick={() => openCreateScheduleModal()}
-            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97] cursor-pointer"
+            className="min-h-11 group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97] cursor-pointer"
             data-testid="data_backup-open-create-btn"
           >
             <span className="p-1 rounded-md bg-surface text-primary-text border border-border motion-safe:group-hover:rotate-90 motion-safe:transition-transform motion-safe:duration-300">

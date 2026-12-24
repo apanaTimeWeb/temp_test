@@ -5,6 +5,7 @@ import {
   billingLateFeeResponseSchema,
   billingOutstandingProjectionResponseSchema,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/schemas/superadmin_billing_revenue_reports.schema';
+import { BillingRevenueReportsRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsError';
 
 export interface BillingOutstandingFilterParams {
   agingBucket?: '0-7d' | '8-30d' | '31-60d' | '60+d';
@@ -26,13 +27,17 @@ export async function fetchBillingOutstandingReports(
     if (res.success && res.data !== undefined && res.data !== null) {
       const parsed = billingOutstandingProjectionResponseSchema.safeParse(res.data);
       if (!parsed.success) {
-        throw new Error(`Invalid outstanding revenue report contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+        throw new BillingRevenueReportsRequestError(
+          `Invalid outstanding revenue report contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`,
+          502,
+          'INVALID_CONTRACT',
+        );
       }
       return { ...res, data: parsed.data };
     }
     return res;
   }
-  throw new Error('Unexpected response envelope from outstanding revenue endpoint');
+  throw new BillingRevenueReportsRequestError('Unexpected response envelope from outstanding revenue endpoint', 502, 'INVALID_ENVELOPE');
 }
 
 export async function applyBillingLateFee(
@@ -49,11 +54,15 @@ export async function applyBillingLateFee(
     if (res.success && res.data !== undefined && res.data !== null) {
       const parsed = billingLateFeeResponseSchema.safeParse(res.data);
       if (!parsed.success) {
-        throw new Error(`Invalid late fee response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+        throw new BillingRevenueReportsRequestError(
+          `Invalid late fee response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`,
+          502,
+          'INVALID_CONTRACT',
+        );
       }
       return { ...res, data: parsed.data };
     }
     return res;
   }
-  throw new Error('Unexpected response envelope from late fee endpoint');
+  throw new BillingRevenueReportsRequestError('Unexpected response envelope from late fee endpoint', 502, 'INVALID_ENVELOPE');
 }

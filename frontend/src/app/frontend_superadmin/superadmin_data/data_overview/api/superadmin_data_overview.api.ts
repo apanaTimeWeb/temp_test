@@ -3,6 +3,7 @@
 
 import { apiFetch, apiFetchBlob, type ApiResponse } from '@/lib/api';
 import { extractDataOverviewArray } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewEnvelope';
+import { DataOverviewRequestError } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewError';
 import { SUPERADMIN_DATA_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_data/data_overview/config/superadmin_data_overview.url_config';
 import {
   SuperadminDataOverviewActivityItemSchema,
@@ -37,7 +38,8 @@ export function safeApiError(res: unknown, fallback = 'Request failed'): string 
 
 function assertNotFailureEnvelope(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(safeApiError(res, 'Request failed'));
+    const meta = res as { statusCode?: number; errorCode?: string };
+    throw new DataOverviewRequestError(safeApiError(res, 'Request failed'), meta.statusCode, meta.errorCode);
   }
 }
 

@@ -37,16 +37,11 @@ export interface SqlExecutor {
 
 const { UUID_REGEX } = SUPERADMIN_SECURITY_OVERVIEW_CONSTANTS;
 
-export function normalizeAuditMeta(meta: SecurityOverviewAuditMeta): {
-  requestId: string | null;
-  actorRole: string;
-  ipAddress: string | null;
-} {
+export function normalizeAuditMeta(meta: SecurityOverviewAuditMeta): { requestId: string | null; actorRole: string; ipAddress: string | null } {
   const requestId = UUID_REGEX.test(meta.requestId) ? meta.requestId : null;
   const actorRole = meta.roleId?.trim() || 'SUPERADMIN';
   const ipCandidate = meta.ipAddress?.trim() || '';
-  const ipAddress =
-    ipCandidate.length > 0 && isIP(ipCandidate) !== 0 && !ipCandidate.includes('%') ? ipCandidate : null;
+  const ipAddress = ipCandidate.length > 0 && isIP(ipCandidate) !== 0 && !ipCandidate.includes('%') ? ipCandidate : null;
   return { requestId, actorRole, ipAddress };
 }
 
@@ -57,14 +52,12 @@ export function mapThreatDetailRow(row: ThreatDetailRow): SecurityOverviewThreat
   const rawStatus = String(row.status ?? 'Monitoring').toUpperCase();
   const status: SecurityOverviewThreatEvent['status'] =
     rawStatus === 'BLOCKED' ? 'Blocked' : rawStatus === 'MITIGATED' || rawStatus === 'RESOLVED' ? 'Mitigated' : 'Monitoring';
+  const timestamp = typeof row.detected_at === 'string' && row.detected_at
+    ? row.detected_at
+    : row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at ?? '');
   return {
     id: row.id,
-    timestamp:
-      typeof row.detected_at === 'string' && row.detected_at
-        ? row.detected_at
-        : row.updated_at instanceof Date
-          ? row.updated_at.toISOString()
-          : String(row.updated_at ?? ''),
+    timestamp,
     event: String(row.title || row.description || 'Security Threat'),
     originIp: String(row.source_ip || '0.0.0.0'),
     location: String(row.location || 'Unknown'),

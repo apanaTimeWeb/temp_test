@@ -33,7 +33,7 @@ export function mapLibraryLookupRows(items: unknown[]): SuperadminLibraryOption[
     .filter((l) => Boolean(l.id));
 }
 
-export function buildBranchUpdatePayload(updates: Partial<SuperadminBranchRecord>) {
+export function buildBranchUpdatePayload(updates: Partial<SuperadminBranchRecord> & { expectedRevision?: number }) {
   return {
     ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
     ...(updates.city !== undefined && updates.city.trim() ? { city: updates.city.trim() } : {}),
@@ -46,6 +46,9 @@ export function buildBranchUpdatePayload(updates: Partial<SuperadminBranchRecord
     ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
     ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),
     ...(updates.allowedModules !== undefined ? { allowedModules: updates.allowedModules } : {}),
+    ...(typeof updates.expectedRevision === 'number' && Number.isInteger(updates.expectedRevision)
+      ? { expectedRevision: updates.expectedRevision }
+      : {}),
   };
 }
 
@@ -69,6 +72,7 @@ export function normalizeBranchRecord(raw: unknown): SuperadminBranchRecord {
     memberDuesMinor: duesMinorStr,
     memberDues,
     cashBalance: Number(r.cashBalance ?? 0) || 0,
+    ...(typeof r.revision === 'number' && Number.isInteger(r.revision) ? { revision: r.revision } : {}),
     adminName: typeof r.adminName === 'string' ? r.adminName : '',
     adminEmail: typeof r.adminEmail === 'string' ? r.adminEmail : '',
   };

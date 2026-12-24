@@ -101,14 +101,15 @@ export class SuperadminSecurityThreatsReadRepository {
     const ds = this.assertReadableSource();
     try {
       await ds.transaction(async (tx) => {
-        const inserted = (await tx.query(
+        const rawInserted = await tx.query(
           `INSERT INTO ${TABLE_NAME} (
              id, severity, source_ip, description, status, detected_at,
              target_email, reason, mitigated_at, mitigated_by, updated_at, deleted_at
            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NULL)
            ON CONFLICT (id) DO NOTHING RETURNING id`,
           [threat.id, threat.severity, threat.sourceIp, threat.description, threat.status, threat.detectedAt, threat.targetEmail ?? null, threat.reason ?? null, threat.mitigatedAt ?? null, threat.mitigatedBy ?? null],
-        )) as Array<{ id: string }>;
+        );
+        const inserted = (Array.isArray(rawInserted) && Array.isArray(rawInserted[0]) ? rawInserted[0] : rawInserted) as Array<{ id: string }>;
         if (inserted.length === 0) {
           throw new SuperadminSecurityThreatsConflictException(
             'SECURITY.THREATS.CONFLICT',

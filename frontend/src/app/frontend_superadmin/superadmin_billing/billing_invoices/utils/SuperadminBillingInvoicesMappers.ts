@@ -5,14 +5,52 @@ import type { SuperadminCreateInvoiceFormValues } from '@/app/frontend_superadmi
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const toMinorPaise = (amount: number): bigint =>
+  Number.isFinite(amount) ? BigInt(Math.round(amount * 100)) : 0n;
+
+const fromMinorPaise = (minor: bigint): number => Number(minor) / 100;
+
+const applyBasisPoints = (minor: bigint, percent: number): bigint =>
+  (minor * BigInt(Math.round(percent * 100)) + 5000n) / 10000n;
+
+/** Exact integer paise GST split matching backend computeGstSplit (9% CGST + 9% SGST or 18% IGST). */
+export function computeInvoiceGstSplit(input: {
+  subtotal: number;
+  discount: number;
+  taxType: 'intra' | 'inter';
+}): { taxableAmount: number; cgst: number; sgst: number; igst: number; totalAmount: number } {
+  const rawTaxable = toMinorPaise(input.subtotal) - toMinorPaise(input.discount);
+  const taxableMinor = rawTaxable > 0n ? rawTaxable : 0n;
+  if (input.taxType === 'intra') {
+    const cgstMinor = applyBasisPoints(taxableMinor, 9);
+    const sgstMinor = applyBasisPoints(taxableMinor, 9);
+    return {
+      taxableAmount: fromMinorPaise(taxableMinor),
+      cgst: fromMinorPaise(cgstMinor),
+      sgst: fromMinorPaise(sgstMinor),
+      igst: 0,
+      totalAmount: fromMinorPaise(taxableMinor + cgstMinor + sgstMinor),
+    };
+  }
+  const igstMinor = applyBasisPoints(taxableMinor, 18);
+  return {
+    taxableAmount: fromMinorPaise(taxableMinor),
+    cgst: 0,
+    sgst: 0,
+    igst: fromMinorPaise(igstMinor),
+    totalAmount: fromMinorPaise(taxableMinor + igstMinor),
+  };
+}
+
 export function buildInvoiceFromFormValues(
   values: SuperadminCreateInvoiceFormValues,
   selectedLibraryId: string,
 ): SuperadminBillingInvoiceSample {
-  const taxable = Math.max(0, values.subtotal - values.discount);
-  const cTax = values.taxType === 'intra' ? Math.round(taxable * 0.09) : 0;
-  const sTax = values.taxType === 'intra' ? Math.round(taxable * 0.09) : 0;
-  const iTax = values.taxType === 'inter' ? Math.round(taxable * 0.18) : 0;
+  const split = computeInvoiceGstSplit({
+    subtotal: values.subtotal,
+    discount: values.discount,
+    taxType: values.taxType,
+  });
   return {
     id: values.invoiceId.trim(),
     ...(selectedLibraryId ? { libraryId: selectedLibraryId } : {}),
@@ -22,12 +60,12 @@ export function buildInvoiceFromFormValues(
     cityStatePin: values.cityStatePin.trim(),
     date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
     dueDate: new Date(Date.now() + 10 * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-    amount: taxable + cTax + sTax + iTax,
+    amount: split.totalAmount,
     subtotal: values.subtotal,
     discount: values.discount,
-    cgst: cTax > 0 ? cTax : undefined,
-    sgst: sTax > 0 ? sTax : undefined,
-    igst: iTax > 0 ? iTax : undefined,
+    cgst: split.cgst > 0 ? split.cgst : undefined,
+    sgst: split.sgst > 0 ? split.sgst : undefined,
+    igst: split.igst > 0 ? split.igst : undefined,
     status: values.status,
     method: values.method,
     gateway: values.method === 'Card' ? 'Stripe' : values.method === 'Bank Transfer' ? 'Direct Transfer' : 'Razorpay',

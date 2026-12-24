@@ -11,7 +11,10 @@ import { SuperadminAnalyticsPlatformReportsMain } from '@/app/frontend_superadmi
 import { SuperadminAnalyticsPlatformReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsKpiGrid';
 import { SuperadminAnalyticsPlatformReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsFilterBar';
 import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
-import { formatPlatformReportNumber, formatPlatformReportPercent } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFormatters';
+import { formatPlatformReportNumber, formatPlatformReportPercent, generatePlatformReportCsv } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFormatters';
+import { SuperadminAnalyticsPlatformReportsTable } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsTable';
+import { SuperadminAnalyticsPlatformReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsExportModal';
+import { readPlatformReportsCacheScope } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsScope';
 
 describe('SuperadminAnalyticsPlatformReports', () => {
   it('formats numeric values and percentages accurately', () => {
@@ -103,5 +106,86 @@ describe('SuperadminAnalyticsPlatformReports', () => {
       expect(screen.getByTestId('platform-export-print-btn')).toBeDefined();
       expect(screen.getByTestId('platform-export-download-btn')).toBeDefined();
     });
+  });
+
+  it('renders FilterBar controls with explicit id and name attributes', () => {
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsPlatformReportsFilterBar
+          filters={DEFAULT_PLATFORM_REPORTS_FILTERS}
+          searchInput=""
+          onSearchChange={() => {}}
+          onFilterChange={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>,
+    );
+    for (const [id, name] of [
+      ['platform-reports-search', 'searchQuery'],
+      ['platform-reports-date-range', 'dateRange'],
+      ['platform-reports-plan', 'plan'],
+      ['platform-reports-status', 'status'],
+      ['platform-reports-payment-status', 'paymentStatus'],
+    ]) {
+      const el = container.querySelector(`#${id}`);
+      expect(el, `missing #${id}`).not.toBeNull();
+      expect(el?.getAttribute('name')).toBe(name);
+    }
+  });
+
+  it('renders table aria-sort, mobile card-stack, and localized status/payment badges', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsPlatformReportsTable
+          records={[{
+            id: 'lib-1', libraryName: 'Nalanda Study Hub', libraryCode: 'LIB-101', branchCount: 2,
+            city: 'Patna', state: 'Bihar', adminName: '', adminEmail: 'qa@example.com',
+            plan: 'Unassigned', status: 'SUSPENDED', paymentStatus: 'OVERDUE',
+            createdDate: '2026-12-11', lastActiveDate: '2026-12-20',
+          }]}
+          totalCount={1}
+          currentPage={1}
+          pageSize={10}
+          sortBy="libraryName"
+          sortOrder="asc"
+          onSortChange={() => {}}
+          onSelectRecord={() => {}}
+          onResetFilters={() => {}}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByTestId('platform-reports-mobile-cards')).toBeDefined();
+    expect(screen.getAllByText('Suspended').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Overdue').length).toBeGreaterThanOrEqual(2);
+    const libHeader = screen.getByRole('button', { name: 'Sort by Library Name' }).closest('th');
+    expect(libHeader?.getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  it('shows honest >100 export cap notice in ExportModal and uses user_superadmin scope', () => {
+    window.localStorage.setItem('user_superadmin', JSON.stringify({
+      role: 'SUPERADMIN', userId: 'u-1', tenantId: 't-1', branchId: 'b-1', sessionId: 's-1',
+    }));
+    expect(readPlatformReportsCacheScope()).toBe('SUPERADMIN:analytics_platform_reports:t-1:b-1:u-1:s-1');
+    window.localStorage.removeItem('user_superadmin');
+
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsPlatformReportsExportModal
+          isOpen
+          onClose={() => {}}
+          records={[]}
+          totalCount={245}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Target dataset: 245 filtered library accounts')).toBeDefined();
+    expect(screen.getByText('Exports include the first 100 of 245 matching records per request.')).toBeDefined();
+
+    const csv = generatePlatformReportCsv([{
+      id: '1', libraryName: '=SUM(1,2)', libraryCode: 'L1', branchCount: 1, city: 'Delhi', state: 'DL',
+      adminName: 'A', adminEmail: 'a@b.com', plan: 'Pro', status: 'ACTIVE', paymentStatus: 'PAID',
+      createdDate: '2026-01-01', lastActiveDate: '2026-01-02',
+    }]);
+    expect(csv).toContain(`"'=SUM(1,2)"`);
   });
 });

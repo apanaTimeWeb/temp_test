@@ -123,7 +123,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     }
   }
 
-  /** Revokes one authoritative user session atomically with audit/outbox; invalidates cache AFTER commit. */
+  /** Revokes one live unexpired user session atomically with audit/outbox; invalidates cache AFTER commit. */
   async revokeSessionAsync(sessionId: string, auditMeta: ActiveSessionAuditMeta): Promise<ActiveSessionRecord | null> {
     const ds = this.assertReadableSource();
     const cleanId = sessionId.trim();
@@ -140,6 +140,8 @@ export class SuperadminSecurityActiveSessionsReadRepository {
                   location, NULL::text AS role, NULL::text AS user_label
            FROM public.user_sessions
            WHERE deleted_at IS NULL AND id = $1::uuid
+             AND UPPER(COALESCE(status, '')) = 'ACTIVE' AND revoked_at IS NULL
+             AND (expires_at IS NULL OR expires_at > NOW())
            FOR UPDATE`,
           [cleanId],
         )) as ActiveSessionRow[];
@@ -148,11 +150,8 @@ export class SuperadminSecurityActiveSessionsReadRepository {
         const nextRecord: ActiveSessionRecord = { ...mapActiveSessionRow(rows[0]), status: 'REVOKED' };
         await tx.query(
           `UPDATE public.user_sessions
-           SET status = 'REVOKED',
-               revoked_at = COALESCE(revoked_at, clock_timestamp()),
-               revision = revision + 1,
-               updated_at = NOW()
-           WHERE id = $1::uuid AND deleted_at IS NULL`,
+           SET status = 'REVOKED', revoked_at = clock_timestamp(), revision = revision + 1, updated_at = NOW()
+           WHERE id = $1::uuid AND deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'ACTIVE' AND revoked_at IS NULL`,
           [cleanId],
         );
         await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSION_REVOKED, cleanId, auditMeta, { sessionId: cleanId, status: 'REVOKED', userId: nextRecord.actorId });
@@ -165,32 +164,31 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     return revokedRecord;
   }
 
-  /** Revokes all active unexpired user sessions atomically with audit/outbox; invalidates cache AFTER commit. */
+  /** Revokes all active unexpired non-current sessions atomically with audit/outbox; invalidates cache AFTER commit. */
   async revokeAllAsync(auditMeta: ActiveSessionAuditMeta): Promise<{ revokedCount: number }> {
     const ds = this.assertReadableSource();
-    let result: { revokedCount: number };
+    const excludeId = auditMeta.currentSessionId && UUID_REGEX.test(auditMeta.currentSessionId) ? auditMeta.currentSessionId : null;
+    let updated: Array<{ session_id: string; user_id?: string }> = [];
     try {
-      result = await ds.transaction(async (tx) => {
-        const raw = await tx.query(
-          `UPDATE public.user_sessions
-           SET status = 'REVOKED',
-               revoked_at = clock_timestamp(),
-               revision = revision + 1,
-               updated_at = NOW()
-           WHERE deleted_at IS NULL
-             AND UPPER(COALESCE(status, '')) = 'ACTIVE'
-             AND revoked_at IS NULL
-             AND (expires_at IS NULL OR expires_at > NOW())
-           RETURNING id::text AS session_id`,
-        );
-        const updated = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ session_id: string }>;
-        await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSIONS_REVOKED_ALL, auditMeta.actorId || 'all-sessions', auditMeta, { revokedCount: updated.length });
-        return { revokedCount: updated.length };
+      updated = await ds.transaction(async (tx) => {
+        const sql = `UPDATE public.user_sessions
+           SET status = 'REVOKED', revoked_at = clock_timestamp(), revision = revision + 1, updated_at = NOW()
+           WHERE deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'ACTIVE' AND revoked_at IS NULL
+             AND (expires_at IS NULL OR expires_at > NOW())${excludeId ? ' AND id <> $1::uuid' : ''}
+           RETURNING id::text AS session_id, user_id::text AS user_id`;
+        const raw = await tx.query(sql, excludeId ? [excludeId] : []);
+        const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ session_id: string; user_id?: string }>;
+        await appendSessionAuditAndOutbox(tx, SUPERADMIN_SECURITY_ACTIVE_SESSIONS_EVENTS.SESSIONS_REVOKED_ALL, auditMeta.actorId || 'all-sessions', auditMeta, { revokedCount: rows.length, excludedCurrentSessionId: excludeId });
+        return rows;
       });
     } catch (err) {
       throw mapActiveSessionPgError(err, ERR.PERSIST_FAILED, 'Failed to revoke all active sessions in PostgreSQL.');
     }
-    await this.authContext?.invalidateAllSessions();
-    return result;
+    if (excludeId && updated.every((r) => typeof r.user_id === 'string' && r.user_id.length > 0)) {
+      await Promise.all(updated.map((r) => this.authContext?.invalidateSession(r.user_id!, r.session_id)));
+    } else if (!excludeId) {
+      await this.authContext?.invalidateAllSessions();
+    }
+    return { revokedCount: updated.length };
   }
 }

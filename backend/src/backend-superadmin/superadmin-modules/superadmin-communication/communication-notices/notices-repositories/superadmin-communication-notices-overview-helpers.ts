@@ -46,6 +46,14 @@ export interface QueryRunnerLike {
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
 
+/** Unwraps TypeORM PostgreSQL [rows, affectedCount] tuples safely across query modes. */
+export function unwrapNoticeRows<T = Record<string, unknown>>(result: unknown): T[] {
+  if (Array.isArray(result) && result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
+    return result[0] as T[];
+  }
+  return Array.isArray(result) ? (result as T[]) : [];
+}
+
 function toStringArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
   if (typeof value === 'string') {

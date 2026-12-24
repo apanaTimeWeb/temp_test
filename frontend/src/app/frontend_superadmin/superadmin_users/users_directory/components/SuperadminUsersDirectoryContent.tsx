@@ -21,7 +21,7 @@ export default function SuperadminUsersDirectoryContent({
   onPageSizeChange?: (nextLimit: number) => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card flex flex-col min-h-[480px]">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm flex flex-col min-h-[480px]">
       <div className="flex-1 w-full flex flex-col justify-between">
         <SuperadminUsersDirectorySemanticTable<SuperadminUserData>
           rowData={users}

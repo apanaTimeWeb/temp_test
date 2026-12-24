@@ -2,6 +2,16 @@
 // FLOW: Query/Command Controllers -> SuperadminNavigationShellService -> SuperadminNavigationShellRepository
 
 import { BadRequestException, Injectable } from '@nestjs/common';
+import type { z } from 'zod';
+
+function formatNavShellZodIssues(error: z.ZodError, fallback: string): string {
+  const parts = error.issues.slice(0, 3).map((issue) => {
+    const field = issue.path.length > 0 ? String(issue.path.join('.')).replace(/[^a-zA-Z0-9._-]/g, '') : 'payload';
+    const msg = issue.message.replace(/\s+/g, ' ').trim().slice(0, 100);
+    return `${field}: ${msg}`;
+  });
+  return parts.length > 0 ? `${fallback} (${parts.join('; ')})` : fallback;
+}
 
 import {
   ListNavigationShellAlertsQuerySchema,
@@ -60,7 +70,7 @@ export class SuperadminNavigationShellService {
   async listAlerts(actor: NavigationShellActorContext, query: Record<string, unknown>) {
     const parsed = ListNavigationShellAlertsQuerySchema.safeParse(query);
     if (!parsed.success) {
-      throw new BadRequestException('Invalid alerts query parameters.');
+      throw new BadRequestException(formatNavShellZodIssues(parsed.error, 'Invalid alerts query parameters.'));
     }
     const result = await this.store.listAlerts(actor.actorId, parsed.data.page, parsed.data.limit);
     return {
@@ -86,7 +96,7 @@ export class SuperadminNavigationShellService {
     }
     const parsed = UpdateNavigationShellPreferencesSchema.safeParse(payload);
     if (!parsed.success) {
-      throw new BadRequestException('Invalid navigation shell preferences payload.');
+      throw new BadRequestException(formatNavShellZodIssues(parsed.error, 'Invalid navigation shell preferences payload.'));
     }
     const data = await this.store.updatePreferences(actor.actorId, parsed.data.density, {
       requestId: actor.requestId,

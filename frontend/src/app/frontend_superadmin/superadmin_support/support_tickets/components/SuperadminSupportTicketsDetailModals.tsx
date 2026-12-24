@@ -84,7 +84,7 @@ export default function SuperadminSupportTicketsDetailModals({
             if (e.target === e.currentTarget) setShowEscalateModal(false);
           }}
         >
-          <div role="dialog" aria-modal="true" aria-label="Escalate Support Ticket" className="bg-card border border-danger-border rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-card text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Escalate Support Ticket" className="bg-card border border-danger rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-sm text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-sm font-bold flex items-center gap-2 text-danger-text">
                 <Zap size={16} />
@@ -131,7 +131,7 @@ export default function SuperadminSupportTicketsDetailModals({
               <button
                 type="button"
                 onClick={onEscalateSubmit}
-                className="min-h-11 px-4 py-1.5 rounded-xl bg-danger-bg border border-danger-border hover:bg-surface-hover text-xs font-bold text-danger-text shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
+                className="min-h-11 px-4 py-1.5 rounded-xl bg-danger-bg border border-danger hover:bg-surface-hover text-xs font-bold text-danger-text shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
               >
                 Confirm Escalation
               </button>
@@ -148,7 +148,7 @@ export default function SuperadminSupportTicketsDetailModals({
             if (e.target === e.currentTarget) setShowResolveModal(false);
           }}
         >
-          <div role="dialog" aria-modal="true" aria-label="Resolve Support Ticket" className="bg-card border border-success-border rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-card text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Resolve Support Ticket" className="bg-card border border-success rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-sm text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-sm font-bold flex items-center gap-2 text-success-text">
                 <CheckCircle2 size={16} />
@@ -191,7 +191,7 @@ export default function SuperadminSupportTicketsDetailModals({
               <button
                 type="button"
                 onClick={onResolveSubmit}
-                className="min-h-11 px-4 py-1.5 rounded-xl bg-success-bg border border-success-border hover:bg-surface-hover text-xs font-bold text-success-text shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
+                className="min-h-11 px-4 py-1.5 rounded-xl bg-success-bg border border-success hover:bg-surface-hover text-xs font-bold text-success-text shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
               >
                 Mark as Resolved
               </button>
@@ -208,7 +208,7 @@ export default function SuperadminSupportTicketsDetailModals({
             if (e.target === e.currentTarget) setShowReopenModal(false);
           }}
         >
-          <div role="dialog" aria-modal="true" aria-label="Reopen Ticket" className="bg-card border border-info-border rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-card text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Reopen Ticket" className="bg-card border border-info rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-sm text-text-primary my-auto motion-safe:animate-in zoom-in-95 motion-safe:duration-150 ease-out" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-sm font-bold flex items-center gap-2 text-info-text">
                 <RotateCcw size={16} />
@@ -241,7 +241,7 @@ export default function SuperadminSupportTicketsDetailModals({
               <button
                 type="button"
                 onClick={onReopenSubmit}
-                className="min-h-11 px-4 py-1.5 rounded-xl bg-info-bg border border-info-border hover:bg-surface-hover text-xs font-bold text-info-text shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
+                className="min-h-11 px-4 py-1.5 rounded-xl bg-info-bg border border-info hover:bg-surface-hover text-xs font-bold text-info-text shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
               >
                 Reopen Ticket
               </button>

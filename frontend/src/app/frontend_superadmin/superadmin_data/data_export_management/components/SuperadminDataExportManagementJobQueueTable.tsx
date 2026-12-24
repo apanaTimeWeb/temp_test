@@ -33,7 +33,9 @@ export function SuperadminDataExportManagementJobQueueTable({
   const copyTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
-  const paginatedJobs = React.useMemo(() => jobs.slice(page * pageSize, (page + 1) * pageSize), [jobs, page, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(jobs.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const paginatedJobs = React.useMemo(() => jobs.slice(safePage * pageSize, (safePage + 1) * pageSize), [jobs, safePage, pageSize]);
 
   const handleCopyHash = (hash: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -69,6 +71,8 @@ export function SuperadminDataExportManagementJobQueueTable({
           </div>
 
           <select
+            id="export-filter-status"
+            name="status"
             value={filterStatus}
             onChange={(e) => { onFilterStatusChange(e.target.value); setPage(0); }}
             aria-label={t('filter_status_aria')}
@@ -144,7 +148,14 @@ export function SuperadminDataExportManagementJobQueueTable({
                             <span>{t('status_packaging', { percent: job.progressPercent })}</span>
                           </div>
                           <div className="w-24 h-1.5 bg-surface rounded-full overflow-hidden">
-                            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(job.progressPercent)))} bg-primary rounded-full motion-safe:transition-all motion-safe:duration-300`} />
+                            <div
+                              role="progressbar"
+                              aria-valuenow={Math.max(0, Math.min(100, Math.round(job.progressPercent)))}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              style={{ width: `${Math.max(0, Math.min(100, Math.round(job.progressPercent)))}%` }}
+                              className="h-full bg-primary rounded-full motion-safe:transition-all motion-safe:duration-300"
+                            />
                           </div>
                         </div>
                       )}
@@ -215,7 +226,7 @@ export function SuperadminDataExportManagementJobQueueTable({
             </table>
           </div>
           <SuperadminDataExportManagementPagination
-            page={page}
+            page={safePage}
             pageSize={pageSize}
             totalItems={jobs.length}
             onPageChange={setPage}

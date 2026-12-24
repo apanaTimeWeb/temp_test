@@ -55,9 +55,14 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
         </div>
         <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden">
           <div
-            className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.cpu)))} rounded-full motion-safe:transition-all motion-safe:duration-300 ${
+            role="progressbar"
+            aria-valuenow={Math.max(0, Math.min(100, Math.round(item.cpu)))}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-300 ${
               item.cpu > 80 ? 'bg-warning-text' : 'bg-primary'
             }`}
+            style={{ width: `${Math.max(0, Math.min(100, Math.round(item.cpu)))}%` }}
           />
         </div>
       </td>
@@ -68,9 +73,9 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
         <span
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
             item.status === 'Healthy'
-              ? 'bg-success-bg text-success-text border-success-border'
+              ? 'bg-success-bg text-success-text border-success'
               : item.status === 'Degraded'
-              ? 'bg-warning-bg text-warning-text border-warning-border'
+              ? 'bg-warning-bg text-warning-text border-warning'
               : 'bg-surface text-text-secondary border-border'
           }`}
         >
@@ -89,7 +94,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
             type="button"
             onClick={() => onPing(item.name, item.id)}
             disabled={isPinging}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
             title="Send ping heartbeat probe"
           >
             <RefreshCw size={11} className={isPinging ? 'motion-safe:animate-spin' : ''} />
@@ -99,7 +104,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
           <button
             type="button"
             onClick={() => onInspect(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
             title="Inspect node telemetry & logs"
           >
             <Eye size={11} />
@@ -109,7 +114,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
           <button
             type="button"
             onClick={() => onRestart(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warning bg-warning-bg text-warning-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95"
             title="Graceful restart worker"
           >
             <RotateCw size={11} />

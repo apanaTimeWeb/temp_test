@@ -5,6 +5,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
+  BILLING_INVOICE_DATE_SQL_EXPR,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES,
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
@@ -66,11 +67,11 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
       const [inv] = (await ds.query(
         `SELECT COALESCE(SUM(ROUND(COALESCE(paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS paid_minor,
                 COALESCE(SUM(ROUND(COALESCE(amount, 0) * 100)::bigint), 0)::text AS total_minor
-         FROM public.superadmin_billing_invoices_records
-         WHERE deleted_at IS NULL
-           AND ($1::uuid IS NULL OR library_id = $1::text)
-           AND ($2::timestamptz IS NULL OR updated_at >= $2::timestamptz)
-           AND ($3::timestamptz IS NULL OR updated_at <= $3::timestamptz)`,
+         FROM public.superadmin_billing_invoices_records i
+         WHERE i.deleted_at IS NULL
+           AND ($1::uuid IS NULL OR i.library_id = $1::text)
+           AND ($2::timestamptz IS NULL OR ${BILLING_INVOICE_DATE_SQL_EXPR} >= $2::timestamptz)
+           AND ($3::timestamptz IS NULL OR ${BILLING_INVOICE_DATE_SQL_EXPR} <= $3::timestamptz)`,
         [filter.libraryId ?? null, filter.startDate ?? null, filter.endDate ?? null],
       )) as InvoiceTotalsSqlRow[];
       return { paidMinor: String(inv?.paid_minor ?? '0'), totalMinor: String(inv?.total_minor ?? '0') };
@@ -116,7 +117,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
              UPPER(COALESCE(i.status, 'PENDING')) AS payment_status,
              COALESCE(i.method, 'INVOICE') AS payment_method,
              COALESCE(i.payment_reference, i.utr, '') AS transaction_id,
-             i.updated_at AS invoice_date,
+             COALESCE(NULLIF(BTRIM(i.invoice_date), ''), TO_CHAR(i.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')) AS invoice_date,
              COALESCE(NULLIF(BTRIM(i.due_date), ''), TO_CHAR(i.updated_at + INTERVAL '15 days', 'YYYY-MM-DD')) AS due_date,
              i.verified_at AS paid_at
            ${INVOICE_FROM_JOINS}

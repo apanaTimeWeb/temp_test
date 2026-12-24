@@ -40,10 +40,12 @@ export default function SuperadminSecurityMfaPagination({
           <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
             <span>Rows:</span>
             <select
+              id="security-mfa-page-size"
+              name="pageSize"
               aria-label="Rows per page"
               value={safePageSize}
               onChange={(e) => onPageSizeChange(Number(e.currentTarget.value))}
-              className="rounded-lg border border-border bg-input px-2 py-1 text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
             >
               {PAGE_SIZE_OPTIONS.map((size) => (
                 <option key={size} value={size}>
@@ -61,7 +63,7 @@ export default function SuperadminSecurityMfaPagination({
           onClick={() => onPageChange(Math.max(0, currentPage - 1))}
           disabled={currentPage <= 0}
           aria-label="Previous page"
-          className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all motion-safe:active:scale-[0.98]"
+          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all motion-safe:active:scale-[0.98]"
         >
           <ChevronLeft size={14} aria-hidden="true" />
           <span>Previous</span>
@@ -74,7 +76,7 @@ export default function SuperadminSecurityMfaPagination({
           onClick={() => onPageChange(Math.min(totalPages - 1, currentPage + 1))}
           disabled={currentPage + 1 >= totalPages}
           aria-label="Next page"
-          className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all motion-safe:active:scale-[0.98]"
+          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all motion-safe:active:scale-[0.98]"
         >
           <span>Next</span>
           <ChevronRight size={14} aria-hidden="true" />

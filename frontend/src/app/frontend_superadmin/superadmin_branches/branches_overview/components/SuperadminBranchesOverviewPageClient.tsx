@@ -23,16 +23,30 @@ import { downloadSuperadminBranchesCsv } from '@/app/frontend_superadmin/superad
 import { downloadSuperadminBranchesExcel } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_export_utils';
 import { printSuperadminBranchesRoster } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_print_utils';
 import SuperadminBranchesOverviewSectionBoundary from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewSectionBoundary';
+import {
+  BranchesOverviewRequestError,
+  formatBranchesOverviewErrorTag,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_error';
 
 export default function SuperadminBranchesOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_BRANCHES.OVERVIEW');
   const searchParams = useSearchParams();
   const {
-    branches, filteredBranches, auditLogs, isLoading, isFetching, isError,
+    branches, filteredBranches, auditLogs, isLoading, isFetching, isError, error,
     refetch, loadBranchAuditLogs, search, setSearch, selectedLibraryId, setSelectedLibraryId,
     statusFilter, setStatusFilter, availableLibraries, createBranch, updateBranch,
     activateBranch, suspendBranch, closeBranch, restoreBranch,
   } = useSuperadminBranchesOverview();
+
+  const resolveLoadErrorText = (err: unknown): string => {
+    if (err instanceof BranchesOverviewRequestError) {
+      if (err.statusCode === 401) return `${t('LOAD_ERROR_401')}${formatBranchesOverviewErrorTag(err)}`;
+      if (err.statusCode === 403) return `${t('LOAD_ERROR_403')}${formatBranchesOverviewErrorTag(err)}`;
+      if (err.statusCode === 404) return `${t('LOAD_ERROR_404')}${formatBranchesOverviewErrorTag(err)}`;
+      if (err.statusCode === 408 || err.statusCode === 504) return `${t('LOAD_ERROR_TIMEOUT')}${formatBranchesOverviewErrorTag(err)}`;
+    }
+    return `${t('LOAD_ERROR')}${formatBranchesOverviewErrorTag(err)}`;
+  };
 
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -107,14 +121,14 @@ export default function SuperadminBranchesOverviewPageClient() {
         onExportCsv={handleExportCsv}
         onExportExcel={handleExportExcel}
         onPrint={handlePrint}
-        onRefresh={() => void refetch()}
+        onRefresh={() => void refetch().catch(() => {})}
         isRefreshing={isLoading || isFetching}
       />
 
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{t('LOAD_ERROR')}</span>
-          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+          <span>{resolveLoadErrorText(error)}</span>
+          <button type="button" onClick={() => void refetch().catch(() => {})} className="inline-flex min-h-11 items-center font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
             {t('RETRY')}
           </button>
         </div>

@@ -30,5 +30,5 @@ export function downloadSecurityThreatsCsv(
   anchor.href = url;
   anchor.download = `superadmin_security_threats_page_${page}.csv`;
   anchor.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

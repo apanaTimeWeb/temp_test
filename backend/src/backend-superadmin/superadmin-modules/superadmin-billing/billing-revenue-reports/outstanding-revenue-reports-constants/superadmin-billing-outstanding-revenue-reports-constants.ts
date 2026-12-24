@@ -20,6 +20,7 @@ export const SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS = {
   FORBIDDEN: 'BILLING.OUTSTANDING_REPORTS.FORBIDDEN',
   VALIDATION: 'BILLING.OUTSTANDING_REPORTS.VALIDATION_FAILED',
   NOT_FOUND: 'BILLING.OUTSTANDING_REPORTS.NOT_FOUND',
+  CONFLICT: 'BILLING.OUTSTANDING_REPORTS.CONFLICT',
   INTERNAL: 'BILLING.OUTSTANDING_REPORTS.INTERNAL_ERROR',
 } as const;
 
@@ -27,6 +28,7 @@ export const SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS = {
   FORBIDDEN: 'outstandingRevenue.errors.forbidden',
   VALIDATION: 'outstandingRevenue.errors.validationFailed',
   NOT_FOUND: 'outstandingRevenue.errors.notFound',
+  CONFLICT: 'outstandingRevenue.errors.conflict',
   INTERNAL: 'outstandingRevenue.errors.internalError',
 } as const;
 

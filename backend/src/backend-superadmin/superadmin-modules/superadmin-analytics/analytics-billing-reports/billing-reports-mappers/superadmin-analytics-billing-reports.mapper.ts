@@ -43,6 +43,26 @@ export function mapTrendRows(rows: readonly TrendSqlRow[]): BillingReportTrendPo
   }));
 }
 
+function normalizeBillingCycle(raw: string | null | undefined): BillingCycle {
+  const value = String(raw ?? 'MONTHLY').trim().toUpperCase();
+  if (value === 'YEARLY' || value === 'ANNUAL') return 'YEARLY';
+  if (value === 'QUARTERLY' || value === 'HALF_YEARLY' || value === 'SEMI_ANNUAL' || value === 'BIANNUAL') {
+    return 'QUARTERLY';
+  }
+  return 'MONTHLY';
+}
+
+function formatInvoiceDateValue(raw: string | Date | null | undefined): string {
+  if (!raw) return '';
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const parsed = new Date(trimmed);
+    return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+  }
+  return Number.isNaN(raw.getTime()) ? '' : raw.toISOString();
+}
+
 /**
  * Maps invoice ledger SQL rows to pure domain table records without fabricating timestamps.
  */
@@ -52,9 +72,7 @@ export function mapInvoiceItemRows(rows: readonly InvoiceItemSqlRow[]): BillingR
     const paymentStatus: BillingPaymentStatus = VALID_PAYMENT_STATUSES.has(rawStatus)
       ? (rawStatus as BillingPaymentStatus)
       : 'PENDING';
-    const rawCycle = String(row.billing_cycle ?? 'MONTHLY').toUpperCase();
-    const billingCycle: BillingCycle =
-      rawCycle === 'YEARLY' ? 'YEARLY' : rawCycle === 'QUARTERLY' || rawCycle === 'HALF_YEARLY' ? 'QUARTERLY' : 'MONTHLY';
+    const billingCycle = normalizeBillingCycle(row.billing_cycle);
 
     return {
       id: row.id,
@@ -68,9 +86,9 @@ export function mapInvoiceItemRows(rows: readonly InvoiceItemSqlRow[]): BillingR
       paymentStatus,
       paymentMethod: row.payment_method ?? 'INVOICE',
       transactionId: row.transaction_id ?? '',
-      invoiceDate: row.invoice_date ? new Date(row.invoice_date).toISOString() : '',
+      invoiceDate: formatInvoiceDateValue(row.invoice_date),
       dueDate: row.due_date ? String(row.due_date) : '',
-      paidAt: row.paid_at ? new Date(row.paid_at).toISOString() : null,
+      paidAt: row.paid_at ? formatInvoiceDateValue(row.paid_at) || null : null,
     };
   });
 }

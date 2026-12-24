@@ -29,7 +29,7 @@ export function SuperadminUsageOverviewFilters({
   } = useSuperadminUsageOverviewStore();
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-3.5">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3.5">
       {/* ── Category Segmented Control ── */}
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3">
         {USAGE_CATEGORY_TABS.map((tab) => {

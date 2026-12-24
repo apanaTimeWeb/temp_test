@@ -117,9 +117,9 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-4 pb-8">
       {error && (
-        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <span>{t('COPY.SUPPORT_TICKETS_LOAD_ERROR')}</span>
-          <button type="button" onClick={reload} className="shrink-0 min-h-11 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
+          <button type="button" onClick={reload} className="shrink-0 min-h-11 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
             {t('COPY.RETRY')}
           </button>
         </div>
@@ -164,7 +164,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
       </SuperadminSupportTicketsSectionErrorBoundary>
 
       <SuperadminSupportTicketsSectionErrorBoundary sectionName="Support Tickets Table">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-4">
           <SuperadminSupportTicketsOverviewSemanticTable rowData={filtered} columnDefs={colDefs} pagination={false} hideFilter onRowClick={setSelected} />
           <SuperadminSupportTicketsPagination
             page={Math.max(0, page - 1)} pageSize={limit} totalItems={total}

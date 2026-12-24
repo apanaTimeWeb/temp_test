@@ -30,7 +30,7 @@ export default function SuperadminPlansPromotionsErrorFallback({ reset }: Supera
       <p className="mt-2 text-sm text-text-secondary">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button
         type="button"
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-5 py-2.5 text-xs font-semibold text-on-danger shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
+        className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-5 py-2.5 text-xs font-semibold text-on-danger shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
         onClick={reset}
         data-testid="superadmin_plans_promotions-plans_promotions-error-retry"
       >

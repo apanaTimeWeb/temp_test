@@ -38,7 +38,7 @@ export const LockedAccountsQuerySchema = z.object({
     .min(1)
     .max(SUPERADMIN_SECURITY_LOGIN_SECURITY_CONSTANTS.MAX_LIMIT)
     .default(SUPERADMIN_SECURITY_LOGIN_SECURITY_CONSTANTS.DEFAULT_LIMIT),
-});
+}).strict();
 
 export type UpdateLoginSecurityPolicyDto = z.infer<typeof SuperadminSecurityLoginPolicySchema>;
 export type LockedAccountsQueryDto = z.infer<typeof LockedAccountsQuerySchema>;

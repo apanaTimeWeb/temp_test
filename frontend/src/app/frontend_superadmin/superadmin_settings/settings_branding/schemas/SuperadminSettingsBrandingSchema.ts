@@ -14,9 +14,9 @@ const safeLogoUrlSchema = z
   .refine(
     (value) =>
       value.startsWith('https://') ||
-      /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(value),
+      /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value),
     {
-      message: 'Logo must be a valid PNG, JPG, WEBP, or SVG image.',
+      message: 'Logo must be a valid PNG, JPG, or WEBP image.',
     },
   );
 

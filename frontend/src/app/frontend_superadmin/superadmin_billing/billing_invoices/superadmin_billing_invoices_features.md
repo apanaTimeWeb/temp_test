@@ -124,3 +124,10 @@ portability_score: "NOT_VERIFIED_HOST_RUNTIME"
   - Fixed `Z50_MODAL_HAZARD` across all 4 modals (`z-30`, `bg-overlay`, `Escape`, `aria-labelledby`), fixed `text-secondary`/`text-primary` tokens, added `htmlFor`/`id` bindings, aligned `legalName`/`phone`/`notes` DTO limits.
   - Replaced dynamic `sa-w-${}` bars with semantic `<progress>` and wired Rule 70 interactive KPI filters.
   - Added `SuperadminBillingInvoicesAuditRegressions.test.ts` and regenerated `theme_contract.md` (29 verified tokens).
+- **V3 (2026-12-24 Unit 03 Combined FE+BE Audit & Repair):**
+  - Fixed financial GST rounding bug: `computeInvoiceGstSplit` uses exact integer paise `BigInt` basis-points math matching backend `computeGstSplit` (both live preview in `useSuperadminBillingCreateInvoiceForm` and `buildInvoiceFromFormValues`, plus paise fallback in `InvoiceDetailModal` and `PrintHtml`).
+  - Replaced generic `throw new Error` with `BillingInvoicesRequestError` in `api.ts`, `useSuperadminBillingInvoiceLibraries.ts`, and `useSuperadminPaymentFailurePolicy.ts`.
+  - Preserved untouched DB failure-policy flags (`retryIntervalHours`, `autoSuspendOnFinalFailure`, `notifyWhatsappOnFailure`, `notifyEmailOnFailure`) on save.
+  - Added `id`/`name` attrs + `min-h-11` (`44px`) touch targets on `FilterBar`, pagination `<select>`, and modal close buttons; added `aria-sort` on `SemanticTable`.
+  - Added status-aware `401/403/404/timeout` load error banner in `PageClient`, graceful `balanceDue === 0` UX + `expectedRevision` forwarding in `CreditNoteModal`, `FormatCurrency` + localized status badges + PDF non-ASCII `try/catch` in `TableColumns`/`InvoiceDetailModal`, localized 7 condition cards in `PaymentFailureRulesModal`, and 4 distinct status badge colors in `ExportUtils`/`PrintUtils`/`PrintHtml`.
+  - Synced all `218` `SUPERADMIN_BILLING.INVOICES` EN/HI keys into `superadmin_merged_{en,hi}.json`.

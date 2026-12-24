@@ -94,3 +94,8 @@ portability_score: "NOT_VERIFIED_HOST_RUNTIME"
   - Added Rule 71 confirmation dialog (`useSuperadminBillingRevenueReportsConfirm`) before financial late fee mutations.
   - Wired backend `agingBucket` and `status` DTO filters + session-scoped query keys.
   - Added `FormatCurrency`, `displayValue`, `maskSensitivePhone`, formula-safe CSV export, `SectionBoundary`, `EmptyState`, matching `Skeleton`, full EN/HI locales, and `AuditRegressions.test.ts`.
+- **V3 (2026-12-24 Unit 04 Combined FE+BE Audit & Repair):**
+  - Replaced generic `throw new Error` with `BillingRevenueReportsRequestError` in `api.ts` and `useSuperadminBillingRevenueReportsData.ts`.
+  - Added status-aware `401`/`403`/`404`/`timeout` load error banners (`LOAD_ERROR_*` synced to merged EN/HI locales).
+  - Masked phone numbers in WhatsApp dunning confirmation toast (`maskSensitivePhone(phone)`) and removed `'Library Tenant'` fake fallback in `Mappers.ts`.
+  - Added `id`/`name` attrs + `min-h-11` (`44px`) touch targets across header buttons, filter selects/reset, table actions, and pagination; clamped `safePage` when filtered result shrinks.

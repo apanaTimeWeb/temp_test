@@ -83,11 +83,16 @@ export default function SuperadminPlansPricingCatalogModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') void requestClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, requestClose]);
 
   if (!isOpen) return null;
@@ -203,12 +208,13 @@ export default function SuperadminPlansPricingCatalogModal({
                 min={0.01}
                 step="0.01"
                 aria-invalid={Boolean(errors.priceHalfYearly)}
+                aria-describedby={errors.priceHalfYearly ? 'subscription-plan-price-half-error' : undefined}
                 className={INPUT_CLS}
                 {...register('priceHalfYearly', { setValueAs: parseOptionalNumber })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-half-10"
               />
               {errors.priceHalfYearly && (
-                <p role="alert" className="mt-1 text-xs text-danger-text">
+                <p id="subscription-plan-price-half-error" role="alert" className="mt-1 text-xs text-danger-text">
                   {translateValidationMessage(errors.priceHalfYearly.message)}
                 </p>
               )}
@@ -221,12 +227,13 @@ export default function SuperadminPlansPricingCatalogModal({
                 min={0.01}
                 step="0.01"
                 aria-invalid={Boolean(errors.priceAnnual)}
+                aria-describedby={errors.priceAnnual ? 'subscription-plan-price-annual-error' : undefined}
                 className={INPUT_CLS}
                 {...register('priceAnnual', { setValueAs: parseOptionalNumber })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-annual-11"
               />
               {errors.priceAnnual && (
-                <p role="alert" className="mt-1 text-xs text-danger-text">
+                <p id="subscription-plan-price-annual-error" role="alert" className="mt-1 text-xs text-danger-text">
                   {translateValidationMessage(errors.priceAnnual.message)}
                 </p>
               )}
@@ -249,7 +256,7 @@ export default function SuperadminPlansPricingCatalogModal({
           />
 
           {Object.keys(errors).length > 0 && (
-            <div className="rounded-xl border border-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger-text" role="alert">
+            <div className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs text-danger-text" role="alert">
               {translateValidationMessage(Object.values(errors)[0]?.message)}
             </div>
           )}

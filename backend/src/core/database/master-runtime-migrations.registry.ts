@@ -196,6 +196,27 @@ import { SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused17966000000
 import { SuperadminBackupOperationsDropUnusedDataDuplicateTables1796600000081 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-migrations/1796600000081-SuperadminBackupOperations-DropUnusedDataDuplicateTables.js';
 import { SuperadminUsageCleanupDropRetiredTables1796600000082 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796600000082-SuperadminUsageCleanup-DropRetiredTables.js';
 import { SuperadminUsageCleanupRemoveRetiredPermissions1796600000083 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796600000083-SuperadminUsageCleanup-RemoveRetiredPermissions.js';
+import { SuperadminMessagingWalletsCreditOverviewSyncUpdatePermission1796600000084 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-migrations/1796600000084-SuperadminMessagingWalletsCreditOverview-SyncUpdatePermission.js';
+import { SuperadminExportManagementSyncCancelPermission1796600000085 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-migrations/1796600000085-SuperadminExportManagement-SyncCancelPermission.js';
+import { SuperadminImportMigrationSyncCommitRollbackPermissions1796600000086 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-migrations/1796600000086-SuperadminImportMigration-SyncCommitRollbackPermissions.js';
+import { SuperadminDataOverviewSyncManagePermission1796600000087 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-migrations/1796600000087-SuperadminDataOverview-SyncManagePermission.js';
+import { SuperadminRestoreOperationsAllowVerifiedReadyStatus1796600000088 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-migrations/1796600000088-SuperadminRestoreOperations-AllowVerifiedReadyStatus.js';
+import { SuperadminSecurityActiveSessionsSyncPermissions1796600000089 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-migrations/1796600000089-SuperadminSecurityActiveSessions-SyncPermissions.js';
+import { SuperadminSecurityAuditLogsSyncViewPermission1796600000090 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-migrations/1796600000090-SuperadminSecurityAuditLogs-SyncViewPermission.js';
+import { SuperadminSecurityIpFirewallSyncPermissions1796600000091 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796600000091-SuperadminSecurityIpFirewall-SyncPermissions.js';
+import { SuperadminSecurityLoginSecuritySyncPermissions1796600000092 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796600000092-SuperadminSecurityLoginSecurity-SyncPermissions.js';
+import { SuperadminSecurityMfaSyncPermissions1796600000093 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796600000093-SuperadminSecurityMfa-SyncPermissions.js';
+import { SuperadminSecurityOverviewSyncViewPermission1796600000094 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-migrations/1796600000094-SuperadminSecurityOverview-SyncViewPermission.js';
+import { SuperadminSecurityPasswordPolicySyncPermissions1796600000095 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796600000095-SuperadminSecurityPasswordPolicy-SyncPermissions.js';
+import { SuperadminSecurityThreatsSyncPermissions1796600000096 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796600000096-SuperadminSecurityThreats-SyncPermissions.js';
+import { SuperadminSettingsBrandingSyncPermissions1796600000097 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796600000097-SuperadminSettingsBranding-SyncPermissions.js';
+import { SuperadminSettingsGeneralSyncPermissions1796600000098 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796600000098-SuperadminSettingsGeneral-SyncPermissions.js';
+import { SuperadminSettingsLibraryConfigurationSyncPermissions1796600000099 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796600000099-SuperadminSettingsLibraryConfiguration-SyncPermissions.js';
+import { SuperadminSubscriptionsOverviewSyncPermissions1796600000100 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796600000100-SuperadminSubscriptionsOverview-SyncPermissions.js';
+import { SuperadminSystemAuditLogsSyncPermissions1796600000101 } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-migrations/1796600000101-SuperadminSystemAuditLogs-SyncPermissions.js';
+import { SuperadminSystemHealthOverviewSyncPermissions1796600000102 } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-migrations/1796600000102-SuperadminSystemHealthOverview-SyncPermissions.js';
+import { SuperadminUsageOverviewSyncPermissions1796600000103 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796600000103-SuperadminUsageOverview-SyncPermissions.js';
+import { SuperadminUsersDirectorySyncPermissions1796600000104 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-migrations/1796600000104-SuperadminUsersDirectory-SyncPermissions.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -393,4 +414,25 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminBackupOperationsDropUnusedDataDuplicateTables1796600000081,
   SuperadminUsageCleanupDropRetiredTables1796600000082,
   SuperadminUsageCleanupRemoveRetiredPermissions1796600000083,
+  SuperadminMessagingWalletsCreditOverviewSyncUpdatePermission1796600000084,
+  SuperadminExportManagementSyncCancelPermission1796600000085,
+  SuperadminImportMigrationSyncCommitRollbackPermissions1796600000086,
+  SuperadminDataOverviewSyncManagePermission1796600000087,
+  SuperadminRestoreOperationsAllowVerifiedReadyStatus1796600000088,
+  SuperadminSecurityActiveSessionsSyncPermissions1796600000089,
+  SuperadminSecurityAuditLogsSyncViewPermission1796600000090,
+  SuperadminSecurityIpFirewallSyncPermissions1796600000091,
+  SuperadminSecurityLoginSecuritySyncPermissions1796600000092,
+  SuperadminSecurityMfaSyncPermissions1796600000093,
+  SuperadminSecurityOverviewSyncViewPermission1796600000094,
+  SuperadminSecurityPasswordPolicySyncPermissions1796600000095,
+  SuperadminSecurityThreatsSyncPermissions1796600000096,
+  SuperadminSettingsBrandingSyncPermissions1796600000097,
+  SuperadminSettingsGeneralSyncPermissions1796600000098,
+  SuperadminSettingsLibraryConfigurationSyncPermissions1796600000099,
+  SuperadminSubscriptionsOverviewSyncPermissions1796600000100,
+  SuperadminSystemAuditLogsSyncPermissions1796600000101,
+  SuperadminSystemHealthOverviewSyncPermissions1796600000102,
+  SuperadminUsageOverviewSyncPermissions1796600000103,
+  SuperadminUsersDirectorySyncPermissions1796600000104,
 ] as const;

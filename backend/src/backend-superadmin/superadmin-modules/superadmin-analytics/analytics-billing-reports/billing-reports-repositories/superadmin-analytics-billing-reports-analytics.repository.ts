@@ -5,6 +5,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
+  BILLING_INVOICE_DATE_SQL_EXPR,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_PAYMENT_STATUSES,
@@ -87,15 +88,17 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
                   COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS revenue_minor,
                   COUNT(DISTINCT i.library_id)::int AS subscriber_count
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
-           GROUP BY COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct') ORDER BY SUM(COALESCE(i.amount, 0)) DESC NULLS LAST`,
+           GROUP BY COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct')
+           ORDER BY COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0) DESC,
+                    SUM(COALESCE(i.amount, 0)) DESC NULLS LAST`,
           params,
         ) as Promise<PlanWiseSqlRow[]>,
         ds.query(
-          `SELECT TO_CHAR(DATE_TRUNC('month', i.updated_at), 'YYYY-MM') AS period,
+          `SELECT TO_CHAR(DATE_TRUNC('month', ${BILLING_INVOICE_DATE_SQL_EXPR}), 'YYYY-MM') AS period,
                   COALESCE(SUM(ROUND(COALESCE(i.paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS collected_minor,
-                  COALESCE(SUM(ROUND(COALESCE(i.balance_due, i.amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, 'PENDING')) <> 'PAID'), 0)::text AS pending_minor
+                  COALESCE(SUM(ROUND(COALESCE(i.balance_due, i.amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(i.status, 'PENDING')) IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID')), 0)::text AS pending_minor
            ${BILLING_INVOICE_ANALYTICS_FROM_JOINS} WHERE ${whereClause}
-           GROUP BY DATE_TRUNC('month', i.updated_at) ORDER BY DATE_TRUNC('month', i.updated_at) ASC`,
+           GROUP BY DATE_TRUNC('month', ${BILLING_INVOICE_DATE_SQL_EXPR}) ORDER BY DATE_TRUNC('month', ${BILLING_INVOICE_DATE_SQL_EXPR}) ASC`,
           params,
         ) as Promise<TrendSqlRow[]>,
         ds.query(

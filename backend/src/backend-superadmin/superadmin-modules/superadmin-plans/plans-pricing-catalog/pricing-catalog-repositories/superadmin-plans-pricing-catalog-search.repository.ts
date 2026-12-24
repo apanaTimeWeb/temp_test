@@ -6,6 +6,7 @@ import { InternalServerErrorException } from '@nestjs/common';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import { mapPlanSnapshot, own, type PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import { escapePlanLikePattern } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-summary.helpers.js';
 
 import type { NumberedPage } from '@/core/types/pagination.types.js';
 import type { PricingPlanFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
@@ -84,14 +85,14 @@ export class SuperadminPlansPricingCatalogSearchRepository {
     if (typeof sortBy !== 'string' || !Object.hasOwn(SORT_COLUMN_MAP,sortBy) || (sortOrder !== 'ASC' && sortOrder !== 'DESC')) throw new InternalServerErrorException(error);
     const tiers: Readonly<Record<string,string>> = Object.freeze({Starter:'STARTER',Professional:'PROFESSIONAL',Enterprise:'ENTERPRISE',Custom:'CUSTOM'});
     if (tier !== undefined && (typeof tier !== 'string' || !Object.hasOwn(tiers,tier))) throw new InternalServerErrorException(error);
-    const searchPattern = typeof search === 'string' && search.trim() ? `%${search.trim()}%` : null;
+    const searchPattern = typeof search === 'string' && search.trim() ? `%${escapePlanLikePattern(search.trim())}%` : null;
     const tierType = typeof tier === 'string' ? tiers[tier] : null;
     const isPopular = popular ?? null, active = enabled ?? null;
     const sortColumn = SORT_COLUMN_MAP[sortBy], sortDir = sortOrder;
     await this.verifyReadIsolation(q);
 
     const whereClause = `${GUARD}
-      AND ($2::text IS NULL OR name ILIKE $2)
+      AND ($2::text IS NULL OR name ILIKE $2 ESCAPE '\\')
       AND ($3::text IS NULL OR tier_type = $3)
       AND ($4::boolean IS NULL OR is_popular = $4)
       AND ($5::boolean IS NULL OR active = $5)`;

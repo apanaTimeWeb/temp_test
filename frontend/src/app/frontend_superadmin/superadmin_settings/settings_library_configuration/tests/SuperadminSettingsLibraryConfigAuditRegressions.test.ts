@@ -6,6 +6,9 @@ import {
 } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.query_keys';
 import { INITIAL_LIBRARY_CONFIGURATION_VALUES } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/constants/SuperadminSettingsGeneralSettingsLibraryConfigurationStaticConstants';
 import {
+  SuperadminSettingsGeneralSettingsLibraryConfigurationSchema,
+} from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
+import {
   extractLibraryConfigObject,
   toLibraryConfigFormValues,
   buildLibraryConfigUpdatePayload,
@@ -67,7 +70,18 @@ describe('settings_library_configuration audit regressions', () => {
       expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
       expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
-      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
+      expect(src, `${rel} undefined border-danger-border`).not.toContain('border-danger-border');
     }
+  });
+
+  it('blocks SVG data URLs in schema and enforces id/name/h-11 on uploads and color pickers', () => {
+    const svgCheck = SuperadminSettingsGeneralSettingsLibraryConfigurationSchema.safeParse({
+      ...INITIAL_LIBRARY_CONFIGURATION_VALUES,
+      logoUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    });
+    expect(svgCheck.success).toBe(false);
+    expect(readFileSync(resolve(LEAF_DIR, 'components/SuperadminSettingsLibraryConfigBrandingPanel.tsx'), 'utf8')).toContain('id="branding-logo-file"');
+    expect(readFileSync(resolve(LEAF_DIR, 'components/SuperadminSettingsLibraryConfigBrandingPanel.tsx'), 'utf8')).toContain('h-11');
+    expect(readFileSync(resolve(LEAF_DIR, 'components/SuperadminSettingsLibraryConfigUpiGeneralPanel.tsx'), 'utf8')).toContain('id="upi-qr-file"');
   });
 });

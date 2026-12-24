@@ -16,6 +16,7 @@ import {
   SuperadminIntegrationsLogsStoreRepository,
   type IntegrationDiagnosticLog,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/logs-repositories/superadmin-integrations-logs-store.repository.js';
+import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 
 export type { IntegrationDiagnosticLog };
 
@@ -53,7 +54,7 @@ export class SuperadminIntegrationsLogsService {
     if (!parsedFilter.success) {
       throw new SuperadminIntegrationsLogsValidationException(
         'INTEGRATIONS.LOGS.INVALID_FILTER',
-        parsedFilter.error.message,
+        formatIntegrationsZodIssues(parsedFilter.error),
       );
     }
     return this.assertRepository().listAsync(parsedFilter.data);

@@ -175,4 +175,29 @@ describe('plans_pricing_catalog audit regressions', () => {
     expect(enJson.SUPERADMIN_SUBSCRIPTIONS.COPY.CREATE_PRICING_PLAN_PREVIEW).not.toMatch(/preview/i);
     expect(enJson.SUPERADMIN_SUBSCRIPTIONS.COPY.EDIT_PRICING_PLAN_PREVIEW).not.toMatch(/preview/i);
   });
+
+  it('replaces undefined danger/success border tokens, locks modal body scroll, and preserves form a11y', () => {
+    const root = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog');
+    const files = [
+      'components/SuperadminPlansPricingCatalogHeaderKpis.tsx',
+      'components/SuperadminPlansPricingCatalogPageClient.tsx',
+      'components/SuperadminPlansPricingCatalogSectionBoundary.tsx',
+      'components/SuperadminPlansPricingCatalogTierCards.tsx',
+    ];
+    for (const rel of files) {
+      const src = readFileSync(resolve(root, rel), 'utf8');
+      expect(src).not.toContain('border-danger-border');
+      expect(src).not.toContain('border-success-border');
+    }
+    const pageSrc = readFileSync(resolve(root, 'components/SuperadminPlansPricingCatalogPageClient.tsx'), 'utf8');
+    expect(pageSrc).toContain('id="plans-catalog-search"');
+    expect(pageSrc).toContain('name="search"');
+    const modalSrc = readFileSync(resolve(root, 'components/SuperadminPlansPricingCatalogModal.tsx'), 'utf8');
+    expect(modalSrc).toContain("document.body.style.overflow = 'hidden'");
+    expect(modalSrc).toContain('subscription-plan-price-half-error');
+    expect(modalSrc).toContain('subscription-plan-price-annual-error');
+    expect(modalSrc).toContain('border-danger bg-danger-bg');
+    const fallbackSrc = readFileSync(resolve(root, 'components/SuperadminPlansPricingCatalogErrorFallback.tsx'), 'utf8');
+    expect(fallbackSrc).toContain('min-h-11');
+  });
 });

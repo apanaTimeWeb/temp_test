@@ -66,7 +66,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
   return (
     <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-card">
       {formError && (
-        <div role="alert" className="rounded-xl border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-text">
+        <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
           {formError}
         </div>
       )}

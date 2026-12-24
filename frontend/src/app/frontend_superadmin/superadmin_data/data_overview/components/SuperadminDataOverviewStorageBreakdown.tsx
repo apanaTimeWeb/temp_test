@@ -34,12 +34,13 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
       <div className="w-full h-3 rounded-full bg-surface overflow-hidden flex">
         {storage.map((item, idx) => {
           const swatchClass = getStorageSwatchClass(item.variant, idx);
-          const widthClass = `sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))}`;
+          const pct = Math.max(0, Math.min(100, Math.round(item.percentage)));
           return (
             <div
               key={item.category}
               title={`${item.category}: ${item.percentage}%`}
-              className={`h-full motion-safe:transition-all ${widthClass} ${swatchClass}`}
+              style={{ width: `${pct}%` }}
+              className={`h-full motion-safe:transition-all ${swatchClass}`}
             />
           );
         })}

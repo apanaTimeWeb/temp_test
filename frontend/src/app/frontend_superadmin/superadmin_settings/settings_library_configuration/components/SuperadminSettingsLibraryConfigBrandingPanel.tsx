@@ -46,7 +46,7 @@ export default function SuperadminSettingsLibraryConfigBrandingPanel({
             ) : (
               <Upload size={24} className="text-text-secondary group-hover:text-primary-text motion-safe:transition-colors motion-reduce:transition-none mb-2" aria-hidden="true" />
             )}
-            <input ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onImageSelected(e, 'logoUrl', 'logoFileName', 'Brand Logo')} className="hidden" aria-label={tCopy('COPY.LOGO')} />
+            <input id="branding-logo-file" name="logoFile" ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onImageSelected(e, 'logoUrl', 'logoFileName', 'Brand Logo')} className="hidden" aria-label={tCopy('COPY.LOGO')} />
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Button type="button" variant="secondary" onClick={() => logoInputRef.current?.click()}>
                 <Upload size={14} aria-hidden="true" />
@@ -73,14 +73,14 @@ export default function SuperadminSettingsLibraryConfigBrandingPanel({
           <div className="space-y-2">
             <Label htmlFor="primary-color">{tCopy('COPY.PRIMARY_COLOR')}</Label>
             <div className="flex items-center gap-2">
-              <input aria-label={tCopy('COPY.PRIMARY_COLOR_2')} type="color" id="primary-color" value={form.primaryColor} onChange={(e) => setValue('primaryColor', e.target.value, { shouldDirty: true, shouldValidate: true })} aria-invalid={Boolean(errors.primaryColor)} className="h-10 w-12 rounded-lg border border-border bg-transparent cursor-pointer" data-testid="superadmin-system-system-settings-primary-color-1" />
+              <input aria-label={tCopy('COPY.PRIMARY_COLOR_2')} type="color" id="primary-color" name="primaryColor" value={form.primaryColor} onChange={(e) => setValue('primaryColor', e.target.value, { shouldDirty: true, shouldValidate: true })} aria-invalid={Boolean(errors.primaryColor)} className="h-11 w-12 rounded-lg border border-border bg-transparent cursor-pointer" data-testid="superadmin-system-system-settings-primary-color-1" />
               <Input aria-label={tCopy('COPY.PRIMARY_COLOR_TOKEN_VALUE')} value={form.primaryColor} onChange={(e) => setValue('primaryColor', e.target.value, { shouldDirty: true, shouldValidate: true })} aria-invalid={Boolean(errors.primaryColor)} className="font-mono text-xs" data-testid="superadmin-system-system-settings-page-client-input-1" />
             </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="secondary-color">{tCopy('COPY.SECONDARY_COLOR')}</Label>
             <div className="flex items-center gap-2">
-              <input aria-label={tCopy('COPY.SECONDARY_COLOR_2')} type="color" id="secondary-color" value={form.secondaryColor} onChange={(e) => setValue('secondaryColor', e.target.value, { shouldDirty: true, shouldValidate: true })} aria-invalid={Boolean(errors.secondaryColor)} className="h-10 w-12 rounded-lg border border-border bg-transparent cursor-pointer" data-testid="superadmin-system-system-settings-secondary-color-2" />
+              <input aria-label={tCopy('COPY.SECONDARY_COLOR_2')} type="color" id="secondary-color" name="secondaryColor" value={form.secondaryColor} onChange={(e) => setValue('secondaryColor', e.target.value, { shouldDirty: true, shouldValidate: true })} aria-invalid={Boolean(errors.secondaryColor)} className="h-11 w-12 rounded-lg border border-border bg-transparent cursor-pointer" data-testid="superadmin-system-system-settings-secondary-color-2" />
               <Input aria-label={tCopy('COPY.SECONDARY_COLOR_TOKEN_VALUE')} value={form.secondaryColor} onChange={(e) => setValue('secondaryColor', e.target.value, { shouldDirty: true, shouldValidate: true })} aria-invalid={Boolean(errors.secondaryColor)} className="font-mono text-xs" data-testid="superadmin-system-system-settings-page-client-input-2" />
             </div>
           </div>

@@ -80,6 +80,11 @@ test('service computes BIGINT metrics, fails fast on missing repos, invalid/inve
   assert.equal(report.kpis.yrrMinor, 2398800);
   assert.equal(report.collectionEfficiencyPercent, 50);
   assert.equal(report.currency, 'INR');
+  assert.equal(report.page, 1);
+  assert.equal(report.limit, 10);
+  assert.equal(report.totalPages, 1);
+  assert.equal(report.hasNextPage, false);
+  assert.equal(report.hasPrevPage, false);
   assert.equal(report.items[0].billingCycle, 'QUARTERLY');
 
   const empty = createAnalyticsBillingReportsHarness({ mode: 'EMPTY' });
@@ -120,14 +125,13 @@ test('filter predicate escapes ILIKE wildcards, avoids deleted library coercion,
   });
   assert.equal(params[5], '%50\\%\\_off%');
   assert.ok(whereClause.includes("ESCAPE '\\'"));
-  assert.ok(whereClause.includes('i.updated_at >= $2::timestamptz'));
-  assert.ok(whereClause.includes('i.updated_at <= $3::timestamptz'));
+  assert.ok(whereClause.includes("i.invoice_date"), 'date filter must evaluate real i.invoice_date before fallback');
   assert.ok(whereClause.includes("COALESCE(i.method, 'INVOICE') ILIKE $6::text ESCAPE '\\'"));
   assert.ok(whereClause.includes('UPPER(l.status) = UPPER($8::text)'));
   assert.ok(!whereClause.includes("COALESCE(l.status, 'ACTIVE')"));
 
-  assert.equal(resolveBillingSortExpression('constructor'), 'i.updated_at');
-  assert.equal(resolveBillingSortExpression('toString'), 'i.updated_at');
+  assert.ok(resolveBillingSortExpression('constructor').includes('i.invoice_date'));
+  assert.ok(resolveBillingSortExpression('toString').includes('i.invoice_date'));
   assert.equal(resolveBillingSortExpression('amountMinor'), 'ROUND(COALESCE(i.amount, 0) * 100)::bigint');
 
   const mapped = mapInvoiceItemRows([
@@ -138,9 +142,27 @@ test('filter predicate escapes ILIKE wildcards, avoids deleted library coercion,
       payment_status: 'PAID',
       billing_cycle: 'HALF_YEARLY',
     },
+    {
+      id: '44444444-4444-4444-8444-444444444444',
+      invoice_date: '2026-12-11',
+      due_date: '2026-12-26',
+      payment_status: 'PENDING',
+      billing_cycle: 'Annual',
+    },
+    {
+      id: '55555555-5555-5555-8555-555555555555',
+      invoice_date: 'not-a-real-date',
+      due_date: null,
+      payment_status: 'FAILED',
+      billing_cycle: 'Monthly',
+    },
   ]);
   assert.equal(mapped[0].invoiceDate, '');
   assert.equal(mapped[0].billingCycle, 'QUARTERLY');
+  assert.equal(mapped[1].invoiceDate, '2026-12-11');
+  assert.equal(mapped[1].billingCycle, 'YEARLY');
+  assert.equal(mapped[2].invoiceDate, '');
+  assert.equal(mapped[2].billingCycle, 'MONTHLY');
 });
 
 test('domain helpers clamp pagination, sanitize IP, and resolve UTC date presets', () => {
@@ -179,7 +201,7 @@ test('RAG mapper outputs KPIs and plan breakdown and 8-state mock catalog covers
   }
 });
 
-test('billing analytics repository guards MRR query to INR and unexpired active/trial subscriptions', async () => {
+test('billing analytics repository guards MRR query to INR and unexpired active/trial subscriptions and excludes failed from pending trend', async () => {
   const captured: Array<{ sql: string }> = [];
   const repo = new SuperadminAnalyticsBillingReportsAnalyticsRepository({
     isInitialized: true,
@@ -196,4 +218,7 @@ test('billing analytics repository guards MRR query to INR and unexpired active/
   assert.ok(mrrSql.includes("UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'"));
   assert.ok(mrrSql.includes("WHEN 'QUARTERLY' THEN"));
   assert.ok(mrrSql.includes('s.expires_at > NOW()'));
+  const trendSql = captured.find((c) => c.sql.includes('AS collected_minor'))?.sql ?? '';
+  assert.ok(trendSql.includes("IN ('PENDING', 'OVERDUE', 'PARTIALLY PAID')"));
+  assert.ok(!trendSql.includes("<> 'PAID'"));
 });

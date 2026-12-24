@@ -60,7 +60,7 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
         ? await fetchBillingOutstandingReports(stableFilters)
         : await fetchBillingOutstandingReports();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error('Failed to load outstanding revenue report');
+        throw new BillingRevenueReportsRequestError('Failed to load outstanding revenue report', res.statusCode, res.errorCode);
       }
       const data = (res as { data?: { kpis?: Partial<BillingRevenueKpiSummary> } })?.data;
       return {

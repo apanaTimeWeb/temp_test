@@ -25,7 +25,7 @@ export const SuperadminSupportTicketListQuerySchema = z.object({
     .min(1)
     .max(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_LIMIT)
     .default(SUPERADMIN_SUPPORT_TICKETS_LIMITS.DEFAULT_LIMIT),
-});
+}).strict();
 
 export class SuperadminSupportTicketListQueryDto {
   @ApiPropertyOptional({ maxLength: 40 })
@@ -76,7 +76,7 @@ export class SuperadminSupportTicketListQueryDto {
 
 export const SuperadminSupportTicketLibrariesQuerySchema = z.object({
   search: z.string().trim().max(SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SEARCH_LENGTH).optional(),
-});
+}).strict();
 
 export class SuperadminSupportTicketLibrariesQueryDto {
   @ApiPropertyOptional({ maxLength: SUPERADMIN_SUPPORT_TICKETS_LIMITS.MAX_SEARCH_LENGTH })

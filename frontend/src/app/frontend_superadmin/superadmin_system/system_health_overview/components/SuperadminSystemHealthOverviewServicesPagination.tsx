@@ -43,7 +43,7 @@ export function SuperadminSystemHealthOverviewServicesPagination({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
           disabled={page === 0}
           onClick={() => onPageChange(Math.max(0, page - 1))}
         >
@@ -71,7 +71,7 @@ export function SuperadminSystemHealthOverviewServicesPagination({
 
         <button
           type="button"
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
           disabled={page + 1 >= totalPages}
           onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
         >

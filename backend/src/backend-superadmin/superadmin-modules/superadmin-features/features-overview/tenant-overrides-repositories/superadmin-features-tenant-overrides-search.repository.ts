@@ -74,7 +74,7 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
            WHERE deleted_at IS NULL AND tenant_id = $1 AND COALESCE(branch_id, '') = $2 AND module_id = $3 AND id <> $4 AND portal_scope = $5`,
           [record.tenantId, record.branchId ?? '', record.moduleId, record.id, portalScope],
         );
-        const rows = (await query(
+        const rows = extractReturningRows<{ id?: string }>(await query(
           `INSERT INTO public.superadmin_features_tenant_overrides_records (
              id, tenant_id, tenant_name, branch_id, branch_name, module_id, module_name,
              override_status, reason, updated_by, expires_at, portal_scope, updated_at
@@ -87,8 +87,8 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
            WHERE public.superadmin_features_tenant_overrides_records.deleted_at IS NULL
            RETURNING id`,
           [record.id, record.tenantId, record.tenantName, record.branchId ?? null, record.branchName ?? null, record.moduleId, record.moduleName, record.overrideStatus, record.reason, record.updatedBy, record.expiresAt ?? null, portalScope],
-        )) as Array<{ id?: string }> | undefined;
-        if (Array.isArray(rows) && rows.length === 0) {
+        ));
+        if (rows.length === 0) {
           throw new SuperadminTenantOverridesConflictException('FEATURES.TENANT_OVERRIDES.OVERRIDE_DELETED', `Tenant override ${record.id} is soft-deleted and cannot be overwritten.`);
         }
         await this.recordAuditAndOutbox(query, {

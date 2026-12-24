@@ -13,6 +13,7 @@ export const BranchStatusRequestSchema = z
   .object({
     status: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.STATUSES),
     reason: z.string().trim().min(5).max(500).optional(),
+    expectedRevision: z.number().int().min(0).optional(),
   })
   .strict();
 
@@ -21,4 +22,6 @@ export class SuperadminBranchesOverviewBranchStatusRequestDto {
   declare status: BranchOperatingStatus;
   @ApiPropertyOptional()
   declare reason?: string;
+  @ApiPropertyOptional({ description: 'Optional optimistic concurrency revision.' })
+  declare expectedRevision?: number;
 }

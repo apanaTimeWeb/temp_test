@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { SuperadminFeaturesOverviewConflictException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
+import { formatFeaturesZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-helpers.js';
 import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
 import { createFeaturesOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/harness/features-overview.harness.js';
 
@@ -115,4 +116,25 @@ test('features-overview returns full 34 Admin + 36 Manager catalog with includeC
       }),
     SuperadminFeaturesOverviewConflictException,
   );
+});
+
+test('Unit 16 regressions: saveAsync unwraps TypeORM RETURNING tuples and formats Zod issues cleanly', async () => {
+  const tupleDs = {
+    isInitialized: true,
+    async transaction<T>(fn: (m: { query: (sql: string) => Promise<unknown> }) => Promise<T>): Promise<T> {
+      return fn({ async query() { return [[], 0]; } });
+    },
+    async query() { return []; },
+  };
+  const repo = new SuperadminFeaturesOverviewSearchRepository(tupleDs as never);
+  await assert.rejects(
+    () => repo.saveAsync({
+      moduleId: 'mod_deleted_test', key: 'deleted_test', name: 'Deleted', description: 'd',
+      category: 'operations', minPlanTier: 'Starter', portalScope: 'BOTH', parentModuleId: null,
+      isCore: false, apiEndpoints: [], platformDefault: true, starterPlanAllowed: true,
+      professionalPlanAllowed: true, enterprisePlanAllowed: true, updatedAt: new Date().toISOString(),
+    }),
+    SuperadminFeaturesOverviewConflictException,
+  );
+  assert.equal(formatFeaturesZodIssues({ issues: [{ path: ['moduleId'], message: 'Required' }] }), 'moduleId: Required');
 });

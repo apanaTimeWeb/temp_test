@@ -59,6 +59,18 @@ export function mapPgError(error: unknown, fallbackCode: string, fallbackMessage
   throw new SuperadminImportMigrationInternalException(fallbackCode, fallbackMessage);
 }
 
+/** Unwraps TypeORM/pg RETURNING results whether returned as `rows[]` or `[rows[], rowCount]`. */
+export function unwrapReturningRows<T>(result: unknown): T[] {
+  if (!Array.isArray(result)) return [];
+  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') return result[0] as T[];
+  return result as T[];
+}
+
+/** Formats Zod issues cleanly without leaking raw JSON issue arrays. */
+export function formatImportZodIssues(error: { readonly issues: ReadonlyArray<{ readonly path: readonly PropertyKey[]; readonly message: string }> }): string {
+  return error.issues.map((i) => (i.path.length > 0 ? `${i.path.map(String).join('.')}: ${i.message}` : i.message)).join('; ');
+}
+
 export function mapBatchRow(row: ImportBatchRow): ImportBatchRecord {
   const id = String(row.id);
   const libraryId = String(row.library_id);

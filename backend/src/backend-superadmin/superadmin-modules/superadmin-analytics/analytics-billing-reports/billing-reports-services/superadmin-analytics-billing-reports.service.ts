@@ -142,6 +142,10 @@ export class SuperadminAnalyticsBillingReportsService {
       String(breakdown.kpis.mrrMinor),
     );
 
+    const page = repoFilter.page ?? SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_PAGE;
+    const limit = repoFilter.limit ?? SUPERADMIN_ANALYTICS_BILLING_REPORTS_LIMITS.DEFAULT_LIMIT;
+    const totalPages = Math.max(1, Math.ceil(ledger.totalCount / limit));
+
     return {
       mrrInr: summary.mrrInr,
       arrInr: summary.arrInr,
@@ -154,6 +158,11 @@ export class SuperadminAnalyticsBillingReportsService {
       revenueTrend: breakdown.revenueTrend,
       items: ledger.items,
       totalCount: ledger.totalCount,
+      page,
+      limit,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
       filterOptions,
     };
   }

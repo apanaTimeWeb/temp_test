@@ -156,7 +156,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               </form>
 
               {profileErrorMessage && (
-                <div className="flex items-center gap-2.5 rounded-xl border border-border bg-danger-bg p-4 text-xs sm:text-sm text-danger-text" role="alert">
+                <div className="flex items-center gap-2.5 rounded-xl border border-danger bg-danger-bg p-4 text-xs sm:text-sm text-danger-text" role="alert">
                   <AlertCircle size={18} strokeWidth={2} className="text-danger-text shrink-0" aria-hidden="true" />
                   <span className="font-medium">{profileErrorMessage}</span>
                 </div>
@@ -177,7 +177,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                 variant="primary"
                 disabled={isSavingProfile}
                 data-testid="superadmin_libraries_profile_configuration-update-profile-btn"
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto min-h-11"
               >
                 <ShieldCheck size={16} aria-hidden="true" />
                 {isSavingProfile ? tCopy('COPY.PROFILE_SAVING') : tCopy('COPY.PROFILE_SAVE_CHANGES')}

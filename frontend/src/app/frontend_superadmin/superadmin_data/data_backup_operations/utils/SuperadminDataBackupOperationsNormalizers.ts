@@ -38,6 +38,7 @@ function normalizeScope(scope: string): SuperadminBackupSchedule['scope'] {
 }
 
 function normalizeStorageTarget(target: string): SuperadminBackupSchedule['storageTarget'] {
+  if (target === 'LOCAL_DISK') return 'LOCAL_DISK';
   if (target === 'PRIMARY_ONLY') return 'PRIMARY_ONLY';
   if (target === 'GLACIER_ARCHIVE') return 'GLACIER_ARCHIVE';
   return 'DUAL_REGION';

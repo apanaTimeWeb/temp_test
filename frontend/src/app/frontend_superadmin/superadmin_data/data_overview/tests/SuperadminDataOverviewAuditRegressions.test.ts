@@ -114,4 +114,27 @@ describe('superadmin_data/data_overview audit regressions', () => {
       expect(src.split(/\r?\n/).length).toBeLessThanOrEqual(300);
     }
   });
+
+  it('fixes undefined Tailwind tokens, adds scrollLock, useId, min-h-11, and preserves HTTP error tags', () => {
+    const boundary = read('components/SuperadminDataOverviewSectionBoundary.tsx');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).toContain('min-h-11');
+
+    const kpis = read('components/SuperadminDataOverviewKpis.tsx');
+    expect(kpis).not.toContain('sa-w-');
+    expect(kpis).toContain('role="progressbar"');
+
+    const storage = read('components/SuperadminDataOverviewStorageBreakdown.tsx');
+    expect(storage).not.toContain('sa-w-');
+
+    const modal = read('components/SuperadminDataOverviewQuickBackupModal.tsx');
+    expect(modal).toContain('useModalScrollLock(isOpen)');
+
+    const pagination = read('components/SuperadminDataOverviewPagination.tsx');
+    expect(pagination).toContain('useId()');
+
+    const api = read('api/superadmin_data_overview.api.ts');
+    expect(api).toContain('DataOverviewRequestError');
+  });
 });

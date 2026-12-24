@@ -6,6 +6,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   SuperadminBillingInvoicesConflictException,
   SuperadminBillingInvoicesInternalException,
@@ -45,7 +46,7 @@ export class SuperadminBillingInvoicesCreditNoteAndPaymentRepository {
     const verifiedByUuid = UUID_V4_REGEX.test(params.verifiedBy) ? params.verifiedBy : null;
     try {
       await ds.transaction(async (manager) => {
-        const updated = (await manager.query(
+        const updated = extractReturningRows<{ id?: string }>(await manager.query(
           `UPDATE public.superadmin_billing_invoices_records SET
              status = $2, method = $3, gateway = $4, paid_amount = $5, balance_due = $6,
              failure_reason = $7, webhook_verified = FALSE,
@@ -58,8 +59,8 @@ export class SuperadminBillingInvoicesCreditNoteAndPaymentRepository {
             Number(record.paidAmount), Number(record.balanceDue), record.failureReason ?? null,
             params.paymentReference, verifiedByUuid, Number(record.revision), params.expectedRevision,
           ],
-        )) as Array<{ id?: string }>;
-        if (!Array.isArray(updated) || updated.length !== 1) {
+        ));
+        if (updated.length !== 1) {
           throw new SuperadminBillingInvoicesConflictException(
             `BILLING.INVOICES.REVISION_MISMATCH:expected=${params.expectedRevision}`,
           );
@@ -94,7 +95,7 @@ export class SuperadminBillingInvoicesCreditNoteAndPaymentRepository {
     const issuedByUuid = UUID_V4_REGEX.test(params.actorId) ? params.actorId : null;
     try {
       await ds.transaction(async (manager) => {
-        const updated = (await manager.query(
+        const updated = extractReturningRows<{ id?: string }>(await manager.query(
           `UPDATE public.superadmin_billing_invoices_records SET
              status = $2, balance_due = $3, credit_note_id = $4, revision = $5, updated_at = NOW()
            WHERE id = $1 AND deleted_at IS NULL AND revision = $6
@@ -103,8 +104,8 @@ export class SuperadminBillingInvoicesCreditNoteAndPaymentRepository {
             record.id, record.status, Number(record.balanceDue), params.creditNoteNumber,
             Number(record.revision), params.expectedRevision,
           ],
-        )) as Array<{ id?: string }>;
-        if (!Array.isArray(updated) || updated.length !== 1) {
+        ));
+        if (updated.length !== 1) {
           throw new SuperadminBillingInvoicesConflictException(
             `BILLING.INVOICES.REVISION_MISMATCH:expected=${params.expectedRevision}`,
           );

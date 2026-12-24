@@ -30,6 +30,7 @@ export function createPlansPromotionsStandaloneHarness() {
     discountPercent: s.discountPercent !== null ? String(s.discountPercent) : null,
     expiresAt: s.expiresAt,
     maxUses: s.maxUses,
+    applicablePlanIds: null,
     revision: s.revision,
   }));
 

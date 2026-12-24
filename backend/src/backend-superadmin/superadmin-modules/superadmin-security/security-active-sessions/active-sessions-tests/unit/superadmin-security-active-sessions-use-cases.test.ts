@@ -257,6 +257,7 @@ test('RAG mapper masks IP octets, PG error mapper maps 23505/22P02, and 8-state 
   assert.match(mapActiveSessionsToRagMarkdown([], { all: 0, superadmin: 0, libraryAdmin: 0 }), /No active sessions/);
 
   assert.equal(mapActiveSessionPgError({ code: '23505' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
+  assert.equal(mapActiveSessionPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
   assert.equal(mapActiveSessionPgError({ code: '22P02' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.BAD_REQUEST);
   assert.equal(mapActiveSessionPgError(new Error('raw'), 'FALLBACK', 'safe').getStatus(), HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -270,4 +271,53 @@ test('RAG mapper masks IP octets, PG error mapper maps 23505/22P02, and 8-state 
     'UNAUTHORIZED',
     'VALIDATION_ERROR',
   ]);
+});
+
+test('security-active-sessions rejects unknown query params and preserves caller session on revokeAll', async () => {
+  const service = new SuperadminSecurityActiveSessionsService(createPortDouble([]));
+  await assert.rejects(() => service.list(SUPERADMIN_ACTOR, { page: 1, bogus: 'x' }), /Invalid active sessions query/i);
+
+  const callerSid = '00000000-0000-4000-8000-000000000090';
+  const otherSid = '00000000-0000-4000-8000-000000000091';
+  const otherUser = '00000000-0000-4000-8000-000000000092';
+  const invalidated: string[] = [];
+  let seenSql = '';
+  let seenParams: unknown[] = [];
+
+  const ds = {
+    isInitialized: true,
+    async transaction<T>(fn: (tx: { query(sql: string, params?: unknown[]): Promise<unknown> }) => Promise<T>) {
+      return fn({
+        async query(sql: string, params: unknown[] = []) {
+          if (sql.includes('UPDATE public.user_sessions')) {
+            seenSql = sql;
+            seenParams = params;
+            return [[{ session_id: otherSid, user_id: otherUser }], 1];
+          }
+          return [];
+        },
+      });
+    },
+  };
+  const authContext = {
+    async invalidateSession(actorId: string, sid: string) {
+      invalidated.push(`${actorId}:${sid}`);
+    },
+    async invalidateAllSessions() {
+      invalidated.push('ALL');
+    },
+  };
+
+  const repo = new SuperadminSecurityActiveSessionsReadRepository(ds as never, authContext as never);
+  const res = await repo.revokeAllAsync({
+    actorId: otherUser,
+    roleId: 'SUPERADMIN',
+    requestId: '',
+    ipAddress: '',
+    currentSessionId: callerSid,
+  });
+  assert.equal(res.revokedCount, 1);
+  assert.match(seenSql, /id <> \$1::uuid/);
+  assert.deepEqual(seenParams, [callerSid]);
+  assert.deepEqual(invalidated, [`${otherUser}:${otherSid}`]);
 });

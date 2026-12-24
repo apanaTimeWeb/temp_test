@@ -52,4 +52,24 @@ describe('dashboard_overview audit regressions', () => {
     expect(notFoundSrc).toContain("getTranslations('SUPERADMIN_DASHBOARD')");
     expect(notFoundSrc).toContain('min-h-11');
   });
+
+  it('uses valid Tailwind v3 classes, progress bar inline width, aria-pressed alerts, date names, and unique testids', () => {
+    const kpiSrc = readMod('components/SuperadminDashboardOverviewKpiCard.tsx');
+    const boundarySrc = readMod('components/SuperadminDashboardOverviewSectionBoundary.tsx');
+    const alertsSrc = readMod('components/SuperadminDashboardOverviewCriticalAlerts.tsx');
+    const filtersSrc = readMod('components/SuperadminDashboardOverviewFiltersBar.tsx');
+    const libTableSrc = readMod('components/SuperadminDashboardOverviewRecentLibrariesTable.tsx');
+    const feedSrc = readMod('components/SuperadminDashboardOverviewRecentActivityFeed.tsx');
+    const apiSrc = readMod('api/superadmin_dashboard_overview.api.ts');
+
+    expect(kpiSrc).not.toContain('sa-w-');
+    expect(kpiSrc).toContain('style={{ width:');
+    expect(boundarySrc).not.toContain('border-danger-border');
+    expect(alertsSrc).toContain('aria-pressed=');
+    expect(filtersSrc).toContain('name="startDate"');
+    expect(filtersSrc).toContain('name="endDate"');
+    expect(libTableSrc).toContain('superadmin-dashboard-recent-libraries-view-all');
+    expect(feedSrc).toContain('superadmin-dashboard-recent-activity-view-all');
+    expect(apiSrc).toContain('DashboardOverviewRequestError');
+  });
 });

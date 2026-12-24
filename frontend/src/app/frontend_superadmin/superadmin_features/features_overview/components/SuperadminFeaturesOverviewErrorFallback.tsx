@@ -29,7 +29,7 @@ export default function SuperadminFeaturesOverviewErrorFallback({
         <button
           type="button"
           onClick={resetErrorBoundary}
-          className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-colors cursor-pointer"
+          className="min-h-11 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-colors cursor-pointer"
         >
           <RefreshCw size={14} aria-hidden="true" />
           <span>{t('error_retry')}</span>

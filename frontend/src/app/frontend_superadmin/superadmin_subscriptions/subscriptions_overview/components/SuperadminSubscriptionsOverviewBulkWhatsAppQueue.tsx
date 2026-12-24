@@ -46,7 +46,7 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppQueue({
           type="button"
           onClick={onOpenNextPending}
           disabled={contactableCount === 0 || openedInTargetCount >= contactableCount}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success-border bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <span>{t('COPY.WA_LAUNCH_NEXT')}</span>
           <ExternalLink size={12} aria-hidden="true" />
@@ -69,17 +69,17 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppQueue({
               locale,
             );
             const badgeTone = GOOD_STATUSES.has(sub.status)
-              ? 'bg-success-bg text-success-text border-success-border'
+              ? 'bg-success-bg text-success-text border-success'
               : WARN_STATUSES.has(sub.status)
-                ? 'bg-warning-bg text-warning-text border-warning-border'
-                : 'bg-danger-bg text-danger-text border-danger-border';
+                ? 'bg-warning-bg text-warning-text border-warning'
+                : 'bg-danger-bg text-danger-text border-danger';
 
             return (
               <div
                 key={sub.id}
                 className={`flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border motion-safe:transition-all ${
                   isSent
-                    ? 'border-success-border bg-success-bg text-text-secondary'
+                    ? 'border-success bg-success-bg text-text-secondary'
                     : 'border-border bg-surface hover:border-border-focus text-text-primary'
                 }`}
               >
@@ -104,7 +104,7 @@ export default function SuperadminSubscriptionsOverviewBulkWhatsAppQueue({
                     onClick={() => onOpenChat(sub)}
                     className={`shrink-0 inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
                       isSent
-                        ? 'bg-success-bg text-success-text border border-success-border'
+                        ? 'bg-success-bg text-success-text border border-success'
                         : 'bg-card hover:bg-success hover:text-on-primary text-text-primary border border-border'
                     }`}
                   >

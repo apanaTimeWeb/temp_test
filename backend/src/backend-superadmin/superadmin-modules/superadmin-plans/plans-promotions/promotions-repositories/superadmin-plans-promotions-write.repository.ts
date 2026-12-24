@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, InternalServerErrorException } from '@nestjs/common';
 
 import {
   mapPromotion,
@@ -62,6 +62,12 @@ const values = (candidate: PromotionSnapshot): unknown[] => [
   candidate.applicablePlanIds ? [...candidate.applicablePlanIds] : null,
 ];
 
+const isUniqueViolation = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as { code?: unknown; driverError?: { code?: unknown } };
+  return candidate.code === '23505' || candidate.driverError?.code === '23505';
+};
+
 export class SuperadminPlansPromotionsWriteRepository {
   constructor(private readonly masterDatabase: string) {
     if (!/^[a-z][a-z0-9_]{0,62}$/.test(masterDatabase)) {
@@ -114,13 +120,24 @@ export class SuperadminPlansPromotionsWriteRepository {
     return snapshot;
   }
 
+  private async runWrite(transaction: WriteTransaction, sql: string, parameters: unknown[]): Promise<unknown> {
+    try {
+      return await transaction.query(sql, parameters);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('PROMOTIONS.CODE.CONFLICT');
+      }
+      throw error;
+    }
+  }
+
   async insert(transaction: WriteTransaction, draft: unknown): Promise<WriteReceipt> {
     const id = randomUUID();
     const candidate = validatePromotionDraft(id, 0, draft);
     const parameters = [id, ...values(candidate), this.masterDatabase];
     await this.verify(transaction);
     const sql = `WITH inserted AS (INSERT INTO public.superadmin_saas_promotions (id, ${fields.join(', ')}, revision) SELECT $1::uuid, ${placeholders}, 0 WHERE current_database()=$${fields.length + 2} AND current_setting('transaction_read_only',true)='off' RETURNING id, revision) SELECT id::text AS id, revision FROM inserted`;
-    return this.receipt(await transaction.query(sql, parameters), id, 0, false);
+    return this.receipt(await this.runWrite(transaction, sql, parameters), id, 0, false);
   }
 
   async replace(transaction: WriteTransaction, id: unknown, expectedRevision: unknown, draft: unknown): Promise<WriteReceipt> {
@@ -132,7 +149,7 @@ export class SuperadminPlansPromotionsWriteRepository {
     const parameters = [id, expectedRevision, ...values(candidate), this.masterDatabase];
     await this.verify(transaction);
     const sql = `WITH changed AS (UPDATE public.superadmin_saas_promotions SET ${assignments}, revision=revision+1, updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid AND revision=$2 AND deleted_at IS NULL AND current_database()=$${fields.length + 3} AND current_setting('transaction_read_only',true)='off' RETURNING id, revision) SELECT id::text AS id, revision FROM changed`;
-    return this.receipt(await transaction.query(sql, parameters), id, expectedRevision + 1, true);
+    return this.receipt(await this.runWrite(transaction, sql, parameters), id, expectedRevision + 1, true);
   }
 
   async softDelete(transaction: WriteTransaction, id: unknown, expectedRevision: unknown): Promise<WriteReceipt> {

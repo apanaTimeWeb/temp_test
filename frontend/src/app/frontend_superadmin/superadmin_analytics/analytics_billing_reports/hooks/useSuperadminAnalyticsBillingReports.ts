@@ -57,10 +57,12 @@ export function useSuperadminAnalyticsBillingReports() {
   const filteredRecords: BillingReportTableRecord[] = reportData?.items ?? [];
 
   const updateFilter = useCallback((key: keyof SuperadminAnalyticsBillingReportsFilters, val: unknown) => {
+    exportIntentRef.current = null;
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
   }, []);
 
   const handleSortChange = useCallback((sortBy: string) => {
+    exportIntentRef.current = null;
     setFilters((prev) => ({
       ...prev,
       sortBy,
@@ -71,6 +73,7 @@ export function useSuperadminAnalyticsBillingReports() {
 
   const resetFilters = useCallback(() => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    exportIntentRef.current = null;
     setFilters(DEFAULT_BILLING_REPORTS_FILTERS);
     setSearchInput('');
   }, []);
@@ -87,7 +90,10 @@ export function useSuperadminAnalyticsBillingReports() {
   });
 
   const exportReport = useCallback(
-    async (format: ExportFormatType) => (await exportMutation.mutateAsync(format)).data?.report,
+    async (format: ExportFormatType) => {
+      const res = await exportMutation.mutateAsync(format);
+      return { report: res.data?.report, message: res.data?.message };
+    },
     [exportMutation],
   );
 

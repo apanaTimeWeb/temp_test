@@ -88,4 +88,29 @@ describe('superadmin_data/data_archive_retention audit regressions', () => {
     const hi = JSON.parse(read('locales/superadmin_data_archive_retention_hi.json')).SUPERADMIN_DATA_ARCHIVE_RETENTION;
     expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
   });
+
+  it('fixes border-danger-border, surfaces overviewError, adds scrollLock, safePage, id/name, and status-preserving errors', () => {
+    const boundary = read('components/SuperadminDataArchiveRetentionSectionBoundary.tsx');
+    const main = read('components/SuperadminDataArchiveRetentionMain.tsx');
+    const rulesTable = read('components/SuperadminDataArchiveRetentionRulesTable.tsx');
+    const catalog = read('components/SuperadminDataArchiveRetentionArchiveCatalog.tsx');
+    const ruleModal = read('components/SuperadminDataArchiveRetentionRuleModal.tsx');
+    const confirmModal = read('components/SuperadminDataArchiveRetentionConfirmModal.tsx');
+    const pagination = read('components/SuperadminDataArchiveRetentionPagination.tsx');
+    const helpers = read('utils/SuperadminDataArchiveRetentionApiHelpers.ts');
+    const hook = read('hooks/useSuperadminDataArchiveRetention.ts');
+
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('min-h-11');
+    expect(main).toContain('overviewError || rulesError || recordsError');
+    expect(rulesTable).toContain('safePage');
+    expect(catalog).toContain('safePage');
+    expect(catalog).toContain('name="entityType"');
+    expect(catalog).toContain('name="storageTier"');
+    expect(ruleModal).toContain('useModalScrollLock');
+    expect(confirmModal).toContain('useModalScrollLock');
+    expect(pagination).toContain('useId()');
+    expect(helpers).toContain('ArchiveRetentionRequestError');
+    expect(hook).toContain('formatArchiveRetentionErrorTag');
+  });
 });

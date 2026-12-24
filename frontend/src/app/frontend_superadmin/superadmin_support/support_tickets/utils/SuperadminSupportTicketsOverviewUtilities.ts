@@ -73,7 +73,7 @@ export function downloadSuperadminSupportTicketsPreviewCsv(csv: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(objectUrl);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
 function urlSafe(url: string): string {

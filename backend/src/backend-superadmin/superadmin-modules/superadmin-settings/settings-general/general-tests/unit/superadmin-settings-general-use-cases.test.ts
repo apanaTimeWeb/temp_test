@@ -148,6 +148,20 @@ test('settings-general helpers handle corrupt JSONB, emit Rule 50 events, map PG
   });
   assert.equal(rag.format, 'rag');
   assert.ok(!rag.markdown.includes('top-secret-bypass-key'));
+  assert.equal(rag.data.maintenance?.emergencyBypassKey, '[redacted]');
+  assert.equal(rag.data.generalConfig.supportPhone, '[redacted]');
   assert.ok(!rag.markdown.includes('|injected'));
   assert.equal(Object.keys(GENERAL_MOCK_SCENARIOS).length, 8);
+});
+
+test('settings-general maps nested driverError.code and redacts whitelistedIps in RAG data', () => {
+  assert.throws(
+    () => mapGeneralPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSettingsGeneralConflictException,
+  );
+  const rag = mapGeneralSettingsToRagMarkdown({
+    ...GENERAL_MOCK_RECORD,
+    maintenance: { ...GENERAL_MOCK_RECORD.maintenance, whitelistedIps: '203.0.113.1' },
+  });
+  assert.equal(rag.data.maintenance?.whitelistedIps, '[redacted]');
 });

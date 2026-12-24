@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Request DTO and Zod schema for creating a promotion campaign (Rule 3 & Rule 116).
 // FLOW: SuperadminPlansPromotionsPromotionCreateService | SuperadminPlansPromotionsPromotionUpdateRequestDto -> SuperadminPlansPromotionsPromotionCreateRequestDto
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
 
@@ -54,10 +54,12 @@ export class SuperadminPlansPromotionsPromotionCreateRequestDto {
   declare discountAmountMinor: string | null;
   @ApiProperty()
   declare currency: string | null;
-  @ApiProperty()
-  declare discountPercent: number | null;
+  @ApiProperty({ type: String, nullable: true, example: '12.5000' })
+  declare discountPercent: string | null;
   @ApiProperty()
   declare expiresAt: string | null;
   @ApiProperty()
   declare maxUses: number;
+  @ApiPropertyOptional({ type: [String], nullable: true })
+  declare applicablePlanIds?: string[] | null;
 }

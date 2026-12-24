@@ -183,6 +183,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             <label htmlFor="override-portal-scope" className="block text-xs font-bold text-text-primary mb-1.5">Portal Scope</label>
             <select
               id="override-portal-scope"
+              name="portalScope"
               data-testid="superadmin_features-override-portal-scope"
               value={module.portalScope && module.portalScope !== 'BOTH' ? module.portalScope : portalScope}
               disabled={Boolean(module.portalScope && module.portalScope !== 'BOTH')}
@@ -222,6 +223,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             <label htmlFor="override-reason" className="block text-xs font-bold text-text-primary mb-1.5">Audit Justification / Reason *</label>
             <textarea
               id="override-reason"
+              name="reason"
               maxLength={200}
               required
               value={reason}

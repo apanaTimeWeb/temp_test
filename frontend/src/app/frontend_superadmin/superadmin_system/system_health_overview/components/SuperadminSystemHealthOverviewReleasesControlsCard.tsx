@@ -90,11 +90,11 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
   return (
     <section
       aria-labelledby="releases-controls-heading"
-      className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-7 shadow-card mb-8 flex flex-col gap-7"
+      className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-7 shadow-sm mb-8 flex flex-col gap-7"
     >
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-info-border bg-info-bg shadow-inner">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-info bg-info-bg shadow-inner">
             <Rocket size={22} className="text-info-text" aria-hidden="true" />
           </div>
           <div>
@@ -102,7 +102,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
               <h2 id="releases-controls-heading" className="text-base sm:text-lg font-extrabold text-text-primary tracking-tight">
                 Application Version, Deployments & Feature Controls
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-info-border bg-info-bg px-2.5 py-0.5 text-xs font-mono font-bold text-info-text shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-full border border-info bg-info-bg px-2.5 py-0.5 text-xs font-mono font-bold text-info-text shadow-xs">
                 {versionLabel}
               </span>
             </div>
@@ -112,7 +112,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-warning-border bg-warning-bg px-3.5 py-2">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto rounded-xl border border-warning bg-warning-bg px-3.5 py-2">
           <span className="text-xs font-semibold text-warning-text">Policy Flags Only (Not Auto-Enforced)</span>
         </div>
       </div>
@@ -126,7 +126,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
       <div className="relative z-10 flex flex-col gap-4 pt-4 border-t border-border">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-info-bg border border-info-border text-info-text">
+            <div className="p-1.5 rounded-lg bg-info-bg border border-info text-info-text">
               <Sliders size={16} aria-hidden="true" />
             </div>
             <div>
@@ -175,7 +175,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
                           {category}
                         </span>
                         {isEmergencyKey && (
-                          <span className="text-xs font-bold uppercase tracking-wider text-danger-text bg-danger-bg px-1.5 py-0.5 rounded border border-danger-border">
+                          <span className="text-xs font-bold uppercase tracking-wider text-danger-text bg-danger-bg px-1.5 py-0.5 rounded border border-danger">
                             High-Impact
                           </span>
                         )}
@@ -194,7 +194,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard({
                       onClick={() => void toggleFlag(key, label)}
                       className={`relative inline-flex min-h-11 h-11 w-20 shrink-0 items-center cursor-pointer rounded-full border-2 p-1 motion-safe:transition-colors ease-in-out focus:outline-none focus:ring-2 focus:ring-focus-ring shadow-inner ${
                         isEnabled
-                          ? isEmergencyKey ? 'border-danger-border bg-danger-bg' : 'border-success-border bg-success-bg'
+                          ? isEmergencyKey ? 'border-danger bg-danger-bg' : 'border-success bg-success-bg'
                           : 'border-border bg-surface'
                       }`}
                     >

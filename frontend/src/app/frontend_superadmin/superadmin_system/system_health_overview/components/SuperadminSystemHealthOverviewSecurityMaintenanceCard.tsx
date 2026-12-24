@@ -31,11 +31,11 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard({
 
   return (
     <section aria-labelledby="security-maintenance-heading" className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-info-bg border border-info-border text-info-text">
+              <div className="p-2 rounded-xl bg-info-bg border border-info text-info-text">
                 <ShieldCheck size={18} aria-hidden="true" />
               </div>
               <div>
@@ -92,11 +92,11 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-warning-border bg-card p-5 sm:p-6 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-warning bg-card p-5 sm:p-6 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-warning-bg border border-warning-border text-warning-text">
+              <div className="p-2 rounded-xl bg-warning-bg border border-warning text-warning-text">
                 <Calendar size={18} aria-hidden="true" />
               </div>
               <div>

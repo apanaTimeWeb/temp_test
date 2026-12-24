@@ -196,3 +196,15 @@ test('security-mfa helpers harden corrupt JSON, map PG errors, emit Rule 50 even
   assert.ok(!rag.markdown.includes('|injected'));
   assert.equal(Object.keys(MFA_MOCK_SCENARIOS).length, 8);
 });
+
+test('security-mfa rejects unknown query params (.strict) and unwraps nested driverError.code', async () => {
+  const service = new SuperadminSecurityMfaService(createRepoDouble(MFA_MOCK_POLICY));
+  await assert.rejects(
+    () => service.listEnrollments(MFA_MOCK_ACTOR, { page: 1, bogus: 'x' }),
+    (err: unknown) => err instanceof SuperadminSecurityMfaValidationException,
+  );
+  assert.throws(
+    () => mapMfaPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityMfaConflictException,
+  );
+});

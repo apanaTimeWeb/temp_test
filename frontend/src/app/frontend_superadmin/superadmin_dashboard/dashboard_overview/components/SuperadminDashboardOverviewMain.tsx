@@ -104,7 +104,7 @@ export default function SuperadminDashboardOverviewMain() {
             </div>
           </div>
           {hasQueryError && (
-            <button type="button" onClick={handleRefresh} className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-card text-text-primary border border-border hover:bg-surface-hover cursor-pointer">
+            <button type="button" onClick={handleRefresh} className="inline-flex min-h-11 items-center shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-card text-text-primary border border-border hover:bg-surface-hover cursor-pointer">
               {t('COPY.BTN_RETRY_TELEMETRY')}
             </button>
           )}

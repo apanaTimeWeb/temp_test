@@ -83,13 +83,13 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   };
 
   const conditions = [
-    { condition: 'Offline / Manual Verification', behavior: 'Superadmin records UTR / bank reference via Mark Paid. Status updates to Paid or Partially Paid with audit trail (webhookVerified remains false).', status: 'Manual', badge: 'bg-success-bg text-success-text border-border' },
-    { condition: 'Payment Pending', behavior: 'Invoices created manually or via Run Auto-Invoice Job start in Pending status until payment is verified.', status: 'Pending', badge: 'bg-warning-bg text-warning-text border-border' },
-    { condition: 'Grace Buffer Policy (Active)', behavior: `Configured ${graceDays} days buffer is stored in database and applied when Run Auto-Invoice Job calculates invoice due dates.`, status: 'Active Rule', badge: 'bg-info-bg text-info-text border-border' },
-    { condition: 'Max Retry Policy (Saved)', behavior: `Configured max ${maxRetries} retries is stored for future Razorpay/Stripe auto-charge worker execution (not running without gateway keys).`, status: 'Policy Only', badge: 'bg-warning-bg text-warning-text border-border' },
-    { condition: 'Duplicate Run Protection', behavior: 'Idempotency keys and deterministic INV-YYYYMM-<sub8> numbers prevent duplicate invoices when Run Auto-Invoice Job is re-run.', status: 'Protected', badge: 'bg-primary-subtle text-primary-text border-border' },
-    { condition: 'Automated Suspension (Not Active)', behavior: 'No background cron auto-suspends overdue libraries yet. Existing tenant data is never deleted; suspend manually in Libraries Overview if required.', status: 'Manual', badge: 'bg-danger-bg text-danger-text border-border' },
-    { condition: 'Credit Note / Refund Ledger', behavior: 'Issuing a credit note writes an immutable append-only credit note ledger record and recalculates remaining invoice balance due.', status: 'Active Rule', badge: 'bg-purple-bg text-purple-text border-border' },
+    { key: 'offline', condition: tCopy('INVOICES.POLICY_COND_1_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_1_DESC'), status: tCopy('INVOICES.POLICY_BADGE_MANUAL'), badge: 'bg-success-bg text-success-text border-border' },
+    { key: 'pending', condition: tCopy('INVOICES.POLICY_COND_2_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_2_DESC'), status: tCopy('INVOICES.STATUS_PENDING'), badge: 'bg-warning-bg text-warning-text border-border' },
+    { key: 'grace', condition: tCopy('INVOICES.POLICY_COND_3_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_3_DESC', { graceDays }), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-info-bg text-info-text border-border' },
+    { key: 'retry', condition: tCopy('INVOICES.POLICY_COND_4_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_4_DESC', { maxRetries }), status: tCopy('INVOICES.POLICY_BADGE_POLICY_ONLY'), badge: 'bg-warning-bg text-warning-text border-border' },
+    { key: 'dedupe', condition: tCopy('INVOICES.POLICY_COND_5_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_5_DESC'), status: tCopy('INVOICES.POLICY_BADGE_PROTECTED'), badge: 'bg-primary-subtle text-primary-text border-border' },
+    { key: 'suspend', condition: tCopy('INVOICES.POLICY_COND_6_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_6_DESC'), status: tCopy('INVOICES.POLICY_BADGE_MANUAL'), badge: 'bg-danger-bg text-danger-text border-border' },
+    { key: 'credit', condition: tCopy('INVOICES.POLICY_COND_7_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_7_DESC'), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-purple-bg text-purple-text border-border' },
   ];
 
   const modalContent = (
@@ -110,7 +110,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
               <p className="text-xs text-text-secondary">{tCopy('INVOICES.POLICY_SUBTITLE')}</p>
             </div>
           </div>
-          <button type="button" onClick={() => { void requestClose(); }} className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" aria-label={tCopy('INVOICES.POLICY_CLOSE_ARIA')}>
+          <button type="button" onClick={() => { void requestClose(); }} className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" aria-label={tCopy('INVOICES.POLICY_CLOSE_ARIA')}>
             <X size={18} />
           </button>
         </div>
@@ -134,7 +134,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
           <h3 className="text-xs font-bold uppercase tracking-wider text-primary-text">{tCopy('INVOICES.POLICY_CONDITIONS_HEADING')}</h3>
           <div className="divide-y divide-border rounded-xl border border-border bg-input overflow-hidden text-xs">
             {conditions.map((item) => (
-              <div key={item.condition} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div key={item.key} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-text-primary">{item.condition}</span>

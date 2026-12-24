@@ -46,6 +46,7 @@ export const BranchUpdateRequestSchema = z
       )
       .optional(),
     allowedModules: z.union([z.record(z.string(), z.boolean()), z.array(z.string().trim().min(1))]).optional(),
+    expectedRevision: z.number().int().min(0).optional(),
   })
   .strict();
 
@@ -78,4 +79,6 @@ export class SuperadminBranchesOverviewBranchUpdateRequestDto {
   declare weeklyHolidays?: string;
   @ApiPropertyOptional()
   declare allowedModules?: Record<string, boolean> | string[];
+  @ApiPropertyOptional({ description: 'Optional optimistic concurrency revision.' })
+  declare expectedRevision?: number;
 }

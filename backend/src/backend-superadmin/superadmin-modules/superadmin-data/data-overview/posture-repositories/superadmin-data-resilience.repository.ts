@@ -17,7 +17,7 @@ import {
   resolveSafeBackupPath,
   verifyDumpArchiveAsync,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience-backup-engine.helper.js';
-import { mapPgError, toNullableIso, toNullableUuid } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience-helpers.js';
+import { mapPgError, sanitizeBackupEngineError, toNullableIso, toNullableUuid, unwrapReturningRows } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience-helpers.js';
 import { SuperadminDataResilienceReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience-read.repository.js';
 import type {
   DataOverviewActivityRecord, DataOverviewMetricsRecord, DataOverviewRpoRtoRecord,
@@ -106,16 +106,16 @@ export class SuperadminDataResilienceRepository {
       const verifyStatus = okArtifact ? 'VERIFIED' : failed ? 'FAILED' : 'PENDING';
       const detail = okArtifact
         ? `${entry.reason ?? resolvedName} (${(okArtifact.sizeBytes / 1048576).toFixed(2)} MB, SHA-256 verified)`
-        : failed ? `Local pg_dump failed: ${artifact.error instanceof Error ? artifact.error.message.slice(0, 120) : 'engine error'}` : (entry.reason ?? `Queued ${resolvedName}`);
+        : failed ? sanitizeBackupEngineError(artifact.error) : (entry.reason ?? `Queued ${resolvedName}`);
 
       const saved = await this.runWithTransaction(async (query) => {
-        const rows = (await query(UPSERT_BACKUP_SQL, [
+        const rows = unwrapReturningRows<Record<string, unknown>>(await query(UPSERT_BACKUP_SQL, [
           backupId, resolvedName, backupId, entry.snapshotName ?? null, entry.scope, entry.backupType ?? null,
           'NONE', 'UNENCRYPTED_LOCAL_DUMP', false, detail, finalStatus, verifyStatus,
           okArtifact?.sizeBytes ?? null, okArtifact?.sha256Checksum ?? null, okArtifact?.storageLocation ?? null,
           okArtifact?.durationSeconds ?? null, okArtifact?.dumpEntryCount ?? null, nowIso,
           entry.actorId, entry.actorRole ?? null, entry.createdAt,
-        ])) as Array<Record<string, unknown>>;
+        ]));
         const r = rows[0];
         if (!r) throw new SuperadminDataResilienceConflictException('DATA_RESILIENCE.BACKUP_DELETED', 'Cannot overwrite a soft-deleted quick backup record.');
         await this.recordAuditAndOutbox(query, {

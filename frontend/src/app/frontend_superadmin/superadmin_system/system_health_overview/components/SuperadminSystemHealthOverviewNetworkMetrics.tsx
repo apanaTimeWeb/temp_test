@@ -18,7 +18,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ remoteHea
     return (
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-label="Live Server Telemetry">
         {(['requests', 'latency', 'errors', 'websockets'] as const).map((slot) => (
-          <div key={slot} className="h-36 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:animate-pulse" />
+          <div key={slot} className="h-36 rounded-2xl border border-border bg-card p-5 shadow-sm motion-safe:animate-pulse" />
         ))}
       </section>
     );
@@ -88,7 +88,14 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ remoteHea
               <span className={`text-xs font-medium ${theme.unitColor}`}>{card.unit}</span>
             </div>
             <div className="relative h-1.5 w-full rounded-full bg-surface overflow-hidden">
-              <div className={`h-full rounded-full bg-gradient-to-r ${theme.progressBar} sa-w-${Math.max(4, Math.min(100, Math.round(card.progress)))}`} />
+              <div
+                role="progressbar"
+                aria-valuenow={Math.max(4, Math.min(100, Math.round(card.progress)))}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className={`h-full rounded-full bg-gradient-to-r ${theme.progressBar}`}
+                style={{ width: `${Math.max(4, Math.min(100, Math.round(card.progress)))}%` }}
+              />
             </div>
           </div>
         );

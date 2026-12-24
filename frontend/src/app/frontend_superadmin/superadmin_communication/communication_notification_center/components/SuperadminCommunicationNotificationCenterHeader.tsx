@@ -58,9 +58,9 @@ export function SuperadminCommunicationNotificationCenterHeader() {
 
         <button
           type="button"
-          onClick={() => queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all })}
+          onClick={() => { void queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all }); }}
           disabled={isFetching}
-          className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-60"
           data-testid="superadmin-notif-refresh-btn"
           title={t('HEADER_REFRESH_TITLE')}
         >
@@ -71,7 +71,7 @@ export function SuperadminCommunicationNotificationCenterHeader() {
         <button
           type="button"
           onClick={() => setIsComposeOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all shadow-sm cursor-pointer min-w-36"
+          className="inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all shadow-sm cursor-pointer min-w-36"
           data-testid="superadmin-notif-compose-btn"
         >
           <PlusCircle className="w-4 h-4" aria-hidden="true" />

@@ -51,6 +51,8 @@ export function SuperadminDataImportMigrationHistoryTable({
 
         <div className="flex flex-wrap items-center gap-2">
           <select
+            id="import-filter-tenant"
+            name="tenantId"
             value={filterTenant}
             onChange={(e) => { onFilterTenantChange(e.target.value); setPage(0); }}
             aria-label={t('hist_filter_lib_aria')}
@@ -63,6 +65,8 @@ export function SuperadminDataImportMigrationHistoryTable({
           </select>
 
           <select
+            id="import-filter-status"
+            name="status"
             value={filterStatus}
             onChange={(e) => { onFilterStatusChange(e.target.value); setPage(0); }}
             aria-label={t('hist_filter_status_aria')}

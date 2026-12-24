@@ -78,7 +78,7 @@ export class SuperadminNotificationsTemplatesRepository {
     const ds = this.assertReady();
     try {
       const executeSave = async (executor: QueryExecutorLike): Promise<NotificationTemplateEntityRecord> => {
-        const result = (await executor.query(
+        const rawResult = await executor.query(
           `INSERT INTO public.superadmin_notifications_templates_records (
              id, category, name, description, default_priority, supported_channels,
              variables, channel_templates, last_modified, modified_by, active, updated_at
@@ -99,8 +99,10 @@ export class SuperadminNotificationsTemplatesRepository {
             record.channelTemplates ? JSON.stringify(record.channelTemplates) : null,
             record.lastModified ?? null, record.modifiedBy ?? null, record.active ?? true,
           ],
-        )) as unknown[];
-        const returningRows = Array.isArray(result) ? result : [];
+        );
+        const returningRows = Array.isArray(rawResult) && rawResult.length === 2 && Array.isArray(rawResult[0]) && typeof rawResult[1] === 'number'
+          ? (rawResult[0] as unknown[])
+          : (Array.isArray(rawResult) ? rawResult : []);
         if (returningRows.length === 0) {
           throw new SuperadminNotificationsTemplatesInternalException('NOTIFICATIONS.TEMPLATES.DELETED_CONFLICT', 'Cannot update a soft-deleted notification template.');
         }

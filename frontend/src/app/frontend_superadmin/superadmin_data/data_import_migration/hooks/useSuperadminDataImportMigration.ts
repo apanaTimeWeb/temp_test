@@ -13,6 +13,7 @@ import {
 import { useSuperadminDataImportMigrationStore } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/state/useSuperadminDataImportMigrationStore';
 import type { PreflightValidatePayload, CommitImportPayload } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
 import { readImportMigrationCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/utils/SuperadminDataImportMigrationScope';
+import { formatImportErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/utils/SuperadminDataImportMigrationError';
 
 type IntentKey = { sig: string; key: string };
 const getIntentKey = (ref: React.MutableRefObject<IntentKey | null>, payload: unknown) => {
@@ -60,7 +61,7 @@ export function useSuperadminDataImportMigration() {
       if (data.canProceed) toast.success(t('toast_preflight_ok', { count: data.validRows }), { id: 'import-preflight-ok' });
       else toast.warning(t('toast_preflight_warn', { invalid: data.invalidRows, duplicate: data.duplicateRows }), { id: 'import-preflight-warn' });
     },
-    onError: () => toast.error(t('toast_preflight_err'), { id: 'import-preflight-err' }),
+    onError: (err) => toast.error(`${t('toast_preflight_err')}${formatImportErrorTag(err)}`, { id: 'import-preflight-err' }),
   });
 
   const commitMutation = useMutation({
@@ -71,7 +72,7 @@ export function useSuperadminDataImportMigration() {
       invalidateBatches();
       toast.success(t('toast_commit_ok', { batchNumber: batch.batchNumber }), { id: 'import-commit-ok' });
     },
-    onError: () => toast.error(t('toast_commit_err'), { id: 'import-commit-err' }),
+    onError: (err) => toast.error(`${t('toast_commit_err')}${formatImportErrorTag(err)}`, { id: 'import-commit-err' }),
   });
 
   const rollbackMutation = useMutation({
@@ -86,19 +87,19 @@ export function useSuperadminDataImportMigration() {
       invalidateBatches();
       toast.success(t('toast_rollback_ok'), { id: 'import-rollback-ok' });
     },
-    onError: () => toast.error(t('toast_rollback_err'), { id: 'import-rollback-err' }),
+    onError: (err) => toast.error(`${t('toast_rollback_err')}${formatImportErrorTag(err)}`, { id: 'import-rollback-err' }),
   });
 
   const downloadBatchCsvMutation = useMutation({
     mutationFn: ({ batchId, batchNumber }: { batchId: string; batchNumber?: string }) => downloadBatchErrorsCsv(batchId, batchNumber),
     onSuccess: () => toast.success(t('toast_batch_csv_ok'), { id: 'import-batch-csv-ok' }),
-    onError: () => toast.error(t('toast_batch_csv_err'), { id: 'import-batch-csv-err' }),
+    onError: (err) => toast.error(`${t('toast_batch_csv_err')}${formatImportErrorTag(err)}`, { id: 'import-batch-csv-err' }),
   });
 
   const downloadAllCsvMutation = useMutation({
     mutationFn: () => downloadAllImportErrorsCsv(),
     onSuccess: () => toast.success(t('toast_all_csv_ok'), { id: 'import-all-csv-ok' }),
-    onError: () => toast.error(t('toast_all_csv_err'), { id: 'import-all-csv-err' }),
+    onError: (err) => toast.error(`${t('toast_all_csv_err')}${formatImportErrorTag(err)}`, { id: 'import-all-csv-err' }),
   });
 
   return {

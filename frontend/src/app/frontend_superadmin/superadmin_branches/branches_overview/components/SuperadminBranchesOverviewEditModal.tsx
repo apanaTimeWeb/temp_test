@@ -207,7 +207,7 @@ export default function SuperadminBranchesOverviewEditModal({
                 type="text"
                 disabled
                 value={branch.code}
-                className="w-full rounded-xl border border-border bg-surface p-2.5 text-xs text-muted font-mono cursor-not-allowed"
+                className="w-full rounded-xl border border-border bg-surface p-2.5 text-xs text-text-secondary font-mono cursor-not-allowed"
               />
             </div>
           </div>
@@ -241,7 +241,7 @@ export default function SuperadminBranchesOverviewEditModal({
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-11 px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -249,7 +249,7 @@ export default function SuperadminBranchesOverviewEditModal({
               type="submit"
               disabled={isSaving}
               data-testid="superadmin_branches_overview-edit-submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex min-h-11 items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Check size={18} strokeWidth={2} />
               <span>{isSaving ? 'Saving...' : 'Save Branch Changes'}</span>

@@ -142,4 +142,13 @@ None declared.
 - **Credit note balance guard**: rejects `creditAmount > balanceDue` (`BILLING.INVOICES.CREDIT_EXCEEDS_BALANCE_DUE`).
 - **No fake GSTIN**: removed hardcoded `'27AABCU9603R1ZM'` fallback (now `input.gst ?? ''`).
 - **Idempotency mismatch**: same `Idempotency-Key` with different payload fingerprint throws `409 Conflict` (`BILLING.INVOICES.IDEMPOTENCY_PAYLOAD_MISMATCH`).
-- **Open product/contract decisions**: `libraryId` remains optional in create schema (`CONTRACT_MISSING` — currently falls back to `randomUUID()`); issuing a full credit note on an unpaid (`paidAmount === 0`) invoice sets status `'Refunded'` (preserved for existing `use-cases.test.ts` contract); `Rule 0I` split of co-located `AccountingFinancialLedgerModule` requires owner approval to edit 3 external registry files.
+- **Open product/contract decisions**: `libraryId` remains optional in create schema (`CONTRACT_MISSING` — currently falls back to `''`); issuing a full credit note on an unpaid (`paidAmount === 0`) invoice sets status `'Refunded'` (preserved for existing `use-cases.test.ts` contract); `Rule 0I` split of co-located `AccountingFinancialLedgerModule` requires owner approval to edit 3 external registry files.
+
+## Hardening & Live E2E Repairs (2026-12-24 — Unit 03 Audit)
+- **P0 Fix — TypeORM `RETURNING` tuple unwrapping:** `markOfflinePaymentWithAuditAndOutboxAsync`, `issueCreditNoteWithLedgerTxAsync`, `saveInvoiceWithAuditAndOutboxTx`, and `auto-generate` `ON CONFLICT ... RETURNING id` now unwrap `[rows, affectedCount]` tuples via `extractReturningRows()` (previously caused `409 REVISION_MISMATCH` on every live PG `PATCH`/`credit-note`!).
+- **SQL Summary Aggregate:** `SuperadminBillingInvoicesInvoiceListQueryService` uses `computeSummaryAsync()` (`COUNT(*) FILTER` + `SUM`) instead of loading all rows into Node RAM via `allAsync()`.
+- **PaginationMeta:** List response DTO now includes `meta: { total, page, limit, totalPages, hasNextPage, hasPrevPage }`.
+- **Zod Error Sanitization:** All 6 services format validation errors concisely via `formatZodValidationMessage()` instead of raw JSON arrays.
+- **RAG Markdown Sanitization:** Both `SuperadminBillingInvoicesRagMapper` and `SuperadminAccountingFinancialLedgerRagMapper` strip newlines/control chars/backticks/pipes and emit `Page: X of Y`.
+- **Auto-Generate Expiry & Race Safety:** Excludes expired `ACTIVE` subscriptions (`expires_at IS NULL OR expires_at > NOW()`) and uses `ON CONFLICT (invoice_number) WHERE deleted_at IS NULL DO NOTHING RETURNING id`.
+- **Credit Note Optimistic Lock:** Added optional `expectedRevision` to `SuperadminBillingInvoicesCreditNoteIssueSchema` (`409` on mismatch) and trimmed `invoiceId`.

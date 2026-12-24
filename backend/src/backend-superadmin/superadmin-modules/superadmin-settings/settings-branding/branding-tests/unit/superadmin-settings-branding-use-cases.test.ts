@@ -122,6 +122,32 @@ test('settings-branding helpers emit Rule 50 event, cast resource_id, map PG err
   assert.equal(rag.format, 'rag');
   assert.ok(rag.markdown.includes('| Has Logo | true |'));
   assert.ok(!rag.markdown.includes('iVBORw0KGgo='));
+  assert.equal(rag.data.logoUrl, '[omitted-data-url]');
   assert.ok(!rag.markdown.includes('|injected'));
   assert.equal(Object.keys(BRANDING_MOCK_SCENARIOS).length, 8);
+});
+
+test('settings-branding rejects SVG data URLs, maps nested driverError.code, and preserves HTTPS logoUrl in RAG', async () => {
+  const service = new SuperadminSettingsBrandingService(createPortDouble(null));
+  await assert.rejects(
+    () =>
+      service.updateBranding(BRANDING_MOCK_ACTOR, {
+        libraryName: 'Takshila Cloud',
+        tagline: 'Blocked SVG',
+        primaryColor: '#1D4ED8',
+        accentColor: '#F59E0B',
+        logoUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+        logoFileName: 'bad.svg',
+      }),
+    (err: unknown) => err instanceof SuperadminSettingsBrandingValidationException,
+  );
+  assert.throws(
+    () => mapBrandingPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSettingsBrandingConflictException,
+  );
+  const httpsRag = mapBrandingToRagMarkdown({
+    ...BRANDING_MOCK_RECORD,
+    logoUrl: 'https://cdn.example.com/logo.png',
+  });
+  assert.equal(httpsRag.data.logoUrl, 'https://cdn.example.com/logo.png');
 });

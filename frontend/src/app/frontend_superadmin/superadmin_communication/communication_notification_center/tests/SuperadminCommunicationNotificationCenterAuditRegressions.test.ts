@@ -62,4 +62,33 @@ describe('communication_notification_center audit regressions', () => {
       Object.keys(hi.SUPERADMIN_NOTIFICATION_CENTER).sort(),
     );
   });
+
+  it('uses valid Tailwind v3 classes, progressbar a11y, Escape handlers, safe retry catch, and status-preserving errors', () => {
+    const usageSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterUsageView.tsx'), 'utf8');
+    const boundarySrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterSectionBoundary.tsx'), 'utf8');
+    const logsSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterLogsTable.tsx'), 'utf8');
+    const overviewSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterOverview.tsx'), 'utf8');
+    const composeSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterComposeModal.tsx'), 'utf8');
+    const detailSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterDetailModal.tsx'), 'utf8');
+    const tmplModalSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNotificationCenterTemplateModal.tsx'), 'utf8');
+    const apiSrc = readFileSync(resolve(LEAF_DIR, 'api/superadmin_communication_notification_center.api.ts'), 'utf8');
+    const tmplApiSrc = readFileSync(resolve(LEAF_DIR, 'api/superadmin_communication_notification_center_templates.api.ts'), 'utf8');
+
+    expect(usageSrc).not.toContain('sa-w-');
+    expect(usageSrc).toContain('role="progressbar"');
+    expect(boundarySrc).not.toContain('border-danger-border');
+    expect(logsSrc).not.toContain('min-w-18');
+    expect(logsSrc).toContain('safePage');
+    expect(overviewSrc).toContain('role="button"');
+    expect(overviewSrc).toContain('catch {');
+    expect(logsSrc).toContain('catch {');
+    expect(detailSrc).toContain('catch {');
+    expect(composeSrc).toContain("e.key === 'Escape'");
+    expect(composeSrc).toContain('idempotencyKeyRef');
+    expect(detailSrc).toContain("e.key === 'Escape'");
+    expect(tmplModalSrc).toContain("e.key === 'Escape'");
+    expect(tmplModalSrc).toContain('idempotencyKeyRef');
+    expect(apiSrc).toContain('toRequestError');
+    expect(tmplApiSrc).toContain('toRequestError');
+  });
 });

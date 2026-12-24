@@ -31,6 +31,14 @@ export function extractPgCode(error: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
+export function formatIntegrationsZodIssues(error: { issues?: ReadonlyArray<{ path?: ReadonlyArray<PropertyKey>; message?: string }> }): string {
+  const parts = (error.issues ?? []).slice(0, 5).map((issue) => {
+    const field = (issue.path ?? []).map(String).filter(Boolean).join('.');
+    return field ? `${field}: ${issue.message ?? 'Invalid value'}` : (issue.message ?? 'Invalid value');
+  });
+  return parts.length > 0 ? parts.join('; ') : 'Invalid integrations request payload.';
+}
+
 export async function runInIntegrationsTransaction<T>(
   ds: DataSource,
   work: (exec: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>,

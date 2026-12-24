@@ -49,6 +49,18 @@ export function SuperadminAnalyticsBillingReportsTable({
     if (sortBy !== field) return <ArrowUpDown size={12} aria-hidden="true" />;
     return sortOrder === 'asc' ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />;
   };
+  const getAriaSort = (field: string): 'ascending' | 'descending' | 'none' => {
+    if (sortBy !== field) return 'none';
+    return sortOrder === 'asc' ? 'ascending' : 'descending';
+  };
+  const localizeStatus = (status: string): string => {
+    const key = `PAYMENT_STATUS_${status.toUpperCase()}`;
+    return ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'].includes(status.toUpperCase()) ? t(key) : status;
+  };
+  const localizeCycle = (cycle: string): string => {
+    const key = `CYCLE_${cycle.toUpperCase()}`;
+    return ['MONTHLY', 'QUARTERLY', 'YEARLY'].includes(cycle.toUpperCase()) ? t(key) : cycle;
+  };
   const pageSize = controlledPageSize ?? 10;
   const currentPage = controlledPage ?? internalPage;
   const count = totalCount ?? records.length;
@@ -85,33 +97,79 @@ export function SuperadminAnalyticsBillingReportsTable({
         </span>
       </div>
 
-      {/* ── Focused Essential Columns Table ── */}
-      <div className="w-full overflow-x-auto scrollbar-thin">
+      {/* ── Mobile Card-Stack View (<768px) ── */}
+      <div className="md:hidden divide-y divide-border" data-testid="billing-reports-mobile-cards">
+        {isLoading && pagedRecords.length === 0 ? (
+          Array.from({ length: 3 }).map((_, idx) => (
+            <div key={`mob-skeleton-${idx}`} className="p-4 space-y-2 motion-safe:animate-pulse">
+              <div className="h-4 w-32 rounded bg-skeleton-base" />
+              <div className="h-4 w-48 rounded bg-skeleton-base" />
+            </div>
+          ))
+        ) : (
+          pagedRecords.map((r) => {
+            const statusCfg = BILLING_PAYMENT_STATUS_COLORS[r.paymentStatus] ?? { bg: 'bg-input border-border', text: 'text-text-secondary' };
+            return (
+              <div key={`mob-${r.id}`} className="p-4 space-y-2.5 bg-card">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs text-primary-text font-bold truncate">{displayValue(r.invoiceNumber)}</p>
+                    <p className="font-bold text-sm text-text-primary truncate">{displayValue(r.libraryName)}</p>
+                    <p className="text-xs text-text-secondary truncate">{displayValue(r.branchName)}</p>
+                  </div>
+                  <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${statusCfg.bg} ${statusCfg.text}`}>
+                    {localizeStatus(r.paymentStatus)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-text-secondary">{displayValue(r.planName)} · {localizeCycle(r.billingCycle)}</span>
+                  <span className="font-mono font-bold text-success-text tabular-nums">{formatBillingCurrency(r.amountMinor, currency, locale)}</span>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="font-mono text-xs text-text-secondary">{displayValue(r.invoiceDate)}</span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectRecord(r)}
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl text-xs font-semibold border border-border bg-input hover:bg-surface-hover text-text-primary cursor-pointer"
+                    aria-label={t('TABLE_VIEW_ARIA', { invoice: r.invoiceNumber || r.id })}
+                  >
+                    <Eye size={14} aria-hidden="true" />
+                    <span>{t('TABLE_VIEW')}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* ── Focused Essential Columns Table (>=768px) ── */}
+      <div className="hidden md:block w-full overflow-x-auto scrollbar-thin">
         <table className="w-full text-left text-xs" role="table">
           <thead className="bg-surface-zebra text-text-secondary uppercase text-xs tracking-wider border-b border-border font-bold whitespace-nowrap">
             <tr>
-              <th scope="col" className="py-3.5 px-4">
+              <th scope="col" aria-sort={getAriaSort('invoiceNumber')} className="py-3.5 px-4">
                 <button type="button" onClick={() => onSortChange?.('invoiceNumber')} aria-label={t('SORT_BY_ARIA', { column: t('COL_INVOICE') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
                   <span>{t('COL_INVOICE')}</span>{onSortChange && renderSortIcon('invoiceNumber')}
                 </button>
               </th>
-              <th scope="col" className="py-3.5 px-4">
+              <th scope="col" aria-sort={getAriaSort('libraryName')} className="py-3.5 px-4">
                 <button type="button" onClick={() => onSortChange?.('libraryName')} aria-label={t('SORT_BY_ARIA', { column: t('COL_LIBRARY_BRANCH') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
                   <span>{t('COL_LIBRARY_BRANCH')}</span>{onSortChange && renderSortIcon('libraryName')}
                 </button>
               </th>
               <th scope="col" className="py-3.5 px-4">{t('COL_PLAN')}</th>
-              <th scope="col" className="py-3.5 px-4 text-right">
+              <th scope="col" aria-sort={getAriaSort('amountMinor')} className="py-3.5 px-4 text-right">
                 <button type="button" onClick={() => onSortChange?.('amountMinor')} aria-label={t('SORT_BY_ARIA', { column: t('COL_AMOUNT') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
                   <span>{t('COL_AMOUNT')}</span>{onSortChange && renderSortIcon('amountMinor')}
                 </button>
               </th>
-              <th scope="col" className="py-3.5 px-4 text-center">
+              <th scope="col" aria-sort={getAriaSort('paymentStatus')} className="py-3.5 px-4 text-center">
                 <button type="button" onClick={() => onSortChange?.('paymentStatus')} aria-label={t('SORT_BY_ARIA', { column: t('COL_STATUS') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
                   <span>{t('COL_STATUS')}</span>{onSortChange && renderSortIcon('paymentStatus')}
                 </button>
               </th>
-              <th scope="col" className="py-3.5 px-4">
+              <th scope="col" aria-sort={getAriaSort('invoiceDate')} className="py-3.5 px-4">
                 <button type="button" onClick={() => onSortChange?.('invoiceDate')} aria-label={t('SORT_BY_ARIA', { column: t('COL_DATE') })} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-text-primary">
                   <span>{t('COL_DATE')}</span>{onSortChange && renderSortIcon('invoiceDate')}
                 </button>
@@ -156,7 +214,7 @@ export function SuperadminAnalyticsBillingReportsTable({
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-medium text-text-primary">{displayValue(r.planName)}</span>
                       <span className="px-1.5 py-0.5 rounded text-xs font-mono uppercase bg-input border border-border text-text-secondary">
-                        {displayValue(r.billingCycle)}
+                        {localizeCycle(r.billingCycle)}
                       </span>
                     </div>
                   </td>
@@ -169,7 +227,7 @@ export function SuperadminAnalyticsBillingReportsTable({
                   {/* Status */}
                   <td className="py-3.5 px-4 text-center whitespace-nowrap">
                     <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border shadow-card ${statusCfg.bg} ${statusCfg.text}`}>
-                      {r.paymentStatus}
+                      {localizeStatus(r.paymentStatus)}
                     </span>
                   </td>
 
@@ -209,10 +267,10 @@ export function SuperadminAnalyticsBillingReportsTable({
               type="button"
               disabled={currentPage === 1}
               onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-              className="p-1.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
               aria-label={t('TABLE_PREV_PAGE')}
             >
-              <ChevronLeft size={14} aria-hidden="true" />
+              <ChevronLeft size={16} aria-hidden="true" />
             </button>
             <span className="px-2.5 py-1 rounded-lg bg-primary-subtle border border-border font-bold font-mono text-primary-text text-xs tabular-nums">
               {currentPage}
@@ -221,10 +279,10 @@ export function SuperadminAnalyticsBillingReportsTable({
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-              className="p-1.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-border bg-input hover:bg-surface-hover text-text-primary disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
               aria-label={t('TABLE_NEXT_PAGE')}
             >
-              <ChevronRight size={14} aria-hidden="true" />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

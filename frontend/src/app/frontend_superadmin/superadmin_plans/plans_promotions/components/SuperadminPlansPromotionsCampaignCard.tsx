@@ -97,7 +97,7 @@ export default function SuperadminPlansPromotionsCampaignCard({
           {statusLabel}
         </span>
         {p.isExhausted && (
-          <span className="inline-flex items-center rounded-full border border-warning-border bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning-text">
+          <span className="inline-flex items-center rounded-full border border-warning bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning-text">
             {tCopy('COPY.PROMO_BADGE_EXHAUSTED')}
           </span>
         )}
@@ -128,7 +128,7 @@ export default function SuperadminPlansPromotionsCampaignCard({
           title={p.uses > 0 ? tCopy('COPY.PROMO_DELETE_USED_HINT') : tCopy('COPY.PROMO_BTN_DELETE')}
           aria-label={`${tCopy('COPY.PROMO_BTN_DELETE')} ${p.code}`}
           data-testid={`superadmin_plans_promotions-delete-${p.code}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger-border bg-danger-bg px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{tCopy('COPY.PROMO_BTN_DELETE')}</span>

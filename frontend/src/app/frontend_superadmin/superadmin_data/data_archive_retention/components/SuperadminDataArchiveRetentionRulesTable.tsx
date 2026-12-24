@@ -22,7 +22,9 @@ export function SuperadminDataArchiveRetentionRulesTable({
   const t = useTranslations('SUPERADMIN_DATA_ARCHIVE_RETENTION');
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
-  const paginatedRules = React.useMemo(() => rules.slice(page * pageSize, (page + 1) * pageSize), [rules, page, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(rules.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const paginatedRules = React.useMemo(() => rules.slice(safePage * pageSize, (safePage + 1) * pageSize), [rules, safePage, pageSize]);
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
@@ -135,7 +137,7 @@ export function SuperadminDataArchiveRetentionRulesTable({
         </table>
       </div>
       <SuperadminDataArchiveRetentionPagination
-        page={page}
+        page={safePage}
         pageSize={pageSize}
         totalItems={rules.length}
         onPageChange={setPage}

@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertOctagon, X, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import type { BackupSnapshotRecord } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 import {
   RestoreExecutionSchema,
@@ -32,6 +33,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
 }: RestoreModalProps) {
   const t = useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS');
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  useModalScrollLock(isOpen);
   const {
     register, handleSubmit, reset, watch, formState: { errors, isValid },
   } = useForm<RestoreExecutionFormData>({

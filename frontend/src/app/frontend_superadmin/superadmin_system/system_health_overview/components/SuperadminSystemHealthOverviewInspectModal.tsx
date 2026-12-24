@@ -27,16 +27,16 @@ export default function SuperadminSystemHealthOverviewInspectModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-card text-text-primary flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-info-bg border border-info-border text-info-text">
+            <div className="p-2.5 rounded-xl bg-info-bg border border-info text-info-text">
               <Server size={20} aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-text-primary">{service.name}</h2>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${service.status === 'Healthy' ? 'bg-success-bg text-success-text border-success-border' : 'bg-warning-bg text-warning-text border-warning-border'}`}>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${service.status === 'Healthy' ? 'bg-success-bg text-success-text border-success' : 'bg-warning-bg text-warning-text border-warning'}`}>
                   {service.status === 'Healthy' ? <CheckCircle size={10} aria-hidden="true" /> : <AlertTriangle size={10} aria-hidden="true" />}
                   <span>{service.status}</span>
                 </span>

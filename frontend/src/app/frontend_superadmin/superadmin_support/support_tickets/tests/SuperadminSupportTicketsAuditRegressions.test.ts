@@ -47,7 +47,12 @@ describe('support_tickets audit regressions', () => {
       expect(src, `${rel} bare text-primary/secondary`).not.toMatch(/(?<!text-)\btext-(?:primary|secondary)(?!-)\b/);
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
       expect(src, `${rel} bare ring-primary`).not.toMatch(/\bring-primary\b/);
-      expect(src, `${rel} bare border-danger`).not.toMatch(/\bborder-danger(?!-border)\b/);
+      expect(src, `${rel} undefined border-danger-border`).not.toContain('border-danger-border');
+      expect(src, `${rel} undefined border-warning-border`).not.toContain('border-warning-border');
+      expect(src, `${rel} undefined border-success-border`).not.toContain('border-success-border');
+      expect(src, `${rel} undefined border-primary-border`).not.toContain('border-primary-border');
+      expect(src, `${rel} undefined shadow-card`).not.toContain('shadow-card');
     }
+    expect(readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSupportTicketsOverviewUtilities.ts'), 'utf8')).toContain('setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)');
   });
 });

@@ -37,8 +37,13 @@ function escapeLikePattern(value: string): string {
 
 export function mapAuditLogsPgError(err: unknown): HttpException {
   if (err instanceof HttpException) return err;
+  const rawObj = err && typeof err === 'object' ? (err as { code?: unknown; driverError?: { code?: unknown } }) : null;
   const pgCode =
-    err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+    rawObj?.code !== undefined
+      ? String(rawObj.code)
+      : rawObj?.driverError?.code !== undefined
+        ? String(rawObj.driverError.code)
+        : '';
   if (pgCode === '22P02' || pgCode === '23503' || pgCode === '23514') {
     return new SuperadminSecurityAuditLogsValidationException(
       ERROR_CODES.VALIDATION_FAILED,

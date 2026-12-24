@@ -16,8 +16,14 @@ export function downloadSuperadminInvoicesExcel(
 ): void {
   const tableRows = invoices
     .map((inv, idx) => {
-      const isPaid = inv.status === 'Paid';
-      const statusColor = isPaid ? 'rgb(5, 150, 105)' : 'rgb(225, 29, 72)';
+      const statusColor =
+        inv.status === 'Paid'
+          ? 'rgb(5, 150, 105)'
+          : inv.status === 'Overdue' || inv.status === 'Failed'
+            ? 'rgb(225, 29, 72)'
+            : inv.status === 'Refunded'
+              ? 'rgb(109, 40, 217)'
+              : 'rgb(180, 83, 9)';
       return `
       <tr style="background-color: ${idx % 2 === 0 ? 'rgb(255, 255, 255)' : 'rgb(248, 250, 252)'};">
         <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-weight: bold; font-family: monospace;">${escapeExcelCell(inv.id)}</td>

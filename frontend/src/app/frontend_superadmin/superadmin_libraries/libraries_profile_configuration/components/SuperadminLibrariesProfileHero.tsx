@@ -52,7 +52,7 @@ export default function SuperadminLibrariesProfileHero({
             disabled={isRefreshingProfile || isSavingProfile}
             onClick={onRefresh}
             data-testid="superadmin_libraries_profile_configuration-refresh-btn"
-            className="text-xs"
+            className="text-xs min-h-11 sm:min-h-9"
           >
             <RefreshCw size={14} className={isRefreshingProfile ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
             {isRefreshingProfile ? tCopy('COPY.PROFILE_REFRESHING') : tCopy('COPY.PROFILE_REFRESH')}

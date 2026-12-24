@@ -119,4 +119,27 @@ describe('users_directory audit regressions', () => {
     expect(boundarySrc).toContain('min-h-11');
     expect(notFoundSrc).toContain('min-h-11');
   });
+
+  it('uses only defined semantic Tailwind tokens and replaces dynamic sa-w-* progress bars', () => {
+    const files = [
+      'components/SuperadminUsersBulkWhatsAppModal.tsx',
+      'components/SuperadminUsersDirectoryColumns.tsx',
+      'components/SuperadminUsersDirectoryContent.tsx',
+      'components/SuperadminUsersDirectoryErrorFallback.tsx',
+      'components/SuperadminUsersDirectoryFilterBar.tsx',
+      'components/SuperadminUsersDirectoryHeroControls.tsx',
+      'components/SuperadminUsersDirectoryModal.tsx',
+      'components/SuperadminUsersDirectoryPageClient.tsx',
+      'components/SuperadminUsersDirectorySectionBoundary.tsx',
+      'components/SuperadminUsersDirectorySecurityModal.tsx',
+      'components/SuperadminUsersDirectorySemanticTable.tsx',
+      'not-found.tsx',
+    ];
+    for (const rel of files) {
+      const src = read(rel);
+      expect(src, rel).not.toMatch(/\bshadow-card\b/);
+      expect(src, rel).not.toMatch(/\bborder-(?:primary|success|warning|danger|info)-border\b/);
+      expect(src, rel).not.toMatch(/sa-w-\$\{/);
+    }
+  });
 });

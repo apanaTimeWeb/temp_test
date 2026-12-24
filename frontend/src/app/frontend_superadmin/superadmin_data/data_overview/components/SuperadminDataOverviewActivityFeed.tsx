@@ -76,7 +76,7 @@ export function SuperadminDataOverviewActivityFeed({
                 onFilterChange(filter);
                 setPage(0);
               }}
-              className={`px-2.5 py-1.5 min-h-9 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`px-3 py-2 min-h-11 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 currentFilter === filter
                   ? 'bg-primary text-on-primary'
                   : 'bg-surface text-text-secondary hover:bg-surface-hover hover:text-text-primary'
@@ -131,7 +131,7 @@ export function SuperadminDataOverviewActivityFeed({
                             <button
                               type="button"
                               onClick={() => onDownloadBackup(act.backupId as string)}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-surface text-info-text hover:bg-surface-hover text-xs font-semibold cursor-pointer"
+                              className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-border bg-surface text-info-text hover:bg-surface-hover text-xs font-semibold cursor-pointer"
                             >
                               <Download size={12} aria-hidden="true" />
                               <span>{t('ACTIVITY_DOWNLOAD')}</span>
