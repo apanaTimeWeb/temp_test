@@ -17,7 +17,7 @@ import type {
 const BY_ID_FOR_UPDATE_SQL = `SELECT n.*,
   (SELECT b.name FROM public.branches b WHERE b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name
   FROM public.admin_notifications n
- WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND ($3::uuid IS NULL OR n.branch_id = $3::uuid) AND n.deleted_at IS NULL
+ WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND ($3::uuid IS NULL OR n.branch_id = $3::uuid) AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb
  FOR UPDATE OF n`;
 
 export async function listAdminNotifications(
@@ -25,7 +25,7 @@ export async function listAdminNotifications(
   filter: AdminNotificationListFilter,
 ): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number }> {
   const params: unknown[] = [filter.libraryId];
-  let whereSql = ` WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL`;
+  let whereSql = ` WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb`;
   if (filter.branchId) {
     params.push(filter.branchId);
     whereSql += ` AND n.branch_id = $${params.length}::uuid`;

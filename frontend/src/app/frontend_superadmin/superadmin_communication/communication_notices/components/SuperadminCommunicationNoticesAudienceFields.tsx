@@ -1,10 +1,10 @@
 'use client';
-// RESPONSIBILITY: Audience targeting & delivery channel selector for Platform Notices (All vs Specific Libraries, Roles, Channels).
+// RESPONSIBILITY: Audience targeting, role selection, and delivery channel selector for Platform Notices.
 // FLOW: SuperadminCommunicationNoticesModals -> SuperadminCommunicationNoticesAudienceFields -> RHF form state.
 
 import { useMemo, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { Building2, Check, Loader2, Search, Users } from 'lucide-react';
+import { AlertTriangle, Building2, Check, Loader2, Search, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSuperadminCommunicationNoticesValidationMessage } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesValidationMessage';
 import type { SuperadminCommunicationNoticeFormValues } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/schemas/SuperadminCommunicationNoticesNoticeSchema';
@@ -41,6 +41,7 @@ export function SuperadminCommunicationNoticesAudienceFields({
   const targetLibraryIds = watch('targetLibraryIds') ?? [];
   const targetRoles = watch('targetRoles') ?? ['ADMIN', 'MANAGER'];
   const deliveryChannels = watch('deliveryChannels') ?? ['IN_APP'];
+  const whatsappOnly = deliveryChannels.includes('WHATSAPP') && !deliveryChannels.includes('IN_APP');
 
   const filteredLibraries = useMemo(() => {
     const q = librarySearch.trim().toLowerCase();
@@ -208,7 +209,7 @@ export function SuperadminCommunicationNoticesAudienceFields({
                   aria-pressed={active}
                   onClick={() => toggleRole(role)}
                   data-testid={`superadmin_communication_notices-role-${role.toLowerCase()}`}
-                  className={`min-h-9 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  className={`min-h-11 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     active
                       ? 'border-primary bg-primary-subtle text-primary-text'
                       : 'border-border bg-card text-text-secondary hover:bg-surface-hover'
@@ -235,7 +236,7 @@ export function SuperadminCommunicationNoticesAudienceFields({
                   aria-pressed={active}
                   onClick={() => toggleChannel(channel)}
                   data-testid={`superadmin_communication_notices-channel-${channel.toLowerCase()}`}
-                  className={`min-h-9 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  className={`min-h-11 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     active
                       ? 'border-success-border bg-success-bg text-success-text'
                       : 'border-border bg-card text-text-secondary hover:bg-surface-hover'
@@ -248,6 +249,16 @@ export function SuperadminCommunicationNoticesAudienceFields({
           </div>
         </div>
       </div>
+
+      {whatsappOnly && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-border bg-warning-bg px-3 py-2.5 text-xs text-warning-text"
+        >
+          <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{tCopy('COPY.NOTICES_WHATSAPP_ONLY_WARNING')}</span>
+        </div>
+      )}
     </div>
   );
 }

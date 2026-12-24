@@ -136,11 +136,20 @@ describe('AdminSettingsSupport unit suite', () => {
     const writeRepo = new AdminSettingsSupportWriteRepository(mapper);
 
     await readRepo.listByLibraryId(manager, LIB_ID);
-    await readRepo.listAnnouncements(manager, 25);
+    await readRepo.listAnnouncements(manager, LIB_ID, 25);
     await writeRepo.createTicket(manager, { libraryId: LIB_ID, branchId: BRANCH_ID, category: 'bug', subject: 'S', description: 'D', priority: 'CRITICAL' });
 
     assert.ok(sqls.some((s) => s.includes('priority::text AS priority') && s.includes('status::text AS status') && s.includes('ORDER BY created_at DESC, id DESC')));
-    assert.ok(sqls.some((s) => s.includes("NOT IN ('ARCHIVED', 'DELETED', 'DRAFT')") && s.includes('ORDER BY updated_at DESC, id DESC')));
+    assert.ok(
+      sqls.some(
+        (s) =>
+          s.includes("NOT IN ('ARCHIVED', 'DELETED', 'DRAFT', 'EXPIRED')") &&
+          s.includes(`delivery_channels`) &&
+          s.includes(`target_roles`) &&
+          s.includes('valid_till::date >=') &&
+          s.includes('ORDER BY updated_at DESC, id DESC'),
+      ),
+    );
     const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
     const outboxMgr = {
       query: async (sql: string, params: unknown[] = []) => {

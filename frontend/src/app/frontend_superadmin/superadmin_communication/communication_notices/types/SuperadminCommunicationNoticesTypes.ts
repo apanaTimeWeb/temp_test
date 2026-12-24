@@ -3,6 +3,7 @@
 export type SuperadminCommunicationNoticeAudienceScope = 'ALL_LIBRARIES' | 'SPECIFIC_LIBRARIES';
 export type SuperadminCommunicationNoticeTargetRole = 'ADMIN' | 'MANAGER';
 export type SuperadminCommunicationNoticeDeliveryChannel = 'IN_APP' | 'WHATSAPP';
+export type SuperadminCommunicationNoticePriority = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface SuperadminCommunicationTargetLibrary {
   id: string;
@@ -17,7 +18,10 @@ export interface SuperadminCommunicationNotice {
   title: string;
   message: string;
   validTill: string;
+  priority?: SuperadminCommunicationNoticePriority;
+  category?: string;
   postedBy: string;
+  postedByName?: string;
   postedDate: string;
   status: 'Active' | 'Expired';
   targetLibrariesCount?: number;
@@ -25,4 +29,5 @@ export interface SuperadminCommunicationNotice {
   targetLibraryIds?: string[];
   targetRoles?: SuperadminCommunicationNoticeTargetRole[];
   deliveryChannels?: SuperadminCommunicationNoticeDeliveryChannel[];
+  inAppBellSynced?: boolean;
 }

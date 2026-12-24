@@ -77,7 +77,8 @@ export async function markAllAdminNotificationsReadRows(
     await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW(), revision = revision + 1
-        WHERE library_id = $1::uuid AND is_read = false AND deleted_at IS NULL${branchFilter}
+        WHERE library_id = $1::uuid AND is_read = false AND deleted_at IS NULL
+          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb${branchFilter}
         RETURNING id`,
       params,
     ),

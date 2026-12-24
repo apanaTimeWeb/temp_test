@@ -19,7 +19,7 @@ export enum AdminNoticePriority {
 @Index('IDX_adm_notices_sa_id', ['superadminNoticeId'])
 export class AdminCommunicationNoticesNoticeEntity extends BaseBranchScopedEntity {
 
-  @Column({ name: 'superadmin_notice_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_communication_notices.id (Rule 39B).' })
+  @Column({ name: 'superadmin_notice_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_communication_notices_records.id (Rule 39B).' })
   declare superadminNoticeId: string | null;
   @Column({ name: 'title', type: 'varchar', length: 160, comment: 'Notice headline.' })
   declare title: string;
@@ -33,6 +33,9 @@ export class AdminCommunicationNoticesNoticeEntity extends BaseBranchScopedEntit
   @Column({ name: 'priority', type: 'enum', enum: AdminNoticePriority, default: AdminNoticePriority.STANDARD, comment: 'Notice priority.' })
   declare priority: AdminNoticePriority;
 
-  @Column({ name: 'channels', type: 'jsonb', default: () => "'[]'", comment: 'Delivery channels (WHATSAPP, EMAIL, SMS).' })
+  @Column({ name: 'channels', type: 'jsonb', default: () => "'[]'", comment: 'Delivery channels (IN_APP, WHATSAPP, EMAIL, SMS).' })
   declare channels: string[];
+
+  @Column({ name: 'target_roles', type: 'jsonb', default: () => `'["ADMIN","MANAGER"]'`, comment: 'Target portal roles allowed to view this notice.' })
+  declare targetRoles: string[];
 }

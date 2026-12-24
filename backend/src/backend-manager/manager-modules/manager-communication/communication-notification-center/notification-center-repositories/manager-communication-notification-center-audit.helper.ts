@@ -46,6 +46,7 @@ export async function lockOwnedNotification(
     `SELECT id, branch_id AS "branchId", is_read AS "isRead", revision
        FROM public.admin_notifications
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
       FOR UPDATE`,
     [libraryId, id],
   )) as Array<{ id: string; branchId: string; isRead: boolean; revision: number }>;

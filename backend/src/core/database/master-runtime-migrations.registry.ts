@@ -192,6 +192,7 @@ import { SuperadminBillingInvoicesCreateCreditNoteRecordsAndSyncPermissions17966
 import { SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796600000077-SuperadminFeaturesOverview-AlignBundlePlanDefaults.js';
 import { CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078 } from '@/core/tenant-registry/migrations/master/1796600000078-CoreTenantRegistry-DropLegacyLibraryModuleFlags.js';
 import { SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796600000079-SuperadminSupportTickets-TwoWaySyncAndNormalize.js';
+import { SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused1796600000080 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000080-SuperadminCommunicationNotices-SyncRolesPriorityAndDropUnused.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -385,4 +386,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077,
   CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078,
   SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079,
+  SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused1796600000080,
 ] as const;

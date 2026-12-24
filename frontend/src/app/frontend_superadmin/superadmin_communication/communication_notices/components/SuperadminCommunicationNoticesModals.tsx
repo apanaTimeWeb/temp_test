@@ -1,14 +1,19 @@
 'use client';
-// RESPONSIBILITY: Portal-mounted modals for creating/editing, deleting, and broadcasting notices with audience targeting.
+// RESPONSIBILITY: Portal-mounted Create/Edit notice modal with priority, category, IST min date, and audience targeting.
 // FLOW: SuperadminCommunicationNoticesPageClient -> SuperadminCommunicationNoticesModals (document.body portal).
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, X, AlertTriangle, Send } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
+import { resolveNoticeTodayIst } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api';
 import { SuperadminCommunicationNoticesAudienceFields } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesAudienceFields';
-import type { SuperadminCommunicationNoticeFormValues } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/schemas/SuperadminCommunicationNoticesNoticeSchema';
+import { SuperadminCommunicationNoticesConfirmModals } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/components/SuperadminCommunicationNoticesConfirmModals';
+import {
+  SUPERADMIN_NOTICE_CATEGORY_OPTIONS,
+  type SuperadminCommunicationNoticeFormValues,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notices/schemas/SuperadminCommunicationNoticesNoticeSchema';
 import type {
   SuperadminCommunicationNotice as Notice,
   SuperadminCommunicationTargetLibrary,
@@ -57,7 +62,7 @@ export function SuperadminCommunicationNoticesModals({
   const translateValidationMessage = useSuperadminCommunicationNoticesValidationMessage();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
   const [mounted, setMounted] = useState(false);
-  const today = new Date().toISOString().split('T')[0];
+  const todayIst = resolveNoticeTodayIst();
 
   useEffect(() => {
     setMounted(true);
@@ -82,7 +87,6 @@ export function SuperadminCommunicationNoticesModals({
 
   const content = (
     <>
-      {/* Add / Edit Notice Modal */}
       {showAdd && (
         <div
           role="dialog"
@@ -106,7 +110,7 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={() => void onCloseAdd()}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-text-secondary hover:text-danger-text hover:bg-danger-bg motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-danger-text hover:bg-danger-bg motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 aria-label={tCopy('COPY.CLOSE_ADD_EDIT_NOTICE_DIALOG')}
                 data-testid="superadmin-communication-communication-notices-close-add-edit-notice-dialog-5"
               >
@@ -163,25 +167,61 @@ export function SuperadminCommunicationNoticesModals({
                 )}
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-valid-till">
-                  {tCopy('COPY.VALID_TILL')} <span className="text-danger-text">*</span>
-                </label>
-                <input
-                  id="notice-valid-till"
-                  type="date"
-                  className="w-full min-h-11 rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                  min={editItem ? undefined : today}
-                  aria-invalid={Boolean(errors.validTill)}
-                  aria-describedby={errors.validTill ? 'notice-valid-till-error' : undefined}
-                  {...register('validTill')}
-                  data-testid="superadmin-communication-communication-notices-notice-valid-till-8"
-                />
-                {errors.validTill && (
-                  <p id="notice-valid-till-error" className="mt-1 text-xs text-danger-text" role="alert">
-                    {translateValidationMessage(errors.validTill.message)}
-                  </p>
-                )}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-valid-till">
+                    {tCopy('COPY.VALID_TILL')} <span className="text-danger-text">*</span>
+                  </label>
+                  <input
+                    id="notice-valid-till"
+                    type="date"
+                    className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                    min={editItem ? undefined : todayIst}
+                    aria-invalid={Boolean(errors.validTill)}
+                    aria-describedby={errors.validTill ? 'notice-valid-till-error' : undefined}
+                    {...register('validTill')}
+                    data-testid="superadmin-communication-communication-notices-notice-valid-till-8"
+                  />
+                  {errors.validTill && (
+                    <p id="notice-valid-till-error" className="mt-1 text-xs text-danger-text" role="alert">
+                      {translateValidationMessage(errors.validTill.message)}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-priority">
+                    {tCopy('COPY.NOTICES_PRIORITY_LABEL')}
+                  </label>
+                  <select
+                    id="notice-priority"
+                    className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                    {...register('priority')}
+                    data-testid="superadmin_communication_notices-priority-select"
+                  >
+                    <option value="STANDARD">{tCopy('COPY.NOTICES_PRIORITY_STANDARD')}</option>
+                    <option value="URGENT">{tCopy('COPY.NOTICES_PRIORITY_URGENT')}</option>
+                    <option value="EMERGENCY">{tCopy('COPY.NOTICES_PRIORITY_EMERGENCY')}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-category">
+                    {tCopy('COPY.NOTICES_CATEGORY_LABEL')}
+                  </label>
+                  <select
+                    id="notice-category"
+                    className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                    {...register('category')}
+                    data-testid="superadmin_communication_notices-category-select"
+                  >
+                    {SUPERADMIN_NOTICE_CATEGORY_OPTIONS.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <SuperadminCommunicationNoticesAudienceFields
@@ -214,100 +254,16 @@ export function SuperadminCommunicationNoticesModals({
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="notice-delete-title"
-          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) onCancelDelete();
-          }}
-        >
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-text-primary shadow-dialog space-y-4">
-            <div className="flex items-center gap-2.5 text-danger-text">
-              <AlertTriangle size={20} aria-hidden="true" />
-              <p id="notice-delete-title" className="text-base font-bold text-text-primary">{tCopy('COPY.DELETE_NOTICE')}</p>
-            </div>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              {tCopy('COPY.NOTICES_DELETE_CONFIRM_BODY', { title: deleteItem.title })}
-            </p>
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-border">
-              <button
-                type="button"
-                onClick={onCancelDelete}
-                className="min-h-11 px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-text-secondary hover:bg-surface-hover cursor-pointer"
-                data-testid="superadmin-communication-communication-notices-cancel-11"
-              >
-                {tCopy('COPY.CANCEL')}
-              </button>
-              <button
-                type="button"
-                onClick={onConfirmDelete}
-                disabled={isDeleting}
-                className="min-h-11 px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-sm disabled:opacity-50 cursor-pointer"
-                data-testid="superadmin-communication-communication-notices-delete-12"
-              >
-                {isDeleting ? tCopy('COPY.NOTICES_DELETING') : tCopy('COPY.DELETE')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Broadcast Confirmation Modal */}
-      {broadcastItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="notice-broadcast-title"
-          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) onCancelBroadcast();
-          }}
-        >
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-text-primary shadow-dialog space-y-4">
-            <div className="flex items-center gap-2.5 text-info-text">
-              <Send size={20} aria-hidden="true" />
-              <p id="notice-broadcast-title" className="text-base font-bold text-text-primary">{tCopy('COPY.BROADCAST_VIA_WHATSAPP')}</p>
-            </div>
-            <div className="rounded-xl border border-border bg-info-bg p-2.5 text-xs text-info-text">
-              <strong>{tCopy('COPY.NOTICES_BROADCAST_COST_LABEL')}</strong> {tCopy('COPY.NOTICES_BROADCAST_COST_BODY')}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const msg = `Notice: ${broadcastItem.title}\n\n${broadcastItem.message}\n\nValid Till: ${broadcastItem.validTill || 'Further notice'}`;
-                const popup = window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-                if (popup) popup.opener = null;
-              }}
-              className="w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-success-bg py-2 text-xs font-semibold text-success-text hover:opacity-90 cursor-pointer"
-            >
-              <span>{tCopy('COPY.NOTICES_SHARE_WHATSAPP_FREE')}</span>
-            </button>
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-border">
-              <button
-                type="button"
-                onClick={onCancelBroadcast}
-                className="min-h-11 px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-text-secondary hover:bg-surface-hover cursor-pointer"
-                data-testid="superadmin-communication-communication-notices-cancel-13"
-              >
-                {tCopy('COPY.CANCEL')}
-              </button>
-              <button
-                type="button"
-                onClick={onConfirmBroadcast}
-                disabled={isBroadcasting}
-                className="min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm disabled:opacity-50 cursor-pointer"
-                data-testid="superadmin-communication-communication-notices-broadcast-14"
-              >
-                {isBroadcasting ? tCopy('COPY.NOTICES_BROADCASTING') : tCopy('COPY.BROADCAST')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SuperadminCommunicationNoticesConfirmModals
+        deleteItem={deleteItem}
+        broadcastItem={broadcastItem}
+        isDeleting={isDeleting}
+        isBroadcasting={isBroadcasting}
+        onCancelDelete={onCancelDelete}
+        onConfirmDelete={onConfirmDelete}
+        onCancelBroadcast={onCancelBroadcast}
+        onConfirmBroadcast={onConfirmBroadcast}
+      />
     </>
   );
 

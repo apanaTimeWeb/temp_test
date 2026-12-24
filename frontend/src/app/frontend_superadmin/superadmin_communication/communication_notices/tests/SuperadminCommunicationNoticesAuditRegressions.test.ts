@@ -63,4 +63,29 @@ describe('communication_notices audit regressions', () => {
       Object.keys(hi.SUPERADMIN_COMMUNICATION.VALIDATION).sort(),
     );
   });
+
+  it('enforces priority/category, IST date parity, postedByName display, honest broadcast copy, and Rule 75 ceilings', () => {
+    const apiSrc = readFileSync(resolve(LEAF_DIR, 'api/superadmin_communication_notices_read.api.ts'), 'utf8');
+    const modalsSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesModals.tsx'), 'utf8');
+    const confirmModalsSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesConfirmModals.tsx'), 'utf8');
+    const pageClientSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesPageClient.tsx'), 'utf8');
+    const colsSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesTableColumns.tsx'), 'utf8');
+    const audienceSrc = readFileSync(resolve(LEAF_DIR, 'components/SuperadminCommunicationNoticesAudienceFields.tsx'), 'utf8');
+    const enRaw = readFileSync(resolve(LEAF_DIR, 'locales/superadmin_communication_notices_en.json'), 'utf8');
+
+    expect(apiSrc).toContain('Asia/Kolkata');
+    expect(apiSrc).not.toContain('const todayUtc =');
+    expect(modalsSrc).toContain('notice-priority');
+    expect(modalsSrc).toContain('notice-category');
+    expect(confirmModalsSrc).toContain('NOTICES_BROADCAST_IN_APP_INFO');
+    expect(confirmModalsSrc).toContain('NOTICES_BROADCAST_MANUAL_ONLY_WARN');
+    expect(audienceSrc).toContain('NOTICES_WHATSAPP_ONLY_WARNING');
+    expect(colsSrc).toContain("field: 'postedByName'");
+    expect(colsSrc).not.toContain("field: 'postedBy'");
+    expect(enRaw).not.toMatch(/triggers third-party paid gateway/i);
+
+    for (const src of [modalsSrc, confirmModalsSrc, pageClientSrc, colsSrc, audienceSrc]) {
+      expect(src.split(/\r?\n/).length).toBeLessThanOrEqual(300);
+    }
+  });
 });
