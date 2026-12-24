@@ -9,6 +9,7 @@ export const SuperadminBillingOutstandingRevenueReportsLateFeeSchema = z
   .object({
     invoiceId: z.string().trim().min(1),
     feeAmountInr: z.coerce.number().min(1).max(100000).default(500),
+    expectedRevision: z.coerce.number().int().min(0).optional(),
   })
   .strict();
 
@@ -24,4 +25,10 @@ export class SuperadminBillingOutstandingRevenueReportsLateFeeRequestDto {
   @Min(1)
   @Max(100000)
   feeAmountInr?: number;
+
+  @ApiPropertyOptional({ description: 'Optional optimistic lock revision.' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  expectedRevision?: number;
 }

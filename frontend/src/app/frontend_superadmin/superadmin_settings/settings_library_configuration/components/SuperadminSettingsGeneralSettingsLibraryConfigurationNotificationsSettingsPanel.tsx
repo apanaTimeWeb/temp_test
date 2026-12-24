@@ -62,6 +62,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNot
             <Label htmlFor="notification-channel">Default Delivery Channel</Label>
             <select
               id="notification-channel"
+              name="notificationChannel"
               value={notificationChannel}
               onChange={(e) => onChannelChange(e.target.value as 'EMAIL' | 'SMS' | 'WHATSAPP')}
               className="w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-border-focus"
@@ -75,6 +76,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationNot
             <Label htmlFor="notification-sender-id">Default Sender ID / Label</Label>
             <Input
               id="notification-sender-id"
+              name="notificationSenderId"
               value={notificationSenderId}
               onChange={(e) => onSenderIdChange(e.target.value)}
               placeholder="e.g. LibraryOS Alerts"

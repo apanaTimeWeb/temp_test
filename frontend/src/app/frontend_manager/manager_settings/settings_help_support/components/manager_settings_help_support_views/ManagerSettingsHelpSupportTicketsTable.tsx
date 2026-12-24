@@ -1,20 +1,16 @@
 'use client';
 
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Clock, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Clock, Eye, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ManagerSettingsHelpSupportEmptyState } from '@/app/frontend_manager/manager_settings/settings_help_support/components/ManagerSettingsHelpSupportEmptyState';
 import { ManagerSettingsHelpSupportTablePagination } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTablePagination';
+import { ManagerSettingsHelpSupportTicketDetailModal } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTicketDetailModal';
 import { ManagerSettingsHelpSupportTicketsToolbar } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTicketsToolbar';
+import type { ManagerSettingsHelpSupportTicket } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import { formatManagerHelpSupportCalendarDate } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportDateFormatting';
 
-export interface ManagerSettingsHelpSupportTicketItem {
-  id: string;
-  subject: string;
-  category: string;
-  priority: string;
-  status: string;
-  date: string;
-}
+export type ManagerSettingsHelpSupportTicketItem = ManagerSettingsHelpSupportTicket;
 
 export type TicketSortField = 'id' | 'subject' | 'category' | 'priority' | 'status' | 'date';
 
@@ -76,6 +72,7 @@ export function ManagerSettingsHelpSupportTicketsTable({
   setPage,
 }: ManagerSettingsHelpSupportTicketsTableProps) {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
+  const [selectedTicket, setSelectedTicket] = useState<ManagerSettingsHelpSupportTicketItem | null>(null);
 
   const renderSortableHeader = (field: TicketSortField, label: string) => {
     const isActive = sortField === field;
@@ -168,12 +165,13 @@ export function ManagerSettingsHelpSupportTicketsTable({
               {renderSortableHeader('priority', tManagerUi('priority'))}
               {renderSortableHeader('status', tManagerUi('status'))}
               {renderSortableHeader('date', tManagerUi('date'))}
+              <th scope="col" className="p-4 font-semibold text-xs uppercase tracking-wider text-text-secondary text-right">{tManagerUi('details')}</th>
             </tr>
           </thead>
           <tbody>
             {filteredTickets.length === 0 ? (
               <tr>
-                <td colSpan={6}>
+                <td colSpan={7}>
                   <ManagerSettingsHelpSupportEmptyState
                     className="p-10 text-center text-text-secondary"
                     testId="manager-help-support-tickets-empty"
@@ -205,7 +203,8 @@ export function ManagerSettingsHelpSupportTicketsTable({
               paginatedTickets.map((t) => (
                 <tr
                   key={t.id}
-                  className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12 motion-safe:transition-colors"
+                  onClick={() => setSelectedTicket(t)}
+                  className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12 motion-safe:transition-colors cursor-pointer"
                 >
                   <td className="p-4 text-sm font-mono font-medium text-text-primary">{t.id}</td>
                   <td className="p-4 text-sm font-medium text-text-primary">{t.subject}</td>
@@ -239,6 +238,16 @@ export function ManagerSettingsHelpSupportTicketsTable({
                   <td className="p-4 text-sm text-text-secondary font-mono">
                     {formatManagerHelpSupportCalendarDate(t.date, locale)}
                   </td>
+                  <td className="p-4 text-right">
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setSelectedTicket(t); }}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
+                    >
+                      <Eye size={14} aria-hidden="true" />
+                      <span>{t.repliesCount ? `${tManagerUi('view')} (${t.repliesCount})` : tManagerUi('view')}</span>
+                    </button>
+                  </td>
                 </tr>
               ))
             )}
@@ -251,6 +260,10 @@ export function ManagerSettingsHelpSupportTicketsTable({
           pageSize={pageSize} setPageSize={setPageSize} setPage={setPage}
         />
       </div>
+      <ManagerSettingsHelpSupportTicketDetailModal
+        ticket={selectedTicket}
+        onClose={() => setSelectedTicket(null)}
+      />
     </div>
   );
 }

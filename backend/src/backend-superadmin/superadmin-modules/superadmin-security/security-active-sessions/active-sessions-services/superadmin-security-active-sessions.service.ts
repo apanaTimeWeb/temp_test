@@ -44,6 +44,7 @@ export interface ActiveSessionsRepositoryPort {
 
 export interface ActiveSessionsActorContext {
   readonly actorId: string;
+  readonly sessionId?: string;
   readonly roleId: string;
   readonly permissions: readonly string[];
   readonly requestId?: string;
@@ -66,6 +67,7 @@ export class SuperadminSecurityActiveSessionsService {
       roleId: actor.roleId,
       requestId: actor.requestId ?? '',
       ipAddress: actor.ipAddress ?? '',
+      ...(actor.sessionId ? { currentSessionId: actor.sessionId } : {}),
     };
   }
 

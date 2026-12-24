@@ -15388,7 +15388,6 @@
     },
     "manager_help_support": {
       "ui": {
-        "STANDARD": "Standard",
         "loading_this_section": "Loading this section…",
         "knowledge_base": "Knowledge Base",
         "read_detailed_guides_and_articles_on_how_to_use_all_mana_87e84f": "Read detailed guides and articles on how to use all manager features.",
@@ -15469,13 +15468,26 @@
         "system_database_clusters": "Database Clusters",
         "system_cdn_assets": "CDN & Assets",
         "ticket_history_is_sample_data_not_live_user_tickets": "The ticket rows below are illustrative sample records, not your live support-ticket history.",
-        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?"
+        "confirm_leave_with_unsaved_changes": "You have unsaved changes. Leave this page and discard them?",
+        "details": "Details",
+        "view": "View",
+        "close": "Close",
+        "close_ticket_details": "Close ticket details",
+        "resolution_notes": "Resolution Notes",
+        "replies_thread_title": "Support Replies & Updates",
+        "no_replies_yet": "No replies from the support team yet."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to access support records in this branch.",
+        "NOT_FOUND": "The requested support ticket was not found.",
+        "CONFLICT": "This support request conflicted with existing data.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Support service is temporarily unavailable. Please try again."
       }
     },
     "manager_settings_security": {

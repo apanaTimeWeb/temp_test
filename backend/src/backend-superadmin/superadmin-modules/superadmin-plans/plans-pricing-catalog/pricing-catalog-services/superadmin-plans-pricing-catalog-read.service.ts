@@ -7,6 +7,7 @@ import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
 
 import {page,uuid,own,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 import {SuperadminPlansPricingCatalogReadRepository,type CatalogQuery,type CatalogResult} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.js';
+import type {PlanListFilters,PricingCatalogSummary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-summary.helpers.js';
 
 import type {NumberedPage} from '@/core/types/pagination.types.js';
 
@@ -25,6 +26,7 @@ export class SuperadminPlansPricingCatalogReadService {
   if(await authorize()!==actor)throw new InternalServerErrorException('PLANS.READ.FORBIDDEN');return result;
  }
  async list(input:unknown={}):Promise<CatalogResult>{const f=page(input);return this.read('READ_CATALOG',undefined,q=>this.repository.list(q,f));}
- async listPage(input:unknown={}):Promise<NumberedPage<PlanSnapshot>>{const f=parseNumberedPage(input);return this.read('READ_CATALOG',undefined,q=>this.repository.listPage(q,{page:f.page,limit:f.limit}));}
+ async listPage(input:unknown={},filters?:PlanListFilters):Promise<NumberedPage<PlanSnapshot>>{const f=parseNumberedPage(input);return this.read('READ_CATALOG',undefined,q=>this.repository.listPage(q,{page:f.page,limit:f.limit},filters));}
+ async summary():Promise<PricingCatalogSummary>{return this.read('READ_CATALOG',undefined,q=>this.repository.getSummary(q));}
  async detail(id:unknown):Promise<PlanSnapshot|null>{if(!uuid(id))throw new InternalServerErrorException('PLANS.ID.INVALID');return this.read('READ_PLAN',id,q=>this.repository.find(q,id));}
 }

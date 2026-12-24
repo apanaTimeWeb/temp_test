@@ -17,6 +17,8 @@ export function formatFrequencyLabel(freq: string): string {
 
 export function formatStorageTargetLabel(target: string): string {
   switch (target) {
+    case 'LOCAL_DISK':
+      return 'Local Disk (pg_dump)';
     case 'DUAL_REGION':
       return 'Dual-Region (AWS + R2)';
     case 'PRIMARY_ONLY':

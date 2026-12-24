@@ -95,7 +95,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-success-bg text-success-text border border-success-border shadow-xs'
+                  ? 'bg-success-bg text-success-text border border-success shadow-xs'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
               data-testid={`system-health-tab-${tab.id}`}
@@ -116,6 +116,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
       {(isVisible('server') || isVisible('database')) && (
         <SuperadminSystemHealthOverviewServicesTable
           remoteServices={remoteServices}
+          cpuCount={typeof remoteTelemetry?.cpuCount === 'number' ? remoteTelemetry.cpuCount : null}
           onRefresh={onRefresh}
           onExecuteAction={onExecuteAction}
         />
@@ -148,6 +149,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
       {/* 6. Releases, Deployment History & Feature Controls */}
       {(isVisible('releases') || isVisible('server')) && (
         <SuperadminSystemHealthOverviewReleasesControlsCard
+          remoteTelemetry={remoteTelemetry}
           remoteRuntimeControls={
             remoteHealth?.runtimeControls && typeof remoteHealth.runtimeControls === 'object'
               ? (remoteHealth.runtimeControls as Partial<SystemRuntimeControls>)

@@ -2,7 +2,7 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (users-roles-permissions, users-security-accounts) from users-directory.**
+1. **Never import services, repositories, DTOs or the @Module of any sibling sub-module from users-directory.**
    Consequence: The Backend Sub-Module ZIP Guarantee breaks: users-directory can no longer be compiled/repaired in isolation and a change in a sibling silently alters users-directory behaviour.
    Rule: 0A.2 items 4 & 7, Gate 3
 

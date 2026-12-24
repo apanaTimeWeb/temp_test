@@ -60,15 +60,11 @@ export class SuperadminSecurityThreatsQueryController {
   @Get()
   async list(
     @Req() req: ReqShape,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('severity') severity?: string,
-    @Query('status') status?: string,
-    @Query('search') search?: string,
-    @Query('format') format?: string,
+    @Query() query: Record<string, unknown>,
   ): Promise<
     SecurityThreatsListResult | { format: 'rag'; markdown: string; data: SecurityThreatsListResult }
   > {
+    const { format, ...rest } = query ?? {};
     if (format !== undefined && format !== 'json' && format !== 'rag') {
       throw new SuperadminSecurityThreatsValidationException(
         'SECURITY.THREATS.INVALID_FORMAT',
@@ -76,7 +72,7 @@ export class SuperadminSecurityThreatsQueryController {
         'errors.invalid_format',
       );
     }
-    const res = await this.service.list(this.extractActor(req), { page, limit, severity, status, search });
+    const res = await this.service.list(this.extractActor(req), rest);
     if (format === 'rag') {
       return mapSecurityThreatsToRagMarkdown(res);
     }

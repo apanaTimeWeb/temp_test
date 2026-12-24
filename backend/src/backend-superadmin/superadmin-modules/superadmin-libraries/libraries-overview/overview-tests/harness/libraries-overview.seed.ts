@@ -18,8 +18,6 @@ export const LIBRARIES_OVERVIEW_DETERMINISTIC_SEEDS: readonly LibraryOverviewDom
     plan: 'Professional',
     branches: 2,
     students: 450,
-    adminPanelEnabled: true,
-    managerModules: { attendance: true, seats_matrix: true, fee_collection: true },
     revision: 0,
   },
 ]);

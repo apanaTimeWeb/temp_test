@@ -15,9 +15,9 @@ import type {
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
+import { normalizeFilterCycle } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.sql.js';
+
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export const SUBSCRIPTION_SELECT_COLUMNS =
-  'id, library_id, plan_id, library_name, plan_name, status, display_status, billing_cycle, display_cycle, mrr, recurring_amount_minor, currency, starts_at, expires_at, renewal_date, grace_period_days, auto_renewal, discount_percent, branches_count, revision, updated_at';
 export const HISTORY_SELECT_COLUMNS =
   'id, subscription_id, occurred_at, actor_id, operation, previous_status, next_status, reason, revision';
 
@@ -27,6 +27,9 @@ export interface SubscriptionOverviewRow {
   readonly plan_id: string;
   readonly library_name: string;
   readonly plan_name: string;
+  readonly email?: string | null;
+  readonly phone?: string | null;
+  readonly billing_contact?: string | null;
   readonly status: SuperadminSubscriptionViewRecord['status'];
   readonly display_status: SuperadminSubscriptionViewRecord['displayStatus'];
   readonly billing_cycle: SuperadminSubscriptionViewRecord['billingCycle'];
@@ -68,6 +71,9 @@ export function mapSubscriptionRow(row: SubscriptionOverviewRow): SuperadminSubs
     planId: row.plan_id,
     libraryName: row.library_name,
     planName: row.plan_name,
+    email: typeof row.email === 'string' && row.email.trim() ? row.email.trim() : null,
+    phone: typeof row.phone === 'string' && row.phone.trim() ? row.phone.trim() : null,
+    billingContact: typeof row.billing_contact === 'string' && row.billing_contact.trim() ? row.billing_contact.trim() : null,
     status: row.status,
     displayStatus: row.display_status,
     billingCycle: row.billing_cycle,
@@ -111,28 +117,46 @@ export function buildOverviewFilterClause(filters: {
   cycle?: string;
   plan?: string;
 }): { whereSql: string; params: unknown[] } {
-  const cond: string[] = ['deleted_at IS NULL'];
+  const cond: string[] = ['s.deleted_at IS NULL'];
   const params: unknown[] = [];
   const search = filters.search?.trim() ?? '';
   const status = filters.status?.trim().toLowerCase() ?? '';
-  const cycle = filters.cycle?.trim().toLowerCase() ?? '';
+  const cycle = filters.cycle?.trim() ?? '';
   const plan = filters.plan?.trim().toLowerCase() ?? '';
 
   if (search) {
     params.push(`%${escapeLikePattern(search)}%`);
-    cond.push(`CONCAT_WS(' ', id, library_name, plan_name) ILIKE $${params.length} ESCAPE '\\'`);
+    cond.push(`CONCAT_WS(' ', s.id::text, COALESCE(l.name, ''), COALESCE(p.name, ''), COALESCE(l.contact_email, ''), COALESCE(l.contact_phone, ''), COALESCE(l.owner_name, '')) ILIKE $${params.length} ESCAPE '\\'`);
   }
   if (status && status !== 'all') {
-    params.push(status);
-    cond.push(`(LOWER(status) = $${params.length} OR LOWER(display_status) = $${params.length})`);
+    const normalizedStatus = status.replace(/_/g, ' ');
+    if (normalizedStatus === 'grace due' || normalizedStatus === 'grace group') {
+      cond.push(`REPLACE(LOWER(s.status), '_', ' ') IN ('grace period', 'past due', 'trial')`);
+    } else if (normalizedStatus === 'restricted' || normalizedStatus === 'restricted group') {
+      cond.push(`REPLACE(LOWER(s.status), '_', ' ') IN ('suspended', 'cancelled', 'expired')`);
+    } else if (normalizedStatus.includes(',')) {
+      const tokens = Array.from(
+        new Set(normalizedStatus.split(',').map((t) => t.trim()).filter((t) => t.length > 0 && t !== 'all')),
+      );
+      if (tokens.length > 0) {
+        const placeholders = tokens.map((tok) => {
+          params.push(tok);
+          return `$${params.length}`;
+        });
+        cond.push(`REPLACE(LOWER(s.status), '_', ' ') IN (${placeholders.join(', ')})`);
+      }
+    } else {
+      params.push(normalizedStatus);
+      cond.push(`REPLACE(LOWER(s.status), '_', ' ') = $${params.length}`);
+    }
   }
-  if (cycle && cycle !== 'all') {
-    params.push(cycle);
-    cond.push(`(LOWER(billing_cycle) = $${params.length} OR LOWER(display_cycle) = $${params.length})`);
+  if (cycle && cycle.toLowerCase() !== 'all') {
+    params.push(normalizeFilterCycle(cycle));
+    cond.push(`UPPER(s.billing_cycle) = $${params.length}`);
   }
   if (plan && plan !== 'all') {
     params.push(plan);
-    cond.push(`(LOWER(plan_name) = $${params.length} OR LOWER(plan_id) = $${params.length})`);
+    cond.push(`(LOWER(COALESCE(p.name, '')) = $${params.length} OR LOWER(s.plan_id::text) = $${params.length})`);
   }
   return { whereSql: cond.join(' AND '), params };
 }
@@ -143,16 +167,6 @@ export function normalizeAuditMeta(meta: { roleId?: string; requestId?: string; 
   const ip = meta.ipAddress?.trim() || '';
   const ipAddress = ip.length > 0 && isIP(ip) !== 0 && !ip.includes('%') ? ip : null;
   return { requestId, actorRole, ipAddress };
-}
-
-export function buildRecordParams(r: SuperadminSubscriptionViewRecord): unknown[] {
-  return [
-    r.id, r.libraryId ?? '', r.planId ?? '', r.libraryName ?? '', r.planName ?? '',
-    r.status ?? 'TRIAL', r.displayStatus ?? 'Trial', r.billingCycle ?? 'MONTHLY', r.displayCycle ?? 'Monthly',
-    Number(r.mrr ?? 0), r.recurringAmountMinor ?? null, r.currency ?? null,
-    r.startsAt ?? null, r.expiresAt ?? null, r.renewalDate ?? null, r.gracePeriodDays ?? null,
-    Boolean(r.autoRenewal), r.discountPercent ?? null, Number(r.branchesCount ?? 1), Number(r.revision ?? 0),
-  ];
 }
 
 export function mapOverviewPgError(err: unknown, fallbackCode: string): never {

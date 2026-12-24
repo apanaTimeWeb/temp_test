@@ -3,6 +3,8 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 
+import type { PaginationMeta } from '@/core/types/pagination.types.js';
+
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminBillingInvoicesKpiSummary,
@@ -19,6 +21,8 @@ export class SuperadminBillingInvoicesInvoiceListResponseDto {
   declare limit: number;
   @ApiProperty()
   declare summary: SuperadminBillingInvoicesKpiSummary;
+  @ApiProperty({ required: false })
+  meta?: PaginationMeta;
   @ApiProperty()
   declare generatedAt: string;
 }

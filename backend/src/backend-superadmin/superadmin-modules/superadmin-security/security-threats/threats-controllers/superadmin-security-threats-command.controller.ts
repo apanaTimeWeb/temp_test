@@ -36,7 +36,7 @@ type ReqShape = { user?: Record<string, unknown>; headers?: Record<string, strin
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
-@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
+@UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - security-threats')
 @Controller(['superadmin/security/threats', 'api/v1/superadmin/security/threats'])

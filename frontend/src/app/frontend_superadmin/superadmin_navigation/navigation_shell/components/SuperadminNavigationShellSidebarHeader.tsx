@@ -74,7 +74,7 @@ export default function SuperadminNavigationShellSidebarHeader({
               type="button"
               onClick={() => onSidebarQueryChange('')}
               aria-label="Clear sidebar search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex min-h-8 min-w-8 items-center justify-center rounded p-0.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
             >
               <X size={12} aria-hidden="true" />
             </button>

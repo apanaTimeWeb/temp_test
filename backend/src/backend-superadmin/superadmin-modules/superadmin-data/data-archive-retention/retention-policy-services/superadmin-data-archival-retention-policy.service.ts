@@ -194,12 +194,23 @@ export class SuperadminDataArchivalRetentionPolicyService {
     }
     await this.assertWriteRepository().saveRecordActionAsync({
       recordId: cleanId,
-      status: 'QUEUED_UNARCHIVE',
+      status: 'UNARCHIVED',
       legalHold: false,
       updatedAt: new Date().toISOString(),
       actorId: actor.actorId,
     });
-    return { success: true, recordId: cleanId, status: 'QUEUED_UNARCHIVE', actorId: actor.actorId };
+    return { success: true, recordId: cleanId, status: 'UNARCHIVED', actorId: actor.actorId };
+  }
+
+  /** Evaluates active retention rules and archives metadata snapshots into superadmin_archive_records (non-destructive). */
+  async runArchivalSweep(actor: SuperadminDataArchivalActor): Promise<{
+    scannedRules: number;
+    archivedRecords: number;
+    skippedLegalHold: number;
+    executedAt: string;
+  }> {
+    assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
+    return this.assertWriteRepository().runArchivalSweepAsync(actor.actorId);
   }
 
   /** Sets or toggles legal hold on an archived record and persists its state. */

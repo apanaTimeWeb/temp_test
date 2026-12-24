@@ -12,4 +12,5 @@ export const SUPERADMIN_DATA_OVERVIEW_API = {
   getStorageBreakdown: '/api/v1/superadmin/data/overview/storage-breakdown' as const,
   triggerQuickBackup: '/api/v1/superadmin/data/overview/quick-backup' as const,
   triggerRestoreDrill: '/api/v1/superadmin/data/overview/restore-drill' as const,
+  downloadBackup: (id: string) => `/api/v1/superadmin/data/overview/backup/${encodeURIComponent(id)}/download`,
 } as const;

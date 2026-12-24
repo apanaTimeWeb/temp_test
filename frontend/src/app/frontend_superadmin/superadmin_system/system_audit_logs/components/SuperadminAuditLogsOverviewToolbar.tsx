@@ -45,11 +45,13 @@ export default function SuperadminAuditLogsOverviewToolbar({
         <div className="relative min-w-0">
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
           <input
+            id="superadmin-audit-logs-search"
+            name="search"
             maxLength={100}
             aria-label={t('COPY.SEARCH_AUDIT_SAMPLE_BY_TARGET_OR_USER')}
             type="search"
             placeholder={t('COPY.SEARCH_SAMPLE_BY_TARGET_OR_USER')}
-            className="sa-input pl-9 pr-8 py-2 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus w-full sm:w-64"
+            className="sa-input min-h-11 pl-9 pr-10 py-2 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus w-full sm:w-64"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             data-testid="superadmin-audit-logs-audit-logs-overview-search-audit-sample-by-target-or-user-2"
@@ -58,7 +60,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
               title="Clear search"
               aria-label="Clear search"
             >
@@ -70,7 +72,8 @@ export default function SuperadminAuditLogsOverviewToolbar({
         <label className="sr-only" htmlFor="superadmin-audit-logs-action-filter">{t('COPY.FILTER_SAMPLE_LOGS_BY_ACTION')}</label>
         <select
           id="superadmin-audit-logs-action-filter"
-          className="sa-select px-3 py-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
+          name="action"
+          className="sa-select min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
           value={actionFilter}
           onChange={(e) => onActionFilterChange(e.target.value)}
           data-testid="superadmin-audit-logs-audit-logs-overview-superadmin-audit-logs-action-filter-3"
@@ -86,7 +89,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
+            className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
             title="Clear all filters"
           >
             <RotateCcw size={12} className="text-danger-text" aria-hidden="true" />
@@ -94,7 +97,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
           </button>
         )}
 
-        <span className="text-xs text-primary-text bg-primary-subtle px-2.5 py-1 rounded-full border border-primary-border" aria-live="polite">
+        <span className="text-xs text-primary-text bg-primary-subtle px-2.5 py-1 rounded-full border border-primary" aria-live="polite">
           {filteredCount} {t('COPY.SAMPLE_ENTRIES')}
         </span>
       </div>
@@ -104,7 +107,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
           type="button"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
           title="Refresh audit event stream"
         >
           <RotateCw size={13} className={`text-info-text ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
@@ -113,7 +116,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
 
         <button
           type="button"
-          className="sa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed motion-safe:active:scale-[0.98]"
+          className="sa-btn-primary min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed motion-safe:active:scale-[0.98]"
           onClick={onExportCsv}
           disabled={filteredCount === 0}
           data-testid="superadmin-audit-logs-audit-logs-overview-export-sample-csv-5"
@@ -126,7 +129,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
           title="Print Audit Report"
         >
           <Printer size={13} className="text-text-secondary" aria-hidden="true" />
@@ -136,7 +139,9 @@ export default function SuperadminAuditLogsOverviewToolbar({
         <label className="flex items-center gap-2 text-xs text-text-secondary ml-1">
           {t('COPY.PAGE_SIZE')}
           <select
-            className="sa-select px-2.5 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus"
+            id="superadmin-audit-logs-toolbar-page-size"
+            name="pageSize"
+            className="sa-select min-h-11 px-2.5 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus"
             aria-label={t('COPY.PAGE_SIZE')}
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.currentTarget.value))}

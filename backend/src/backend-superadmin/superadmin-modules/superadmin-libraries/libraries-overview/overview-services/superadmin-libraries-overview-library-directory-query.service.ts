@@ -34,6 +34,27 @@ export class LibraryDirectoryQueryService {
     return { success: true, message: 'Library plan options retrieved', requestId, data };
   }
 
+  /** Validate an optional SaaS promo code against the selected onboarding plan and billing cycle. */
+  async validatePromotion(
+    authorization: unknown,
+    peerIp: unknown,
+    requestId: string,
+    code?: string,
+    planId?: string,
+    billingCycle?: string,
+  ) {
+    const operations = await this.operations(authorization, peerIp, requestId);
+    const cleanCycle = billingCycle?.trim().toUpperCase() || 'MONTHLY';
+    if (cleanCycle !== 'MONTHLY' && cleanCycle !== 'HALF_YEARLY' && cleanCycle !== 'YEARLY') {
+      throw new BadRequestException('VALIDATION.DTO.FAILED');
+    }
+    if (!code?.trim() || !planId || !uuid(planId)) {
+      throw new BadRequestException('VALIDATION.DTO.FAILED');
+    }
+    const data = await operations.validatePromotion(code, planId.toLowerCase(), cleanCycle);
+    return { success: true, message: 'Promotion validated for onboarding plan', requestId, data };
+  }
+
   /** Read plan metadata through the separately authorized subscription projection. */
   async plans(authorization: unknown, peerIp: unknown, requestId: string, query: unknown) {
     const operations = await this.operations(authorization, peerIp, requestId);
@@ -48,18 +69,40 @@ export class LibraryDirectoryQueryService {
       location: row.location,
       joinedAt: row.joinedAt,
       nextRenewal: row.nextRenewal,
+      owner: row.owner,
+      email: row.email,
+      phone: row.phone,
+      gstNumber: row.gstNumber,
+      branches: row.branches,
+      students: row.students,
+      revenue: row.revenue,
     }));
     return { success: true, message: 'Library plans retrieved', requestId, data, meta: buildPaginationMeta(result.total, page, limit) };
   }
 
-  /** Return only the owner fields consumed by the library panel after an audited read. */
+  /** Return audited organization contact & registration fields consumed by the library panel. */
   async organization(authorization: unknown, peerIp: unknown, requestId: string, id: string) {
     const operations = await this.operations(authorization, peerIp, requestId);
     if (!uuid(id)) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const row = await operations.readOrganization(id);
     if (!row) throw new NotFoundException('LIBRARY.RESOURCE.NOT_FOUND');
-    const { ownerName, contactEmail, contactPhone, taxRegistrationNumber } = row.organization;
-    const data = { id: row.id, revision: row.revision, owner: ownerName, email: contactEmail, phone: contactPhone, gstNumber: row.organization.countryCode === 'IN' ? taxRegistrationNumber : null };
+    const org = row.organization;
+    const data = {
+      id: row.id,
+      revision: row.revision,
+      owner: org.ownerName,
+      email: org.contactEmail,
+      phone: org.contactPhone,
+      gstNumber: org.taxRegistrationNumber ?? null,
+      legalBusinessName: org.legalBusinessName,
+      address: org.address,
+      state: org.state,
+      postalCode: org.postalCode,
+      countryCode: org.countryCode,
+      timezone: org.timezone,
+      taxRegistrationNumber: org.taxRegistrationNumber,
+      websiteUrl: org.websiteUrl,
+    };
     return { success: true, message: 'Library organization retrieved', requestId, data };
   }
 

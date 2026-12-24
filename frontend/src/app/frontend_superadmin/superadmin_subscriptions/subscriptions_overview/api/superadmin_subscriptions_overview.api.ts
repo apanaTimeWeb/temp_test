@@ -5,6 +5,8 @@ import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/config/superadmin_subscriptions_overview.url_config';
 import {
   SubscriptionOverviewPromotionQuoteSchema,
+  type BulkWhatsappDispatchRequestDto,
+  type BulkWhatsappDispatchResponseDto,
   type SubscriptionOverviewPromotionQuoteDto,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 
@@ -50,8 +52,9 @@ export async function fetchSubscriptionLibrariesCatalog(): Promise<ApiResponse<u
 export async function validateSubscriptionPromotion(
   code: string,
   amount?: number,
+  planId?: string,
 ): Promise<ApiResponse<SubscriptionOverviewPromotionQuoteDto>> {
-  const res = await apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.validatePromotion(code, amount), {
+  const res = await apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.validatePromotion(code, amount, planId), {
     method: 'GET',
   });
   if (!res.success) return res;
@@ -116,4 +119,19 @@ export async function applySubscriptionAction(
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
+}
+
+export async function dispatchSubscriptionWhatsappBatch(
+  payload: BulkWhatsappDispatchRequestDto,
+  idempotencyKey: string,
+): Promise<ApiResponse<BulkWhatsappDispatchResponseDto>> {
+  return apiFetch<BulkWhatsappDispatchResponseDto>(
+    SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.whatsappDispatch,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    },
+  );
 }

@@ -48,7 +48,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-card">
+          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-sm">
             <div className="min-w-0">
               <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Uppercase Letters</h4>
               <p className="text-xs text-text-secondary mt-0.5">At least one uppercase character (A-Z)</p>
@@ -65,7 +65,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             </label>
           </div>
 
-          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-card">
+          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-sm">
             <div className="min-w-0">
               <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Lowercase Letters</h4>
               <p className="text-xs text-text-secondary mt-0.5">At least one lowercase character (a-z)</p>
@@ -82,7 +82,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             </label>
           </div>
 
-          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-card">
+          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-sm">
             <div className="min-w-0">
               <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Numeric Digits</h4>
               <p className="text-xs text-text-secondary mt-0.5">At least one numerical digit (0-9)</p>
@@ -99,7 +99,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             </label>
           </div>
 
-          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-card">
+          <div className="flex items-center justify-between gap-2 p-3.5 border border-border bg-surface rounded-2xl shadow-sm">
             <div className="min-w-0">
               <h4 className="text-xs sm:text-sm font-bold text-text-primary">Require Special Symbols</h4>
               <p className="text-xs text-text-secondary mt-0.5">At least one punctuation or symbol (!@#$%)</p>
@@ -125,7 +125,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
           <span>Length Constraints &amp; Rotation Lifecycles</span>
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 border border-border bg-surface rounded-2xl shadow-card">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 border border-border bg-surface rounded-2xl shadow-sm">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="security-min-password-length" className="text-xs font-semibold text-text-primary">
               Minimum Length (Characters)
@@ -136,7 +136,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               step={1}
               min={8}
               max={128}
-              className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              className="rounded-xl border border-border bg-input min-h-11 px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...passwordRegister('length', { valueAsNumber: true })}
               data-testid="superadmin-password-min-length-input"
             />
@@ -156,7 +156,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               step={1}
               min={1}
               max={365}
-              className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              className="rounded-xl border border-border bg-input min-h-11 px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...passwordRegister('expiry', { valueAsNumber: true })}
               data-testid="superadmin-password-expiry-days-input"
             />
@@ -178,7 +178,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               min={1}
               max={24}
               {...passwordRegister('preventHistoryCount', { valueAsNumber: true })}
-              className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              className="rounded-xl border border-border bg-input min-h-11 px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             />
             {passwordErrors.preventHistoryCount?.message && (
               <p className="text-xs text-danger-text font-medium">
@@ -191,7 +191,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
       </div>
 
       {/* 4. Modern Cryptographic Storage & Hashing Engine */}
-      <div className="p-4 sm:p-5 border border-border bg-surface rounded-2xl shadow-card space-y-3.5">
+      <div className="p-4 sm:p-5 border border-border bg-surface rounded-2xl shadow-sm space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 rounded-xl bg-info-bg border border-border text-info-text shrink-0">
@@ -210,10 +210,11 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              aria-pressed={hashingAlgorithm === 'Argon2id'}
               onClick={() =>
                 setPolicyValue('hashingAlgorithm', 'Argon2id', { shouldDirty: true, shouldValidate: true })
               }
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
+              className={`inline-flex min-h-11 items-center px-3 py-2 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 hashingAlgorithm === 'Argon2id'
                   ? 'border-border-focus bg-info-bg text-info-text shadow-sm'
                   : 'border-border bg-card text-text-secondary hover:text-text-primary'
@@ -223,10 +224,11 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             </button>
             <button
               type="button"
+              aria-pressed={hashingAlgorithm === 'bcrypt'}
               onClick={() =>
                 setPolicyValue('hashingAlgorithm', 'bcrypt', { shouldDirty: true, shouldValidate: true })
               }
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
+              className={`inline-flex min-h-11 items-center px-3 py-2 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 hashingAlgorithm === 'bcrypt'
                   ? 'border-border-focus bg-info-bg text-info-text shadow-sm'
                   : 'border-border bg-card text-text-secondary hover:text-text-primary'
@@ -280,7 +282,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
           type="button"
           disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
+          className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-sm motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-security-security-policy-panels-enforce-policy-10"
         >
           <ShieldCheck size={16} aria-hidden="true" />

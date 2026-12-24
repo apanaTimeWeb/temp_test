@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for usage-overview (SQL filtering & parallel pagination).
-// FLOW: UsageOverview Query Services -> SuperadminUsageOverviewSearchRepository -> helpers -> PostgreSQL
+// RESPONSIBILITY: Live read-only PostgreSQL repository for usage-overview (real tenant counts vs SaaS plan limits).
+// FLOW: UsageOverview Query Services -> SuperadminUsageOverviewSearchRepository -> live-sql.helper -> PostgreSQL
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -7,17 +7,28 @@ import type { DataSource } from 'typeorm';
 
 import { SuperadminUsageOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
 import {
-  USAGE_SELECT_COLUMNS,
-  buildUsageFilterClause,
-  mapUsagePgError,
-  mapUsageRow,
-  type UsageOverviewRow,
-} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.helpers.js';
+  LIVE_USAGE_SELECT_SQL,
+  mapLiveUsageRow,
+  type LiveUsageSqlRow,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-live-sql.helper.js';
+import { mapUsagePgError } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.helpers.js';
 import type {
   LibraryUsageRecord,
   UsageOverviewListQueryFilters,
   UsageOverviewRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
+
+function matchesSeverity(record: LibraryUsageRecord, severity: string): boolean {
+  const metrics = [
+    record.branchUsage,
+    record.adminUsage,
+    record.staffUsage,
+    record.memberUsage,
+    ...(record.seatUsage ? [record.seatUsage] : []),
+    ...(record.lockerUsage ? [record.lockerUsage] : []),
+  ];
+  return metrics.some((m) => m.status === severity);
+}
 
 @Injectable()
 export class SuperadminUsageOverviewSearchRepository implements UsageOverviewRepositoryPort {
@@ -32,10 +43,11 @@ export class SuperadminUsageOverviewSearchRepository implements UsageOverviewRep
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT ${USAGE_SELECT_COLUMNS} FROM public.superadmin_usage_overview_records
-         WHERE deleted_at IS NULL ORDER BY updated_at DESC, id ASC`,
-      )) as UsageOverviewRow[];
-      return rows.map((r) => mapUsageRow(r));
+        `${LIVE_USAGE_SELECT_SQL}
+         WHERE l.deleted_at IS NULL
+         ORDER BY l.updated_at DESC, l.id ASC`,
+      )) as LiveUsageSqlRow[];
+      return rows.map((r) => mapLiveUsageRow(r));
     } catch (error) {
       mapUsagePgError(error);
     }
@@ -45,11 +57,12 @@ export class SuperadminUsageOverviewSearchRepository implements UsageOverviewRep
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT ${USAGE_SELECT_COLUMNS} FROM public.superadmin_usage_overview_records
-         WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `${LIVE_USAGE_SELECT_SQL}
+         WHERE l.deleted_at IS NULL AND l.id = $1::uuid
+         LIMIT 1`,
         [libraryId],
-      )) as UsageOverviewRow[];
-      return rows[0] ? mapUsageRow(rows[0]) : null;
+      )) as LiveUsageSqlRow[];
+      return rows[0] ? mapLiveUsageRow(rows[0]) : null;
     } catch (error) {
       mapUsagePgError(error);
     }
@@ -61,28 +74,29 @@ export class SuperadminUsageOverviewSearchRepository implements UsageOverviewRep
     page: number;
     limit: number;
   }> {
-    const ds = this.assertReadableSource();
-    const { whereClause, params } = buildUsageFilterClause(filters);
+    const all = await this.allAsync();
+    const search = filters.search?.trim().toLowerCase() ?? '';
+    const planTier = filters.planTier?.trim().toLowerCase() ?? '';
+    const policy = filters.overagePolicy?.trim() ?? '';
+    const severity = filters.severity?.trim() ?? '';
+
+    const filtered = all.filter((rec) => {
+      if (search && !`${rec.id} ${rec.name} ${rec.planName}`.toLowerCase().includes(search)) return false;
+      if (planTier && planTier !== 'all' && !rec.planName.toLowerCase().includes(planTier)) return false;
+      if (policy && policy !== 'ALL' && rec.overagePolicy !== policy) return false;
+      if (typeof filters.hasPendingRequest === 'boolean' && rec.hasPendingRequest !== filters.hasPendingRequest) {
+        return false;
+      }
+      if (severity && severity !== 'ALL' && !matchesSeverity(rec, severity)) return false;
+      return true;
+    });
+
     const offset = (filters.page - 1) * filters.limit;
-
-    try {
-      const [countRows, itemRows] = (await Promise.all([
-        ds.query(`SELECT COUNT(*)::int AS total FROM public.superadmin_usage_overview_records WHERE ${whereClause}`, params),
-        ds.query(
-          `SELECT ${USAGE_SELECT_COLUMNS} FROM public.superadmin_usage_overview_records
-           WHERE ${whereClause} ORDER BY updated_at DESC, id ASC LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
-          [...params, filters.limit, offset],
-        ),
-      ])) as [Array<{ total: number }>, UsageOverviewRow[]];
-
-      return {
-        items: itemRows.map((row) => mapUsageRow(row)),
-        total: Number(countRows[0]?.total ?? 0),
-        page: filters.page,
-        limit: filters.limit,
-      };
-    } catch (error) {
-      mapUsagePgError(error);
-    }
+    return {
+      items: filtered.slice(offset, offset + filters.limit),
+      total: filtered.length,
+      page: filters.page,
+      limit: filters.limit,
+    };
   }
 }

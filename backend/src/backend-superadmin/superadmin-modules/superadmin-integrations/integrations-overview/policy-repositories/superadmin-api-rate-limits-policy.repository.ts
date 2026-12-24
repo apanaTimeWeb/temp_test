@@ -6,6 +6,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -115,7 +116,7 @@ export class SuperadminApiRateLimitsPolicyRepository {
     const ds = this.assertReady();
     try {
       return await runInIntegrationsTransaction(ds, async (exec) => {
-        const rows = (await exec(
+        const rows = extractReturningRows<ApiRateLimitPolicyRow>(await exec(
           `INSERT INTO public.superadmin_api_rate_limits_records (
              plan_code, requests_per_minute, burst_limit, daily_quota,
              enforce_ip_allowlist, global_ip_allowlist, updated_at
@@ -138,7 +139,7 @@ export class SuperadminApiRateLimitsPolicyRepository {
             Boolean(record.enforceIpAllowlist),
             JSON.stringify(record.globalIpAllowlist ?? []),
           ],
-        )) as ApiRateLimitPolicyRow[];
+        ));
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,

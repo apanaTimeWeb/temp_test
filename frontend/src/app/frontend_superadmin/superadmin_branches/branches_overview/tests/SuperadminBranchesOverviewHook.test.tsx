@@ -95,7 +95,6 @@ vi.mock('@/app/frontend_superadmin/superadmin_branches/branches_overview/api/sup
   createSuperadminBranchApi: vi.fn(async () => ({ success: true, data: { id: 'branch-created-1' } })),
   updateSuperadminBranchApi: vi.fn(async () => ({ success: true, data: {} })),
   updateSuperadminBranchStatusApi: vi.fn(async () => ({ success: true, data: {} })),
-  transferSuperadminBranchManagerApi: vi.fn(async () => ({ success: true, data: {} })),
 }));
 
 describe('useSuperadminBranchesOverview Hook', () => {
@@ -280,27 +279,5 @@ describe('useSuperadminBranchesOverview Hook', () => {
 
     expect(targetUpdated?.status).toBe('suspended');
     expect(siblingUpdated?.status).toBe('active'); // Sibling is NOT suspended
-  });
-
-  it('transfers manager and records audit log', async () => {
-    const { result } = renderHook(() => useSuperadminBranchesOverview(), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
-    const targetBranch = result.current.branches[0];
-
-    await act(async () => {
-      await result.current.transferManager(
-        targetBranch.id,
-        { name: 'Dr. Anita Roy', email: 'anita.roy@library.in', phone: '+91 9123456789' },
-        'SuperAdmin quarterly re-assignment',
-      );
-    });
-
-    const updated = result.current.branches.find((b) => b.id === targetBranch.id);
-    expect(updated?.managerName).toBe('Dr. Anita Roy');
-    expect(updated?.managerEmail).toBe('anita.roy@library.in');
-
-    const auditLog = result.current.auditLogs.find((l) => l.branchId === targetBranch.id && l.action === 'TRANSFER_MANAGER');
-    expect(auditLog).toBeDefined();
-    expect(auditLog?.reason).toBe('SuperAdmin quarterly re-assignment');
   });
 });

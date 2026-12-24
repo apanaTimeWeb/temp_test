@@ -21,7 +21,7 @@ export interface SuperadminNavigationHeaderProps {
   alertsError?: string;
   onRefreshAlerts?: () => Promise<void> | void;
   onMarkAlertRead?: (id: string) => Promise<void> | void;
-  onMarkAllAlertsRead?: () => Promise<void> | void;
+  onMarkAllAlertsRead?: () => Promise<boolean | void> | boolean | void;
 }
 
 /**

@@ -79,4 +79,37 @@ describe('security_mfa audit regressions', () => {
     expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
     expect(notFound).toContain('min-h-11');
   });
+
+  it('replaces undefined border/shadow tokens, adds id/name and min-h-11, delays revokeObjectURL, and handles clipboard errors', () => {
+    const files = [
+      'components/SuperadminSecurityMfaPageClient.tsx',
+      'components/SuperadminSecurityMfaPolicyPanels.tsx',
+      'components/SuperadminSecurityMfaAccountsTable.tsx',
+      'components/SuperadminSecurityMfaRecoveryCard.tsx',
+      'components/SuperadminSecurityMfaRecoveryModal.tsx',
+      'components/SuperadminSecurityMfaPagination.tsx',
+      'components/SuperadminSecurityMfaErrorFallback.tsx',
+      'components/SuperadminSecurityMfaSectionBoundary.tsx',
+    ];
+    for (const rel of files) {
+      const content = readFileSync(resolve(ROOT, rel), 'utf8');
+      expect(content).not.toMatch(/\bborder-(?:danger|success|warning|info)-border\b/);
+      expect(content).not.toContain('shadow-card');
+      expect(content).toContain('min-h-11');
+    }
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminSecurityMfaPageClient.tsx'), 'utf8');
+    const table = readFileSync(resolve(ROOT, 'components/SuperadminSecurityMfaAccountsTable.tsx'), 'utf8');
+    const pagination = readFileSync(resolve(ROOT, 'components/SuperadminSecurityMfaPagination.tsx'), 'utf8');
+    const modal = readFileSync(resolve(ROOT, 'components/SuperadminSecurityMfaRecoveryModal.tsx'), 'utf8');
+
+    expect(pageClient).not.toContain('tabIndex={0}');
+    expect(pageClient).toContain('role="region"');
+    expect(table).toContain('id="security-mfa-enrollment-search"');
+    expect(table).toContain('id="security-mfa-enrollment-role"');
+    expect(pagination).toContain('id="security-mfa-page-size"');
+    expect(modal).toContain('}, 1000);');
+    expect(modal).toContain('navigator.clipboard?.writeText');
+    expect(modal).toContain('.catch(');
+    expect(modal).toContain('No recovery codes have been generated yet.');
+  });
 });

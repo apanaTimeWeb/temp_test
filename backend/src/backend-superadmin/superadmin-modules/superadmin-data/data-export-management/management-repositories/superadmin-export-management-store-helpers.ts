@@ -76,6 +76,18 @@ export const getPgErrorCode = (error: unknown): string | undefined => {
   const driver = (error as { driverError?: { code?: unknown } }).driverError?.code;
   return typeof driver === 'string' ? driver : undefined;
 };
+/** Unwraps TypeORM/pg RETURNING results whether returned as `rows[]` or `[rows[], rowCount]`. */
+export function unwrapReturningRows<T>(result: unknown): T[] {
+  if (!Array.isArray(result)) return [];
+  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') return result[0] as T[];
+  return result as T[];
+}
+const KNOWN_EXPORT_ERRORS = new Set(['EXPORT.MANAGEMENT.ARTIFACT_PATH_INVALID']);
+/** Prevents leaking raw SQL, column names, or filesystem paths in HTTP 500, DB reason, or audit logs. */
+export function sanitizeExportError(error: unknown): string {
+  const msg = error instanceof Error ? error.message.trim() : '';
+  return KNOWN_EXPORT_ERRORS.has(msg) ? msg : 'Export artifact generation failed.';
+}
 export function mapExportJobRow(row: ExportJobRow): ExportJobRecord {
   const id = String(row.id);
   const createdIso = row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at);

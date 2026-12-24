@@ -32,16 +32,16 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
   const targetOption = libraries.find((l) => l.id === targetTenant);
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger-border">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger">
             <ShieldAlert size={20} />
           </div>
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
               <span>Tenant &amp; Branch Isolation Monitor</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-danger-border font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-danger font-semibold">
                 Zero Cross-Tenant Leakage Invariant
               </span>
             </h2>
@@ -50,7 +50,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-success-bg text-success-text border border-success-border shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-success-bg text-success-text border border-success shrink-0 self-start sm:self-auto">
           Enforcement: 100% Active
         </span>
       </div>
@@ -77,20 +77,22 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
         </div>
 
         {librariesError && (
-          <div role="alert" className="rounded-xl border border-danger-border bg-danger-bg p-2.5 text-xs text-danger-text">
+          <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-2.5 text-xs text-danger-text">
             {librariesError}
           </div>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="block text-text-secondary mb-1 font-medium">Source Actor Session</label>
+            <label htmlFor="isolation-source-tenant" className="block text-text-secondary mb-1 font-medium">Source Actor Session</label>
             <select
+              id="isolation-source-tenant"
+              name="sourceTenant"
               aria-label="Source Actor Session"
               value={sourceTenant}
               onChange={(e) => setSourceTenant(e.target.value)}
               disabled={isLoadingLibraries || libraries.length === 0}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus disabled:opacity-60"
+              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus disabled:opacity-60"
             >
               {libraries.length === 0 ? (
                 <option value="">{isLoadingLibraries ? 'Loading libraries...' : 'No registered libraries'}</option>
@@ -105,13 +107,15 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-text-secondary mb-1 font-medium">Target Resource Attempted</label>
+            <label htmlFor="isolation-target-tenant" className="block text-text-secondary mb-1 font-medium">Target Resource Attempted</label>
             <select
+              id="isolation-target-tenant"
+              name="targetTenant"
               aria-label="Target Resource Attempted"
               value={targetTenant}
               onChange={(e) => setTargetTenant(e.target.value)}
               disabled={isLoadingLibraries || libraries.length === 0}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus disabled:opacity-60"
+              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus disabled:opacity-60"
             >
               {libraries.length === 0 ? (
                 <option value="">{isLoadingLibraries ? 'Loading libraries...' : 'No registered libraries'}</option>
@@ -126,12 +130,14 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-text-secondary mb-1 font-medium">Target API Endpoint</label>
+            <label htmlFor="isolation-probe-endpoint" className="block text-text-secondary mb-1 font-medium">Target API Endpoint</label>
             <select
+              id="isolation-probe-endpoint"
+              name="probeEndpoint"
               aria-label="Target API Endpoint"
               value={probeEndpoint}
               onChange={(e) => setProbeEndpoint(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus"
+              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus"
             >
               <option value="/api/v1/tenant/members/export">GET /api/v1/tenant/members/export</option>
               <option value="/api/v1/tenant/invoices">GET /api/v1/tenant/invoices</option>
@@ -150,7 +156,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             type="button"
             onClick={() => runProbe(probeEndpoint)}
             disabled={isProbing || !sourceTenant || !targetTenant}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer min-w-40 motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer min-w-40 motion-safe:active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isProbing && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
             <span>{isProbing ? 'Verifying Isolation...' : 'Verify Tenant Isolation'}</span>
@@ -158,7 +164,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
         </div>
 
         {probeError && (
-          <div role="alert" className="rounded-xl border border-danger-border bg-danger-bg p-3 text-xs text-danger-text">
+          <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
             {probeError}
           </div>
         )}
@@ -167,8 +173,8 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
           <div
             className={`rounded-xl border p-3 text-xs space-y-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150 ${
               probeResult.blocked
-                ? 'border-success-border bg-success-bg text-success-text'
-                : 'border-warning-border bg-warning-bg text-warning-text'
+                ? 'border-success bg-success-bg text-success-text'
+                : 'border-warning bg-warning-bg text-warning-text'
             }`}
           >
             <div className="flex items-center justify-between font-mono font-bold">

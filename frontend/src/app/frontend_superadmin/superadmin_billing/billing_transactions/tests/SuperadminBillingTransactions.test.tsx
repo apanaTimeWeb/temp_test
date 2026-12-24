@@ -79,4 +79,21 @@ describe('SuperadminBillingTransactionsLedger', () => {
     fireEvent.click(screen.getByRole('button', { name: /Refresh/i }));
     expect(vi.mocked(fetchBillingTransactionsLedger).mock.calls.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('renders status-aware 403 error message with closed error tag and hides raw server message', async () => {
+    vi.mocked(fetchBillingTransactionsLedger).mockResolvedValueOnce({
+      success: false,
+      message: 'INTERNAL_SECRET_TRACE',
+      data: null,
+      errorCode: 'BILLING.TRANSACTIONS_LEDGER.FORBIDDEN',
+      statusCode: 403,
+      requestId: 'req-test-403',
+    });
+
+    renderLedger();
+    expect(
+      await screen.findByText(/You do not have permission to view the transactions ledger\. \(HTTP 403 \/ BILLING\.TRANSACTIONS_LEDGER\.FORBIDDEN\)/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/INTERNAL_SECRET_TRACE/i)).toBeNull();
+  });
 });

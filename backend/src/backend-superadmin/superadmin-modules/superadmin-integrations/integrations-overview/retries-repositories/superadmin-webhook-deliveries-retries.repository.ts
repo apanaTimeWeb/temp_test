@@ -6,6 +6,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
   appendIntegrationsAuditAndOutbox,
   extractPgCode,
@@ -119,8 +120,8 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
   ): Promise<WebhookDeliveryEntityRecord> {
     const ds = this.assertDataSource();
     try {
-      await runInIntegrationsTransaction(ds, async (exec) => {
-        await exec(
+      return await runInIntegrationsTransaction(ds, async (exec) => {
+        const rows = extractReturningRows<WebhookDeliveryRow>(await exec(
           `INSERT INTO public.superadmin_webhook_deliveries_records (
              id, endpoint_id, event_type, status, attempt_count, last_attempt_at,
              target_url, status_code, error_message, max_attempts, payload_snippet, updated_at
@@ -138,7 +139,8 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
              max_attempts = EXCLUDED.max_attempts,
              payload_snippet = EXCLUDED.payload_snippet,
              updated_at = NOW()
-           WHERE public.superadmin_webhook_deliveries_records.deleted_at IS NULL`,
+           WHERE public.superadmin_webhook_deliveries_records.deleted_at IS NULL
+           RETURNING ${DELIVERY_SELECT_COLUMNS}`,
           [
             record.id,
             record.endpointId,
@@ -152,7 +154,13 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
             record.maxAttempts ?? null,
             record.payloadSnippet ?? null,
           ],
-        );
+        ));
+        if (!rows[0]) {
+          throw new ConflictException({
+            errorCode: 'WEBHOOK_DELIVERIES.CONFLICT_DELETED',
+            message: 'Webhook delivery record is soft-deleted and cannot be updated.',
+          });
+        }
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,
           actorRole: actor?.roleId,
@@ -167,8 +175,8 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
             attemptCount: record.attemptCount,
           },
         });
+        return mapDeliveryRow(rows[0]);
       });
-      return record;
     } catch (error) {
       this.handleError(error);
     }

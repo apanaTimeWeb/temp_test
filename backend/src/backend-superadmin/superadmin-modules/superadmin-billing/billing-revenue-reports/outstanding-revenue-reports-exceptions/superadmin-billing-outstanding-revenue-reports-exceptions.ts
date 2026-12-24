@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed exception classes with errorCode and EN/HI messageKey for billing-outstanding-revenue-reports (Rule 6, Rule 64).
 // FLOW: Services / Repositories -> SuperadminOutstandingRevenueReports*Exception -> HTTP error mapping
 
-import { BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 
 import {
   SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS,
@@ -40,6 +40,15 @@ export class SuperadminOutstandingRevenueReportsNotFoundException extends NotFou
   readonly messageKey = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS.NOT_FOUND;
 
   constructor(message: string = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.NOT_FOUND) {
+    super(message);
+  }
+}
+
+export class SuperadminOutstandingRevenueReportsConflictException extends ConflictException {
+  readonly errorCode = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.CONFLICT;
+  readonly messageKey = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_MESSAGE_KEYS.CONFLICT;
+
+  constructor(message: string = SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ERRORS.CONFLICT) {
     super(message);
   }
 }

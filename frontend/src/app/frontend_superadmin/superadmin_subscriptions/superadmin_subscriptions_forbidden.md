@@ -11,4 +11,4 @@
 
 ## Leaf boundary
 
-`subscriptions_active_subscribers`, `subscriptions_overview`
+`subscriptions_overview` *(legacy `subscriptions_active_subscribers` merged and removed)*

@@ -99,7 +99,7 @@ export default function SuperadminNavigationShellAccountMenu({
               <button
                 type="button"
                 onClick={() => onDensityChange(density === 'compact' ? 'comfortable' : 'compact')}
-                className="rounded border border-border bg-surface px-2 py-0.5 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer"
+                className="min-h-11 sm:min-h-7 rounded border border-border bg-surface px-2 py-0.5 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer"
                 data-testid="superadmin-navigation-header-density-toggle"
               >
                 {density === 'compact' ? t('COPY.DENSITY_COMPACT') : t('COPY.DENSITY_COMFORTABLE')}

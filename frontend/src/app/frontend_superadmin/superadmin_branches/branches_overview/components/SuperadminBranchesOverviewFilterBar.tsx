@@ -41,19 +41,22 @@ export default function SuperadminBranchesOverviewFilterBar({
       <div className="relative flex-1 min-w-[220px]">
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
         <input
+          id="branches-overview-search"
+          name="branchesOverviewSearch"
+          aria-label={t('SEARCH_PLACEHOLDER')}
           maxLength={100}
           type="search"
           placeholder={t('SEARCH_PLACEHOLDER')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none"
+          className="min-h-11 w-full pl-9 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none"
         />
         {search && (
           <button
             type="button"
             onClick={() => setSearch('')}
             aria-label={t('CLEAR_SEARCH')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
           >
             <X size={12} aria-hidden="true" />
           </button>
@@ -81,10 +84,12 @@ export default function SuperadminBranchesOverviewFilterBar({
       </div>
 
       <select
+        id="branches-overview-status"
+        name="branchesOverviewStatus"
         aria-label={t('FILTER_STATUS_ARIA')}
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value as 'all' | BranchOperatingStatus)}
-        className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
+        className="min-h-11 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
       >
         <option value="all">{t('ALL_STATUSES')}</option>
         <option value="active">{t('ACTIVE_ONLY')}</option>
@@ -97,7 +102,7 @@ export default function SuperadminBranchesOverviewFilterBar({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger-bg text-danger-text border border-border hover:bg-danger-bg motion-safe:transition-all cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger-bg text-danger-text border border-border hover:bg-danger-bg motion-safe:transition-all cursor-pointer"
           title={t('CLEAR_FILTERS')}
         >
           <RotateCcw size={12} aria-hidden="true" />

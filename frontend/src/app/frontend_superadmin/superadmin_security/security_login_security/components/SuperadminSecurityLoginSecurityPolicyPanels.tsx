@@ -43,7 +43,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
             Defend administrative and staff portals against credential stuffing, brute-force attacks, and session hijacking.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text shrink-0 self-start sm:self-auto">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text shrink-0 self-start sm:self-auto">
           <Zap size={13} /> Active Brute-Force Shields
         </span>
       </div>
@@ -63,7 +63,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               type="number"
               min={1}
               max={20}
-              className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...loginRegister('maxFailed', { valueAsNumber: true })}
               data-testid="superadmin-login-security-max-failed"
             />
@@ -83,7 +83,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               type="number"
               min={1}
               max={1440}
-              className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...loginRegister('lockDuration', { valueAsNumber: true })}
               data-testid="superadmin-login-security-lock-duration"
             />
@@ -155,7 +155,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 type="number"
                 min={1}
                 max={10080}
-                className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
                 {...loginRegister('sessionTimeout', { valueAsNumber: true })}
                 data-testid="superadmin-login-security-session-timeout"
               />
@@ -176,7 +176,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 type="number"
                 min={5}
                 max={60}
-                className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
                 {...loginRegister('resetTokenExpiryMins', { valueAsNumber: true })}
               />
               {loginErrors.resetTokenExpiryMins?.message && (
@@ -254,7 +254,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
           type="button"
           disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
+          className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-login-security-save-rules-button"
         >
           <ShieldCheck size={16} aria-hidden="true" />

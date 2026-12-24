@@ -23,6 +23,8 @@ export class SuperadminPlansPricingCatalogQueryController {
  @ApiOperation({ summary: 'GET plans-pricing-catalog (root)' })
  @ApiQuery({ name: 'page', required: false, description: '1-based page number.' })
  @ApiQuery({ name: 'limit', required: false, description: 'Items per page (max 100).' })
+ @ApiQuery({ name: 'search', required: false, description: 'Search plans by name or tier (max 100 chars).' })
+ @ApiQuery({ name: 'tierType', required: false, enum: ['ALL', 'Starter', 'Professional', 'Enterprise', 'Custom'] })
  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
  @ApiResponse({ status: HttpStatus.OK, description: 'Pricing catalog plans listed.' })
  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters.' })

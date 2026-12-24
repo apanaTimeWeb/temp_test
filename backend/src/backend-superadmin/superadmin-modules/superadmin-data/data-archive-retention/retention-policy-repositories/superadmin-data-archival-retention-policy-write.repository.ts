@@ -30,7 +30,12 @@ import {
   getPgErrorCode,
   mapRecordActionRow,
   mapRuleRow,
+  unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-row-mappers.js';
+import {
+  type ArchivalSweepResult,
+  executeArchivalSweepAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-sweep.helper.js';
 
 /** Authoritative transactional write repository for retention policies, rules, and archive record actions. */
 @Injectable()
@@ -38,12 +43,9 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
   private assertReady(): DataSource {
-    if (!this.dataSource?.isInitialized) {
-      throw new SuperadminDataArchivalRetentionPolicyInternalException('PostgreSQL DataSource is not initialized for data archival retention policy');
-    }
+    if (!this.dataSource?.isInitialized) throw new SuperadminDataArchivalRetentionPolicyInternalException('PostgreSQL DataSource is not initialized for data archival retention policy');
     return this.dataSource;
   }
-
   private async runWithTransaction<T>(ds: DataSource, work: (executor: QueryRunnerExecutor) => Promise<T>): Promise<T> {
     if (typeof ds.transaction === 'function') return ds.transaction(async (m) => work(m as unknown as QueryRunnerExecutor));
     return work(ds as unknown as QueryRunnerExecutor);
@@ -85,7 +87,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
     const ds = this.assertReady();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows(await executor.query(
           `INSERT INTO public.superadmin_data_archival_policies_records (id, archive_after_days, purge_after_days, legal_hold_enabled, updated_at)
            VALUES ('default', $1, $2, $3, NOW())
            ON CONFLICT (id) DO UPDATE SET archive_after_days = EXCLUDED.archive_after_days,
@@ -93,7 +95,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
            WHERE public.superadmin_data_archival_policies_records.deleted_at IS NULL
            RETURNING ${POLICY_SELECT_COLUMNS}`,
           [Number(policy.archiveAfterDays), Number(policy.purgeAfterDays), Boolean(policy.legalHoldEnabled)],
-        )) as Array<Record<string, unknown>>;
+        ));
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException('default');
         await this.writeAuditAndOutbox(executor, {
           actorId, operation: 'DATA_ARCHIVAL.POLICY.UPDATED', resourceType: 'RETENTION_POLICY',
@@ -112,7 +114,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
     const hydrated = hydrateRule(rule);
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows(await executor.query(
           `INSERT INTO public.superadmin_data_archival_policies_records (
              id, rule_id, entity_type, description, retention_period_days, post_retention_action,
              target_storage_tier, is_enabled, legal_hold_count, auto_purge_schedule,
@@ -134,7 +136,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
             hydrated.lastRunAt ?? null, hydrated.nextRunAt ?? null, Number(hydrated.archiveAfterDays),
             Number(hydrated.purgeAfterDays), Boolean(hydrated.legalHoldEnabled),
           ],
-        )) as Array<Record<string, unknown>>;
+        ));
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException(hydrated.id);
         await this.writeAuditAndOutbox(executor, {
           actorId, operation: 'DATA_ARCHIVAL.RULE.SAVED', resourceType: 'RETENTION_RULE',
@@ -153,7 +155,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
     const ds = this.assertReady();
     try {
       return await this.runWithTransaction(ds, async (executor) => {
-        const rows = (await executor.query(
+        const rows = unwrapReturningRows(await executor.query(
           `INSERT INTO public.superadmin_data_archival_policies_records (id, record_id, status, legal_hold, reason, actor_id, updated_at)
            VALUES ($1, $2, $3, $4, $5, $6, NOW())
            ON CONFLICT (id) DO UPDATE SET record_id = EXCLUDED.record_id, status = EXCLUDED.status,
@@ -161,11 +163,11 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
            WHERE public.superadmin_data_archival_policies_records.deleted_at IS NULL
            RETURNING ${RECORD_ACTION_SELECT_COLUMNS}`,
           [`record:${action.recordId}`, action.recordId, action.status ?? null, Boolean(action.legalHold), action.reason ?? null, action.actorId],
-        )) as Array<Record<string, unknown>>;
+        ));
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException(action.recordId);
         await this.writeAuditAndOutbox(executor, {
           actorId: action.actorId,
-          operation: action.status === 'QUEUED_UNARCHIVE' ? 'DATA_ARCHIVAL.RECORD.UNARCHIVED' : 'DATA_ARCHIVAL.LEGAL_HOLD.UPDATED',
+          operation: action.status === 'UNARCHIVED' ? 'DATA_ARCHIVAL.RECORD.UNARCHIVED' : 'DATA_ARCHIVAL.LEGAL_HOLD.UPDATED',
           resourceType: 'ARCHIVE_RECORD', resourceId: action.recordId,
           detail: action.reason || `Updated archive record action (${action.status ?? 'LEGAL_HOLD'})`,
           payload: action as unknown as Record<string, unknown>,
@@ -174,6 +176,24 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
       });
     } catch (error: unknown) {
       this.rethrowPersistenceError(error, 'Failed to persist archive record action in PostgreSQL');
+    }
+  }
+
+  /** Evaluates active retention rules and returns non-destructive eligible archival counts. */
+  async runArchivalSweepAsync(actorId: string): Promise<ArchivalSweepResult> {
+    const ds = this.assertReady();
+    try {
+      return await this.runWithTransaction(ds, async (executor) => {
+        const result = await executeArchivalSweepAsync(executor);
+        await this.writeAuditAndOutbox(executor, {
+          actorId, operation: 'DATA_ARCHIVAL.SWEEP.EXECUTED', resourceType: 'RETENTION_SWEEP',
+          resourceId: null, detail: `Evaluated ${result.scannedRules} retention rules (${result.archivedRecords} eligible records)`,
+          payload: result as unknown as Record<string, unknown>,
+        });
+        return result;
+      });
+    } catch (error: unknown) {
+      this.rethrowPersistenceError(error, 'Failed to execute retention archival sweep in PostgreSQL');
     }
   }
 }

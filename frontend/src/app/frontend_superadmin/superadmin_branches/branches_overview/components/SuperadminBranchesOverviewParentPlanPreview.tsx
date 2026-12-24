@@ -70,31 +70,41 @@ export default function SuperadminBranchesOverviewParentPlanPreview({ library }:
             {tierLabel} · {subStatus}
           </span>
         </div>
-        <Link
-          href="/superadmin/superadmin_subscriptions/subscriptions_overview"
-          data-testid="superadmin_branches_overview-change-plan-link"
-          className="inline-flex items-center gap-1 font-bold text-primary-text hover:underline"
-        >
-          <span>Change Plan</span>
-          <ArrowUpRight size={14} strokeWidth={2} />
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/superadmin/superadmin_features/features_overview"
+            data-testid="superadmin_branches_overview-feature-overrides-link"
+            className="inline-flex items-center gap-1 font-semibold text-text-secondary hover:text-text-primary hover:underline"
+          >
+            <span>Feature Overrides</span>
+            <ArrowUpRight size={14} strokeWidth={2} />
+          </Link>
+          <Link
+            href="/superadmin/superadmin_subscriptions/subscriptions_overview"
+            data-testid="superadmin_branches_overview-change-plan-link"
+            className="inline-flex items-center gap-1 font-bold text-primary-text hover:underline"
+          >
+            <span>Change Plan</span>
+            <ArrowUpRight size={14} strokeWidth={2} />
+          </Link>
+        </div>
       </div>
 
       <p className="text-text-secondary">
-        Plan poori Library par lagta hai — is branch mein automatically wahi Admin &amp; Manager modules apply honge.
+        Plan applies across the entire Library — branch, seat, and locker quotas plus Admin/Manager modules are inherited automatically (use Feature Overrides for per-branch module exceptions).
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="rounded-lg border border-border bg-card px-3 py-2 flex items-center justify-between">
-          <span className="text-text-secondary">Branches Used</span>
+          <span className="text-text-secondary">Branches Quota</span>
           <strong className="font-mono text-text-primary">{fmtQuota(library.currentBranchCount, branchLimitDisplay)}</strong>
         </div>
         <div className="rounded-lg border border-border bg-card px-3 py-2 flex items-center justify-between">
-          <span className="text-text-secondary">Seats Used</span>
+          <span className="text-text-secondary">Seats Quota</span>
           <strong className="font-mono text-text-primary">{fmtQuota(library.usedSeats, library.seatLimit)}</strong>
         </div>
         <div className="rounded-lg border border-border bg-card px-3 py-2 flex items-center justify-between">
-          <span className="text-text-secondary">Lockers Used</span>
+          <span className="text-text-secondary">Lockers Quota</span>
           <strong className="font-mono text-text-primary">{fmtQuota(library.usedLockers, library.lockerLimit)}</strong>
         </div>
       </div>

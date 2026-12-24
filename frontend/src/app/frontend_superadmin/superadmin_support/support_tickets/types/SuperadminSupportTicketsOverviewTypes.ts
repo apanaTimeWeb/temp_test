@@ -11,6 +11,7 @@ export type SuperadminSupportTicketCategory =
   | 'Feature request'
   | 'Bug report'
   | 'Security complaint'
+  | 'Other'
   | 'Billing'
   | 'Bug'
   | 'Account'
@@ -56,6 +57,10 @@ export interface SuperadminSupportTicketResolution {
 
 export interface SuperadminSupportTimeLimitedAccess {
   hasActiveAccess: boolean;
+  grantId?: string;
+  granteeUserId?: string;
+  scopeKey?: 'support.diagnostics:read' | 'support.troubleshooting:write';
+  persistedInDb?: boolean;
   grantedTo?: string;
   grantedBy?: string;
   scope?: 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation';
@@ -68,6 +73,7 @@ export interface SuperadminSupportTimeLimitedAccess {
 
 export interface SuperadminSupportTicket {
   id: string;
+  libraryId?: string;
   subject: string;
   tenant: string;
   priority: SuperadminSupportTicketPriority;
@@ -125,4 +131,5 @@ export interface SuperadminSupportTicketsKpiCardsProps {
   avgResponse: string;
   totalCount?: number;
   resolvedCount?: number;
+  slaCompliancePercent?: number | null;
 }

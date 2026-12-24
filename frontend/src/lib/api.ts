@@ -302,3 +302,51 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
 }
 
 export const fetchApi = apiFetch;
+
+/** Fetches an authenticated private binary asset (e.g., avatar/photo/doc) as a Blob; returns null on 404. */
+export async function apiFetchBlob(url: string, init?: { signal?: AbortSignal }): Promise<Blob | null> {
+  const baseUrl = frontendRuntimeConfig?.NEXT_PUBLIC_API_BASE_URL
+    ? frontendRuntimeConfig.NEXT_PUBLIC_API_BASE_URL.replace(/\/$/, '')
+    : '';
+  const finalUrl = url.startsWith('http') || !baseUrl ? url : `${baseUrl}${url}`;
+  const targetRole = inferAuthRoleFromContext(url);
+  const headers = new Headers();
+  if (typeof window !== 'undefined') {
+    let token = getAuthToken(targetRole ?? undefined);
+    const hasRefresh = Boolean(getRefreshToken(targetRole ?? undefined));
+    if (hasRefresh && (!token || isJwtExpiringSoon(token, 60))) {
+      const refreshed = await refreshAuthSession(targetRole ?? undefined, false);
+      if (refreshed) token = refreshed;
+    }
+    if (token && token.trim().length > 0) {
+      headers.set('Authorization', `Bearer ${token.trim()}`);
+    }
+  }
+  let response = await fetch(finalUrl, {
+    method: 'GET',
+    credentials: 'include',
+    headers,
+    signal: init?.signal,
+  });
+  if (
+    response.status === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED &&
+    typeof window !== 'undefined' &&
+    getRefreshToken(targetRole ?? undefined)
+  ) {
+    const nextToken = await refreshAuthSession(targetRole ?? undefined, true);
+    if (nextToken) {
+      headers.set('Authorization', `Bearer ${nextToken.trim()}`);
+      response = await fetch(finalUrl, {
+        method: 'GET',
+        credentials: 'include',
+        headers,
+        signal: init?.signal,
+      });
+    }
+  }
+  if (response.status === StatusCodes.NOT_FOUND) return null;
+  if (!response.ok) {
+    throw new ApiResponseError(`Request failed with status ${response.status}`, { statusCode: response.status });
+  }
+  return response.blob();
+}

@@ -82,7 +82,14 @@
         "system_database_clusters": "डेटाबेस क्लस्टर",
         "system_cdn_assets": "CDN और एसेट",
         "ticket_history_is_sample_data_not_live_user_tickets": "नीचे दी गई टिकट प्रविष्टियाँ केवल उदाहरण के नमूना रिकॉर्ड हैं, आपकी वास्तविक सहायता-टिकट हिस्ट्री नहीं।",
-        "confirm_leave_with_unsaved_changes": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पृष्ठ छोड़ना चाहते हैं?"
+        "confirm_leave_with_unsaved_changes": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पृष्ठ छोड़ना चाहते हैं?",
+        "details": "विवरण",
+        "view": "देखें",
+        "close": "बंद करें",
+        "close_ticket_details": "टिकट विवरण बंद करें",
+        "resolution_notes": "समाधान विवरण",
+        "replies_thread_title": "सपोर्ट टीम के उत्तर और अपडेट",
+        "no_replies_yet": "सपोर्ट टीम की ओर से अभी तक कोई उत्तर नहीं आया है।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

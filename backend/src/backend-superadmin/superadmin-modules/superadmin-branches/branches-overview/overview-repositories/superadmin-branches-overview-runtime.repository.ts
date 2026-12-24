@@ -5,6 +5,7 @@ import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { DataSource } from 'typeorm';
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import {
@@ -17,7 +18,6 @@ import {
 import {
   execCloseBranch,
   execCreateBranch,
-  execTransferManager,
   execUpdateBranch,
   execUpdateBranchStatus,
   type BranchCreatePayload,
@@ -27,7 +27,6 @@ import {
 import type { BranchCloseWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
 import type { BranchCreateWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import type { BranchDirectoryReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
-import type { ManagerTransferWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
 import type {
   BranchAuditLogRecord,
   BranchOperatingStatus,
@@ -39,10 +38,9 @@ export class SuperadminBranchesOverviewRuntimeRepository
   implements
     BranchDirectoryReadPort,
     BranchCreateWritePort,
-    BranchCloseWritePort,
-    ManagerTransferWritePort
+    BranchCloseWritePort
 {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource, @Optional() private readonly quotaPolicy?: CoreQuotaPolicyService) {}
 
   private assertReady(): DataSource {
     if (!this.dataSource?.isInitialized) {
@@ -98,20 +96,26 @@ export class SuperadminBranchesOverviewRuntimeRepository
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT b.id::text, b.library_id::text, l.name AS library_name, l.owner_name AS admin_name, l.contact_email AS admin_email,
-                mgr.manager_name, b.code, b.name, b.city, b.state, b.address, b.postal_code,
+        `SELECT b.id::text, b.library_id::text, l.name AS library_name,
+                COALESCE(NULLIF(BTRIM(l.owner_name), ''), adm.admin_name) AS admin_name,
+                COALESCE(NULLIF(BTRIM(l.contact_email), ''), adm.admin_email) AS admin_email,
+                b.code, b.name, b.city, b.state, b.address, b.postal_code,
                 b.capacity, b.shifts_count, b.email, b.phone, b.opening_date, b.working_hours, b.weekly_holidays, b.created_at,
-                b.status, b.allowed_modules, b.revision
+                b.status, b.allowed_modules, b.revision,
+                (SELECT COUNT(*)::int FROM public.admin_seats st WHERE st.branch_id = b.id AND st.library_id = b.library_id AND st.deleted_at IS NULL) AS configured_seats,
+                (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL AND UPPER(COALESCE(m.status::text, 'ACTIVE')) IN ('ACTIVE', 'TRIAL')) AS active_members,
+                COALESCE((SELECT SUM(GREATEST(COALESCE(m.due_fee_minor, 0), 0))::bigint FROM public.admin_members m WHERE m.branch_id = b.id AND m.library_id = b.library_id AND m.deleted_at IS NULL), 0)::text AS member_dues_minor
          FROM public.branches b
          LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
          LEFT JOIN LATERAL (
-           SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), u.username, u.email, '') AS manager_name
-           FROM public.branch_manager_assignments bma
-           JOIN public.users u ON u.id = bma.user_id AND u.deleted_at IS NULL
-           WHERE bma.branch_id = b.id AND bma.library_id = b.library_id AND bma.ends_at IS NULL AND bma.deleted_at IS NULL
-           ORDER BY bma.starts_at DESC
-           LIMIT 1
-         ) mgr ON TRUE
+           SELECT COALESCE(NULLIF(BTRIM(u.display_name), ''), u.email) AS admin_name, u.email AS admin_email
+           FROM public.role_user_assignments rua
+           JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+           JOIN public.users u ON u.id = rua.user_id AND u.deleted_at IS NULL
+           WHERE rua.library_id = b.library_id AND rua.deleted_at IS NULL AND LOWER(r.name) = 'admin'
+             AND UPPER(COALESCE(u.status::text, 'ACTIVE')) = 'ACTIVE' AND (rua.expires_at IS NULL OR rua.expires_at > NOW())
+           ORDER BY rua.created_at ASC LIMIT 1
+         ) adm ON TRUE
          WHERE ${whereClause}
          ORDER BY ${sortCol} ${sortDir}, b.id ${sortDir}
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
@@ -172,24 +176,19 @@ export class SuperadminBranchesOverviewRuntimeRepository
   }
 
   async createBranch(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {
-    return execCreateBranch(this.assertReady(), actorId, payload as BranchCreatePayload);
+    return execCreateBranch(this.assertReady(), actorId, payload as BranchCreatePayload, this.quotaPolicy);
   }
 
   async closeBranch(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {
-    const p = payload as { branchId: string; closureNotes: string };
-    return execCloseBranch(this.assertReady(), actorId, p.branchId, p.closureNotes);
-  }
-
-  async transferManager(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {
-    const p = payload as { branchId: string; newManagerName: string; newManagerEmail: string; newManagerPhone?: string; reason?: string };
-    return execTransferManager(this.assertReady(), actorId, p);
+    const p = payload as { branchId: string; closureNotes: string; forceOverride?: boolean };
+    return execCloseBranch(this.assertReady(), actorId, p.branchId, p.closureNotes, Boolean(p.forceOverride));
   }
 
   async updateBranch(actorId: string, branchId: string, payload: BranchUpdatePayload): Promise<BranchOverviewDomainRecord> {
     return execUpdateBranch(this.assertReady(), actorId, branchId, payload);
   }
 
-  async updateBranchStatus(actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string): Promise<BranchOverviewDomainRecord> {
-    return execUpdateBranchStatus(this.assertReady(), actorId, branchId, status, reason);
+  async updateBranchStatus(actorId: string, branchId: string, status: BranchOperatingStatus, reason?: string, expectedRevision?: number): Promise<BranchOverviewDomainRecord> {
+    return execUpdateBranchStatus(this.assertReady(), actorId, branchId, status, reason, expectedRevision);
   }
 }

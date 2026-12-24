@@ -107,6 +107,7 @@ test('security-ip-firewall rejects invalid CIDR, invalid id, page > 10000, and u
     /valid IPv4\/IPv6/i,
   );
   await assert.rejects(() => service.listRules(SUPERADMIN_ACTOR, { page: 10001 }), /Invalid IP firewall query/i);
+  await assert.rejects(() => service.listRules(SUPERADMIN_ACTOR, { page: 1, bogus: 'x' }), /Invalid IP firewall query/i);
   await assert.rejects(() => service.removeRule(SUPERADMIN_ACTOR, '   '), /non-empty/i);
   await assert.rejects(
     () => service.listRules({ actorId: 'staff-1', roleId: 'STAFF', permissions: [] }),
@@ -142,6 +143,7 @@ test('repository saveAsync refuses ON CONFLICT resurrection with 409; RAG, PG er
   );
 
   assert.equal(mapIpFirewallPgError({ code: '23505' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
+  assert.equal(mapIpFirewallPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
   assert.equal(mapIpFirewallPgError({ code: '22P02' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.BAD_REQUEST);
   assert.equal(
     mapIpFirewallPgError(new SuperadminSecurityIpFirewallNotFoundException(), 'FALLBACK', 'msg').getStatus(),

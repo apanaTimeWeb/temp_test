@@ -5587,7 +5587,20 @@
     "PAGINATION_NEXT": "अगला",
     "PAGINATION_PAGE": "पृष्ठ",
     "ERROR_NETWORK": "नेटवर्क कनेक्शन त्रुटि। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
-    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
+    "ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "FIELD_RESOLUTION_NOTES": "समाधान विवरण",
+    "REPLIES_THREAD_TITLE": "सपोर्ट टीम के उत्तर और अपडेट",
+    "NO_REPLIES_YET": "सपोर्ट टीम की ओर से अभी तक कोई उत्तर नहीं आया है।",
+    "ROLE_SUPPORT_TEAM": "सपोर्ट टीम",
+    "ROLE_LIBRARY_ADMIN": "लाइब्रेरी एडमिन",
+    "ROLE_SYSTEM": "सिस्टम अपडेट",
+    "ATTACHMENT_ALLOWED_HINT": "वैकल्पिक PNG, JPG, WEBP या PDF फ़ाइल (अधिकतम 5 MB)। SVG फ़ाइलें ब्लॉक हैं।",
+    "ATTACHMENT_INVALID_TYPE": "केवल PNG, JPG, WEBP और PDF फ़ाइलें अनुमत हैं।",
+    "ATTACHMENT_TOO_LARGE": "फ़ाइल 5 MB की सीमा से बड़ी है।",
+    "ATTACHMENT_REMOVE": "चयनित फ़ाइल हटाएँ",
+    "ATTACHMENT_UPLOAD_FAILED": "टिकट बन गया, लेकिन फ़ाइल अपलोड नहीं हो सकी।",
+    "ATTACHMENT_DOWNLOAD": "डाउनलोड",
+    "ATTACHMENT_DOWNLOAD_FAILED": "अटैचमेंट डाउनलोड नहीं हो सका।"
   },
   "ANNOUNCEMENT_WELCOME_DATE": "नमूना तारीख — लाइव सूचना नहीं",
   "ADMIN_STAFF_DIRECTORY": {

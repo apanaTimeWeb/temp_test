@@ -56,10 +56,18 @@ export class SuperadminSettingsBrandingQueryController {
   @Get()
   async getBranding(
     @Req() req: ReqShape,
-    @Query('format') format?: string,
+    @Query() query: Record<string, unknown>,
   ): Promise<
     SuperadminSettingsBrandingState | { format: 'rag'; markdown: string; data: SuperadminSettingsBrandingState }
   > {
+    const { format, ...extra } = query ?? {};
+    if (Object.keys(extra).length > 0) {
+      throw new SuperadminSettingsBrandingValidationException(
+        'SETTINGS.BRANDING.VALIDATION_FAILED',
+        'Unexpected query parameters are not allowed.',
+        'errors.validation_failed',
+      );
+    }
     if (format !== undefined && format !== 'json' && format !== 'rag') {
       throw new SuperadminSettingsBrandingValidationException(
         'SETTINGS.BRANDING.INVALID_FORMAT',

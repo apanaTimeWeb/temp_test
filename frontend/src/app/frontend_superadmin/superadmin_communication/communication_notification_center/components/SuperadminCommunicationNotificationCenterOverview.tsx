@@ -67,6 +67,8 @@ export function SuperadminCommunicationNotificationCenterOverview() {
     const idempotencyKey = createIdempotencyKey();
     try {
       await retryMutation.mutateAsync({ id: notification.id, idempotencyKey });
+    } catch {
+      // Error surfaced via mutation onError toast
     } finally {
       setRetryingId(null);
     }
@@ -82,8 +84,8 @@ export function SuperadminCommunicationNotificationCenterOverview() {
         <p className="text-sm font-semibold text-danger-text">Failed to load notifications feed</p>
         <button
           type="button"
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+          onClick={() => { void refetch(); }}
+          className="inline-flex min-h-11 items-center px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
           Retry Fetch
         </button>
@@ -135,8 +137,16 @@ export function SuperadminCommunicationNotificationCenterOverview() {
               return (
                 <div
                   key={n.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedNotification(n)}
-                  className="p-4 sm:p-5 rounded-2xl bg-card border border-border hover:border-border-focus motion-safe:transition-all cursor-pointer shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedNotification(n);
+                    }
+                  }}
+                  className="p-4 sm:p-5 rounded-2xl bg-card border border-border hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4 group"
                   data-testid={`notif-card-${n.id}`}
                 >
                   <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -202,9 +212,9 @@ export function SuperadminCommunicationNotificationCenterOverview() {
                     {(n.status === 'FAILED' || n.status === 'BOUNCED') && (
                       <button
                         type="button"
-                        onClick={(e) => handleRetry(n, e)}
+                        onClick={(e) => { void handleRetry(n, e); }}
                         disabled={isRetrying}
-                        className="px-3.5 py-1.5 rounded-xl bg-danger hover:opacity-90 text-on-danger font-semibold text-xs shadow-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-11 px-3.5 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger font-semibold text-xs shadow-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-1.5 cursor-pointer"
                         title={n.failureReason ?? 'Retry transmission'}
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} />

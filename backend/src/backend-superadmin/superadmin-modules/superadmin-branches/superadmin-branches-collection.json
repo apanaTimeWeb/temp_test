@@ -94,44 +94,6 @@
           }
         },
         {
-          "name": "POST /api/v1/superadmin/branches/transfer-manager",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{SUPERADMIN_JWT}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "{{$guid}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"branchId\": \"\",\n  \"newManagerName\": \"\",\n  \"newManagerEmail\": \"\",\n  \"newManagerPhone\": \"\",\n  \"reason\": \"\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/superadmin/branches/transfer-manager",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "superadmin",
-                "branches",
-                "transfer-manager"
-              ],
-              "query": []
-            }
-          }
-        },
-        {
           "name": "GET /api/v1/superadmin/branches",
           "request": {
             "method": "GET",

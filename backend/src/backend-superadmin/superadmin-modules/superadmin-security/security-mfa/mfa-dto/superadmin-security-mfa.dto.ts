@@ -20,26 +20,28 @@ export const SuperadminSecurityMfaPolicySchema = z
   })
   .strict();
 
-export const EnrollmentsQuerySchema = z.object({
-  page: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.MAX_PAGE)
-    .default(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.DEFAULT_PAGE),
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.MAX_LIMIT)
-    .default(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.DEFAULT_LIMIT),
-  role: z.enum(['All', 'SuperAdmin', 'Admin']).default('All'),
-  search: z
-    .string()
-    .trim()
-    .max(SUPERADMIN_SECURITY_MFA_CONSTANTS.VALIDATION.MAX_SEARCH_LENGTH)
-    .optional(),
-});
+export const EnrollmentsQuerySchema = z
+  .object({
+    page: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.MAX_PAGE)
+      .default(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.DEFAULT_PAGE),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.MAX_LIMIT)
+      .default(SUPERADMIN_SECURITY_MFA_CONSTANTS.PAGINATION.DEFAULT_LIMIT),
+    role: z.enum(['All', 'SuperAdmin', 'Admin']).default('All'),
+    search: z
+      .string()
+      .trim()
+      .max(SUPERADMIN_SECURITY_MFA_CONSTANTS.VALIDATION.MAX_SEARCH_LENGTH)
+      .optional(),
+  })
+  .strict();
 
 export type UpdateMfaPolicyDto = z.infer<typeof SuperadminSecurityMfaPolicySchema>;
 export type ListMfaEnrollmentsQueryDto = z.infer<typeof EnrollmentsQuerySchema>;

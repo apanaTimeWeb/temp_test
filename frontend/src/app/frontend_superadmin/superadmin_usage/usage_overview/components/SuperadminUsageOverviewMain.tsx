@@ -33,12 +33,12 @@ export default function SuperadminUsageOverviewMain() {
   return (
     <div className="space-y-6">
       {isError && (
-        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <span>{t('error_load')}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="shrink-0 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             {t('retry')}
           </button>
@@ -48,7 +48,6 @@ export default function SuperadminUsageOverviewMain() {
       {/* ── 1. Policy & Overage Notice Banner ── */}
       <SuperadminUsageOverviewOverageBanner
         exceededCount={summary?.exceededLibrariesCount ?? 0}
-        pendingRequestsCount={summary?.pendingRequestsCount ?? 0}
       />
 
       {/* ── 2. Global Resource Consumption Meters ── */}
@@ -61,6 +60,7 @@ export default function SuperadminUsageOverviewMain() {
         <SuperadminUsageOverviewFilters
           onRefresh={refetch}
           isRefreshing={isFetching && !isPending}
+          availablePlans={summary?.availablePlans ?? Array.from(new Set(libraries.map((l) => l.planName).filter((n) => n && n !== 'Unassigned'))).sort()}
         />
 
         {/* ── 4. Main Quota Consumption Table / Empty State ── */}

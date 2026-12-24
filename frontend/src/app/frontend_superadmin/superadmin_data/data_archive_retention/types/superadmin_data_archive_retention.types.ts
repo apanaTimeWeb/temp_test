@@ -51,7 +51,25 @@ export interface UpdateRetentionRulePayload {
   retentionPeriodDays: number;
   postRetentionAction: RetentionAction;
   targetStorageTier: StorageTier;
+  autoPurgeSchedule?: 'DAILY' | 'WEEKLY' | 'MONTHLY';
   isEnabled: boolean;
+}
+
+export interface CreateRetentionRulePayload {
+  entityType: RetentionEntityType;
+  description: string;
+  retentionPeriodDays: number;
+  postRetentionAction: RetentionAction;
+  targetStorageTier: StorageTier;
+  autoPurgeSchedule: 'DAILY' | 'WEEKLY' | 'MONTHLY';
+  isEnabled: boolean;
+}
+
+export interface ArchivalSweepResult {
+  scannedRules: number;
+  archivedRecords: number;
+  skippedLegalHold: number;
+  executedAt: string;
 }
 
 export interface ArchiveRetentionOverview {

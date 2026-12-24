@@ -47,7 +47,6 @@ type HealthReq = {
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
-@UseInterceptors(SuperadminResponseInterceptor)
 @UseFilters(CoreApiExceptionFilter)
 @ApiBearerAuth()
 @ApiTags('Superadmin - system-health-overview')
@@ -61,12 +60,13 @@ export class SuperadminSystemHealthOverviewController {
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden: missing superadmin.system.health.view permission.' })
+  @UseInterceptors(SuperadminResponseInterceptor)
   @Get()
   getHealth(@Req() req: HealthReq, @Query() query: SuperadminSystemHealthOverviewQueryDto = {}) {
     return this.service.getHealth(resolveVerifiedSuperadminActor(req), query);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'Run full-stack system health diagnostics sweep' })
   @ApiHeader({ name: 'Idempotency-Key', required: false })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Diagnostics completed.' })
@@ -78,7 +78,7 @@ export class SuperadminSystemHealthOverviewController {
     return this.service.runDiagnostics(resolveVerifiedSuperadminActor(req));
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'Execute audited system health control action' })
   @ApiHeader({ name: 'Idempotency-Key', required: false })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Operational action completed and audited.' })

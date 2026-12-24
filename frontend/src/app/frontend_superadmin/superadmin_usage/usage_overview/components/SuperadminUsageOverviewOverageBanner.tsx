@@ -9,20 +9,18 @@ import { SUPERADMIN_USAGE_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/supe
 
 interface SuperadminUsageOverviewOverageBannerProps {
   exceededCount: number;
-  pendingRequestsCount: number;
 }
 
 export function SuperadminUsageOverviewOverageBanner({
   exceededCount,
-  pendingRequestsCount,
 }: SuperadminUsageOverviewOverageBannerProps) {
   const t = useTranslations('SUPERADMIN_USAGE_OVERVIEW');
   return (
     <div className="space-y-3">
       {/* ── Policy Guarantee Strip ── */}
-      <div className="rounded-2xl border border-success-border bg-success-bg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-success-text shadow-card">
+      <div className="rounded-2xl border border-success bg-success-bg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-success-text shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-card text-success-text border border-success-border shadow-xs">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-card text-success-text border border-success shadow-xs">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
@@ -34,32 +32,30 @@ export function SuperadminUsageOverviewOverageBanner({
 
       {/* ── Exceeded Cap Warning ── */}
       {exceededCount > 0 && (
-        <div className="rounded-2xl border border-warning-border bg-warning-bg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-card">
+        <div className="rounded-2xl border border-warning bg-warning-bg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
           <div className="flex items-start gap-3">
-            <span className="p-2.5 rounded-xl bg-card text-warning-text border border-warning-border shrink-0 mt-0.5 shadow-xs">
+            <span className="p-2.5 rounded-xl bg-card text-warning-text border border-warning shrink-0 mt-0.5 shadow-xs">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="space-y-1">
               <div className="text-xs font-bold text-warning-text flex items-center gap-2 flex-wrap">
                 {t('banner_exceeded_title')}
-                <span className="px-2 py-0.5 rounded-full text-xs bg-danger-bg text-danger-text font-semibold border border-danger-border">
+                <span className="px-2 py-0.5 rounded-full text-xs bg-danger-bg text-danger-text font-semibold border border-danger">
                   {t('banner_exceeded_badge')}
                 </span>
               </div>
               <p className="text-xs text-text-secondary leading-relaxed">
                 {t('banner_exceeded_desc', { count: exceededCount })}
-                {pendingRequestsCount > 0 ? t('banner_pending_suffix', { pending: pendingRequestsCount }) : ''}
+                {t('banner_pending_suffix')}
               </p>
             </div>
           </div>
-          {pendingRequestsCount > 0 && (
-            <Link
-              href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.quotaRequests}
-              className="inline-flex items-center gap-1.5 shrink-0 rounded-xl px-4 py-2 text-xs font-bold bg-card border border-warning-border hover:bg-surface-hover text-warning-text motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer"
-            >
-              {t('banner_review_cta', { pending: pendingRequestsCount })} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          )}
+          <Link
+            href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.subscriptions}
+            className="inline-flex items-center gap-1.5 shrink-0 min-h-11 rounded-xl px-4 py-2 text-xs font-bold bg-card border border-warning hover:bg-surface-hover text-warning-text motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
+          >
+            {t('banner_review_cta')} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       )}
     </div>

@@ -23,7 +23,5 @@ export interface LibraryOverviewDomainRecord {
   readonly plan: string;
   readonly branches: number;
   readonly students: number;
-  readonly adminPanelEnabled: boolean;
-  readonly managerModules: Readonly<Record<string, boolean>>;
   readonly revision: number;
 }

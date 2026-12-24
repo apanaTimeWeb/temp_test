@@ -67,6 +67,8 @@ export function resolvePaginationBounds(pageInput?: number, limitInput?: number)
   return { page, limit, offset: (page - 1) * limit };
 }
 
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 /**
  * Resolves ISO-8601 date bounds from explicit startDate/endDate or dateRange preset in UTC (Rule 71).
  */
@@ -75,7 +77,12 @@ export function resolveDateBounds(
   now: Date = new Date(),
 ): { readonly startDate?: string; readonly endDate?: string } {
   if (filter.startDate || filter.endDate) {
-    return { startDate: filter.startDate, endDate: filter.endDate };
+    const startRaw = filter.startDate?.trim();
+    const endRaw = filter.endDate?.trim();
+    return {
+      startDate: startRaw && DATE_ONLY_REGEX.test(startRaw) ? `${startRaw}T00:00:00.000Z` : startRaw,
+      endDate: endRaw && DATE_ONLY_REGEX.test(endRaw) ? `${endRaw}T23:59:59.999Z` : endRaw,
+    };
   }
   switch (filter.dateRange) {
     case 'today': {
@@ -107,11 +114,17 @@ export function resolveExportFormat(input: Pick<PlatformAnalyticsExportInput, 'e
 }
 
 /**
- * Computes consistent churn, net retention, active rate, and growth rate metrics.
- * Intent: Single source of truth preventing divergence between service and repository calculations.
- * Edge Cases: When totalCount === 0: churnRate=0, activeAccountsRate=0, growthRate=0, netRetentionPercent=100.
+ * Computes consistent churn, net retention, active rate, and REAL growth rate metrics.
+ * Intent: Never equate netRetentionPercent (100 - churn) with platform growthRate; growth requires new additions vs prior baseline.
+ * Edge Cases: When totalCount === 0: churnRate=0, activeAccountsRate=0, growthRate=0, netRetentionPercent=100. When priorBaselineCount <= 0: growthRate=0.
  */
-export function computePlatformRetentionMetrics(activeCount: number, churnedCount: number, totalCount: number): {
+export function computePlatformRetentionMetrics(
+  activeCount: number,
+  churnedCount: number,
+  totalCount: number,
+  newInPeriodCount = 0,
+  priorBaselineCount = 0,
+): {
   readonly churnRatePercent: number;
   readonly netRetentionPercent: number;
   readonly activeAccountsRate: number;
@@ -123,11 +136,12 @@ export function computePlatformRetentionMetrics(activeCount: number, churnedCoun
   const churnRatePercent = Number(((churnedCount / totalCount) * 100).toFixed(1));
   const netRetentionPercent = Number((100 - churnRatePercent).toFixed(1));
   const activeAccountsRate = Number(((activeCount / totalCount) * 100).toFixed(1));
+  const growthRate = priorBaselineCount > 0 ? Number(((Math.max(0, newInPeriodCount) / priorBaselineCount) * 100).toFixed(1)) : 0;
   return {
     churnRatePercent,
     netRetentionPercent,
     activeAccountsRate,
-    growthRate: netRetentionPercent,
+    growthRate,
   };
 }
 

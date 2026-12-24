@@ -10,10 +10,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Building2, Sliders, ArrowUpRight } from 'lucide-react';
+import { Building2, ArrowUpRight } from 'lucide-react';
 
 interface LibraryNavRouteConfig {
-  key: 'libraries_overview' | 'libraries_profile_configuration';
+  key: 'libraries_overview';
   labelKey: string;
   badge: string;
   description: string;
@@ -34,6 +34,10 @@ interface LibraryNavRouteConfig {
 export default function DomainLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const t = useTranslations('SUPERADMIN_SETUP_WIZARD');
+
+  if (pathname.startsWith(SUPERADMIN_NAVIGATION_ROUTES.libraries_profile_configuration)) {
+    return <div className="w-full max-w-full min-w-0 px-0 sm:px-1 py-1">{children}</div>;
+  }
 
   const routes: LibraryNavRouteConfig[] = [
     {
@@ -56,28 +60,6 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         activeBadge: 'bg-info-bg text-info-text border-info-border',
         pulseDot: 'bg-info',
         glowBorder: 'bg-info',
-      },
-    },
-    {
-      key: 'libraries_profile_configuration',
-      labelKey: 'COPY.NAV_LIBRARIES_PROFILE_CONFIGURATION',
-      badge: 'Root Config',
-      description: 'Identity & Security',
-      href: SUPERADMIN_NAVIGATION_ROUTES.libraries_profile_configuration,
-      icon: Sliders,
-      theme: {
-        activeCard:
-          'border-border-focus bg-purple-bg shadow-card ring-1 ring-focus-ring',
-        inactiveCard:
-          'border-border bg-card hover:border-border-focus hover:bg-surface-hover hover:shadow-card',
-        activeIconTile:
-          'bg-primary text-on-primary shadow-card',
-        inactiveIconTile:
-          'bg-purple-bg text-purple-text border border-border motion-safe:group-hover:scale-105 group-hover:bg-primary group-hover:text-on-primary',
-        activeTitle: 'text-text-primary font-extrabold',
-        activeBadge: 'bg-purple-bg text-purple-text border-border-focus',
-        pulseDot: 'bg-primary',
-        glowBorder: 'bg-primary',
       },
     },
   ];

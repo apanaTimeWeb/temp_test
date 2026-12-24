@@ -17,6 +17,11 @@ export function computeSystemUsageAggregates(
   let totalStaffLimit = 0;
   let totalMembersUsed = 0;
   let totalMembersLimit = 0;
+  let totalSeatsUsed = 0;
+  let totalSeatsLimit = 0;
+  let totalLockersUsed = 0;
+  let totalLockersLimit = 0;
+  const planSet = new Set<string>();
   let totalStorageUsedGb = 0;
   let totalStorageLimitGb = 0;
   let totalFilesUploaded = 0;
@@ -41,6 +46,13 @@ export function computeSystemUsageAggregates(
     totalStaffLimit += lib.staffUsage.limit;
     totalMembersUsed += lib.memberUsage.current;
     totalMembersLimit += lib.memberUsage.limit;
+    totalSeatsUsed += lib.seatUsage?.current ?? 0;
+    totalSeatsLimit += lib.seatUsage?.limit ?? 0;
+    totalLockersUsed += lib.lockerUsage?.current ?? 0;
+    totalLockersLimit += lib.lockerUsage?.limit ?? 0;
+    if (lib.planName && lib.planName.trim().length > 0 && lib.planName !== 'Unassigned') {
+      planSet.add(lib.planName.trim());
+    }
     totalStorageUsedGb += lib.storageUsage.current;
     totalStorageLimitGb += lib.storageUsage.limit;
     totalFilesUploaded += Number(lib.fileUploadUsage?.fileCount ?? lib.fileUploadUsage.current ?? 0);
@@ -55,7 +67,7 @@ export function computeSystemUsageAggregates(
     totalApiCallsMonthly += Number(apiRaw.monthlyCalls ?? apiRaw.current ?? 0);
     const backupRaw = lib.backupUsage as { snapshotCount?: number; backupStatus?: string; current: number };
     if (!backupRaw.backupStatus || backupRaw.backupStatus === 'HEALTHY') {
-      totalBackupsHealthyCount += Number(backupRaw.snapshotCount ?? backupRaw.current ?? 1);
+      totalBackupsHealthyCount += Number(backupRaw.snapshotCount ?? backupRaw.current ?? 0);
     }
     if (lib.hasPendingRequest) pendingQuotaRequestsCount += 1;
 
@@ -64,6 +76,8 @@ export function computeSystemUsageAggregates(
       lib.adminUsage,
       lib.staffUsage,
       lib.memberUsage,
+      ...(lib.seatUsage ? [lib.seatUsage] : []),
+      ...(lib.lockerUsage ? [lib.lockerUsage] : []),
       lib.storageUsage,
       lib.smsUsage,
       lib.whatsappUsage,
@@ -92,6 +106,11 @@ export function computeSystemUsageAggregates(
     totalStaffLimit,
     totalMembersUsed,
     totalMembersLimit,
+    totalSeatsUsed,
+    totalSeatsLimit,
+    totalLockersUsed,
+    totalLockersLimit,
+    availablePlans: Object.freeze(Array.from(planSet).sort((a, b) => a.localeCompare(b))),
     totalStorageUsedGb: roundedStorageUsed,
     totalStorageLimitGb: roundedStorageLimit,
     totalStorageGbUsed: roundedStorageUsed,

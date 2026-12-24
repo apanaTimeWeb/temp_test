@@ -58,7 +58,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 type="button"
                 onClick={handleExportLogs}
                 disabled={isExporting || totalItems === 0}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed self-start sm:self-auto"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed self-start sm:self-auto"
               >
                 <Download size={14} aria-hidden="true" />
                 <span>{isExporting ? 'Exporting...' : 'Export CSV'}</span>
@@ -67,30 +67,36 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
 
             <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
               <input
+                id="security-ip-firewall-cidr"
+                name="cidr"
                 maxLength={64}
                 type="text"
                 aria-label="IP address or CIDR block"
                 placeholder={tCopy("COPY.IP_ADDRESS_E_G_192_168_1_1")}
-                className="w-full lg:w-56 rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-11 lg:w-56 rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
                 value={newIp}
                 onChange={(e) => setNewIp(e.target.value)}
                 data-testid="superadmin-security-ip-firewall-cidr-input"
               />
               <select
+                id="security-ip-firewall-action"
+                name="action"
                 aria-label="Firewall rule action"
                 value={newAction}
                 onChange={(e) => setNewAction(e.target.value as 'ALLOW' | 'BLOCK')}
-                className="w-full lg:w-36 rounded-xl border border-border bg-input px-3 py-2 text-xs sm:text-sm font-semibold text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring cursor-pointer"
+                className="w-full min-h-11 lg:w-36 rounded-xl border border-border bg-input px-3 py-2 text-xs sm:text-sm font-semibold text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring cursor-pointer"
               >
                 <option value="BLOCK">Block CIDR</option>
                 <option value="ALLOW">Allow CIDR</option>
               </select>
               <input
+                id="security-ip-firewall-reason"
+                name="reason"
                 maxLength={200}
                 type="text"
                 aria-label="Reason note"
                 placeholder="Reason (optional, min 3 chars if entered)"
-                className="w-full lg:flex-1 rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-11 lg:flex-1 rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
                 value={newReason}
                 onChange={(e) => setNewReason(e.target.value)}
               />
@@ -98,10 +104,10 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 type="button"
                 disabled={!newIp.trim() || isCreating}
                 onClick={handleAddIp}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   newAction === 'ALLOW'
-                    ? 'border-success-border bg-success-bg text-success-text hover:opacity-90'
-                    : 'border-danger-border bg-danger-bg text-danger-text hover:opacity-90'
+                    ? 'border-success bg-success-bg text-success-text hover:opacity-90'
+                    : 'border-danger bg-danger-bg text-danger-text hover:opacity-90'
                 }`}
                 data-testid="superadmin-security-ip-firewall-submit-btn"
               >
@@ -118,8 +124,9 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 <button
                   key={filterKey}
                   type="button"
+                  aria-pressed={actionFilter === filterKey}
                   onClick={() => setActionFilter(filterKey)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                  className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                     actionFilter === filterKey
                       ? 'bg-primary text-on-primary shadow-xs'
                       : 'text-text-secondary hover:text-text-primary'
@@ -132,12 +139,14 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
             <div className="relative w-full sm:w-64">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
               <input
+                id="security-ip-firewall-search"
+                name="search"
                 type="search"
                 aria-label="Search IP rules"
                 placeholder="Search CIDR or reason..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-11 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               />
             </div>
           </div>
@@ -168,8 +177,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                               isBlocked
-                                ? 'border-danger-border bg-danger-bg text-danger-text'
-                                : 'border-success-border bg-success-bg text-success-text'
+                                ? 'border-danger bg-danger-bg text-danger-text'
+                                : 'border-success bg-success-bg text-success-text'
                             }`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-danger' : 'bg-success'}`} />
@@ -185,7 +194,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                             onClick={() => handleDeleteIp(rule.id)}
                             aria-label={`Delete IP firewall rule ${rule.ip}`}
                             title="Delete IP firewall rule"
-                            className="inline-flex items-center justify-center p-2 rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer motion-safe:transition-all disabled:opacity-50"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer motion-safe:transition-all disabled:opacity-50"
                             data-testid={`superadmin-security-ip-firewall-delete-btn-${String(rule.id)}`}
                           >
                             <Trash2 size={15} aria-hidden="true" />

@@ -35,9 +35,13 @@ portability_score: "NOT_VERIFIED"
 - Module API boundary: `superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api.ts`.
 - Status: `VERIFIED` — 1:1 paired with backend `SuperadminLibrariesProfileConfigurationQueryController` & `CommandController` (`api/v1/superadmin/libraries/profile`).
 - Verified endpoints:
-  - `GET /api/v1/superadmin/libraries/profile` (profile hydration + MFA + active session telemetry)
-  - `PATCH /api/v1/superadmin/libraries/profile` (strict `{ fullName, email, phone }` update, `Idempotency-Key` UUIDv4 required)
-  - `POST /api/v1/superadmin/libraries/profile/password` (`{ currentPassword, newPassword }` min 8 / max 128, distinct from current, `Idempotency-Key` UUIDv4 required)
+  - `GET /api/v1/superadmin/libraries/profile` (profile hydration + MFA + live unexpired session telemetry & `activeSessionsTotal`)
+  - `PATCH /api/v1/superadmin/libraries/profile` (strict `{ fullName, email, phone? }` update — `phone` optional/nullable, `Idempotency-Key` UUIDv4 required)
+  - `POST /api/v1/superadmin/libraries/profile/password` (`{ currentPassword, newPassword }` min 8 / max 128 + digit + special symbol, distinct from current, revokes all other active sessions atomically, `Idempotency-Key` UUIDv4 required)
+  - `POST /api/v1/superadmin/libraries/profile/avatar` (Multer `FileInterceptor`, max `2 MB`, PNG/JPG/WEBP magic bytes → `backend/uploads/platform/avatars/`)
+  - `GET /api/v1/superadmin/libraries/profile/avatar` (authenticated private binary stream, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`)
+  - `DELETE /api/v1/superadmin/libraries/profile/avatar` (clears DB metadata & deletes disk file)
+  - `DELETE /api/v1/superadmin/libraries/profile/sessions/:sessionId` (revokes one non-current session strictly owned by caller with audit + outbox + post-commit cache invalidation)
 - All transport calls use `apiFetch<unknown>` (no double-wrapped `ApiResponse<ApiResponse<T>>`) and leaf-local `extractProfileObject` envelope unwrapping.
 
 ### UI Data Requirements
@@ -139,7 +143,7 @@ This leaf has 56 total files, including 51 source files. The count includes the 
 
 ## Known Contract Gaps
 
-- Avatar file selection currently performs local client-side preview only; no verified backend avatar upload endpoint exists on `api/v1/superadmin/libraries/profile`.
+- Avatar photo uploads persist privately on backend local disk under `backend/uploads/platform/avatars/` (auto-created, `.gitignore` protected, optional `UPLOAD_ROOT` override) with metadata stored on `public.users`.
 - Live browser E2E verification (401/403 redirect, Playwright axe-core, 7-viewport visual QA, 200% zoom, cookie/CSRF transport) remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## Rule Compliance Checklist

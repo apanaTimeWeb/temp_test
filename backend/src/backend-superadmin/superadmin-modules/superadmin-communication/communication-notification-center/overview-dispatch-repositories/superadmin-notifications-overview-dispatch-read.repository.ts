@@ -132,7 +132,7 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     const ds = this.assertReady();
     try {
       const executeSave = async (executor: DispatchQueryExecutorLike): Promise<NotificationDispatchRecord> => {
-        const result = (await executor.query(
+        const rawResult = await executor.query(
           `INSERT INTO public.superadmin_notifications_dispatch_records (
              id, category, title, message, target_scope, target_account_id, target_role, target_account, target_recipient,
              channels, priority, status, failure_reason, retry_count, max_retries, created_at, sent_at, delivered_at,
@@ -156,8 +156,11 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
             record.createdAt, record.sentAt ?? null, record.deliveredAt ?? null, record.lastRetryAt ?? null,
             record.idempotencyKey ?? null, Boolean(record.read),
           ],
-        )) as unknown[];
-        if (!Array.isArray(result) || result.length === 0) {
+        );
+        const rows = Array.isArray(rawResult) && rawResult.length === 2 && Array.isArray(rawResult[0]) && typeof rawResult[1] === 'number'
+          ? (rawResult[0] as unknown[])
+          : (Array.isArray(rawResult) ? rawResult : []);
+        if (rows.length === 0) {
           throw new SuperadminNotificationsOverviewDispatchInternalException('NOTIFICATIONS.DISPATCH.DELETED_CONFLICT', 'Cannot update a soft-deleted notification dispatch.');
         }
         if (audit) {

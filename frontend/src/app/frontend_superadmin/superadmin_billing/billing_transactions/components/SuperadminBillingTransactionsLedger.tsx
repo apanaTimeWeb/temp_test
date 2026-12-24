@@ -16,10 +16,17 @@ import SuperadminBillingTransactionsSectionBoundary from '@/app/frontend_superad
 import { useSuperadminBillingTransactionsData } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/hooks/useSuperadminBillingTransactionsData';
 import { SUPERADMIN_BILLING_TRANSACTIONS_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/config/superadmin_billing_transactions.url_config';
 import { downloadSuperadminTransactionsCsv } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/utils/SuperadminBillingTransactionsExportUtils';
+import {
+  BillingTransactionsRequestError,
+  formatBillingTransactionsErrorTag,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/utils/SuperadminBillingTransactionsError';
 import { displayValue, FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/utils/SuperadminBillingTransactionsFormatters';
 
 const METHOD_MAP: Record<string, BillingTransactionsFilterParams['method']> = {
   upi: 'UPI', card: 'Card', netbanking: 'Netbanking', 'direct transfer': 'Direct Transfer',
+};
+const GATEWAY_MAP: Record<string, BillingTransactionsFilterParams['gateway']> = {
+  Razorpay: 'Razorpay', Stripe: 'Stripe', Cashfree: 'Cashfree', 'Dynamic UPI QR': 'Dynamic UPI QR',
 };
 const STATUS_MAP: Record<string, BillingTransactionsFilterParams['status']> = {
   success: 'Success', pending: 'Pending', failed: 'Failed', refunded: 'Refunded',
@@ -44,10 +51,10 @@ export default function SuperadminBillingTransactionsLedger() {
   const apiFilters = useMemo<BillingTransactionsFilterParams>(() => ({
     ...(METHOD_MAP[methodFilter] ? { method: METHOD_MAP[methodFilter] } : {}),
     ...(STATUS_MAP[statusFilter] ? { status: STATUS_MAP[statusFilter] } : {}),
-    ...(gatewayFilter !== 'all' ? { gateway: gatewayFilter as BillingTransactionsFilterParams['gateway'] } : {}),
+    ...(GATEWAY_MAP[gatewayFilter] ? { gateway: GATEWAY_MAP[gatewayFilter] } : {}),
   }), [methodFilter, statusFilter, gatewayFilter]);
 
-  const { transactions, isLoading, isFetching, isError, refetch } = useSuperadminBillingTransactionsData(apiFilters);
+  const { transactions, isLoading, isFetching, isError, error, refetch } = useSuperadminBillingTransactionsData(apiFilters);
 
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
@@ -59,10 +66,30 @@ export default function SuperadminBillingTransactionsLedger() {
     });
   }, [transactions, debouncedSearch, methodFilter, gatewayFilter, statusFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / Math.max(1, pageSize)));
+  const safePage = Math.min(page, totalPages - 1);
+
   const paginatedTransactions = useMemo(
-    () => filtered.slice(page * pageSize, (page + 1) * pageSize),
-    [filtered, page, pageSize],
+    () => filtered.slice(safePage * pageSize, (safePage + 1) * pageSize),
+    [filtered, safePage, pageSize],
   );
+
+  const statusLabelMap: Record<string, string> = {
+    Success: tCopy('STATUS_SUCCESS'),
+    Pending: tCopy('STATUS_PENDING'),
+    Failed: tCopy('STATUS_FAILED'),
+    Refunded: tCopy('STATUS_REFUNDED'),
+  };
+
+  const resolveLoadErrorText = (err: unknown): string => {
+    if (err instanceof BillingTransactionsRequestError) {
+      if (err.statusCode === 401) return `${tCopy('LOAD_ERROR_401')}${formatBillingTransactionsErrorTag(err)}`;
+      if (err.statusCode === 403) return `${tCopy('LOAD_ERROR_403')}${formatBillingTransactionsErrorTag(err)}`;
+      if (err.statusCode === 404) return `${tCopy('LOAD_ERROR_404')}${formatBillingTransactionsErrorTag(err)}`;
+      if (err.statusCode === 408 || err.statusCode === 504) return `${tCopy('LOAD_ERROR_TIMEOUT')}${formatBillingTransactionsErrorTag(err)}`;
+    }
+    return `${tCopy('LOAD_ERROR')}${formatBillingTransactionsErrorTag(err)}`;
+  };
 
   const fmt = (inr: number) => FormatCurrency(Math.round((Number.isFinite(inr) ? inr : 0) * 100), 'INR', locale);
   const resetFilters = () => {
@@ -80,8 +107,8 @@ export default function SuperadminBillingTransactionsLedger() {
   };
 
   const hasFilters = Boolean(searchQuery || methodFilter !== 'all' || gatewayFilter !== 'all' || statusFilter !== 'all');
-  const startIdx = filtered.length === 0 ? 0 : page * pageSize + 1;
-  const endIdx = Math.min((page + 1) * pageSize, filtered.length);
+  const startIdx = filtered.length === 0 ? 0 : safePage * pageSize + 1;
+  const endIdx = Math.min((safePage + 1) * pageSize, filtered.length);
   const showingLabel = filtered.length === 0
     ? tCopy('PAGINATION_ZERO')
     : tCopy('PAGINATION_SHOWING', { start: startIdx, end: endIdx, total: filtered.length });
@@ -89,13 +116,13 @@ export default function SuperadminBillingTransactionsLedger() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto text-xs font-semibold">
-        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.invoices} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover whitespace-nowrap motion-safe:transition-colors">
+        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.invoices} className="inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover whitespace-nowrap motion-safe:transition-colors">
           <Receipt size={14} aria-hidden="true" /> <span>{tCopy('NAV_INVOICES')}</span>
         </Link>
-        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.root} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-on-primary shadow-card whitespace-nowrap">
+        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.root} className="inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-on-primary shadow-card whitespace-nowrap">
           <CreditCard size={14} aria-hidden="true" /> <span>{tCopy('NAV_TRANSACTIONS')}</span>
         </Link>
-        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.revenueReports} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover whitespace-nowrap motion-safe:transition-colors">
+        <Link href={SUPERADMIN_BILLING_TRANSACTIONS_ROUTES.revenueReports} className="inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover whitespace-nowrap motion-safe:transition-colors">
           <BarChart3 size={14} aria-hidden="true" /> <span>{tCopy('NAV_REVENUE')}</span>
         </Link>
       </div>
@@ -106,17 +133,17 @@ export default function SuperadminBillingTransactionsLedger() {
             <CreditCard className="text-primary-text" size={20} aria-hidden="true" />
             <h1 className="text-lg font-bold text-text-primary tracking-tight">{tCopy('TITLE')}</h1>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-border">
-              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" /> {tCopy('BADGE_LIVE')}
+              <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" /> {tCopy('BADGE_LIVE')}
             </span>
           </div>
           <p className="text-xs text-text-secondary">{tCopy('SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-          <button type="button" onClick={() => void refetch().catch(() => {})} disabled={isLoading || isFetching} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all">
+          <button type="button" onClick={() => void refetch().catch(() => {})} disabled={isLoading || isFetching} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all">
             <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} aria-hidden="true" />
             <span>{tCopy('BTN_REFRESH')}</span>
           </button>
-          <button type="button" onClick={() => { downloadSuperadminTransactionsCsv(filtered); toast.success(tCopy('EXPORT_TOAST'), { id: 'superadmin:billing_transactions:txn-export' }); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer">
+          <button type="button" disabled={filtered.length === 0} onClick={() => { downloadSuperadminTransactionsCsv(filtered); toast.success(tCopy('EXPORT_TOAST'), { id: 'superadmin:billing_transactions:txn-export' }); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer">
             <Download size={14} aria-hidden="true" /> <span>{tCopy('BTN_EXPORT_CSV')}</span>
           </button>
         </div>
@@ -124,8 +151,8 @@ export default function SuperadminBillingTransactionsLedger() {
 
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{tCopy('LOAD_ERROR')}</span>
-          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+          <span>{resolveLoadErrorText(error)}</span>
+          <button type="button" onClick={() => void refetch().catch(() => {})} className="inline-flex min-h-11 items-center font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
             {tCopy('BTN_RETRY_QUERY')}
           </button>
         </div>
@@ -134,23 +161,23 @@ export default function SuperadminBillingTransactionsLedger() {
       <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border border-border bg-card shadow-card">
         <div className="relative flex-1 min-w-48">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input maxLength={100} type="search" aria-label={tCopy('SEARCH_PLACEHOLDER')} placeholder={tCopy('SEARCH_PLACEHOLDER')} value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          <input id="billing-transactions-search" name="billingTransactionsSearch" maxLength={100} type="search" aria-label={tCopy('SEARCH_PLACEHOLDER')} placeholder={tCopy('SEARCH_PLACEHOLDER')} value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} className="min-h-11 w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
         </div>
-        <select aria-label={tCopy('FILTER_METHOD_ARIA')} value={methodFilter} onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
+        <select id="billing-transactions-method" name="billingTransactionsMethod" aria-label={tCopy('FILTER_METHOD_ARIA')} value={methodFilter} onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }} className="min-h-11 px-3 py-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">{tCopy('ALL_METHODS')}</option>
           <option value="upi" className="bg-popover text-text-primary">UPI</option>
           <option value="card" className="bg-popover text-text-primary">{tCopy('METHOD_CARDS')}</option>
           <option value="netbanking" className="bg-popover text-text-primary">{tCopy('METHOD_NETBANKING')}</option>
           <option value="direct transfer" className="bg-popover text-text-primary">{tCopy('METHOD_DIRECT_TRANSFER')}</option>
         </select>
-        <select aria-label={tCopy('FILTER_GATEWAY_ARIA')} value={gatewayFilter} onChange={(e) => { setGatewayFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
+        <select id="billing-transactions-gateway" name="billingTransactionsGateway" aria-label={tCopy('FILTER_GATEWAY_ARIA')} value={gatewayFilter} onChange={(e) => { setGatewayFilter(e.target.value); setPage(0); }} className="min-h-11 px-3 py-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">{tCopy('ALL_GATEWAYS')}</option>
           <option value="Razorpay" className="bg-popover text-text-primary">Razorpay</option>
           <option value="Stripe" className="bg-popover text-text-primary">Stripe</option>
           <option value="Cashfree" className="bg-popover text-text-primary">Cashfree</option>
           <option value="Dynamic UPI QR" className="bg-popover text-text-primary">Dynamic UPI QR</option>
         </select>
-        <select aria-label={tCopy('FILTER_STATUS_ARIA')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
+        <select id="billing-transactions-status" name="billingTransactionsStatus" aria-label={tCopy('FILTER_STATUS_ARIA')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="min-h-11 px-3 py-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">{tCopy('ALL_STATUSES')}</option>
           <option value="success" className="bg-popover text-text-primary">{tCopy('STATUS_SUCCESS')}</option>
           <option value="pending" className="bg-popover text-text-primary">{tCopy('STATUS_PENDING')}</option>
@@ -158,7 +185,7 @@ export default function SuperadminBillingTransactionsLedger() {
           <option value="refunded" className="bg-popover text-text-primary">{tCopy('STATUS_REFUNDED')}</option>
         </select>
         {hasFilters && (
-          <button type="button" onClick={resetFilters} className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer" title={tCopy('RESET_FILTERS')} aria-label={tCopy('RESET_FILTERS')}>
+          <button type="button" onClick={resetFilters} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer" title={tCopy('RESET_FILTERS')} aria-label={tCopy('RESET_FILTERS')}>
             <RotateCcw size={14} />
           </button>
         )}
@@ -189,7 +216,7 @@ export default function SuperadminBillingTransactionsLedger() {
                   <tr><td colSpan={10} className="p-6"><SuperadminBillingTransactionsEmptyState title={tCopy('EMPTY_TITLE')} description={tCopy('EMPTY_DESC')} resetLabel={hasFilters ? tCopy('RESET_FILTERS') : undefined} onReset={hasFilters ? resetFilters : undefined} /></td></tr>
                 ) : (
                   paginatedTransactions.map((txn) => (
-                    <tr key={txn.id} className="hover:bg-surface-hover motion-safe:transition-colors">
+                    <tr key={`${txn.id}-${txn.invoiceId}`} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="p-3.5 font-mono font-bold text-primary-text">{displayValue(txn.id)}<div className="text-xs text-text-secondary font-sans font-normal">{displayValue(txn.date)}</div></td>
                       <td className="p-3.5 font-semibold text-text-primary">{displayValue(txn.tenant)}</td>
                       <td className="p-3.5 font-mono text-text-secondary">{displayValue(txn.invoiceId)}</td>
@@ -199,18 +226,21 @@ export default function SuperadminBillingTransactionsLedger() {
                       <td className="p-3.5 text-right font-mono text-text-secondary">{fmt(txn.fee)}</td>
                       <td className="p-3.5 text-right font-mono font-bold text-success-text">{fmt(txn.netAmount)}</td>
                       <td className="p-3.5 text-center">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${txn.status === 'Success' ? 'border-border bg-success-bg text-success-text' : txn.status === 'Failed' ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'}`}>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${txn.status === 'Success' ? 'border-border bg-success-bg text-success-text' : txn.status === 'Failed' ? 'border-border bg-danger-bg text-danger-text' : txn.status === 'Refunded' ? 'border-border bg-purple-bg text-purple-text' : 'border-border bg-warning-bg text-warning-text'}`}>
                           {txn.status === 'Success' ? <CheckCircle2 size={10} aria-hidden="true" /> : <AlertTriangle size={10} aria-hidden="true" />}
-                          <span>{displayValue(txn.status)}</span>
+                          <span>{displayValue(statusLabelMap[txn.status] ?? txn.status)}</span>
                         </span>
+                        {txn.failureReason ? (
+                          <div className="mt-1 max-w-40 mx-auto truncate text-xs text-danger-text" title={txn.failureReason}>{txn.failureReason}</div>
+                        ) : null}
                       </td>
                       <td className="p-3.5 text-right">
                         {txn.status === 'Failed' ? (
-                          <button type="button" onClick={() => handleRetry(txn.id)} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-danger-bg text-danger-text hover:opacity-90 text-xs font-semibold cursor-pointer">
+                          <button type="button" onClick={() => handleRetry(txn.id)} className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-danger-bg text-danger-text hover:opacity-90 text-xs font-semibold cursor-pointer">
                             <RefreshCw size={11} aria-hidden="true" /> {tCopy('BTN_RETRY')}
                           </button>
                         ) : (
-                          <button type="button" onClick={() => toast.info(tCopy('AUDIT_INFO', { id: txn.id, gateway: txn.gateway, utr: txn.utr }), { id: `superadmin:billing_transactions:txn-info:${txn.id}` })} className="p-1.5 rounded-lg hover:bg-surface-hover text-primary-text cursor-pointer" aria-label={tCopy('AUDIT_ARIA', { id: txn.id })}>
+                          <button type="button" onClick={() => toast.info(tCopy('AUDIT_INFO', { id: txn.id, gateway: displayValue(txn.gateway), utr: displayValue(txn.utr) }), { id: `superadmin:billing_transactions:txn-info:${txn.id}` })} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg hover:bg-surface-hover text-primary-text cursor-pointer" aria-label={tCopy('AUDIT_ARIA', { id: txn.id })}>
                             <ArrowUpRight size={14} />
                           </button>
                         )}
@@ -221,7 +251,7 @@ export default function SuperadminBillingTransactionsLedger() {
               </tbody>
             </table>
           </div>
-          <SuperadminBillingTransactionsPagination page={page} pageSize={pageSize} totalItems={filtered.length} onPageChange={setPage} onPageSizeChange={setPageSize} showingLabel={showingLabel} perPageLabel={tCopy('PAGINATION_PER_PAGE')} prevLabel={tCopy('PAGINATION_PREV')} nextLabel={tCopy('PAGINATION_NEXT')} />
+          <SuperadminBillingTransactionsPagination page={safePage} pageSize={pageSize} totalItems={filtered.length} onPageChange={setPage} onPageSizeChange={setPageSize} showingLabel={showingLabel} perPageLabel={tCopy('PAGINATION_PER_PAGE')} prevLabel={tCopy('PAGINATION_PREV')} nextLabel={tCopy('PAGINATION_NEXT')} />
         </div>
       </SuperadminBillingTransactionsSectionBoundary>
     </div>

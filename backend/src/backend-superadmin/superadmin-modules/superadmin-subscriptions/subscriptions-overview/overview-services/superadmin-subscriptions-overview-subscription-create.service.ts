@@ -66,14 +66,16 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
       let mrr = baseMrr;
       let discountPercent: number | null = null;
       let appliedCouponNote: string | null = null;
+      let appliedCouponCode: string | undefined;
 
-      if (input.couponCode?.trim()) {
+      if (input.couponCode?.trim() && !input.isTrial) {
         const cleanCoupon = input.couponCode.trim().toUpperCase();
         if (this.repository.validatePromotionAsync) {
-          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseMrr);
-          mrr = input.isTrial ? 0 : quote.finalAmountRupees;
+          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseMrr, input.planId);
+          mrr = quote.finalAmountRupees;
           discountPercent = quote.effectiveDiscountPercent > 0 ? quote.effectiveDiscountPercent : null;
           appliedCouponNote = `Coupon applied: ${quote.code} (-${quote.effectiveDiscountPercent}%)`;
+          appliedCouponCode = quote.code;
         } else {
           throw new SuperadminSubscriptionsOverviewValidationException(
             'SUBSCRIPTIONS.OVERVIEW.PROMOTION_LOOKUP_UNAVAILABLE',
@@ -81,13 +83,24 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         }
       }
 
-      const recurringAmountMinor = input.isTrial ? null : String(Math.round(mrr * 100));
+      const recurringAmountMinor = input.isTrial ? null : String(Math.round(mrr * 100 * (billingCycle === 'YEARLY' ? 12 : billingCycle === 'HALF_YEARLY' ? 6 : 1)));
       const currency = input.isTrial ? null : 'INR';
+
+      const startsAtIso = input.startsAt ?? now;
+      const computedRenewalDate = (() => {
+        if (input.isTrial) return input.expiresAt ? input.expiresAt.slice(0, 10) : null;
+        if (input.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(input.expiresAt)) return input.expiresAt.slice(0, 10);
+        const start = new Date(startsAtIso);
+        if (Number.isNaN(start.getTime())) return null;
+        const months = billingCycle === 'YEARLY' ? 12 : billingCycle === 'HALF_YEARLY' ? 6 : 1;
+        const target = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + months, start.getUTCDate()));
+        return target.toISOString().slice(0, 10);
+      })();
 
       const record: SuperadminSubscriptionViewRecord = Object.freeze({
         id,
-        libraryId: input.libraryId ?? randomUUID(),
-        planId: input.planId ?? randomUUID(),
+        libraryId: input.libraryId ?? '',
+        planId: input.planId ?? '',
         libraryName: input.tenant,
         planName: input.plan,
         status,
@@ -97,9 +110,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         mrr,
         recurringAmountMinor,
         currency,
-        startsAt: input.startsAt ?? now,
-        expiresAt: input.expiresAt ?? null,
-        renewalDate: null,
+        startsAt: startsAtIso,
+        expiresAt: input.expiresAt ?? (computedRenewalDate ? `${computedRenewalDate}T23:59:59.999Z` : null),
+        renewalDate: computedRenewalDate,
         gracePeriodDays: 7,
         autoRenewal: !input.isTrial,
         discountPercent,
@@ -130,6 +143,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
           operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
           eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
           auditPayload,
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode, idempotencyKey: key, basePriceMajor: baseMrr } : {}),
         });
       } else {
         await this.repository.save(record);
@@ -152,7 +166,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         );
       }
 
-      if (this.entitlements) {
+      if (this.entitlements && record.libraryId) {
         await this.entitlements.invalidateTenant(record.libraryId);
       }
 

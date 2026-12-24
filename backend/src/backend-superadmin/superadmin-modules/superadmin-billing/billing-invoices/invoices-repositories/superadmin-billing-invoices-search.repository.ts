@@ -6,6 +6,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { computeBillingInvoicesKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-read-model.domain.js';
 import { SuperadminBillingInvoicesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import {
   mapFailurePolicyRow, mapInvoiceRow, type BillingFailurePolicyRow, type BillingInvoiceRow,
@@ -15,11 +16,11 @@ import {
   INVOICE_SELECT_COLUMNS, mapLibraryOptionRow, type InvoiceAuditOutboxMeta, type InvoiceListFilters,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.helpers.js';
 import {
-  queryPaginatedInvoices, saveFailurePolicyWithAuditAndOutboxTx, saveInvoiceWithAuditAndOutboxTx,
-  upsertFailurePolicy, upsertInvoiceRecord, writeAuditAndOutboxWithManager,
+  computeInvoicesSummarySql, queryPaginatedInvoices, saveFailurePolicyWithAuditAndOutboxTx,
+  saveInvoiceWithAuditAndOutboxTx, upsertFailurePolicy, upsertInvoiceRecord, writeAuditAndOutboxWithManager,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-tx.helpers.js';
 import type {
-  SuperadminBillingInvoiceRecord, SuperadminPaymentFailurePolicy,
+  SuperadminBillingInvoiceRecord, SuperadminBillingInvoicesKpiSummary, SuperadminPaymentFailurePolicy,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 @Injectable()
@@ -39,26 +40,16 @@ export class SuperadminBillingInvoicesSearchRepository {
     this.records.clear();
     for (const item of records) this.records.set(item.id, item);
   }
-
   save(record: SuperadminBillingInvoiceRecord): void {
-    if (!this.seededForOfflineTest) {
-      throw new SuperadminBillingInvoicesInternalException('Synchronous save is only supported in offline test harness');
-    }
+    if (!this.seededForOfflineTest) throw new SuperadminBillingInvoicesInternalException('Synchronous save is only supported in offline test harness');
     this.records.set(record.id, record);
   }
-
   async saveAsync(record: SuperadminBillingInvoiceRecord): Promise<void> {
     const ds = this.assertDb();
-    if (!ds) {
-      this.records.set(record.id, record);
-      return;
-    }
+    if (!ds) { this.records.set(record.id, record); return; }
     await upsertInvoiceRecord(ds, record);
   }
-
-  all(): readonly SuperadminBillingInvoiceRecord[] {
-    return Array.from(this.records.values());
-  }
+  all(): readonly SuperadminBillingInvoiceRecord[] { return Array.from(this.records.values()); }
 
   async allAsync(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
     const ds = this.assertDb();
@@ -145,7 +136,8 @@ export class SuperadminBillingInvoicesSearchRepository {
       this.records.set(params.record.id, params.record);
       return false;
     }
-    await saveInvoiceWithAuditAndOutboxTx(ds, params);
+    const saved = await saveInvoiceWithAuditAndOutboxTx(ds, params);
+    params.record = saved;
     return true;
   }
 
@@ -179,8 +171,12 @@ export class SuperadminBillingInvoicesSearchRepository {
 
   async listAsync(filters: InvoiceListFilters) {
     const ds = this.assertDb();
-    if (!ds) return filterInvoicesSlice(Array.from(this.records.values()), filters);
-    return queryPaginatedInvoices(ds, filters);
+    return ds ? queryPaginatedInvoices(ds, filters) : filterInvoicesSlice(Array.from(this.records.values()), filters);
+  }
+
+  async computeSummaryAsync(): Promise<SuperadminBillingInvoicesKpiSummary> {
+    const ds = this.assertDb();
+    return ds ? computeInvoicesSummarySql(ds) : computeBillingInvoicesKpiSummary(Array.from(this.records.values()));
   }
 
   async listLibrariesAsync(): Promise<readonly Record<string, unknown>[]> {

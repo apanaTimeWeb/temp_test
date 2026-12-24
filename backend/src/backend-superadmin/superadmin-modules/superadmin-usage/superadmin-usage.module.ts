@@ -4,10 +4,9 @@
 import { Module } from '@nestjs/common';
 
 import { UsageOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/usage-overview.module.js';
-import { UsageQuotaRequestsModule } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/usage-quota-requests.module.js';
 
 @Module({
-  imports: [UsageQuotaRequestsModule, UsageOverviewModule],
-  exports: [UsageQuotaRequestsModule, UsageOverviewModule],
+  imports: [UsageOverviewModule],
+  exports: [UsageOverviewModule],
 })
 export class SuperadminUsageModule {}

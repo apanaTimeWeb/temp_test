@@ -13,7 +13,7 @@ const safeImageDataUrlSchema = z
   .trim()
   .max(VALIDATION.MAX_IMAGE_DATA_URL_LENGTH, 'Image payload exceeds maximum allowed size.')
   .refine((value) => value.startsWith('https://') || DATA_IMAGE_REGEX.test(value), {
-    message: 'Image URL must be a valid HTTPS URL or base64 PNG/JPG/WEBP/SVG image data URL.',
+    message: 'Image URL must be a valid HTTPS URL or base64 PNG/JPG/WEBP image data URL.',
   });
 
 export const SuperadminLibraryConfigurationDefaultsSchema = z

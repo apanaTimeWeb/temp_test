@@ -89,24 +89,27 @@ describe('SuperAdmin Technical Monitoring 15 Dimensions Contract', () => {
     renderWithMessages(<SuperadminSystemHealthOverviewMain />);
     expect(screen.getByText(/Scheduled Maintenance & Storage Capacity/i)).toBeTruthy();
     expect(screen.getByText(/PostgreSQL Disk/i)).toBeTruthy();
-    expect(screen.getByText(/S3 Document Storage/i)).toBeTruthy();
-    expect(screen.getByText(/Automated Daily Backup/i)).toBeTruthy();
+    expect(screen.getByText(/Object Storage \(S3\)/i)).toBeTruthy();
+    expect(screen.getByText(/Completed Backup Jobs/i)).toBeTruthy();
   });
 
-  it('4. Verifies Security Alerts, WAF and Webhook Delivery telemetry', () => {
+  it('4. Verifies Security Alerts, Outbox Queue & honest external provider status', () => {
     renderWithMessages(<SuperadminSystemHealthOverviewMain />);
-    expect(screen.getByText(/Security Defense & Edge Threat Telemetry/i)).toBeTruthy();
-    expect(screen.getByText(/WAF Blocked Probes/i)).toBeTruthy();
-    expect(screen.getByText(/SSL Wildcard Certificate/i)).toBeTruthy();
+    expect(screen.getByText(/Security Defense & Edge Telemetry/i)).toBeTruthy();
+    expect(screen.getByText(/WAF \/ Edge Probes/i)).toBeTruthy();
+    expect(screen.getByText(/SSL \/ TLS Certificate/i)).toBeTruthy();
     expect(screen.getByText(/Payment Webhook Ingress/i)).toBeTruthy();
+    expect(screen.getByText(/Outbox Dead-Letter/i)).toBeTruthy();
   });
 
-  it('5. Verifies Application Version, Deployment History & Feature Release Controls', () => {
+  it('5. Verifies Application Version, Deployment History & Feature Release Controls (honest maintenanceGate label)', () => {
     renderWithMessages(<SuperadminSystemHealthOverviewMain />);
     expect(screen.getByText(/Application Version, Deployments & Feature Controls/i)).toBeTruthy();
-    expect(screen.getAllByText(/v2.4.1-prod/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Policy Flags Only \(Not Auto-Enforced\)/i)).toBeTruthy();
     expect(screen.getByText(/Recent Production Deployments/i)).toBeTruthy();
     expect(screen.getByText(/Feature Release Controls & Killswitches/i)).toBeTruthy();
+    expect(screen.getAllByText(/OPEN \(STANDBY\)/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText(/503 LOCKOUT ACTIVE/i)).toBeNull();
 
     // Toggle a feature release switch
     const switchBtns = screen.getAllByRole('switch');

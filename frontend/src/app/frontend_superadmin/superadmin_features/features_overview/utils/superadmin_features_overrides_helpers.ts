@@ -75,3 +75,34 @@ export function createBulkOverrides(
       updatedBy: 'superadmin',
     }));
 }
+
+export function findConflictingChildOverrides(
+  overrides: TenantModuleOverride[],
+  tenantId: string,
+  bundleId: string,
+  childCatalog: readonly ModuleDefinition[],
+  branchId?: string,
+): TenantModuleOverride[] {
+  const childIds = new Set(childCatalog.filter((m) => m.parentModuleId === bundleId).map((m) => m.id));
+  if (childIds.size === 0) return [];
+  return overrides.filter(
+    (o) =>
+      o.tenantId === tenantId &&
+      (o.branchId ?? '') === (branchId ?? '') &&
+      childIds.has(o.moduleId),
+  );
+}
+
+export function countScopedOverrides(
+  overrides: TenantModuleOverride[],
+  portalTab: FeaturePortalScope,
+  selectedTenantId: string,
+  selectedBranchId: string,
+): number {
+  return overrides.filter((o) => {
+    if (selectedTenantId !== 'global' && o.tenantId !== selectedTenantId) return false;
+    if (selectedTenantId !== 'global' && selectedBranchId !== 'all' && o.branchId !== selectedBranchId) return false;
+    const scope = o.portalScope ?? 'BOTH';
+    return scope === portalTab;
+  }).length;
+}

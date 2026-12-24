@@ -37,6 +37,7 @@ const EMPTY_ACTION_DEFAULTS: SuperadminSubscriptionActionValues = {
   status: 'Active',
   gracePeriodDays: 7,
   autoRenewal: true,
+  renewalDate: '',
   discountPercent: 0,
   reason: '',
 };
@@ -76,11 +77,12 @@ export function useSuperadminSubscriptionsOverviewActionModal({
     reset({
       subscriptionId: subscription.id,
       plan: subscription.plan ?? '',
-      cycle: subscription.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      cycle: subscription.cycle === 'Yearly' ? 'Yearly' : subscription.cycle === 'Half-Yearly' ? 'Half-Yearly' : 'Monthly',
       mrr: Number(subscription.customPrice ?? subscription.mrr ?? 0),
       status: toActionStatus(subscription.status),
       gracePeriodDays: subscription.gracePeriodDays ?? 7,
       autoRenewal: subscription.autoRenewal ?? true,
+      renewalDate: subscription.renewalDate ?? '',
       discountPercent: subscription.discountPercent ?? 0,
       reason: '',
     });
@@ -98,7 +100,7 @@ export function useSuperadminSubscriptionsOverviewActionModal({
 
   const onInvalid = (errors: FieldErrors<SuperadminSubscriptionActionValues>) => {
     const order: Array<keyof SuperadminSubscriptionActionValues> = [
-      'plan', 'status', 'cycle', 'mrr', 'gracePeriodDays', 'discountPercent', 'reason',
+      'plan', 'status', 'renewalDate', 'cycle', 'mrr', 'gracePeriodDays', 'discountPercent', 'reason',
     ];
     const firstKey = order.find((key) => Boolean(errors[key]));
     if (firstKey) setFocus(firstKey);
@@ -127,6 +129,7 @@ export function useSuperadminSubscriptionsOverviewActionModal({
         mrr: values.mrr,
         customPrice: values.mrr,
         autoRenewal: values.autoRenewal,
+        renewalDate: values.renewalDate || undefined,
         gracePeriodDays: values.gracePeriodDays,
         discountPercent: values.discountPercent,
       },

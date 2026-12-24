@@ -41,6 +41,13 @@ function createFakeDataSource() {
       }
       if (sql.includes('SELECT COUNT(*)::bigint AS total FROM public.superadmin_export_management_jobs')) return [{ total: jobs.size }];
       if (sql.includes('FROM public.superadmin_export_management_jobs') && sql.includes('ORDER BY j.created_at DESC')) return Array.from(jobs.values());
+      if (sql.includes("SET status = 'READY'")) {
+        const found = jobs.get(String(params[0]));
+        if (!found) return [];
+        const updated = { ...found, status: 'READY', artifact_ref: params[1], sha256_checksum: params[2], size_bytes: params[3], updated_at: '2026-12-13T10:00:05.000Z' };
+        jobs.set(String(params[0]), updated);
+        return [updated];
+      }
       if (sql.includes("SET status = 'CANCELLED'")) {
         const found = jobs.get(String(params[0]));
         if (!found || (found.status !== 'QUEUED' && found.status !== 'PROCESSING')) return [];
@@ -67,33 +74,65 @@ function createFakeDataSource() {
 
 test('export-management queues jobs, enforces branch ownership, emits outbox on cancel, and guards downloads', async () => {
   const ds = createFakeDataSource();
-  const service = new SuperadminExportManagementService(new SuperadminExportManagementStoreRepository(ds as never));
+  const repo = new SuperadminExportManagementStoreRepository(ds as never);
+  repo.generateExportArtifactAsync = async (input) => ({
+    artifactRef: `platform/exports/${input.jobId}.csv`,
+    sha256Checksum: 'a'.repeat(64),
+    sizeBytes: 256,
+    fileName: `${input.jobId}.csv`,
+    contentType: 'text/csv; charset=utf-8',
+  });
+  repo.readVerifiedArtifactAsync = async (artifactRef) => ({
+    buffer: Buffer.from('_entity,id\nINVOICES,1\n'),
+    fileName: artifactRef.split('/').pop() ?? 'export.csv',
+    contentType: 'text/csv; charset=utf-8',
+  });
+  const service = new SuperadminExportManagementService(repo);
 
-  const job = await service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV', encryptionPassword: 'secret-never-stored' });
-  assert.equal(job.status, 'QUEUED');
-  assert.equal(ds.calls.some((c) => JSON.stringify(c.params).includes('secret-never-stored')), false);
+  const job = await service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV' });
+  assert.equal(job.status, 'READY');
+  assert.equal(job.sizeBytes, 256);
+  assert.equal(job.sha256Checksum, 'a'.repeat(64));
 
   const listResult = await service.list(fullActor, {});
   assert.equal(listResult.total, 1);
   assert.match(ds.calls.find((c) => c.sql.includes('ORDER BY j.created_at DESC'))?.sql ?? '', /j\.created_at DESC, j\.id DESC/);
 
-  await assert.rejects(() => service.downloadJob(fullActor, job.id), /ready for download/i);
+  const downloaded = await service.downloadJob(fullActor, job.id);
+  assert.ok(downloaded.buffer.length > 0);
+  assert.equal(downloaded.contentType, 'text/csv; charset=utf-8');
 
-  const cancelled = await service.cancelExport(fullActor, job.id);
+  await assert.rejects(() => service.cancelExport(fullActor, job.id), /cannot be cancelled/i);
+
+  const pendingJob = await repo.saveAsync({ id: '22222222-2222-4222-8222-222222222222', dataset: 'INVOICES', format: 'CSV', status: 'QUEUED' });
+  await assert.rejects(() => service.downloadJob(fullActor, pendingJob.id), /ready for download/i);
+  const cancelled = await service.cancelExport(fullActor, pendingJob.id);
   assert.equal(cancelled.status, 'CANCELLED');
   assert.ok(ds.calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params[2] === 'EXPORT.JOB.CANCELLED'));
   assert.ok(ds.calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.sql.includes('$4::text')));
 
   await assert.rejects(
-    () => service.requestExport(fullActor, { scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_WRONG, format: 'ENCRYPTED_ZIP', entities: ['catalogs'] }),
+    () => service.requestExport(fullActor, { scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_WRONG, format: 'CSV', entities: ['members'] }),
+    SuperadminExportManagementValidationException,
+  );
+  await assert.rejects(
+    () => service.requestExport(fullActor, { scope: 'TENANT', tenantId: LIB_1, format: 'ENCRYPTED_ZIP', entities: ['members'] }),
+    SuperadminExportManagementValidationException,
+  );
+  await assert.rejects(
+    () => service.requestExport(fullActor, { scope: 'TENANT', tenantId: LIB_1, format: 'SQL_DUMP', entities: ['members'] }),
+    SuperadminExportManagementValidationException,
+  );
+  await assert.rejects(
+    () => service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV', encryptionPassword: 'legacy-field-rejected' }),
     SuperadminExportManagementValidationException,
   );
 
   const branchJob = await service.requestExport(fullActor, {
-    scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_1, format: 'ENCRYPTED_ZIP', entities: ['catalogs', 'patrons'], reason: 'Branch compliance export',
+    scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_1, format: 'JSON', entities: ['members', 'seats'], reason: 'Branch compliance export',
   });
   assert.equal(branchJob.scope, 'BRANCH');
-  await assert.rejects(() => service.cancelExport(fullActor, job.id), /cannot be cancelled/i);
+  await assert.rejects(() => service.cancelExport(fullActor, pendingJob.id), /cannot be cancelled/i);
 });
 
 test('export-management enforces RBAC, format validation, UTC completedTodayCount, lookups, and PG error mapping', async () => {

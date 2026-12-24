@@ -23,8 +23,8 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
         <p className="text-sm font-semibold text-danger-text">{t('USAGE_LOAD_ERROR')}</p>
         <button
           type="button"
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+          onClick={() => { void refetch(); }}
+          className="inline-flex min-h-11 items-center px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
           {t('LOGS_RETRY_FETCH')}
         </button>
@@ -118,9 +118,17 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
 
             {/* Quota Progress Bar */}
             <div className="space-y-1.5 relative">
-              <div className="h-2.5 w-full rounded-full bg-surface border border-border overflow-hidden p-0.5">
+              <div
+                role="progressbar"
+                aria-label={`${channel} quota usage`}
+                aria-valuenow={Math.max(0, Math.min(100, Math.round(data.quotaUsedPercent)))}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2.5 w-full rounded-full bg-surface border border-border overflow-hidden p-0.5"
+              >
                 <div
-                  className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(data.quotaUsedPercent)))} rounded-full ${quotaColor} motion-safe:transition-all motion-safe:duration-500`}
+                  style={{ width: `${Math.max(0, Math.min(100, Math.round(data.quotaUsedPercent)))}%` }}
+                  className={`h-full rounded-full ${quotaColor} motion-safe:transition-all motion-safe:duration-500`}
                 />
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary">

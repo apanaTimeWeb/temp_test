@@ -22,10 +22,16 @@ export const PLATFORM_LIBRARIES_FROM_JOINS = `
   ) sub ON true
   LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
   LEFT JOIN LATERAL (
-    SELECT i.payment_status
-    FROM public.superadmin_billing_invoices i
-    WHERE i.library_id = l.id AND i.deleted_at IS NULL
-    ORDER BY i.created_at DESC
+    SELECT i.status AS payment_status
+    FROM public.superadmin_billing_invoices_records i
+    WHERE i.library_id = l.id::text AND i.deleted_at IS NULL
+    ORDER BY
+      COALESCE(
+        CASE WHEN i.invoice_date ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN i.invoice_date::date ELSE NULL END,
+        (i.updated_at AT TIME ZONE 'UTC')::date
+      ) DESC,
+      i.updated_at DESC,
+      i.id DESC
     LIMIT 1
   ) inv ON true
 `;
@@ -51,11 +57,12 @@ export function buildPlatformLibraryFilterPredicate(filter: PlatformLibraryLifec
     filter.adminId ?? null,
     filter.branchId ?? null,
   ];
+  const endOp = filter.endExclusive ? '<' : '<=';
   const whereClause = `
     l.deleted_at IS NULL
     AND ($1::uuid IS NULL OR l.id = $1::uuid)
     AND ($2::timestamptz IS NULL OR l.created_at >= $2::timestamptz)
-    AND ($3::timestamptz IS NULL OR l.created_at <= $3::timestamptz)
+    AND ($3::timestamptz IS NULL OR l.created_at ${endOp} $3::timestamptz)
     AND (
       $4::text IS NULL
       OR (UPPER($4::text) = 'ACTIVE' AND UPPER(l.status) IN ('ACTIVE', 'TRIAL'))
@@ -64,7 +71,7 @@ export function buildPlatformLibraryFilterPredicate(filter: PlatformLibraryLifec
       OR (UPPER($4::text) = 'INACTIVE' AND UPPER(l.status) NOT IN ('ACTIVE', 'TRIAL', 'SUSPENDED', 'CHURNED', 'ARCHIVED'))
       OR UPPER(l.status) = UPPER($4::text)
     )
-    AND ($5::text IS NULL OR COALESCE(p.name, 'Standard') = $5::text)
+    AND ($5::text IS NULL OR COALESCE(p.name, 'Unassigned') = $5::text)
     AND ($6::text IS NULL OR UPPER(COALESCE(inv.payment_status, 'PENDING')) = UPPER($6::text))
     AND (
       $7::text IS NULL

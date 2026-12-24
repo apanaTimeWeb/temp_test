@@ -56,10 +56,7 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     colorBg: 'var(--info-bg)',
     colorText: 'var(--info-text)',
     description: 'Nayi Library Account aur uska Admin Panel create/manage karna',
-    subItems: [
-      { id: 'lib_list', label: 'All Library Accounts', href: SUPERADMIN_NAVIGATION_ROUTES.libraries_overview },
-      { id: 'lib_profile', label: 'Profile & Configuration', href: SUPERADMIN_NAVIGATION_ROUTES.libraries_profile_configuration },
-    ],
+    subItems: [],
   },
   {
     id: 'branches',
@@ -82,10 +79,9 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     icon: Users,
     colorBg: 'var(--danger-bg)',
     colorText: 'var(--danger-text)',
-    description: 'Admin login, user invitations, roles, access aur security',
+    description: 'Admin login, user invitations, access aur security',
     subItems: [
       { id: 'user_dir', label: 'Admin Users Directory', href: SUPERADMIN_NAVIGATION_ROUTES.users_directory },
-      { id: 'roles_perm', label: 'Roles & Permissions Matrix', href: SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions },
     ],
   },
   {
@@ -102,7 +98,6 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
       { id: 'plan_catalog', label: 'Pricing Plans Catalog', href: SUPERADMIN_NAVIGATION_ROUTES.plans_pricing_catalog },
       { id: 'plan_promotions', label: 'Promotions & Coupons', href: SUPERADMIN_NAVIGATION_ROUTES.plans_promotions },
       { id: 'subs_overview', label: 'Active Subscriptions', href: SUPERADMIN_NAVIGATION_ROUTES.subscriptions_overview },
-      { id: 'subs_registry', label: 'Subscribers Registry', href: SUPERADMIN_NAVIGATION_ROUTES.subscriptions_active_subscribers },
     ],
   },
   {
@@ -142,11 +137,8 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     icon: Gauge,
     colorBg: 'var(--info-bg)',
     colorText: 'var(--info-text)',
-    description: 'Branches, users, members, storage, messages, API usage',
-    subItems: [
-      { id: 'use_overview', label: 'Usage Overview & Quotas', href: SUPERADMIN_NAVIGATION_ROUTES.usage_overview },
-      { id: 'use_quota_requests', label: 'Branch & Quota Requests', href: SUPERADMIN_NAVIGATION_ROUTES.usage_quota_requests },
-    ],
+    description: 'Live members, staff, seats, lockers, branches & plan quotas',
+    subItems: [],
   },
 ];
 

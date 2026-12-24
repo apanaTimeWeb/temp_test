@@ -65,6 +65,8 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
           <label className="flex items-center gap-2 text-xs text-text-secondary">
             <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
             <input maxLength={100}
+              id="superadmin-audit-logs-table-filter"
+              name="tableFilter"
               type="search"
               value={filterText}
               onChange={(event) => {
@@ -206,7 +208,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
           <div className="flex gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
+              className="min-h-11 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-primary bg-primary-subtle hover:bg-surface-hover text-primary-text disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
               disabled={activePage === 0}
               onClick={() => {
                 const nextPage = Math.max(0, activePage - 1);
@@ -219,7 +221,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
+              className="min-h-11 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-primary bg-primary-subtle hover:bg-surface-hover text-primary-text disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
               disabled={activePage + 1 >= pageCount}
               onClick={() => {
                 const nextPage = Math.min(pageCount - 1, activePage + 1);

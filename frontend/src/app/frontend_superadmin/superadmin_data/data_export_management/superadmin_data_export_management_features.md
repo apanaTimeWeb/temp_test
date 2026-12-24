@@ -1,7 +1,7 @@
 # Superadmin Data Export Management Feature Specification
 
 ## 1. Executive Summary
-The **Data Export Management** sub-module (`data_export_management`) delivers comprehensive support for **Feature 4: Tenant Export** (library-specific data export) and **Feature 5: Branch Export** (specific physical branch data extraction). It enforces strict multi-tenant isolation, provides format flexibility (ZIP, JSON, CSV, SQL), and hosts an asynchronous download center with SHA-256 integrity verification.
+The **Data Export Management** sub-module (`data_export_management`) delivers **Feature 4: Tenant Export** and **Feature 5: Branch Export** over real Reading Room tables (`admin_members`, `admin_seats`, `admin_lockers`, `admin_payments`, `admin_shifts`, `audit_logs`). It enforces row-scoped `library_id`/`branch_id` filtering on the shared `public` schema, supports honest `CSV` and `JSON` formats, and provides SHA-256 verified authenticated downloads.
 
 ## 2. Architectural Blueprint & Domain Boundary
 - **Module ID:** Module 14 — Sub-Module 4
@@ -12,28 +12,26 @@ The **Data Export Management** sub-module (`data_export_management`) delivers co
 
 ## 3. Regulatory & Multi-Tenant Isolation Law
 "Kisi ek tenant ka backup/restore/export karne se doosre tenant ka data affect ya leak nahi hona chahiye."
-- Tenant exports query only the target tenant's database schema partition or tenant foreign key context.
-- Zero cross-tenant leakage: books, members, circulation histories, and financial ledgers belonging to another tenant are strictly omitted.
-- Branch exports apply an additional relational filter ensuring that only records linked to the specific branch are bundled.
+- Tenant exports query the shared `public` schema filtered strictly by parameterized `library_id` (and `deleted_at IS NULL`).
+- Zero cross-tenant leakage: records belonging to another tenant are strictly omitted.
+- Branch exports apply an additional parameterized `branch_id` filter ensuring only records linked to that branch are exported.
 
 ## 4. Tenant Export Capabilities (Feature 4)
-- Enables complete library tenant extraction for accreditation audits, compliance reviews, or standalone archival.
-- Bundles catalogs, patron profiles, circulation history, and financial ledgers.
-- Provides cryptographic SHA-256 checksums to certify archive completeness.
+- Enables library tenant extraction for audits, backups, or compliance reviews.
+- Bundles selected Reading Room entities (`members`, `seats`, `lockers`, `payments`, `shifts`, `audit_logs`).
+- Provides cryptographic SHA-256 checksums to verify downloaded files.
 
 ## 5. Branch Export Capabilities (Feature 5)
-- Enables physical branch inventory and circulation extraction.
+- Enables single-branch Reading Room extraction (`members`, `seats`, `lockers`, `payments`, `shifts`).
 - Useful for branch closures, transfers, or localized audits.
 - Scoped strictly within parent tenant hierarchy.
 
 ## 6. Export Formats & Security
 - **Supported Formats:**
-  - Encrypted ZIP Archive (`.zip`)
-  - Relational CSV Bundle (`.tar.gz`)
-  - Raw JSON Datasets (`.json`)
-  - SQL Database Dump (`.sql.gz`)
-- Optional password encryption using AES-256 for external file transfer.
-- Time-to-Live (TTL): 7 days before automated purge to conserve storage.
+  - CSV Spreadsheet (`.csv`) with formula-injection neutralization
+  - Structured JSON (`.json`)
+- No password encryption is applied (legacy `encryptionPassword` field removed from FE and strictly rejected with `400` by BE).
+- Time-to-Live (TTL): 7 days.
 
 ## 7. User Flows & Interaction State
 1. Operator navigates to `/superadmin/superadmin_data/data_export_management`.
@@ -46,7 +44,7 @@ The **Data Export Management** sub-module (`data_export_management`) delivers co
 
 ## 8. Data Model & Schema Definitions
 - `ExportJobRecord`: id, exportNumber, scope, tenantId, tenantName, branchId, branchName, format, entities, sizeBytes, sha256Checksum, downloadUrl, status, progressPercent, createdAt, expiresAt, requestedBy.
-- `CreateExportPayload`: scope, tenantId, branchId, format, entities, encryptionPassword, reason.
+- `CreateExportPayload`: scope, tenantId, branchId, format (`CSV` | `JSON`), entities, reason.
 
 ## 9. State Management Architecture
 - Zustand store (`useSuperadminDataExportManagementStore`) manages:

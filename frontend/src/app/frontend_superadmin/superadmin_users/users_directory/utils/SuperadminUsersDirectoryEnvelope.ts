@@ -21,7 +21,7 @@ export function normalizeDirectoryUserRecord(raw: unknown): SuperadminUserData {
   const parsed = DirectoryUserRecordSchema.parse(raw);
   return {
     ...parsed,
-    status: (parsed.status === 'Locked' ? 'Suspended' : parsed.status) as SuperadminUserData['status'],
+    status: parsed.status as SuperadminUserData['status'],
     lastLogin: parsed.lastLogin ?? parsed.lastLoginAt ?? 'Never',
   };
 }
@@ -30,7 +30,7 @@ export function buildDirectorySummary(items: readonly SuperadminUserData[], tota
   return {
     totalUsers: total ?? items.length,
     activeCount: items.filter((u) => u.status === 'Active').length,
-    lockedCount: 0,
+    lockedCount: items.filter((u) => u.status === 'Locked').length,
     twoFactorEnabledCount: items.filter((u) => u.twoFactor).length,
     superAdminCount: items.filter((u) => u.role === 'SuperAdmin').length,
   };

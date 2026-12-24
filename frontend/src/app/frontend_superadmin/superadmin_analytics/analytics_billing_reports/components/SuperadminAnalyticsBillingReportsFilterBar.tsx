@@ -48,7 +48,10 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         {/* Search */}
         <div className="relative flex-1 min-w-0 max-w-lg">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input maxLength={100}
+          <input
+            id="billing-reports-search"
+            name="searchQuery"
+            maxLength={100}
             type="text"
             placeholder={t('FILTER_SEARCH_PLACEHOLDER')}
             value={searchInput}
@@ -88,6 +91,8 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>{t('FILTER_DATE_RANGE')}</span>
           <select
+            id="billing-reports-date-range"
+            name="dateRange"
             value={filters.dateRange}
             onChange={(e) => onFilterChange('dateRange', e.target.value)}
             className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
@@ -138,6 +143,8 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>{t('FILTER_PLAN')}</span>
           <select
+            id="billing-reports-plan"
+            name="plan"
             value={filters.plan}
             onChange={(e) => onFilterChange('plan', e.target.value)}
             className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
@@ -153,6 +160,8 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>{t('FILTER_STATUS')}</span>
           <select
+            id="billing-reports-status"
+            name="status"
             value={filters.status}
             onChange={(e) => onFilterChange('status', e.target.value)}
             className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
@@ -187,13 +196,19 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>{t('FILTER_PAYMENT')}</span>
           <select
+            id="billing-reports-payment-status"
+            name="paymentStatus"
             value={filters.paymentStatus}
             onChange={(e) => onFilterChange('paymentStatus', e.target.value)}
             className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
             <option value="ALL" className="bg-popover text-text-primary">{t('FILTER_ALL_PAYMENTS')}</option>
             {paymentStatuses.map((st) => (
-              <option key={st} value={st} className="bg-popover text-text-primary">{st}</option>
+              <option key={st} value={st} className="bg-popover text-text-primary">
+                {['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'].includes(st.toUpperCase())
+                  ? t(`PAYMENT_STATUS_${st.toUpperCase()}`)
+                  : st}
+              </option>
             ))}
           </select>
         </label>

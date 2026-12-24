@@ -30,12 +30,16 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
   create: '/api/v1/superadmin/subscriptions/overview',
   update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${encodeURIComponent(subscriptionId)}`,
   actions: '/api/v1/superadmin/subscriptions/overview/actions',
+  whatsappDispatch: '/api/v1/superadmin/subscriptions/overview/whatsapp-dispatch',
   plansCatalog: '/api/v1/superadmin/subscriptions/overview/plans',
   librariesCatalog: '/api/v1/superadmin/subscriptions/overview/libraries',
-  validatePromotion: (code: string, amount?: number) => {
+  validatePromotion: (code: string, amount?: number, planId?: string) => {
     const qs = new URLSearchParams({ code: code.trim().toUpperCase() });
     if (typeof amount === 'number' && Number.isFinite(amount)) {
       qs.set('amount', String(Math.max(0, Math.round(amount * 100) / 100)));
+    }
+    if (typeof planId === 'string' && planId.trim()) {
+      qs.set('planId', planId.trim());
     }
     return `/api/v1/superadmin/subscriptions/overview/promotions/validate?${qs.toString()}`;
   },

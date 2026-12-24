@@ -91,7 +91,7 @@ None (`bullmq` not installed in `backend/package.json`).
 - `EXPORT.MANAGEMENT.INTERNAL_ERROR` (`500`)
 
 ## 15. Security, PII & Audit Logging
-- `encryptionPassword` is NEVER persisted in DB, audit logs, or outbox events (ignored pending encrypted artifact worker).
+- `ExportJobRequestSchema` uses `.strict()` and rejects unknown/unimplemented fields (including legacy `encryptionPassword`) with `400`.
 - Transactional `audit_logs` + `outbox_events` on both create and cancel.
 
 ## 16. Approved Dependencies (7/7 Core Contracts)
@@ -101,7 +101,7 @@ None (`bullmq` not installed in `backend/package.json`).
 Every non-test TypeScript file starts with `// RESPONSIBILITY:` and `// FLOW:`.
 
 ## 18. Known Gaps & ADRs
-- **encryptionPassword**: accepted by request DTO for frontend compatibility, never stored/logged; encryption worker not yet provisioned.
+- **Export Formats**: Supports local `CSV` and `JSON` artifacts with SHA-256 checksums and CSV formula-injection neutralization. Unimplemented encrypted ZIP / SQL dump formats are rejected (`400`).
 - **Host/Shared Gaps**: `EXPORT.JOB.*` events pending registration in `src/core/event-registry.constants.ts`; `CoreApiExceptionFilter` strips structured sub-codes; `SuperadminIdempotencyInterceptor` RAM fallback.
 - **Missing Optional Folders**: `management-constants/`, `management-types/`, `management-tests/{fixtures,harness}/`.
 

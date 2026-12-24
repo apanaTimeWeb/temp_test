@@ -15,6 +15,8 @@ export const SuperadminBillingInvoicesUpdateRequestSchema = z
     gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer']).optional(),
     failureReason: z.string().trim().max(500).optional(),
     webhookVerified: z.boolean().optional(),
+    offlinePaymentConfirmed: z.boolean().optional(),
+    paymentReference: z.string().trim().max(120).optional(),
     expectedRevision: z.coerce.number().int().min(0).optional(),
   })
   .strict();
@@ -32,6 +34,10 @@ export class SuperadminBillingInvoicesInvoiceUpdateRequestDto {
   failureReason?: string;
   @ApiPropertyOptional()
   webhookVerified?: boolean;
+  @ApiPropertyOptional()
+  offlinePaymentConfirmed?: boolean;
+  @ApiPropertyOptional()
+  paymentReference?: string;
   @ApiPropertyOptional()
   expectedRevision?: number;
 }

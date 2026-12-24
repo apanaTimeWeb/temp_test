@@ -15,7 +15,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 - **In-Scope**: 4 HTTP routes under `/api/v1/superadmin/usage/overview`: `GET /api/v1/superadmin/usage/overview`, `GET /api/v1/superadmin/usage/overview/summary`, `GET /api/v1/superadmin/usage/overview/libraries/:libraryId`, `GET /api/v1/superadmin/usage/overview/:libraryId`
 - **In-Scope**: Business services `SuperadminUsageOverviewAuthorizationService`, `SuperadminUsageOverviewLibraryUsageDetailQueryService`, `SuperadminUsageOverviewReadService`, `SuperadminUsageOverviewSystemUsageSummaryQueryService`, `SuperadminUsageOverviewUsageListQueryService` and repositories `SuperadminUsageOverviewAnalyticsRepository`, `SuperadminUsageOverviewPlanLimitReadRepository`, `superadmin-usage-overview-read.repository.ts`, `SuperadminUsageOverviewSearchRepository`.
 - **In-Scope**: Permission codes `superadmin.usage.overview.view`, `superadmin.usage.overview.detail`.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `usage-quota-requests` are never imported (events only, Rule 0A.2).
+- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling domains are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |
@@ -34,7 +34,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `overview-mappers/superadmin-usage-overview-response.mapper.ts` | mapper | Pure mapping for usage-overview (response); no I/O, no framework state (Rule 89). |
 | `overview-repositories/superadmin-usage-overview-analytics.repository.ts` | repository | Persistence layer for usage-overview (analytics): parameterized data access; ORM rows never leave this layer (Rule 89). |
 | `overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts` | repository | Read-only subscription/plan limit projection; no usage, quota grant or public API. |
-| `overview-repositories/superadmin-usage-overview-search.repository.ts` | repository | Persistence layer for usage-overview (search): parameterized data access on superadmin_usage_overview_records; ORM rows never leave this layer (Rule 89). |
+| `overview-repositories/superadmin-usage-overview-search.repository.ts` | repository | Persistence layer for usage-overview (search): parameterized data access across live tenant & plan tables (via live-sql.helper.ts); ORM rows never leave this layer (Rule 89). |
 | `overview-services/superadmin-usage-overview-authorization.service.ts` | service | Application service for usage-overview (authorization): orchestrates domain rules; owns no SQL (Rule 7). |
 | `overview-services/superadmin-usage-overview-library-usage-detail-query.service.ts` | service | Application service for usage-overview (library usage detail query): orchestrates SuperadminUsageOverviewAuthorizationService, SuperadminUsageOverviewSearchRepository, SuperadminUsageOverviewResponseMapper; owns no SQL (Rule 7). |
 | `overview-services/superadmin-usage-overview-read.service.ts` | service | Authorize tenant scope and compose read-only resource snapshots; no invented telemetry. |
@@ -79,7 +79,7 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 1. SuperadminUsageOverviewQueryController.list runs guards (SuperadminJwtAuthGuard, SuperadminRolesGuard) and resolves the verified actor.
 2. delegates to SuperadminUsageOverviewUsageListQueryService.execute().
 3. SuperadminUsageOverviewAuthorizationService checks the permission `superadmin.usage.overview.view`.
-4. SuperadminUsageOverviewSearchRepository reads/writes `superadmin_usage_overview_records`.
+4. SuperadminUsageOverviewSearchRepository reads live PostgreSQL counts via `live-sql.helper.ts`.
 5. SuperadminUsageOverviewResponseMapper maps the result.
 6. SuperadminUsageOverviewRagMapper maps the result.
 
@@ -87,21 +87,21 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 1. SuperadminUsageOverviewQueryController.summary runs guards (SuperadminJwtAuthGuard, SuperadminRolesGuard) and resolves the verified actor.
 2. delegates to SuperadminUsageOverviewSystemUsageSummaryQueryService.execute().
 3. SuperadminUsageOverviewAuthorizationService checks the permission `superadmin.usage.overview.view`.
-4. SuperadminUsageOverviewSearchRepository reads/writes `superadmin_usage_overview_records`.
+4. SuperadminUsageOverviewSearchRepository reads live PostgreSQL counts via `live-sql.helper.ts`.
 5. SuperadminUsageOverviewResponseMapper maps the result.
 
 **GET /api/v1/superadmin/usage/overview/libraries/:libraryId**
 1. SuperadminUsageOverviewQueryController.libraryDetail runs guards (SuperadminJwtAuthGuard, SuperadminRolesGuard) and resolves the verified actor.
 2. delegates to SuperadminUsageOverviewLibraryUsageDetailQueryService.execute().
 3. SuperadminUsageOverviewAuthorizationService checks the permission `superadmin.usage.overview.detail`.
-4. SuperadminUsageOverviewSearchRepository reads/writes `superadmin_usage_overview_records`.
+4. SuperadminUsageOverviewSearchRepository reads live PostgreSQL counts via `live-sql.helper.ts`.
 5. SuperadminUsageOverviewResponseMapper maps the result.
 
 **GET /api/v1/superadmin/usage/overview/:libraryId**
 1. SuperadminUsageOverviewQueryController.detail runs guards (SuperadminJwtAuthGuard, SuperadminRolesGuard) and resolves the verified actor.
 2. delegates to SuperadminUsageOverviewLibraryUsageDetailQueryService.execute().
 3. SuperadminUsageOverviewAuthorizationService checks the permission `superadmin.usage.overview.detail`.
-4. SuperadminUsageOverviewSearchRepository reads/writes `superadmin_usage_overview_records`.
+4. SuperadminUsageOverviewSearchRepository reads live PostgreSQL counts via `live-sql.helper.ts`.
 5. SuperadminUsageOverviewResponseMapper maps the result.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
@@ -115,7 +115,7 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 
 ## 8. Data and State Architecture
 - **DB Entities**: no ORM entity classes.
-- **Tables referenced by repository SQL**: `libraries`, `superadmin_saas_subscriptions`, `superadmin_saas_plans`, `superadmin_usage_overview_records`.
+- **Tables referenced by repository SQL**: `libraries`, `branches`, `superadmin_saas_subscriptions`, `superadmin_saas_plans`, `role_user_assignments`, `roles`, `admin_staff`, `admin_members`, `admin_seats`, `admin_lockers`, `audit_logs`.
 - **Migrations**: none.
 - **Soft-Delete Policy**: 2/4 repositories reference `deleted_at` (Rule 29).
 
@@ -125,7 +125,7 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 | `SuperadminUsageOverviewAnalyticsRepository` | none | `computeAggregates` | no | no |
 | `SuperadminUsageOverviewPlanLimitReadRepository` | `libraries`, `superadmin_saas_subscriptions`, `superadmin_saas_plans` | `read` | no | no |
 | `superadmin-usage-overview-read.repository.ts` | none | none | no | no |
-| `SuperadminUsageOverviewSearchRepository` | `superadmin_usage_overview_records` | `seed`, `all`, `allAsync`, `findById`, `findByIdAsync`, `list`, `listAsync` | no | yes (test-only path; do not rely on it in production) |
+| `SuperadminUsageOverviewSearchRepository` | `libraries`, `branches`, `superadmin_saas_subscriptions`, `superadmin_saas_plans`, `admin_members`, `admin_staff`, `admin_seats`, `admin_lockers`, `role_user_assignments`, `audit_logs` | `allAsync`, `findByIdAsync`, `listAsync` | no | no |
 
 ## 10. Caching Strategy & Redis Key Registry
 - No Redis/cache usage exists in this sub-module (verified by source scan), so there is no key registry or TTL to maintain; Rule 106 is NOT_APPLICABLE until caching is introduced.
@@ -181,7 +181,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | Rule | Check | Status | Evidence |
 |---|---|---|---|
 | 0A.2 | Universal 4-tier hierarchy (backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: usage-quota-requests) | COMPLIANT | 0 sibling-path imports found by static scan. |
+| 0A.2 | Zero cross-submodule imports | COMPLIANT | 0 sibling-path imports found by static scan. |
 | 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
 | 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
 | 0I | Source-file count within Gate 3 bounds (3..25 non-spec .ts) | NON_COMPLIANT | 26 non-spec .ts files (target 5-20; >25 is a mega-module). |

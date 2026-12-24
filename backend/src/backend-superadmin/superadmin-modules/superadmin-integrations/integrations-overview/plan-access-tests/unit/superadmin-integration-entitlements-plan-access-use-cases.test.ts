@@ -31,13 +31,14 @@ function createEntitlementsSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_integration_entitlements_records')) {
       const id = String(params[0]);
-      rows.set(id, {
+      const row = {
         plan_code: params[1],
         provider_key: params[2],
         allowed: Boolean(params[3]),
         updated_at: '2026-12-16T00:00:00.000Z',
-      });
-      return [];
+      };
+      rows.set(id, row);
+      return [row];
     }
     if (sql.includes('FROM public.superadmin_integration_entitlements_records')) {
       let items = Array.from(rows.values());

@@ -17,7 +17,7 @@ export const SuperadminBillingInvoicesCreateRequestSchema = z
     invoiceId: z
       .string()
       .trim()
-      .regex(/^INV-2026-\d{4}$/, 'Invoice format must be INV-2026-XXXX'),
+      .regex(/^INV-\d{4,6}-(?:\d{4,6}|[A-Z0-9]{6,10})$/, 'Invoice format must be INV-YYYY-XXXX'),
     tenant: z.string().trim().min(2).max(SUPERADMIN_BILLING_INVOICES_LIMITS.MAX_TENANT_LENGTH),
     legalName: z.string().trim().max(SUPERADMIN_BILLING_INVOICES_LIMITS.MAX_LEGAL_NAME_LENGTH).optional(),
     billingAddress: z
@@ -33,9 +33,10 @@ export const SuperadminBillingInvoicesCreateRequestSchema = z
     method: z.string().trim().min(1),
     status: z.enum(SUPERADMIN_BILLING_INVOICE_STATUSES),
     billingCycle: z.enum(SUPERADMIN_BILLING_CYCLES),
-    email: z.string().trim().email().optional(),
+    email: z.string().trim().email().max(254).optional(),
     phone: z.string().trim().max(30).optional(),
     libraryId: z.string().uuid().optional(),
+    promoCode: z.string().trim().toUpperCase().min(2).max(40).optional(),
     gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer']).optional(),
   })
   .strict();
@@ -74,6 +75,8 @@ export class SuperadminBillingInvoicesInvoiceCreateRequestDto {
   phone?: string;
   @ApiPropertyOptional()
   libraryId?: string;
+  @ApiPropertyOptional({ maxLength: 40 })
+  promoCode?: string;
   @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
 }

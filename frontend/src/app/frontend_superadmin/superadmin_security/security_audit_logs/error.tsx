@@ -14,7 +14,7 @@ export default function SecurityAuditLogsError({ reset }: ErrorProps) {
   return (
     <div
       role="alert"
-      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger-border bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
+      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
     >
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-border">
         <AlertTriangle size={24} aria-hidden="true" />
@@ -26,7 +26,7 @@ export default function SecurityAuditLogsError({ reset }: ErrorProps) {
       <button
         type="button"
         onClick={reset}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:bg-danger-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+        className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:bg-danger-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
         <RotateCcw size={14} aria-hidden="true" />
         <span>{t('route_error_retry')}</span>

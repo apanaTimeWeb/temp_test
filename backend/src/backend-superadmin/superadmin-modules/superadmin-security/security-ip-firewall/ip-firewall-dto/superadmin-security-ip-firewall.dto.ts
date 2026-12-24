@@ -38,7 +38,7 @@ export const ListIpFirewallRulesQuerySchema = z.object({
     .max(SUPERADMIN_SECURITY_IP_FIREWALL_CONSTANTS.MAX_SEARCH_LENGTH)
     .optional(),
   format: z.enum(['json', 'rag']).optional(),
-});
+}).strict();
 
 export const SuperadminSecurityIpRuleSchema = z
   .object({

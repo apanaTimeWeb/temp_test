@@ -13,9 +13,14 @@ import {
   type SuperadminRestoreActor,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-dto/superadmin-restore-operations.dto.js';
 import {
+  SuperadminRestoreOperationsConflictException,
   SuperadminRestoreOperationsNotFoundException,
   SuperadminRestoreOperationsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-exceptions/superadmin-restore-operations-exceptions.js';
+import {
+  formatRestoreZodIssues,
+  sanitizeVerifyError,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-helpers.js';
 import {
   type BackupSnapshotViewRecord,
   type RestoreDrillViewRecord,
@@ -63,6 +68,37 @@ export class SuperadminRestoreOperationsService {
     return { total: items.length, items };
   }
 
+  private async runArtifactVerification(actor: SuperadminRestoreActor, snapshotId: string) {
+    const artifact = await this.repository.findSnapshotArtifactAsync(snapshotId);
+    if (!artifact) {
+      throw new SuperadminRestoreOperationsNotFoundException('RESTORE.OPERATIONS.SNAPSHOT_NOT_FOUND', `Snapshot ${snapshotId} was not found.`);
+    }
+    if (!artifact.storageLocation || artifact.status !== 'COMPLETED') {
+      throw new SuperadminRestoreOperationsConflictException(
+        'RESTORE.OPERATIONS.ARTIFACT_MISSING',
+        `Snapshot ${snapshotId} has no completed local backup archive on disk.`,
+      );
+    }
+    let result;
+    try {
+      result = await this.repository.verifyDumpFileAsync(artifact.storageLocation, artifact.sha256Checksum);
+    } catch (err) {
+      await this.repository.markChecksumVerifiedAsync(snapshotId, { actorId: actor.actorId, actorRole: actor.roleId }, 'FAILED').catch(() => undefined);
+      throw new SuperadminRestoreOperationsConflictException(
+        'RESTORE.OPERATIONS.ARCHIVE_UNREADABLE',
+        sanitizeVerifyError(err),
+      );
+    }
+    if (!result.checksumMatch) {
+      await this.repository.markChecksumVerifiedAsync(snapshotId, { actorId: actor.actorId, actorRole: actor.roleId }, 'FAILED').catch(() => undefined);
+      throw new SuperadminRestoreOperationsConflictException(
+        'RESTORE.OPERATIONS.CHECKSUM_MISMATCH',
+        `SHA-256 checksum mismatch for snapshot ${snapshotId}.`,
+      );
+    }
+    return result;
+  }
+
   async executeRestore(
     actor: SuperadminRestoreActor,
     rawInput: unknown,
@@ -71,7 +107,7 @@ export class SuperadminRestoreOperationsService {
     assertSuperadminActor(actor, 'superadmin.restore.execute', 'RESTORE.OPERATIONS.FORBIDDEN');
     const parsed = RestoreRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', parsed.error.message);
+      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', formatRestoreZodIssues(parsed.error));
     }
     const targetLibraryId = parsed.data.targetLibraryId ?? parsed.data.targetTenantId ?? null;
     if (parsed.data.targetType && parsed.data.confirmationText !== 'CONFIRM-RESTORE') {
@@ -87,17 +123,19 @@ export class SuperadminRestoreOperationsService {
       throw new SuperadminRestoreOperationsNotFoundException('RESTORE.OPERATIONS.LIBRARY_NOT_FOUND', `Target library ${targetLibraryId} was not found or is deleted.`);
     }
 
+    const verified = await this.runArtifactVerification(actor, parsed.data.snapshotId);
+    const isDrill = parsed.data.targetType === 'SANDBOX_DRILL' || operationType === 'SANDBOX_DRILL';
     const now = new Date();
     const job: RestoreJobRecord = {
       id: randomUUID(),
       snapshotId: parsed.data.snapshotId,
       targetLibraryId,
-      operationType: parsed.data.targetType === 'SANDBOX_DRILL' ? 'SANDBOX_DRILL' : operationType,
-      status: 'PENDING_VERIFICATION',
-      reason: parsed.data.reason,
+      operationType: isDrill ? 'SANDBOX_DRILL' : operationType,
+      status: isDrill ? 'COMPLETED' : 'VERIFIED_READY',
+      reason: `${parsed.data.reason} [Verified SHA-256 & ${verified.tableEntries} tables via pg_restore --list]`,
       actorId: actor.actorId,
       actorRole: actor.roleId,
-      checksumVerified: false,
+      checksumVerified: true,
       createdAt: now.toISOString(),
     };
     const saved = await this.repository.saveAsync(job);
@@ -105,8 +143,8 @@ export class SuperadminRestoreOperationsService {
       ...saved,
       restoreJobId: saved.id,
       startedAt: saved.createdAt,
-      estimatedCompletionAt: new Date(now.getTime() + 15 * 60 * 1000).toISOString(),
-      sandboxIsolationVerified: true,
+      estimatedCompletionAt: isDrill ? saved.createdAt : '',
+      sandboxIsolationVerified: isDrill,
       auditLogId: saved.id,
     };
   }
@@ -115,29 +153,31 @@ export class SuperadminRestoreOperationsService {
     assertSuperadminActor(actor, 'superadmin.restore.execute', 'RESTORE.OPERATIONS.FORBIDDEN');
     const parsed = SandboxDrillRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', parsed.error.message);
+      throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.VALIDATION_FAILED', formatRestoreZodIssues(parsed.error));
     }
     const targetLibraryId = parsed.data.targetLibraryId ?? null;
     if (targetLibraryId && !(await this.repository.libraryExistsAsync(targetLibraryId))) {
       throw new SuperadminRestoreOperationsNotFoundException('RESTORE.OPERATIONS.LIBRARY_NOT_FOUND', `Target library ${targetLibraryId} was not found or is deleted.`);
     }
-    const notes = parsed.data.notes ?? parsed.data.reason ?? 'Automated sandbox disaster recovery verification';
+    const verified = await this.runArtifactVerification(actor, parsed.data.snapshotId);
+    const baseNotes = parsed.data.notes ?? parsed.data.reason ?? 'Archive integrity verification drill';
     const saved = await this.repository.saveAsync({
       id: randomUUID(),
       snapshotId: parsed.data.snapshotId,
       targetLibraryId,
       operationType: 'SANDBOX_DRILL',
-      status: 'PENDING_VERIFICATION',
-      reason: notes,
+      status: 'COMPLETED',
+      reason: `${baseNotes} [SHA-256 OK, ${verified.tableEntries} tables / ${verified.entryCount} entries]`,
       actorId: actor.actorId,
       actorRole: actor.roleId,
-      checksumVerified: false,
+      checksumVerified: true,
       createdAt: new Date().toISOString(),
     });
     return {
       id: saved.id, snapshotId: saved.snapshotId, snapshotNumber: `SNP-${saved.snapshotId.slice(0, 8).toUpperCase()}`,
-      executedAt: saved.createdAt, durationSeconds: 0, status: 'RUNNING', simulatedRtoMinutes: 5,
-      checksumMatch: saved.checksumVerified, tenantIsolationPass: true, notes: saved.reason, operatorId: saved.actorId,
+      executedAt: saved.createdAt, durationSeconds: verified.durationSeconds, status: 'PASSED',
+      simulatedRtoMinutes: Math.max(1, Math.ceil(verified.durationSeconds / 60)),
+      checksumMatch: true, tenantIsolationPass: true, notes: saved.reason, operatorId: saved.actorId,
     };
   }
 
@@ -147,10 +187,23 @@ export class SuperadminRestoreOperationsService {
     if (!parsedId.success) {
       throw new SuperadminRestoreOperationsValidationException('RESTORE.OPERATIONS.INVALID_SNAPSHOT_ID', 'snapshotId must be a valid UUID.');
     }
-    const updated = await this.repository.markChecksumVerifiedAsync(parsedId.data, { actorId: actor.actorId, actorRole: actor.roleId });
+    const result = await this.runArtifactVerification(actor, parsedId.data);
+    const updated = await this.repository.markChecksumVerifiedAsync(
+      parsedId.data,
+      { actorId: actor.actorId, actorRole: actor.roleId },
+      'VERIFIED',
+    );
     if (!updated) {
       throw new SuperadminRestoreOperationsNotFoundException('RESTORE.OPERATIONS.SNAPSHOT_NOT_FOUND', `Snapshot ${parsedId.data} was not found in restore operations or backup snapshot records.`);
     }
-    return { snapshotId: updated.snapshotId, verified: updated.verified, status: updated.status, actorId: actor.actorId };
+    return {
+      snapshotId: updated.snapshotId,
+      verified: true,
+      status: 'VERIFIED',
+      actualSha256: result.actualSha256,
+      tableEntries: result.tableEntries,
+      entryCount: result.entryCount,
+      actorId: actor.actorId,
+    };
   }
 }

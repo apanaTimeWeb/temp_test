@@ -26,7 +26,7 @@ export class SuperadminAnalyticsPlatformReportsRagMapper {
       `- **Net Retention:** ${report.netRetentionPercent}%`,
       `- **Churn Rate:** ${report.churnRatePercent}%`,
       `- **Growth Rate:** ${report.kpis.growthRate}%`,
-      `- **Matching Records:** ${report.totalCount} (showing ${report.items.length})`,
+      `- **Matching Records:** ${report.totalCount} (showing ${report.items.length}, page ${report.page ?? 1} of ${report.totalPages ?? 1})`,
       `- **Generated At:** ${report.generatedAt}`,
     ];
 

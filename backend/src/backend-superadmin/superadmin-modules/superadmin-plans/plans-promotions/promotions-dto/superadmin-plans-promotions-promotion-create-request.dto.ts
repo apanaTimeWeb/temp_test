@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Request DTO and Zod schema for creating a promotion campaign (Rule 3 & Rule 116).
 // FLOW: SuperadminPlansPromotionsPromotionCreateService | SuperadminPlansPromotionsPromotionUpdateRequestDto -> SuperadminPlansPromotionsPromotionCreateRequestDto
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { z } from 'zod';
 
@@ -27,9 +27,10 @@ export const PromotionCreateRequestSchema = z
     discountKind: z.enum(SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.DISCOUNT_KINDS),
     discountAmountMinor: z.string().regex(/^(0|[1-9][0-9]{0,18})$/).nullable(),
     currency: z.enum(SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.SUPPORTED_CURRENCIES).nullable(),
-    discountPercent: z.number().int().min(1).max(100).nullable(),
+    discountPercent: z.string().regex(/^(?:0|[1-9][0-9]{0,2})\.[0-9]{4}$/).nullable(),
     expiresAt: z.string().datetime({ offset: false }).nullable(),
     maxUses: z.number().int().min(1).max(1_000_000),
+    applicablePlanIds: z.array(z.string().uuid()).max(100).nullable().optional(),
   })
   .strict();
 
@@ -53,10 +54,12 @@ export class SuperadminPlansPromotionsPromotionCreateRequestDto {
   declare discountAmountMinor: string | null;
   @ApiProperty()
   declare currency: string | null;
-  @ApiProperty()
-  declare discountPercent: number | null;
+  @ApiProperty({ type: String, nullable: true, example: '12.5000' })
+  declare discountPercent: string | null;
   @ApiProperty()
   declare expiresAt: string | null;
   @ApiProperty()
   declare maxUses: number;
+  @ApiPropertyOptional({ type: [String], nullable: true })
+  declare applicablePlanIds?: string[] | null;
 }

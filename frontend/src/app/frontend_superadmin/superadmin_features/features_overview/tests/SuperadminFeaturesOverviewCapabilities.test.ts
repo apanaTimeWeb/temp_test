@@ -61,14 +61,18 @@ describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
     }
   });
 
-  it('should verify each module has non-empty name, description, and API endpoints', () => {
+  it('should verify each wired module has real admin/manager API endpoints and unwired switches have none', () => {
     for (const mod of ALL_16_LIBRARY_MODULES) {
       expect(mod.id).toBeTruthy();
       expect(mod.name.length).toBeGreaterThan(3);
       expect(mod.description.length).toBeGreaterThan(10);
-      expect(mod.apiEndpoints.length).toBeGreaterThan(0);
-      for (const endpoint of mod.apiEndpoints) {
-        expect(endpoint.startsWith('/api/v1/')).toBe(true);
+      if (mod.unwired) {
+        expect(mod.apiEndpoints).toHaveLength(0);
+      } else {
+        expect(mod.apiEndpoints.length).toBeGreaterThan(0);
+        for (const endpoint of mod.apiEndpoints) {
+          expect(endpoint.startsWith('/api/v1/admin/') || endpoint.startsWith('/api/v1/manager/')).toBe(true);
+        }
       }
     }
   });

@@ -12,9 +12,9 @@ import {
   SuperadminUsageOverviewInternalException,
   SuperadminUsageOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
+import { mapLiveUsageRow } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-live-sql.helper.js';
 import {
-  buildUsageFilterClause,
-  escapeUsageLikePattern,
+  formatSafeValidationCode,
   mapUsagePgError,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.helpers.js';
 import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
@@ -38,7 +38,7 @@ test('usage-overview lists 12-resource records, computes system aggregates, deta
 
   const rag = await listQuery.execute(actor, { format: 'rag' });
   assert.ok('format' in rag && rag.format === 'rag');
-  assert.match(rag.document, /12-Resource Monitor/);
+  assert.match(rag.document, /Live Quotas Monitor/);
 });
 
 test('usage-overview search repository fails closed when DataSource is unavailable and not seeded', async () => {
@@ -69,13 +69,41 @@ test('usage-overview search repository fails closed when PostgreSQL query throws
   );
 });
 
-test('usage-overview escapes LIKE wildcards, maps 22P02 to 400, and validates DTO bounds', () => {
-  assert.equal(escapeUsageLikePattern('50%_\\x'), '50\\%\\_\\\\x');
-  const clause = buildUsageFilterClause({ search: '100%_a', planTier: 'Pro%', page: 1, limit: 10 });
-  assert.match(clause.whereClause, /ESCAPE '\\'/);
-  assert.equal(clause.params[0], '%100\\%\\_a%');
-  assert.equal(clause.params[1], '%Pro\\%%');
+test('usage-overview maps live SQL rows, handles unlimited/zero limits, filters/paginates, maps 22P02, and validates DTO bounds', async () => {
+  const mappedExceeded = mapLiveUsageRow({
+    id: 'lib-1', name: 'Alpha Library', library_status: 'ACTIVE', plan_id: 'plan-1', plan_name: 'Starter',
+    branch_limit: 2, admin_limit: null, staff_limit: 0, member_limit: 100, seat_limit: 50, locker_limit: 10,
+    storage_limit_bytes: String(5 * 1024 ** 3), sms_credits: 200, whatsapp_credits: 100,
+    branches_used: 2, admins_used: 1, staff_used: 3, members_used: 40, seats_used: 12, lockers_used: 2, audit_events_30d: 17,
+  });
+  assert.equal(mappedExceeded.branchUsage.status, 'EXCEEDED_100');
+  assert.equal(mappedExceeded.adminUsage.status, 'NORMAL');
+  assert.equal(mappedExceeded.adminUsage.details, 'Unlimited in plan');
+  assert.equal(mappedExceeded.staffUsage.status, 'NORMAL');
+  assert.equal(mappedExceeded.storageUsage.details, 'Plan quota only — not metered yet');
+  assert.equal(mappedExceeded.storageUsage.limit, 5);
+  assert.equal(mappedExceeded.apiUsage.current, 17);
+  assert.equal(mappedExceeded.overagePolicy, 'UPGRADE_REQUIRED');
 
+  const mappedNormal = mapLiveUsageRow({
+    id: 'lib-2', name: 'Beta Library', library_status: 'ACTIVE', plan_id: 'plan-2', plan_name: 'Pro',
+    branch_limit: 5, admin_limit: 2, staff_limit: 10, member_limit: 500, seat_limit: 200, locker_limit: 50,
+    storage_limit_bytes: null, sms_credits: 0, whatsapp_credits: 0,
+    branches_used: 1, admins_used: 1, staff_used: 2, members_used: 50, seats_used: 40, lockers_used: 5, audit_events_30d: 4,
+  });
+  const ds = {
+    isInitialized: true,
+    query: async () => [
+      { id: 'lib-1', name: 'Alpha Library', library_status: 'ACTIVE', plan_id: 'plan-1', plan_name: 'Starter', branch_limit: 2, admin_limit: null, staff_limit: 0, member_limit: 100, seat_limit: 50, locker_limit: 10, storage_limit_bytes: null, sms_credits: 0, whatsapp_credits: 0, branches_used: 2, admins_used: 1, staff_used: 0, members_used: 0, seats_used: 0, lockers_used: 0, audit_events_30d: 0 },
+      { id: 'lib-2', name: 'Beta Library', library_status: 'ACTIVE', plan_id: 'plan-2', plan_name: 'Pro', branch_limit: 5, admin_limit: 2, staff_limit: 10, member_limit: 500, seat_limit: 200, locker_limit: 50, storage_limit_bytes: null, sms_credits: 0, whatsapp_credits: 0, branches_used: 1, admins_used: 1, staff_used: 2, members_used: 50, seats_used: 40, lockers_used: 5, audit_events_30d: 4 },
+    ],
+  } as unknown as DataSource;
+  const repo = new SuperadminUsageOverviewSearchRepository(ds);
+  const filtered = await repo.listAsync({ search: 'beta', planTier: 'pro', severity: 'NORMAL', page: 1, limit: 1 });
+  assert.equal(filtered.total, 1);
+  assert.equal(filtered.items[0]?.id, mappedNormal.id);
+
+  assert.equal(formatSafeValidationCode('USAGE.OVERVIEW.INVALID_FILTER', [{ path: ['page'] }, { path: ['bad-key'] }]), 'USAGE.OVERVIEW.INVALID_FILTER:page');
   assert.throws(() => mapUsagePgError({ code: '22P02' }), SuperadminUsageOverviewValidationException);
   assert.throws(
     () => mapUsagePgError({ message: 'SECRET SQL LEAK' }),

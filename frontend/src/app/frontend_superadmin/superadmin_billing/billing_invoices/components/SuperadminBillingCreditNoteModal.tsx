@@ -10,6 +10,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
+import { formatBillingInvoicesErrorTag } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 import { useSuperadminBillingInvoicesConfirm } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoicesConfirm';
 import { useSuperadminBillingInvoicesModalA11y } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoicesModalA11y';
 import {
@@ -35,9 +36,12 @@ export default function SuperadminBillingCreditNoteModal({
 
   useModalScrollLock(true);
 
+  const maxCreditable = Math.max(0, Number(invoice.balanceDue ?? invoice.amount));
+  const hasCreditableBalance = maxCreditable >= 1;
+
   const { register, handleSubmit, formState: { isDirty, errors } } = useForm<SuperadminCreditNoteFormValues>({
     resolver: zodResolver(SUPERADMIN_CREDIT_NOTE_SCHEMA),
-    defaultValues: { amount: invoice.amount, reason: 'Cancellation', notes: '' },
+    defaultValues: { amount: hasCreditableBalance ? maxCreditable : 0, reason: 'Cancellation', notes: '' },
   });
 
   const requestClose = useCallback(async () => {
@@ -64,23 +68,23 @@ export default function SuperadminBillingCreditNoteModal({
 
   const onValid = async (values: SuperadminCreditNoteFormValues) => {
     setSubmitError(null);
-    if (values.amount > invoice.amount) {
+    if (values.amount > maxCreditable) {
       setSubmitError(tCopy('INVOICES.CREDIT_NOTE_MAX_ERROR', {
         min: FormatCurrency(100, 'INR', locale),
-        max: FormatCurrency(Math.round(invoice.amount * 100), 'INR', locale),
+        max: FormatCurrency(Math.round(maxCreditable * 100), 'INR', locale),
       }));
       document.getElementById('credit-note-amount')?.focus();
       return;
     }
     const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 6).toUpperCase() || Date.now().toString(36).toUpperCase();
-    const cnId = `CN-2026-${suffix}`;
+    const cnId = `CN-${new Date().getFullYear()}-${suffix}`;
     const trimmedNotes = values.notes.trim();
     const combinedReason = (trimmedNotes ? `${values.reason} — ${trimmedNotes}` : values.reason).slice(0, 500);
     try {
       await onCreditNoteIssued(cnId, values.amount, combinedReason);
       onClose();
-    } catch {
-      setSubmitError(tCopy('INVOICES.CREDIT_NOTE_ERROR'));
+    } catch (err) {
+      setSubmitError(`${tCopy('INVOICES.CREDIT_NOTE_ERROR')}${formatBillingInvoicesErrorTag(err)}`);
     }
   };
 
@@ -101,7 +105,7 @@ export default function SuperadminBillingCreditNoteModal({
           type="button"
           disabled={isSubmitting}
           onClick={() => { if (!isSubmitting) void requestClose(); }}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label={tCopy('INVOICES.CREDIT_NOTE_CLOSE_ARIA')}
         >
           <X size={18} />
@@ -118,6 +122,11 @@ export default function SuperadminBillingCreditNoteModal({
         </div>
 
         <form onSubmit={handleSubmit(onValid, focusFirstInvalid)} noValidate className="space-y-4 text-xs">
+          {!hasCreditableBalance && (
+            <div className="rounded-xl border border-border bg-warning-bg p-3 text-xs text-warning-text" role="status">
+              {tCopy('INVOICES.CREDIT_NOTE_NO_BALANCE')}
+            </div>
+          )}
           {submitError && (
             <div className="rounded-xl border border-border bg-danger-bg p-3 text-xs text-danger-text" role="alert">
               {submitError}
@@ -144,9 +153,13 @@ export default function SuperadminBillingCreditNoteModal({
               id="credit-note-amount"
               type="number"
               min={1}
-              max={invoice.amount}
+              max={maxCreditable}
               aria-invalid={Boolean(errors.amount)}
-              {...register('amount', { setValueAs: (v: string) => (v.trim() === '' ? undefined : Number(v)) })}
+              {...register('amount', { setValueAs: (v: unknown) => {
+              if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+              if (typeof v !== 'string' || v.trim() === '') return undefined;
+              return Number(v);
+            } })}
               className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono font-bold focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.amount ? 'border-danger-border' : 'border-border'}`}
             />
             {errors.amount && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.amount.message}</p>}
@@ -193,8 +206,8 @@ export default function SuperadminBillingCreditNoteModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSubmitting || !hasCreditableBalance}
+              className="min-h-11 px-4 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? tCopy('INVOICES.CREDIT_NOTE_ISSUING') : tCopy('INVOICES.CREDIT_NOTE_SUBMIT')}
             </button>

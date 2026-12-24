@@ -21,7 +21,7 @@ export default function SuperadminSubscriptionsOverviewHeader({
 }: SuperadminSubscriptionsOverviewHeaderProps) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
+    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary-subtle text-primary-text">
@@ -32,7 +32,7 @@ export default function SuperadminSubscriptionsOverviewHeader({
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {title}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                 <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
                 {t('COPY.HEADER_STATUS_BADGE')}
               </span>
@@ -61,7 +61,7 @@ export default function SuperadminSubscriptionsOverviewHeader({
           <button
             type="button"
             onClick={onNewSubscription}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2.5 text-xs font-semibold text-on-primary shadow-sm motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <Plus size={16} aria-hidden="true" />
             <span>{t('COPY.NEW_SUBSCRIPTION')}</span>

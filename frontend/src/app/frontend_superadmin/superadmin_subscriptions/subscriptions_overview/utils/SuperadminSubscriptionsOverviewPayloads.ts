@@ -17,14 +17,20 @@ const STATUS_LABEL_MAP: Readonly<Record<string, string>> = {
   EXPIRED: 'Expired',
 };
 
+function normalizeCycleLabel(raw: unknown): 'Monthly' | 'Half-Yearly' | 'Yearly' {
+  const s = String(raw ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+  if (s === 'YEARLY') return 'Yearly';
+  if (s === 'HALF_YEARLY') return 'Half-Yearly';
+  return 'Monthly';
+}
+
 export function buildSubscriptionActionPayload(
   updated: SuperadminSubscriptionRecord,
   reason?: string,
 ): Record<string, unknown> {
   const rawStatus = String(updated.status ?? '');
   const normalizedStatus = STATUS_LABEL_MAP[rawStatus.toUpperCase()] ?? rawStatus;
-  const rawCycle = String(updated.cycle ?? '');
-  const normalizedCycle = rawCycle.toLowerCase() === 'yearly' ? 'Yearly' : 'Monthly';
+  const normalizedCycle = normalizeCycleLabel(updated.cycle);
   const trimmedReason = reason?.trim().slice(0, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_REASON_LENGTH);
   return {
     subscriptionId: updated.id,
@@ -37,6 +43,9 @@ export function buildSubscriptionActionPayload(
       Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0)),
     ),
     autoRenewal: Boolean(updated.autoRenewal),
+    ...(typeof updated.renewalDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(updated.renewalDate.trim())
+      ? { renewalDate: updated.renewalDate.trim() }
+      : {}),
     ...(typeof updated.discountPercent === 'number'
       ? {
           discountPercent: Math.min(
@@ -55,7 +64,7 @@ export function buildSubscriptionCreatePayload(newSub: SuperadminSubscriptionRec
     tenant: newSub.tenant.trim(),
     email: String(newSub.email ?? '').trim(),
     plan: String(newSub.plan ?? '').trim(),
-    cycle: newSub.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+    cycle: normalizeCycleLabel(newSub.cycle),
     customPrice: Math.max(0, Number(newSub.customPrice ?? newSub.mrr) || 0),
     branchesCount: Math.min(
       SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_BRANCHES_COUNT,

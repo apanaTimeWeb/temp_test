@@ -14,6 +14,7 @@ import {
   SUPERADMIN_BILLING_INVOICES_QUERY_KEYS,
   type BillingInvoicesQueryScope,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
+import { BillingInvoicesRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 function readSessionScope(): BillingInvoicesQueryScope {
   const user = getCurrentUser('superadmin');
@@ -41,7 +42,7 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
       const res = await fetchPaymentFailurePolicy();
       if (!res || typeof res !== 'object') return null;
       if ('success' in res && res.success === false) {
-        throw new Error('Failed to fetch payment failure policy');
+        throw new BillingInvoicesRequestError('Failed to fetch payment failure policy', res.statusCode, res.errorCode);
       }
       const data = ('data' in res && res.data && typeof res.data === 'object' ? res.data : res) as Record<string, unknown>;
       return {
@@ -51,6 +52,10 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
             ? data.graceDays
             : 7,
         maxRetries: typeof data.maxRetries === 'number' ? data.maxRetries : 3,
+        retryIntervalHours: typeof data.retryIntervalHours === 'number' ? data.retryIntervalHours : 24,
+        autoSuspendOnFinalFailure: typeof data.autoSuspendOnFinalFailure === 'boolean' ? data.autoSuspendOnFinalFailure : true,
+        notifyWhatsappOnFailure: typeof data.notifyWhatsappOnFailure === 'boolean' ? data.notifyWhatsappOnFailure : true,
+        notifyEmailOnFailure: typeof data.notifyEmailOnFailure === 'boolean' ? data.notifyEmailOnFailure : true,
       };
     },
   });
@@ -59,19 +64,20 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
     mutationFn: async (params: { graceDays: number; maxRetries: number }) => {
       const key = idempKeyRef.current ?? createIdempotencyKey();
       idempKeyRef.current = key;
+      const existing = policyQuery.data;
       const res = await updatePaymentFailurePolicy(
         {
           maxRetries: params.maxRetries,
-          retryIntervalHours: 24,
+          retryIntervalHours: existing?.retryIntervalHours ?? 24,
           graceDaysBeforeSuspension: params.graceDays,
-          autoSuspendOnFinalFailure: true,
-          notifyWhatsappOnFailure: true,
-          notifyEmailOnFailure: true,
+          autoSuspendOnFinalFailure: existing?.autoSuspendOnFinalFailure ?? true,
+          notifyWhatsappOnFailure: existing?.notifyWhatsappOnFailure ?? true,
+          notifyEmailOnFailure: existing?.notifyEmailOnFailure ?? true,
         },
         key,
       );
       if (!res.success) {
-        throw new Error('Failed to save payment failure policy');
+        throw new BillingInvoicesRequestError('Failed to save payment failure policy', res.statusCode, res.errorCode);
       }
       return res;
     },

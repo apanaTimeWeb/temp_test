@@ -90,5 +90,10 @@ describe('billing_revenue_reports audit regressions', () => {
         .SUPERADMIN_BILLING_REVENUE_REPORTS,
     ).sort();
     expect(enKeys).toEqual(hiKeys);
+    expect(screenSrc).toContain('id="revenue-reports-aging-filter"');
+    expect(screenSrc).toContain('id="revenue-reports-status-filter"');
+    expect(screenSrc).toContain('LOAD_ERROR_403');
+    expect(screenSrc).toContain('phone: maskSensitivePhone(phone)');
+    expect(readMod('components/SuperadminBillingRevenueReportsPagination.tsx')).toContain('id="revenue-reports-page-size"');
   });
 });

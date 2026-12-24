@@ -65,7 +65,7 @@ export class SuperadminSecurityMfaReadRepository {
              enforced_for_library_admin = EXCLUDED.enforced_for_library_admin,
              step_up_auth = EXCLUDED.step_up_auth, allowed_methods = EXCLUDED.allowed_methods,
              grace_logins = EXCLUDED.grace_logins, updated_at = NOW(), deleted_at = NULL`,
-          [DEFAULT_POLICY_KEY, Boolean(policy.enabled), Boolean(policy.enforcedForSuperadmin), Boolean(policy.enforcedForLibraryAdmin), Boolean(policy.stepUpAuth), JSON.stringify(policy.allowedMethods ?? []), Number(policy.graceLogins ?? 3)],
+          [DEFAULT_POLICY_KEY, Boolean(policy.enabled), Boolean(policy.enforcedForSuperadmin), Boolean(policy.enforcedForLibraryAdmin), Boolean(policy.stepUpAuth), JSON.stringify(policy.allowedMethods ?? []), Number(policy.graceLogins ?? SUPERADMIN_SECURITY_MFA_CONSTANTS.DEFAULT_VALUES.graceLogins)],
         );
         if (auditMeta) {
           await appendMfaAuditAndOutbox(tx, 'MFA_POLICY_UPDATED', 'MFA_POLICY', DEFAULT_POLICY_KEY, auditMeta, {
@@ -146,10 +146,11 @@ export class SuperadminSecurityMfaReadRepository {
     const lastVerified = new Date().toISOString();
     try {
       return await ds.transaction(async (tx) => {
-        const rows = (await tx.query(
+        const raw = await tx.query(
           `UPDATE public.superadmin_security_mfa_policy_records SET last_verified = $2, updated_at = NOW() WHERE policy_key = $1 AND deleted_at IS NULL RETURNING policy_key, email`,
           [policyKey, lastVerified],
-        )) as Array<{ policy_key: string; email?: string | null }>;
+        );
+        const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ policy_key: string; email?: string | null }>;
         if (rows.length === 0) {
           throw new SuperadminSecurityMfaNotFoundException('SECURITY.MFA.ENROLLMENT_NOT_FOUND', `MFA enrollment record ${id} was not found.`, 'errors.enrollment_not_found');
         }

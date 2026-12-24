@@ -20,7 +20,7 @@ export type SuperadminSubscriptionsOverviewErrorFallbackProps = { error: Error &
 export default function SuperadminSubscriptionsOverviewErrorFallback({ reset }: SuperadminSubscriptionsOverviewErrorFallbackProps) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   return (
-    <section className="mx-auto w-full max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-8 text-center shadow-card flex flex-col items-center justify-center" role="alert" data-testid="superadmin_subscriptions_overview-subscriptions_overview-error-fallback">
+    <section className="mx-auto w-full max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm flex flex-col items-center justify-center" role="alert" data-testid="superadmin_subscriptions_overview-subscriptions_overview-error-fallback">
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-danger-bg text-danger-text shadow-inner">
         <AlertTriangle className="h-7 w-7" />
       </div>
@@ -28,7 +28,7 @@ export default function SuperadminSubscriptionsOverviewErrorFallback({ reset }: 
       <p className="mt-2 text-xs sm:text-sm text-text-secondary max-w-md">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button
         type="button"
-        className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-danger px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-danger shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
+        className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-danger px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-danger shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
         onClick={reset}
         data-testid="superadmin_subscriptions_overview-subscriptions_overview-error-retry"
       >

@@ -11,6 +11,7 @@ import {
   SUPERADMIN_BILLING_OUTSTANDING_REPORTS_UPDATE_PERMISSION,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
 import {
+  SuperadminOutstandingRevenueReportsConflictException,
   SuperadminOutstandingRevenueReportsForbiddenException,
   SuperadminOutstandingRevenueReportsNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-exceptions/superadmin-billing-outstanding-revenue-reports-exceptions.js';
@@ -114,4 +115,52 @@ test('readRepository aggregates PostgreSQL collected revenue summary', async () 
   assert.equal(summary.monthlyCollectionsInr, 12000);
   assert.equal(summary.annualRevenueInr, 96000);
   assert.equal(summary.annualGstInr, 14644);
+});
+
+test('applyLateFee unwraps TypeORM [rows, affectedCount] tuple and enforces expectedRevision 409', async () => {
+  const tupleDs = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: (sql: string) => Promise<unknown> }) => Promise<T>) =>
+      fn({
+        query: async (sql: string) => {
+          if (sql.includes('UPDATE public.superadmin_billing_invoices_records')) {
+            return [[{ record_id: '11111111-1111-4111-8111-111111111111', invoice_id: 'INV-2026-TUP', updated_amount: 1680.5, updated_balance_due: 1680.5 }], 1];
+          }
+          return [];
+        },
+      }),
+  } as unknown as DataSource;
+  const repo = new SuperadminBillingOutstandingRevenueReportsWriteRepository(tupleDs);
+  const res = await repo.applyLateFee('INV-2026-TUP', 500);
+  assert.equal(res.invoiceId, 'INV-2026-TUP');
+  assert.equal(res.updatedAmountInr, 1680.5);
+
+  const conflictDs = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: (sql: string) => Promise<unknown> }) => Promise<T>) =>
+      fn({
+        query: async (sql: string) => {
+          if (sql.includes('UPDATE public.superadmin_billing_invoices_records')) return [[], 0];
+          if (sql.includes('SELECT id FROM public.superadmin_billing_invoices_records')) return [{ id: 'exists' }];
+          return [];
+        },
+      }),
+  } as unknown as DataSource;
+  const conflictRepo = new SuperadminBillingOutstandingRevenueReportsWriteRepository(conflictDs);
+  await assert.rejects(
+    () => conflictRepo.applyLateFee('INV-2026-TUP', 500, { actorId: 'a', actorRole: 'SUPERADMIN', expectedRevision: 9 }),
+    SuperadminOutstandingRevenueReportsConflictException,
+  );
+});
+
+test('readRepository preserves paise precision in collected revenue summary', async () => {
+  const ds = {
+    isInitialized: true,
+    query: async () => [{ monthly_collected: '1234.56', annual_revenue: '9876.54', annual_gst: '1506.59' }],
+  } as unknown as DataSource;
+  const readRepo = new SuperadminBillingOutstandingRevenueReportsReadRepository(ds);
+  const summary = await readRepo.getCollectedRevenueSummary();
+  assert.equal(summary.monthlyCollectionsInr, 1234.56);
+  assert.equal(summary.annualRevenueInr, 9876.54);
+  assert.equal(summary.annualGstInr, 1506.59);
 });

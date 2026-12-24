@@ -34,7 +34,23 @@ export class SuperadminDashboardOverviewController {
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('format') format?: 'json' | 'rag',
     @Query('timeRange') timeRange?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('libraryId') libraryId?: string,
+    @Query('branchId') branchId?: string,
+    @Query('planId') planId?: string,
+    @Query('status') status?: string,
+    @Query('loginRole') loginRole?: string,
   ) {
-    return this.service.getOverview(resolveVerifiedSuperadminActor(req), format, timeRange);
+    return this.service.getOverview(resolveVerifiedSuperadminActor(req), format, {
+      timeRange,
+      startDate,
+      endDate,
+      libraryId,
+      branchId,
+      planId,
+      status,
+      loginRole,
+    });
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Lock, KeyRound, Eye, EyeOff, Check, AlertCircle, CheckCircle2 } from 'lucide-react';
 import {
   SuperadminLibrariesProfileConfigurationCard as Card,
@@ -10,6 +10,7 @@ import {
   CardContent,
   CardFooter,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCard';
+import { formatProfileConfigurationErrorTag } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/utils/SuperadminLibrariesProfileConfigurationError';
 
 interface SecurityCardProps {
   tCopy: (key: string, values?: Record<string, string | number>) => string;
@@ -18,10 +19,10 @@ interface SecurityCardProps {
 }
 
 const PASSWORD_INPUT_CLS =
-  'w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-all pr-10';
+  'w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-all pr-12';
 const PASSWORD_LABEL_CLS = 'flex items-center gap-1.5 text-xs font-medium text-text-secondary';
 const TOGGLE_BTN_CLS =
-  'absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer';
+  'absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer';
 
 export default function SuperadminLibrariesProfileSecurityCard({
   tCopy,
@@ -35,23 +36,40 @@ export default function SuperadminLibrariesProfileSecurityCard({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStatus, setPasswordStatus] = useState<{ message: string; isError: boolean } | null>(null);
+  const currentPasswordRef = useRef<HTMLInputElement | null>(null);
+  const newPasswordRef = useRef<HTMLInputElement | null>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement | null>(null);
 
   const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_CURRENT_REQ'), isError: true });
+      currentPasswordRef.current?.focus();
       return;
     }
     if (!newPassword || newPassword.length < 8) {
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_MIN_LEN'), isError: true });
+      newPasswordRef.current?.focus();
+      return;
+    }
+    if (!/[0-9]/.test(newPassword)) {
+      setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_NUM_REQ'), isError: true });
+      newPasswordRef.current?.focus();
+      return;
+    }
+    if (!/[^A-Za-z0-9]/.test(newPassword)) {
+      setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_SYM_REQ'), isError: true });
+      newPasswordRef.current?.focus();
       return;
     }
     if (currentPassword === newPassword) {
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_SAME'), isError: true });
+      newPasswordRef.current?.focus();
       return;
     }
     if (newPassword !== confirmPassword) {
       setPasswordStatus({ message: tCopy('COPY.PROFILE_PWD_ERR_MISMATCH'), isError: true });
+      confirmPasswordRef.current?.focus();
       return;
     }
     if (!onChangePassword) {
@@ -64,9 +82,9 @@ export default function SuperadminLibrariesProfileSecurityCard({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch {
+    } catch (err) {
       setPasswordStatus({
-        message: tCopy('COPY.PROFILE_PWD_ERR_FAILED'),
+        message: `${tCopy('COPY.PROFILE_PWD_ERR_FAILED')}${formatProfileConfigurationErrorTag(err)}`,
         isError: true,
       });
     }
@@ -101,6 +119,8 @@ export default function SuperadminLibrariesProfileSecurityCard({
               <div className="relative">
                 <input
                   id="current-password"
+                  name="currentPassword"
+                  ref={currentPasswordRef}
                   type={showCurrentPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   maxLength={128}
@@ -131,6 +151,8 @@ export default function SuperadminLibrariesProfileSecurityCard({
               <div className="relative">
                 <input
                   id="new-password"
+                  name="newPassword"
+                  ref={newPasswordRef}
                   type={showNewPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   maxLength={128}
@@ -161,6 +183,8 @@ export default function SuperadminLibrariesProfileSecurityCard({
               <div className="relative">
                 <input
                   id="confirm-password"
+                  name="confirmPassword"
+                  ref={confirmPasswordRef}
                   type={showConfirmPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   maxLength={128}
@@ -199,8 +223,9 @@ export default function SuperadminLibrariesProfileSecurityCard({
 
           {passwordStatus && (
             <div
-              className={`flex items-center gap-2.5 rounded-xl border border-border p-4 text-xs sm:text-sm ${
-                passwordStatus.isError ? 'bg-danger-bg text-danger-text' : 'bg-success-bg text-success-text'
+              id="profile-password-status"
+              className={`flex items-center gap-2.5 rounded-xl border p-4 text-xs sm:text-sm ${
+                passwordStatus.isError ? 'border-danger bg-danger-bg text-danger-text' : 'border-border bg-success-bg text-success-text'
               }`}
               role={passwordStatus.isError ? 'alert' : 'status'}
             >
@@ -224,7 +249,7 @@ export default function SuperadminLibrariesProfileSecurityCard({
           id="change-password-btn"
           disabled={isChangingPassword}
           data-testid="superadmin_libraries_profile_configuration-change-password-btn"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all hover:bg-primary-hover cursor-pointer disabled:opacity-50 w-full sm:w-auto"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all hover:bg-primary-hover cursor-pointer disabled:opacity-50 w-full sm:w-auto"
         >
           <KeyRound size={15} aria-hidden="true" />
           {isChangingPassword ? tCopy('COPY.PROFILE_PWD_UPDATING') : tCopy('COPY.PROFILE_PWD_UPDATE_BTN')}

@@ -39,4 +39,10 @@ export class AdminCommunicationNotificationCenterNotificationEntity extends Base
 
   @Column({ name: 'is_read', type: 'boolean', default: false, comment: 'Read flag.' })
   declare isRead: boolean;
+
+  @Column({ name: 'source_notice_id', type: 'uuid', nullable: true, comment: 'Logical link to MASTER_DB.superadmin_communication_notices_records.id when originated from a Platform Notice.' })
+  declare sourceNoticeId: string | null;
+
+  @Column({ name: 'target_roles', type: 'jsonb', default: () => `'["ADMIN","MANAGER"]'`, comment: 'Target portal roles allowed to see this bell notification.' })
+  declare targetRoles: string[];
 }

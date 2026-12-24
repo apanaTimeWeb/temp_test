@@ -1,5 +1,5 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_export_management/hooks/useSuperadminDataExportManagement.ts
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -7,11 +7,12 @@ import { createIdempotencyKey } from '@/lib/api';
 import { superadminDataExportManagementKeys } from '@/app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.query_keys';
 import {
   fetchExportOverview, fetchExportJobs, fetchExportTenants,
-  fetchExportBranches, triggerDataExport, cancelExportJob,
+  fetchExportBranches, triggerDataExport, cancelExportJob, downloadExportJob,
 } from '@/app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.api';
 import { useSuperadminDataExportManagementStore } from '@/app/frontend_superadmin/superadmin_data/data_export_management/state/useSuperadminDataExportManagementStore';
 import type { CreateExportPayload } from '@/app/frontend_superadmin/superadmin_data/data_export_management/types/superadmin_data_export_management.types';
 import { readExportManagementCacheScope } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementScope';
+import { formatExportErrorTag } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementError';
 
 export function useSuperadminDataExportManagement() {
   const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
@@ -19,6 +20,7 @@ export function useSuperadminDataExportManagement() {
   const cacheScope = useMemo(() => readExportManagementCacheScope(), []);
   const exportIntentRef = useRef<{ sig: string; key: string } | null>(null);
   const cancelKeysRef = useRef<Map<string, string>>(new Map());
+  const [downloadingJobId, setDownloadingJobId] = useState<string | null>(null);
   const {
     isExportModalOpen, preselectedScope, preselectedTenantId, preselectedBranchId,
     filterScope, filterStatus, openExportModal, closeExportModal, setFilterScope, setFilterStatus, resetFilters,
@@ -57,7 +59,7 @@ export function useSuperadminDataExportManagement() {
       void queryClient.invalidateQueries({ queryKey: jobsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error(t('toast_export_err'), { id: 'export-trigger-err' }),
+    onError: (err) => toast.error(`${t('toast_export_err')}${formatExportErrorTag(err)}`, { id: 'export-trigger-err' }),
   });
 
   const cancelMutation = useMutation({
@@ -73,8 +75,29 @@ export function useSuperadminDataExportManagement() {
       void queryClient.invalidateQueries({ queryKey: jobsPrefixKey });
       void queryClient.invalidateQueries({ queryKey: overviewKey });
     },
-    onError: () => toast.error(t('toast_cancel_err'), { id: 'export-cancel-err' }),
+    onError: (err) => toast.error(`${t('toast_cancel_err')}${formatExportErrorTag(err)}`, { id: 'export-cancel-err' }),
   });
+
+  const handleDownloadExport = useCallback(async (jobId: string, exportNumber: string, format: string) => {
+    const ext = format.toUpperCase() === 'JSON' ? 'json' : 'csv';
+    const fallbackName = `${exportNumber || jobId}.${ext}`;
+    setDownloadingJobId(jobId);
+    try {
+      const { blob, fileName } = await downloadExportJob(jobId, fallbackName);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast.error(t('toast_download_err'), { id: `export-dl-err-${jobId}` });
+    } finally {
+      setDownloadingJobId(null);
+    }
+  }, [t]);
 
   return {
     overview: overviewQuery.data, isOverviewPending: overviewQuery.isPending, overviewError: overviewQuery.error,
@@ -85,6 +108,7 @@ export function useSuperadminDataExportManagement() {
     branches: branchesQuery.data ?? [], isBranchesPending: branchesQuery.isPending,
     triggerExport: exportMutation.mutate, isTriggeringExport: exportMutation.isPending, exportError: exportMutation.error,
     cancelExport: cancelMutation.mutate, isCancelling: cancelMutation.isPending,
+    downloadingJobId, handleDownloadExport,
     isExportModalOpen, preselectedScope, preselectedTenantId, preselectedBranchId,
     filterScope, filterStatus, openExportModal, closeExportModal, setFilterScope, setFilterStatus, resetFilters,
   };

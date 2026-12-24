@@ -19,7 +19,6 @@ export const LibraryCreateRequestSchema = z
     city: z.string().trim().min(1).max(80),
     state: z.enum(SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
     planId: z.string().uuid(),
-    adminPanelEnabled: z.boolean().default(true),
   })
   .strict();
 
@@ -51,6 +50,4 @@ export class SuperadminLibrariesOverviewLibraryCreateRequestDto {
   declare state?: string;
   @ApiProperty()
   declare planId: string;
-  @ApiProperty()
-  declare adminPanelEnabled: boolean;
 }

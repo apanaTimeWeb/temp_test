@@ -14,7 +14,9 @@ export const SUPERADMIN_PLANS_PROMOTIONS_ROUTES = {
 /** Verified backend API endpoints for `SuperadminPlansPromotionsQueryController` & `CommandController`. */
 export const SUPERADMIN_PLANS_PROMOTIONS_API = {
   list: '/api/v1/superadmin/plans/promotions',
+  planOptions: '/api/v1/superadmin/plans/promotions/plan-options',
   detail: (id: string) => `/api/v1/superadmin/plans/promotions/${encodeURIComponent(id)}`,
   create: '/api/v1/superadmin/plans/promotions',
   update: (id: string) => `/api/v1/superadmin/plans/promotions/${encodeURIComponent(id)}`,
+  remove: (id: string) => `/api/v1/superadmin/plans/promotions/${encodeURIComponent(id)}`,
 } as const;

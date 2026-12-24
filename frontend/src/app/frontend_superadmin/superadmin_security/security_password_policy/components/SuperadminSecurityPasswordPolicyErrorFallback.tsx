@@ -34,7 +34,7 @@ export default function SuperadminSecurityPasswordPolicyErrorFallback({ reset }:
         <div className="mt-6 flex justify-center">
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
             onClick={reset}
             data-testid="superadmin_security_password_policy-security_password_policy-error-retry"
           >

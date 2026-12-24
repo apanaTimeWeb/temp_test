@@ -5,6 +5,8 @@ const SUPERADMIN_SYSTEM_PROFILE_URLS = {
   PAGE: "/superadmin/superadmin_libraries/libraries_profile_configuration",
   SCREEN: "/superadmin/superadmin_libraries/libraries_profile_configuration",
   DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
+  SECURITY_MFA: '/superadmin/superadmin_security/security_mfa',
+  ACTIVE_SESSIONS: '/superadmin/superadmin_security/security_active_sessions',
 } as const;
 
 
@@ -18,4 +20,8 @@ export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API = {
   getProfile: '/api/v1/superadmin/libraries/profile',
   updateProfile: '/api/v1/superadmin/libraries/profile',
   changePassword: '/api/v1/superadmin/libraries/profile/password',
+  revokeSession: (sessionId: string) => `/api/v1/superadmin/libraries/profile/sessions/${encodeURIComponent(sessionId)}`,
+  uploadAvatar: '/api/v1/superadmin/libraries/profile/avatar',
+  getAvatar: '/api/v1/superadmin/libraries/profile/avatar',
+  deleteAvatar: '/api/v1/superadmin/libraries/profile/avatar',
 } as const;

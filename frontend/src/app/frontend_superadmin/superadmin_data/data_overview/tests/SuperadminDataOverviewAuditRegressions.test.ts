@@ -89,4 +89,52 @@ describe('superadmin_data/data_overview audit regressions', () => {
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
   });
+
+  it('enforces honest DR states, exact i18n coverage, and Rule 75 ceilings', () => {
+    const kpis = read('components/SuperadminDataOverviewKpis.tsx');
+    const gauges = read('components/SuperadminDataOverviewRpoRtoGauges.tsx');
+    const storage = read('components/SuperadminDataOverviewStorageBreakdown.tsx');
+    const feed = read('components/SuperadminDataOverviewActivityFeed.tsx');
+    const modal = read('components/SuperadminDataOverviewQuickBackupModal.tsx');
+    const en = read('locales/superadmin_data_overview_en.json');
+
+    expect(kpis).toContain('KPI_SINGLE_NODE_BADGE');
+    expect(kpis).toContain('KPI_NO_QUOTA');
+    expect(gauges).toContain("useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY')");
+    expect(gauges).toContain('NO_BACKUP');
+    expect(gauges).toContain('NOT_TESTED');
+    expect(storage).toContain("useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY')");
+    expect(storage).not.toContain('AES-256 Verified');
+    expect(feed).toContain('XCircle');
+    expect(modal).toContain('MODAL_LOCAL_NOTE');
+    expect(modal).not.toContain('Hardware-Accelerated');
+    expect(en).not.toContain('"KPI_HA_BADGE": "PostgreSQL HA"');
+
+    for (const src of [kpis, gauges, storage, feed, modal]) {
+      expect(src.split(/\r?\n/).length).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it('fixes undefined Tailwind tokens, adds scrollLock, useId, min-h-11, and preserves HTTP error tags', () => {
+    const boundary = read('components/SuperadminDataOverviewSectionBoundary.tsx');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).toContain('min-h-11');
+
+    const kpis = read('components/SuperadminDataOverviewKpis.tsx');
+    expect(kpis).not.toContain('sa-w-');
+    expect(kpis).toContain('role="progressbar"');
+
+    const storage = read('components/SuperadminDataOverviewStorageBreakdown.tsx');
+    expect(storage).not.toContain('sa-w-');
+
+    const modal = read('components/SuperadminDataOverviewQuickBackupModal.tsx');
+    expect(modal).toContain('useModalScrollLock(isOpen)');
+
+    const pagination = read('components/SuperadminDataOverviewPagination.tsx');
+    expect(pagination).toContain('useId()');
+
+    const api = read('api/superadmin_data_overview.api.ts');
+    expect(api).toContain('DataOverviewRequestError');
+  });
 });

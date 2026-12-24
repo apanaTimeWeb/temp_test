@@ -7,6 +7,7 @@ import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common'
 import { DataSource } from 'typeorm';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 
 import { SUPERADMIN_NAVIGATION_SHELL_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-constants/superadmin-navigation-shell-constants.js';
 import { SUPERADMIN_NAVIGATION_SHELL_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-constants/superadmin-navigation-shell-events.constants.js';
@@ -123,18 +124,20 @@ export class SuperadminNavigationShellRepository {
     try {
       await ds.transaction(async (tx) => {
         if (NAV_SHELL_UUID_REGEX.test(actorId)) {
-          const inserted = (await tx.query(
-            `INSERT INTO public.superadmin_navigation_shell_alert_reads (alert_id, actor_id, read_at)
-             SELECT a.id, $1::uuid, CURRENT_TIMESTAMP
-             FROM public.superadmin_navigation_shell_alerts a
-             WHERE a.deleted_at IS NULL
-               AND NOT EXISTS (
-                 SELECT 1 FROM public.superadmin_navigation_shell_alert_reads r
-                 WHERE r.alert_id = a.id AND r.actor_id = $1::uuid
-               )
-             RETURNING alert_id::text AS alert_id`,
-            [actorId],
-          )) as Array<{ alert_id: string }>;
+          const inserted = extractReturningRows<{ alert_id: string }>(
+            await tx.query(
+              `INSERT INTO public.superadmin_navigation_shell_alert_reads (alert_id, actor_id, read_at)
+               SELECT a.id, $1::uuid, CURRENT_TIMESTAMP
+               FROM public.superadmin_navigation_shell_alerts a
+               WHERE a.deleted_at IS NULL
+                 AND NOT EXISTS (
+                   SELECT 1 FROM public.superadmin_navigation_shell_alert_reads r
+                   WHERE r.alert_id = a.id AND r.actor_id = $1::uuid
+                 )
+               RETURNING alert_id::text AS alert_id`,
+              [actorId],
+            ),
+          );
           markedCount = inserted.length;
         }
         await appendNavShellAuditAndOutbox(
@@ -158,13 +161,15 @@ export class SuperadminNavigationShellRepository {
       await ds.transaction(async (tx) => {
         let revoked = false;
         if (NAV_SHELL_UUID_REGEX.test(sessionId) && NAV_SHELL_UUID_REGEX.test(actorId)) {
-          const rows = (await tx.query(
-            `UPDATE public.user_sessions
-             SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1::uuid AND user_id = $2::uuid AND deleted_at IS NULL
-             RETURNING id::text AS id`,
-            [sessionId, actorId],
-          )) as Array<{ id: string }>;
+          const rows = extractReturningRows<{ id: string }>(
+            await tx.query(
+              `UPDATE public.user_sessions
+               SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+               WHERE id = $1::uuid AND user_id = $2::uuid AND deleted_at IS NULL
+               RETURNING id::text AS id`,
+              [sessionId, actorId],
+            ),
+          );
           revoked = rows.length > 0;
         }
         await appendNavShellAuditAndOutbox(

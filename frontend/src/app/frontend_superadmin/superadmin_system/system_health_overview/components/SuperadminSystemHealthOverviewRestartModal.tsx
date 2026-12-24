@@ -36,11 +36,11 @@ export default function SuperadminSystemHealthOverviewRestartModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
-      <div className="relative w-full max-w-md rounded-2xl border border-warning-border bg-card p-6 shadow-card text-text-primary flex flex-col">
+      <div className="relative w-full max-w-md rounded-2xl border border-warning bg-card p-6 shadow-sm text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-warning-bg border border-warning-border text-warning-text">
+            <div className="p-2.5 rounded-xl bg-warning-bg border border-warning text-warning-text">
               <AlertTriangle size={20} />
             </div>
             <div>
@@ -64,7 +64,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
           <p>
             Are you sure you want to gracefully restart <strong className="text-text-primary">{service.name}</strong> on instance <span className="font-mono text-success-text">{service.node}</span>?
           </p>
-          <div className="p-3 rounded-xl bg-warning-bg border border-warning-border text-warning-text space-y-1">
+          <div className="p-3 rounded-xl bg-warning-bg border border-warning text-warning-text space-y-1">
             <p className="font-semibold text-warning-text">Rolling Reload Policy:</p>
             <p className="text-xs">
               Active requests will drain naturally over 5 seconds while traffic routes to warm peer replicas.
@@ -86,7 +86,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
             type="button"
             onClick={handleConfirmRestart}
             disabled={restarting}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-warning-bg border border-warning-border hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-md disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-warning-bg border border-warning hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-md disabled:opacity-50"
           >
             {restarting && <RefreshCw size={13} className="motion-safe:animate-spin" />}
             <span>{restarting ? 'Restarting Cluster...' : 'Confirm Restart'}</span>

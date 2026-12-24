@@ -47,19 +47,22 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
         <label className="relative flex items-center text-sm text-text-secondary">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" aria-hidden="true" />
           <span className="sr-only">{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
-          <input maxLength={100}
+          <input
+            id="dashboard-semantic-table-search"
+            name="tableSearch"
+            maxLength={100}
             type="search"
             value={filterText}
             onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); }}
             placeholder={tCopy('COPY.TABLE_SEARCH_PLACEHOLDER')}
-            className="w-full sm:min-w-56 pl-9 pr-8 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none motion-safe:transition-all"
+            className="min-h-11 w-full sm:min-w-56 pl-9 pr-10 py-2 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none motion-safe:transition-all"
             data-testid="superadmin-dashboard-dashboard-semantic-table-field-1"
           />
           {filterText && (
             <button
               type="button"
               onClick={() => { setFilterText(''); setPage(0); }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
+              className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary p-1 cursor-pointer"
               title={tCopy('COPY.TABLE_CLEAR_SEARCH')}
               aria-label={tCopy('COPY.TABLE_CLEAR_SEARCH')}
             >
@@ -153,7 +156,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="min-h-11 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-previous-3"
@@ -162,7 +165,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
             </button>
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="min-h-11 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-next-4"

@@ -35,7 +35,9 @@ export function compareSuperadminSupportTicketAges(left: unknown, right: unknown
 }
 
 function csvCell(value: unknown): string {
-  return `"${String(value ?? '').replace(/"/g, '""')}"`;
+  const text = String(value ?? '');
+  const safeText = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
 }
 
 /** Filters the loaded support tickets by selected status filter. 
@@ -71,7 +73,7 @@ export function downloadSuperadminSupportTicketsPreviewCsv(csv: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(objectUrl);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
 function urlSafe(url: string): string {

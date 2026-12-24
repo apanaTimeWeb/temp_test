@@ -36,9 +36,10 @@ test('DTO schema uppercases promo code and rejects unknown properties or unallow
     discountKind: 'PERCENT',
     discountAmountMinor: null,
     currency: null,
-    discountPercent: 20,
+    discountPercent: '20.0000',
     expiresAt: '2027-12-31T23:59:59.000Z',
     maxUses: 100,
+    applicablePlanIds: null,
   });
   assert.equal(valid.success, true);
   if (valid.success) assert.equal(valid.data.code, 'SAVE20');

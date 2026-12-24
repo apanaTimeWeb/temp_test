@@ -10,6 +10,7 @@ import { extractBranchesArray } from '@/app/frontend_superadmin/superadmin_branc
 import {
   buildBranchUpdatePayload,
   mapLibraryLookupRows,
+  normalizeBranchRecord,
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
 
 const root = resolve(process.cwd(), 'src/app/frontend_superadmin/superadmin_branches/branches_overview');
@@ -47,6 +48,25 @@ describe('branches_overview audit regressions', () => {
       { id: 'lib-1', name: 'Main', plan: 'STARTER', maxBranchesAllowed: 5, currentBranchCount: 2 },
     ]);
     expect(buildBranchUpdatePayload({ name: '  North  ', capacity: 120 })).toEqual({ name: 'North', capacity: 120 });
+    expect(buildBranchUpdatePayload({ name: 'North', phone: '  ', email: '', address: '', pinCode: '   ' })).toEqual({
+      name: 'North',
+      address: null,
+      pinCode: null,
+      phone: null,
+      email: null,
+    });
+    const normalized = normalizeBranchRecord({
+      id: 'br-1',
+      name: 'Main Campus',
+      capacity: 120,
+      configuredSeats: 6,
+      activeMembers: 4,
+      memberDuesMinor: '50000',
+    });
+    expect(normalized.memberDues).toBe(500);
+    expect(normalized.configuredSeats).toBe(6);
+    expect(normalized.activeMembers).toBe(4);
+    expect(normalized.adminName).toBe('');
   });
 
   it('uses session-scoped query keys, server-confirmed mutations, z-30 overlays, and section boundaries', () => {
@@ -64,18 +84,37 @@ describe('branches_overview audit regressions', () => {
     const mutationsSrc = read('hooks/useSuperadminBranchesOverviewMutations.ts');
     const pageSrc = read('components/SuperadminBranchesOverviewPageClient.tsx');
     const editSrc = read('components/SuperadminBranchesOverviewEditModal.tsx');
-    const transferSrc = read('components/SuperadminBranchesOverviewTransferManagerModal.tsx');
     const suspendSrc = read('components/SuperadminBranchesOverviewSuspendModal.tsx');
     expect(mutationsSrc).toContain('intentKeysRef');
+    expect(mutationsSrc).toContain("extra?.forceOverride ? 'override' : 'std'");
+    expect(mutationsSrc).toContain('onBranchQuotaChange');
+    expect(mutationsSrc).toContain('target.memberDuesMinor');
     expect(mutationsSrc).not.toContain('const previousBranches = branches;');
     expect(pageSrc).toContain('SuperadminBranchesOverviewSectionBoundary');
+    expect(pageSrc).toContain('SuperadminBranchesOverviewDuplicateModal');
+    expect(pageSrc).toContain('BranchesOverviewRequestError');
+    expect(pageSrc).toContain("t('LOAD_ERROR_403')");
+    expect(pageSrc).toContain('z-50');
+    expect(pageSrc).not.toContain('BR-CLONE-');
     expect(pageSrc).not.toContain('z-40');
     expect(editSrc).not.toContain('z-40');
-    expect(transferSrc).not.toContain('z-40');
+    expect(editSrc).not.toContain('surface-elevated');
+    expect(editSrc).not.toContain('text-muted');
     expect(suspendSrc).not.toContain('z-40');
     expect(suspendSrc).toContain('htmlFor="suspend-branch-reason"');
-    expect(transferSrc).toContain('aria-label="Close transfer manager dialog"');
-    expect(transferSrc).toContain('zodResolver');
+    expect(suspendSrc).toContain('createPortal');
+    expect(suspendSrc).toContain('useModalScrollLock');
+    expect(read('components/SuperadminBranchesOverviewActivityModal.tsx')).toContain('createPortal');
+    expect(read('components/SuperadminBranchesOverviewActivityModal.tsx')).toContain('role="dialog"');
+    expect(read('components/SuperadminBranchesOverviewCloseSafetyModal.tsx')).toContain('id="superadmin-branch-close-notes"');
+    expect(read('components/SuperadminBranchesOverviewCloseSafetyModal.tsx')).toContain('aria-labelledby="superadmin-branch-close-title"');
+    expect(read('components/SuperadminBranchesOverviewActionButtons.tsx')).toContain('aria-label={`View full profile for ${branch.name}`}');
+    expect(read('components/SuperadminBranchesOverviewFilterBar.tsx')).toContain('id="branches-overview-search"');
+    expect(read('components/SuperadminBranchesOverviewFilterBar.tsx')).toContain('id="branches-overview-status"');
+    expect(read('components/SuperadminBranchesOverviewSemanticTable.tsx')).toContain('id="branches-overview-page-size"');
+    expect(read('components/SuperadminBranchesOverviewSemanticTable.tsx')).toContain('aria-current={activePage === i ? \'page\' : undefined}');
+    expect(read('components/SuperadminBranchesOverviewSemanticTable.tsx')).not.toContain('surface-elevated');
+    expect(read('components/SuperadminBranchesOverviewSemanticTable.tsx')).not.toContain('text-muted');
     expect(read('components/SuperadminBranchesOverviewHeader.tsx')).toContain("useTranslations('SUPERADMIN_BRANCHES.OVERVIEW')");
     expect(read('components/SuperadminBranchesOverviewHeader.tsx')).toContain("aria-label={t('EXPORT_CSV_LABEL')}");
     expect(read('components/SuperadminBranchesOverviewKpiCards.tsx')).toContain("useTranslations('SUPERADMIN_BRANCHES.OVERVIEW')");
@@ -98,6 +137,7 @@ describe('branches_overview audit regressions', () => {
 
     expect(tableSrc).toContain('aria-sort=');
     expect(tableSrc).toContain('displayValue');
+    expect(tableSrc).not.toContain('bg-primary-subtle border-b');
     expect((tableSrc.match(/scope="col"/g) ?? []).length).toBe(7);
 
     expect(printSrc).toContain("replaceAll(\"'\", '&#39;')");

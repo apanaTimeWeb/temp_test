@@ -10,8 +10,8 @@ export const SUPERADMIN_USAGE_OVERVIEW_ROUTES = {
   /** Filtered by resource category */
   byCategory: (category: string) =>
     `/superadmin/superadmin_usage/usage_overview?category=${encodeURIComponent(category)}` as const,
-  /** Navigate to Quota Upgrade Requests */
-  quotaRequests: '/superadmin/superadmin_usage/usage_quota_requests' as const,
+  /** Navigate to Subscription Management for plan upgrades */
+  subscriptions: '/superadmin/superadmin_subscriptions/subscriptions_overview' as const,
 } as const;
 
 export const SUPERADMIN_USAGE_OVERVIEW_API = {

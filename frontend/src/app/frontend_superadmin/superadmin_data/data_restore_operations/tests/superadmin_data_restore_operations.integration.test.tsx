@@ -76,7 +76,7 @@ describe('SuperadminDataRestoreOperations Integration Tests', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Multi-Tenant Isolation Assurance \(Zero-Bleed Law\)/i),
+        screen.getByText(/Row-Scoped Tenant Isolation \(Shared public Schema\)/i),
       ).toBeDefined();
       expect(screen.getByText(/Total Snapshots Available/i)).toBeDefined();
       expect(screen.getByText(/Checksum Verified/i)).toBeDefined();
@@ -94,7 +94,7 @@ describe('SuperadminDataRestoreOperations Integration Tests', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Automated Restore Verification & Sandbox Drills/i),
+        screen.getByText(/Archive Integrity Verification & Drills/i),
       ).toBeDefined();
       expect(screen.getByText(/Trigger Disaster Drill/i)).toBeDefined();
     });

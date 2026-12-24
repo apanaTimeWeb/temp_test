@@ -8,7 +8,7 @@ import type {
 
 export interface ManagerNotificationDomain {
   readonly id: string;
-  readonly branchId: string;
+  readonly branchId: string | null;
   readonly title: string;
   readonly message: string;
   readonly category: string;

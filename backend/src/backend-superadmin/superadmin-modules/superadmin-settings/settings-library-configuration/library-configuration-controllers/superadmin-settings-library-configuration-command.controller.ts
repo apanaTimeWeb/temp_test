@@ -37,7 +37,7 @@ type ReqShape = { user?: Record<string, unknown>; headers?: Record<string, strin
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
-@UseInterceptors(SuperadminResponseInterceptor, SuperadminIdempotencyInterceptor)
+@UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - settings-library-configuration')
 @Controller(['superadmin/settings/library-configuration', 'api/v1/superadmin/settings/library-configuration'])

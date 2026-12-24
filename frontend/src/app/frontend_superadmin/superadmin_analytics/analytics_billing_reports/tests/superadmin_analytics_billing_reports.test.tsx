@@ -7,9 +7,13 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import enMessages from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/locales/superadmin_analytics_billing_reports_en.json';
+import hiMessages from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/locales/superadmin_analytics_billing_reports_hi.json';
 import { SuperadminAnalyticsBillingReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsMain';
 import { SuperadminAnalyticsBillingReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsKpiGrid';
 import { SuperadminAnalyticsBillingReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsFilterBar';
+import { SuperadminAnalyticsBillingReportsTable } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsTable';
+import { SuperadminAnalyticsBillingReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsExportModal';
+import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 import { DEFAULT_BILLING_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 
 function renderWithClient(ui: React.ReactElement) {
@@ -116,5 +120,50 @@ describe('SuperadminAnalyticsBillingReports Component Tests', () => {
     );
     const input = screen.getByLabelText('Search billing invoices') as HTMLInputElement;
     expect(input.maxLength).toBe(100);
+  });
+
+  it('renders mobile card stack, aria-sort, and localized status/cycle labels in HI and EN', () => {
+    const sample = [{
+      id: 'inv-1', invoiceNumber: 'INV-2026-0001', libraryName: 'Central Lib', branchName: 'HQ',
+      planName: 'Growth', billingCycle: 'YEARLY' as const, amountMinor: 1770000, taxMinor: 270000,
+      paymentStatus: 'PENDING' as const, paymentMethod: 'UPI', transactionId: 'TXN-1',
+      invoiceDate: '2026-12-11', dueDate: '2026-12-26', paidAt: null,
+    }];
+    render(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <SuperadminAnalyticsBillingReportsTable
+          records={sample}
+          onSelectRecord={() => {}}
+          sortBy="invoiceDate"
+          sortOrder="desc"
+          onSortChange={() => {}}
+        />
+      </NextIntlClientProvider>
+    );
+    expect(screen.getByTestId('billing-reports-mobile-cards')).toBeDefined();
+    expect(screen.getAllByText('लंबित').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/वार्षिक/).length).toBeGreaterThanOrEqual(1);
+    const dateHeader = screen.getByText('चालान तिथि').closest('th');
+    expect(dateHeader?.getAttribute('aria-sort')).toBe('descending');
+  });
+
+  it('displays honest 100-row export cap warning when totalCount > 100', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SuperadminAnalyticsBillingReportsExportModal
+          isOpen
+          onClose={() => {}}
+          records={[]}
+          totalCount={245}
+        />
+      </NextIntlClientProvider>
+    );
+    expect(screen.getByTestId('billing-export-cap-notice').textContent).toContain('245');
+    expect(screen.getByTestId('billing-export-cap-notice').textContent).toContain('100');
+  });
+
+  it('guards formatBillingCurrency against invalid currency codes without throwing', () => {
+    expect(() => formatBillingCurrency(150000, 'BAD_CODE', 'en-IN')).not.toThrow();
+    expect(formatBillingCurrency(150000, 'BAD_CODE', 'en-IN')).toContain('1,500');
   });
 });

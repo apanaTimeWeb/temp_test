@@ -17,6 +17,7 @@ import {
   normalizeFilterSentinel,
   resolveDateBounds,
   resolveExportFormat,
+  resolvePaginationBounds,
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-domain/superadmin-analytics-platform-reports.domain.js';
 import {
   SuperadminAnalyticsPlatformReportsInternalException,
@@ -134,6 +135,9 @@ export class SuperadminAnalyticsPlatformReportsService {
       breakdown.counts.totalCount,
     );
 
+    const { page, limit } = resolvePaginationBounds(repoFilter.page, repoFilter.limit);
+    const totalPages = Math.max(1, Math.ceil(ledger.totalCount / limit));
+
     return {
       activeLibraries: breakdown.counts.activeCount,
       netRetentionPercent: metrics.netRetentionPercent,
@@ -144,6 +148,11 @@ export class SuperadminAnalyticsPlatformReportsService {
       statusDistribution: breakdown.statusDistribution,
       items: ledger.items,
       totalCount: ledger.totalCount,
+      page,
+      limit,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
       filterOptions,
     };
   }

@@ -13,7 +13,7 @@ export const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const INVOICE_SELECT_COLUMNS =
-  'id, invoice_number, library_id, tenant, legal_name, billing_address, city_state_pin, invoice_date, due_date, amount, subtotal, discount, cgst, sgst, igst, tax_type, status, method, gateway, gst, phone, email, contact, plan_name, billing_cycle, paid_amount, balance_due, retry_count, failure_reason, webhook_verified, credit_note_id, items, revision, updated_at';
+  'id, invoice_number, library_id, tenant, legal_name, billing_address, city_state_pin, invoice_date, due_date, amount, subtotal, discount, cgst, sgst, igst, tax_type, status, method, gateway, gst, phone, email, contact, plan_name, billing_cycle, paid_amount, balance_due, retry_count, failure_reason, webhook_verified, payment_reference, utr, verified_at, verified_by, credit_note_id, items, revision, updated_at';
 
 export const FAILURE_POLICY_SELECT_COLUMNS =
   'max_retries, retry_interval_hours, grace_days_before_suspension, auto_suspend_on_final_failure, notify_whatsapp_on_failure, notify_email_on_failure, updated_at';
@@ -44,6 +44,7 @@ export type InvoiceListFilters = {
   search?: string;
   status?: string;
   billingCycle?: string;
+  method?: string;
   gateway?: string;
   page: number;
   limit: number;
@@ -143,6 +144,7 @@ export function filterInvoicesSlice(
   const search = filters.search?.trim().toLowerCase() ?? '';
   const status = filters.status?.trim() ?? '';
   const cycle = filters.billingCycle?.trim() ?? '';
+  const method = filters.method?.trim() ?? '';
   const gateway = filters.gateway?.trim() ?? '';
 
   const filtered = rows.filter((inv) => {
@@ -152,6 +154,7 @@ export function filterInvoicesSlice(
     }
     if (status && status !== 'ALL' && inv.status !== status) return false;
     if (cycle && cycle !== 'ALL' && inv.billingCycle !== cycle) return false;
+    if (method && method !== 'ALL' && inv.method.toLowerCase() !== method.toLowerCase()) return false;
     if (gateway && gateway !== 'ALL' && inv.gateway !== gateway) return false;
     return true;
   });
@@ -163,6 +166,19 @@ export function filterInvoicesSlice(
     page: filters.page,
     limit: filters.limit,
   };
+}
+
+export function formatZodValidationMessage(error: {
+  readonly issues?: readonly { readonly path?: readonly (string | number | symbol)[]; readonly message?: string }[];
+}): string {
+  const issues = Array.isArray(error.issues) ? error.issues : [];
+  if (issues.length === 0) return 'Invalid billing invoices request payload.';
+  const parts = issues.slice(0, 4).map((issue) => {
+    const field = Array.isArray(issue.path) && issue.path.length > 0 ? issue.path.map(String).join('.') : 'payload';
+    const msg = String(issue.message ?? 'Invalid value').replace(/[\r\n]+/g, ' ').trim();
+    return `${field}: ${msg}`;
+  });
+  return parts.join('; ').slice(0, 240);
 }
 
 export function mapLibraryOptionRow(r: Record<string, unknown>): Record<string, unknown> {

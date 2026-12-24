@@ -10,11 +10,12 @@ import { useTranslations } from 'next-intl';
 
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
-import { changeLibraryProfilePassword, fetchLibraryProfile, updateLibraryProfile } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
+import { changeLibraryProfilePassword, fetchLibraryProfile, revokeLibraryProfileSession, updateLibraryProfile } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS, type ProfileConfigurationQueryScope } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.query_keys';
 import { SuperadminLibrariesProfileConfigurationSchema, type LibraryProfileRecord, type SuperadminSystemProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 import { useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard';
 import { buildProfileUpdatePayload, computeProfileInitials, EMPTY_PROFILE_DEFAULTS, toProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/utils/SuperadminLibrariesProfileConfigurationMappers';
+import { ProfileConfigurationRequestError, formatProfileConfigurationErrorTag } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/utils/SuperadminLibrariesProfileConfigurationError';
 
 function readSessionScope(): ProfileConfigurationQueryScope {
   const user = getCurrentUser('superadmin');
@@ -83,7 +84,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       const sig = JSON.stringify(payload);
       if (!saveIntentRef.current || saveIntentRef.current.sig !== sig) saveIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await updateLibraryProfile(payload, saveIntentRef.current.key);
-      if (!res.success) throw new Error(tCopy('COPY.PROFILE_UPDATE_FAILED'));
+      if (!res.success) throw new ProfileConfigurationRequestError(tCopy('COPY.PROFILE_UPDATE_FAILED'), res.statusCode, res.errorCode);
       saveIntentRef.current = null;
       return { res, payload };
     },
@@ -97,8 +98,8 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       }
       setProfilePreviewMessage(tCopy('COPY.PROFILE_UPDATED_SUCCESS', { name: payload.fullName }));
     },
-    onError: () => {
-      setProfileErrorMessage(tCopy('COPY.PROFILE_UPDATE_FAILED'));
+    onError: (err) => {
+      setProfileErrorMessage(`${tCopy('COPY.PROFILE_UPDATE_FAILED')}${formatProfileConfigurationErrorTag(err)}`);
     },
   });
 
@@ -107,27 +108,40 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
       const sig = JSON.stringify([currentPassword, newPassword]);
       if (!passwordIntentRef.current || passwordIntentRef.current.sig !== sig) passwordIntentRef.current = { sig, key: createIdempotencyKey() };
       const res = await changeLibraryProfilePassword({ currentPassword, newPassword }, passwordIntentRef.current.key);
-      if (!res.success) throw new Error(tCopy('COPY.PROFILE_PWD_ERR_FAILED'));
+      if (!res.success) throw new ProfileConfigurationRequestError(tCopy('COPY.PROFILE_PWD_ERR_FAILED'), res.statusCode, res.errorCode);
       passwordIntentRef.current = null;
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
       return tCopy('COPY.PROFILE_PWD_SUCCESS');
     },
   });
 
+  const revokeSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      const res = await revokeLibraryProfileSession(sessionId);
+      if (!res.success) throw new ProfileConfigurationRequestError(tCopy('COPY.PROFILE_SESSION_REVOKE_FAILED'), res.statusCode, res.errorCode);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS.scopedAll(scope) });
+      setProfilePreviewMessage(tCopy('COPY.PROFILE_SESSION_REVOKED_OK'));
+    },
+    onError: (err) => setProfileErrorMessage(`${tCopy('COPY.PROFILE_SESSION_REVOKE_FAILED')}${formatProfileConfigurationErrorTag(err)}`),
+  });
+
   const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
-    setProfileErrorMessage('');
-    setProfilePreviewMessage('');
+    setProfileErrorMessage(''); setProfilePreviewMessage('');
     try { await saveMutation.mutateAsync(data); } catch { /* surfaced via onError */ }
   };
-
   const handleChangePassword = (currentPassword: string, newPassword: string): Promise<string> =>
     passwordMutation.mutateAsync({ currentPassword, newPassword });
+  const handleRevokeSession = async (sessionId: string) => {
+    setProfileErrorMessage(''); setProfilePreviewMessage('');
+    try { await revokeSessionMutation.mutateAsync(sessionId); } catch { /* surfaced via onError */ }
+  };
 
   return {
     tCopy, register, handleSubmit, errors, isDirty, initials, profileTelemetry,
     isLoadingProfile: profileQuery.isLoading, isRefreshingProfile: profileQuery.isFetching && !profileQuery.isLoading,
     refetchProfile, isSavingProfile: saveMutation.isPending, isChangingPassword: passwordMutation.isPending,
+    revokingSessionId: revokeSessionMutation.isPending ? (revokeSessionMutation.variables ?? null) : null,
     profilePreviewMessage, setProfilePreviewMessage, profileErrorMessage, setProfileErrorMessage,
-    avatarUploadMessage, setAvatarUploadMessage, handleSaveProfile, handleChangePassword,
+    avatarUploadMessage, setAvatarUploadMessage, handleSaveProfile, handleChangePassword, handleRevokeSession,
   };
 }

@@ -3,7 +3,10 @@
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 import { superadminDashboardOverviewLivePayloadSchema } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/schemas/SuperadminDashboardOverviewSchemas';
-import type { SuperadminDashboardOverviewLivePayload } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
+import type {
+  SuperadminDashboardFilterState,
+  SuperadminDashboardOverviewLivePayload,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
 
 export const SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -18,6 +21,24 @@ function safeApiError(res: unknown, fallback: string): string {
   const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
   return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
 }
+export class DashboardOverviewRequestError extends Error {
+  readonly statusCode: number;
+  readonly errorCode: string;
+  constructor(message: string, statusCode?: number, errorCode?: string) {
+    super(message);
+    this.name = 'DashboardOverviewRequestError';
+    this.statusCode = typeof statusCode === 'number' ? statusCode : 0;
+    this.errorCode = typeof errorCode === 'string' && /^[A-Z0-9._-]{1,80}$/.test(errorCode) ? errorCode : '';
+  }
+}
+function toRequestError(res: unknown, fallback: string): DashboardOverviewRequestError {
+  const obj = res && typeof res === 'object' ? (res as { statusCode?: unknown; errorCode?: unknown }) : undefined;
+  return new DashboardOverviewRequestError(
+    safeApiError(res, fallback),
+    typeof obj?.statusCode === 'number' ? obj.statusCode : undefined,
+    typeof obj?.errorCode === 'string' ? obj.errorCode : undefined,
+  );
+}
 
 function unwrapDashboardPayload(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -30,9 +51,27 @@ function unwrapDashboardPayload(raw: unknown): Record<string, unknown> | null {
 }
 
 export async function fetchSuperadminDashboardOverview(
-  timeRange?: string,
+  filters?: Partial<SuperadminDashboardFilterState> | string,
 ): Promise<ApiResponse<SuperadminDashboardOverviewLivePayload>> {
-  const query = timeRange ? `?timeRange=${encodeURIComponent(timeRange)}` : '';
+  const qs = new URLSearchParams();
+  if (typeof filters === 'string') {
+    if (filters) qs.set('timeRange', filters);
+  } else if (filters) {
+    if (filters.timeRange) qs.set('timeRange', filters.timeRange);
+    if (filters.timeRange === 'custom') {
+      if (filters.startDate) qs.set('startDate', filters.startDate);
+      if (filters.endDate) qs.set('endDate', filters.endDate);
+    }
+    if (filters.account && filters.account !== 'all') qs.set('libraryId', filters.account);
+    if (filters.branch && filters.branch !== 'all') qs.set('branchId', filters.branch);
+    if (filters.plan && filters.plan !== 'all') qs.set('planId', filters.plan);
+    if (filters.status && filters.status !== 'all') qs.set('status', filters.status);
+    if ('loginRole' in filters && typeof (filters as { loginRole?: unknown }).loginRole === 'string') {
+      const lr = String((filters as { loginRole?: string }).loginRole).toUpperCase();
+      if (lr === 'SUPERADMIN' || lr === 'ADMIN' || lr === 'MANAGER') qs.set('loginRole', lr);
+    }
+  }
+  const query = qs.toString() ? `?${qs.toString()}` : '';
   const res = await apiFetch<unknown>(`${SUPERADMIN_DASHBOARD_OVERVIEW_API.GET}${query}`, { method: 'GET' });
   const candidate = unwrapDashboardPayload(res);
   if (candidate) {
@@ -45,5 +84,5 @@ export async function fetchSuperadminDashboardOverview(
       };
     }
   }
-  throw new Error(safeApiError(res, 'Failed to load dashboard overview telemetry'));
+  throw toRequestError(res, 'Failed to load dashboard overview telemetry');
 }

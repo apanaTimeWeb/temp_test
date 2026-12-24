@@ -66,11 +66,11 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6" aria-label={t('COPY.COMPUTE_INFRASTRUCTURE')}>
-      <div className="rounded-2xl border border-info-border bg-card p-6 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-info bg-card p-6 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-info-bg border border-info-border text-info-text">
+              <div className="p-2 rounded-xl bg-info-bg border border-info text-info-text">
                 <Server size={18} aria-hidden="true" />
               </div>
               <div>
@@ -85,7 +85,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
               type="button"
               onClick={() => void handleOptimizeCompute()}
               disabled={optimizingCompute || !onExecuteAction}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-info bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
             >
               <Sliders size={12} className={optimizingCompute ? 'motion-safe:animate-spin' : ''} />
               <span>{optimizingCompute ? 'Refreshing...' : 'Autoscale Pool'}</span>
@@ -113,9 +113,14 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
                   </div>
                   <div className="h-2 w-full rounded-full bg-card overflow-hidden">
                     <div
-                      className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(node.usage)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${
+                      role="progressbar"
+                      aria-valuenow={Math.max(0, Math.min(100, Math.round(node.usage)))}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${
                         node.usage > 85 ? 'bg-warning-text' : 'bg-primary'
                       }`}
+                      style={{ width: `${Math.max(0, Math.min(100, Math.round(node.usage)))}%` }}
                     />
                   </div>
                 </div>
@@ -135,11 +140,11 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-primary-border bg-card p-6 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-primary bg-card p-6 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-primary-subtle border border-primary-border text-primary-text">
+              <div className="p-2 rounded-xl bg-primary-subtle border border-primary text-primary-text">
                 <Database size={18} aria-hidden="true" />
               </div>
               <div>
@@ -152,7 +157,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
               type="button"
               onClick={() => void handleOptimizeDb()}
               disabled={optimizingDb || !onExecuteAction}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={12} className={optimizingDb ? 'motion-safe:animate-spin' : ''} />
               <span>{optimizingDb ? 'Checking...' : 'Optimize Pool'}</span>
@@ -178,7 +183,12 @@ export default function SuperadminSystemHealthOverviewInfrastructure({
                   </div>
                   <div className="h-2 w-full rounded-full bg-card overflow-hidden">
                     <div
-                      className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(node.usage)))} rounded-full bg-primary motion-safe:transition-all motion-safe:duration-500`}
+                      role="progressbar"
+                      aria-valuenow={Math.max(0, Math.min(100, Math.round(node.usage)))}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-full rounded-full bg-primary motion-safe:transition-all motion-safe:duration-500"
+                      style={{ width: `${Math.max(0, Math.min(100, Math.round(node.usage)))}%` }}
                     />
                   </div>
                 </div>

@@ -46,7 +46,7 @@ export default function SuperadminSubscriptionsOverviewPromoField({
           type="button"
           onClick={onApply}
           disabled={promoStatus === 'applying' || !couponCode.trim()}
-          className="shrink-0 min-h-11 min-w-16 rounded-xl border border-primary-border bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="shrink-0 min-h-11 min-w-16 rounded-xl border border-primary bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           {promoStatus === 'applying' ? (
             <Loader2 size={14} className="mx-auto motion-safe:animate-spin" aria-hidden="true" />

@@ -21,7 +21,16 @@ export const SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS = {
   /** Session-scoped prefix for cache isolation across tenant/branch/user switches. */
   scopedAll: (scope: DashboardOverviewQueryScope) =>
     [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
-  /** Session-scoped overview query key with timeRange dimension. */
-  scopedOverview: (scope: DashboardOverviewQueryScope, timeRange?: string) =>
-    [...BASE, scope.tenantId ?? 'platform', scope.branchId ?? 'all', scope.userId ?? 'anon', timeRange ?? '30d'] as const,
+  /** Session-scoped overview query key with full serialized filter state. */
+  scopedOverview: (
+    scope: DashboardOverviewQueryScope,
+    filters?: Readonly<Record<string, string | number | boolean | null | undefined>> | string,
+  ) =>
+    [
+      ...BASE,
+      scope.tenantId ?? 'platform',
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+      filters ?? 'all',
+    ] as const,
 } as const;

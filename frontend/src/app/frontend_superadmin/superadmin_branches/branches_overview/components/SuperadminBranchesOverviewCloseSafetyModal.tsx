@@ -21,6 +21,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
   const [closingNotes, setClosingNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSuperadminOverride, setIsSuperadminOverride] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -28,23 +29,46 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
   useModalScrollLock(Boolean(mounted));
 
-  const hasMemberDues = branch.memberDues > 0;
+  useEffect(() => {
+    if (!mounted) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSubmitting) onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mounted, isSubmitting, onClose]);
+
+  const activeMembers = Number(branch.activeMembers ?? 0);
+  const memberDues = Number(branch.memberDues ?? 0);
+  const hasMemberDues = memberDues > 0;
   const hasBlocker = hasMemberDues;
   const canSubmit = !hasBlocker || isSuperadminOverride;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (hasBlocker && !isSuperadminOverride) {
       setErrorMsg('Cannot proceed with closure while unresolved liabilities exist.');
       return;
     }
-    const res = isSuperadminOverride
-      ? await onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive', true)
-      : await onConfirmClose(branch.id, closingNotes || 'Standard branch closure and archive');
-    if (!res.success) {
-      setErrorMsg(res.error || 'Closure failed');
-    } else {
-      onClose();
+    const trimmedNotes = closingNotes.trim();
+    if (trimmedNotes.length < 5) {
+      setErrorMsg('Please enter a mandatory archival reason (at least 5 characters).');
+      return;
+    }
+    setErrorMsg('');
+    setIsSubmitting(true);
+    try {
+      const res = isSuperadminOverride
+        ? await onConfirmClose(branch.id, trimmedNotes, true)
+        : await onConfirmClose(branch.id, trimmedNotes);
+      if (!res.success) {
+        setErrorMsg(res.error || 'Closure failed');
+      } else {
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -59,14 +83,16 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
         className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
+        aria-labelledby="superadmin-branch-close-title"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
+          aria-label="Close branch closure dialog"
           className="absolute top-4 right-4 text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
         >
-          <X size={18} />
+          <X size={18} strokeWidth={2} />
         </button>
 
         {/* Header */}
@@ -75,7 +101,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             <XCircle size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-text-primary">Pre-Flight Branch Closure Check</h2>
+            <h2 id="superadmin-branch-close-title" className="text-lg font-bold text-text-primary">Pre-Flight Branch Closure Check</h2>
             <p className="text-xs text-text-secondary">Policy verification for {branch.name} ({branch.code})</p>
           </div>
         </div>
@@ -119,7 +145,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
                 </div>
               </div>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border">
-                {branch.activeMembers} enrolled
+                {activeMembers} enrolled
               </span>
             </div>
 
@@ -137,7 +163,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                 hasMemberDues ? 'bg-danger-bg text-danger-text' : 'bg-success-bg text-success-text'
               }`}>
-                ₹{Number(branch.memberDues ?? 0).toLocaleString()}
+                ₹{memberDues.toLocaleString('en-IN')}
               </span>
             </div>
 
@@ -147,11 +173,11 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
                 <Wallet size={16} className="text-text-primary" />
                 <div>
                   <p className="text-xs font-semibold text-text-primary">Branch Petty Cash Balance</p>
-                  <p className="text-xs text-text-secondary">Will be transferred to parent Library Account</p>
+                  <p className="text-xs text-text-secondary">Tracked inside Library Admin accounting</p>
                 </div>
               </div>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border">
-                ₹{Number(branch.cashBalance ?? 0).toLocaleString()}
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-surface text-text-secondary border border-border">
+                {branch.cashBalance > 0 ? `₹${Number(branch.cashBalance).toLocaleString('en-IN')}` : 'Managed by Admin'}
               </span>
             </div>
           </div>
@@ -162,17 +188,19 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               <div className="p-3 rounded-xl border border-border bg-danger-bg flex items-start gap-2.5 text-xs text-danger-text" role="alert">
                 <AlertTriangle size={16} className="text-danger-text shrink-0 mt-0.5" />
                 <p>
-                  <strong>Closure Blocked:</strong> Clear pending member dues (₹{branch.memberDues.toLocaleString()}) before standard closing.
+                  <strong>Closure Blocked:</strong> Clear pending member dues (₹{memberDues.toLocaleString('en-IN')}) before standard closing.
                 </p>
               </div>
 
               {/* SuperAdmin Software Decommissioning Override */}
               <div className="p-3 rounded-xl border border-border bg-success-bg space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-success-text">
+                <label htmlFor="superadmin-branch-close-override" className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-success-text">
                   <input
+                    id="superadmin-branch-close-override"
+                    name="superadminCloseOverride"
                     type="checkbox"
                     checked={isSuperadminOverride}
-                    onChange={(e) => setIsSuperadminOverride(e.target.checked)}
+                    onChange={(e) => { setIsSuperadminOverride(e.target.checked); if (errorMsg) setErrorMsg(''); }}
                     className="mt-0.5 rounded border-border text-success-text focus:ring-focus-ring cursor-pointer"
                   />
                   <span>
@@ -192,15 +220,18 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
 
           {/* Archival Notes Input */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-text-secondary font-semibold">
+            <label htmlFor="superadmin-branch-close-notes" className="block text-text-secondary font-semibold">
               Mandatory Archival Reason / Closure Justification:
             </label>
             <textarea
+              id="superadmin-branch-close-notes"
+              name="closureNotes"
               maxLength={1000}
               value={closingNotes}
-              onChange={(e) => setClosingNotes(e.target.value)}
+              onChange={(e) => { setClosingNotes(e.target.value); if (errorMsg) setErrorMsg(''); }}
               placeholder="e.g. Lease expired, operations merged into central hub, management decision..."
-              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger-border"
+              aria-invalid={Boolean(errorMsg) && closingNotes.trim().length < 5}
+              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger"
               required
             />
           </div>
@@ -217,21 +248,22 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-border hover:bg-surface-elevated text-text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="min-h-11 px-4 py-2 rounded-xl border border-border hover:bg-surface-hover text-text-secondary font-semibold text-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={!canSubmit}
-            className={`px-5 py-2 rounded-xl text-xs font-bold motion-safe:transition-all ${
-              canSubmit
+            disabled={!canSubmit || isSubmitting}
+            className={`min-h-11 px-5 py-2 rounded-xl text-xs font-bold motion-safe:transition-all ${
+              canSubmit && !isSubmitting
                 ? 'bg-danger hover:opacity-90 text-on-danger shadow-sm cursor-pointer'
                 : 'bg-surface text-text-disabled cursor-not-allowed'
             }`}
           >
-            Confirm Soft-Close & Archive
+            {isSubmitting ? 'Closing...' : 'Confirm Soft-Close & Archive'}
           </button>
         </div>
       </div>

@@ -31,7 +31,6 @@ import { SuperadminBranchesOverviewBranchCloseService } from '@/backend-superadm
 import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import { SuperadminBranchesOverviewBranchStatusService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-status.service.js';
 import { SuperadminBranchesOverviewBranchUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-update.service.js';
-import { SuperadminBranchesOverviewManagerTransferService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
 
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
 import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-command-response.dto.js';
@@ -48,7 +47,6 @@ export class SuperadminBranchesOverviewCommandController {
   constructor(
     private readonly createService: SuperadminBranchesOverviewBranchCreateService,
     private readonly closeService: SuperadminBranchesOverviewBranchCloseService,
-    private readonly transferService: SuperadminBranchesOverviewManagerTransferService,
     private readonly updateService: SuperadminBranchesOverviewBranchUpdateService,
     private readonly statusService: SuperadminBranchesOverviewBranchStatusService,
   ) {}
@@ -78,19 +76,6 @@ export class SuperadminBranchesOverviewCommandController {
     @Body() body: unknown,
   ): Promise<SuperadminBranchesOverviewCommandResponseDto> {
     return this.closeService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
-  }
-
-  @ApiOperation({ summary: 'POST branches-overview (transfer-manager)' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Branch manager transferred.' })
-  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch not found.' })
-  @Post('transfer-manager')
-  @HttpCode(HttpStatus.OK)
-  async transferManager(
-    @Req() req: { user?: StandalonePlatformActorContext },
-    @Headers('idempotency-key') idempotencyKey: string,
-    @Body() body: unknown,
-  ): Promise<SuperadminBranchesOverviewCommandResponseDto> {
-    return this.transferService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
   }
 
   @ApiOperation({ summary: 'PATCH branches-overview (:id)' })

@@ -1,8 +1,9 @@
 // RESPONSIBILITY: HTTP query boundary of data-export-management with RBAC, response envelope, format validation, and OpenAPI metadata.
 // FLOW: HTTP request -> Guards -> SuperadminResponseInterceptor -> Pipe -> Controller -> Service -> RAG mapper/envelope
 
-import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -127,7 +128,13 @@ export class SuperadminExportManagementQueryController {
   @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Export artifact is not READY for download.' })
   @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Database query error.' })
   @Get('jobs/:id/download')
-  downloadJob(@Req() req: SuperadminRequest, @Param('id') id: string) {
-    return this.service.downloadJob(resolveVerifiedSuperadminActor(req), id);
+  async downloadJob(@Req() req: SuperadminRequest, @Param('id') id: string, @Res() res: Response): Promise<void> {
+    const file = await this.service.downloadJob(resolveVerifiedSuperadminActor(req), id);
+    res.setHeader('Content-Type', file.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (file.sha256Checksum) res.setHeader('X-Checksum-Sha256', file.sha256Checksum);
+    res.status(HttpStatus.OK).send(file.buffer);
   }
 }

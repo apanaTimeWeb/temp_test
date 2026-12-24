@@ -12,6 +12,7 @@ export const SUPERADMIN_BILLING_INVOICES_PERMISSIONS = {
   UPDATE: 'superadmin.billing.invoices.update',
   CREDIT_NOTE_ISSUE: 'superadmin.billing.invoices.credit_note.issue',
   FAILURE_POLICY_UPDATE: 'superadmin.billing.invoices.failure_policy.update',
+  AUTO_GENERATE: 'superadmin.billing.invoices.auto_generate',
 } as const;
 
 export const SUPERADMIN_BILLING_INVOICE_STATUSES = [
@@ -24,7 +25,7 @@ export const SUPERADMIN_BILLING_INVOICE_STATUSES = [
 ] as const;
 
 export const SUPERADMIN_BILLING_TAX_TYPES = ['intra', 'inter'] as const;
-export const SUPERADMIN_BILLING_CYCLES = ['Monthly', 'Annual'] as const;
+export const SUPERADMIN_BILLING_CYCLES = ['Monthly', 'Half-Yearly', 'Annual'] as const;
 
 export const SUPERADMIN_BILLING_INVOICES_LIMITS = {
   DEFAULT_PAGE: 1,

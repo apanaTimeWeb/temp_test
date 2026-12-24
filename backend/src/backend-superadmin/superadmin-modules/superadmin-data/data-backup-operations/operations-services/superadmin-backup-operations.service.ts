@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 
+import { computeNextCronRunIso } from '@/core/scheduler/core-cron-matcher.helper.js';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import {
@@ -29,6 +30,7 @@ import {
   type BackupOperationRecord,
   SuperadminBackupOperationsStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store.repository.js';
+import { sanitizeBackupExecutionError } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store-helpers.js';
 
 export {
   BackupScheduleCreateSchema,
@@ -44,9 +46,7 @@ export class SuperadminBackupOperationsService {
   constructor(@Optional() private readonly repository?: SuperadminBackupOperationsStoreRepository) {}
 
   private assertRepository(): SuperadminBackupOperationsStoreRepository {
-    if (!this.repository) {
-      throw new SuperadminBackupOperationsInternalException('Backup operations repository is not available');
-    }
+    if (!this.repository) throw new SuperadminBackupOperationsInternalException('Backup operations repository is not available');
     return this.repository;
   }
 
@@ -78,31 +78,90 @@ export class SuperadminBackupOperationsService {
     return { total: items.length, items };
   }
 
-  /** Triggers a backup operation in fail-closed QUEUED state. */
+  /** Triggers a real local pg_dump backup, verifies SHA-256 + pg_restore --list, and records COMPLETED or FAILED honestly. */
   async trigger(actor: SuperadminBackupOperationsActor, rawInput: unknown): Promise<BackupOperationRecord> {
     assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
     const parsed = BackupTriggerSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminBackupOperationsValidationException(formatZodIssues(parsed.error));
     }
-    // Fail-closed status: never report COMPLETED until durable storage & checksum proof exists (ISSUE-058).
-    const entry: BackupOperationRecord = {
-      id: randomUUID(),
-      kind: 'EXECUTION',
-      scope: parsed.data.scope,
-      libraryId: parsed.data.libraryId,
-      snapshotLabel: parsed.data.snapshotLabel,
-      dualCloudSync: parsed.data.dualCloudSync,
-      includeAuditLogs: parsed.data.includeAuditLogs,
-      reason: parsed.data.reason,
-      status: 'QUEUED',
-      createdAt: new Date().toISOString(),
-    };
-    return this.assertRepository().saveAsync(entry, {
-      actorId: actor.actorId,
-      operation: 'BACKUP.OPERATION.QUEUED',
-      detail: parsed.data.reason || `Queued ${parsed.data.scope} backup snapshot`,
-    });
+    const repo = this.assertRepository();
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    const snapshotNumber = `SNP-${id.slice(0, 8).toUpperCase()}`;
+    try {
+      const artifact = await repo.runLocalBackupAsync(id);
+      const entry: BackupOperationRecord = {
+        id,
+        kind: 'EXECUTION',
+        scope: parsed.data.scope,
+        storageTarget: 'LOCAL_DISK',
+        encryptionStandard: 'NONE',
+        encryptionMode: 'NONE',
+        libraryId: parsed.data.libraryId,
+        snapshotLabel: parsed.data.snapshotLabel,
+        snapshotNumber,
+        dualCloudSync: false,
+        includeAuditLogs: parsed.data.includeAuditLogs,
+        reason: parsed.data.reason,
+        verificationStatus: 'VERIFIED',
+        sizeBytes: artifact.sizeBytes,
+        sha256Checksum: artifact.sha256Checksum,
+        storageLocation: artifact.storageLocation,
+        totalRecords: artifact.dumpEntryCount,
+        durationSeconds: artifact.durationSeconds,
+        databaseVersion: artifact.databaseVersion,
+        lastRunTimestamp: now,
+        lastRunStatus: 'VERIFIED',
+        status: 'COMPLETED',
+        createdAt: now,
+      };
+      return repo.saveAsync(entry, {
+        actorId: actor.actorId,
+        operation: 'BACKUP.OPERATION.COMPLETED',
+        detail: parsed.data.reason || `Completed local pg_dump ${snapshotNumber} (${artifact.sizeBytes} bytes)`,
+      });
+    } catch (err) {
+      const failureEntry: BackupOperationRecord = {
+        id,
+        kind: 'EXECUTION',
+        scope: parsed.data.scope,
+        storageTarget: 'LOCAL_DISK',
+        encryptionStandard: 'NONE',
+        encryptionMode: 'NONE',
+        libraryId: parsed.data.libraryId,
+        snapshotLabel: parsed.data.snapshotLabel,
+        snapshotNumber,
+        dualCloudSync: false,
+        includeAuditLogs: parsed.data.includeAuditLogs,
+        reason: parsed.data.reason,
+        verificationStatus: 'FAILED',
+        lastRunTimestamp: now,
+        lastRunStatus: 'FAILED',
+        status: 'FAILED',
+        createdAt: now,
+      };
+      const safeError = sanitizeBackupExecutionError(err);
+      await repo.saveAsync(failureEntry, {
+        actorId: actor.actorId,
+        operation: 'BACKUP.OPERATION.FAILED',
+        detail: safeError,
+      }).catch(() => undefined);
+      throw new SuperadminBackupOperationsInternalException(safeError);
+    }
+  }
+
+  /** Streams a verified local backup dump file for an authorized superadmin. */
+  async downloadBackup(
+    actor: SuperadminBackupOperationsActor,
+    backupId: string,
+  ): Promise<{ buffer: Buffer; fileName: string; sha256Checksum: string | null }> {
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
+    const cleanId = String(backupId ?? '').trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleanId)) {
+      throw new SuperadminBackupOperationsValidationException('BACKUP.ID.INVALID_UUID');
+    }
+    return this.assertRepository().readVerifiedBackupFileAsync(cleanId);
   }
 
   /** Creates a persistent backup schedule. */
@@ -123,12 +182,12 @@ export class SuperadminBackupOperationsService {
       enabled,
       isActive: enabled,
       scope: parsed.data.scope,
-      storageTarget: parsed.data.storageTarget ?? 'DUAL_REGION',
+      storageTarget: parsed.data.storageTarget ?? 'LOCAL_DISK',
       retentionDays: parsed.data.retentionDays ?? 30,
-      encryptionStandard: parsed.data.encryptionStandard ?? 'AES_256_GCM',
+      encryptionStandard: parsed.data.encryptionStandard ?? 'NONE',
       libraryId: parsed.data.libraryId,
       status: enabled ? 'ACTIVE' : 'PAUSED',
-      ...(enabled ? { nextRunTimestamp: 'Scheduled' } : {}),
+      ...(enabled ? { nextRunTimestamp: computeNextCronRunIso(parsed.data.cronExpression) ?? 'Scheduled' } : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -176,7 +235,7 @@ export class SuperadminBackupOperationsService {
       enabled: nextEnabled,
       isActive: nextEnabled,
       status: nextEnabled ? 'ACTIVE' : 'PAUSED',
-      nextRunTimestamp: nextEnabled ? (existing.nextRunTimestamp ?? 'Scheduled') : undefined,
+      nextRunTimestamp: nextEnabled ? (computeNextCronRunIso(parsed.data.cronExpression ?? existing.cronExpression ?? '') ?? existing.nextRunTimestamp ?? 'Scheduled') : undefined,
       updatedAt: new Date().toISOString(),
     };
     return repo.saveAsync(updated, {
@@ -213,7 +272,7 @@ export class SuperadminBackupOperationsService {
         enabled: nextEnabled,
         isActive: nextEnabled,
         status: nextEnabled ? 'ACTIVE' : 'PAUSED',
-        nextRunTimestamp: nextEnabled ? (existing.nextRunTimestamp ?? 'Scheduled') : undefined,
+        nextRunTimestamp: nextEnabled ? (computeNextCronRunIso(existing.cronExpression ?? '') ?? existing.nextRunTimestamp ?? 'Scheduled') : undefined,
         updatedAt: toggledAt,
       },
       {
@@ -223,5 +282,17 @@ export class SuperadminBackupOperationsService {
       },
     );
     return { scheduleId: saved.id, enabled: nextEnabled, status: saved.status, toggledAt, actorId: actor.actorId };
+  }
+
+  async listLibraries(actor: SuperadminBackupOperationsActor): Promise<{ items: Array<{ id: string; name: string; code: string }> }> {
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
+    return { items: await this.assertRepository().listLibrariesAsync() };
+  }
+
+  async deleteSchedule(actor: SuperadminBackupOperationsActor, scheduleId: string): Promise<{ id: string; deleted: true; deletedAt: string }> {
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
+    const cleanId = scheduleId.trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleanId)) throw new SuperadminBackupOperationsValidationException('BACKUP.SCHEDULE_ID.INVALID_UUID');
+    return this.assertRepository().deleteScheduleAsync(cleanId, actor.actorId);
   }
 }

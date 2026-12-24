@@ -2,7 +2,7 @@
 // FLOW: RuntimeRepository / RuntimeWriteRepository -> superadmin-branches-overview-runtime-helpers.ts -> PostgreSQL (audit_logs, outbox_events)
 
 import { randomUUID } from 'node:crypto';
-import { HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
@@ -52,10 +52,12 @@ export function mapBranchRow(r: Record<string, unknown> | undefined): BranchOver
     ...(row.weekly_holidays ? { weeklyHolidays: String(row.weekly_holidays) } : {}),
     ...(row.created_at ? { createdAt: new Date(String(row.created_at)).toISOString().slice(0, 10) } : {}),
     capacity: Number(row.capacity ?? 0),
+    configuredSeats: Number(row.configured_seats ?? 0),
+    activeMembers: Number(row.active_members ?? 0),
     shiftsCount: Number(row.shifts_count ?? 1),
-    managerName: row.manager_name ? String(row.manager_name) : '',
-    managerEmail: email,
-    managerPhone: phone,
+    managerName: '',
+    managerEmail: '',
+    managerPhone: '',
     ...(row.admin_name ? { adminName: String(row.admin_name) } : {}),
     ...(row.admin_email ? { adminEmail: String(row.admin_email) } : {}),
     status: String(row.status ?? 'active') as BranchOperatingStatus,
@@ -64,7 +66,7 @@ export function mapBranchRow(r: Record<string, unknown> | undefined): BranchOver
         ? (row.allowed_modules as Record<string, boolean>)
         : { catalog: true, circulation: true, seats: true, fees: true },
     outstandingBooks: 0,
-    memberDuesMinor: '0',
+    memberDuesMinor: String(row.member_dues_minor ?? '0'),
     revision: Number(row.revision ?? 0),
   };
 }
@@ -78,6 +80,13 @@ export async function runWithOptionalTransaction<T>(ds: DataSource, fn: (runner:
 
 export function mapBranchDbError(error: unknown, fallbackMessage: string): SuperadminBranchesOverviewException {
   if (error instanceof SuperadminBranchesOverviewException) return error;
+  if (error instanceof HttpException) {
+    const resp = error.getResponse();
+    const obj = resp && typeof resp === 'object' ? (resp as Record<string, unknown>) : null;
+    const errCode = typeof obj?.errorCode === 'string' && obj.errorCode.trim() ? obj.errorCode.trim() : 'BRANCHES.OVERVIEW.POLICY_DENIED';
+    const msg = typeof obj?.message === 'string' && obj.message.trim() ? obj.message.trim() : error.message;
+    return new SuperadminBranchesOverviewException(errCode, msg, error.getStatus());
+  }
   const errObj = error as { code?: string; driverError?: { code?: string } } | null;
   const code = errObj?.code ?? errObj?.driverError?.code;
   if (code === '23505') {

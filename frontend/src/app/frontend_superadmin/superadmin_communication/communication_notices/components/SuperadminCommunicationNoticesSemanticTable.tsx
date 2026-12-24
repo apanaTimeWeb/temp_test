@@ -50,14 +50,17 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
           <span>{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
           <div className="relative">
             <Search size={14} className="text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input maxLength={100}
+            <input
+              id="communication-notices-table-filter"
+              name="communicationNoticesTableFilter"
+              maxLength={100}
               type="search"
               value={filterText}
               onChange={(event) => {
                 setFilterText(event.currentTarget.value);
                 setPage(0);
               }}
-              className="w-full sm:min-w-48 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none"
+              className="min-h-11 w-full sm:min-w-48 rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none"
               data-testid="superadmin-communication-communication-semantic-table-field-1"
             />
           </div>
@@ -162,7 +165,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-communication-communication-semantic-table-table-previous-3"
@@ -177,8 +180,9 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
                 <button
                   key={`page-${pageIndex + 1}`}
                   type="button"
+                  aria-current={page === pageIndex ? 'page' : undefined}
                   onClick={() => setPage(pageIndex)}
-                  className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                  className={`min-w-11 min-h-11 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                     page === pageIndex ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
@@ -189,7 +193,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
 
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-communication-communication-semantic-table-table-next-4"

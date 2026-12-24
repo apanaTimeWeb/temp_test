@@ -1,6 +1,6 @@
 # libraries_overview — Theme Contract
 
-Mechanically reconciled from live source files on 2026-12-19. Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
+Mechanically reconciled from live source files on 2026-12-19 (updated 2026-12-23: deleted legacy `BranchAddForm`, `BranchManagerModal`, `CreateStepBranches`, `CreateStepBranchModules`, and `ManagerModulesModal`). Every token listed below resolves through host `globals.css` (`:root`/`.dark`) and `tailwind.config.js` (Tailwind v3, per `package.json` precedence).
 
 ## Constraints
 - Zero hardcoded hex/RGB colors, arbitrary `[var(--*)]` brackets, or semantic background/border opacity modifiers (`bg-primary/10`, `border-border/60`, etc.) in runtime TS/TSX.

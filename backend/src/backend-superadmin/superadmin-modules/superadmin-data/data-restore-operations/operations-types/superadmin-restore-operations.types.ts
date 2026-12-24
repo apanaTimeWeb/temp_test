@@ -7,8 +7,8 @@ export interface RestoreOperationsOverviewDto {
   readonly totalSnapshots: number;
   readonly verifiedSnapshots: number;
   readonly lastDrillResult: {
-    readonly status: 'PASSED' | 'RUNNING' | 'FAILED' | 'SCHEDULED';
-    readonly simulatedRtoMinutes: number;
+    readonly status: 'PASSED' | 'RUNNING' | 'FAILED' | 'SCHEDULED' | 'NOT_TESTED';
+    readonly simulatedRtoMinutes: number | null;
     readonly executedAt: string;
   };
   readonly tenantIsolationGuarantee: boolean;
@@ -23,7 +23,7 @@ export interface BackupSnapshotViewRecord {
   readonly createdAt: string;
   readonly sizeBytes: number;
   readonly sha256Checksum: string;
-  readonly encryptionAlgorithm: 'AES-GCM-256' | 'CHACHA20-POLY1305';
+  readonly encryptionAlgorithm: 'NONE' | 'AES-GCM-256' | 'CHACHA20-POLY1305';
   readonly storageLocation: string;
   readonly verificationStatus: 'VERIFIED' | 'TESTING' | 'FAILED' | 'UNTESTED';
   readonly lastDrillAt: string | null;
@@ -41,8 +41,8 @@ export interface RestoreDrillViewRecord {
   readonly snapshotNumber: string;
   readonly executedAt: string;
   readonly durationSeconds: number;
-  readonly status: 'PASSED' | 'RUNNING' | 'FAILED' | 'SCHEDULED';
-  readonly simulatedRtoMinutes: number;
+  readonly status: 'PASSED' | 'RUNNING' | 'FAILED' | 'SCHEDULED' | 'NOT_TESTED';
+  readonly simulatedRtoMinutes: number | null;
   readonly checksumMatch: boolean;
   readonly tenantIsolationPass: boolean;
   readonly notes: string;

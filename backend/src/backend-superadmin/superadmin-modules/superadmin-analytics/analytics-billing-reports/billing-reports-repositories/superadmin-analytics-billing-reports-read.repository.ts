@@ -5,6 +5,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
+  BILLING_INVOICE_DATE_SQL_EXPR,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS,
   SUPERADMIN_ANALYTICS_BILLING_REPORTS_SAFE_MESSAGES,
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-constants/superadmin-analytics-billing-reports-constants.js';
@@ -27,17 +28,8 @@ import type {
 import type { DataSource } from 'typeorm';
 
 const INVOICE_FROM_JOINS = `
-  FROM public.superadmin_billing_invoices i
-  LEFT JOIN public.libraries l ON l.id = i.library_id AND l.deleted_at IS NULL
-  LEFT JOIN public.superadmin_saas_subscriptions s ON s.id = i.subscription_id AND s.deleted_at IS NULL
-  LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
-  LEFT JOIN LATERAL (
-    SELECT payment_method, provider_reference, occurred_at
-    FROM public.superadmin_billing_payment_receipts r
-    WHERE r.invoice_id = i.id
-    ORDER BY r.occurred_at DESC
-    LIMIT 1
-  ) pr ON true
+  FROM public.superadmin_billing_invoices_records i
+  LEFT JOIN public.libraries l ON l.id::text = i.library_id AND l.deleted_at IS NULL
 `;
 
 /**
@@ -73,13 +65,13 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
     const ds = this.assertReady();
     try {
       const [inv] = (await ds.query(
-        `SELECT COALESCE(SUM(amount_minor) FILTER (WHERE UPPER(COALESCE(payment_status, '')) = 'PAID'), 0)::text AS paid_minor,
-                COALESCE(SUM(amount_minor), 0)::text AS total_minor
-         FROM public.superadmin_billing_invoices
-         WHERE deleted_at IS NULL
-           AND ($1::uuid IS NULL OR library_id = $1::uuid)
-           AND ($2::timestamptz IS NULL OR created_at >= $2::timestamptz)
-           AND ($3::timestamptz IS NULL OR created_at <= $3::timestamptz)`,
+        `SELECT COALESCE(SUM(ROUND(COALESCE(paid_amount, 0) * 100)::bigint) FILTER (WHERE UPPER(COALESCE(status, '')) IN ('PAID', 'PARTIALLY PAID')), 0)::text AS paid_minor,
+                COALESCE(SUM(ROUND(COALESCE(amount, 0) * 100)::bigint), 0)::text AS total_minor
+         FROM public.superadmin_billing_invoices_records i
+         WHERE i.deleted_at IS NULL
+           AND ($1::uuid IS NULL OR i.library_id = $1::text)
+           AND ($2::timestamptz IS NULL OR ${BILLING_INVOICE_DATE_SQL_EXPR} >= $2::timestamptz)
+           AND ($3::timestamptz IS NULL OR ${BILLING_INVOICE_DATE_SQL_EXPR} <= $3::timestamptz)`,
         [filter.libraryId ?? null, filter.startDate ?? null, filter.endDate ?? null],
       )) as InvoiceTotalsSqlRow[];
       return { paidMinor: String(inv?.paid_minor ?? '0'), totalMinor: String(inv?.total_minor ?? '0') };
@@ -115,19 +107,19 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
         ds.query(
           `SELECT
              i.id,
-             COALESCE(i.invoice_number, 'DRAFT-' || LEFT(i.id::text, 8)) AS invoice_number,
-             COALESCE(l.name, i.billing_name, 'Platform Tenant') AS library_name,
-             i.billing_name,
-             COALESCE(p.name, 'Custom / Direct') AS plan_name,
-             COALESCE(i.billing_cycle, 'MONTHLY') AS billing_cycle,
-             i.amount_minor::text AS amount_minor,
-             i.tax_minor::text AS tax_minor,
-             UPPER(COALESCE(i.payment_status, 'PENDING')) AS payment_status,
-             COALESCE(pr.payment_method, 'INVOICE') AS payment_method,
-             COALESCE(pr.provider_reference, '') AS transaction_id,
-             COALESCE(i.issued_at, i.created_at) AS invoice_date,
-             COALESCE(i.due_date::text, TO_CHAR(i.created_at + INTERVAL '15 days', 'YYYY-MM-DD')) AS due_date,
-             pr.occurred_at AS paid_at
+             COALESCE(i.invoice_number, 'DRAFT-' || LEFT(i.id, 8)) AS invoice_number,
+             COALESCE(l.name, i.tenant, 'Platform Tenant') AS library_name,
+             i.legal_name AS billing_name,
+             COALESCE(NULLIF(BTRIM(i.plan_name), ''), 'Custom / Direct') AS plan_name,
+             UPPER(COALESCE(i.billing_cycle, 'MONTHLY')) AS billing_cycle,
+             ROUND(COALESCE(i.amount, 0) * 100)::bigint::text AS amount_minor,
+             ROUND((COALESCE(i.cgst, 0) + COALESCE(i.sgst, 0) + COALESCE(i.igst, 0)) * 100)::bigint::text AS tax_minor,
+             UPPER(COALESCE(i.status, 'PENDING')) AS payment_status,
+             COALESCE(i.method, 'INVOICE') AS payment_method,
+             COALESCE(i.payment_reference, i.utr, '') AS transaction_id,
+             COALESCE(NULLIF(BTRIM(i.invoice_date), ''), TO_CHAR(i.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')) AS invoice_date,
+             COALESCE(NULLIF(BTRIM(i.due_date), ''), TO_CHAR(i.updated_at + INTERVAL '15 days', 'YYYY-MM-DD')) AS due_date,
+             i.verified_at AS paid_at
            ${INVOICE_FROM_JOINS}
            WHERE ${whereClause}
            ORDER BY ${sortExpr} ${sortDir}, i.id DESC

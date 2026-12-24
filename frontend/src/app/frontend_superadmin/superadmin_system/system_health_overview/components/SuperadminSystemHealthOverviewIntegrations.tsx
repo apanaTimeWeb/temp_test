@@ -104,14 +104,14 @@ export default function SuperadminSystemHealthOverviewIntegrations({
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label={t('COPY.API_INTEGRATIONS_WEBHOOKS')}>
-      <div className="rounded-2xl border border-danger-border bg-card p-6 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-danger bg-card p-6 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Globe size={18} className="text-danger-text" aria-hidden="true" />
               <span>{t('COPY.API_INTEGRATIONS_WEBHOOKS')}</span>
             </h2>
-            <span className="text-xs font-medium text-success-text bg-success-bg border border-success-border px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-medium text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               Verified Webhook Endpoints
             </span>
           </div>
@@ -131,7 +131,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface border border-border hover:border-border-focus motion-safe:transition-all group"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-xl bg-danger-bg border border-danger-border text-danger-text group-hover:scale-105 motion-safe:transition-transform">
+                      <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger-text group-hover:scale-105 motion-safe:transition-transform">
                         <IntegrationIcon size={16} aria-hidden="true" />
                       </div>
                       <div>
@@ -157,7 +157,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                         type="button"
                         onClick={() => void handleTestIntegration(api.id, api.label ?? t(api.nameKey))}
                         disabled={isTesting || !onExecuteAction}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-danger bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
                       >
                         <RefreshCw size={11} className={isTesting ? 'motion-safe:animate-spin' : ''} />
                         <span>{isTesting ? 'Testing...' : t('COPY.TEST_CONNECTION')}</span>
@@ -176,14 +176,14 @@ export default function SuperadminSystemHealthOverviewIntegrations({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-warning-border bg-card p-6 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-warning bg-card p-6 shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <RefreshCw size={18} className="text-warning-text" aria-hidden="true" />
               <span>{t('COPY.BACKGROUND_TASKS_CRON')}</span>
             </h2>
-            <span className="text-xs font-medium text-success-text bg-success-bg border border-success-border px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-medium text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               Queue Scheduler Healthy
             </span>
           </div>
@@ -206,7 +206,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                         <h3 className="text-xs font-bold text-text-primary">{job.label ?? t(job.nameKey)}</h3>
                         <span
                           className={`px-2 py-0.5 rounded-lg text-xs font-bold border ${
-                            isCompleted ? 'bg-success-bg border-success-border text-success-text' : 'bg-warning-bg border-warning-border text-warning-text'
+                            isCompleted ? 'bg-success-bg border-success text-success-text' : 'bg-warning-bg border-warning text-warning-text'
                           }`}
                         >
                           {isCompleted ? 'Active & Ready' : t(job.statusKey)}
@@ -217,7 +217,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                         type="button"
                         onClick={() => void handleRunCron(job.id, job.label ?? t(job.nameKey))}
                         disabled={isRunning || !onExecuteAction}
-                        className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-warning bg-warning-bg hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-95 disabled:opacity-50"
                       >
                         <Play size={10} className={isRunning ? 'motion-safe:animate-spin' : ''} />
                         <span>{isRunning ? 'Running...' : t('COPY.RUN_NOW')}</span>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Download, FileCheck, FileText, Lock, Paperclip, Plus, User, Zap } from 'lucide-react';
 import { toast } from 'sonner';
+import { fetchSupportTicketAttachmentBlob } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
 import type {
   SuperadminSupportTicket,
   SuperadminSupportTicketAttachment,
@@ -43,7 +44,7 @@ export default function SuperadminSupportTicketsDetailTabs({
       {/* TAB 2: CONFIDENTIAL INTERNAL NOTES */}
       {activeTab === 'internal_notes' && (
         <div className="space-y-4">
-          <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg flex items-center justify-between">
+          <div className="p-3.5 rounded-xl border border-warning bg-warning-bg flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Lock size={15} className="text-warning-text" />
               <span className="text-xs font-bold text-warning-text">
@@ -57,7 +58,7 @@ export default function SuperadminSupportTicketsDetailTabs({
             {internalNotes.map((note) => (
               <div
                 key={note.id}
-                className="p-3.5 rounded-xl border border-warning-border bg-card shadow-card space-y-1.5"
+                className="p-3.5 rounded-xl border border-warning bg-card shadow-sm space-y-1.5"
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-warning-text flex items-center gap-1.5">
@@ -121,12 +122,25 @@ export default function SuperadminSupportTicketsDetailTabs({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    toast.success(`Simulated download of ${att.name}`, {
-                      id: `superadmin:support_tickets:download:${att.name}`,
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shrink-0"
+                  onClick={() => {
+                    void fetchSupportTicketAttachmentBlob(tkt.id).then((blob) => {
+                      if (!blob) {
+                        toast.error(`Attachment "${att.name}" is not available for download on the server.`, {
+                          id: `superadmin:support_tickets:download:${att.name}`,
+                        });
+                        return;
+                      }
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = att.name || 'attachment';
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    });
+                  }}
+                  className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-info bg-info-bg hover:bg-surface-hover text-info-text text-xs font-semibold motion-safe:transition-all cursor-pointer shrink-0"
                 >
                   <Download size={12} />
                   <span>{t('COPY.DOWNLOAD_FILE')}</span>
@@ -162,7 +176,7 @@ export default function SuperadminSupportTicketsDetailTabs({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl border border-danger-border bg-card space-y-2.5">
+          <div className="p-4 rounded-xl border border-danger bg-card space-y-2.5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-danger-text flex items-center gap-2">
                 <Zap size={14} className="text-danger-text" />
@@ -170,7 +184,7 @@ export default function SuperadminSupportTicketsDetailTabs({
               </h3>
               <span
                 className={`px-2 py-0.5 rounded-md text-xs font-bold border ${
-                  escalation.isEscalated ? 'bg-danger-bg border-danger-border text-danger-text' : 'bg-surface border-border text-text-secondary'
+                  escalation.isEscalated ? 'bg-danger-bg border-danger text-danger-text' : 'bg-surface border-border text-text-secondary'
                 }`}
               >
                 {escalation.isEscalated ? 'Tier-2 Escalated' : 'Tier-1 Standard'}
@@ -197,13 +211,13 @@ export default function SuperadminSupportTicketsDetailTabs({
           </div>
 
           {resolution.resolvedAt && (
-            <div className="p-4 rounded-xl border border-success-border bg-card space-y-2.5">
+            <div className="p-4 rounded-xl border border-success bg-card space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-success-text flex items-center gap-2">
                   <FileCheck size={14} className="text-success-text" />
                   <span>{t('COPY.RESOLUTION_DETAILS')}</span>
                 </h3>
-                <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-success-bg border border-success-border text-success-text">
+                <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-success-bg border border-success text-success-text">
                   Resolved {resolution.resolvedAt}
                 </span>
               </div>

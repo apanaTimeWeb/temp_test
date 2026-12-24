@@ -100,9 +100,10 @@ export class SuperadminNotificationsOverviewDispatchService {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.create');
     const parsed = SuperadminNotificationDispatchSchema.safeParse(rawInput);
     if (!parsed.success) {
+      const msg = parsed.error.issues.map((i) => `${i.path.join('.') || 'body'}: ${i.message}`).join('; ') || 'Invalid notification dispatch payload.';
       throw new SuperadminNotificationsOverviewDispatchValidationException(
         'NOTIFICATIONS.DISPATCH.INVALID_REQUEST',
-        parsed.error.message,
+        msg,
       );
     }
     const repo = this.assertRepository();

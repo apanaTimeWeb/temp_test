@@ -32,7 +32,7 @@ export default function SuperadminAnalyticsPlatformReportsError({
       <button
         type="button"
         onClick={() => reset()}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-card motion-safe:active:scale-95"
+        className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-card motion-safe:active:scale-95"
       >
         <RotateCcw size={14} aria-hidden="true" />
         <span>{t('ROUTE_ERROR_RETRY')}</span>

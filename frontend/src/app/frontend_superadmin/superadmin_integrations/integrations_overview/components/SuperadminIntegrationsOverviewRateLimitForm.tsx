@@ -66,7 +66,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
   return (
     <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-card">
       {formError && (
-        <div role="alert" className="rounded-xl border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-text">
+        <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
           {formError}
         </div>
       )}
@@ -92,7 +92,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
             <input
               type="number"
               min={10}
-              max={10000}
+              max={100000}
               value={rpm}
               onChange={(e) => setRpm(Number(e.target.value))}
               className="w-full font-mono rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -106,8 +106,8 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
             <label className="block font-semibold text-text-primary">Daily Request Quota</label>
             <input
               type="number"
-              min={1000}
-              max={1000000}
+              min={0}
+              max={100000000}
               value={dailyQuota}
               onChange={(e) => setDailyQuota(Number(e.target.value))}
               className="w-full font-mono rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -121,8 +121,8 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
             <label className="block font-semibold text-text-primary">Burst Capacity</label>
             <input
               type="number"
-              min={5}
-              max={500}
+              min={10}
+              max={200000}
               value={burstLimit}
               onChange={(e) => setBurstLimit(Number(e.target.value))}
               className="w-full font-mono rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

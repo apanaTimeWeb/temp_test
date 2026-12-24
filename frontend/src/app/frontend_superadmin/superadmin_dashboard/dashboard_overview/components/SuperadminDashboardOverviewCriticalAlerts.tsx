@@ -96,11 +96,12 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Filter alerts by type">
           <button
             type="button"
+            aria-pressed={activeFilter === 'all'}
             onClick={() => setActiveFilter('all')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'all'
                 ? 'bg-danger text-on-danger shadow-sm'
                 : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
@@ -110,8 +111,9 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
           </button>
           <button
             type="button"
+            aria-pressed={activeFilter === 'payment_failure'}
             onClick={() => setActiveFilter('payment_failure')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'payment_failure'
                 ? 'bg-danger text-on-danger shadow-sm'
                 : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
@@ -121,8 +123,9 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
           </button>
           <button
             type="button"
+            aria-pressed={activeFilter === 'subscription_expiring'}
             onClick={() => setActiveFilter('subscription_expiring')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'subscription_expiring'
                 ? 'bg-warning text-on-warning shadow-sm'
                 : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
@@ -132,8 +135,9 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
           </button>
           <button
             type="button"
+            aria-pressed={activeFilter === 'failed_login'}
             onClick={() => setActiveFilter('failed_login')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'failed_login'
                 ? 'bg-danger text-on-danger shadow-sm'
                 : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
@@ -143,14 +147,15 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
           </button>
           <button
             type="button"
+            aria-pressed={activeFilter === 'job_failure'}
             onClick={() => setActiveFilter('job_failure')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'job_failure'
                 ? 'bg-warning text-on-warning shadow-sm'
                 : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
             }`}
           >
-            Job Failures
+            Job Failures ({alerts.filter((a) => a.type === 'job_failure').length})
           </button>
         </div>
       </div>
@@ -194,7 +199,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
               {alert.actionHref && (
                 <Link
                   href={alert.actionHref}
-                  className="inline-flex items-center gap-1 font-bold text-xs text-danger-text hover:text-on-danger bg-danger-bg hover:bg-danger px-3 py-1.5 rounded-lg motion-safe:transition-all"
+                  className="inline-flex min-h-11 items-center gap-1 font-bold text-xs text-danger-text hover:text-on-danger bg-danger-bg hover:bg-danger px-3.5 py-2 rounded-lg motion-safe:transition-all"
                 >
                   <span>{alert.actionLabel || 'Investigate'}</span>
                   <ArrowUpRight size={13} />

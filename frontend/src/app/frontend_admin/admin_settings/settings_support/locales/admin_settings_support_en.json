@@ -147,6 +147,19 @@
     "PAGINATION_NEXT": "Next",
     "PAGINATION_PAGE": "Page",
     "ERROR_NETWORK": "Network connection error. Please check your connection and retry.",
-    "ERROR_TIMEOUT": "The request timed out. Please try again."
+    "ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "FIELD_RESOLUTION_NOTES": "Resolution Notes",
+    "REPLIES_THREAD_TITLE": "Support Replies & Updates",
+    "NO_REPLIES_YET": "No replies from the support team yet.",
+    "ROLE_SUPPORT_TEAM": "Support Team",
+    "ROLE_LIBRARY_ADMIN": "Library Admin",
+    "ROLE_SYSTEM": "System Update",
+    "ATTACHMENT_ALLOWED_HINT": "Optional PNG, JPG, WEBP, or PDF file (max 5 MB). SVG files are blocked.",
+    "ATTACHMENT_INVALID_TYPE": "Only PNG, JPG, WEBP, and PDF files are allowed.",
+    "ATTACHMENT_TOO_LARGE": "Attachment exceeds the 5 MB limit.",
+    "ATTACHMENT_REMOVE": "Remove selected attachment",
+    "ATTACHMENT_UPLOAD_FAILED": "Ticket created, but attachment upload failed. Please retry from ticket details.",
+    "ATTACHMENT_DOWNLOAD": "Download",
+    "ATTACHMENT_DOWNLOAD_FAILED": "Unable to download attachment."
   }
 }

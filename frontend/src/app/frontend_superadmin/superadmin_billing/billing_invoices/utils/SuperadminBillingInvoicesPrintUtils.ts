@@ -20,18 +20,26 @@ export function printSuperadminInvoicesRoster(
   const overdueAmount = invoices.filter((i) => i.status === 'Overdue').reduce((sum, i) => sum + (i.amount || 0), 0);
 
   const rowsHtml = invoices
-    .map(
-      (inv, idx) => `
+    .map((inv, idx) => {
+      const badgeStyle =
+        inv.status === 'Paid'
+          ? 'background: rgb(220, 252, 231); color: rgb(21, 128, 61);'
+          : inv.status === 'Overdue' || inv.status === 'Failed'
+            ? 'background: rgb(255, 228, 230); color: rgb(225, 29, 72);'
+            : inv.status === 'Refunded'
+              ? 'background: rgb(237, 233, 254); color: rgb(109, 40, 217);'
+              : 'background: rgb(254, 243, 199); color: rgb(180, 83, 9);';
+      return `
     <tr style="background: ${idx % 2 === 0 ? 'white' : 'rgb(248, 250, 252)'}; page-break-inside: avoid;">
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-weight: 700; font-size: 10px;">${escapeHtml(inv.id)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-weight: 600; font-size: 10px;">${escapeHtml(inv.tenant)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); color: rgb(100, 116, 139); text-align: center; font-size: 9.5px;">${escapeHtml(inv.date)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: 700; color: rgb(5, 150, 105); font-size: 10px;">₹${inv.amount.toLocaleString('en-IN')}</td>
-      <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${inv.status === 'Paid' ? 'rgb(220, 252, 231); color: rgb(21, 128, 61);' : 'rgb(255, 228, 230); color: rgb(225, 29, 72);'}">${escapeHtml(inv.status)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; ${badgeStyle}">${escapeHtml(inv.status)}</span></td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); text-align: center; color: rgb(71, 85, 105); font-size: 9.5px;">${escapeHtml(inv.method)}</td>
       <td style="padding: 5px 6px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-size: 9.5px; color: rgb(100, 116, 139);">${escapeHtml(inv.gst)}</td>
-    </tr>`
-    )
+    </tr>`;
+    })
     .join('');
 
   const html = `

@@ -68,7 +68,7 @@ export function useAuditLogsColumns({ t, onSelectLog }: UseAuditLogsColumnsParam
           <button
             type="button"
             onClick={() => p.data && onSelectLog(p.data)}
-            className="inline-flex items-center gap-1 rounded-lg border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+            className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-primary bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
             title="View audit event details"
           >
             <Eye size={12} className="text-primary-text" aria-hidden="true" />

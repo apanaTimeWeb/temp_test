@@ -24,6 +24,7 @@ export interface CreateLibraryInput {
   planId?: string;
   billingCycle?: LibraryCreateBillingCycle;
   isTrial?: boolean;
+  couponCode?: string;
   organization?: CreateLibraryOrganizationPayload;
 }
 
@@ -35,34 +36,49 @@ export const readLibraryRevision = (lib?: SuperadminLibrariesLibrary): number | 
 export function normalizeDirectoryRow(raw: Record<string, unknown>): SuperadminLibrariesLibrary {
   const upperStatus = String(raw.status ?? '').trim().toUpperCase();
   const status: SuperadminLibrariesLibrary['status'] =
-    upperStatus === 'ACTIVE' || upperStatus === 'TRIAL' ? 'Active' : 'Maintenance';
+    upperStatus === 'ACTIVE'
+      ? 'Active'
+      : upperStatus === 'TRIAL'
+        ? 'Trial'
+        : upperStatus === 'SUSPENDED'
+          ? 'Suspended'
+          : upperStatus === 'DRAFT'
+            ? 'Draft'
+            : 'Maintenance';
   const rawPlan = raw.plan;
   const rawPlanStr = (
     rawPlan && typeof rawPlan === 'object'
       ? String((rawPlan as { tier?: unknown; name?: unknown }).tier ?? (rawPlan as { name?: unknown }).name ?? '')
       : String(rawPlan ?? '')
-  ).toUpperCase();
-  const plan: SuperadminLibrariesLibrary['plan'] = rawPlanStr.includes('ENTERPRISE')
-    ? 'Enterprise'
-    : rawPlanStr.includes('PRO')
-      ? 'Pro'
-      : 'Starter';
+  ).trim().toUpperCase();
+  const plan: SuperadminLibrariesLibrary['plan'] = !rawPlanStr
+    ? 'Unassigned'
+    : rawPlanStr.includes('ENTERPRISE')
+      ? 'Enterprise'
+      : rawPlanStr.includes('PRO')
+        ? 'Pro'
+        : rawPlanStr.includes('CUSTOM')
+          ? 'Custom'
+          : 'Starter';
   return {
     ...(raw as unknown as SuperadminLibrariesLibrary),
     id: String(raw.id ?? ''),
+    ...(typeof raw.code === 'string' ? { code: raw.code } : {}),
+    ...(typeof raw.city === 'string' ? { city: raw.city } : {}),
+    ...(typeof raw.revision === 'number' ? { revision: raw.revision } : {}),
     name: String(raw.name ?? ''),
     location: String(raw.location ?? raw.city ?? ''),
-    owner: String(raw.owner ?? raw.code ?? '—'),
-    email: String(raw.email ?? ''),
-    phone: String(raw.phone ?? ''),
-    gstNumber: String(raw.gstNumber ?? 'N/A'),
+    owner: typeof raw.owner === 'string' ? raw.owner : '',
+    email: typeof raw.email === 'string' ? raw.email : '',
+    phone: typeof raw.phone === 'string' ? raw.phone : '',
+    gstNumber: typeof raw.gstNumber === 'string' ? raw.gstNumber : '',
     plan,
     status,
-    branches: Number(raw.branches ?? 0),
-    students: Number(raw.students ?? 0),
-    revenue: Number(raw.revenue ?? 0),
+    branches: Number.isFinite(Number(raw.branches)) ? Number(raw.branches) : 0,
+    students: Number.isFinite(Number(raw.students)) ? Number(raw.students) : 0,
+    revenue: Number.isFinite(Number(raw.revenue)) ? Number(raw.revenue) : 0,
     joinedAt: String(raw.joinedAt ?? ''),
-    nextRenewal: String(raw.nextRenewal ?? ''),
+    nextRenewal: typeof raw.nextRenewal === 'string' ? raw.nextRenewal : '',
   };
 }
 
@@ -85,6 +101,9 @@ export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<str
   if (input.planId) payload.planId = input.planId;
   if (input.billingCycle) payload.billingCycle = input.billingCycle;
   if (typeof input.isTrial === 'boolean') payload.isTrial = input.isTrial;
+  if (typeof input.couponCode === 'string' && input.couponCode.trim().length > 0) {
+    payload.couponCode = input.couponCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+  }
   if (input.organization) {
     const o = input.organization;
     payload.organization = {
@@ -104,12 +123,14 @@ export function buildCreateLibraryPayload(input: CreateLibraryInput): Record<str
   return payload;
 }
 
-export function buildReplaceLibraryPayload(library: SuperadminLibrariesLibrary, updates: Partial<SuperadminLibrariesLibrary>) {
-  const rec = updates as Record<string, unknown>;
-  const libRec = library as unknown as Record<string, unknown>;
-  const code = String(rec.code ?? libRec.code ?? '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  const city = String(rec.city ?? libRec.city ?? library.location ?? '').trim();
-  if (!code) throw new Error('Library code is required');
-  if (city.length < 2) throw new Error('City / location is required');
-  return { code, name: String(updates.name ?? library.name).trim(), city };
+export function buildLibrarySettingsPayload(updates: Partial<SuperadminLibrariesLibrary>): Record<string, unknown> {
+  const payload: Record<string, unknown> = {};
+  if (updates.name !== undefined && updates.name.trim()) payload.name = updates.name.trim();
+  const cityVal = (updates.city ?? updates.location)?.split(',')[0]?.trim();
+  if (cityVal) payload.city = cityVal;
+  if (updates.owner !== undefined) payload.ownerName = nullIfBlank(updates.owner);
+  if (updates.email !== undefined) payload.contactEmail = nullIfBlank(updates.email);
+  if (updates.phone !== undefined) payload.contactPhone = nullIfBlank(updates.phone);
+  if (updates.gstNumber !== undefined) payload.taxRegistrationNumber = nullIfBlank(updates.gstNumber);
+  return payload;
 }

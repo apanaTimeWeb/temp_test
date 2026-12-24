@@ -48,7 +48,7 @@ export default function SuperadminSettingsLibraryConfigUpiGeneralPanel({
               ) : (
                 <Upload size={24} className="text-text-secondary mb-2" aria-hidden="true" />
               )}
-              <input ref={qrInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onImageSelected(e, 'upiQrUrl', 'upiQrFileName', 'UPI QR Image')} className="hidden" aria-label={tCopy('COPY.UPI_QR_CODE')} />
+              <input id="upi-qr-file" name="upiQrFile" ref={qrInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onImageSelected(e, 'upiQrUrl', 'upiQrFileName', 'UPI QR Image')} className="hidden" aria-label={tCopy('COPY.UPI_QR_CODE')} />
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button type="button" variant="secondary" onClick={() => qrInputRef.current?.click()}>
                   <Upload size={14} aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function SuperadminSettingsLibraryConfigUpiGeneralPanel({
               { key: 'acceptBank', label: tCopy('COPY.BANK_TRANSFER') },
             ].map(({ key, label }) => (
               <label key={key} className="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" id={`payment-${key}`} checked={Boolean(form[key as keyof SuperadminSystemSettingsFormValues])} onChange={(e) => setValue(key as 'acceptCash' | 'acceptUpi' | 'acceptCard' | 'acceptBank', e.target.checked, { shouldDirty: true, shouldValidate: true })} className="h-4 w-4 rounded border-border bg-card accent-primary" data-testid={`superadmin-system-system-settings-field-3-${String(key)}`} />
+                <input type="checkbox" id={`payment-${key}`} name={key} checked={Boolean(form[key as keyof SuperadminSystemSettingsFormValues])} onChange={(e) => setValue(key as 'acceptCash' | 'acceptUpi' | 'acceptCard' | 'acceptBank', e.target.checked, { shouldDirty: true, shouldValidate: true })} className="h-4 w-4 rounded border-border bg-card accent-primary" data-testid={`superadmin-system-system-settings-field-3-${String(key)}`} />
                 <span className="text-sm text-text-primary">{label}</span>
               </label>
             ))}

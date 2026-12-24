@@ -6,10 +6,18 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
 
-import { SuperadminRestoreOperationsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-exceptions/superadmin-restore-operations-exceptions.js';
+import {
+  SuperadminRestoreOperationsConflictException,
+  SuperadminRestoreOperationsInternalException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-exceptions/superadmin-restore-operations-exceptions.js';
+import {
+  type DumpArchiveVerificationResult,
+  verifySnapshotDumpAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-engine.helper.js';
 import {
   mapPgError,
   toNullableUuid,
+  unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-helpers.js';
 import { SuperadminRestoreOperationsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-read.repository.js';
 import type {
@@ -81,6 +89,11 @@ export class SuperadminRestoreOperationsStoreRepository {
   listSnapshotsAsync(filters?: { scope?: string; tenantId?: string; search?: string }): Promise<BackupSnapshotViewRecord[]> { return this.reader.listSnapshotsAsync(filters); }
   listDrillsAsync(): Promise<RestoreDrillViewRecord[]> { return this.reader.listDrillsAsync(); }
   libraryExistsAsync(libraryId: string): Promise<boolean> { return this.reader.libraryExistsAsync(libraryId); }
+  findSnapshotArtifactAsync(snapshotId: string) { return this.reader.findSnapshotArtifactAsync(snapshotId); }
+
+  async verifyDumpFileAsync(storageLocation: string, expectedSha256: string | null): Promise<DumpArchiveVerificationResult> {
+    return verifySnapshotDumpAsync(storageLocation, expectedSha256);
+  }
 
   async saveAsync(job: RestoreJobRecord): Promise<RestoreJobRecord> {
     try {
@@ -110,36 +123,39 @@ export class SuperadminRestoreOperationsStoreRepository {
   async markChecksumVerifiedAsync(
     snapshotId: string,
     actor?: { actorId: string; actorRole: string },
+    verificationStatus: 'VERIFIED' | 'FAILED' = 'VERIFIED',
   ): Promise<{ snapshotId: string; verified: boolean; status: string } | null> {
     try {
+      const verified = verificationStatus === 'VERIFIED';
       return await this.runWithTransaction(async (query) => {
-        const restoreRows = (await query(
-          `UPDATE public.superadmin_restore_operations_records SET checksum_verified = true
+        const restoreRows = unwrapReturningRows<RestoreOperationRow>(await query(
+          `UPDATE public.superadmin_restore_operations_records SET checksum_verified = $2
            WHERE snapshot_id = $1::uuid AND deleted_at IS NULL
            RETURNING id, snapshot_id::text AS snapshot_id, target_library_id::text AS target_library_id,
                      operation_type, status, reason, actor_id, checksum_verified, created_at`,
-          [snapshotId],
-        )) as RestoreOperationRow[];
-        const backupRows = (await query(
-          `UPDATE public.superadmin_backup_operations_records SET verification_status = 'VERIFIED', updated_at = NOW()
+          [snapshotId, verified],
+        ));
+        const backupRows = unwrapReturningRows<{ id: string }>(await query(
+          `UPDATE public.superadmin_backup_operations_records SET verification_status = $2, updated_at = NOW()
            WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
-          [snapshotId],
-        )) as Array<{ id: string }>;
+          [snapshotId, verificationStatus],
+        ));
         if (restoreRows.length === 0 && backupRows.length === 0) return null;
-        const effectiveStatus = restoreRows[0]?.status ?? 'VERIFIED';
+        const effectiveStatus = verified ? (restoreRows[0]?.status ?? 'VERIFIED') : 'FAILED';
         await this.recordAuditAndOutbox(query, {
           actorId: actor?.actorId ?? restoreRows[0]?.actor_id ?? '',
           actorRole: actor?.actorRole ?? 'SUPERADMIN',
-          operation: 'RESTORE_SNAPSHOT_CHECKSUM_VERIFIED',
+          operation: verified ? 'RESTORE_SNAPSHOT_CHECKSUM_VERIFIED' : 'RESTORE_SNAPSHOT_CHECKSUM_FAILED',
           resourceType: 'backup_snapshot',
           resourceId: snapshotId,
           eventType: 'RESTORE.SNAPSHOT.CHECKSUM_VERIFIED',
-          detail: `Verified SHA-256 checksum for snapshot ${snapshotId}`,
-          newValue: { snapshotId, checksumVerified: true, status: effectiveStatus },
+          detail: `${verified ? 'Verified' : 'Failed'} SHA-256 checksum for snapshot ${snapshotId}`,
+          newValue: { snapshotId, checksumVerified: verified, status: effectiveStatus },
         });
-        return { snapshotId, verified: true, status: effectiveStatus };
+        return { snapshotId, verified, status: effectiveStatus };
       });
     } catch (err) {
+      if (err instanceof SuperadminRestoreOperationsConflictException) throw err;
       mapPgError(err, 'RESTORE.OPERATIONS.CHECKSUM_FAILED', 'Failed to verify snapshot checksum state in PostgreSQL.');
     }
   }

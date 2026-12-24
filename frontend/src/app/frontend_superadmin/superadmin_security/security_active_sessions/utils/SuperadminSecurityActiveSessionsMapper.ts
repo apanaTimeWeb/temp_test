@@ -9,6 +9,16 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/schemas/SuperadminSecurityActiveSessionsPolicySchema';
 import type { SuperadminSecuritySession } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/types/SuperadminSecurityActiveSessionsOperationsPanelsComponentTypes';
 
+export function formatSessionTimestamp(raw: string | undefined): string {
+  if (!raw || raw.trim().length === 0) return '—';
+  const parsed = Date.parse(raw);
+  if (!Number.isFinite(parsed)) return raw;
+  return new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(parsed));
+}
+
 export function mapActiveSessionRecord(rec: ActiveSessionRecordDto): SuperadminSecuritySession {
   return {
     id: rec.sessionId,
@@ -16,7 +26,7 @@ export function mapActiveSessionRecord(rec: ActiveSessionRecordDto): SuperadminS
     ip: rec.ipAddress || '0.0.0.0',
     device: rec.userAgent || 'Unknown Device',
     location: rec.location?.trim() || 'Unknown',
-    time: rec.createdAt || '',
+    time: formatSessionTimestamp(rec.createdAt),
     role: rec.role,
     status: rec.status,
   };

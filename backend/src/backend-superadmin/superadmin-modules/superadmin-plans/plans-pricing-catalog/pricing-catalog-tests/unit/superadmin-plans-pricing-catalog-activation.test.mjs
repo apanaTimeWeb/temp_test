@@ -66,14 +66,18 @@ test('actor mismatch and outbox error roll back all writes and retry reservation
  assert.equal(g.state.rows.size,0);assert.equal(g.state.keys.size,0);assert.equal(g.state.audits.length,0);
  g.failOutbox(false);await g.service.create(request,key,draft());assert.equal(g.state.events.length,1);
 });
-test('replace checks revision and dependency policy; retry does not duplicate effects',async()=>{
+test('replace checks revision and allows live quota edits on subscribed plans; retry does not duplicate effects',async()=>{
  const f=await fixture(),first=await f.service.create(request,randomUUID(),draft()),id=first.value.body.data.id,key=randomUUID(),next={...draft(),...{name:'Updated'}};
  const a=await f.service.replace(request,id,'"0"',key,next),b=await f.service.replace(request,id,'"0"',key,next);
  assert.equal(a.value.body.data.revision,1);assert.deepEqual(a.value,b.value);assert.equal(f.state.events.length,2);assert.equal(f.dependencyCalls,0);
  await assert.rejects(f.service.replace(request,id,'"0"',randomUUID(),next),/REVISION.CONFLICT/);
  await assert.rejects(f.service.replace(request,id,'"0"',key,{...next,...{branchLimit:3}}),/KEY.PAYLOAD_MISMATCH/);
- f.reference(true);await assert.rejects(f.service.replace(request,id,'"1"',randomUUID(),{...next,...{branchLimit:3}}),/POLICY_DENIED/);assert.equal(f.state.rows.get(id).revision,1);
- f.reference(false);await f.service.replace(request,id,'"1"',randomUUID(),{...next,...{branchLimit:3}});assert.equal(f.state.rows.get(id).revision,2);
+ f.reference(true);
+ const liveUpdated=await f.service.replace(request,id,'"1"',randomUUID(),{...next,...{branchLimit:3,seatLimit:2,lockerLimit:1}});
+ assert.equal(liveUpdated.value.body.data.revision,2);
+ assert.equal(liveUpdated.value.body.data.seatLimit,2);
+ assert.equal(liveUpdated.value.body.data.lockerLimit,1);
+ assert.equal(f.state.rows.get(id).revision,2);
 });
 test('currency outside authoritative configured set is denied',async()=>{
  const f=await fixture();await assert.rejects(f.service.create(request,randomUUID(),{...draft(),currency:'USD'}),/POLICY_DENIED/);assert.equal(f.state.rows.size,0);assert.equal(f.state.events.length,0);

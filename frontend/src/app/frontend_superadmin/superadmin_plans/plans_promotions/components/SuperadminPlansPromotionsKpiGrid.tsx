@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Display live promotion KPI metrics as interactive status filter cards (no fake bar widths).
+// RESPONSIBILITY: Display catalog-wide promotion KPI metrics from backend summary (filter-independent) with interactive status filters.
 // FLOW: PageClient -> SuperadminPlansPromotionsKpiGrid -> optional onSelectStatus filter callback.
 'use client';
 
@@ -8,6 +8,7 @@ import type { PromotionsStatusFilter } from '@/app/frontend_superadmin/superadmi
 
 interface KpiGridProps {
   activeCount: number;
+  inactiveCount: number;
   totalUses: number;
   totalMaxUses: number;
   expiredCount: number;
@@ -17,6 +18,7 @@ interface KpiGridProps {
 
 export default function SuperadminPlansPromotionsKpiGrid({
   activeCount,
+  inactiveCount,
   totalUses,
   totalMaxUses,
   expiredCount,
@@ -40,7 +42,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
         onClick={() => toggleStatus('Active')}
         aria-pressed={activeStatusFilter === 'Active'}
         className={`relative overflow-hidden rounded-2xl border bg-card p-5 text-left shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Active' ? 'border-success-border' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Active' ? 'border-success' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -95,7 +97,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
         onClick={() => toggleStatus('Expired')}
         aria-pressed={activeStatusFilter === 'Expired'}
         className={`relative overflow-hidden rounded-2xl border bg-card p-5 text-left shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
-          activeStatusFilter === 'Expired' ? 'border-danger-border' : 'border-border hover:border-border-focus'
+          activeStatusFilter === 'Expired' ? 'border-danger' : 'border-border hover:border-border-focus'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -107,9 +109,11 @@ export default function SuperadminPlansPromotionsKpiGrid({
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{numFmt.format(expiredCount)}</div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text border border-border">
-            {t('COPY.PROMO_KPI_ARCHIVED')}
+            {t('COPY.PROMO_KPI_PAST_VALIDITY')}
           </span>
-          <span className="text-xs text-text-secondary">{t('COPY.PROMO_KPI_PAST_VALIDITY')}</span>
+          <span className="text-xs text-text-secondary">
+            {t('COPY.PROMO_KPI_INACTIVE_COUNT', { count: numFmt.format(inactiveCount) })}
+          </span>
         </div>
       </button>
     </div>

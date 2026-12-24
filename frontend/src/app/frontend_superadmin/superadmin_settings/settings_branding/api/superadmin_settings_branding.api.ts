@@ -3,6 +3,7 @@
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractBrandingObject } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/utils/SuperadminSettingsBrandingEnvelope';
+import { SettingsBrandingRequestError } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/utils/SuperadminSettingsBrandingError';
 import { SUPERADMIN_SETTINGS_BRANDING_API } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/config/superadmin_settings_branding.url_config';
 import {
   SuperadminSettingsBrandingRecordSchema,
@@ -20,7 +21,8 @@ export const SUPERADMINSYSTEMBRANDING_API_CONTRACT_STATUS = {
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success: unknown }).success === false) {
-    throw new Error(fallbackMessage);
+    const failure = res as { statusCode?: number; errorCode?: string };
+    throw new SettingsBrandingRequestError(fallbackMessage, failure.statusCode, failure.errorCode);
   }
 }
 

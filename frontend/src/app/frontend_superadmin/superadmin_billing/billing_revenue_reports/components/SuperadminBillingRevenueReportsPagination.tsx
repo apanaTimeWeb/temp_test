@@ -30,7 +30,7 @@ export function SuperadminBillingRevenueReportsPagination({
         <span>{showingLabel}</span>
         <label className="inline-flex items-center gap-1.5">
           <span>{perPageLabel}</span>
-          <select value={pageSize} onChange={(e) => { onPageSizeChange(Number(e.target.value)); onPageChange(0); }} className="rounded-lg border border-border bg-input px-2 py-1 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
+          <select id="revenue-reports-page-size" name="revenue-reports-page-size" value={pageSize} onChange={(e) => { onPageSizeChange(Number(e.target.value)); onPageChange(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
             {PAGE_SIZES.map((size) => (
               <option key={size} value={size} className="bg-popover text-text-primary">{size}</option>
             ))}
@@ -38,11 +38,11 @@ export function SuperadminBillingRevenueReportsPagination({
         </label>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" disabled={safePage <= 0} onClick={() => onPageChange(Math.max(0, safePage - 1))} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
+        <button type="button" disabled={safePage <= 0} onClick={() => onPageChange(Math.max(0, safePage - 1))} className="inline-flex min-h-11 items-center gap-1 px-3.5 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
           <ChevronLeft size={14} aria-hidden="true" /><span>{prevLabel}</span>
         </button>
         <span className="px-2 font-mono text-text-primary">{safePage + 1} / {totalPages}</span>
-        <button type="button" disabled={safePage + 1 >= totalPages} onClick={() => onPageChange(Math.min(totalPages - 1, safePage + 1))} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
+        <button type="button" disabled={safePage + 1 >= totalPages} onClick={() => onPageChange(Math.min(totalPages - 1, safePage + 1))} className="inline-flex min-h-11 items-center gap-1 px-3.5 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed font-semibold cursor-pointer">
           <span>{nextLabel}</span><ChevronRight size={14} aria-hidden="true" />
         </button>
       </div>

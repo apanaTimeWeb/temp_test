@@ -5,22 +5,30 @@ export interface SuperadminDataOverviewMetrics {
   platformDrScore: number; // 0 to 100
   activeSchedulesCount: number;
   totalSnapshotsCount: number;
+  queuedSnapshotsCount?: number;
   totalStorageUsedGb: number;
-  storageQuotaGb: number;
+  totalStorageUsedMb?: number;
+  storageQuotaGb: number | null;
   lastBackupTimestamp: string | null;
   lastRestoreDrillTimestamp: string | null;
-  replicationHealth: 'OPTIMAL' | 'DEGRADED' | 'FAILED';
-  tenantIsolationIntegrity: 'VERIFIED_100_PERCENT' | 'ATTENTION_REQUIRED';
+  replicationHealth: 'OPTIMAL' | 'SINGLE_NODE' | 'DEGRADED' | 'FAILED';
+  tenantIsolationIntegrity: 'VERIFIED' | 'NOT_VERIFIED' | 'ATTENTION_REQUIRED' | 'VERIFIED_100_PERCENT';
+  replicaCount?: number;
+  databaseVersion?: string;
+  backupEngineAvailable?: boolean;
+  encryptionActive?: boolean;
 }
 
 export interface SuperadminDataOverviewRpoRtoStatus {
   targetRpoMinutes: number;
-  currentRpoMinutes: number;
-  rpoStatus: 'COMPLIANT' | 'BREACHED';
+  currentRpoMinutes: number | null;
+  rpoStatus: 'COMPLIANT' | 'BREACHED' | 'NO_BACKUP';
   targetRtoMinutes: number;
-  testedRtoMinutes: number;
-  rtoStatus: 'COMPLIANT' | 'BREACHED';
-  lastDrillPassRate: number; // percentage e.g. 100
+  testedRtoMinutes: number | null;
+  rtoStatus: 'COMPLIANT' | 'BREACHED' | 'NOT_TESTED';
+  lastDrillPassRate: number | null; // percentage 0-100 or null if no drills run
+  totalDrills?: number;
+  completedBackupsCount?: number;
   nextScheduledDrill: string | null;
 }
 
@@ -33,11 +41,14 @@ export interface SuperadminDataOverviewActivityItem {
   tenantName?: string;
   status: 'SUCCESS' | 'IN_PROGRESS' | 'FAILED';
   durationSeconds: number;
+  canDownload?: boolean;
+  backupId?: string;
 }
 
 export interface SuperadminDataOverviewStorageCategory {
   category: string;
   sizeGb: number;
+  sizeMb?: number;
   percentage: number;
   variant?: 'primary' | 'info' | 'success' | 'warning';
   colorHex?: string;

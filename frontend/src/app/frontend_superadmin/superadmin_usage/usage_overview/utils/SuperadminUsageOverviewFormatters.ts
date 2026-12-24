@@ -2,11 +2,12 @@
 import type { QuotaSeverity } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 
 export function calculateUsagePercent(current: number, limit: number): number {
-  if (limit <= 0) return 100;
+  if (!Number.isFinite(limit) || limit <= 0) return 0;
   return Math.min(100, Math.round((current / limit) * 100));
 }
 
 export function determineQuotaSeverity(current: number, limit: number): QuotaSeverity {
+  if (!Number.isFinite(limit) || limit <= 0) return 'NORMAL';
   const percent = calculateUsagePercent(current, limit);
   if (percent >= 100) return 'EXCEEDED_100';
   if (percent >= 90) return 'CRITICAL_90';
@@ -17,14 +18,14 @@ export function determineQuotaSeverity(current: number, limit: number): QuotaSev
 export function getQuotaColorClasses(severity: QuotaSeverity): { text: string; bg: string; bar: string } {
   switch (severity) {
     case 'EXCEEDED_100':
-      return { text: 'text-danger-text', bg: 'bg-danger-bg border-danger-border', bar: 'bg-danger-text' };
+      return { text: 'text-danger-text', bg: 'bg-danger-bg border-danger', bar: 'bg-danger-text' };
     case 'CRITICAL_90':
-      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning-border', bar: 'bg-warning-text' };
+      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning', bar: 'bg-warning-text' };
     case 'WARNING_80':
-      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning-border', bar: 'bg-warning-text' };
+      return { text: 'text-warning-text', bg: 'bg-warning-bg border-warning', bar: 'bg-warning-text' };
     case 'NORMAL':
     default:
-      return { text: 'text-success-text', bg: 'bg-success-bg border-success-border', bar: 'bg-success-text' };
+      return { text: 'text-success-text', bg: 'bg-success-bg border-success', bar: 'bg-success-text' };
   }
 }
 

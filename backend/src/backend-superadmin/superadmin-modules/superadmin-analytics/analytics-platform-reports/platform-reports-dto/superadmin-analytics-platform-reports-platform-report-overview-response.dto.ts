@@ -1,7 +1,7 @@
 // RESPONSIBILITY: OpenAPI-annotated overview response DTO for analytics-platform-reports (Rule 12, Rule 82A, Rule 116).
 // FLOW: SuperadminAnalyticsPlatformReportsService -> SuperadminAnalyticsPlatformReportsPlatformReportOverviewResponseDto -> HTTP Response
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
   PlatformFilterOptionsResponseDto,
@@ -25,5 +25,10 @@ export class SuperadminAnalyticsPlatformReportsPlatformReportOverviewResponseDto
   @ApiProperty({ type: [PlatformStatusDistributionResponseDto] }) declare statusDistribution: PlatformStatusDistributionResponseDto[];
   @ApiProperty({ type: [PlatformLibraryReportItemResponseDto] }) declare items: PlatformLibraryReportItemResponseDto[];
   @ApiProperty({ example: 42 }) declare totalCount: number;
+  @ApiPropertyOptional({ example: 1 }) declare page?: number;
+  @ApiPropertyOptional({ example: 10 }) declare limit?: number;
+  @ApiPropertyOptional({ example: 5 }) declare totalPages?: number;
+  @ApiPropertyOptional({ example: true }) declare hasNextPage?: boolean;
+  @ApiPropertyOptional({ example: false }) declare hasPrevPage?: boolean;
   @ApiProperty({ type: PlatformFilterOptionsResponseDto }) declare filterOptions: PlatformFilterOptionsResponseDto;
 }

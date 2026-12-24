@@ -19,6 +19,18 @@ describe('libraries_overview audit regressions', () => {
     expect(row.status).toBe('Active');
     expect(row.plan).toBe('Enterprise');
     expect(row.location).toBe('Delhi');
+
+    const unassigned = normalizeDirectoryRow({ id: 'lib-2', name: 'New Lib', city: 'Patna', status: 'TRIAL', plan: null, owner: 'Owner', branches: 2, students: 9, revenue: 999 });
+    expect(unassigned.plan).toBe('Unassigned');
+    expect(unassigned.status).toBe('Trial');
+    expect(unassigned.branches).toBe(2);
+    expect(unassigned.students).toBe(9);
+    expect(unassigned.revenue).toBe(999);
+    expect(normalizeDirectoryRow({ id: 'lib-3', name: 'S', city: 'P', status: 'SUSPENDED' }).status).toBe('Suspended');
+    expect(normalizeDirectoryRow({ id: 'lib-4', name: 'D', city: 'P', status: 'DRAFT' }).status).toBe('Draft');
+    expect(readMod('components/SuperadminLibrariesOverviewHeader.tsx')).not.toContain('bg-surface text-on-primary');
+    const panelSrc = readMod('components/SuperadminLibrariesOverviewPanel.tsx');
+    expect(panelSrc).toContain("effectiveLib.status === 'Active' || effectiveLib.status === 'Trial'");
   });
 
   it('removes double-wrapped ApiResponse<ApiResponse<unknown>> in api client', () => {
@@ -42,10 +54,8 @@ describe('libraries_overview audit regressions', () => {
     expect(readMod('not-found.tsx')).toContain('min-h-11');
     expect(readMod('not-found.tsx')).toContain('text-text-secondary');
     const modals = [
-      'components/SuperadminLibrariesBranchManagerModal.tsx',
       'components/SuperadminLibrariesCreateAccountModal.tsx',
       'components/SuperadminLibrariesImpersonateModal.tsx',
-      'components/SuperadminLibrariesManagerModulesModal.tsx',
       'components/SuperadminLibrariesOverviewPanel.tsx',
     ];
     for (const m of modals) {
@@ -56,5 +66,18 @@ describe('libraries_overview audit regressions', () => {
     expect(
       SUPERADMIN_LIBRARIES_OVERVIEW_QUERY_KEYS.scopedList({ tenantId: 't1', branchId: 'b1', userId: 'u1' }, { limit: 100 }),
     ).toEqual(['superadmin', 'superadmin_libraries', 'libraries_overview', 't1', 'b1', 'u1', 'list', { limit: 100 }]);
+  });
+
+  it('enforces Unit 18 audit fixes: border-danger, real progressbar widths, name attrs, and 44px targets', () => {
+    const imp = readMod('components/SuperadminLibrariesImpersonateModal.tsx');
+    expect(imp).not.toContain('border-danger-border');
+    expect(imp).toContain('border-danger');
+    expect(imp).toContain('name="reason"');
+    expect(imp).toContain('name="ticketRef"');
+    expect(imp).toContain('min-h-11');
+
+    const stats = readMod('components/SuperadminLibrariesOverviewStatsCards.tsx');
+    expect(stats).not.toContain('sa-w-');
+    expect(stats).toContain('role="progressbar"');
   });
 });

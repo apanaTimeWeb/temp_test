@@ -17,12 +17,43 @@ export class LibrarySettingsRepository {
     const where = ' WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND deleted_at IS NULL';
     const returning = ' RETURNING id::text AS id,revision';
     const args = [change.id, change.revision, this.database];
-    const raw = change.kind === 'status'
-      ? await tx.query("UPDATE public.libraries SET status=$4,timezone=COALESCE(NULLIF(btrim(timezone),''),'Asia/Kolkata'),revision=revision+1,updated_at=now()" + where
-          + " AND status IN ('DRAFT','ACTIVE','MAINTENANCE','TRIAL','SUSPENDED')" + returning, [...args, change.status])
-      : await tx.query('UPDATE public.libraries SET admin_panel_enabled=COALESCE($4::boolean,admin_panel_enabled),'
-          + 'manager_modules=COALESCE($5::jsonb,manager_modules),revision=revision+1,updated_at=now()' + where + returning,
-          [...args, change.settings.adminPanelEnabled ?? null, change.settings.managerModules && JSON.stringify(change.settings.managerModules)]);
+    let raw: unknown;
+    if (change.kind === 'status') {
+      raw = await tx.query(
+        "UPDATE public.libraries SET status=$4,timezone=COALESCE(NULLIF(btrim(timezone),''),'Asia/Kolkata'),revision=revision+1,updated_at=now()" + where
+          + " AND status IN ('DRAFT','ACTIVE','MAINTENANCE','TRIAL','SUSPENDED')" + returning,
+        [...args, change.status],
+      );
+    } else {
+      const s = change.settings;
+      const hasOwner = Object.hasOwn(s, 'ownerName') && s.ownerName !== undefined;
+      const hasEmail = Object.hasOwn(s, 'contactEmail') && s.contactEmail !== undefined;
+      const hasPhone = Object.hasOwn(s, 'contactPhone') && s.contactPhone !== undefined;
+      const hasTax = Object.hasOwn(s, 'taxRegistrationNumber') && s.taxRegistrationNumber !== undefined;
+      raw = await tx.query(
+        'UPDATE public.libraries SET '
+          + 'name=COALESCE($4,name),'
+          + 'city=COALESCE($5,city),'
+          + 'owner_name=CASE WHEN $10::boolean THEN $6 ELSE owner_name END,'
+          + 'contact_email=CASE WHEN $11::boolean THEN $7 ELSE contact_email END,'
+          + 'contact_phone=CASE WHEN $12::boolean THEN $8 ELSE contact_phone END,'
+          + 'tax_registration_number=CASE WHEN $13::boolean THEN $9 ELSE tax_registration_number END,'
+          + 'revision=revision+1,updated_at=now()' + where + returning,
+        [
+          ...args,
+          s.name ?? null,
+          s.city ?? null,
+          s.ownerName ?? null,
+          s.contactEmail ?? null,
+          s.contactPhone ?? null,
+          s.taxRegistrationNumber ?? null,
+          hasOwner,
+          hasEmail,
+          hasPhone,
+          hasTax,
+        ],
+      );
+    }
     const rows = extractReturningRows<{ id?: string; revision?: number }>(raw);
     invariant(Array.isArray(rows) && rows.length === 1 && rows[0]?.id === change.id && rows[0].revision === change.revision+1,
       'LIBRARY.MUTATION.CONFLICT');

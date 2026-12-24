@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Detail inspection modal with event timeline, failure diagnostics, and retry trigger in Cyber-Luxury styling.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> DetailModal -> retry / close.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   X,
   AlertTriangle,
@@ -26,6 +26,13 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
 
   useModalScrollLock(Boolean(selectedNotification));
 
+  useEffect(() => {
+    if (!selectedNotification) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedNotification(null); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedNotification, setSelectedNotification]);
+
   if (!selectedNotification) return null;
 
   const statusCfg = NOTIFICATION_STATUS_CONFIG[selectedNotification.status] ?? NOTIFICATION_STATUS_CONFIG.PENDING;
@@ -38,6 +45,8 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
     try {
       const res = await retryMutation.mutateAsync({ id: selectedNotification.id, idempotencyKey });
       setSelectedNotification(res);
+    } catch {
+      // Error surfaced via mutation onError toast
     } finally {
       setIsRetrying(false);
     }
@@ -76,7 +85,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
           <button
             type="button"
             onClick={() => setSelectedNotification(null)}
-            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close details"
           >
             <X className="w-5 h-5" />
@@ -101,8 +110,8 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
               <button
                 type="button"
                 disabled={isRetrying}
-                onClick={handleRetry}
-                className="px-3.5 py-1.5 rounded-xl bg-danger hover:opacity-90 text-on-danger font-semibold text-xs motion-safe:transition-all flex items-center gap-1.5 cursor-pointer shadow-sm motion-safe:active:scale-95"
+                onClick={() => { void handleRetry(); }}
+                className="min-h-11 px-3.5 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger font-semibold text-xs motion-safe:transition-all flex items-center gap-1.5 cursor-pointer shadow-sm motion-safe:active:scale-95"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} />
                 <span>{isRetrying ? 'Retrying…' : 'Retry Transmission'}</span>
@@ -179,7 +188,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
           <button
             type="button"
             onClick={() => setSelectedNotification(null)}
-            className="px-5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs sm:text-sm cursor-pointer motion-safe:transition-all motion-safe:active:scale-95"
+            className="min-h-11 px-5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs sm:text-sm cursor-pointer motion-safe:transition-all motion-safe:active:scale-95"
           >
             Close Details
           </button>

@@ -4,7 +4,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
-import { Injectable, Optional } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
@@ -16,6 +16,7 @@ import {
   SuperadminWebhooksEndpointsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-exceptions/superadmin-webhooks-endpoints-exceptions.js';
 import { SuperadminWebhooksEndpointsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-repositories/superadmin-webhooks-endpoints-read.repository.js';
+import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-types/superadmin-webhooks-endpoints-record.types.js';
 
 export type { WebhookEndpointRecord };
@@ -122,7 +123,7 @@ export class SuperadminWebhooksEndpointsService {
     assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     const parsed = WebhookEndpointCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminWebhooksEndpointsValidationException(parsed.error.message);
+      throw new SuperadminWebhooksEndpointsValidationException(formatIntegrationsZodIssues(parsed.error));
     }
     const secretMasked = `whsec_••••••••••••${randomBytes(2).toString('hex')}`;
     const record: WebhookEndpointRecord = {
@@ -155,7 +156,7 @@ export class SuperadminWebhooksEndpointsService {
     }
     const parsed = WebhookEndpointUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminWebhooksEndpointsValidationException(parsed.error.message);
+      throw new SuperadminWebhooksEndpointsValidationException(formatIntegrationsZodIssues(parsed.error));
     }
     const repo = this.assertRepository();
     const existing = await repo.findByIdAsync(cleanId);
@@ -207,7 +208,7 @@ export class SuperadminWebhooksEndpointsService {
     return {
       webhookId: cleanId,
       url: existing.url,
-      statusCode: 200,
+      statusCode: HttpStatus.OK,
       responseSnippet: `Ping verified for ${existing.url}`,
       pingedAt: new Date().toISOString(),
       actorId: actor.actorId,

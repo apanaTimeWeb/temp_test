@@ -1,4 +1,0 @@
-{
-  "usageReports.messages.exportCompleted": "{count} upyog records {format} roop mein export kiye gaye.",
-  "usageReports.messages.exportTruncated": "{count} upyog records {format} roop mein export kiye gaye (kul {total} mein se seema {limit} tak)."
-}

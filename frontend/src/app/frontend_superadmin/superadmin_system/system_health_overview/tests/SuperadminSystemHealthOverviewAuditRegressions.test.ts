@@ -58,12 +58,33 @@ describe('system_health_overview audit regressions', () => {
     expect(releases).not.toContain('err.message');
     expect(restart).not.toContain('err.message');
     expect(fallback).toContain('text-danger-text');
-    expect(boundary).toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).not.toContain('border-danger-border');
     expect(boundary).toContain('min-h-11');
     expect(constants).toContain("errors: 'text-danger-text'");
     expect(notFound).toContain('min-h-11');
     expect((table.match(/<th scope="col"/g) ?? []).length).toBe(7);
     expect(exp).toContain("&#39;");
     expect((exp.match(/<th scope="col">/g) ?? []).length).toBe(9);
+  });
+
+  it('uses only defined semantic Tailwind tokens, delays objectUrl revoke, replaces dynamic sa-w-*, and catches clipboard errors', () => {
+    const exp = readFileSync(resolve(LEAF_DIR, 'utils/SuperadminSystemHealthOverviewExportUtils.ts'), 'utf8');
+    const diag = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewDiagnosticsModal.tsx'), 'utf8');
+    const exportModal = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewExportModal.tsx'), 'utf8');
+    const infra = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewInfrastructure.tsx'), 'utf8');
+    const net = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewNetworkMetrics.tsx'), 'utf8');
+    const row = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthOverviewServicesTableRow.tsx'), 'utf8');
+    const constants = readFileSync(resolve(LEAF_DIR, 'constants/SuperadminSystemHealthOverviewConstants.ts'), 'utf8');
+    const kill = readFileSync(resolve(LEAF_DIR, 'components/SuperadminSystemHealthKillswitchesConfig.ts'), 'utf8');
+
+    for (const src of [diag, exportModal, infra, net, row, constants, kill]) {
+      expect(src).not.toMatch(/\bshadow-card\b/);
+      expect(src).not.toMatch(/\bborder-(?:primary|success|warning|danger|info)-border\b/);
+      expect(src).not.toMatch(/sa-w-\$\{/);
+    }
+    expect(exp).toContain('setTimeout(() => URL.revokeObjectURL(url), 1000)');
+    expect(diag).toContain('setTimeout(() => URL.revokeObjectURL(url), 1000)');
+    expect(exportModal).toContain('.catch(() =>');
   });
 });

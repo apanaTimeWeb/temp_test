@@ -109,7 +109,7 @@ export function useSuperadminSecurityAuditLogs() {
       link.href = url;
       link.download = `security_audit_logs_${new Date().toISOString().split('T')[0]}.csv`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success(t('export_success', { count: exportRows.length }), { id: 'superadmin:security_audit_logs:export-success' });
     } catch {
       toast.error(t('export_error'), { id: 'superadmin:security_audit_logs:export-error' });

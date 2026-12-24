@@ -127,6 +127,7 @@ test('security-active-sessions rejects unauthorized actor', async () => {
 
 test('security-active-sessions does not invalidate cache if revoke transaction fails', async () => {
   let invalidated = 0;
+  const sessionUuid = '00000000-0000-4000-8000-000000000077';
   const ds = {
     isInitialized: true,
     async transaction() {
@@ -143,7 +144,7 @@ test('security-active-sessions does not invalidate cache if revoke transaction f
   };
   const repo = new SuperadminSecurityActiveSessionsReadRepository(ds as never, authContext as never);
   await assert.rejects(
-    () => repo.revokeSessionAsync('sess-1', { actorId: 'a', roleId: 'SUPERADMIN', requestId: '', ipAddress: '' }),
+    () => repo.revokeSessionAsync(sessionUuid, { actorId: 'a', roleId: 'SUPERADMIN', requestId: '', ipAddress: '' }),
     /Failed to revoke active session/i,
   );
   await assert.rejects(
@@ -151,6 +152,89 @@ test('security-active-sessions does not invalidate cache if revoke transaction f
     /Failed to revoke all active sessions/i,
   );
   assert.equal(invalidated, 0);
+});
+
+test('security-active-sessions queries authoritative user_sessions and unwraps TypeORM revokeAll tuples', async () => {
+  const sessionUuid = '00000000-0000-4000-8000-000000000088';
+  const userUuid = '00000000-0000-4000-8000-000000000011';
+  const seenSql: string[] = [];
+  const invalidated: string[] = [];
+
+  const ds = {
+    isInitialized: true,
+    async query(sql: string) {
+      seenSql.push(sql);
+      if (sql.includes('AS all_count')) {
+        return [{ all_count: 1, superadmin_count: 1, library_admin_count: 0 }];
+      }
+      if (sql.includes('AS total')) {
+        return [{ total: 1 }];
+      }
+      return [
+        {
+          session_id: sessionUuid,
+          actor_id: userUuid,
+          ip_address: '127.0.0.1',
+          user_agent: 'Desktop / Chrome',
+          status: 'ACTIVE',
+          created_at: '2026-12-23T00:00:00.000Z',
+          location: 'Patna',
+          role: 'SUPERADMIN',
+          user_label: 'Superadmin Owner',
+        },
+      ];
+    },
+    async transaction<T>(fn: (tx: { query(sql: string, params?: unknown[]): Promise<unknown> }) => Promise<T>) {
+      return fn({
+        async query(sql: string) {
+          seenSql.push(sql);
+          if (sql.includes('FOR UPDATE')) {
+            return [{
+              session_id: sessionUuid,
+              actor_id: userUuid,
+              ip_address: '127.0.0.1',
+              user_agent: 'Desktop / Chrome',
+              status: 'ACTIVE',
+              created_at: '2026-12-23T00:00:00.000Z',
+              location: null,
+              role: null,
+              user_label: null,
+            }];
+          }
+          if (sql.includes('RETURNING id::text AS session_id')) {
+            return [[{ session_id: sessionUuid }, { session_id: '00000000-0000-4000-8000-000000000089' }], 2];
+          }
+          return [];
+        },
+      });
+    },
+  };
+  const authContext = {
+    async invalidateSession(actorId: string, sid: string) {
+      invalidated.push(`${actorId}:${sid}`);
+    },
+    async invalidateAllSessions() {
+      invalidated.push('ALL');
+    },
+  };
+
+  const repo = new SuperadminSecurityActiveSessionsReadRepository(ds as never, authContext as never);
+  const page = await repo.findPageAsync({ page: 1, limit: 20, scope: 'all' });
+  assert.equal(page.items.length, 1);
+  assert.equal(page.items[0]?.role, 'SUPERADMIN');
+  assert.ok(seenSql.every((sql) => !sql.includes('superadmin_security_active_sessions_records')));
+  assert.ok(seenSql.some((sql) => sql.includes('public.user_sessions') && sql.includes('revoked_at IS NULL')));
+
+  assert.equal(await repo.findByIdAsync('missing-session-id'), undefined);
+  assert.equal(await repo.revokeSessionAsync('missing-session-id', { actorId: userUuid, roleId: 'SUPERADMIN', requestId: '', ipAddress: '' }), null);
+
+  const revoked = await repo.revokeSessionAsync(sessionUuid, { actorId: userUuid, roleId: 'SUPERADMIN', requestId: '', ipAddress: '' });
+  assert.equal(revoked?.status, 'REVOKED');
+  assert.deepEqual(invalidated, [`${userUuid}:${sessionUuid}`]);
+
+  const bulk = await repo.revokeAllAsync({ actorId: userUuid, roleId: 'SUPERADMIN', requestId: '', ipAddress: '' });
+  assert.equal(bulk.revokedCount, 2);
+  assert.deepEqual(invalidated, [`${userUuid}:${sessionUuid}`, 'ALL']);
 });
 
 test('RAG mapper masks IP octets, PG error mapper maps 23505/22P02, and 8-state mock catalog is complete', () => {
@@ -173,6 +257,7 @@ test('RAG mapper masks IP octets, PG error mapper maps 23505/22P02, and 8-state 
   assert.match(mapActiveSessionsToRagMarkdown([], { all: 0, superadmin: 0, libraryAdmin: 0 }), /No active sessions/);
 
   assert.equal(mapActiveSessionPgError({ code: '23505' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
+  assert.equal(mapActiveSessionPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg').getStatus(), HttpStatus.CONFLICT);
   assert.equal(mapActiveSessionPgError({ code: '22P02' }, 'FALLBACK', 'msg').getStatus(), HttpStatus.BAD_REQUEST);
   assert.equal(mapActiveSessionPgError(new Error('raw'), 'FALLBACK', 'safe').getStatus(), HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -186,4 +271,53 @@ test('RAG mapper masks IP octets, PG error mapper maps 23505/22P02, and 8-state 
     'UNAUTHORIZED',
     'VALIDATION_ERROR',
   ]);
+});
+
+test('security-active-sessions rejects unknown query params and preserves caller session on revokeAll', async () => {
+  const service = new SuperadminSecurityActiveSessionsService(createPortDouble([]));
+  await assert.rejects(() => service.list(SUPERADMIN_ACTOR, { page: 1, bogus: 'x' }), /Invalid active sessions query/i);
+
+  const callerSid = '00000000-0000-4000-8000-000000000090';
+  const otherSid = '00000000-0000-4000-8000-000000000091';
+  const otherUser = '00000000-0000-4000-8000-000000000092';
+  const invalidated: string[] = [];
+  let seenSql = '';
+  let seenParams: unknown[] = [];
+
+  const ds = {
+    isInitialized: true,
+    async transaction<T>(fn: (tx: { query(sql: string, params?: unknown[]): Promise<unknown> }) => Promise<T>) {
+      return fn({
+        async query(sql: string, params: unknown[] = []) {
+          if (sql.includes('UPDATE public.user_sessions')) {
+            seenSql = sql;
+            seenParams = params;
+            return [[{ session_id: otherSid, user_id: otherUser }], 1];
+          }
+          return [];
+        },
+      });
+    },
+  };
+  const authContext = {
+    async invalidateSession(actorId: string, sid: string) {
+      invalidated.push(`${actorId}:${sid}`);
+    },
+    async invalidateAllSessions() {
+      invalidated.push('ALL');
+    },
+  };
+
+  const repo = new SuperadminSecurityActiveSessionsReadRepository(ds as never, authContext as never);
+  const res = await repo.revokeAllAsync({
+    actorId: otherUser,
+    roleId: 'SUPERADMIN',
+    requestId: '',
+    ipAddress: '',
+    currentSessionId: callerSid,
+  });
+  assert.equal(res.revokedCount, 1);
+  assert.match(seenSql, /id <> \$1::uuid/);
+  assert.deepEqual(seenParams, [callerSid]);
+  assert.deepEqual(invalidated, [`${otherUser}:${otherSid}`]);
 });

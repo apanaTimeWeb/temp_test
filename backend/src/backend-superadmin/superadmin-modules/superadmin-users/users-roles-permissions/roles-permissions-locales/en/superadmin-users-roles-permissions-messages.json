@@ -1,6 +1,0 @@
-{
-  "USERS.ROLES.LIST_FETCHED": "Roles and permissions retrieved successfully.",
-  "USERS.ROLES.CREATED": "Custom role created successfully.",
-  "USERS.ROLES.PERMISSIONS_UPDATED": "Role permissions matrix updated successfully.",
-  "USERS.ROLES.DELETED": "Custom role soft-deleted successfully."
-}

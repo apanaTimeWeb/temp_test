@@ -1,7 +1,10 @@
 'use client';
 // RESPONSIBILITY: Display branch-level audit logs and history trail.
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Clock, ShieldCheck } from 'lucide-react';
 import type { SuperadminBranchRecord, BranchAuditLog } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface SuperadminBranchesOverviewActivityModalProps {
   branch: SuperadminBranchRecord;
@@ -10,12 +13,39 @@ interface SuperadminBranchesOverviewActivityModalProps {
 }
 
 export default function SuperadminBranchesOverviewActivityModal({ branch, logs, onClose }: SuperadminBranchesOverviewActivityModalProps) {
-  const branchLogs = logs.filter((l) => l.branchId === branch.id);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  useModalScrollLock(mounted);
 
-  return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
+  useEffect(() => {
+    if (!mounted) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mounted, onClose]);
+
+  const branchLogs = logs.filter((l) => l.branchId === branch.id);
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="superadmin-branch-activity-title"
+        className="relative w-full max-w-xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close branch audit logs dialog"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center absolute top-3 right-3 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover cursor-pointer"
+        >
           <X size={18} />
         </button>
 
@@ -24,7 +54,7 @@ export default function SuperadminBranchesOverviewActivityModal({ branch, logs, 
             <Clock size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-text-primary">Branch Activity & Audit Trail</h2>
+            <h2 id="superadmin-branch-activity-title" className="text-lg font-bold text-text-primary">Branch Activity & Audit Trail</h2>
             <p className="text-xs text-text-secondary">{branch.name} ({branch.code})</p>
           </div>
         </div>
@@ -58,12 +88,13 @@ export default function SuperadminBranchesOverviewActivityModal({ branch, logs, 
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-xs font-bold text-text-primary motion-safe:transition-colors cursor-pointer"
+            className="min-h-11 px-5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-xs font-bold text-text-primary motion-safe:transition-colors cursor-pointer"
           >
             Close Audit Logs
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

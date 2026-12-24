@@ -10,9 +10,10 @@ export class SuperadminBillingOutstandingRevenueReportsRagMapper {
     total: number;
     document: string;
   } {
+    const safe = (v: unknown) => String(v ?? '').replace(/[\r\n\t`|\u0000-\u001F\u007F]+/g, ' ').trim();
     const lines: string[] = ['# Superadmin Outstanding Revenue Reports'];
     records.forEach((record, index) => {
-      const tenant = typeof record.tenant === 'string' ? record.tenant : undefined;
+      const tenant = typeof record.tenant === 'string' ? safe(record.tenant) : undefined;
       const totalOutstanding = record.totalOutstandingAmount ?? record.outstandingAmount;
       const overdueAccounts = record.overdueAccountsCount;
       const bucket0To7 = record.bucket0To7Days;

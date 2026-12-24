@@ -31,7 +31,7 @@ export function SuperadminDataBackupOperationsEmptyState({
       <button
         type="button"
         onClick={onCreateSchedule}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors cursor-pointer"
+        className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors cursor-pointer"
       >
         <Plus size={14} aria-hidden="true" />
         <span>{t('empty_cta')}</span>

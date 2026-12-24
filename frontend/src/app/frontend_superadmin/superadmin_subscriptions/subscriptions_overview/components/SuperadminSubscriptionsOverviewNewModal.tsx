@@ -57,14 +57,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
     submitForm,
   } = useSuperadminSubscriptionsOverviewNewModal({ isOpen, onClose, onCreate, planCatalog });
 
-  const {
-    register,
-    control,
-    getValues,
-    setValue,
-    watch,
-    formState: { errors },
-  } = form;
+  const { register, control, getValues, setValue, watch, formState: { errors } } = form;
 
   const couponCode = watch('couponCode') ?? '';
 
@@ -133,7 +126,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'new-sub-admin-email-error' : undefined}
               {...register('email')}
-              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.email ? 'border-danger-border' : 'border-border focus:border-border-focus'}`}
+              className={`w-full min-h-11 rounded-xl border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.email ? 'border-danger' : 'border-border focus:border-border-focus'}`}
             />
             {errors.email && (
               <p id="new-sub-admin-email-error" role="alert" className="text-danger-text text-xs mt-1">
@@ -226,6 +219,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="Monthly">{t('COPY.CYCLE_MONTHLY')}</option>
+                <option value="Half-Yearly">{t('COPY.CYCLE_HALF_YEARLY')}</option>
                 <option value="Yearly">{t('COPY.NEW_MODAL_CYCLE_YEARLY')}</option>
               </select>
             </div>
@@ -282,7 +276,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             <button
               type="submit"
               disabled={isCreating}
-              className="inline-flex min-h-11 min-w-40 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-11 min-w-40 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 font-semibold text-on-primary shadow-sm motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
             >
               {isCreating ? (
                 <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />

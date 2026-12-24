@@ -6,9 +6,21 @@ import { describe, expect, it, vi } from 'vitest';
 import messages from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/locales/superadmin_libraries_overview_en.json';
 import SuperadminLibrariesOverviewPageClient from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewPageClient';
 
-const { toastMock } = vi.hoisted(() => {
+const { toastMock, updateLibrarySettingsMock, fetchLibraryOrganizationMock } = vi.hoisted(() => {
   const toastMock = { success: vi.fn(), error: vi.fn(), message: vi.fn() };
-  return { toastMock };
+  const updateLibrarySettingsMock = vi.fn(async () => ({ success: true, data: { id: 'lib-1', revision: 1 } }));
+  const fetchLibraryOrganizationMock = vi.fn(async () => ({
+    success: true,
+    data: {
+      owner: 'Rajesh Sharma',
+      email: 'rajesh@apex.in',
+      phone: '+91 11 2341 5678',
+      gstNumber: '27AABCT3518Q1ZV',
+      legalBusinessName: 'Apex Reading Pvt Ltd',
+      address: 'Block B, Connaught Place',
+    },
+  }));
+  return { toastMock, updateLibrarySettingsMock, fetchLibraryOrganizationMock };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
 vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api', async () => {
@@ -18,9 +30,9 @@ vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/s
     createLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
     updateLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
     updateLibraryStatus: vi.fn(async () => ({ success: true, data: {} })),
-    updateLibrarySettings: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibrarySettings: updateLibrarySettingsMock,
     fetchLibraryPlans: vi.fn(async () => ({ success: true, data: [] })),
-    fetchLibraryOrganization: vi.fn(async () => ({ success: true, data: {} })),
+    fetchLibraryOrganization: fetchLibraryOrganizationMock,
   };
 });
 
@@ -45,11 +57,20 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
       fireEvent.click(viewButtons[0]);
     });
 
-    // Drawer should open and display facility details
+    // Drawer should open and display live audited contact details (no fake branch #2 rows)
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeTruthy();
     expect(within(dialog).getByText('Facility Details')).toBeTruthy();
     expect(within(dialog).getByText('Contact Information')).toBeTruthy();
+    await waitFor(() => {
+      expect(within(dialog).getByTestId('superadmin_libraries_overview-view-email').textContent).toBe('rajesh@apex.in');
+      expect(within(dialog).getByTestId('superadmin_libraries_overview-view-phone').textContent).toBe('+91 11 2341 5678');
+      expect(within(dialog).getByTestId('superadmin_libraries_overview-view-owner').textContent).toBe('Rajesh Sharma');
+    });
+    expect(within(dialog).getByTestId('superadmin_libraries_overview-view-branches-link').getAttribute('href')).toBe(
+      '/superadmin/superadmin_branches/branches_overview',
+    );
+    expect(within(dialog).queryByText(/Branch #2/i)).toBeNull();
 
     // Click Close (X) button
     const closeBtn = within(dialog).getByTitle('Close drawer');
@@ -80,12 +101,33 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
       fireEvent.click(editButtons[0]);
     });
 
-    // Drawer should open in edit mode with input form
+    // Drawer should open in edit mode with hydrated contact fields, DTO maxLengths, and read-only Plan link
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeTruthy();
     expect(screen.getByTestId('superadmin-libraries-libraries-superadmin-libraries-name-3')).toBeTruthy();
     expect(screen.getByTestId('superadmin-libraries-libraries-superadmin-libraries-owner-4')).toBeTruthy();
+    expect(screen.getByTestId('superadmin-libraries-libraries-superadmin-libraries-phone-6').getAttribute('maxlength')).toBe('32');
+    expect(screen.getByTestId('superadmin-libraries-libraries-superadmin-libraries-location-8').getAttribute('maxlength')).toBe('120');
     expect(within(dialog).getByText('SaaS Plan')).toBeTruthy();
+    expect(within(dialog).getByTestId('superadmin_libraries_overview-edit-change-plan-link').getAttribute('href')).toBe(
+      '/superadmin/superadmin_subscriptions/subscriptions_overview',
+    );
+
+    // Failed PUT /settings must keep Edit Settings open and surface statusCode + errorCode
+    updateLibrarySettingsMock.mockResolvedValueOnce({
+      success: false,
+      statusCode: 409,
+      errorCode: 'LIBRARIES.LIBRARY.VERSION_CONFLICT',
+      error: 'Conflict',
+    } as never);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('superadmin-libraries-libraries-applying-preview-11'));
+    });
+    await waitFor(() => {
+      expect(within(dialog).getByRole('alert').textContent).toContain('409');
+      expect(within(dialog).getByRole('alert').textContent).toContain('LIBRARIES.LIBRARY.VERSION_CONFLICT');
+    });
+    expect(screen.getByTestId('superadmin-libraries-libraries-superadmin-libraries-name-3')).toBeTruthy();
   });
 
   it('toggles library operating status and triggers success toast', async () => {

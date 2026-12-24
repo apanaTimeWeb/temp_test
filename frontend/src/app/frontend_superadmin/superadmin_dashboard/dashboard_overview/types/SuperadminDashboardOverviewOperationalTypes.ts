@@ -21,6 +21,7 @@ export interface SuperadminDashboardPendingUpgradeRequest {
   priceDelta: string;
   requestedAt: string;
   status: 'pending' | 'approved' | 'rejected';
+  href?: string;
 }
 
 export interface SuperadminDashboardPlatformAlert {
@@ -40,6 +41,7 @@ export interface SuperadminDashboardAdminLoginRecord {
   id: string;
   adminName: string;
   email: string;
+  role?: string;
   libraryName: string;
   ipAddress: string;
   location: string;
@@ -64,7 +66,9 @@ export interface SuperadminDashboardRecentBranch {
   libraryName: string;
   city: string;
   seats: number;
+  configuredSeats?: number;
   manager: string;
+  managerScope?: 'branch' | 'library' | null;
   status: 'active' | 'setup' | 'maintenance';
   createdAt: string;
 }
@@ -92,14 +96,23 @@ export interface SuperadminDashboardInfrastructureHealthExtended {
   dbReadLatency: string;
   dbWriteLatency: string;
   backupSize: string;
-  backupStatus: 'success' | 'running' | 'failed';
+  backupStatus: 'success' | 'running' | 'failed' | 'none';
   failedJobsCount: number;
+  pendingJobsCount?: number;
 }
 
 export interface SuperadminDashboardFilterState {
-  timeRange: 'today' | '7d' | '30d' | 'this_month' | 'custom';
+  timeRange: 'all' | 'today' | '7d' | '30d' | 'this_month' | 'custom';
+  startDate: string;
+  endDate: string;
   account: string;
   branch: string;
   plan: string;
   status: string;
+}
+
+export interface SuperadminDashboardFilterOptions {
+  accounts: Array<{ value: string; label: string }>;
+  branches: Array<{ value: string; label: string; libraryId?: string | null }>;
+  plans: Array<{ value: string; label: string }>;
 }

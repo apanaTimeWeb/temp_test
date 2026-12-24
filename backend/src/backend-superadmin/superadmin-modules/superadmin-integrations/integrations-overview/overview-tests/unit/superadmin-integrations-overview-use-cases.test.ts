@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { SuperadminIntegrationsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-mappers/superadmin-integrations-overview-rag.mapper.js';
 import { SuperadminIntegrationsOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/superadmin-integrations-overview-read.repository.js';
+import { SuperadminIntegrationsOverviewApiGuardProbeService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview-api-guard-probe.service.js';
 import { SuperadminIntegrationsOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview.service.js';
 
 const fullActor = {
@@ -51,4 +52,26 @@ test('integrations-overview queries real PostgreSQL aggregates, projects RAG, an
 test('integrations-overview repository fails closed when DataSource is uninitialized', async () => {
   const repo = new SuperadminIntegrationsOverviewReadRepository(undefined);
   await assert.rejects(() => repo.getSummaryAsync(), /not initialized/i);
+});
+
+test('integrations-overview probe service shapes HTTP verdict from pure DB facts', async () => {
+  const repo = new SuperadminIntegrationsOverviewReadRepository({
+    isInitialized: true,
+    async query(sql: string) {
+      if (sql.includes('FROM public.libraries')) return [{ id: 'lib-1', name: 'Alpha', code: 'ALP', status: 'ACTIVE' }];
+      if (sql.includes('superadmin_saas_subscriptions')) return [{ tier_type: 'STARTER', api_access: false }];
+      if (sql.includes('superadmin_api_access_keys_records')) return [{ active_keys: 2 }];
+      return [];
+    },
+  } as never);
+  const probeService = new SuperadminIntegrationsOverviewApiGuardProbeService(repo);
+  const res = await probeService.evaluateProbe(fullActor, {
+    libraryId: 'lib-1',
+    endpoint: '/api/v1/integrations/gateways/ping',
+    method: 'GET',
+    scenario: 'authorized',
+  } as never);
+  assert.equal(res.data.status, 403);
+  assert.equal(res.data.allowed, false);
+  assert.equal(res.data.responsePayload.errorCode, 'FEATURE_DISABLED');
 });

@@ -108,13 +108,18 @@ export class SuperadminExportManagementReadRepository {
     });
   }
 
-  /** Lists active tenant libraries available for export scoping. */
+  /** Lists active tenant libraries with REAL active row counts (members + seats + lockers + payments, NOT seat capacity). */
   async listTenantsAsync(): Promise<readonly ExportTenantLookupItem[]> {
     return this.runRead('EXPORT.MANAGEMENT.TENANT_LOOKUP_FAILED', 'Failed to load tenant libraries from PostgreSQL.', async (ds) => {
       const rows = (await ds.query(
         `SELECT l.id::text AS library_id, l.name, COALESCE(l.code, '') AS code, l.status,
            (SELECT count(*)::int FROM public.branches b WHERE b.library_id = l.id AND b.deleted_at IS NULL) AS branch_count,
-           COALESCE((SELECT SUM(COALESCE(b.capacity, 0))::int FROM public.branches b WHERE b.library_id = l.id AND b.deleted_at IS NULL), 0) AS record_count
+           (
+             (SELECT count(*)::int FROM public.admin_members m WHERE m.library_id = l.id AND m.deleted_at IS NULL) +
+             (SELECT count(*)::int FROM public.admin_seats s WHERE s.library_id = l.id AND s.deleted_at IS NULL) +
+             (SELECT count(*)::int FROM public.admin_lockers k WHERE k.library_id = l.id AND k.deleted_at IS NULL) +
+             (SELECT count(*)::int FROM public.admin_payments p WHERE p.library_id = l.id AND p.deleted_at IS NULL)
+           )::int AS record_count
          FROM public.libraries l WHERE l.deleted_at IS NULL ORDER BY l.name ASC, l.id ASC LIMIT 200`,
       )) as ReadonlyArray<Record<string, unknown>>;
       return rows.map((row) => ({
@@ -125,14 +130,19 @@ export class SuperadminExportManagementReadRepository {
     });
   }
 
-  /** Lists active branches optionally filtered by libraryId. */
+  /** Lists active branches with REAL active row counts (members + seats + lockers + payments, NOT seat capacity). */
   async listBranchesAsync(libraryId?: string): Promise<readonly ExportBranchLookupItem[]> {
     return this.runRead('EXPORT.MANAGEMENT.BRANCH_LOOKUP_FAILED', 'Failed to load tenant branches from PostgreSQL.', async (ds) => {
       const params: unknown[] = [];
       const libraryFilter = libraryId ? (params.push(libraryId), 'AND b.library_id = $1') : '';
       const rows = (await ds.query(
         `SELECT b.id::text AS branch_id, b.library_id::text AS library_id, b.name, COALESCE(b.code, '') AS code,
-           COALESCE(b.capacity, 0)::int AS record_count, b.status
+           (
+             (SELECT count(*)::int FROM public.admin_members m WHERE m.branch_id = b.id AND m.deleted_at IS NULL) +
+             (SELECT count(*)::int FROM public.admin_seats s WHERE s.branch_id = b.id AND s.deleted_at IS NULL) +
+             (SELECT count(*)::int FROM public.admin_lockers k WHERE k.branch_id = b.id AND k.deleted_at IS NULL) +
+             (SELECT count(*)::int FROM public.admin_payments p WHERE p.branch_id = b.id AND p.deleted_at IS NULL)
+           )::int AS record_count, b.status
          FROM public.branches b WHERE b.deleted_at IS NULL ${libraryFilter} ORDER BY b.name ASC, b.id ASC LIMIT 200`,
         params,
       )) as ReadonlyArray<Record<string, unknown>>;

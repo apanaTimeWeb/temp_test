@@ -21,7 +21,7 @@ export interface ManagerNotificationListFilters {
 
 export interface ManagerNotificationRow {
   readonly id: string;
-  readonly branchId: string;
+  readonly branchId: string | null;
   readonly title: string;
   readonly message: string;
   readonly category: string;

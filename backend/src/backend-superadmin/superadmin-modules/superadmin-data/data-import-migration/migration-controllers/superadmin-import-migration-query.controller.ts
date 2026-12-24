@@ -131,6 +131,20 @@ export class SuperadminImportMigrationQueryController {
     return this.service.listLibraries(this.extractActor(req));
   }
 
+  @ApiOperation({ summary: 'GET import-migration (branches)' })
+  @ApiQuery({ name: 'libraryId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active branches available for scoped data import.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid libraryId parameter.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('branches')
+  getBranches(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('libraryId') libraryId?: string,
+  ) {
+    return this.service.listBranches(this.extractActor(req), libraryId);
+  }
+
   @ApiOperation({ summary: 'GET import-migration (batches/errors.csv)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Import validation errors exported as CSV.' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })

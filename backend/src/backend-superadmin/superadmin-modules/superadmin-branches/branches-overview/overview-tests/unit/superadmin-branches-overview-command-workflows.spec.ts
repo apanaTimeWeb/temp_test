@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { INTERCEPTORS_METADATA } from '@nestjs/common/constants.js';
+import { ForbiddenException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-response.interceptor.js';
@@ -14,6 +15,7 @@ import { SuperadminBranchesOverviewCommandController } from '@/backend-superadmi
 import { SuperadminBranchesOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-controllers/superadmin-branches-overview-query.controller.js';
 import { BranchCloseRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-close-request.dto.js';
 import { BranchCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-create-request.dto.js';
+import { BranchUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-update-request.dto.js';
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { SuperadminBranchesOverviewRuntimeRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime.repository.js';
 import { SuperadminBranchesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-search.repository.js';
@@ -26,7 +28,7 @@ test('listBranches joins libraries, escapes LIKE wildcards, honors allowlisted s
     isInitialized: true,
     query: async (sql: string, params?: unknown[]) => {
       captured.push({ sql, params });
-      if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+      if (sql.trimStart().startsWith('SELECT COUNT(*)')) return [{ total: 1 }];
       if (sql.includes('FROM public.audit_logs')) {
         return [{ id: 'aud-1', actor_role: 'SUPERADMIN', action: 'EDIT', target_id: '00000000-0000-4000-8000-000000000010', new_value: { branchCode: 'BR-01', branchName: 'North', details: 'Capacity increased' }, created_at: '2026-12-15T10:00:00.000Z' }];
       }
@@ -100,7 +102,7 @@ test('runtime repository maps 23505 to 409, blocks already-closed re-close, and 
   const alreadyClosedDs = {
     isInitialized: true,
     transaction: async <T>(fn: (m: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>) =>
-      fn({ query: async (sql: string) => (sql.includes('SELECT status') ? [{ status: 'closed' }] : []) }),
+      fn({ query: async (sql: string) => (sql.includes('FOR UPDATE') ? [{ library_id: '00000000-0000-4000-8000-000000000001', status: 'closed' }] : []) }),
   } as unknown as DataSource;
   const closedRepo = new SuperadminBranchesOverviewRuntimeRepository(alreadyClosedDs);
   await assert.rejects(
@@ -170,4 +172,97 @@ test('Phase 1: BranchCreateRequestSchema allows omitted/blank code and runtime a
   });
   assert.match(created.code, /^BR-PAT-[0-9A-F]{4}$/);
   assert.equal(created.code, insertedCode);
+});
+
+test('BranchUpdateRequestSchema normalizes cleared optional contact/address fields to null and SQL uses explicit presence flags', async () => {
+  const parsed = BranchUpdateRequestSchema.safeParse({
+    name: 'Central Branch',
+    phone: '   ',
+    email: '',
+    pinCode: '',
+    address: '',
+  });
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal(parsed.data.phone, null);
+    assert.equal(parsed.data.email, null);
+    assert.equal(parsed.data.pinCode, null);
+    assert.equal(parsed.data.address, null);
+  }
+  assert.equal(BranchUpdateRequestSchema.safeParse({ email: 'not-an-email' }).success, false);
+
+  const executed: Array<{ sql: string; params?: unknown[] }> = [];
+  const manager = {
+    query: async (sql: string, params?: unknown[]) => {
+      executed.push({ sql, params });
+      if (sql.includes('UPDATE public.branches')) {
+        return [{ id: '00000000-0000-4000-8000-000000000010', library_id: '00000000-0000-4000-8000-000000000001', code: 'BR-01', name: 'Central Branch', city: 'Jaipur', address: '', capacity: 200, shifts_count: 1, email: null, phone: null, status: 'active', allowed_modules: { seats: true }, revision: 2 }];
+      }
+      if (sql.includes('FROM public.users')) return [{ id: '11111111-1111-4111-8111-111111111111' }];
+      return [];
+    },
+  };
+  const ds = { isInitialized: true, transaction: async <T>(fn: (m: typeof manager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+  await new SuperadminBranchesOverviewRuntimeRepository(ds).updateBranch(
+    '11111111-1111-4111-8111-111111111111',
+    '00000000-0000-4000-8000-000000000010',
+    { name: 'Central Branch', phone: null, email: null },
+  );
+  const updateQ = executed.find((e) => e.sql.includes('UPDATE public.branches'));
+  assert.ok(updateQ);
+  assert.deepEqual(updateQ.params?.slice(13, 17), [false, false, true, true]);
+  assert.equal(updateQ.params?.[10], null);
+  assert.equal(updateQ.params?.[11], null);
+});
+
+test('updateBranchStatus blocks already-closed re-close and stale expectedRevision with 409', async () => {
+  const closedDs = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>) =>
+      fn({ query: async () => [{ library_id: '00000000-0000-4000-8000-000000000001', status: 'closed', revision: 3 }] }),
+  } as unknown as DataSource;
+  const repo = new SuperadminBranchesOverviewRuntimeRepository(closedDs);
+  await assert.rejects(
+    () => repo.updateBranchStatus('a1', '00000000-0000-4000-8000-000000000010', 'closed', 'Duplicate close'),
+    (err: unknown) => err instanceof SuperadminBranchesOverviewException && err.getStatus() === 409 && err.errorCode === 'BRANCHES.BRANCH.ALREADY_CLOSED',
+  );
+  await assert.rejects(
+    () => repo.updateBranchStatus('a1', '00000000-0000-4000-8000-000000000010', 'active', 'Stale restore', 1),
+    (err: unknown) => err instanceof SuperadminBranchesOverviewException && err.getStatus() === 409 && err.errorCode === 'BRANCHES.BRANCH.REVISION_MISMATCH',
+  );
+  await assert.rejects(
+    () => repo.updateBranch('a1', '00000000-0000-4000-8000-000000000010', { name: 'Stale edit', expectedRevision: 1 }),
+    (err: unknown) => err instanceof SuperadminBranchesOverviewException && err.getStatus() === 409 && err.errorCode === 'BRANCHES.BRANCH.REVISION_MISMATCH',
+  );
+});
+
+test('createBranch preserves HttpException status and errorCode from CoreQuotaPolicyService instead of masking as 500', async () => {
+  const ds = {
+    isInitialized: true,
+    transaction: async <T>(fn: (m: { query: () => Promise<unknown[]> }) => Promise<T>) =>
+      fn({ query: async () => [] }),
+  } as unknown as DataSource;
+  const quotaPolicy = {
+    assertCanCreate: async () => {
+      throw new ForbiddenException({ errorCode: 'QUOTA.LIMIT.EXCEEDED', message: 'Branch quota exceeded.' });
+    },
+  };
+  const repo = new SuperadminBranchesOverviewRuntimeRepository(ds, quotaPolicy as never);
+  await assert.rejects(
+    () =>
+      repo.createBranch('a1', 'k1', {
+        name: 'Third Branch',
+        libraryId: '00000000-0000-4000-8000-000000000001',
+        city: 'Patna',
+        address: 'Boring Road Patna',
+        openingDate: '2026-12-01',
+        workingHours: '06:00 AM - 10:00 PM',
+        status: 'active',
+        allowedModules: ['seats'],
+      }),
+    (err: unknown) =>
+      err instanceof SuperadminBranchesOverviewException &&
+      err.getStatus() === 403 &&
+      err.errorCode === 'QUOTA.LIMIT.EXCEEDED',
+  );
 });

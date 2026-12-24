@@ -40,7 +40,8 @@ export function filterBranchesByTerm(
       (b.code ?? '').toLowerCase().includes(term) ||
       (b.city ?? '').toLowerCase().includes(term) ||
       (b.libraryName ?? '').toLowerCase().includes(term) ||
-      (b.managerName ?? '').toLowerCase().includes(term)
+      (b.email ?? '').toLowerCase().includes(term) ||
+      (b.phone ?? '').toLowerCase().includes(term)
     );
   });
 }
@@ -95,6 +96,9 @@ export function buildBranchCreatePayload(
     .filter(([, enabled]) => Boolean(enabled))
     .map(([key]) => key);
   const trimmedCode = (data.code ?? '').trim().toUpperCase();
+  const trimmedPhone = (data.phone ?? '').trim();
+  const trimmedEmail = (data.email ?? '').trim();
+  const parsedCapacity = Number(data.capacity);
   return {
     name: data.name.trim(),
     ...(trimmedCode ? { code: trimmedCode } : {}),
@@ -102,11 +106,10 @@ export function buildBranchCreatePayload(
     city: data.city.trim(),
     ...(data.state?.trim() ? { state: data.state.trim() } : {}),
     address: data.address.trim(),
-    capacity: Math.max(1, Number(data.capacity) || 1),
+    ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+    ...(trimmedEmail ? { email: trimmedEmail } : {}),
+    ...(Number.isFinite(parsedCapacity) && parsedCapacity > 0 ? { capacity: Math.trunc(parsedCapacity) } : {}),
     shifts: Number((data as unknown as Record<string, unknown>).shifts) || 2,
-    managerName: data.managerName.trim(),
-    managerPhone: data.managerPhone.trim(),
-    managerEmail: data.managerEmail.trim(),
     openingDate: data.openingDate,
     workingHours: data.workingHours,
     weeklyHolidays: data.weeklyHolidays,

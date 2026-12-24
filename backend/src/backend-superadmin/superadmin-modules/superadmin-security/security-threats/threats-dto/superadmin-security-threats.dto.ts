@@ -8,30 +8,34 @@ import { SUPERADMIN_SECURITY_THREATS_CONSTANTS } from '@/backend-superadmin/supe
 
 const { PAGINATION, VALIDATION } = SUPERADMIN_SECURITY_THREATS_CONSTANTS;
 
-export const ListSecurityThreatsQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(PAGINATION.MAX_PAGE).default(PAGINATION.DEFAULT_PAGE),
-  limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).default(PAGINATION.DEFAULT_LIMIT),
-  severity: z.enum(['ALL', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('ALL'),
-  status: z.enum(['ALL', 'OPEN', 'MITIGATED']).default('ALL'),
-  search: z.string().trim().max(VALIDATION.MAX_SEARCH_LENGTH).default(''),
-});
+export const ListSecurityThreatsQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(PAGINATION.MAX_PAGE).default(PAGINATION.DEFAULT_PAGE),
+    limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).default(PAGINATION.DEFAULT_LIMIT),
+    severity: z.enum(['ALL', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('ALL'),
+    status: z.enum(['ALL', 'OPEN', 'MITIGATED']).default('ALL'),
+    search: z.string().trim().max(VALIDATION.MAX_SEARCH_LENGTH).default(''),
+  })
+  .strict();
 
-export const ReportThreatInputSchema = z.object({
-  severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
-  sourceIp: z
-    .string()
-    .trim()
-    .refine((value) => isIP(value) !== 0, {
-      message: 'sourceIp must be a valid IPv4 or IPv6 address.',
-    }),
-  description: z
-    .string()
-    .trim()
-    .min(VALIDATION.MIN_DESCRIPTION_LENGTH, 'description must be between 3 and 500 characters.')
-    .max(VALIDATION.MAX_DESCRIPTION_LENGTH),
-  targetEmail: z.string().trim().max(VALIDATION.MAX_EMAIL_LENGTH).optional(),
-  reason: z.string().trim().max(VALIDATION.MAX_REASON_LENGTH).optional(),
-});
+export const ReportThreatInputSchema = z
+  .object({
+    severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+    sourceIp: z
+      .string()
+      .trim()
+      .refine((value) => isIP(value) !== 0, {
+        message: 'sourceIp must be a valid IPv4 or IPv6 address.',
+      }),
+    description: z
+      .string()
+      .trim()
+      .min(VALIDATION.MIN_DESCRIPTION_LENGTH, 'description must be between 3 and 500 characters.')
+      .max(VALIDATION.MAX_DESCRIPTION_LENGTH),
+    targetEmail: z.string().trim().max(VALIDATION.MAX_EMAIL_LENGTH).optional(),
+    reason: z.string().trim().max(VALIDATION.MAX_REASON_LENGTH).optional(),
+  })
+  .strict();
 
 export const ThreatIdSchema = z
   .string()

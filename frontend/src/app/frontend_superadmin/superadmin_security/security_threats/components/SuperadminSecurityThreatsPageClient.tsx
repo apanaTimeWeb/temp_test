@@ -70,10 +70,10 @@ export default function SuperadminSecurityThreatsPageClient() {
 
   return (
     <section aria-label={tCopy('COPY.ACTIVE_TAB_SETTINGS_ARIA_LABEL', { tab: activeTab })} className="space-y-6">
-      <header className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-card">
+      <header className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-danger-border bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
+            <div className="inline-flex items-center gap-2 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text">
               <ShieldAlert size={14} aria-hidden="true" />
               <span>{tCopy('COPY.CRITICAL_ZONE_SUPERADMIN_ONLY')}</span>
             </div>
@@ -89,19 +89,19 @@ export default function SuperadminSecurityThreatsPageClient() {
           <nav aria-label={tCopy('COPY.SECURITY_CENTER_SECTIONS')} className="flex flex-wrap gap-2">
             <Link
               href={SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION.security_login_security}
-              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
               {tCopy('COPY.TAB_LOGIN_SECURITY')}
             </Link>
             <Link
               href={SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION.security_ip_firewall}
-              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
               {tCopy('COPY.TAB_IP_FIREWALL')}
             </Link>
             <Link
               href={SUPERADMIN_SECURITY_THREATS_ROUTES.NAVIGATION.security_active_sessions}
-              className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             >
               {tCopy('COPY.TAB_ACTIVE_SESSIONS')}
             </Link>
@@ -136,7 +136,7 @@ export default function SuperadminSecurityThreatsPageClient() {
           role={banner.type === 'error' ? 'alert' : 'status'}
           className={
             banner.type === 'error'
-              ? 'flex items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text'
+              ? 'flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text'
               : 'flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm text-text-primary'
           }
         >
@@ -152,7 +152,7 @@ export default function SuperadminSecurityThreatsPageClient() {
             type="button"
             onClick={dismissBanner}
             aria-label="Dismiss notification"
-            className="rounded-lg p-1 hover:bg-surface-hover cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 hover:bg-surface-hover cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
           </button>
@@ -162,13 +162,13 @@ export default function SuperadminSecurityThreatsPageClient() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
+          className="rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
         >
           {tCopy('COPY.THREATS_LOAD_ERROR')}
         </div>
       )}
 
-      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-card">
+      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm">
         <SuperadminSecurityThreatsSectionBoundary title="Threat detections panel could not be displayed.">
           <SuperadminSecurityThreatsOperationsPanels
             failedLogins={securityRows}

@@ -13,6 +13,10 @@ import type {
  * Side Effects: None.
  * AI Notes: Zero external helper dependencies (Rule 117 Gate 13).
  */
+function sanitizeMarkdownCell(value: string): string {
+  return String(value ?? '').replace(/[\r\n]+/g, ' ').replace(/[`*_#]/g, '').trim();
+}
+
 export class SuperadminAnalyticsBillingReportsRagMapper {
   /**
    * @description Converts a billing analytics overview snapshot into markdown text.
@@ -29,14 +33,14 @@ export class SuperadminAnalyticsBillingReportsRagMapper {
       `- **Pending Invoices:** ${report.kpis.pendingInvoicesCount} (\`${report.kpis.pendingAmountMinor}\` minor units)`,
       `- **Failed Payments:** ${report.kpis.failedPaymentsCount} (\`${report.kpis.failedAmountMinor}\` minor units)`,
       `- **Refunds / Credit Notes:** ${report.kpis.refundsCount} (\`${report.kpis.refundAmountMinor}\` minor units)`,
-      `- **Matching Invoice Records:** ${report.totalCount} (showing ${report.items.length})`,
+      `- **Matching Invoice Records:** ${report.totalCount} (showing ${report.items.length}, page ${report.page ?? 1} of ${report.totalPages ?? 1})`,
       `- **Generated At:** ${report.generatedAt}`,
     ];
 
     if (report.kpis.planWiseIncome.length > 0) {
       lines.push('', '## Plan-Wise Income');
       for (const item of report.kpis.planWiseIncome) {
-        lines.push(`- **${item.planName}:** \`${item.revenueMinor}\` minor (${item.subscriberCount} subscribers, ${item.percentage}%)`);
+        lines.push(`- **${sanitizeMarkdownCell(item.planName)}:** \`${item.revenueMinor}\` minor (${item.subscriberCount} subscribers, ${item.percentage}%)`);
       }
     }
 

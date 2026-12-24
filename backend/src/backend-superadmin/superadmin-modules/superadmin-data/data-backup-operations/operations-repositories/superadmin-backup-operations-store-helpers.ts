@@ -23,6 +23,15 @@ export interface BackupOperationRecord {
   readonly dualCloudSync?: boolean;
   readonly includeAuditLogs?: boolean;
   readonly reason?: string;
+  readonly snapshotNumber?: string;
+  readonly verificationStatus?: string;
+  readonly sizeBytes?: number;
+  readonly sha256Checksum?: string;
+  readonly storageLocation?: string;
+  readonly totalRecords?: number;
+  readonly durationSeconds?: number;
+  readonly encryptionMode?: string;
+  readonly databaseVersion?: string;
   readonly lastRunTimestamp?: string;
   readonly lastRunStatus?: string;
   readonly nextRunTimestamp?: string;
@@ -47,7 +56,7 @@ export interface BackupOperationListFilter {
 export type QueryRunnerExecutor = { query: (sql: string, params?: unknown[]) => Promise<unknown[]> };
 
 export const BACKUP_OP_SELECT_COLUMNS =
-  'id, kind, name, frequency, cron_expression, enabled, is_active, scope, storage_target, retention_days, encryption_standard, library_id, snapshot_label, dual_cloud_sync, include_audit_logs, reason, last_run_timestamp, last_run_status, next_run_timestamp, status, created_at, updated_at';
+  'id, kind, name, frequency, cron_expression, enabled, is_active, scope, storage_target, retention_days, encryption_standard, library_id, snapshot_label, dual_cloud_sync, include_audit_logs, reason, snapshot_number, verification_status, size_bytes, sha256_checksum, storage_location, total_records, duration_seconds, encryption_mode, database_version, last_run_timestamp, last_run_status, next_run_timestamp, status, created_at, updated_at';
 
 export interface BackupOperationRow {
   readonly id: string;
@@ -66,6 +75,15 @@ export interface BackupOperationRow {
   readonly dual_cloud_sync: boolean | null;
   readonly include_audit_logs: boolean | null;
   readonly reason: string | null;
+  readonly snapshot_number: string | null;
+  readonly verification_status: string | null;
+  readonly size_bytes: string | number | null;
+  readonly sha256_checksum: string | null;
+  readonly storage_location: string | null;
+  readonly total_records: number | null;
+  readonly duration_seconds: number | null;
+  readonly encryption_mode: string | null;
+  readonly database_version: string | null;
   readonly last_run_timestamp: string | null;
   readonly last_run_status: string | null;
   readonly next_run_timestamp: string | null;
@@ -88,6 +106,28 @@ export function getPgErrorCode(error: unknown): string | undefined {
   return typeof driver === 'string' ? driver : undefined;
 }
 
+/** Unwraps TypeORM/pg RETURNING results whether returned as `rows[]` or `[rows[], rowCount]`. */
+export function unwrapReturningRows<T>(result: unknown): T[] {
+  if (!Array.isArray(result)) return [];
+  if (result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
+    return result[0] as T[];
+  }
+  return result as T[];
+}
+
+const KNOWN_BACKUP_EXEC_CODES = new Set([
+  'BACKUP.OPERATIONS.PG_DUMP_MISSING',
+  'BACKUP.OPERATIONS.PG_RESTORE_MISSING',
+  'BACKUP.OPERATIONS.DB_CONFIG_MISSING',
+  'BACKUP.OPERATIONS.BACKUP_PATH_INVALID',
+]);
+
+/** Prevents leaking pg_dump paths, hostnames, ports, or CLI args to audit logs or HTTP 500 responses. */
+export function sanitizeBackupExecutionError(error: unknown): string {
+  const msg = error instanceof Error ? error.message.trim() : '';
+  return KNOWN_BACKUP_EXEC_CODES.has(msg) ? msg : 'Local pg_dump execution failed';
+}
+
 export function mapBackupOpRow(row: BackupOperationRow): BackupOperationRecord {
   return {
     id: row.id,
@@ -106,6 +146,15 @@ export function mapBackupOpRow(row: BackupOperationRow): BackupOperationRecord {
     ...(row.dual_cloud_sync != null ? { dualCloudSync: Boolean(row.dual_cloud_sync) } : {}),
     ...(row.include_audit_logs != null ? { includeAuditLogs: Boolean(row.include_audit_logs) } : {}),
     ...(row.reason != null ? { reason: row.reason } : {}),
+    ...(row.snapshot_number != null ? { snapshotNumber: row.snapshot_number } : {}),
+    ...(row.verification_status != null ? { verificationStatus: row.verification_status } : {}),
+    ...(row.size_bytes != null ? { sizeBytes: Number(row.size_bytes) } : {}),
+    ...(row.sha256_checksum != null ? { sha256Checksum: row.sha256_checksum } : {}),
+    ...(row.storage_location != null ? { storageLocation: row.storage_location } : {}),
+    ...(row.total_records != null ? { totalRecords: Number(row.total_records) } : {}),
+    ...(row.duration_seconds != null ? { durationSeconds: Number(row.duration_seconds) } : {}),
+    ...(row.encryption_mode != null ? { encryptionMode: row.encryption_mode } : {}),
+    ...(row.database_version != null ? { databaseVersion: row.database_version } : {}),
     ...(row.last_run_timestamp != null ? { lastRunTimestamp: row.last_run_timestamp } : {}),
     ...(row.last_run_status != null ? { lastRunStatus: row.last_run_status } : {}),
     ...(row.next_run_timestamp != null ? { nextRunTimestamp: row.next_run_timestamp } : {}),

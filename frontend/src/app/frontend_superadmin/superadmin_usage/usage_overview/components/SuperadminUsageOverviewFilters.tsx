@@ -8,11 +8,13 @@ import type { QuotaSeverity } from '@/app/frontend_superadmin/superadmin_usage/u
 interface SuperadminUsageOverviewFiltersProps {
   onRefresh?: () => void;
   isRefreshing?: boolean;
+  availablePlans?: string[];
 }
 
 export function SuperadminUsageOverviewFilters({
   onRefresh,
   isRefreshing,
+  availablePlans = [],
 }: SuperadminUsageOverviewFiltersProps = {}) {
   const {
     search,
@@ -27,7 +29,7 @@ export function SuperadminUsageOverviewFilters({
   } = useSuperadminUsageOverviewStore();
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-3.5">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3.5">
       {/* ── Category Segmented Control ── */}
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3">
         {USAGE_CATEGORY_TABS.map((tab) => {
@@ -70,9 +72,11 @@ export function SuperadminUsageOverviewFilters({
             className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <option value="ALL">All Plan Tiers</option>
-            <option value="Basic">Basic Plan</option>
-            <option value="Pro">Pro Plan</option>
-            <option value="Enterprise">Enterprise Plan</option>
+            {availablePlans.map((planName) => (
+              <option key={planName} value={planName}>
+                {planName}
+              </option>
+            ))}
           </select>
 
           <select

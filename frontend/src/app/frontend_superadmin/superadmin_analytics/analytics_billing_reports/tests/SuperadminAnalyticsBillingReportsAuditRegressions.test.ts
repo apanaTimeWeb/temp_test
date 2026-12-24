@@ -74,7 +74,9 @@ describe('superadmin_analytics/analytics_billing_reports audit regressions', () 
       expect(src, `${rel} z-50`).not.toContain('z-50');
       expect(src, `${rel} z-30`).toContain('z-30');
       expect(src, `${rel} bg-overlay`).toContain('bg-overlay ');
-      expect(src, `${rel} Escape`).toContain('Escape');
+      expect(src, `${rel} focus trap`).toContain('attachModalFocusTrap');
     }
+    expect(read('utils/SuperadminAnalyticsBillingReportsFocus.ts')).toContain('Escape');
+    expect(read('utils/SuperadminAnalyticsBillingReportsFocus.ts')).toContain('Tab');
   });
 });

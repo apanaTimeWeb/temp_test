@@ -73,9 +73,13 @@ test('communication-notices publishes, updates, broadcasts, soft-deletes, emits 
     title: 'Scheduled Maintenance Window',
     message: 'Platform maintenance will occur Sunday 2 AM IST.',
     validTill: '2026-12-31',
+    priority: 'URGENT',
+    category: 'Maintenance',
     targetLibrariesCount: 42,
   });
   assert.equal(published.status, 'ACTIVE');
+  assert.equal(published.priority, 'URGENT');
+  assert.equal(published.category, 'Maintenance');
   assert.equal(published.postedBy, 'superadmin-1');
 
   await assert.rejects(
@@ -101,6 +105,18 @@ test('communication-notices publishes, updates, broadcasts, soft-deletes, emits 
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /Updated Maintenance Window/);
 
+  const emailNotice = await service.publish(actor, {
+    title: 'RAG Email Redaction Test',
+    message: 'Ensures email fallback author never leaks in RAG output.',
+    validTill: '2026-12-31',
+    targetLibrariesCount: 1,
+  });
+  await service.update(actor, emailNotice.id, { postedByName: 'secret-owner@example.com' } as never).catch(() => {});
+  const redactedRag = await new SuperadminCommunicationNoticesService({
+    findAllAsync: async () => [{ ...emailNotice, postedByName: 'secret-owner@example.com' }],
+  } as unknown as SuperadminCommunicationNoticesOverviewRepository).list(actor, 'rag');
+  assert.ok('format' in redactedRag && !redactedRag.document.includes('secret-owner@example.com'));
+
   const removed = await service.remove(actor, published.id);
   assert.equal(removed.deleted, true);
 });
@@ -121,7 +137,10 @@ test('communication-notices repository blocks soft-delete resurrection, bounds l
         query: async (sql: string, params?: unknown[]) => {
           captured.push({ sql, params });
           if (sql.includes('INSERT INTO public.superadmin_communication_notices_records') && sql.includes('RETURNING ')) {
-            return [{ id: params?.[0], title: params?.[1], message: params?.[2], valid_till: params?.[3], target_libraries_count: params?.[4], status: params?.[5], posted_by: params?.[6], created_at: params?.[7], last_broadcast_at: params?.[8] }];
+            return [{ id: params?.[0], title: params?.[1], message: params?.[2], valid_till: params?.[3], priority: params?.[4], category: params?.[5], target_libraries_count: params?.[6], audience_scope: params?.[7], target_library_ids: params?.[8], target_roles: params?.[9], delivery_channels: params?.[10], status: params?.[11], posted_by: params?.[12], created_at: params?.[13], last_broadcast_at: params?.[14] }];
+          }
+          if (sql.includes('FROM public.users WHERE id = $1::uuid')) {
+            return [{ id: params?.[0], author_name: 'E2E Super Admin' }];
           }
           if (sql.includes('RETURNING id')) return [{ id: params?.[0] }];
           return [];
@@ -131,16 +150,19 @@ test('communication-notices repository blocks soft-delete resurrection, bounds l
 
   const repo = new SuperadminCommunicationNoticesOverviewRepository(fakeDataSource);
   assert.deepEqual(await repo.findAllAsync(), []);
-  assert.match(captured[0].sql, /deleted_at IS NULL ORDER BY updated_at DESC, id DESC LIMIT 200/);
+  assert.match(captured[0].sql, /n\.deleted_at IS NULL ORDER BY n\.updated_at DESC, n\.id DESC LIMIT 200/);
+  assert.match(captured[0].sql, /LEFT JOIN public\.users u/);
   assert.doesNotMatch(captured[0].sql, /CREATE TABLE|ALTER TABLE/i);
 
   captured.length = 0;
   const noticeId = '11111111-1111-4111-8111-111111111111';
   const actorUuid = '22222222-2222-4222-8222-222222222222';
-  await repo.saveAsync(
-    { id: noticeId, title: 'Audit Notice', message: 'Testing transactional audit and outbox persistence.', validTill: '2026-12-31', targetLibrariesCount: 3, status: 'ACTIVE', postedBy: actorUuid, createdAt: '2026-01-01T00:00:00.000Z' },
+  const savedWithAuthor = await repo.saveAsync(
+    { id: noticeId, title: 'Audit Notice', message: 'Testing transactional audit and outbox persistence.', validTill: '2026-12-31', priority: 'EMERGENCY', category: 'Security Alert', targetLibrariesCount: 3, audienceScope: 'ALL_LIBRARIES', targetLibraryIds: [], targetRoles: ['ADMIN'], deliveryChannels: ['IN_APP'], status: 'ACTIVE', postedBy: actorUuid, createdAt: '2026-01-01T00:00:00.000Z' },
     { actorId: actorUuid, actorRole: 'SUPERADMIN', operation: 'COMMUNICATION.NOTICE.CREATED', oldValue: null, newValue: { id: noticeId } },
   );
+  assert.equal(savedWithAuthor.priority, 'EMERGENCY');
+  assert.equal(savedWithAuthor.postedByName, 'E2E Super Admin');
   const saveQ = captured.find((q) => q.sql.includes('INSERT INTO public.superadmin_communication_notices_records'));
   assert.ok(saveQ);
   assert.doesNotMatch(saveQ.sql, /deleted_at\s*=\s*NULL/);
@@ -161,7 +183,7 @@ test('communication-notices repository blocks soft-delete resurrection, bounds l
   await assert.rejects(
     () =>
       zeroRepo.saveAsync(
-        { id: noticeId, title: 'Deleted Notice', message: 'Should never resurrect.', validTill: '2026-12-31', targetLibrariesCount: 1, status: 'ACTIVE', createdAt: '2026-01-01T00:00:00.000Z' },
+        { id: noticeId, title: 'Deleted Notice', message: 'Should never resurrect.', validTill: '2026-12-31', priority: 'STANDARD', category: 'Operational Bulletin', targetLibrariesCount: 1, audienceScope: 'ALL_LIBRARIES', targetLibraryIds: [], targetRoles: ['ADMIN', 'MANAGER'], deliveryChannels: ['IN_APP'], status: 'ACTIVE', createdAt: '2026-01-01T00:00:00.000Z' },
         { actorId: actorUuid, actorRole: 'SUPERADMIN', operation: 'COMMUNICATION.NOTICE.UPDATED', oldValue: null, newValue: null },
       ),
     SuperadminCommunicationNoticesNotFoundException,

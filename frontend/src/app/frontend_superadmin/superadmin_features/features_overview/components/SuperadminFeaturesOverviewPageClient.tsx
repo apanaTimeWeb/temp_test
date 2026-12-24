@@ -1,9 +1,11 @@
-// RESPONSIBILITY: Thin orchestrator client component for SuperAdmin Feature & Module Governance.
+// RESPONSIBILITY: Thin orchestrator client component for SuperAdmin Feature & Module Governance with honest hierarchy notice & child-override conflict guard.
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { ALL_PORTAL_SUBMODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview_portal_catalog';
+import { countScopedOverrides, findConflictingChildOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overrides_helpers';
 import { useSuperadminFeaturesOverviewState } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewState';
 import { useSuperadminFeaturesOverviewConfirm } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewConfirm';
 import SuperadminFeaturesOverviewHeaderKpis from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewHeaderKpis';
@@ -22,53 +24,49 @@ export default function SuperadminFeaturesOverviewPageClient() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   const {
-    overrides,
-    portalTab,
-    setPortalTab,
-    bundleCount,
-    adminCount,
-    managerCount,
-    selectedTenantId,
-    selectedBranchId,
-    selectedTenant,
-    selectedBranch,
-    categoryFilter,
-    searchQuery,
-    notification,
-    isOverrideModalOpen,
-    targetModule,
-    computedModules,
-    filteredModules,
-    tenantsList,
-    setSelectedTenantId,
-    setSelectedBranchId,
-    setCategoryFilter,
-    setSearchQuery,
-    togglePlatformDefault,
-    togglePlanEntitlement,
-    toggleLibraryModule,
-    resetModuleOverride,
-    enableAllForCurrentScope,
-    disableAllForCurrentScope,
-    resetAllForCurrentScope,
-    saveOverride,
-    removeOverride,
-    openOverrideModalForModule,
-    closeOverrideModal,
-    isRefreshing,
-    loadError,
-    refreshAll,
+    overrides, portalTab, setPortalTab, bundleCount, adminCount, managerCount, totalCatalogCount,
+    selectedTenantId, selectedBranchId, selectedTenant, selectedBranch,
+    categoryFilter, searchQuery, notification, isOverrideModalOpen, targetModule,
+    computedModules, filteredModules, tenantsList,
+    setSelectedTenantId, setSelectedBranchId, setCategoryFilter, setSearchQuery,
+    togglePlatformDefault, togglePlanEntitlement, toggleLibraryModule, resetModuleOverride,
+    clearOverridesByIds, enableAllForCurrentScope, disableAllForCurrentScope, resetAllForCurrentScope,
+    saveOverride, removeOverride, openOverrideModalForModule, closeOverrideModal,
+    isRefreshing, loadError, refreshAll,
   } = useSuperadminFeaturesOverviewState();
 
-  const { dialogState, requestConfirm, closeConfirm, handleConfirmed } =
-    useSuperadminFeaturesOverviewConfirm();
+  const { dialogState, requestConfirm, closeConfirm, handleConfirmed } = useSuperadminFeaturesOverviewConfirm();
+  const isGlobalScope = selectedTenantId === 'global';
 
-  // Direct toggle for platform killswitch with instant UI feedback and toast
-  const handleTogglePlatform = (moduleId: string) => {
-    togglePlatformDefault(moduleId);
+  const scopedOverridesCount = useMemo(
+    () => countScopedOverrides(overrides, portalTab, selectedTenantId, selectedBranchId),
+    [overrides, portalTab, selectedTenantId, selectedBranchId],
+  );
+
+  const handleToggleLibraryModuleGuarded = (moduleId: string) => {
+    if (isGlobalScope || !selectedTenant || portalTab !== 'BOTH') {
+      toggleLibraryModule(moduleId);
+      return;
+    }
+    const branchId = selectedBranchId !== 'all' ? selectedBranch?.id : undefined;
+    const conflicting = findConflictingChildOverrides(overrides, selectedTenant.id, moduleId, ALL_PORTAL_SUBMODULES, branchId);
+    if (conflicting.length === 0) {
+      toggleLibraryModule(moduleId);
+      return;
+    }
+    const bundleName = computedModules.find((m) => m.module.id === moduleId)?.module.name ?? moduleId;
+    requestConfirm({
+      title: t('confirm_child_override_title'),
+      message: t('confirm_child_override_message', { count: conflicting.length, name: bundleName }),
+      confirmLabel: t('confirm_child_override_label'),
+      isDestructive: false,
+      onConfirm: () => {
+        void clearOverridesByIds(conflicting.map((c) => c.id));
+        toggleLibraryModule(moduleId);
+      },
+    });
   };
 
-  // Guarded override deletion
   const handleDeleteOverride = (overrideId: string) => {
     requestConfirm({
       title: t('confirm_remove_title'),
@@ -79,17 +77,10 @@ export default function SuperadminFeaturesOverviewPageClient() {
     });
   };
 
-  const isGlobalScope = selectedTenantId === 'global';
-
   return (
     <div className="space-y-6">
-      {/* Floating Notification Toast */}
       {notification && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-30 p-3.5 rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog flex items-center gap-3 text-xs motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-200"
-        >
+        <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-30 p-3.5 rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog flex items-center gap-3 text-xs motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-200">
           {notification.type === 'success' ? (
             <CheckCircle2 size={18} className="text-success-text shrink-0" aria-hidden="true" />
           ) : (
@@ -99,108 +90,76 @@ export default function SuperadminFeaturesOverviewPageClient() {
         </div>
       )}
 
-      {/* Header and KPIs */}
       <SuperadminFeaturesOverviewSectionBoundary sectionName={t('boundary_kpis')}>
         <SuperadminFeaturesOverviewHeaderKpis
           platformStates={computedModules.map((m) => m.state)}
           overrides={overrides}
+          totalCatalogCount={totalCatalogCount}
+          activeTabCount={computedModules.length}
+          scopedOverridesCount={scopedOverridesCount}
           onRefresh={() => void refreshAll()}
           isRefreshing={isRefreshing}
         />
       </SuperadminFeaturesOverviewSectionBoundary>
 
+      <div className="flex items-start gap-2.5 rounded-xl border border-border bg-info-bg px-4 py-2.5 text-xs text-info-text">
+        <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+        <span>{t('governance_honesty_notice')}</span>
+      </div>
+
       {loadError && (
-        <SuperadminFeaturesOverviewErrorFallback
-          error={loadError}
-          resetErrorBoundary={() => void refreshAll()}
-        />
+        <SuperadminFeaturesOverviewErrorFallback error={loadError} resetErrorBoundary={() => void refreshAll()} />
       )}
 
-      {/* Scope Selector */}
       <SuperadminFeaturesOverviewScopeSelector
-        tenantsList={tenantsList}
-        selectedTenantId={selectedTenantId}
-        selectedBranchId={selectedBranchId}
-        selectedTenant={selectedTenant}
-        selectedBranch={selectedBranch}
-        onSelectTenant={setSelectedTenantId}
-        onSelectBranch={setSelectedBranchId}
-        onEnableAll={enableAllForCurrentScope}
-        onDisableAll={disableAllForCurrentScope}
-        onResetAll={resetAllForCurrentScope}
+        tenantsList={tenantsList} selectedTenantId={selectedTenantId} selectedBranchId={selectedBranchId}
+        selectedTenant={selectedTenant} selectedBranch={selectedBranch}
+        onSelectTenant={setSelectedTenantId} onSelectBranch={setSelectedBranchId}
+        onEnableAll={enableAllForCurrentScope} onDisableAll={disableAllForCurrentScope} onResetAll={resetAllForCurrentScope}
       />
 
-      {/* Portal Scope Tabs: Commercial Bundles (16) | Admin Portal (34) | Manager Portal (36) */}
       <SuperadminFeaturesOverviewPortalTabs
-        activeTab={portalTab}
-        onChangeTab={setPortalTab}
-        bundleCount={bundleCount}
-        adminCount={adminCount}
-        managerCount={managerCount}
+        activeTab={portalTab} onChangeTab={setPortalTab}
+        bundleCount={bundleCount} adminCount={adminCount} managerCount={managerCount}
       />
 
-      {/* Category Tabs & Search Bar */}
       <SuperadminFeaturesOverviewCategoryTabs
-        categoryFilter={categoryFilter}
-        searchQuery={searchQuery}
-        viewMode={viewMode}
-        totalCount={computedModules.length}
-        filteredCount={filteredModules.length}
-        onCategoryChange={setCategoryFilter}
-        onSearchChange={setSearchQuery}
-        onViewModeChange={setViewMode}
+        categoryFilter={categoryFilter} searchQuery={searchQuery} viewMode={viewMode}
+        totalCount={computedModules.length} filteredCount={filteredModules.length}
+        onCategoryChange={setCategoryFilter} onSearchChange={setSearchQuery} onViewModeChange={setViewMode}
       />
 
-      {/* View: Cards Grid or Matrix Table */}
       <SuperadminFeaturesOverviewSectionBoundary sectionName={t('boundary_catalog')}>
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredModules.map(({ module: mod, state, effective }) => (
               <SuperadminFeaturesOverviewModuleCard
-                key={mod.id}
-                module={mod}
-                state={state}
-                effective={effective}
-                isGlobalScope={isGlobalScope}
-                onTogglePlatformDefault={handleTogglePlatform}
-                onToggleLibraryModule={toggleLibraryModule}
-                onResetLibraryModule={resetModuleOverride}
+                key={mod.id} module={mod} state={state} effective={effective} isGlobalScope={isGlobalScope}
+                onTogglePlatformDefault={togglePlatformDefault} onTogglePlanEntitlement={togglePlanEntitlement}
+                onToggleLibraryModule={handleToggleLibraryModuleGuarded} onResetLibraryModule={resetModuleOverride}
                 onOpenOverride={openOverrideModalForModule}
               />
             ))}
           </div>
         ) : (
           <SuperadminFeaturesOverviewMatrixTable
-            items={filteredModules}
-            isGlobalScope={isGlobalScope}
-            onTogglePlatformDefault={handleTogglePlatform}
-            onTogglePlanEntitlement={togglePlanEntitlement}
-            onToggleLibraryModule={toggleLibraryModule}
-            onResetLibraryModule={resetModuleOverride}
+            items={filteredModules} isGlobalScope={isGlobalScope}
+            onTogglePlatformDefault={togglePlatformDefault} onTogglePlanEntitlement={togglePlanEntitlement}
+            onToggleLibraryModule={handleToggleLibraryModuleGuarded} onResetLibraryModule={resetModuleOverride}
             onOpenOverride={openOverrideModalForModule}
           />
         )}
       </SuperadminFeaturesOverviewSectionBoundary>
 
-      {/* Modals */}
       {isOverrideModalOpen && targetModule && (
         <SuperadminFeaturesOverviewOverrideModal
-          module={targetModule}
-          tenants={tenantsList}
-          overrides={overrides}
-          currentTenantId={selectedTenantId}
-          onClose={closeOverrideModal}
-          onSave={saveOverride}
-          onDelete={handleDeleteOverride}
+          module={targetModule} tenants={tenantsList} overrides={overrides}
+          currentTenantId={selectedTenantId} onClose={closeOverrideModal}
+          onSave={saveOverride} onDelete={handleDeleteOverride}
         />
       )}
 
-      {/* Safe Non-Blocking Confirmation Modal */}
-      <SuperadminFeaturesOverviewConfirmModal
-        dialogState={dialogState}
-        onConfirm={handleConfirmed}
-        onCancel={closeConfirm}
-      />
+      <SuperadminFeaturesOverviewConfirmModal dialogState={dialogState} onConfirm={handleConfirmed} onCancel={closeConfirm} />
     </div>
   );
 }

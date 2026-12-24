@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Actor authorization guard helpers for branches-overview (Rule 83).
-// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewBranchDirectoryQueryService | SuperadminBranchesOverviewManagerTransferService -> SuperadminBranchesOverviewAuthorizationService -> domain rules only
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewBranchDirectoryQueryService -> SuperadminBranchesOverviewAuthorizationService -> domain rules only
 
 import { Injectable, HttpStatus } from '@nestjs/common';
 

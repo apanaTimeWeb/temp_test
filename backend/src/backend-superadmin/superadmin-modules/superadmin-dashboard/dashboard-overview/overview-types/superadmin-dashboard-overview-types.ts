@@ -18,6 +18,8 @@ export interface DashboardRecentLibraryRow {
   created_at: string;
   branch_count: number;
   total_seats?: number;
+  student_count?: number;
+  configured_seats?: number;
 }
 
 export interface DashboardRecentBranchRow {
@@ -30,12 +32,15 @@ export interface DashboardRecentBranchRow {
   created_at: string;
   library_name: string | null;
   manager_name?: string | null;
+  manager_scope?: string | null;
+  configured_seats?: number;
 }
 
 export interface DashboardLoginRow {
   id: string;
   email: string | null;
   display_name: string | null;
+  role_name?: string | null;
   library_name?: string | null;
   ip_address?: string | null;
   device?: string | null;
@@ -56,6 +61,26 @@ export interface DashboardTicketRow {
   sla_due_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface DashboardFailedJobRow {
+  id: string;
+  event_type: string;
+  status: string;
+  attempt_count: number;
+  updated_at: string;
+  created_at: string;
+}
+
+export interface DashboardBackupRow {
+  created_at: string;
+  size_bytes: string | number | null;
+  verification_status: string | null;
+}
+
+export interface DashboardPgActivityRow {
+  total: string | number;
+  active: string | number;
 }
 
 export interface DashboardInvoiceAlertRow {
@@ -84,6 +109,23 @@ export interface DashboardAuditRow {
   occurred_at: string;
 }
 
+export interface DashboardFilterCriteria {
+  readonly timeRange: string;
+  readonly sinceDate: Date | null;
+  readonly untilDate: Date | null;
+  readonly libraryId: string | null;
+  readonly branchId: string | null;
+  readonly planId: string | null;
+  readonly status: string | null;
+  readonly loginRole?: 'SUPERADMIN' | 'ADMIN' | 'MANAGER' | null;
+}
+
+export interface DashboardFilterOptionRow {
+  value: string;
+  label: string;
+  library_id?: string | null;
+}
+
 export interface DashboardOverviewSnapshot {
   dbLatencyMs: number;
   libStats?: DashboardCountRow;
@@ -93,12 +135,20 @@ export interface DashboardOverviewSnapshot {
   subStats?: DashboardCountRow;
   ticketStats?: DashboardCountRow;
   sessionStats?: DashboardCountRow;
+  failedJobStats?: DashboardCountRow;
+  pgActivity?: DashboardPgActivityRow;
+  latestBackup?: DashboardBackupRow | null;
   recentLibRows: DashboardRecentLibraryRow[];
   pendingBranchRows: DashboardRecentBranchRow[];
   recentBranchRows: DashboardRecentBranchRow[];
   openTicketRows: DashboardTicketRow[];
   loginRows: DashboardLoginRow[];
   auditRows: DashboardAuditRow[];
+  superadminAuditRows?: DashboardAuditRow[];
   failedInvoiceRows?: DashboardInvoiceAlertRow[];
   expiringSubRows?: DashboardExpiringSubRow[];
+  failedJobRows?: DashboardFailedJobRow[];
+  accountOptionRows?: DashboardFilterOptionRow[];
+  branchOptionRows?: DashboardFilterOptionRow[];
+  planOptionRows?: DashboardFilterOptionRow[];
 }

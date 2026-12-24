@@ -94,13 +94,14 @@ export class SuperadminSecurityIpFirewallReadRepository {
     const ds = this.assertReadableSource();
     try {
       await ds.transaction(async (tx) => {
-        const inserted = (await tx.query(
+        const raw = await tx.query(
           `INSERT INTO public.superadmin_security_ip_firewall_records (id, cidr, action, reason, created_at, updated_at, deleted_at)
            VALUES ($1, $2, $3, $4, $5::timestamptz, NOW(), NULL)
            ON CONFLICT (id) DO NOTHING
            RETURNING id`,
           [record.id, record.cidr, record.action, record.reason, record.createdAt],
-        )) as Array<{ id: string }>;
+        );
+        const inserted = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ id: string }>;
         if (inserted.length === 0) {
           throw new SuperadminSecurityIpFirewallConflictException(
             ERROR_CODES.CONFLICT,
@@ -125,10 +126,11 @@ export class SuperadminSecurityIpFirewallReadRepository {
     const ds = this.assertReadableSource();
     try {
       return await ds.transaction(async (tx) => {
-        const rows = (await tx.query(
+        const raw = await tx.query(
           `UPDATE public.superadmin_security_ip_firewall_records SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id`,
           [cleanId],
-        )) as Array<{ id: string }>;
+        );
+        const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ id: string }>;
         if (rows.length === 0) {
           throw new SuperadminSecurityIpFirewallNotFoundException(
             ERROR_CODES.RULE_NOT_FOUND,

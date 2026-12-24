@@ -44,11 +44,19 @@ function createFakeDispatchDataSource() {
       });
       return [{ id: params[0] }];
     }
-    if (sql.includes('FROM public.libraries l') && sql.includes('INNER JOIN LATERAL')) {
+    if (sql.includes('FROM public.libraries l') && sql.includes('LEFT JOIN public.branches br')) {
       return [
         {
           library_id: '11111111-1111-4111-8111-111111111111',
           branch_id: '22222222-2222-4222-8222-222222222222',
+        },
+        {
+          library_id: '11111111-1111-4111-8111-111111111111',
+          branch_id: '33333333-3333-4333-8333-333333333333',
+        },
+        {
+          library_id: '44444444-4444-4444-8444-444444444444',
+          branch_id: null,
         },
       ];
     }
@@ -88,10 +96,22 @@ test('notifications-overview-dispatch validates channels, dispatches, retries, a
   });
   assert.equal(dispatched.status, 'DISPATCHED');
   assert.equal((await service.list(fullActor)).total, 1);
-  assert.ok(queries.some((q) => q.includes('INSERT INTO public.superadmin_notifications_delivery_logs_records')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.superadmin_notifications_delivery_logs_records') && q.includes("'PENDING'")));
   assert.ok(queries.some((q) => q.includes('INSERT INTO public.audit_logs')));
   assert.ok(queries.some((q) => q.includes('INSERT INTO public.outbox_events')));
-  assert.ok(queries.some((q) => q.includes('INSERT INTO public.admin_notifications')));
+  assert.equal(queries.filter((q) => q.includes('INSERT INTO public.admin_notifications')).length, 3);
+
+  const memberBroadcast = await service.dispatch(fullActor, {
+    category: 'MAINTENANCE_ALERT',
+    title: 'Member Holiday Notice',
+    message: 'Library remains closed on Sunday for maintenance.',
+    targetScope: 'GLOBAL',
+    targetRole: 'MEMBER',
+    channels: ['EMAIL'],
+    priority: 'NORMAL',
+  });
+  assert.equal(memberBroadcast.targetRole, 'MEMBER');
+  assert.equal(queries.filter((q) => q.includes('INSERT INTO public.admin_notifications')).length, 6);
 
   const retried = await service.retry(fullActor, dispatched.id);
   assert.equal(retried.status, 'DISPATCHED');

@@ -42,4 +42,5 @@ export interface ActiveSessionAuditMeta {
   readonly roleId: string;
   readonly requestId: string;
   readonly ipAddress: string;
+  readonly currentSessionId?: string;
 }

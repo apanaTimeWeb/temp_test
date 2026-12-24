@@ -81,6 +81,21 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
 
+      const resolvedRenewalDate =
+        typeof input.renewalDate === 'string' && input.renewalDate.trim().length > 0
+          ? input.renewalDate.trim()
+          : existing.renewalDate;
+      const resolvedExpiresAt =
+        typeof input.renewalDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.renewalDate.trim())
+          ? (() => {
+              const startMs = Date.parse(existing.startsAt);
+              const candidateIso = `${input.renewalDate.trim()}T23:59:59.999Z`;
+              return Number.isNaN(startMs) || Date.parse(candidateIso) > startMs
+                ? candidateIso
+                : existing.expiresAt;
+            })()
+          : existing.expiresAt;
+
       const updated: SuperadminSubscriptionViewRecord = Object.freeze({
         ...existing,
         planName: input.plan,
@@ -91,6 +106,8 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionService {
         currency: existing.currency ?? 'INR',
         status: nextStatus,
         displayStatus: toDisplaySubscriptionStatus(nextStatus),
+        expiresAt: resolvedExpiresAt,
+        renewalDate: resolvedRenewalDate,
         gracePeriodDays: input.gracePeriodDays,
         autoRenewal: input.autoRenewal,
         discountPercent:

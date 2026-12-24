@@ -66,4 +66,19 @@ describe('security_active_sessions audit regressions', () => {
     expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
     expect(notFound).toContain('min-h-11');
   });
+
+  it('enforces search id/name, aria-pressed scope pills, >=44px touch targets, and formatted timestamps', () => {
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminSecurityActiveSessionsPageClient.tsx'), 'utf8');
+    const panels = readFileSync(resolve(ROOT, 'components/SuperadminSecurityActiveSessionsOperationsPanels.tsx'), 'utf8');
+    const fallback = readFileSync(resolve(ROOT, 'components/SuperadminSecurityActiveSessionsErrorFallback.tsx'), 'utf8');
+    const mapper = readFileSync(resolve(ROOT, 'utils/SuperadminSecurityActiveSessionsMapper.ts'), 'utf8');
+
+    expect(pageClient).toContain('id="security-active-sessions-search"');
+    expect(pageClient).toContain('name="search"');
+    expect(pageClient).toContain('aria-pressed={sessionScope === \'all\'}');
+    expect(pageClient).toContain('min-h-11');
+    expect(panels).toContain('min-h-11');
+    expect(fallback).toContain('min-h-11');
+    expect(mapper).toContain('formatSessionTimestamp');
+  });
 });

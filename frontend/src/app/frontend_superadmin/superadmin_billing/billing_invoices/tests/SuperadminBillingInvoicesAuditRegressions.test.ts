@@ -4,6 +4,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  computeInvoiceGstSplit,
   normalizeBillingInvoice,
   toCreateInvoicePayload,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
@@ -129,6 +130,8 @@ describe('billing_invoices audit regressions', () => {
       'components/SuperadminBillingCreditNoteModal.tsx',
       'components/SuperadminBillingInvoiceDetailModal.tsx',
       'components/SuperadminPaymentFailureRulesModal.tsx',
+      'components/SuperadminBillingInvoicesMarkPaidModal.tsx',
+      'components/SuperadminBillingInvoicesAutoGenerateModal.tsx',
     ];
     for (const file of modals) {
       const src = readModule(file);
@@ -148,6 +151,8 @@ describe('billing_invoices audit regressions', () => {
     expect(readModule('hooks/useSuperadminBillingCreateInvoiceForm.ts')).toContain('zodResolver');
     expect(readModule('hooks/useSuperadminBillingCreateInvoiceForm.ts')).toContain('useSuperadminBillingInvoicesConfirm');
     expect(readModule('components/SuperadminBillingCreditNoteModal.tsx')).toContain('zodResolver');
+    expect(readModule('components/SuperadminBillingInvoicesMarkPaidModal.tsx')).toContain('zodResolver');
+    expect(readModule('components/SuperadminBillingInvoicesAutoGenerateModal.tsx')).toContain('SUPERADMIN_AUTO_GENERATE_SCHEMA');
     expect(readModule('components/SuperadminPaymentFailureRulesModal.tsx')).toContain('SUPERADMIN_FAILURE_POLICY_SCHEMA');
   });
 
@@ -162,6 +167,11 @@ describe('billing_invoices audit regressions', () => {
     expect(page).toContain('SuperadminBillingInvoicesPrintUtils');
     expect(page).toContain('resetCreateIntent');
     expect(page).toContain('resetCreditNoteIntent');
+    expect(page).toContain('resetMarkPaidIntent');
+    expect(page).toContain('resetAutoGenerateIntent');
+    expect(page).toContain('hideFilter');
+    expect(page).toContain('SuperadminBillingInvoicesMarkPaidModal');
+    expect(page).toContain('SuperadminBillingInvoicesAutoGenerateModal');
 
     const policyHook = readModule('hooks/useSuperadminPaymentFailurePolicy.ts');
     expect(policyHook).toContain('idempKeyRef.current ?? createIdempotencyKey()');
@@ -189,5 +199,29 @@ describe('billing_invoices audit regressions', () => {
         Object.keys(hiJson.SUPERADMIN_BILLING[ns]).sort(),
       );
     }
+  });
+
+  it('computes exact paise GST split matching backend basis-points rounding', () => {
+    const intra = computeInvoiceGstSplit({ subtotal: 105, discount: 0, taxType: 'intra' });
+    expect(intra.cgst).toBe(9.45);
+    expect(intra.sgst).toBe(9.45);
+    expect(intra.totalAmount).toBe(123.9);
+
+    const inter = computeInvoiceGstSplit({ subtotal: 105, discount: 0, taxType: 'inter' });
+    expect(inter.igst).toBe(18.9);
+    expect(inter.totalAmount).toBe(123.9);
+  });
+
+  it('enforces aria-sort, id/name attrs, localized policy conditions, and status-aware errors', () => {
+    expect(readModule('components/SuperadminBillingInvoicesSemanticTable.tsx')).toContain('aria-sort=');
+    const filter = readModule('components/SuperadminBillingInvoicesFilterBar.tsx');
+    expect(filter).toContain('id="billing-invoices-search"');
+    expect(filter).toContain('id="billing-invoices-status"');
+    expect(filter).toContain('id="billing-invoices-method"');
+    expect(readModule('components/SuperadminBillingInvoicesPageClient.tsx')).toContain('id="billing-invoices-page-size"');
+    expect(readModule('components/SuperadminBillingInvoicesPageClient.tsx')).toContain('LOAD_ERROR_403');
+    expect(readModule('components/SuperadminPaymentFailureRulesModal.tsx')).toContain('POLICY_COND_1_TITLE');
+    expect(readModule('components/SuperadminBillingCreditNoteModal.tsx')).toContain('CREDIT_NOTE_NO_BALANCE');
+    expect(readModule('hooks/useSuperadminPaymentFailurePolicy.ts')).toContain('existing?.retryIntervalHours');
   });
 });

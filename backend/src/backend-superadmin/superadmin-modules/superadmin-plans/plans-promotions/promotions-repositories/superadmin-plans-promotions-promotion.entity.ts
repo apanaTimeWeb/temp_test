@@ -47,6 +47,9 @@ export class SuperadminPlansPromotionsPromotionEntity extends BaseMasterEntity {
   @Column({"name":"max_uses","type":"integer","nullable":true,"comment":"Persisted max uses value for superadmin_saas_promotions records."})
   declare maxUses: number | null;
 
+  @Column({"name":"applicable_plan_ids","type":"uuid","array":true,"nullable":true,"comment":"Optional SaaS plan UUID restriction list; NULL or empty applies to all plans."})
+  declare applicablePlanIds: string[] | null;
+
   @Column({"name":"revision","type":"integer","nullable":false,"comment":"Persisted revision value for superadmin_saas_promotions records."})
   declare revision: number;
 

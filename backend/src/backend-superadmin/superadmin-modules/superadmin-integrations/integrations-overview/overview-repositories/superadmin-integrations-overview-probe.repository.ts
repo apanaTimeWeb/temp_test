@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Read-only PostgreSQL repository evaluating API guard probe scenarios for integrations-overview.
+// RESPONSIBILITY: Read-only PostgreSQL repository fetching tenant, plan API-access, and active API-key facts for API guard probes (no HTTP formatting).
 // FLOW: SuperadminIntegrationsOverviewReadRepository -> SuperadminIntegrationsOverviewProbeRepository -> PostgreSQL
 
 import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
@@ -16,6 +16,13 @@ export interface ApiGuardProbeInput {
   scenario: 'authorized' | 'feature_disabled' | 'rate_limit' | 'unauthorized' | 'ip_restricted';
 }
 
+export interface ApiGuardTenantFacts {
+  readonly library: { readonly id: string; readonly name: string; readonly code: string; readonly status: string } | null;
+  readonly planTier: string;
+  readonly apiAccessEntitled: boolean;
+  readonly activeApiKeysCount: number;
+}
+
 @Injectable()
 export class SuperadminIntegrationsOverviewProbeRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
@@ -30,8 +37,7 @@ export class SuperadminIntegrationsOverviewProbeRepository {
     return this.dataSource;
   }
 
-  async evaluateApiGuardProbeAsync(input: ApiGuardProbeInput) {
-    const startedAt = Date.now();
+  async findTenantGuardFactsAsync(input: Pick<ApiGuardProbeInput, 'libraryId' | 'tenantName'>): Promise<ApiGuardTenantFacts> {
     const ds = this.assertDataSource();
     try {
       let libRow: { id: string; name: string; code: string; status: string } | null = null;
@@ -72,33 +78,7 @@ export class SuperadminIntegrationsOverviewProbeRepository {
       )) as Array<{ active_keys: string | number }>;
       const activeApiKeysCount = Number(keyRows[0]?.active_keys ?? 0);
 
-      const resolvedTenant = libRow ? `${libRow.name} (${libRow.code})` : (input.tenantName?.trim() || 'Unregistered Tenant');
-      const slug = (libRow?.code || input.tenantName?.trim() || 'tenant').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'tenant';
-      const domain = `${slug}.library.internal`;
-      const effectiveScenario = !libRow && (input.libraryId?.trim() || input.tenantName?.trim())
-        ? 'unauthorized'
-        : input.scenario === 'authorized' && !apiAccessEntitled
-          ? 'feature_disabled'
-          : input.scenario;
-
-      const status = effectiveScenario === 'authorized' ? 200 : effectiveScenario === 'rate_limit' ? 429 : effectiveScenario === 'unauthorized' ? 401 : 403;
-      const tokenPlaceholder = effectiveScenario === 'unauthorized' ? '<EXPIRED_OR_UNREGISTERED_KEY>' : '<VALID_API_KEY>';
-      const payloads: Record<typeof effectiveScenario, Record<string, unknown>> = {
-        authorized: { success: true, statusCode: 200, message: `Authorized. Endpoint [${input.endpoint}] verified against PostgreSQL tenant registry.`, tenant: resolvedTenant, planTier, activePlatformApiKeys: activeApiKeysCount, verdict: 'ALLOW' },
-        feature_disabled: { success: false, statusCode: 403, errorCode: 'FEATURE_DISABLED', error: 'Feature Disabled', message: `API access or target capability is disabled for "${resolvedTenant}" (plan: ${planTier}).`, verdict: 'KILLSWITCH' },
-        rate_limit: { success: false, statusCode: 429, errorCode: 'RATE_LIMIT_EXCEEDED', error: 'Too Many Requests', message: `Rate limit quota exceeded for "${resolvedTenant}".`, retryAfter: 42 },
-        ip_restricted: { success: false, statusCode: 403, errorCode: 'IP_FIREWALL_BLOCK', error: 'Forbidden Client IP', message: `Client IP rejected by zero-trust allowlist for "${resolvedTenant}".` },
-        unauthorized: { success: false, statusCode: 401, errorCode: 'INVALID_API_KEY', error: 'Unauthorized Access', message: !libRow ? `Library tenant "${resolvedTenant}" was not found in PostgreSQL.` : 'API key is invalid or expired.' },
-      };
-
-      return {
-        status,
-        allowed: effectiveScenario === 'authorized',
-        latencyMs: Math.max(1, Date.now() - startedAt),
-        curlCommand: `curl -X ${input.method} "https://api.libraryos.app${input.endpoint}" \\\n  -H "Authorization: Bearer ${tokenPlaceholder}" \\\n  -H "X-Tenant-Domain: ${domain}" \\\n  -H "Content-Type: application/json"`,
-        requestHeaders: { Authorization: `Bearer ${tokenPlaceholder}`, 'X-Tenant-Domain': domain, 'X-Enforcement-Layer': 'PlatformZeroTrustGatekeeper' },
-        responsePayload: payloads[effectiveScenario],
-      };
+      return { library: libRow, planTier, apiAccessEntitled, activeApiKeysCount };
     } catch (error) {
       if (error instanceof SuperadminIntegrationsOverviewInternalException) throw error;
       const code = extractPgCode(error);

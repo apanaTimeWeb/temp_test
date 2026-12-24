@@ -11,4 +11,4 @@
 
 ## Leaf boundary
 
-`users_directory`, `users_roles_permissions`
+`users_directory`

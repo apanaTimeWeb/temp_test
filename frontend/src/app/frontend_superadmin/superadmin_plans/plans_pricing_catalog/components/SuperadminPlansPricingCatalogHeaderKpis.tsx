@@ -1,8 +1,9 @@
-// RESPONSIBILITY: Display hero header, live catalog KPIs, refresh/create triggers, and billing cycle switcher.
+// RESPONSIBILITY: Display hero header, catalog-wide live KPIs (filter-independent), refresh/create triggers, and dynamic billing cycle discounts.
 // FLOW: PageClient -> SuperadminPlansPricingCatalogHeaderKpis -> onCycleChange / onOpenAdd / onRefresh.
 'use client';
 
 import { Calendar, CheckCircle2, IndianRupee, Layers, Package, Plus, RefreshCw, Users } from 'lucide-react';
+import type { PricingCatalogSummary } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema';
 import type { SuperadminSubscriptionPlan } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes';
 import { displayValue } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogDisplayValue';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogFormatters';
@@ -12,6 +13,7 @@ type TranslateFn = (key: string, values?: Record<string, string | number>) => st
 interface SuperadminPlansPricingCatalogHeaderKpisProps {
   plans: SuperadminSubscriptionPlan[];
   totalPlans?: number;
+  summary?: PricingCatalogSummary | null;
   selectedCycle: 'monthly' | 'half_yearly' | 'annual';
   onCycleChange: (cycle: 'monthly' | 'half_yearly' | 'annual') => void;
   onOpenAdd: () => void;
@@ -21,9 +23,26 @@ interface SuperadminPlansPricingCatalogHeaderKpisProps {
   t: TranslateFn;
 }
 
+function formatTierLabel(raw: string | null | undefined): string {
+  if (!raw) return '—';
+  const upper = raw.toUpperCase();
+  if (upper === 'STARTER') return 'Starter';
+  if (upper === 'PROFESSIONAL') return 'Professional';
+  if (upper === 'ENTERPRISE') return 'Enterprise';
+  if (upper === 'CUSTOM') return 'Custom';
+  return raw;
+}
+
+function formatDiscountChip(minPct: number | null | undefined, maxPct: number | null | undefined, t: TranslateFn): string | null {
+  if (typeof minPct !== 'number' || typeof maxPct !== 'number' || maxPct <= 0) return null;
+  if (minPct === maxPct) return t('COPY.PLANS_SAVE_EXACT', { pct: maxPct });
+  return t('COPY.PLANS_SAVE_RANGE', { min: minPct, max: maxPct });
+}
+
 export default function SuperadminPlansPricingCatalogHeaderKpis({
   plans,
   totalPlans,
+  summary,
   selectedCycle,
   onCycleChange,
   onOpenAdd,
@@ -32,10 +51,24 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
   locale,
   t,
 }: SuperadminPlansPricingCatalogHeaderKpisProps) {
-  const popularPlan = plans.find((p) => p.isPopular) ?? plans[0] ?? null;
-  const minPrice = plans.length > 0 ? Math.min(...plans.map((p) => p.price)) : null;
-  const maxMembers = plans.length > 0 ? Math.max(...plans.map((p) => p.members)) : null;
-  const displayTotal = totalPlans ?? plans.length;
+  const displayTotal = summary ? summary.totalPlans : (totalPlans ?? plans.length);
+  const activeCount = summary ? summary.activePlans : plans.filter((p) => p.active !== false).length;
+  const popularPlanName = summary ? summary.popularPlanName : (plans.find((p) => p.isPopular && p.active !== false)?.name ?? null);
+  const minPrice = summary
+    ? (summary.minMonthlyMinor !== null ? Math.round(Number(summary.minMonthlyMinor) / 100) : null)
+    : (plans.length > 0 ? Math.min(...plans.map((p) => p.price)) : null);
+  const maxMembers = summary
+    ? summary.maxMemberLimit
+    : (plans.length > 0 ? Math.max(...plans.map((p) => p.members)) : null);
+  const maxMemberTierLabel = summary
+    ? formatTierLabel(summary.maxMemberTierType)
+    : (() => {
+        const best = plans.reduce<SuperadminSubscriptionPlan | null>((acc, cur) => (!acc || cur.members > acc.members ? cur : acc), null);
+        return formatTierLabel(best?.tierType ?? null);
+      })();
+
+  const halfChip = formatDiscountChip(summary?.halfYearlyDiscountMinPct, summary?.halfYearlyDiscountMaxPct, t);
+  const yearChip = formatDiscountChip(summary?.yearlyDiscountMinPct, summary?.yearlyDiscountMaxPct, t);
 
   return (
     <div className="space-y-6">
@@ -51,7 +84,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   {t('COPY.PLANS_CONTROL_ACTIVE')}
                 </span>
@@ -88,7 +121,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
         </div>
       </div>
 
-      {/* 4 KPI Cards */}
+      {/* 4 Catalog-Wide KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
           <div className="flex items-center justify-between gap-2">
@@ -100,7 +133,7 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
           <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{displayTotal}</div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 rounded-md bg-info-bg px-2 py-0.5 text-xs font-medium text-info-text border border-border">
-              {t('COPY.PLANS_KPI_ACTIVE_TIERS')}
+              {t('COPY.PLANS_KPI_ACTIVE_COUNT', { count: activeCount })}
             </span>
             <span className="text-xs text-text-secondary">{t('COPY.PLANS_KPI_CONFIGURED')}</span>
           </div>
@@ -113,12 +146,12 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             </div>
           </div>
-          <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary truncate">
-            {displayValue(popularPlan?.name ?? null)}
+          <div className="mt-3 text-xl sm:text-2xl font-black text-text-primary break-words leading-tight">
+            {displayValue(popularPlanName)}
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-border">
-              {t('COPY.MOST_POPULAR')}
+            <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium border border-border ${popularPlanName ? 'bg-success-bg text-success-text' : 'bg-surface text-text-secondary'}`}>
+              {popularPlanName ? t('COPY.MOST_POPULAR') : t('COPY.PLANS_KPI_NONE_POPULAR')}
             </span>
             <span className="text-xs text-text-secondary">{t('COPY.PLANS_KPI_RECOMMENDED')}</span>
           </div>
@@ -154,14 +187,14 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 rounded-md bg-purple-bg px-2 py-0.5 text-xs font-medium text-purple-text border border-border">
-              {t('COPY.PLANS_KPI_ENTERPRISE_SCALE')}
+              {maxMemberTierLabel}
             </span>
             <span className="text-xs text-text-secondary">{t('COPY.PLANS_KPI_PLATFORM_LIMIT')}</span>
           </div>
         </div>
       </div>
 
-      {/* Billing Frequency Switcher */}
+      {/* Billing Frequency Switcher (Dynamic Discounts Only) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-card">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
@@ -195,9 +228,11 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             data-testid="superadmin-subscriptions-cycle-half-yearly"
           >
             <span>{t('COPY.CYCLE_HALF_YEARLY')}</span>
-            <span className="text-xs font-extrabold px-1.5 py-0.5 rounded-full bg-success-bg text-success-text border border-border">
-              {t('COPY.PLANS_SAVE_10')}
-            </span>
+            {halfChip && (
+              <span className="text-xs font-extrabold px-1.5 py-0.5 rounded-full bg-success-bg text-success-text border border-border">
+                {halfChip}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -209,9 +244,11 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
             data-testid="superadmin-subscriptions-cycle-annual"
           >
             <span>{t('COPY.CYCLE_ANNUALLY')}</span>
-            <span className="text-xs font-extrabold px-1.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-border">
-              {t('COPY.PLANS_SAVE_17')}
-            </span>
+            {yearChip && (
+              <span className="text-xs font-extrabold px-1.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-border">
+                {yearChip}
+              </span>
+            )}
           </button>
         </div>
       </div>

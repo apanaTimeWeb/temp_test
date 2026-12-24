@@ -9,8 +9,8 @@ Base path: `/api/v1/superadmin/analytics/platform-reports` (legacy alias `supera
 - **Request Headers**: `Authorization: Bearer <jwt>` (Required)
 - **Permission**: `superadmin.analytics.view` + role guard
 - **Validated query DTO**: `SuperadminAnalyticsPlatformReportsFilterDto` (`libraryId?`, `branchId?`, `plan?`, `status?`, `adminId?`, `paymentStatus?`, `dateRange?`, `searchQuery?`, `page?`, `limit?`, `sortBy?`, `sortOrder?`, `startDate?`, `endDate?`, `format?`).
-- **Response Body**: `ApiSuccess<SuperadminAnalyticsPlatformReportsPlatformReportOverviewResponseDto>`
-- **RAG Projection**: `?format=rag` bypasses JSON envelope and emits `Content-Type: text/markdown; charset=utf-8` via `SuperadminAnalyticsPlatformReportsRagMapper` (excludes `contact_email` PII).
+- **Response Body**: `ApiSuccess<SuperadminAnalyticsPlatformReportsPlatformReportOverviewResponseDto>` (includes additive `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`)
+- **RAG Projection**: `?format=rag` bypasses JSON envelope and emits `Content-Type: text/markdown; charset=utf-8` via `SuperadminAnalyticsPlatformReportsRagMapper` (excludes `contact_email` PII; includes `page X of Y`).
 - **Status Codes**: `HttpStatus.OK`, `HttpStatus.BAD_REQUEST`, `HttpStatus.UNAUTHORIZED`, `HttpStatus.FORBIDDEN`, `HttpStatus.INTERNAL_SERVER_ERROR`.
 
 ### 2. `POST /api/v1/superadmin/analytics/platform-reports`

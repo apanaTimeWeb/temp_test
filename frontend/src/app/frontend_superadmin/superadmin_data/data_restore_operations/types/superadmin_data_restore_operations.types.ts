@@ -25,7 +25,7 @@ export interface BackupSnapshotRecord {
   createdAt: string;
   sizeBytes: number;
   sha256Checksum: string;
-  encryptionAlgorithm: 'AES-GCM-256' | 'CHACHA20-POLY1305';
+  encryptionAlgorithm: 'NONE' | 'AES-GCM-256' | 'CHACHA20-POLY1305';
   storageLocation: string;
   verificationStatus: BackupVerificationStatus;
   lastDrillAt: string | null;
@@ -44,7 +44,7 @@ export interface RestoreDrillRecord {
   executedAt: string;
   durationSeconds: number;
   status: DrillStatus;
-  simulatedRtoMinutes: number;
+  simulatedRtoMinutes: number | null;
   checksumMatch: boolean;
   tenantIsolationPass: boolean;
   notes: string;
@@ -75,7 +75,7 @@ export interface RestoreOperationsOverview {
   verifiedSnapshots: number;
   lastDrillResult: {
     status: DrillStatus;
-    simulatedRtoMinutes: number;
+    simulatedRtoMinutes: number | null;
     executedAt: string;
   };
   tenantIsolationGuarantee: boolean;

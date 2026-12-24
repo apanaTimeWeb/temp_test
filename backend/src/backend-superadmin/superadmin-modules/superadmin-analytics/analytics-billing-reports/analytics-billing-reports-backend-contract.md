@@ -9,7 +9,7 @@ Base path: `/api/v1/superadmin/analytics/billing-reports` (legacy unversioned al
 - **Request Headers**: `Authorization: Bearer <jwt>` (Required)
 - **Permission**: `superadmin.analytics.view` + role guard (`UserRole.SUPERADMIN`, `UserRole.PLATFORM_ADMIN`)
 - **Validated query DTO**: `SuperadminAnalyticsBillingReportsFilterDto` (`libraryId?`, `branchId?`, `plan?`, `status?`, `adminId?`, `paymentStatus?`, `dateRange?`, `searchQuery?`, `page?`, `limit?`, `sortBy?`, `sortOrder?`, `startDate?`, `endDate?`, `format?`).
-- **Response Body (JSON envelope)**: `ApiSuccess<SuperadminAnalyticsBillingReportsBillingReportOverviewResponseDto>` (`mrrInr`, `arrInr`, `paidMinor`, `totalMinor`, `currency`, `collectionEfficiencyPercent`, `generatedAt`, `kpis`, `revenueTrend`, `items`, `totalCount`, `filterOptions`).
+- **Response Body (JSON envelope)**: `ApiSuccess<SuperadminAnalyticsBillingReportsBillingReportOverviewResponseDto>` (`mrrInr`, `arrInr`, `paidMinor`, `totalMinor`, `currency`, `collectionEfficiencyPercent`, `generatedAt`, `kpis`, `revenueTrend`, `items`, `totalCount`, `page?`, `limit?`, `totalPages?`, `hasNextPage?`, `hasPrevPage?`, `filterOptions`).
 - **RAG Projection**: `?format=rag` bypasses JSON envelope and returns `Content-Type: text/markdown; charset=utf-8` via `SuperadminAnalyticsBillingReportsRagMapper`.
 - **Status Codes**: `HttpStatus.OK`, `HttpStatus.BAD_REQUEST`, `HttpStatus.UNAUTHORIZED`, `HttpStatus.FORBIDDEN`, `HttpStatus.INTERNAL_SERVER_ERROR`.
 

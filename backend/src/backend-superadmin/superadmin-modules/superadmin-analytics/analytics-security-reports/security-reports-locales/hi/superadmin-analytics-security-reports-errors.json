@@ -1,6 +1,0 @@
-{
-  "securityReports.errors.forbidden": "Suraksha vishleshan report dekhne ke liye paryapt anumati nahi hai.",
-  "securityReports.errors.validationFailed": "Suraksha vishleshan report ke filter mapdand amanya hain.",
-  "securityReports.errors.queryFailed": "Is samay suraksha vishleshan report load nahi ho saki.",
-  "securityReports.errors.exportFailed": "Suraksha vishleshan export ka audit record save nahi ho saka."
-}

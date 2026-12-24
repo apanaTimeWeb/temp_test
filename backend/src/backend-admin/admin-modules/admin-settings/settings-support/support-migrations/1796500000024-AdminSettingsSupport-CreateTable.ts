@@ -1,3 +1,6 @@
+// RESPONSIBILITY: Initial MASTER_DB migration creating public.admin_support_tickets table and baseline indexes.
+// FLOW: run-master-migrations -> AdminSettingsSupportCreateTable1796500000024 -> PostgreSQL
+
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AdminSettingsSupportCreateTable1796500000024 implements MigrationInterface {

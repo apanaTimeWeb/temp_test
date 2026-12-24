@@ -5,6 +5,7 @@ import { Module } from '@nestjs/common';
 
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
 
+import { SuperadminLibrariesProfileConfigurationAvatarController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-avatar.controller.js';
 import { SuperadminLibrariesProfileConfigurationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-command.controller.js';
 import { SuperadminLibrariesProfileConfigurationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-query.controller.js';
 import { SuperadminLibrariesProfileConfigurationRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-repositories/superadmin-libraries-profile-configuration.repository.js';
@@ -15,6 +16,7 @@ import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } fr
 @Module({
   imports: [SuperadminCoreModule],
   controllers: [
+    SuperadminLibrariesProfileConfigurationAvatarController,
     SuperadminLibrariesProfileConfigurationCommandController,
     SuperadminLibrariesProfileConfigurationQueryController,
   ],

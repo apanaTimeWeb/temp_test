@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Render localized SaaS pricing tier cards with strict currency formatting and zero fake quota fallbacks.
-// FLOW: PageClient -> SuperadminPlansPricingCatalogTierCards -> onOpenEdit callback.
+// RESPONSIBILITY: Render localized SaaS pricing tier cards with storage, backup policy, active subscriber counts, and safe Archive/Activate controls.
+// FLOW: PageClient -> SuperadminPlansPricingCatalogTierCards -> onOpenEdit / onToggleActive callbacks.
 'use client';
 
-import { Building2, Check, Edit3, MessageSquare, Package, Shield, Users, X } from 'lucide-react';
+import { Archive, Building2, Check, Database, Edit3, HardDrive, MessageSquare, Package, RotateCcw, Shield, Users, X } from 'lucide-react';
 import type { SuperadminSubscriptionPlan } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes';
 import { displayValue } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogDisplayValue';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogFormatters';
@@ -11,16 +11,20 @@ type TranslateFn = (key: string, values?: Record<string, string | number>) => st
 
 interface SuperadminPlansPricingCatalogTierCardsProps {
   plans: SuperadminSubscriptionPlan[];
+  subscriberCounts?: Readonly<Record<string, number>>;
   selectedCycle: 'monthly' | 'half_yearly' | 'annual';
   onOpenEdit: (plan: SuperadminSubscriptionPlan) => void;
+  onToggleActive?: (plan: SuperadminSubscriptionPlan, subscriberCount: number) => void;
   locale: string;
   t: TranslateFn;
 }
 
 export default function SuperadminPlansPricingCatalogTierCards({
   plans,
+  subscriberCounts,
   selectedCycle,
   onOpenEdit,
+  onToggleActive,
   locale,
   t,
 }: SuperadminPlansPricingCatalogTierCardsProps) {
@@ -36,16 +40,14 @@ export default function SuperadminPlansPricingCatalogTierCards({
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {plans.map((p) => {
         const isPop = p.isPopular;
-        const monthlyPrice = p.price;
-        const halfYearlyPrice = p.priceHalfYearly;
-        const annualPrice = p.priceAnnual;
-
+        const isActive = p.active !== false;
+        const subCount = subscriberCounts?.[p.id] ?? 0;
         const displayPrice =
           selectedCycle === 'monthly'
-            ? monthlyPrice
+            ? p.price
             : selectedCycle === 'half_yearly'
-              ? halfYearlyPrice
-              : annualPrice;
+              ? p.priceHalfYearly
+              : p.priceAnnual;
 
         const cycleUnit =
           selectedCycle === 'monthly'
@@ -55,13 +57,13 @@ export default function SuperadminPlansPricingCatalogTierCards({
               : t('COPY.PLANS_UNIT_ANNUAL');
 
         const effectiveMonthly =
-          selectedCycle === 'half_yearly' && typeof halfYearlyPrice === 'number'
+          selectedCycle === 'half_yearly' && typeof p.priceHalfYearly === 'number'
             ? t('COPY.PLANS_EFFECTIVE_MONTHLY', {
-                amount: formatSuperadminSubscriptionsMajorPreviewCurrency(Math.round(halfYearlyPrice / 6), 'INR', locale),
+                amount: formatSuperadminSubscriptionsMajorPreviewCurrency(Math.round(p.priceHalfYearly / 6), 'INR', locale),
               })
-            : selectedCycle === 'annual' && typeof annualPrice === 'number'
+            : selectedCycle === 'annual' && typeof p.priceAnnual === 'number'
               ? t('COPY.PLANS_EFFECTIVE_MONTHLY', {
-                  amount: formatSuperadminSubscriptionsMajorPreviewCurrency(Math.round(annualPrice / 12), 'INR', locale),
+                  amount: formatSuperadminSubscriptionsMajorPreviewCurrency(Math.round(p.priceAnnual / 12), 'INR', locale),
                 })
               : null;
 
@@ -86,7 +88,7 @@ export default function SuperadminPlansPricingCatalogTierCards({
             key={p.id}
             className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:hover:scale-[1.01] ${
               isPop ? 'border-border-focus ring-1 ring-focus-ring' : 'border-border'
-            }`}
+            } ${!isActive ? 'opacity-80' : ''}`}
           >
             {isPop && (
               <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-on-primary shadow-xs">
@@ -102,16 +104,21 @@ export default function SuperadminPlansPricingCatalogTierCards({
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-xl font-bold text-text-primary truncate">{p.name}</h3>
-                    {p.active === false && (
+                    <h3 className="text-lg font-bold text-text-primary break-words">{p.name}</h3>
+                    {!isActive && (
                       <span className="rounded bg-danger-bg px-1.5 py-0.5 text-xs font-semibold text-danger-text border border-border">
                         {t('COPY.PLANS_BADGE_INACTIVE')}
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
-                    {displayValue(p.tierType ?? null)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
+                      {displayValue(p.tierType ?? null)}
+                    </span>
+                    <span className="text-xs text-text-secondary">
+                      · {t('COPY.PLANS_ACTIVE_SUBS_COUNT', { count: subCount })}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -176,6 +183,20 @@ export default function SuperadminPlansPricingCatalogTierCards({
                     {p.lockerLimit !== undefined ? numberFmt.format(p.lockerLimit) : t('COPY.PLANS_UNLIMITED')}
                   </span>
                 </div>
+                <div className="flex items-center justify-between gap-2 text-text-secondary">
+                  <span className="flex items-center gap-1.5 text-text-secondary">
+                    <HardDrive className="h-3.5 w-3.5 text-info-text shrink-0" aria-hidden="true" />
+                    <span>{t('COPY.PLANS_CARD_STORAGE')}</span>
+                  </span>
+                  <span className="font-semibold text-text-primary">{displayValue(p.storage ?? null)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-text-secondary">
+                  <span className="flex items-center gap-1.5 text-text-secondary">
+                    <Database className="h-3.5 w-3.5 text-success-text shrink-0" aria-hidden="true" />
+                    <span>{t('COPY.PLANS_CARD_BACKUP')}</span>
+                  </span>
+                  <span className="font-semibold text-text-primary">{displayValue(p.backupPolicy ?? null)}</span>
+                </div>
               </div>
 
               {/* Entitlement Badges */}
@@ -198,15 +219,33 @@ export default function SuperadminPlansPricingCatalogTierCards({
               </div>
             </div>
 
-            <button
-              type="button"
-              className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-primary-subtle py-2.5 text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-              onClick={() => onOpenEdit(p)}
-              data-testid={`superadmin-subscriptions-subscriptions-overview-edit-limits-pricing-4-${String(p.id)}`}
-            >
-              <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('COPY.EDIT_LIMITS_PRICING')}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="flex-1 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-primary-subtle px-3 py-2.5 text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer whitespace-nowrap"
+                onClick={() => onOpenEdit(p)}
+                data-testid={`superadmin-subscriptions-subscriptions-overview-edit-limits-pricing-4-${String(p.id)}`}
+              >
+                <Edit3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('COPY.EDIT_LIMITS_PRICING')}</span>
+              </button>
+              {onToggleActive && (
+                <button
+                  type="button"
+                  aria-label={isActive ? t('COPY.PLANS_ARCHIVE_ARIA', { name: p.name }) : t('COPY.PLANS_ACTIVATE_ARIA', { name: p.name })}
+                  title={isActive ? t('COPY.PLANS_ARCHIVE_BTN') : t('COPY.PLANS_ACTIVATE_BTN')}
+                  onClick={() => onToggleActive(p, subCount)}
+                  data-testid={`superadmin_plans_pricing_catalog-toggle-active-${String(p.id)}`}
+                  className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border px-3 py-2.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
+                    isActive
+                      ? 'border-danger bg-danger-bg text-danger-text hover:bg-surface-hover'
+                      : 'border-success bg-success-bg text-success-text hover:bg-surface-hover'
+                  }`}
+                >
+                  {isActive ? <Archive className="h-4 w-4" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              )}
+            </div>
           </div>
         );
       })}

@@ -83,7 +83,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-support-ticket-detail-title"
-        className="sa-detail-panel-dvh bg-card border border-border rounded-2xl shadow-card w-full max-w-5xl flex flex-col my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="sa-detail-panel-dvh bg-card border border-border rounded-2xl shadow-sm w-full max-w-5xl flex flex-col my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
         data-testid="superadmin-superadmin-support-tickets-overview-detail-panel-div-line-73"
       >
@@ -165,6 +165,8 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
         accessDuration={actions.accessDuration} setAccessDuration={actions.setAccessDuration}
         accessScope={actions.accessScope} setAccessScope={actions.setAccessScope}
         accessJustification={actions.accessJustification} setAccessJustification={actions.setAccessJustification}
+        granteeUserId={actions.granteeUserId} setGranteeUserId={actions.setGranteeUserId}
+        leaseAgents={actions.leaseAgents} isLeaseSubmitting={actions.isLeaseSubmitting}
         onGrantAccessSubmit={actions.handleGrantAccessSubmit}
         t={t}
       />

@@ -11,9 +11,11 @@ import SuperadminPlansPricingCatalogListSkeleton from '@/app/frontend_superadmin
 import SuperadminPlansPricingCatalogModal from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal';
 import SuperadminPlansPricingCatalogSectionBoundary from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogSectionBoundary';
 import SuperadminPlansPricingCatalogTierCards from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards';
+import { useSuperadminPlansPricingCatalogConfirm } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogConfirm';
 import { useSuperadminPlansPricingCatalog } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalog';
 import type { PlansCatalogTierFilter } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogUrlState';
 import { useSuperadminPlansPricingCatalogValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogValidationMessage';
+import { resolvePlansCatalogError } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogError';
 import type {
   SuperadminSubscriptionPlan,
   SuperadminSubscriptionPlanFormValues,
@@ -25,12 +27,12 @@ export default function SuperadminPlansPricingCatalogPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const translateValidationMessage = useSuperadminPlansPricingCatalogValidationMessage();
-  const activeTab = 'pricing' as const;
-  void activeTab;
+  const confirm = useSuperadminPlansPricingCatalogConfirm();
 
   const {
     plans,
     meta,
+    summary,
     page,
     setPage,
     searchQuery,
@@ -83,17 +85,47 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         setShowModal(false);
         setEditPlan(null);
       } catch (err) {
-        const code = err instanceof Error ? err.message : '';
-        const safeMsg =
-          code === 'PLANS_CATALOG_CREATE_ERROR'
-            ? t('COPY.PLANS_CREATE_ERROR')
-            : code === 'PLANS_CATALOG_UPDATE_ERROR'
-              ? t('COPY.PLANS_UPDATE_ERROR')
-              : t('COPY.PLANS_TOAST_SAVE_ERROR');
-        showToast(safeMsg, true);
+        const resolved = resolvePlansCatalogError(err);
+        const baseMsg = t(resolved.key);
+        showToast(resolved.errorCode ? `${baseMsg} (${resolved.errorCode})` : baseMsg, true);
+        if (resolved.shouldRefetch) {
+          void refetchPlans();
+        }
       }
     },
-    [editPlan, savePlan, showToast, t],
+    [editPlan, refetchPlans, savePlan, showToast, t],
+  );
+
+  const handleToggleActive = useCallback(
+    async (plan: SuperadminSubscriptionPlan & { revision?: number }, subscriberCount: number) => {
+      const nextActive = plan.active === false;
+      const msg = nextActive
+        ? t('COPY.PLANS_ACTIVATE_CONFIRM', { name: plan.name })
+        : subscriberCount > 0
+          ? t('COPY.PLANS_ARCHIVE_CONFIRM_WITH_SUBS', { name: plan.name, count: subscriberCount })
+          : t('COPY.PLANS_ARCHIVE_CONFIRM', { name: plan.name });
+      const ok = await confirm(msg, {
+        title: nextActive ? t('COPY.PLANS_ACTIVATE_TITLE') : t('COPY.PLANS_ARCHIVE_TITLE'),
+        confirmLabel: nextActive ? t('COPY.PLANS_ACTIVATE_BTN') : t('COPY.PLANS_ARCHIVE_BTN'),
+        cancelLabel: t('COPY.CANCEL'),
+        destructive: !nextActive,
+      });
+      if (!ok) return;
+      try {
+        await savePlan({ ...plan, active: nextActive }, plan);
+        showToast(
+          nextActive
+            ? t('COPY.PLANS_TOAST_ACTIVATED', { name: plan.name })
+            : t('COPY.PLANS_TOAST_ARCHIVED', { name: plan.name }),
+        );
+      } catch (err) {
+        const resolved = resolvePlansCatalogError(err);
+        const baseMsg = t(resolved.key);
+        showToast(resolved.errorCode ? `${baseMsg} (${resolved.errorCode})` : baseMsg, true);
+        if (resolved.shouldRefetch) void refetchPlans();
+      }
+    },
+    [confirm, refetchPlans, savePlan, showToast, t],
   );
 
   if (isLoading) {
@@ -103,7 +135,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span className="min-w-0 flex-1">{t('COPY.PLANS_LOAD_ERROR')}</span>
@@ -111,7 +143,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
           <button
             type="button"
             onClick={() => void refetchPlans()}
-            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('COPY.RETRY_MODULE_ROUTE')}
           </button>
@@ -127,6 +159,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         <SuperadminPlansPricingCatalogHeaderKpis
           plans={plans}
           totalPlans={meta.total}
+          summary={summary}
           selectedCycle={selectedCycle}
           onCycleChange={setSelectedCycle}
           onOpenAdd={handleOpenAdd}
@@ -142,6 +175,8 @@ export default function SuperadminPlansPricingCatalogPageClient() {
         <div className="relative flex-1 max-w-sm">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
+            id="plans-catalog-search"
+            name="search"
             type="search"
             maxLength={100}
             value={searchQuery}
@@ -171,7 +206,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('COPY.PLANS_FILTER_RESET')}
             </button>
@@ -187,8 +222,10 @@ export default function SuperadminPlansPricingCatalogPageClient() {
       >
         <SuperadminPlansPricingCatalogTierCards
           plans={plans}
+          subscriberCounts={summary?.activeSubscriberCounts}
           selectedCycle={selectedCycle}
           onOpenEdit={handleOpenEdit}
+          onToggleActive={handleToggleActive}
           locale={locale}
           t={t}
         />

@@ -1,6 +1,6 @@
 'use client';
-// RESPONSIBILITY: Render form fields for branch location, manager, and operational schedule.
-import { MapPin, Armchair } from 'lucide-react';
+// RESPONSIBILITY: Render form fields for branch location, help desk contact, and operational schedule.
+import { MapPin } from 'lucide-react';
 import { SUPERADMIN_BRANCHES_INDIAN_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import SuperadminBranchesOverviewScheduleFields from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewScheduleFields';
@@ -19,14 +19,6 @@ interface SuperadminBranchesOverviewCreateModalFieldsProps {
   setPhone: (val: string) => void;
   email: string;
   setEmail: (val: string) => void;
-  managerName: string;
-  setManagerName: (val: string) => void;
-  managerEmail: string;
-  setManagerEmail: (val: string) => void;
-  managerPhone: string;
-  setManagerPhone: (val: string) => void;
-  capacity: number;
-  setCapacity: (val: number) => void;
   workingHours: string;
   setWorkingHours: (val: string) => void;
   weeklyHolidays: string;
@@ -46,14 +38,6 @@ export default function SuperadminBranchesOverviewCreateModalFields({
   setPhone,
   email,
   setEmail,
-  managerName,
-  setManagerName,
-  managerEmail,
-  setManagerEmail,
-  managerPhone,
-  setManagerPhone,
-  capacity,
-  setCapacity,
   workingHours,
   setWorkingHours,
   weeklyHolidays,
@@ -115,7 +99,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         <div>
           <label className="block text-xs font-semibold text-text-secondary mb-1">Premises / Street Address</label>
           <input
-            maxLength={250}
+            maxLength={300}
             type="text"
             placeholder="Plot/Floor, Road or Landmark..."
             value={address}
@@ -127,10 +111,10 @@ export default function SuperadminBranchesOverviewCreateModalFields({
           <div>
             <label className="block text-xs font-semibold text-text-secondary mb-1">Branch Help Desk Phone</label>
             <input
-              maxLength={15}
+              maxLength={24}
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\s()-]{7,15}$"
+              pattern="^[0-9+\s()-]{7,24}$"
               placeholder="+91 98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
@@ -151,68 +135,11 @@ export default function SuperadminBranchesOverviewCreateModalFields({
         </div>
       </div>
 
-      {/* Branch Manager Assignment */}
-      <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-bold text-info-text">Branch Manager Assignment</p>
-          <span className="text-xs text-text-secondary">Scoped operational access strictly to this branch</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Name *</label>
-            <input
-              maxLength={100}
-              type="text"
-              required
-              placeholder="e.g. Rohan Sharma"
-              value={managerName}
-              onChange={(e) => setManagerName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Email</label>
-            <input
-              maxLength={254}
-              type="email"
-              placeholder="rohan@library.org"
-              value={managerEmail}
-              onChange={(e) => setManagerEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-text-secondary mb-1">Manager Mobile</label>
-            <input
-              maxLength={15}
-              type="tel"
-              inputMode="tel"
-              pattern="^[0-9+\s()-]{7,15}$"
-              placeholder="+91 98765 43210"
-              value={managerPhone}
-              onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Operations & Schedule */}
+      {/* Operational Schedule & Governance Note */}
       <div className="space-y-3">
-        <div className="p-3 rounded-xl border border-border bg-card max-w-xs">
-          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
-            <Armchair size={13} className="text-warning-text" aria-hidden="true" />
-            <span>Seat Capacity</span>
-          </label>
-          <input
-            type="number"
-            min={10}
-            max={5000}
-            value={capacity}
-            onChange={(e) => setCapacity(Number(e.target.value))}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
-          />
-        </div>
+        <p className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs text-text-secondary">
+          Seat &amp; locker limits come automatically from the Parent Library Plan quotas shown above. Branch managers are created and assigned by the Library Admin.
+        </p>
         <SuperadminBranchesOverviewScheduleFields
           idPrefix="create"
           workingHours={workingHours}

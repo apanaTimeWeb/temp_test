@@ -34,7 +34,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
               type="button"
               disabled={sessions.length === 0 || isRevoking}
               onClick={handleRevokeAll}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="superadmin-security-active-sessions-revoke-all-button"
             >
               <Ban size={15} className="text-danger-text" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
                       type="button"
                       disabled={isRowRevoking}
                       onClick={() => handleForceLogout(s.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-3.5 py-1.5 text-xs font-semibold text-danger-text cursor-pointer motion-safe:transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-3.5 py-1.5 text-xs font-semibold text-danger-text cursor-pointer motion-safe:transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       data-testid={`superadmin-security-active-sessions-revoke-${String(s.id)}`}
                     >
                       <ShieldAlert size={13} className="text-danger-text" aria-hidden="true" />

@@ -25,6 +25,6 @@ export const ListActiveSessionsQuerySchema = z.object({
     .max(SUPERADMIN_SECURITY_ACTIVE_SESSIONS_CONSTANTS.MAX_SEARCH_LENGTH)
     .optional(),
   format: z.enum(['json', 'rag']).optional(),
-});
+}).strict();
 
 export type ListActiveSessionsQueryDto = z.infer<typeof ListActiveSessionsQuerySchema>;

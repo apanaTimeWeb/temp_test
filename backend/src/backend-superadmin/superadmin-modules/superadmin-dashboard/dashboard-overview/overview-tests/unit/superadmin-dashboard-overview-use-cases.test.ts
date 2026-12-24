@@ -20,13 +20,15 @@ import {
   toIsoTimestamp,
 } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-mappers/superadmin-dashboard-overview.mapper.js';
 import { SuperadminDashboardOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-read.repository.js';
+import type { DashboardFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-types/superadmin-dashboard-overview-types.js';
+import { resolveDashboardFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-mappers/superadmin-dashboard-overview-filters.helper.js';
 import { SuperadminDashboardOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-services/superadmin-dashboard-overview.service.js';
 
-function createMockReadRepository(capturedSinceDates?: Array<Date | null | undefined>): SuperadminDashboardOverviewReadRepository {
+function createMockReadRepository(captured?: Array<DashboardFilterCriteria | Date | null | undefined>): SuperadminDashboardOverviewReadRepository {
   return {
     isDatabaseReady: () => true,
-    fetchOverviewSnapshot: async (sinceDate?: Date | null) => {
-      capturedSinceDates?.push(sinceDate);
+    fetchOverviewSnapshot: async (input?: DashboardFilterCriteria | Date | null) => {
+      captured?.push(input);
       return {
         dbLatencyMs: 7,
         libStats: { total: 5, active: 4, suspended: 1 },
@@ -36,36 +38,85 @@ function createMockReadRepository(capturedSinceDates?: Array<Date | null | undef
         subStats: { active: 4, mrr_inr: 25000 },
         ticketStats: { active: 2 },
         sessionStats: { active: 9 },
-        recentLibRows: [{ id: 'lib-1', name: 'Apex Library', owner_name: 'Asha Rao', city: 'Pune', status: 'ACTIVE', plan_name: 'Pro', created_at: '2026-12-01T00:00:00.000Z', branch_count: 2, total_seats: 240 }],
+        failedJobStats: { active: 2 },
+        pgActivity: { total: 4, active: 1 },
+        latestBackup: null,
+        recentLibRows: [{ id: 'lib-1', name: 'Apex Library', owner_name: 'Asha Rao', city: 'Pune', status: 'ACTIVE', plan_name: 'Pro', created_at: '2026-12-01T00:00:00.000Z', branch_count: 2, total_seats: 240, student_count: 14, configured_seats: 40 }],
         pendingBranchRows: [{ id: 'br-p1', library_id: 'lib-1', name: 'Pending Annex', city: 'Pune', capacity: 80, status: 'draft', created_at: '2026-12-02T00:00:00.000Z', library_name: 'Apex Library' }],
-        recentBranchRows: [{ id: 'br-1', library_id: 'lib-1', name: 'Main Branch', city: 'Pune', capacity: 120, status: 'ACTIVE', created_at: '2026-12-01T00:00:00.000Z', library_name: 'Apex Library', manager_name: 'Vikram Kulkarni' }],
-        openTicketRows: [],
-        loginRows: [{ id: 'log-1', email: 'admin@apex.in', display_name: 'Asha Rao', library_name: 'Apex Library', ip_address: '198.51.100.2', device: 'Chrome', browser: 'macOS', status: 'FAILED', created_at: '2026-12-10T10:00:00.000Z' }],
-        auditRows: [{ id: 'aud-1', actor_id: 'u1', actor_role: 'SUPERADMIN', operation: 'SYSTEM.CHECK', outcome: 'SUCCESS', ip_address: null, occurred_at: '' }],
+        recentBranchRows: [{ id: 'br-1', library_id: 'lib-1', name: 'Main Branch', city: 'Pune', capacity: 120, configured_seats: 40, status: 'ACTIVE', created_at: '2026-12-01T00:00:00.000Z', library_name: 'Apex Library', manager_name: 'Vikram Kulkarni', manager_scope: 'branch' }],
+        openTicketRows: [{ id: 'tkt-1', library_id: 'lib-1', library_name: 'Apex Library', current_plan: 'Pro', subject: 'Upgrade to Enterprise', priority: 'medium', status: 'open', category: 'Plan Upgrade Request', sla_due_at: null, created_at: '2026-12-09T00:00:00.000Z', updated_at: '2026-12-09T00:00:00.000Z' }],
+        loginRows: [{ id: 'log-1', email: 'admin@apex.in', display_name: 'Asha Rao', role_name: 'admin', library_name: 'Apex Library', ip_address: '198.51.100.2', device: 'Chrome', browser: 'macOS', status: 'FAILED', created_at: '2026-12-10T10:00:00.000Z' }],
+        auditRows: [{ id: 'aud-1', actor_id: 'u1', actor_role: 'ADMIN', operation: 'MEMBER.CREATED', outcome: 'SUCCESS', ip_address: null, occurred_at: '' }],
+        superadminAuditRows: [{ id: 'sa-1', actor_id: 'sa1', actor_role: 'SUPERADMIN', operation: 'FEATURES.TOGGLED', outcome: 'SUCCESS', ip_address: null, occurred_at: '' }],
         failedInvoiceRows: [{ id: 'inv-12345678', library_name: 'Apex Library', amount_minor: 499900, currency: 'INR', payment_status: 'FAILED', updated_at: '2026-12-10T11:00:00.000Z' }],
         expiringSubRows: [],
+        failedJobRows: [{ id: 'job-12345678', event_type: 'SUBSCRIPTIONS.SUBSCRIPTION.CREATED', status: 'DEAD_LETTER', attempt_count: 3, updated_at: '2026-12-10T12:00:00.000Z', created_at: '2026-12-10T11:00:00.000Z' }],
+        accountOptionRows: [{ value: '00000000-0000-4000-8000-000000000001', label: 'Apex Library' }],
+        branchOptionRows: [{ value: '00000000-0000-4000-8000-000000000002', label: 'Main Branch', library_id: '00000000-0000-4000-8000-000000000001' }],
+        planOptionRows: [{ value: '00000000-0000-4000-8000-000000000003', label: 'Pro' }],
       };
     },
   } as unknown as SuperadminDashboardOverviewReadRepository;
 }
 
 test('dashboard-overview returns KPIs, real libraryId, no fake IP/timestamp, ISO dates, RAG summary, and enforces RBAC', async () => {
-  const capturedSinceDates: Array<Date | null | undefined> = [];
-  const service = new SuperadminDashboardOverviewService(createMockReadRepository(capturedSinceDates));
+  const captured: Array<DashboardFilterCriteria | Date | null | undefined> = [];
+  const service = new SuperadminDashboardOverviewService(createMockReadRepository(captured));
   const actor = { actorId: 'superadmin-1', roleId: 'SUPERADMIN', permissions: ['superadmin.dashboard.overview.view'] };
 
-  const json = await service.getOverview(actor, 'json', '7d');
+  const json = await service.getOverview(actor, 'json', {
+    timeRange: '7d',
+    libraryId: '00000000-0000-4000-8000-000000000001',
+    status: 'active',
+  });
   assert.ok('activeLibraries' in json);
   assert.equal(json.activeLibraries, 4);
   assert.equal(json.totalMrrInr, 25000);
-  assert.equal(json.systemHealthScore, 100);
+  // 100 - (2 dead-letter * 5) - (no backup * 10) = 80
+  assert.equal(json.systemHealthScore, 80);
+  assert.equal(json.infraHealth.serverStatus, 'degraded');
+  assert.equal(json.infraHealth.backupStatus, 'none');
+  assert.equal(json.infraHealth.failedJobsCount, 2);
+  assert.equal(json.infraHealth.dbConnections, '1 active / 4 total');
   assert.equal(json.infraHealth.dbReadLatency, '7 ms');
+  assert.equal(json.infraHealth.apiErrorRate, '—');
+  assert.equal(json.recentLibraries[0]?.students, 14);
+  assert.equal(json.recentLibraries[0]?.configuredSeats, 40);
+  assert.equal(json.recentLibraries[0]?.totalCapacity, 240);
   assert.equal(json.recentLibraries[0]?.joinedAt, '2026-12-01');
   assert.equal(json.pendingBranches[0]?.libraryId, 'lib-1');
+  assert.equal(json.pendingUpgrades[0]?.priceDelta, 'Quote pending');
+  assert.equal(json.pendingUpgrades[0]?.href, '/superadmin/superadmin_plans/plans_pricing_catalog');
+  assert.equal(json.adminLogins[0]?.role, 'ADMIN');
+  assert.equal(json.superadminActivities[0]?.action, 'FEATURES.TOGGLED');
+  assert.equal(json.recentActivities[0]?.title, 'MEMBER.CREATED');
   assert.equal(json.superadminActivities[0]?.ipAddress, '');
   assert.equal(json.superadminActivities[0]?.timestamp, '');
   assert.equal(json.alerts.find((a) => a.type === 'payment_failure')?.amount, '₹4,999');
-  assert.ok(capturedSinceDates[0] instanceof Date);
+  assert.equal(json.alerts.find((a) => a.type === 'job_failure')?.severity, 'high');
+  assert.equal(json.filterOptions.accounts[0]?.label, 'Apex Library');
+  assert.equal(json.filterOptions.branches[0]?.libraryId, '00000000-0000-4000-8000-000000000001');
+  assert.equal(json.filterOptions.plans[0]?.label, 'Pro');
+  const firstCriteria = captured[0] as DashboardFilterCriteria;
+  assert.ok(firstCriteria.sinceDate instanceof Date);
+  assert.equal(firstCriteria.libraryId, '00000000-0000-4000-8000-000000000001');
+  assert.equal(firstCriteria.status, 'active');
+
+  // Filter validation checks: all-time, custom inclusive endDate, inverted range, invalid UUID
+  const allTime = resolveDashboardFilterCriteria({ timeRange: 'all' });
+  assert.equal(allTime.sinceDate, null);
+  assert.equal(allTime.untilDate, null);
+  const customOk = resolveDashboardFilterCriteria({ timeRange: 'custom', startDate: '2026-12-01', endDate: '2026-12-05' });
+  assert.equal(customOk.sinceDate?.toISOString(), '2026-12-01T00:00:00.000Z');
+  assert.equal(customOk.untilDate?.toISOString(), '2026-12-06T00:00:00.000Z');
+  assert.throws(
+    () => resolveDashboardFilterCriteria({ timeRange: 'custom', startDate: '2026-12-10', endDate: '2026-12-05' }),
+    SuperadminDashboardOverviewValidationException,
+  );
+  assert.throws(
+    () => resolveDashboardFilterCriteria({ libraryId: 'not-a-uuid' }),
+    SuperadminDashboardOverviewValidationException,
+  );
 
   const rag = await service.getOverview(actor, 'rag');
   assert.ok('format' in rag && rag.format === 'rag');
@@ -98,7 +149,10 @@ test('dashboard-overview repository uses LATERAL deduplication, fails closed, an
     query: async (sql: string) => { queries.push(sql); return []; },
   } as unknown as DataSource);
   await okRepo.fetchOverviewSnapshot(new Date('2026-12-01T00:00:00.000Z'));
-  const libQuery = queries.find((q) => q.includes('FROM public.libraries l'));
+  const libStatsQuery = queries.find((q) => q.includes('AS suspended FROM public.libraries l'));
+  assert.ok(libStatsQuery);
+  assert.match(libStatsQuery, /l\.created_at >= \$1::timestamptz/);
+  const libQuery = queries.find((q) => q.includes('AS plan_name') && q.includes('FROM public.libraries l'));
   assert.ok(libQuery);
   assert.match(libQuery, /LEFT JOIN LATERAL/);
   assert.match(libQuery, /ORDER BY l\.created_at DESC, l\.id DESC/);

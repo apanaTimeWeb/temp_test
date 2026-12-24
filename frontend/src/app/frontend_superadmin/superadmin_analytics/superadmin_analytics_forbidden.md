@@ -11,4 +11,4 @@
 
 ## Leaf boundary
 
-`analytics_billing_reports`, `analytics_platform_reports`, `analytics_security_reports`, `analytics_usage_reports`
+`analytics_billing_reports`, `analytics_platform_reports`

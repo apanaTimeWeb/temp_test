@@ -64,7 +64,7 @@
       "UPDATE_PREVIEW": "Update Library",
       "SAVE_PREVIEW": "Save Changes",
       "TABLE_COLUMN_CAPACITY_BRANCHES_USERS": "Capacity (Branches & Users)",
-      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "LTV Revenue",
+      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "Monthly MRR",
       "TABLE_COLUMN_STATUS": "Status",
       "TABLE_COLUMN_ACTIONS": "Actions",
       "TABLE_ARIA_LABEL": "Data table",

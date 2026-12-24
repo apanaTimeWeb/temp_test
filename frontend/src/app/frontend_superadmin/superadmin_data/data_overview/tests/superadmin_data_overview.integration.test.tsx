@@ -106,7 +106,7 @@ describe('SuperadminDataOverviewMain Integration Tests', () => {
     await waitFor(() => {
       expect(screen.getByText(/DR Readiness Score/i)).toBeDefined();
       expect(screen.getByText(/Recovery Point Objective/i)).toBeDefined();
-      expect(screen.getByText(/Recovery Time Objective/i)).toBeDefined();
+      expect(screen.getByText(/Archive Verification Drill/i)).toBeDefined();
       expect(screen.getByText('Automated Snapshot')).toBeDefined();
       expect(screen.getByText('Sandbox Verification Drill')).toBeDefined();
     });
@@ -142,7 +142,7 @@ describe('SuperadminDataOverviewMain Integration Tests', () => {
     fireEvent.change(screen.getByPlaceholderText(/audit justification/i), {
       target: { value: 'Scheduled safety baseline before upgrade' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Execute Snapshot/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Run Local Backup/i }));
 
     await waitFor(() => {
       expect(mockApiCalls).toHaveBeenCalledWith(expect.stringContaining('quick-backup'), 'POST');

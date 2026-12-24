@@ -99,7 +99,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
               type="button"
               onClick={() => handleTabChange(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer ${
+              className={`inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer ${
                 isActive
                   ? 'bg-primary text-on-primary shadow-sm'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'

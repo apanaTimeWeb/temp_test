@@ -13,8 +13,9 @@ interface SuperadminBillingCreateInvoiceTaxSectionProps {
   totalAmount: number;
 }
 
-const parseOptionalNonNeg = (raw: string): number => {
-  if (raw.trim() === '') return 0;
+const parseOptionalNonNeg = (raw: unknown): number => {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+  if (typeof raw !== 'string' || raw.trim() === '') return 0;
   const n = Number(raw);
   return Number.isFinite(n) ? n : 0;
 };
@@ -55,7 +56,11 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
             type="number"
             min={1}
             aria-invalid={Boolean(errors.subtotal)}
-            {...register('subtotal', { setValueAs: (v: string) => (v.trim() === '' ? undefined : Number(v)) })}
+            {...register('subtotal', { setValueAs: (v: unknown) => {
+              if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+              if (typeof v !== 'string' || v.trim() === '') return undefined;
+              return Number(v);
+            } })}
             className={`w-full rounded-xl border bg-card px-3 py-1.5 text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-focus-ring ${errors.subtotal ? 'border-danger-border' : 'border-border'}`}
           />
           {errors.subtotal && <p className="mt-1 text-xs text-danger-text" role="alert">{errors.subtotal.message}</p>}
@@ -80,6 +85,23 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
             {FormatCurrency(Math.round(totalAmount * 100), 'INR', locale)}
           </span>
         </div>
+      </div>
+
+      <div className="pt-2 border-t border-border flex flex-col sm:flex-row sm:items-end gap-2">
+        <div className="flex-1">
+          <label htmlFor="create-invoice-promo-code" className="block font-semibold text-text-secondary mb-1">
+            Promo / Coupon Code (Optional)
+          </label>
+          <input
+            id="create-invoice-promo-code"
+            type="text"
+            maxLength={40}
+            placeholder="e.g. WELCOME20"
+            {...register('promoCode')}
+            className="w-full rounded-xl border border-border bg-card px-3 py-1.5 text-text-primary font-mono uppercase focus:outline-none focus:ring-2 focus:ring-focus-ring"
+          />
+        </div>
+        <p className="text-xs text-text-secondary sm:pb-2">Validated &amp; applied atomically on server (BigInt paise).</p>
       </div>
     </div>
   );

@@ -51,9 +51,15 @@ test('data-restore-operations read repository executes cleanly against live Post
 
     const overview = await reader.getOverviewAsync();
     assert.ok(Number.isInteger(overview.totalSnapshots) && overview.totalSnapshots >= 0);
+    assert.ok(['PASSED', 'RUNNING', 'FAILED', 'SCHEDULED', 'NOT_TESTED'].includes(overview.lastDrillResult.status));
+    if (overview.lastDrillResult.status === 'NOT_TESTED') {
+      assert.equal(overview.lastDrillResult.simulatedRtoMinutes, null);
+    }
 
     const snapshots = await reader.listSnapshotsAsync({ scope: 'ALL' });
     assert.ok(Array.isArray(snapshots));
+    const tenantSnapshots = await reader.listSnapshotsAsync({ scope: 'TENANT_ISOLATED' });
+    assert.ok(Array.isArray(tenantSnapshots));
 
     const drills = await reader.listDrillsAsync();
     assert.ok(Array.isArray(drills));

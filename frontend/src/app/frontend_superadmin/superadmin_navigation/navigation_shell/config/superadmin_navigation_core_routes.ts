@@ -17,7 +17,6 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   // 04 Admin & User Management
   superadmin_users: '/superadmin/superadmin_users/users_directory',
   users_directory: '/superadmin/superadmin_users/users_directory',
-  users_roles_permissions: '/superadmin/superadmin_users/users_roles_permissions',
 
   // 05 Plans & Subscription
   superadmin_plans: '/superadmin/superadmin_plans/plans_pricing_catalog',
@@ -25,7 +24,6 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   plans_promotions: '/superadmin/superadmin_plans/plans_promotions',
   superadmin_subscriptions: '/superadmin/superadmin_subscriptions/subscriptions_overview',
   subscriptions_overview: '/superadmin/superadmin_subscriptions/subscriptions_overview',
-  subscriptions_active_subscribers: '/superadmin/superadmin_subscriptions/subscriptions_active_subscribers',
 
   // 06 Billing & Payments
   superadmin_billing: '/superadmin/superadmin_billing/billing_invoices',
@@ -40,5 +38,4 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   // 08 Usage & Limit Monitoring
   superadmin_usage: '/superadmin/superadmin_usage/usage_overview',
   usage_overview: '/superadmin/superadmin_usage/usage_overview',
-  usage_quota_requests: '/superadmin/superadmin_usage/usage_quota_requests',
 } as const;

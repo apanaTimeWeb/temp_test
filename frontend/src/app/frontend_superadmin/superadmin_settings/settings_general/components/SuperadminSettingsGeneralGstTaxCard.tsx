@@ -70,7 +70,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
+    <div className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex items-center gap-3">
@@ -80,7 +80,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-text-primary">GST, Legal Entity & Tax Configuration</h2>
-              <span className="rounded-full bg-success-bg border border-success-border px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
+              <span className="rounded-full bg-success-bg border border-success px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
                 <ShieldCheck size={10} /> Active
               </span>
             </div>
@@ -92,7 +92,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
           type="button"
           onClick={handleSave}
           disabled={isSavingTax}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer disabled:opacity-50"
         >
           {isSavingTax ? <RefreshCw size={13} className="motion-safe:animate-spin" /> : <Save size={13} />}
           <span>{isSavingTax ? 'Saving...' : 'Save Tax Profile'}</span>
@@ -102,10 +102,10 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Legal Name */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-legal-name" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Legal Business Name <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={100}
+          <input id="gst-legal-name" name="legalName" maxLength={100}
             type="text"
             value={config.legalName}
             onChange={(e) => updateField({ legalName: e.target.value })}
@@ -116,10 +116,10 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
 
         {/* Trade Name */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-trade-name" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Trade Brand Name <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={100}
+          <input id="gst-trade-name" name="tradeName" maxLength={100}
             type="text"
             value={config.tradeName}
             onChange={(e) => updateField({ tradeName: e.target.value })}
@@ -130,10 +130,10 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
 
         {/* Office Address */}
         <div className="space-y-1.5 md:col-span-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-billing-address" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Registered Office Address <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={250}
+          <input id="gst-billing-address" name="billingAddress" maxLength={250}
             type="text"
             value={config.billingAddress}
             onChange={(e) => updateField({ billingAddress: e.target.value })}
@@ -145,8 +145,8 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
         {/* State & City & PIN */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-text-primary">City</label>
-            <input maxLength={100}
+            <label htmlFor="gst-city" className="text-xs font-bold uppercase tracking-wider text-text-primary">City</label>
+            <input id="gst-city" name="city" maxLength={100}
               type="text"
               value={config.city}
               onChange={(e) => updateField({ city: e.target.value })}
@@ -154,8 +154,9 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-text-primary">State & Code</label>
+            <label htmlFor="gst-state-select" className="text-xs font-bold uppercase tracking-wider text-text-primary">State & Code</label>
             <SearchableCombobox
+              id="gst-state-select"
               options={INDIAN_GST_STATES_AND_UTS.map((s): ComboboxOption => ({
                 value: s.name,
                 label: `${s.name} (${s.code})`,
@@ -177,8 +178,8 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-text-primary">PIN Code</label>
-            <input maxLength={6}
+            <label htmlFor="gst-pin-code" className="text-xs font-bold uppercase tracking-wider text-text-primary">PIN Code</label>
+            <input id="gst-pin-code" name="pinCode" maxLength={6}
               type="text"
               inputMode="numeric"
               pattern="^[0-9]{6}$"
@@ -191,10 +192,10 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
 
         {/* GSTIN & SAC Code */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-gstin" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             15-Digit GSTIN <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={15}
+          <input id="gst-gstin" name="gstin" maxLength={15}
             type="text"
             value={config.gstin}
             onChange={(e) => updateField({ gstin: e.target.value.toUpperCase() })}
@@ -204,10 +205,10 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-sac-code" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             SAC Code (SaaS Provisioning) <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={30}
+          <input id="gst-sac-code" name="sacCode" maxLength={30}
             type="text"
             value={config.sacCode}
             onChange={(e) => updateField({ sacCode: e.target.value })}
@@ -240,10 +241,10 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
 
         {/* Invoice Numbering Prefix */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-invoice-prefix" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Invoice Numbering Prefix
           </label>
-          <input maxLength={30}
+          <input id="gst-invoice-prefix" name="invoicePrefix" maxLength={30}
             type="text"
             value={config.invoicePrefix}
             onChange={(e) => updateField({ invoicePrefix: e.target.value })}
@@ -253,10 +254,12 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGen
 
         {/* Tax Mode */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
+          <label htmlFor="gst-tax-calc-mode" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Tax Calculation Mode
           </label>
           <select
+            id="gst-tax-calc-mode"
+            name="taxCalculationMode"
             value={config.taxCalculationMode}
             onChange={(e) => updateField({ taxCalculationMode: e.target.value as SuperadminGstTaxSettingsState['taxCalculationMode'] })}
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"

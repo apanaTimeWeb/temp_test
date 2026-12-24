@@ -3,24 +3,28 @@
 import { z } from 'zod';
 
 const SuperadminCommunicationIdentifierSchema = z.union([
-  z.string({ required_error: "SUPERADMIN_COMMUNICATION.VALIDATION.ENTER_A_VALID_TEXT_VALUE" }),
-  z.number({ required_error: "SUPERADMIN_COMMUNICATION.VALIDATION.ENTER_A_VALID_NUMBER" })
+  z.string({ required_error: 'SUPERADMIN_COMMUNICATION.VALIDATION.ENTER_A_VALID_TEXT_VALUE' }),
+  z.number({ required_error: 'SUPERADMIN_COMMUNICATION.VALIDATION.ENTER_A_VALID_NUMBER' }),
 ]).transform(String);
 
 export const SuperadminCommunicationNoticeResponseSchema = z.object({
   id: SuperadminCommunicationIdentifierSchema,
   title: z.string().optional(),
   message: z.string().optional(),
-  postedBy: z.string().optional(),
+  priority: z.enum(['STANDARD', 'URGENT', 'EMERGENCY']).optional(),
+  category: z.string().optional(),
+  postedBy: z.string().nullable().optional(),
+  postedByName: z.string().nullable().optional(),
   status: z.string().optional(),
   createdAt: z.string().optional(),
   validTill: z.string().optional(),
-  lastBroadcastAt: z.string().optional(),
+  lastBroadcastAt: z.string().nullable().optional(),
   targetLibrariesCount: z.number().optional(),
   audienceScope: z.enum(['ALL_LIBRARIES', 'SPECIFIC_LIBRARIES']).optional(),
   targetLibraryIds: z.array(z.string()).optional(),
   targetRoles: z.array(z.enum(['ADMIN', 'MANAGER'])).optional(),
   deliveryChannels: z.array(z.enum(['IN_APP', 'WHATSAPP'])).optional(),
+  inAppBellSynced: z.boolean().optional(),
 }).passthrough();
 
 export const SuperadminCommunicationTargetLibrariesResponseSchema = z.array(

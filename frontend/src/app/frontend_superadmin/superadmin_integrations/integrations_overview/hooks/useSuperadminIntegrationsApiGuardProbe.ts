@@ -6,16 +6,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { createIdempotencyKey } from '@/lib/api';
-import {
-  extractIntegrationsArray,
-  readIntegrationsScope,
-} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
+import { readIntegrationsScope } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
 import {
   fetchIntegrationsLibraries,
   runApiGuardProbe,
   type ApiGuardSimulationResult,
   type IntegrationsLibraryOption,
-} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.api';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_probe.api';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.query_keys';
 
 export type ProbeScenario = 'authorized' | 'feature_disabled' | 'rate_limit' | 'unauthorized' | 'ip_restricted';
@@ -32,23 +29,10 @@ export function useSuperadminIntegrationsApiGuardProbe(enabled: boolean) {
     enabled,
     queryFn: async (): Promise<IntegrationsLibraryOption[]> => {
       const res = await fetchIntegrationsLibraries();
-      if (!res.success) {
+      if (!res.success || !res.data) {
         throw new Error(t('LOAD_LIBRARIES_ERROR'));
       }
-      const rawItems = extractIntegrationsArray(res) ?? [];
-      return rawItems
-        .map((raw) => {
-          const rec = (raw ?? {}) as Record<string, unknown>;
-          const id = String(rec.id ?? '').trim();
-          const name = String(rec.name ?? '').trim();
-          if (!id || !name) return null;
-          return {
-            id,
-            name,
-            code: String(rec.code ?? ''),
-          };
-        })
-        .filter((x): x is IntegrationsLibraryOption => x !== null);
+      return res.data;
     },
     staleTime: 60 * 1000,
   });

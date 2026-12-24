@@ -14,7 +14,6 @@ import {
 import {
   computeWalletStatus,
   writeWalletTopUpAuditAndOutbox,
-  type CreditBalanceRow,
   type QueryExecutorLike,
   type TenantMessagingWalletRecord,
   type TenantWalletAuditContext,
@@ -37,22 +36,23 @@ export class SuperadminMessagingWalletsCreditOverviewRepository {
   }
 
   /**
-   * Queries messaging wallet credit balances from PostgreSQL.
+   * Aggregates live messaging credit balances per channel from public.superadmin_messaging_tenant_wallets.
    */
   async findAllAsync(): Promise<readonly MessagingWalletCreditProjectionItemDto[]> {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT channel, available_credits, reserved_credits, low_balance_threshold
-         FROM public.superadmin_messaging_wallets_credit_balances
-         WHERE deleted_at IS NULL ORDER BY channel ASC`,
-      )) as CreditBalanceRow[];
-      return rows.map((row) => ({
-        channel: row.channel,
-        availableCredits: Number(row.available_credits),
-        reservedCredits: Number(row.reserved_credits),
-        lowBalanceThreshold: Number(row.low_balance_threshold),
-      }));
+        `SELECT
+           COALESCE(SUM(wa_credits), 0)::bigint AS wa_credits,
+           COALESCE(SUM(sms_credits), 0)::bigint AS sms_credits
+         FROM public.superadmin_messaging_tenant_wallets
+         WHERE deleted_at IS NULL`,
+      )) as Array<{ wa_credits?: string | number; sms_credits?: string | number }>;
+      const agg = rows[0] ?? {};
+      return [
+        { channel: 'SMS', availableCredits: Number(agg.sms_credits ?? 0), reservedCredits: 0, lowBalanceThreshold: 500 },
+        { channel: 'WHATSAPP', availableCredits: Number(agg.wa_credits ?? 0), reservedCredits: 0, lowBalanceThreshold: 1000 },
+      ];
     } catch (error) {
       if (error instanceof SuperadminMessagingWalletsInternalException) throw error;
       throw new SuperadminMessagingWalletsInternalException('MESSAGING_WALLETS.QUERY_FAILED', 'Failed to query messaging wallet credit balances from PostgreSQL.');
@@ -133,7 +133,7 @@ export class SuperadminMessagingWalletsCreditOverviewRepository {
         )) as Array<{ balance_inr: number; wa_credits: number; sms_credits: number; monthly_spend_inr: number }>;
         const prev = prevRows[0] ?? { balance_inr: 0, wa_credits: 0, sms_credits: 0, monthly_spend_inr: 0 };
 
-        const savedRows = (await executor.query(
+        const rawSaved = await executor.query(
           `INSERT INTO public.superadmin_messaging_tenant_wallets (library_id, balance_inr, wa_credits, sms_credits, monthly_spend_inr, updated_at)
            VALUES ($1::uuid, $2, $3, 0, 0, NOW())
            ON CONFLICT (library_id) DO UPDATE SET
@@ -143,7 +143,10 @@ export class SuperadminMessagingWalletsCreditOverviewRepository {
            WHERE public.superadmin_messaging_tenant_wallets.deleted_at IS NULL
            RETURNING balance_inr, wa_credits, sms_credits, monthly_spend_inr, updated_at`,
           [libraryId, amountInr, additionalWaCredits],
-        )) as Array<{ balance_inr: number; wa_credits: number; sms_credits: number; monthly_spend_inr: number; updated_at: Date | string }>;
+        );
+        const savedRows = (Array.isArray(rawSaved) && rawSaved.length === 2 && Array.isArray(rawSaved[0]) && typeof rawSaved[1] === 'number'
+          ? rawSaved[0]
+          : (Array.isArray(rawSaved) ? rawSaved : [])) as Array<{ balance_inr: number; wa_credits: number; sms_credits: number; monthly_spend_inr: number; updated_at: Date | string }>;
         const saved = savedRows[0];
         if (!saved) {
           throw new SuperadminMessagingWalletsNotFoundException('MESSAGING_WALLETS.NOT_FOUND', `Active messaging wallet for library ${libraryId} was not found.`);

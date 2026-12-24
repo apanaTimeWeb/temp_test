@@ -31,13 +31,15 @@ export function SuperadminCommunicationNoticesFilters({
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-text-secondary absolute left-3.5 top-3" aria-hidden="true" />
           <input
+            id="communication-notices-search"
+            name="communicationNoticesSearch"
             maxLength={100}
             type="text"
             aria-label={tCopy('COPY.NOTICES_SEARCH_ARIA')}
             placeholder={tCopy('COPY.NOTICES_SEARCH_PLACEHOLDER')}
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-input border border-border text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-border-focus motion-safe:transition-all"
+            className="min-h-11 w-full pl-10 pr-4 py-2 rounded-xl bg-input border border-border text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:border-border-focus motion-safe:transition-all"
           />
         </div>
 
@@ -46,10 +48,12 @@ export function SuperadminCommunicationNoticesFilters({
           <div className="flex items-center gap-2">
             <span className="text-xs text-text-secondary font-medium">{tCopy('COPY.NOTICES_STATUS_LABEL')}</span>
             <select
+              id="communication-notices-status"
+              name="communicationNoticesStatus"
               aria-label={tCopy('COPY.NOTICES_FILTER_STATUS_ARIA')}
               value={statusFilter}
               onChange={(e) => onStatusChange(e.target.value as 'All' | 'Active' | 'Expired')}
-              className="py-2 px-3 rounded-xl bg-input border border-border text-text-primary text-xs focus:ring-2 focus:ring-focus-ring focus:outline-none motion-safe:transition-all cursor-pointer"
+              className="min-h-11 py-2 px-3 rounded-xl bg-input border border-border text-text-primary text-xs focus:ring-2 focus:ring-focus-ring focus:outline-none motion-safe:transition-all cursor-pointer"
             >
               <option value="All">{tCopy('COPY.NOTICES_STATUS_ALL')}</option>
               <option value="Active">{tCopy('COPY.NOTICES_STATUS_ACTIVE_ONLY')}</option>
@@ -61,7 +65,7 @@ export function SuperadminCommunicationNoticesFilters({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-info-text bg-info-bg border border-border hover:opacity-90 motion-safe:transition-all cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-info-text bg-info-bg border border-border hover:opacity-90 motion-safe:transition-all cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{tCopy('COPY.NOTICES_RESET_FILTERS')}</span>

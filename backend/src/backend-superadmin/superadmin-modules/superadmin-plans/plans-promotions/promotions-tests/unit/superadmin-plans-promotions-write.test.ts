@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { apiFailure } from '@/core/http/services/core-api-error.service.js';
+import { SuperadminPlansPromotionsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 import { SuperadminPlansPromotionsWriteService as Service, type RetryTransaction, type CommandAuthority, type CommandPolicy, type CommandEffects } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.js';
 import { validatePromotionDraft } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 
@@ -34,3 +36,16 @@ test('inactive transaction fails before policy or write',async()=>{const f=fixtu
 test('transaction ending during row lock prevents policy and mutation',async()=>{const f=fixture({endAfter:'lock'});await assert.rejects(f.service.replace(id,4,key,draft()),/TRANSACTION_REQUIRED/);assert.deepEqual(f.trace,['authorize','begin','lock','rollback']);});
 test('wrong locked revision fails before policy or mutation',async()=>{const f=fixture({wrongCurrent:true});await assert.rejects(f.service.replace(id,4,key,draft()),/RESULT_INVALID/);assert.deepEqual(f.trace,['authorize','begin','lock','rollback']);});
 test('transaction ending during insert or replace prevents effects',async()=>{const f=fixture({endAfter:'write'});await assert.rejects(f.service.create(key,draft()),/TRANSACTION_REQUIRED/);assert.deepEqual(f.trace,['authorize','begin','policy','insert','rollback']);const g=fixture({endAfter:'write'});await assert.rejects(g.service.replace(id,4,key,draft()),/TRANSACTION_REQUIRED/);assert.deepEqual(g.trace,['authorize','begin','lock','policy','replace','rollback']);});
+test('write repository maps PG 23505 unique violation to PROMOTIONS.CODE.CONFLICT (409)',async()=>{
+ const repo=new SuperadminPlansPromotionsWriteRepository('library_os_master');
+ const tx:WriteTransaction={queryRunner:{isTransactionActive:true},async query(sql){if(sql.startsWith('SELECT current_database()'))return [{database_name:'library_os_master',read_only:'off'}];throw Object.assign(new Error('duplicate key value violates unique constraint'),{driverError:{code:'23505'}});}};
+ const errInsert=await repo.insert(tx,draft()).catch((e:unknown)=>e);
+ assert.ok(errInsert instanceof Error);
+ assert.equal(errInsert.message,'PROMOTIONS.CODE.CONFLICT');
+ assert.equal(apiFailure(errInsert,request).statusCode,409);
+ assert.equal(apiFailure(errInsert,request).errorCode,'PROMOTIONS.CODE.CONFLICT');
+ const errReplace=await repo.replace(tx,id,0,draft()).catch((e:unknown)=>e);
+ assert.ok(errReplace instanceof Error);
+ assert.equal(errReplace.message,'PROMOTIONS.CODE.CONFLICT');
+ assert.equal(apiFailure(errReplace,request).statusCode,409);
+});

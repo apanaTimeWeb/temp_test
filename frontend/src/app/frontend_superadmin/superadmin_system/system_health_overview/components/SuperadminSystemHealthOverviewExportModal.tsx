@@ -57,11 +57,20 @@ export default function SuperadminSystemHealthOverviewExportModal({
 
   const handleCopyJSON = () => {
     const payload = buildSystemHealthSnapshotPayload(telemetryData, services);
-    void navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-    setCopied(true);
-    toast.success('Snapshot JSON copied to clipboard', {
-      id: 'superadmin:system_health:copy-json',
-    });
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(JSON.stringify(payload, null, 2))
+        .then(() => {
+          setCopied(true);
+          toast.success('Snapshot JSON copied to clipboard', {
+            id: 'superadmin:system_health:copy-json',
+          });
+        })
+        .catch(() => {
+          toast.error('Unable to copy JSON to clipboard', {
+            id: 'superadmin:system_health:copy-json-error',
+          });
+        });
+    }
   };
 
   const handlePrint = () => {
@@ -71,11 +80,11 @@ export default function SuperadminSystemHealthOverviewExportModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-card text-text-primary flex flex-col">
+      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-sm text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-success-bg border border-success-border text-success-text">
+            <div className="p-2.5 rounded-xl bg-success-bg border border-success text-success-text">
               <Download size={20} />
             </div>
             <div>
@@ -86,7 +95,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -98,7 +107,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
           <button
             type="button"
             onClick={handleExportJSON}
-            className="flex flex-col items-center justify-center p-4 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover motion-safe:transition-all text-center group cursor-pointer"
+            className="flex flex-col items-center justify-center p-4 rounded-xl border border-success bg-success-bg hover:bg-surface-hover motion-safe:transition-all text-center group cursor-pointer"
           >
             <div className="p-3 rounded-xl bg-card text-success-text mb-2 group-hover:scale-110 motion-safe:transition-transform">
               <FileText size={22} />
@@ -110,7 +119,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
           <button
             type="button"
             onClick={handleExportCSV}
-            className="flex flex-col items-center justify-center p-4 rounded-xl border border-info-border bg-info-bg hover:bg-surface-hover motion-safe:transition-all text-center group cursor-pointer"
+            className="flex flex-col items-center justify-center p-4 rounded-xl border border-info bg-info-bg hover:bg-surface-hover motion-safe:transition-all text-center group cursor-pointer"
           >
             <div className="p-3 rounded-xl bg-card text-info-text mb-2 group-hover:scale-110 motion-safe:transition-transform">
               <FileSpreadsheet size={22} />
@@ -122,7 +131,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
           <button
             type="button"
             onClick={handlePrint}
-            className="flex flex-col items-center justify-center p-4 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover motion-safe:transition-all text-center group cursor-pointer"
+            className="flex flex-col items-center justify-center p-4 rounded-xl border border-primary bg-primary-subtle hover:bg-surface-hover motion-safe:transition-all text-center group cursor-pointer"
           >
             <div className="p-3 rounded-xl bg-card text-primary-text mb-2 group-hover:scale-110 motion-safe:transition-transform">
               <Printer size={22} />

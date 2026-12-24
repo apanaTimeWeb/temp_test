@@ -53,7 +53,7 @@ export default function SuperadminSettingsBrandingPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-8 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <div className="flex items-start gap-3 min-w-0">
@@ -144,9 +144,10 @@ export default function SuperadminSettingsBrandingPageClient() {
                         aria-label={tCopy('COPY.PRIMARY_COLOR_PICKER')}
                         type="color"
                         id="branding-primary-color"
+                        name="primaryColorPicker"
                         value={form.primaryColor}
                         onChange={(e) => setValue('primaryColor', e.target.value, { shouldValidate: true, shouldDirty: true })}
-                        className="h-10 w-12 rounded-xl border border-border bg-input cursor-pointer p-1 shrink-0"
+                        className="h-11 w-12 rounded-xl border border-border bg-input cursor-pointer p-1 shrink-0"
                         data-testid="superadmin-system-system-branding-branding-primary-color-2"
                       />
                     )}
@@ -177,9 +178,10 @@ export default function SuperadminSettingsBrandingPageClient() {
                         aria-label={tCopy('COPY.ACCENT_COLOR_PICKER')}
                         type="color"
                         id="branding-accent-color"
+                        name="accentColorPicker"
                         value={form.accentColor}
                         onChange={(e) => setValue('accentColor', e.target.value, { shouldValidate: true, shouldDirty: true })}
-                        className="h-10 w-12 rounded-xl border border-border bg-input cursor-pointer p-1 shrink-0"
+                        className="h-11 w-12 rounded-xl border border-border bg-input cursor-pointer p-1 shrink-0"
                         data-testid="superadmin-system-system-branding-branding-accent-color-3"
                       />
                     )}
@@ -203,7 +205,7 @@ export default function SuperadminSettingsBrandingPageClient() {
               </form>
 
               {validationMessage && (
-                <div className="rounded-xl border border-warning-border bg-warning-bg p-3.5 text-xs text-warning-text flex items-start gap-2.5 shadow-sm" role="status">
+                <div className="rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-warning-text flex items-start gap-2.5 shadow-sm" role="status">
                   <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
                   <span>{validationMessage}</span>
                 </div>

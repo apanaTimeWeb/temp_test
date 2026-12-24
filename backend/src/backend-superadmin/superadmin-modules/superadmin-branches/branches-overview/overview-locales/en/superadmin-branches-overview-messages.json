@@ -4,7 +4,6 @@
     "branch_updated": "Branch updated successfully.",
     "branch_status_updated": "Branch status updated successfully.",
     "branch_closed": "Branch closed safely.",
-    "manager_transferred": "Branch manager transferred successfully.",
     "directory_fetched": "Branches directory loaded successfully.",
     "libraries_fetched": "Libraries quota lookup loaded successfully.",
     "audit_logs_fetched": "Branch audit logs loaded successfully."

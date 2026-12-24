@@ -44,15 +44,40 @@ describe('usage_overview audit regressions', () => {
 
     expect(api).not.toContain('obj.message');
     expect(errBoundary).toContain('text-danger-text');
-    expect(errBoundary).toContain('border-danger-border');
+    expect(errBoundary).toContain('border-danger');
+    expect(errBoundary).not.toContain('border-danger-border');
     expect(errBoundary).toContain('text-text-primary');
     expect(errBoundary).toContain('text-text-secondary');
     expect(errBoundary).toContain('min-h-11');
-    expect(notFound).toContain('border-primary-border');
+    expect(notFound).toContain('border-primary');
+    expect(notFound).not.toContain('border-primary-border');
     expect(notFound).toContain('min-h-11');
-    expect(secBoundary).toContain('border-danger-border');
+    expect(secBoundary).toContain('border-danger');
+    expect(secBoundary).not.toContain('border-danger-border');
     expect(secBoundary).toContain('min-h-11');
     expect(table).toContain('scope="col"');
     expect(table).toContain('tabIndex={0}');
+  });
+
+  it('uses only defined semantic Tailwind tokens and replaces dynamic sa-w-* progress bars', () => {
+    const files = [
+      'components/SuperadminUsageOverviewDetailDrawer.tsx',
+      'components/SuperadminUsageOverviewFilters.tsx',
+      'components/SuperadminUsageOverviewKpiCards.tsx',
+      'components/SuperadminUsageOverviewMain.tsx',
+      'components/SuperadminUsageOverviewOverageBanner.tsx',
+      'components/SuperadminUsageOverviewSectionBoundary.tsx',
+      'components/SuperadminUsageOverviewTable.tsx',
+      'constants/SuperadminUsageOverviewConstants.ts',
+      'utils/SuperadminUsageOverviewFormatters.ts',
+      'error.tsx',
+      'not-found.tsx',
+    ];
+    for (const rel of files) {
+      const src = readFileSync(resolve(LEAF_DIR, rel), 'utf8');
+      expect(src, rel).not.toMatch(/\bshadow-card\b/);
+      expect(src, rel).not.toMatch(/\bborder-(?:primary|success|warning|danger|info)-border\b/);
+      expect(src, rel).not.toMatch(/sa-w-\$\{/);
+    }
   });
 });

@@ -1,5 +1,5 @@
 'use client';
-/** Responsibility: Superadmin Dashboard Infrastructure Health; monitors servers, database clusters, backup archives, and open SLA support tickets. */
+/** Responsibility: Superadmin Dashboard Infrastructure Health; displays truthful PostgreSQL, backup, dead-letter job, and open SLA support ticket telemetry. */
 import Link from 'next/link';
 import {
   Activity,
@@ -8,10 +8,9 @@ import {
   HardDriveDownload,
   Headphones,
   ArrowUpRight,
-  ShieldCheck,
   CheckCircle2,
+  AlertTriangle,
   Clock,
-  AlertCircle,
 } from 'lucide-react';
 import type {
   SuperadminDashboardInfrastructureHealthExtended,
@@ -28,141 +27,118 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
   health,
   tickets,
 }: SuperadminDashboardOverviewInfrastructureHealthProps) {
+  const isHealthy = health.serverStatus === 'healthy' && health.databaseStatus === 'healthy';
+  const isDown = health.serverStatus === 'down' || health.databaseStatus === 'down';
+  const hasBackup = health.backupStatus === 'success' && Boolean(health.lastBackup && health.lastBackup !== '—');
+  const backupFailed = health.backupStatus === 'failed';
+
   const getTicketPriorityBadge = (priority: SuperadminDashboardSupportTicketItem['priority']) => {
     switch (priority) {
       case 'critical':
-        return (
-          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-border">
-            CRITICAL
-          </span>
-        );
+        return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-border">CRITICAL</span>;
       case 'high':
-        return (
-          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning-text border border-border">
-            HIGH
-          </span>
-        );
+        return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-warning-bg text-warning-text border border-border">HIGH</span>;
       default:
-        return (
-          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border">
-            NORMAL
-          </span>
-        );
+        return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border">NORMAL</span>;
     }
   };
 
   return (
     <section aria-label="System Infrastructure & Support Tickets" className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-      {/* ─── Left: Infrastructure & Backup Health (7 cols) ─── */}
       <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col justify-between">
         <div>
-          {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-success-bg border border-border text-success-text">
-                <Activity size={18} />
+              <div className={`p-2 rounded-xl border border-border ${isHealthy ? 'bg-success-bg text-success-text' : isDown ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`}>
+                <Activity size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
-                  <span>Server & Database Health</span>
+                  <span>Server &amp; Database Health</span>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold border border-border ${
-                      health.serverStatus === 'healthy' && health.databaseStatus === 'healthy'
-                        ? 'bg-success-bg text-success-text'
-                        : health.serverStatus === 'down' || health.databaseStatus === 'down'
-                        ? 'bg-danger-bg text-danger-text'
-                        : 'bg-warning-bg text-warning-text'
+                      isHealthy ? 'bg-success-bg text-success-text' : isDown ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'
                     }`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full motion-safe:animate-pulse ${
-                        health.serverStatus === 'healthy' && health.databaseStatus === 'healthy'
-                          ? 'bg-success'
-                          : health.serverStatus === 'down' || health.databaseStatus === 'down'
-                          ? 'bg-danger'
-                          : 'bg-warning'
+                        isHealthy ? 'bg-success' : isDown ? 'bg-danger' : 'bg-warning'
                       }`}
+                      aria-hidden="true"
                     />
-                    {health.serverStatus === 'healthy' && health.databaseStatus === 'healthy'
-                      ? 'All Systems Operational'
-                      : health.serverStatus === 'down' || health.databaseStatus === 'down'
-                      ? 'Database Offline'
-                      : 'Degraded Health'}
+                    {isHealthy ? 'Healthy' : isDown ? 'Database Offline' : 'Needs Attention'}
                   </span>
                 </h3>
-                <p className="text-xs text-text-secondary">Node runtime cluster, PostgreSQL replication, and cloud backup</p>
+                <p className="text-xs text-text-secondary">Live PostgreSQL ping, active connections, dead-letter jobs, and backup status</p>
               </div>
             </div>
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SYSTEM_HEALTH}
-              className="text-xs font-semibold text-success-text hover:opacity-80 flex items-center gap-1 motion-safe:transition-colors"
+              className="text-xs font-semibold text-primary-text hover:opacity-80 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Telemetry</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={13} aria-hidden="true" />
             </Link>
           </div>
 
-          {/* Grid of 4 Health Dimension Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
-            {/* Server / API Health */}
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1.5 text-text-secondary font-semibold">
-                  <Server size={14} className="text-success-text" />
-                  Server / API Health
+                  <Server size={14} className={isHealthy ? 'text-success-text' : 'text-warning-text'} aria-hidden="true" />
+                  Background Jobs &amp; Runtime
                 </span>
-                <span className="text-xs font-bold text-success-text">{health.uptime}</span>
+                <span className={`text-xs font-bold ${isHealthy ? 'text-success-text' : isDown ? 'text-danger-text' : 'text-warning-text'}`}>
+                  {health.uptime}
+                </span>
               </div>
-              <div className="flex items-baseline justify-between text-xs text-text-secondary">
-                <span>Latency: <strong className="text-text-primary">{health.apiLatency}</strong></span>
-                <span>Err Rate: <strong className="text-success-text">{health.apiErrorRate}</strong></span>
-              </div>
-              <div className="w-full h-1.5 bg-card rounded-full overflow-hidden">
-                <div className="h-full sa-w-99 bg-success rounded-full" />
+              <div className="flex items-baseline justify-between text-xs text-text-secondary gap-2 flex-wrap">
+                <span>Dead-Letter: <strong className={health.failedJobsCount > 0 ? 'text-danger-text' : 'text-success-text'}>{health.failedJobsCount}</strong></span>
+                <span>Pending: <strong className={(health.pendingJobsCount ?? 0) > 0 ? 'text-warning-text' : 'text-text-primary'}>{health.pendingJobsCount ?? 0}</strong></span>
+                <span>Err Rate: <strong className="text-text-primary">{health.apiErrorRate}</strong></span>
               </div>
             </div>
 
-            {/* Database Health */}
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1.5 text-text-secondary font-semibold">
-                  <Database size={14} className="text-info-text" />
+                  <Database size={14} className="text-info-text" aria-hidden="true" />
                   Database Health
                 </span>
-                <span className="text-xs font-bold text-info-text">Primary + Replica</span>
+                <span className={`text-xs font-bold ${health.databaseStatus === 'healthy' ? 'text-success-text' : 'text-danger-text'}`}>
+                  {health.databaseStatus === 'healthy' ? 'PostgreSQL Online' : 'Offline'}
+                </span>
               </div>
-              <div className="flex items-baseline justify-between text-xs text-text-secondary">
+              <div className="flex items-baseline justify-between text-xs text-text-secondary gap-2 flex-wrap">
                 <span>Connections: <strong className="text-text-primary">{health.dbConnections}</strong></span>
-                <span>R: <strong className="text-text-primary">{health.dbReadLatency}</strong> / W: <strong className="text-text-primary">{health.dbWriteLatency}</strong></span>
-              </div>
-              <div className="w-full h-1.5 bg-card rounded-full overflow-hidden">
-                <div className="h-full sa-w-21 bg-info rounded-full" />
+                <span>Ping: <strong className="text-text-primary">{health.dbReadLatency}</strong></span>
               </div>
             </div>
 
-            {/* Data Backup Status */}
             <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2 sm:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="flex items-center gap-1.5 text-text-secondary font-semibold">
-                  <HardDriveDownload size={14} className="text-info-text" />
+                  <HardDriveDownload size={14} className={hasBackup ? 'text-success-text' : backupFailed ? 'text-danger-text' : 'text-warning-text'} aria-hidden="true" />
                   Data Backup Status
                 </span>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-info-text">
-                  <CheckCircle2 size={12} />
-                  {health.lastBackup && health.lastBackup !== '—'
-                    ? `Snapshot Completed (${health.lastBackup})`
-                    : 'Scheduled Backup Policy'}
+                <span className={`inline-flex items-center gap-1 text-xs font-bold ${hasBackup ? 'text-success-text' : backupFailed ? 'text-danger-text' : 'text-warning-text'}`}>
+                  {hasBackup ? <CheckCircle2 size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
+                  {hasBackup
+                    ? `Snapshot Recorded (${health.lastBackup})`
+                    : backupFailed
+                      ? 'Latest Backup Failed'
+                      : 'No Backup Recorded'}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary flex-wrap gap-2">
-                <span>Archive: <strong className="text-text-primary">{health.backupSize}</strong></span>
-                <span>Target: <strong className="text-text-primary">Managed PostgreSQL Storage</strong></span>
+                <span>Archive Size: <strong className="text-text-primary">{health.backupSize}</strong></span>
+                <span>Sessions Active: <strong className="text-text-primary">{health.activeUsers}</strong></span>
                 <Link
                   href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.DATA}
                   className="text-info-text hover:underline font-semibold"
                 >
-                  Manage Backups ➔
+                  Manage Backups →
                 </Link>
               </div>
             </div>
@@ -170,19 +146,25 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-          <span>Continuous automated failover active</span>
-          <span className="text-success-text font-medium">SSL / TLS 1.3 Strict</span>
+          <span>Telemetry sampled directly from PostgreSQL</span>
+          <span className={health.failedJobsCount > 0 ? 'text-danger-text font-semibold' : (health.pendingJobsCount ?? 0) >= 50 ? 'text-warning-text font-semibold' : 'text-success-text font-medium'}>
+            {health.failedJobsCount > 0
+              ? `${health.failedJobsCount} dead-letter outbox event(s)${(health.pendingJobsCount ?? 0) > 0 ? ` • ${health.pendingJobsCount} pending` : ''}`
+              : (health.pendingJobsCount ?? 0) >= 50
+                ? `${health.pendingJobsCount} stuck pending outbox event(s)`
+                : (health.pendingJobsCount ?? 0) > 0
+                  ? `${health.pendingJobsCount} pending outbox event(s)`
+                  : 'No dead-letter background events'}
+          </span>
         </div>
       </div>
 
-      {/* ─── Right: Open Support Tickets (5 cols) ─── */}
       <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col justify-between">
         <div>
-          {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-primary-subtle border border-border text-primary-text">
-                <Headphones size={18} />
+                <Headphones size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
@@ -191,7 +173,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                     {tickets.length} Active
                   </span>
                 </h3>
-                <p className="text-xs text-text-secondary">Library owner escalations with SLA timers</p>
+                <p className="text-xs text-text-secondary">Library owner escalations synced from all portals</p>
               </div>
             </div>
 
@@ -200,11 +182,10 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
               className="text-xs font-semibold text-primary-text hover:opacity-80 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Tickets</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={13} aria-hidden="true" />
             </Link>
           </div>
 
-          {/* Ticket list */}
           <div className="mt-4 space-y-3">
             {tickets.length === 0 ? (
               <div className="p-4 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
@@ -219,12 +200,8 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-primary-text">
-                        {ticket.ticketNumber}
-                      </span>
-                      <span className="text-xs text-text-secondary font-medium truncate">
-                        {ticket.libraryName}
-                      </span>
+                      <span className="text-xs font-mono font-bold text-primary-text">{ticket.ticketNumber}</span>
+                      <span className="text-xs text-text-secondary font-medium truncate">{ticket.libraryName}</span>
                     </div>
                     <p className="text-xs font-semibold text-text-primary group-hover:text-primary-text motion-safe:transition-colors line-clamp-1">
                       {ticket.subject}
@@ -235,12 +212,10 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
 
                 <div className="mt-2 flex items-center justify-between text-xs text-text-secondary">
                   <span className="flex items-center gap-1 text-warning-text font-semibold">
-                    <Clock size={11} />
-                    SLA: {ticket.slaMinutesRemaining}m remaining
+                    <Clock size={11} aria-hidden="true" />
+                    {ticket.slaMinutesRemaining > 0 ? `SLA: ${ticket.slaMinutesRemaining}m left` : 'Status: ' + ticket.status}
                   </span>
-                  <span className="text-text-secondary group-hover:text-text-primary motion-safe:transition-colors">
-                    {ticket.createdAt}
-                  </span>
+                  <span className="text-text-secondary group-hover:text-text-primary motion-safe:transition-colors">{ticket.createdAt}</span>
                 </div>
               </Link>
             ))}

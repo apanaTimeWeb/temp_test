@@ -25,6 +25,6 @@ export const SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_CONSTANTS = {
   },
   ALLOWED_FORMATS: ['json', 'rag'] as const,
   ALLOWED_CHANNELS: ['EMAIL', 'SMS', 'WHATSAPP'] as const,
-  DATA_IMAGE_REGEX: /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i,
+  DATA_IMAGE_REGEX: /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i,
   UUID_REGEX: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
 } as const;

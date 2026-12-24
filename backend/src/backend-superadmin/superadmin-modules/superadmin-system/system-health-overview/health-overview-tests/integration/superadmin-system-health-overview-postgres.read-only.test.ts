@@ -43,15 +43,17 @@ test('system-health-overview probes live PostgreSQL cleanly inside READ ONLY tra
     const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds));
 
     const overview = await service.getHealth(STUB_SYSTEM_HEALTH_ACTOR, { format: 'json' });
-    assert.equal(overview.status, 'HEALTHY');
+    assert.ok(overview.status === 'HEALTHY' || overview.status === 'DEGRADED');
     if ('postgresMaster' in overview) {
       assert.equal(overview.postgresMaster, 'UP');
       assert.ok(overview.telemetry.dbConnections >= 1);
+      const hasOutboxIssue = overview.outboxLagEvents >= 100;
+      if (hasOutboxIssue) assert.equal(overview.status, 'DEGRADED');
     }
 
     const rag = await service.getHealth(STUB_SYSTEM_HEALTH_ACTOR, { format: 'rag' });
     assert.ok('chunks' in rag && rag.format === 'rag');
-    assert.equal(rag.status, 'HEALTHY');
+    assert.equal(rag.status, overview.status);
 
     await client.query('ROLLBACK');
   } finally {

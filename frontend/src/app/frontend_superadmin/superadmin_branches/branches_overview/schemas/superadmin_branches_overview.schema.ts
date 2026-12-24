@@ -11,11 +11,10 @@ export const SuperadminBranchCreateSchema = z.object({
   libraryId: z.string().min(1, 'Please select a parent library account'),
   city: z.string().min(2, 'City is required'),
   address: z.string().min(5, 'Valid street address is required'),
-  capacity: z.number().int().min(10, 'Minimum capacity is 10 seats').max(5000, 'Maximum capacity is 5000 seats'),
-  shifts: z.number().int().min(1, 'At least 1 daily shift is required').max(6, 'Maximum 6 daily shifts allowed'),
-  managerName: z.string().min(2, 'Branch manager name is required'),
-  managerPhone: z.string().min(10, 'Valid 10-digit mobile number is required'),
-  managerEmail: z.string().email('Valid email address is required'),
+  phone: z.string().min(7, 'Valid contact phone is required').max(24).optional(),
+  email: z.string().email('Valid email address is required').max(254).optional(),
+  capacity: z.number().int().min(1).max(5000).nullable().optional(),
+  shifts: z.number().int().min(1, 'At least 1 daily shift is required').max(6, 'Maximum 6 daily shifts allowed').default(2),
   openingDate: z.string().min(1, 'Opening date is required'),
   workingHours: z
     .string()
@@ -40,16 +39,6 @@ export const SuperadminBranchCreateSchema = z.object({
 });
 
 export type SuperadminBranchCreateFormValues = z.infer<typeof SuperadminBranchCreateSchema>;
-
-export const SuperadminBranchTransferManagerSchema = z.object({
-  branchId: z.string().min(1, 'Branch ID is required'),
-  newManagerName: z.string().min(2, 'New manager name is required'),
-  newManagerEmail: z.string().email('Valid email is required'),
-  newManagerPhone: z.string().min(10, 'Valid phone number is required'),
-  reason: z.string().min(5, 'Mandatory audit justification is required (min 5 characters)'),
-});
-
-export type SuperadminBranchTransferManagerFormValues = z.infer<typeof SuperadminBranchTransferManagerSchema>;
 
 export const SuperadminBranchCloseSafetySchema = z.object({
   branchId: z.string().min(1, 'Branch ID is required'),

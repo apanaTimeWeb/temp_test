@@ -31,7 +31,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
     AVAILABLE_CURRENCIES.map((curr) => ({ value: curr.code, label: `${curr.code} — ${curr.name}` })), []);
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
+    <div className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle border border-border text-primary-text">
@@ -94,7 +94,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             Platform Support Hotline
           </label>
           <input
-            id="settings-support-phone" type="tel" maxLength={15} inputMode="tel"
+            id="settings-support-phone" type="tel" maxLength={24} inputMode="tel"
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="+91 98765 43210"
             {...register('generalConfig.supportPhone')}
@@ -172,7 +172,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
               <label htmlFor="settings-platform-logo-url" className="text-xs font-medium text-text-secondary">
                 Logo Asset URL / SVG Path
               </label>
-              <input maxLength={30}
+              <input maxLength={2048}
                 id="settings-platform-logo-url"
                 type="text"
                 className="mt-1 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
@@ -185,7 +185,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
               <label htmlFor="settings-favicon-url" className="text-xs font-medium text-text-secondary">
                 Favicon Asset URL
               </label>
-              <input maxLength={30}
+              <input maxLength={2048}
                 id="settings-favicon-url"
                 type="text"
                 className="mt-1 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"

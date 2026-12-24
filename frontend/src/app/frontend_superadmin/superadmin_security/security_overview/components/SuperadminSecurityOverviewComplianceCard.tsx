@@ -12,47 +12,47 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
       status: 'Active & Enforcing',
       detail: 'HSTS max-age=31536000 with includeSubDomains and preload enabled',
       icon: Lock,
-      badgeColor: 'bg-success-bg text-success-text border-success-border',
+      badgeColor: 'bg-success-bg text-success-text border-success',
     },
     {
       title: 'Database Encryption at Rest',
       status: 'AES-256 GCM Active',
       detail: 'AWS KMS customer-managed key with automated 90-day key rotation',
       icon: Database,
-      badgeColor: 'bg-success-bg text-success-text border-success-border',
+      badgeColor: 'bg-success-bg text-success-text border-success',
     },
     {
       title: 'Encrypted Backup Snapshots',
       status: 'GPG & AES-256 Verified',
       detail: 'Hourly immutable snapshots stored in air-gapped cold storage bucket',
       icon: ShieldCheck,
-      badgeColor: 'bg-success-bg text-success-text border-success-border',
+      badgeColor: 'bg-success-bg text-success-text border-success',
     },
     {
       title: 'Secrets & Key Management',
       status: 'KMS & Vault Integrated',
       detail: 'Zero secrets in client code; dynamic credentials with 12h TTL',
       icon: Key,
-      badgeColor: 'bg-success-bg text-success-text border-success-border',
+      badgeColor: 'bg-success-bg text-success-text border-success',
     },
     {
       title: 'Expiring Signed S3 Media Links',
       status: '15-Min TTL Enforced',
       detail: 'Presigned S3 URLs expire after 900s; direct bucket reads blocked',
       icon: FileCheck,
-      badgeColor: 'bg-success-bg text-success-text border-success-border',
+      badgeColor: 'bg-success-bg text-success-text border-success',
     },
     {
       title: 'Data Retention & Cryptographic Shred',
       status: 'ISO 27001 Compliant',
       detail: 'Automated 7-year audit retention with crypto-shredding on tenant exit',
       icon: CheckCircle2,
-      badgeColor: 'bg-success-bg text-success-text border-success-border',
+      badgeColor: 'bg-success-bg text-success-text border-success',
     },
   ];
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-border">
@@ -61,7 +61,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
               <span>ISO 27001 Compliance &amp; Data Security Controls</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success-border font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success font-semibold">
                 Score: 96 / 100
               </span>
             </h2>

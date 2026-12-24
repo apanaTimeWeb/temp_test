@@ -1,37 +1,39 @@
 ---
 feature: "superadmin-users"
 owner_role: "superadmin"
-module_version: "1.0.0"
-last_verified_date: "2026-12-10"
+module_version: "1.1.0"
+last_verified_date: "2026-12-23"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "RECONCILED_WITH_SOURCE"
 ---
 
 # Superadmin superadmin-users Domain Backend Feature Map
 
 ## Domain Purpose
-superadmin-users is a Tier-3 aggregator (`superadmin-users.module.ts`) that imports 3 autonomous sub-modules and contains no business code of its own (Domain Quarantine, Rule 0A.2).
+`superadmin-users` is a Tier-3 aggregator (`superadmin-users.module.ts`) that imports the autonomous `users-directory` sub-module and contains no business code of its own (Domain Quarantine, Rule 0A.2). Legacy `users-roles-permissions` and `users-security-accounts` were removed after consolidating account security actions directly into `users-directory`.
 
 ## Sub-Module Inventory
-| Sub-module | Routes | Tables | Events | Real tests / scaffold tests |
-|---|---|---|---|---|
-| `users-directory` | 3 | `superadmin_users_directory_records` | `USERS.DIRECTORY.USER_CREATED`, `USERS.DIRECTORY.USER_UPDATED`, `USERS.DIRECTORY.WHATSAPP_DISPATCHED` | 1 / 8 |
-| `users-roles-permissions` | 3 | `superadmin_users_roles_records` | none | 1 / 8 |
-| `users-security-accounts` | 2 | `superadmin_security_account_locks`, `superadmin_security_account_elevations` | none | 2 / 2 |
+| Sub-module | Routes | Primary Tables | Events |
+|---|---|---|---|
+| `users-directory` | 13 | `public.users` (unified read source), `superadmin_users_directory_records`, `superadmin_security_account_locks`, `user_sessions`, `user_mfa_enrollments`, `user_login_attempts`, `role_user_assignments`, `admin_staff` | `USERS.DIRECTORY.USER_CREATED`, `USERS.DIRECTORY.USER_UPDATED`, `IDENTITY.USER.DELETED`, `USERS.DIRECTORY.WHATSAPP_DISPATCHED`, `USERS.SECURITY_ACCOUNT.LOCKED`, `USERS.SECURITY_ACCOUNT.UNLOCKED`, `USERS.SECURITY_ACCOUNT.PASSWORD_RESET`, `USERS.SECURITY_ACCOUNT.MFA_RESET`, `USERS.SECURITY_ACCOUNT.SESSION_REVOKED`, `USERS.SECURITY_ACCOUNT.ALL_SESSIONS_REVOKED` |
 
-## Endpoint Inventory
+## Endpoint Inventory (13 Routes — 1:1 FE Parity)
 | Sub-module | Method | Path |
 |---|---|---|
+| users-directory | GET | `/api/v1/superadmin/users/directory` |
+| users-directory | GET | `/api/v1/superadmin/users/directory/libraries` |
 | users-directory | POST | `/api/v1/superadmin/users/directory` |
 | users-directory | POST | `/api/v1/superadmin/users/directory/whatsapp-dispatch` |
-| users-directory | GET | `/api/v1/superadmin/users/directory` |
-| users-roles-permissions | POST | `/api/v1/superadmin/users/roles-permissions` |
-| users-roles-permissions | PUT | `/api/v1/superadmin/users/roles-permissions/matrix` |
-| users-roles-permissions | GET | `/api/v1/superadmin/users/roles-permissions` |
-| users-security-accounts | POST | `/api/v1/superadmin/users/security-accounts/lock` |
-| users-security-accounts | POST | `/api/v1/superadmin/users/security-accounts/temp-elevation` |
+| users-directory | PATCH | `/api/v1/superadmin/users/directory/:id` |
+| users-directory | PATCH | `/api/v1/superadmin/users/directory/:id/status` |
+| users-directory | DELETE | `/api/v1/superadmin/users/directory/:id` |
+| users-directory | GET | `/api/v1/superadmin/users/directory/:id/security` |
+| users-directory | POST | `/api/v1/superadmin/users/directory/:id/lock` |
+| users-directory | POST | `/api/v1/superadmin/users/directory/:id/reset-password` |
+| users-directory | POST | `/api/v1/superadmin/users/directory/:id/reset-mfa` |
+| users-directory | POST | `/api/v1/superadmin/users/directory/:id/sessions/revoke` |
+| users-directory | POST | `/api/v1/superadmin/users/directory/:id/sessions/revoke-all` |
 
 ## Edge Cases / AI Warnings
-- Sub-modules `users-directory`, `users-roles-permissions`, `users-security-accounts` are siblings: they MUST NOT import each other; use domain events (Rule 0A.2 item 4, Gate 3).
-- Do not add business files to `superadmin-users/` root; only the aggregator module, these master documents and the collection/dependencies files may live there (Rule 0G-D, Critical Structure Gate).
-- Per-sub-module detail (22 sections) lives in each `{sub-module}-backend-feature.md`; update it in the same change as code (Documentation Freshness Rule).
+- Do not add business files to `superadmin-users/` root; only the aggregator module, master documents, and collection/dependencies files may live there (Rule 0G-D, Critical Structure Gate).
+- Per-sub-module detail (22 sections) lives in `users-directory/users-directory-backend-feature.md`; update it in the same change as code.

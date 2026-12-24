@@ -27,12 +27,12 @@ export default function SuperadminSystemHealthOverviewMain() {
   return (
     <div className="sa-page-animate pb-16 min-w-0 max-w-full">
       {error && (
-        <div role="alert" className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+        <div role="alert" className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <span>{t('COPY.HEALTH_LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={handleRefresh}
-            className="min-h-11 shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 shrink-0 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             {t('COPY.RETRY_MODULE_ROUTE')}
           </button>

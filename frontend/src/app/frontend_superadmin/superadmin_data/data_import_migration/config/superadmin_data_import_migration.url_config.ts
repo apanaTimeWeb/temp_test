@@ -17,4 +17,5 @@ export const IMPORT_MIGRATION_URLS = {
   ALL_ERRORS_CSV: '/api/v1/superadmin/data/imports/batches/errors.csv',
   DOWNLOAD_ERROR_CSV: (batchId: string) => `/api/v1/superadmin/data/imports/batches/${encodeURIComponent(batchId)}/errors.csv`,
   LIBRARIES_LIST: '/api/v1/superadmin/data/imports/libraries',
+  BRANCHES_LIST: '/api/v1/superadmin/data/imports/branches',
 } as const;

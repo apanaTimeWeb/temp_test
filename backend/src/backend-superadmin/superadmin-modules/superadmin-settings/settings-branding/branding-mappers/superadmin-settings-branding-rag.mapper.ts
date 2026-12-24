@@ -32,6 +32,12 @@ export function mapBrandingToRagMarkdown(state: SuperadminSettingsBrandingRecord
   return {
     format: 'rag',
     markdown: lines.join('\n'),
-    data: state,
+    data: {
+      ...state,
+      logoUrl:
+        typeof state.logoUrl === 'string' && state.logoUrl.startsWith('data:')
+          ? '[omitted-data-url]'
+          : (state.logoUrl ?? null),
+    },
   };
 }

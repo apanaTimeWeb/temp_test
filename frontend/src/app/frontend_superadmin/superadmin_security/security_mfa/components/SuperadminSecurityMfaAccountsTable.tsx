@@ -48,22 +48,26 @@ export default function SuperadminSecurityMfaAccountsTable({
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <Search size={14} className="absolute left-3 top-2.5 text-text-secondary" aria-hidden="true" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
+              id="security-mfa-enrollment-search"
+              name="enrollmentSearch"
               maxLength={100}
               type="search"
               aria-label="Search administrator accounts"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search admin name/email..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-input border border-border text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
+              className="w-full min-h-11 pl-9 pr-3 py-2 text-xs rounded-xl bg-input border border-border text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />
           </div>
           <select
+            id="security-mfa-enrollment-role"
+            name="enrollmentRole"
             aria-label="Filter by role scope"
             value={roleFilter}
             onChange={(e) => onRoleChange(e.target.value as 'All' | 'SuperAdmin' | 'Admin')}
-            className="px-2.5 py-1.5 text-xs rounded-xl bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus"
+            className="min-h-11 px-2.5 py-2 text-xs rounded-xl bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus"
           >
             <option value="All">All Roles</option>
             <option value="SuperAdmin">SuperAdmin</option>
@@ -100,7 +104,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
                         isSuper
-                          ? 'bg-danger-bg border border-danger-border text-danger-text'
+                          ? 'bg-danger-bg border border-danger text-danger-text'
                           : 'bg-primary-subtle border border-border text-primary-text'
                       }`}
                     >
@@ -114,10 +118,10 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                         isEnforced
-                          ? 'bg-success-bg text-success-text border border-success-border'
+                          ? 'bg-success-bg text-success-text border border-success'
                           : acc.status === 'Active'
                           ? 'bg-info-bg text-info-text border border-border'
-                          : 'bg-warning-bg text-warning-text border border-warning-border'
+                          : 'bg-warning-bg text-warning-text border border-warning'
                       }`}
                     >
                       {isEnforced ? <CheckCircle2 size={11} aria-hidden="true" /> : <Clock size={11} aria-hidden="true" />}
@@ -129,7 +133,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                       type="button"
                       disabled={isTesting}
                       onClick={() => onTestAuth(acc.id)}
-                      className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                     >
                       {isTesting ? 'Sending...' : 'Test Auth'}
                     </button>

@@ -21,7 +21,8 @@ export async function writeDispatchAuditOutboxAndLogs(
     for (const ch of record.channels) {
       if (ch !== 'EMAIL' && ch !== 'SMS' && ch !== 'WHATSAPP') continue;
       const recipient = audit.recipientOverride || record.targetRecipient?.email || record.targetRecipient?.phone || record.targetAccount?.email || record.targetAccount?.phone || record.targetRecipient?.name || record.targetScope;
-      await executor.query(`INSERT INTO public.superadmin_notifications_delivery_logs_records (id, channel, recipient, status, sent_at) VALUES ($1, $2, $3, 'SENT', NOW())`, [randomUUID(), ch, String(recipient).slice(0, 200)]);
+      // No external SMTP/SMS/WhatsApp transport is wired in this runtime; record honestly as PENDING (never fake 'SENT').
+      await executor.query(`INSERT INTO public.superadmin_notifications_delivery_logs_records (id, channel, recipient, status, sent_at) VALUES ($1, $2, $3, 'PENDING', NOW())`, [randomUUID(), ch, String(recipient).slice(0, 200)]);
     }
   }
 
@@ -57,59 +58,66 @@ function normalizeTenantPriority(priority: string): 'LOW' | 'MEDIUM' | 'HIGH' | 
   return upper === 'LOW' || upper === 'MEDIUM' || upper === 'HIGH' || upper === 'URGENT' ? upper : 'MEDIUM';
 }
 
+function resolveTargetRolesJson(role: NotificationDispatchRecord['targetRole']): string {
+  if (role === 'MEMBER') return JSON.stringify(['MEMBER']);
+  if (role === 'LIBRARY_ADMIN') return JSON.stringify(['ADMIN']);
+  if (role === 'BRANCH_MANAGER' || role === 'STAFF') return JSON.stringify(['MANAGER']);
+  return JSON.stringify(['ADMIN', 'MANAGER', 'MEMBER']);
+}
+
 export async function fanOutToTenantNotifications(
   executor: DispatchQueryExecutorLike,
   record: NotificationDispatchRecord,
 ): Promise<void> {
   const deliversToTenantPortal =
-    record.targetRole === 'ALL_ROLES' ||
-    record.targetRole === 'LIBRARY_ADMIN' ||
-    record.targetRole === 'BRANCH_MANAGER' ||
-    record.targetRole === 'STAFF';
+    record.targetRole === 'ALL_ROLES' || record.targetRole === 'LIBRARY_ADMIN' ||
+    record.targetRole === 'BRANCH_MANAGER' || record.targetRole === 'STAFF' || record.targetRole === 'MEMBER';
   if (!deliversToTenantPortal) return;
 
-  let targets: Array<{ library_id: string; branch_id: string }> = [];
+  let targets: Array<{ library_id: string; branch_id: string | null }> = [];
   if (record.targetScope === 'BRANCH_SPECIFIC' && record.targetAccountId && DISPATCH_UUID_REGEX.test(record.targetAccountId)) {
     targets = (await executor.query(
       `SELECT b.library_id::text AS library_id, b.id::text AS branch_id
        FROM public.branches b INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
        WHERE b.id = $1::uuid AND b.deleted_at IS NULL LIMIT 1`,
       [record.targetAccountId],
-    )) as Array<{ library_id: string; branch_id: string }>;
+    )) as Array<{ library_id: string; branch_id: string | null }>;
   } else if (record.targetScope === 'ACCOUNT_SPECIFIC' && record.targetAccountId && DISPATCH_UUID_REGEX.test(record.targetAccountId)) {
     targets = (await executor.query(
-      `SELECT l.id::text AS library_id, b.id::text AS branch_id
-       FROM public.libraries l INNER JOIN LATERAL (
-         SELECT br.id FROM public.branches br WHERE br.library_id = l.id AND br.deleted_at IS NULL ORDER BY br.created_at ASC LIMIT 1
-       ) b ON true WHERE l.id = $1::uuid AND l.deleted_at IS NULL
-       UNION ALL
+      `SELECT l.id::text AS library_id, br.id::text AS branch_id
+       FROM public.libraries l LEFT JOIN public.branches br ON br.library_id = l.id AND br.deleted_at IS NULL
+       WHERE l.id = $1::uuid AND l.deleted_at IS NULL
+       UNION
        SELECT br.library_id::text AS library_id, br.id::text AS branch_id
        FROM public.branches br INNER JOIN public.libraries l ON l.id = br.library_id AND l.deleted_at IS NULL
-       WHERE br.id = $1::uuid AND br.deleted_at IS NULL LIMIT 1`,
+       WHERE br.id = $1::uuid AND br.deleted_at IS NULL`,
       [record.targetAccountId],
-    )) as Array<{ library_id: string; branch_id: string }>;
+    )) as Array<{ library_id: string; branch_id: string | null }>;
   } else if (record.targetScope === 'GLOBAL' || record.targetScope === 'ROLE_SPECIFIC') {
     targets = (await executor.query(
-      `SELECT l.id::text AS library_id, b.id::text AS branch_id
-       FROM public.libraries l INNER JOIN LATERAL (
-         SELECT br.id FROM public.branches br WHERE br.library_id = l.id AND br.deleted_at IS NULL ORDER BY br.created_at ASC LIMIT 1
-       ) b ON true WHERE l.deleted_at IS NULL`,
+      `SELECT l.id::text AS library_id, br.id::text AS branch_id
+       FROM public.libraries l LEFT JOIN public.branches br ON br.library_id = l.id AND br.deleted_at IS NULL
+       WHERE l.deleted_at IS NULL`,
       [],
-    )) as Array<{ library_id: string; branch_id: string }>;
+    )) as Array<{ library_id: string; branch_id: string | null }>;
   }
-
   if (!Array.isArray(targets) || targets.length === 0) return;
+
   const category = mapTenantCategory(record.category);
   const priority = normalizeTenantPriority(record.priority);
   const title = (record.title ?? 'Notification').trim().slice(0, 160);
   const message = (record.message ?? record.title ?? '').trim();
-
+  const targetRolesJson = resolveTargetRolesJson(record.targetRole);
+  const seen = new Set<string>();
   for (const target of targets) {
-    if (!target.library_id || !target.branch_id) continue;
+    if (!target.library_id) continue;
+    const dedupeKey = `${target.library_id}:${target.branch_id ?? 'NULL'}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
     await executor.query(
-      `INSERT INTO public.admin_notifications (id, library_id, branch_id, title, message, category, priority, icon, action_link, is_read)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, NULL, false)`,
-      [randomUUID(), target.library_id, target.branch_id, title, message, category, priority, '📢'],
+      `INSERT INTO public.admin_notifications (id, library_id, branch_id, title, message, category, priority, icon, action_link, is_read, target_roles)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, NULL, false, $9::jsonb)`,
+      [randomUUID(), target.library_id, target.branch_id ?? null, title, message, category, priority, '📢', targetRolesJson],
     );
   }
 }

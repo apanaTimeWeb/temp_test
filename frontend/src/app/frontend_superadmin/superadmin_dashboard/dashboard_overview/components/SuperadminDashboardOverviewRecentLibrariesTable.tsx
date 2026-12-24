@@ -88,11 +88,23 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
     {
       headerName: t('COPY.STUDENTS'),
       field: 'students',
-      flex: 0.9,
-      minWidth: 100,
-      cellRenderer: (p: ICellRendererParams<Library>) => (
-        <span className="font-bold text-text-primary text-xs sm:text-sm">{p.data?.students?.toLocaleString() ?? 0} seats</span>
-      ),
+      flex: 1.0,
+      minWidth: 120,
+      cellRenderer: (p: ICellRendererParams<Library>) => {
+        const studentCount = p.data?.students ?? 0;
+        const configuredSeats = p.data?.configuredSeats ?? 0;
+        const totalCap = p.data?.totalCapacity ?? 0;
+        return (
+          <div className="leading-tight">
+            <span className="font-bold text-text-primary text-xs sm:text-sm block">
+              {studentCount.toLocaleString()} {studentCount === 1 ? 'student' : 'students'}
+            </span>
+            <span className="text-xs text-text-secondary block mt-0.5">
+              {configuredSeats.toLocaleString()} seats / {totalCap.toLocaleString()} cap
+            </span>
+          </div>
+        );
+      },
     },
     {
       headerName: t('COPY.PLAN'),
@@ -170,8 +182,8 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
 
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
-          data-testid="superadmin-dashboard-dashboard_overview-link-1"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
+          data-testid="superadmin-dashboard-recent-libraries-view-all"
         >
           <span>{t("COPY.VIEW_ALL")}</span>
           <ExternalLink size={13} />

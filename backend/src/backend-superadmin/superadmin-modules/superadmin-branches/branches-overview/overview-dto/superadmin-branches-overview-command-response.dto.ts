@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Command response DTO for branch lifecycle mutations (Rule 28 & Rule 116).
-// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewCommandController | SuperadminBranchesOverviewManagerTransferService | +1 more -> SuperadminBranchesOverviewCommandResponseDto
+// FLOW: SuperadminBranchesOverviewBranchCloseService | SuperadminBranchesOverviewBranchCreateService | SuperadminBranchesOverviewCommandController -> SuperadminBranchesOverviewCommandResponseDto
 
 import { ApiProperty } from '@nestjs/swagger';
 

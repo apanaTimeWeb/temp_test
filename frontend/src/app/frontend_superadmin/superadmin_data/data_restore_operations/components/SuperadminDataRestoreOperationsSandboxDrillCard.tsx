@@ -15,19 +15,22 @@ import { SLA_TARGETS } from '@/app/frontend_superadmin/superadmin_data/data_rest
 
 interface SandboxDrillCardProps {
   lastDrill?: RestoreDrillRecord | null;
+  hasSnapshots: boolean;
   onTriggerDrill: () => void;
   isTriggering: boolean;
 }
 
 export function SuperadminDataRestoreOperationsSandboxDrillCard({
   lastDrill,
+  hasSnapshots,
   onTriggerDrill,
   isTriggering,
 }: SandboxDrillCardProps) {
   const t = useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS');
   const isPassed = lastDrill?.status === 'PASSED';
-  const rtoMinutes = lastDrill?.simulatedRtoMinutes ?? 0;
-  const isRtoCompliant = rtoMinutes <= SLA_TARGETS.MAX_RTO_MINUTES;
+  const rtoMinutes = lastDrill?.simulatedRtoMinutes ?? null;
+  const hasMeasuredRto = rtoMinutes !== null && rtoMinutes !== undefined;
+  const isRtoCompliant = hasMeasuredRto ? rtoMinutes <= SLA_TARGETS.MAX_RTO_MINUTES : null;
 
   return (
     <div className="p-5 rounded-2xl bg-card border border-border shadow-card">
@@ -49,8 +52,9 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
         <button
           type="button"
           onClick={onTriggerDrill}
-          disabled={isTriggering}
-          className="w-full sm:w-auto group inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          disabled={isTriggering || !hasSnapshots}
+          title={!hasSnapshots ? t('drill_need_snapshot_hint') : undefined}
+          className="w-full sm:w-auto min-h-11 group inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <span className="p-1 rounded-md bg-surface text-text-primary border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
             <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -58,6 +62,9 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
           <span>{isTriggering ? t('drill_running') : t('drill_trigger')}</span>
         </button>
       </div>
+      {!hasSnapshots && (
+        <p className="text-xs text-warning-text pt-3">{t('drill_need_snapshot_hint')}</p>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4">
         {/* Verification Status */}
@@ -86,7 +93,7 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
           <span className="text-xs font-medium text-text-secondary">{t('drill_rto_label')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-lg font-bold text-text-primary tabular-nums">
-              {formatRtoDuration(rtoMinutes)}
+              {hasMeasuredRto ? formatRtoDuration(rtoMinutes) : '—'}
             </span>
             <span className="text-xs text-text-secondary">
               {t('drill_sla_prefix', { minutes: SLA_TARGETS.MAX_RTO_MINUTES })}
@@ -94,10 +101,18 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
           </div>
           <span
             className={`text-xs font-medium block mt-1 ${
-              isRtoCompliant ? 'text-success-text' : 'text-danger-text'
+              isRtoCompliant === null
+                ? 'text-text-secondary'
+                : isRtoCompliant
+                  ? 'text-success-text'
+                  : 'text-danger-text'
             }`}
           >
-            {isRtoCompliant ? t('drill_sla_ok') : t('drill_sla_exceeded')}
+            {isRtoCompliant === null
+              ? t('drill_not_tested')
+              : isRtoCompliant
+                ? t('drill_sla_ok')
+                : t('drill_sla_exceeded')}
           </span>
         </div>
 

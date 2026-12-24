@@ -1,10 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Plus, Ticket, FileText } from 'lucide-react';
-import type { SuperadminSupportTicket, SuperadminSupportTicketCategory, SuperadminSupportTicketPriority } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
-import { SUPERADMIN_SUPPORT_TICKET_TYPES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { FileText, Plus, Ticket, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useForm } from 'react-hook-form';
+import type { SuperadminSupportTicket, SuperadminSupportTicketCategory } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
+import { SUPERADMIN_SUPPORT_TICKET_SLA_HOURS, SUPERADMIN_SUPPORT_TICKET_TYPES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
+import { SupportTicketCreateFormSchema, type SupportTicketCreateFormValues, type SupportTicketLibraryOptionContract } from '@/app/frontend_superadmin/superadmin_support/support_tickets/schemas/SuperadminSupportTicketsSchema';
+import { useSuperadminSupportTicketsOverviewConfirm } from '@/app/frontend_superadmin/superadmin_support/support_tickets/hooks/useSuperadminSupportTicketsOverviewConfirm';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import SuperadminSupportTicketsCreateContactFields from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsCreateContactFields';
 
@@ -14,252 +19,143 @@ interface SuperadminSupportTicketsCreateModalProps {
   onCreateTicket: (ticket: SuperadminSupportTicket) => void;
 }
 
-export default function SuperadminSupportTicketsCreateModal({
-  isOpen,
-  onClose,
-  onCreateTicket,
-}: SuperadminSupportTicketsCreateModalProps) {
-  const [tenant, setTenant] = useState('');
-  const [contact, setContact] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('');
-  const [category, setCategory] = useState<SuperadminSupportTicketCategory>('Technical issue');
-  const [priority, setPriority] = useState<SuperadminSupportTicketPriority>('Medium');
-  const [desc, setDesc] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+export default function SuperadminSupportTicketsCreateModal({ isOpen, onClose, onCreateTicket }: SuperadminSupportTicketsCreateModalProps) {
+  const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
+  const confirm = useSuperadminSupportTicketsOverviewConfirm();
   const [mounted, setMounted] = useState(false);
-
   useModalScrollLock(isOpen);
 
-  const modalRef = useRef<HTMLDivElement>(null);
+  const { register, handleSubmit, setValue, watch, formState: { errors, isDirty, isSubmitting } } = useForm<SupportTicketCreateFormValues>({
+    resolver: zodResolver(SupportTicketCreateFormSchema),
+    defaultValues: { libraryId: '', tenant: '', contact: '', phone: '', email: '', category: 'Technical issue', priority: 'Medium', subject: '', desc: '' },
+    mode: 'onBlur',
+  });
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const libraryId = watch('libraryId');
+  const contact = watch('contact') ?? '';
+  const phone = watch('phone') ?? '';
+  const email = watch('email') ?? '';
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
+  const requestClose = useCallback(async () => {
+    if (isDirty) {
+      const ok = await confirm(t('COPY.UNSAVED_CHANGES_WARNING'));
+      if (!ok) return;
     }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    onClose();
+  }, [confirm, isDirty, onClose, t]);
 
-  if (!isOpen) return null;
+  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') void requestClose(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, requestClose]);
 
-  const validate = () => {
-    const newErrors: Record<string, string> = {};
-    if (!tenant.trim()) newErrors.tenant = 'Library/Tenant name is required';
-    if (!subject.trim()) newErrors.subject = 'Subject is required';
-    if (!desc.trim()) newErrors.desc = 'Description is required';
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  if (!isOpen || !mounted || typeof document === 'undefined') return null;
+
+  const handleSelectLibrary = (lib: SupportTicketLibraryOptionContract | null) => {
+    setValue('libraryId', lib?.id ?? '', { shouldValidate: true, shouldDirty: true });
+    setValue('tenant', lib?.name ?? '', { shouldValidate: true, shouldDirty: true });
+    if (lib && !contact.trim() && lib.ownerName) setValue('contact', lib.ownerName, { shouldDirty: true });
+    if (lib && !phone.trim() && lib.contactPhone) setValue('phone', lib.contactPhone, { shouldDirty: true });
+    if (lib && !email.trim() && lib.contactEmail) setValue('email', lib.contactEmail, { shouldDirty: true });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    const targetHours = priority === 'Urgent' ? 2 : priority === 'High' ? 4 : priority === 'Medium' ? 12 : 24;
-
-    const ticketEntropy =
-      globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() ??
-      String(Date.now()).slice(-4);
-    const newTicket: SuperadminSupportTicket = {
-      id: `TKT-${ticketEntropy}`,
-      subject: subject.trim(),
-      tenant: tenant.trim(),
-      contact: contact.trim() || undefined,
-      phone: phone.trim() || undefined,
-      email: email.trim() || undefined,
-      category,
-      priority,
+  const onValid = (values: SupportTicketCreateFormValues) => {
+    const targetHours = SUPERADMIN_SUPPORT_TICKET_SLA_HOURS[values.priority] ?? SUPERADMIN_SUPPORT_TICKET_SLA_HOURS.Medium;
+    onCreateTicket({
+      id: globalThis.crypto?.randomUUID?.() ?? `tkt-${Date.now()}`,
+      libraryId: values.libraryId,
+      subject: values.subject,
+      tenant: values.tenant,
+      contact: values.contact?.trim() || undefined,
+      phone: values.phone?.trim() || undefined,
+      email: values.email?.trim() || undefined,
+      category: values.category as SuperadminSupportTicketCategory,
+      priority: values.priority,
       status: 'Open',
       assignee: 'Unassigned',
       slaBreach: false,
       age: 'Just now',
-      replies: 1,
+      replies: 0,
       hasAttachment: false,
-      desc: desc.trim(),
+      desc: values.desc,
       slaTargetHours: targetHours,
       slaRemaining: `${targetHours}h 00m remaining`,
-      messages: [
-        {
-          id: `msg-${Date.now()}-1`,
-          sender: contact.trim() || tenant.trim(),
-          role: 'tenant_admin',
-          timestamp: 'Just now',
-          text: desc.trim(),
-        },
-      ],
+      messages: [{ id: `msg-${Date.now()}-1`, sender: values.contact?.trim() || values.tenant, role: 'tenant_admin', timestamp: new Date().toISOString(), text: values.desc }],
       internalNotes: [],
       attachmentsList: [],
-      timeLimitedAccess: {
-        hasActiveAccess: false,
-      },
-    };
-
-    onCreateTicket(newTicket);
-    onClose();
+      timeLimitedAccess: { hasActiveAccess: false },
+    });
   };
 
-  const modalContent = (
-    <div
-      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-base"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="create-ticket-title"
-        className="w-full max-w-xl rounded-2xl border border-border bg-overlay shadow-dialog flex flex-col max-h-[90vh] my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header - Fixed at Top */}
+  const tenantError = errors.libraryId?.message ? t(`COPY.${errors.libraryId.message}`) : errors.tenant?.message ? t(`COPY.${errors.tenant.message}`) : undefined;
+  const subjectError = errors.subject?.message ? t(`COPY.${errors.subject.message}`) : undefined;
+  const descError = errors.desc?.message ? t(`COPY.${errors.desc.message}`) : undefined;
+
+  return createPortal(
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-base" onClick={(e) => { if (e.target === e.currentTarget) void requestClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="create-ticket-title" className="w-full max-w-xl rounded-2xl border border-border bg-overlay shadow-dialog flex flex-col max-h-[90vh] my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 shrink-0 bg-surface">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary-subtle border border-primary-border flex items-center justify-center text-primary-text shrink-0">
-              <Ticket size={20} />
-            </div>
+            <div className="h-10 w-10 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-primary-text shrink-0"><Ticket size={20} /></div>
             <div>
-              <h2 id="create-ticket-title" className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-                Log Support Ticket
-              </h2>
-              <p className="text-xs text-text-secondary">
-                Log a software issue, branch request, billing discrepancy, or security ticket for a Library Admin
-              </p>
+              <h2 id="create-ticket-title" className="text-base sm:text-lg font-bold text-text-primary">{t('COPY.CREATE_MODAL_TITLE')}</h2>
+              <p className="text-xs text-text-secondary">{t('COPY.CREATE_MODAL_SUBTITLE')}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
-            aria-label="Close dialog"
-          >
-            <X size={18} />
-          </button>
+          <button type="button" onClick={() => void requestClose()} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0" aria-label={t('COPY.CLOSE_DIALOG')}><X size={18} /></button>
         </div>
 
-        {/* Form Body - Scrollable Form Container */}
-        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden" noValidate>
+        <form onSubmit={handleSubmit(onValid)} className="flex-1 min-h-0 flex flex-col overflow-hidden" noValidate>
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
             <SuperadminSupportTicketsCreateContactFields
-              tenant={tenant}
-              setTenant={setTenant}
+              libraryId={libraryId}
+              onSelectLibrary={handleSelectLibrary}
               contact={contact}
-              setContact={setContact}
+              setContact={(v) => setValue('contact', v, { shouldDirty: true })}
               phone={phone}
-              setPhone={setPhone}
+              setPhone={(v) => setValue('phone', v, { shouldDirty: true })}
               email={email}
-              setEmail={setEmail}
-              errors={errors}
+              setEmail={(v) => setValue('email', v, { shouldDirty: true })}
+              tenantError={tenantError}
             />
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Category / Ticket Type */}
               <div>
-                <label className="block text-xs font-semibold text-text-secondary mb-1.5">
-                  Ticket Type (9 Categories)
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as SuperadminSupportTicketCategory)}
-                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
-                >
-                  {SUPERADMIN_SUPPORT_TICKET_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
+                <label htmlFor="support-ticket-category" className="block text-xs font-semibold text-text-secondary mb-1.5">{t('COPY.CREATE_CATEGORY_LABEL', { count: SUPERADMIN_SUPPORT_TICKET_TYPES.length })}</label>
+                <select id="support-ticket-category" {...register('category')} className="w-full min-h-11 rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer">
+                  {SUPERADMIN_SUPPORT_TICKET_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
               </div>
-
-              {/* Priority */}
               <div>
-                <label className="block text-xs font-semibold text-text-secondary mb-1.5">
-                  Priority Level
-                </label>
-                <select
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value as SuperadminSupportTicketPriority)}
-                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
-                >
-                  <option value="Urgent">Urgent - Complete Blocker / Outage</option>
-                  <option value="High">High - Major Feature Blocked</option>
-                  <option value="Medium">Medium - Operational Blocker</option>
-                  <option value="Low">Low - Normal Request / Question</option>
+                <label htmlFor="support-ticket-priority" className="block text-xs font-semibold text-text-secondary mb-1.5">{t('COPY.CREATE_PRIORITY_LABEL')}</label>
+                <select id="support-ticket-priority" {...register('priority')} className="w-full min-h-11 rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer">
+                  <option value="Urgent">{t('COPY.PRIORITY_URGENT_OPT')}</option>
+                  <option value="High">{t('COPY.PRIORITY_HIGH_OPT')}</option>
+                  <option value="Medium">{t('COPY.PRIORITY_MEDIUM_OPT')}</option>
+                  <option value="Low">{t('COPY.PRIORITY_LOW_OPT')}</option>
                 </select>
               </div>
             </div>
-
-            {/* Subject */}
             <div>
-              <label htmlFor="support-ticket-subject" className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
-                <FileText size={13} className="text-primary-text" />
-                <span>Ticket Subject</span>
-                <span className="text-danger-text">*</span>
-              </label>
-              <input id="support-ticket-subject" maxLength={100}
-                type="text"
-                placeholder="e.g. Biometric QR scanner not connecting after power outage"
-                value={subject}
-                aria-invalid={Boolean(errors.subject)}
-                aria-describedby={errors.subject ? 'support-ticket-subject-error' : undefined}
-                onChange={(e) => setSubject(e.target.value)}
-                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${errors.subject ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
-                  }`}
-              />
-              {errors.subject && <p id="support-ticket-subject-error" role="alert" className="text-xs text-danger-text mt-1">{errors.subject}</p>}
+              <label htmlFor="support-ticket-subject" className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5"><FileText size={13} className="text-primary-text" /><span>{t('COPY.CREATE_SUBJECT_LABEL')}</span><span className="text-danger-text">*</span></label>
+              <input id="support-ticket-subject" maxLength={240} type="text" placeholder={t('COPY.CREATE_SUBJECT_PLACEHOLDER')} aria-invalid={Boolean(subjectError)} aria-describedby={subjectError ? 'support-ticket-subject-error' : undefined} {...register('subject')} className={`w-full min-h-11 rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${subjectError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`} />
+              {subjectError && <p id="support-ticket-subject-error" role="alert" className="text-xs text-danger-text mt-1">{subjectError}</p>}
             </div>
-
-            {/* Description */}
             <div>
-              <label htmlFor="support-ticket-desc" className="block text-xs font-semibold text-text-secondary mb-1.5">
-                Issue Details & Steps to Reproduce <span className="text-danger-text">*</span>
-              </label>
-              <textarea id="support-ticket-desc" maxLength={1000}
-                rows={4}
-                placeholder="Describe the issue, device model, affected students/seats, and error messages..."
-                value={desc}
-                aria-invalid={Boolean(errors.desc)}
-                aria-describedby={errors.desc ? 'support-ticket-desc-error' : undefined}
-                onChange={(e) => setDesc(e.target.value)}
-                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${
-                  errors.desc ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
-                }`}
-              />
-              {errors.desc && <p id="support-ticket-desc-error" role="alert" className="text-xs text-danger-text mt-1">{errors.desc}</p>}
+              <label htmlFor="support-ticket-desc" className="block text-xs font-semibold text-text-secondary mb-1.5">{t('COPY.CREATE_DESC_LABEL')} <span className="text-danger-text">*</span></label>
+              <textarea id="support-ticket-desc" maxLength={5000} rows={4} placeholder={t('COPY.CREATE_DESC_PLACEHOLDER')} aria-invalid={Boolean(descError)} aria-describedby={descError ? 'support-ticket-desc-error' : undefined} {...register('desc')} className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${descError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`} />
+              {descError && <p id="support-ticket-desc-error" role="alert" className="text-xs text-danger-text mt-1">{descError}</p>}
             </div>
           </div>
-
-          {/* Actions - Fixed at Bottom */}
           <div className="flex items-center justify-end gap-3 p-4 border-t border-border bg-surface shrink-0">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer motion-safe:active:scale-[0.97]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary shadow-card motion-safe:transition-all motion-safe:duration-150 cursor-pointer motion-safe:active:scale-[0.97] group"
-            >
-              <Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" />
-              <span>Create Ticket</span>
-            </button>
+            <button type="button" onClick={() => void requestClose()} className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer motion-safe:active:scale-[0.97]">{t('COPY.CONFIRM_DIALOG_CANCEL')}</button>
+            <button type="submit" disabled={isSubmitting} className="min-h-11 inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary-hover shadow-sm motion-safe:transition-all motion-safe:duration-150 cursor-pointer motion-safe:active:scale-[0.97] disabled:opacity-50 group"><Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" /><span>{t('COPY.CREATE_SUBMIT_LABEL')}</span></button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
-
-  if (!mounted || typeof document === 'undefined') return null;
-  return createPortal(modalContent, document.body);
 }

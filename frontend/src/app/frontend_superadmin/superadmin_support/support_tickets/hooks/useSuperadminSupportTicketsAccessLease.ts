@@ -1,8 +1,13 @@
 'use client';
 
-// DATA FLOW: Time-limited support access lease grant & revoke controls -> useSuperadminSupportTicketsDetailActions.
-import { useState } from 'react';
+// DATA FLOW: Real PostgreSQL support_access_grants lease grant & revoke -> useSuperadminSupportTicketsDetailActions.
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import {
+  grantSupportTicketAccessLease,
+  revokeSupportTicketAccessLease,
+} from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
+import { useSuperadminSupportTicketAgents } from '@/app/frontend_superadmin/superadmin_support/support_tickets/hooks/useSuperadminSupportTicketLookups';
 import type {
   SuperadminSupportTicket,
   SuperadminSupportTicketAttachment,
@@ -27,91 +32,78 @@ interface UseSupportTicketAccessLeaseParams {
 }
 
 export function useSuperadminSupportTicketsAccessLease({
-  tkt,
-  assignee,
-  priority,
-  messages,
-  internalNotes,
-  attachments,
-  escalation,
-  resolution,
-  setTimeLimitedAccess,
-  onSave,
+  tkt, assignee, priority, messages, internalNotes, attachments, escalation, resolution, setTimeLimitedAccess, onSave,
 }: UseSupportTicketAccessLeaseParams) {
   const [showGrantAccessModal, setShowGrantAccessModal] = useState(false);
   const [accessDuration, setAccessDuration] = useState<number>(30);
   const [accessScope, setAccessScope] = useState<'Read-Only Diagnostics' | 'Full Troubleshooting Mutation'>('Read-Only Diagnostics');
   const [accessJustification, setAccessJustification] = useState('');
+  const [granteeUserId, setGranteeUserId] = useState('');
+  const [isLeaseSubmitting, setIsLeaseSubmitting] = useState(false);
+  const idempotencyRef = useRef<string | null>(null);
+  const { agents } = useSuperadminSupportTicketAgents(assignee);
 
-  const handleGrantAccessSubmit = () => {
-    if (!accessJustification.trim()) {
-      toast.error('A clear justification is required to grant time-limited access', {
-        id: 'superadmin:support_tickets:grant-access-reason-required',
-      });
+  useEffect(() => {
+    if (!showGrantAccessModal || granteeUserId || agents.length === 0) return;
+    const assigned = agents.find((a) => a.displayName === assignee);
+    setGranteeUserId((assigned ?? agents[0]).id);
+  }, [showGrantAccessModal, granteeUserId, agents, assignee]);
+
+  const handleGrantAccessSubmit = async () => {
+    if (accessJustification.trim().length < 5) {
+      toast.error('Please enter at least 5 characters of justification', { id: 'superadmin:support_tickets:grant-access-reason-required' });
       return;
     }
-    const auditToken = `AUD-SEC-${typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID().slice(0, 8).toUpperCase() : String(Date.now())}`;
-    const nextAccess: SuperadminSupportTimeLimitedAccess = {
-      hasActiveAccess: true,
-      grantedTo: assignee !== 'Unassigned' ? assignee : 'Designated Support Specialist',
-      grantedBy: 'SuperAdmin Security Policy Officer',
-      scope: accessScope,
-      justification: accessJustification.trim(),
-      grantedAt: new Date().toISOString(),
-      expiresAt: `${accessDuration}m remaining`,
-      durationMinutes: accessDuration,
-      auditId: auditToken,
-    };
-    setTimeLimitedAccess(nextAccess);
-    onSave({
-      ...tkt,
-      status: tkt.status,
-      priority,
-      assignee,
-      messages,
-      internalNotes,
-      attachmentsList: attachments,
-      escalation,
-      resolution,
-      timeLimitedAccess: nextAccess,
-    });
-    setShowGrantAccessModal(false);
-    setAccessJustification('');
-    toast.success(`Authorized: Time-limited support access granted for ${accessDuration}m (Audit #${auditToken})`, {
-      id: 'superadmin:support_tickets:access-granted',
-    });
+    if (!granteeUserId) {
+      toast.error('Select a target support agent (must differ from grantor for dual-control)', { id: 'superadmin:support_tickets:grant-access-agent-required' });
+      return;
+    }
+    if (!idempotencyRef.current) idempotencyRef.current = crypto.randomUUID();
+    setIsLeaseSubmitting(true);
+    try {
+      const lease = await grantSupportTicketAccessLease(
+        tkt.id,
+        { granteeUserId, durationMinutes: accessDuration, scope: accessScope, justification: accessJustification.trim() },
+        idempotencyRef.current,
+      );
+      idempotencyRef.current = null;
+      const nextAccess: SuperadminSupportTimeLimitedAccess = {
+        hasActiveAccess: lease.hasActiveAccess, grantId: lease.grantId, granteeUserId: lease.granteeUserId,
+        scopeKey: lease.scopeKey, persistedInDb: true, grantedTo: lease.grantedTo, grantedBy: lease.grantedBy,
+        scope: lease.scope, justification: lease.justification, grantedAt: lease.grantedAt,
+        expiresAt: lease.expiresAt, durationMinutes: lease.durationMinutes, auditId: lease.auditId,
+      };
+      setTimeLimitedAccess(nextAccess);
+      onSave({ ...tkt, status: tkt.status, priority, assignee, messages, internalNotes, attachmentsList: attachments, escalation, resolution, timeLimitedAccess: nextAccess });
+      setShowGrantAccessModal(false);
+      setAccessJustification('');
+      toast.success(`DB lease persisted for ${accessDuration}m (Audit #${lease.auditId.slice(0, 8)})`, { id: 'superadmin:support_tickets:access-granted' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to persist support access lease', { id: 'superadmin:support_tickets:access-grant-failed' });
+    } finally {
+      setIsLeaseSubmitting(false);
+    }
   };
 
-  const handleRevokeAccess = () => {
-    const nextAccess: SuperadminSupportTimeLimitedAccess = { hasActiveAccess: false };
-    setTimeLimitedAccess(nextAccess);
-    onSave({
-      ...tkt,
-      status: tkt.status,
-      priority,
-      assignee,
-      messages,
-      internalNotes,
-      attachmentsList: attachments,
-      escalation,
-      resolution,
-      timeLimitedAccess: nextAccess,
-    });
-    toast.warning('Time-limited support access revoked. Member records re-shielded.', {
-      id: 'superadmin:support_tickets:access-revoked',
-    });
+  const handleRevokeAccess = async () => {
+    setIsLeaseSubmitting(true);
+    try {
+      await revokeSupportTicketAccessLease(tkt.id);
+      const nextAccess: SuperadminSupportTimeLimitedAccess = { hasActiveAccess: false, persistedInDb: true };
+      setTimeLimitedAccess(nextAccess);
+      onSave({ ...tkt, status: tkt.status, priority, assignee, messages, internalNotes, attachmentsList: attachments, escalation, resolution, timeLimitedAccess: nextAccess });
+      toast.warning('Time-limited support access lease revoked in PostgreSQL.', { id: 'superadmin:support_tickets:access-revoked' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to revoke support access lease', { id: 'superadmin:support_tickets:access-revoke-failed' });
+    } finally {
+      setIsLeaseSubmitting(false);
+    }
   };
 
   return {
-    showGrantAccessModal,
-    setShowGrantAccessModal,
-    accessDuration,
-    setAccessDuration,
-    accessScope,
-    setAccessScope,
-    accessJustification,
-    setAccessJustification,
-    handleGrantAccessSubmit,
-    handleRevokeAccess,
+    showGrantAccessModal, setShowGrantAccessModal, accessDuration, setAccessDuration,
+    accessScope, setAccessScope, accessJustification, setAccessJustification,
+    granteeUserId, setGranteeUserId, leaseAgents: agents, isLeaseSubmitting,
+    handleGrantAccessSubmit, handleRevokeAccess,
   };
 }

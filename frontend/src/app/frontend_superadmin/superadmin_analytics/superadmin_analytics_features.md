@@ -26,8 +26,6 @@ Platform-level reports including financial trends, subscription mix and Library 
 |---|---|---|
 | `analytics_billing_reports` | `/superadmin/superadmin_analytics/analytics_billing_reports` | Leaf-local documentation trio and local implementation remain authoritative. |
 | `analytics_platform_reports` | `/superadmin/superadmin_analytics/analytics_platform_reports` | Leaf-local documentation trio and local implementation remain authoritative. |
-| `analytics_security_reports` | `/superadmin/superadmin_analytics/analytics_security_reports` | Leaf-local documentation trio and local implementation remain authoritative. |
-| `analytics_usage_reports` | `/superadmin/superadmin_analytics/analytics_usage_reports` | Leaf-local documentation trio and local implementation remain authoritative. |
 
 ## API and data contracts
 

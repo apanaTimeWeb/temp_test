@@ -31,6 +31,7 @@ export interface SuperadminBillingInvoiceSample {
   amount: number;
   subtotal?: number;
   discount?: number;
+  promoCode?: string;
   cgst?: number;
   sgst?: number;
   igst?: number;
@@ -42,13 +43,18 @@ export interface SuperadminBillingInvoiceSample {
   email?: string;
   contact?: string;
   planName?: string;
-  billingCycle?: 'Monthly' | 'Annual';
+  billingCycle?: 'Monthly' | 'Half-Yearly' | 'Annual';
   paidAmount?: number;
   balanceDue?: number;
   retryCount?: number;
   failureReason?: string;
   webhookVerified?: boolean;
+  paymentReference?: string;
+  utr?: string;
+  verifiedAt?: string;
+  verifiedBy?: string;
   creditNoteId?: string;
+  revision?: number;
   items?: SuperadminInvoiceLineItem[];
 }
 
@@ -121,4 +127,20 @@ export interface LibraryTenantOption {
   email: string;
   phone: string;
   defaultTaxType: 'intra' | 'inter';
+}
+
+export interface SuperadminBillingInvoicesSummary {
+  totalInvoices: number;
+  paidCount: number;
+  overdueCount: number;
+  pendingCount: number;
+  partiallyPaidCount: number;
+  failedCount: number;
+  refundedCount: number;
+  totalBilledAmount: number;
+  totalCollectedAmount: number;
+  totalOutstandingAmount: number;
+  overdueAmount: number;
+  pendingAmount: number;
+  totalTaxAmount: number;
 }

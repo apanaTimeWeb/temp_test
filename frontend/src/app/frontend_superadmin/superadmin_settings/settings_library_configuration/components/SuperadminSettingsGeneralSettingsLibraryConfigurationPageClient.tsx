@@ -114,7 +114,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
       </div>
 
       {errorMessage && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-3 text-sm text-danger-text">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-3 text-sm text-danger-text">
           <span className="flex items-center gap-2"><AlertTriangle size={16} aria-hidden="true" /><span>{tCopy('COPY.LIBCFG_LOAD_ERROR')}</span></span>
           <Button type="button" variant="ghost" onClick={() => void refetch()}>{tCopy('COPY.LIBCFG_RETRY_LABEL')}</Button>
         </div>

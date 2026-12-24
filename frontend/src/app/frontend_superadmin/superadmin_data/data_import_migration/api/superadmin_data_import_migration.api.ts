@@ -7,6 +7,7 @@
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { IMPORT_MIGRATION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/config/superadmin_data_import_migration.url_config';
 import {
+  ImportMigrationBranchOptionSchema,
   ImportMigrationLibraryOptionSchema,
   ImportOverviewResponseSchema,
   PreflightValidationResultSchema,
@@ -29,6 +30,13 @@ import {
 
 export interface ImportMigrationLibraryOption {
   id: string;
+  name: string;
+  code: string;
+}
+
+export interface ImportMigrationBranchOption {
+  id: string;
+  libraryId: string;
   name: string;
   code: string;
 }
@@ -159,4 +167,22 @@ export async function fetchImportMigrationLibraries(): Promise<ImportMigrationLi
     results.push(parsed.data);
   }
   return results;
+}
+
+export async function fetchImportMigrationBranches(): Promise<ImportMigrationBranchOption[]> {
+  const res = await apiFetch<unknown>(IMPORT_MIGRATION_URLS.BRANCHES_LIST);
+  assertNotExplicitFailure(res);
+  const items = extractImportMigrationArray(res);
+  if (!items) throw new Error('Unexpected response from import branches endpoint');
+  return items.map((item) => {
+    const rec = (item ?? {}) as Record<string, unknown>;
+    const parsed = ImportMigrationBranchOptionSchema.safeParse({
+      id: String(rec.id ?? '').trim(),
+      libraryId: String(rec.libraryId ?? rec.library_id ?? '').trim(),
+      name: String(rec.name ?? 'Branch'),
+      code: String(rec.code ?? ''),
+    });
+    if (!parsed.success) throw new Error('Malformed branch option received from server');
+    return parsed.data;
+  });
 }

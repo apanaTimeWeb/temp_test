@@ -10,6 +10,7 @@ import {SuperadminPlansPricingCatalogReadService,type CatalogAuthority,type Mast
 
 import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import type {CatalogResult} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.js';
+import type {PlanListFilters,PricingCatalogSummary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-summary.helpers.js';
 import type {WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 import type {NumberedPage} from '@/core/types/pagination.types.js';
 
@@ -43,6 +44,7 @@ export class SuperadminPlansPricingCatalogQueryActivationService {
   return new SuperadminPlansPricingCatalogReadService(this.source,this.masterDatabase,authority);
  }
  async list(request:ReadRequest,input:unknown={}):Promise<CatalogResult>{return this.bind(request).list(input);}
- async listPage(request:ReadRequest,input:unknown={}):Promise<NumberedPage<PlanSnapshot>>{return this.bind(request).listPage(input);}
+ async listPage(request:ReadRequest,input:unknown={},filters?:PlanListFilters):Promise<NumberedPage<PlanSnapshot>>{return this.bind(request).listPage(input,filters);}
+ async summary(request:ReadRequest):Promise<PricingCatalogSummary>{return this.bind(request).summary();}
  async detail(request:ReadRequest,id:unknown):Promise<PlanSnapshot|null>{return this.bind(request).detail(id);}
 }

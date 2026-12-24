@@ -1,6 +1,0 @@
-{
-  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.LIST_LOADED": "Active subscribers list safalta se load hui.",
-  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.RAG_LOADED": "Active subscribers RAG document ban gaya.",
-  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.WHATSAPP_BATCH_RECORDED": "Bulk WhatsApp dispatch metadata batch save ho gaya.",
-  "SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.WHATSAPP_BATCH_NOOP": "Dispatch criteria se koi eligible subscriber match nahi hua."
-}

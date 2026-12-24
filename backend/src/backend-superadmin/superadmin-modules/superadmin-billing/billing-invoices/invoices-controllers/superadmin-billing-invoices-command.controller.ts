@@ -13,6 +13,7 @@ import { SuperadminResponseInterceptor } from '@/backend-superadmin/superadmin-c
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SuperadminBillingInvoicesAutoGenerateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-auto-generate.service.js';
 import { SuperadminBillingInvoicesCreditNoteIssueService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-credit-note-issue.service.js';
 import { SuperadminBillingInvoicesInvoiceCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-create.service.js';
 import { SuperadminBillingInvoicesInvoiceUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-update.service.js';
@@ -31,6 +32,7 @@ export class SuperadminBillingInvoicesCommandController {
     private readonly updateService: SuperadminBillingInvoicesInvoiceUpdateService,
     private readonly creditNoteService: SuperadminBillingInvoicesCreditNoteIssueService,
     private readonly failurePolicyService: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService,
+    private readonly autoGenerateService: SuperadminBillingInvoicesAutoGenerateService,
   ) {}
 
   @ApiOperation({ summary: 'POST billing-invoices (root)' })
@@ -97,5 +99,17 @@ export class SuperadminBillingInvoicesCommandController {
     @Body() body: unknown,
   ) {
     return this.failurePolicyService.execute(resolveVerifiedSuperadminActor(req), body);
+  }
+
+  @ApiOperation({ summary: 'POST billing-invoices (auto-generate recurring invoices from active subscriptions)' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Idempotent auto-invoice job executed.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid billingMonth payload.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @Post('auto-generate')
+  autoGenerate(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body: unknown,
+  ) {
+    return this.autoGenerateService.execute(resolveVerifiedSuperadminActor(req), body);
   }
 }

@@ -35,13 +35,14 @@ import {
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
-import { tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
+import { ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX, tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
 import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
 import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
 import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
+import { CoreBackgroundSchedulerService } from '@/core/scheduler/core-background-scheduler.service.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 import { SuperadminSubscriptionsOverviewBootstrapRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-bootstrap.repository.js';
@@ -58,8 +59,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         : null;
     redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
-    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, adminWorker: CoreResourceChangeOutboxWorker | undefined, authWorker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
-    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await Promise.all([worker?.stop(), superadminWorker?.stop(), adminWorker?.stop(), authWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, adminWorker: CoreResourceChangeOutboxWorker | undefined, authWorker: CoreResourceChangeOutboxWorker | undefined, scheduler: CoreBackgroundSchedulerService | undefined, stopping: Promise<void> | undefined;
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); scheduler?.stop(); try { await Promise.all([worker?.stop(), superadminWorker?.stop(), adminWorker?.stop(), authWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
     try {
         await source.initialize();
         let activeRedis: Redis | null = null;
@@ -81,8 +82,14 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             options: { commandTimeout: 1000, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0 },
             call: (cmd: string, ...args: string[]) => command.sendCommand([cmd, ...args]),
         };
-        const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
         const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
+        const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code), async () => {
+            try {
+                await authCache.delByPrefix(ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX);
+            } catch {
+                logger.warn('PLANS.ENTITLEMENT_CACHE.INVALIDATE_FAILED');
+            }
+        });
         let libraries;
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);
@@ -193,6 +200,12 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 signal => { if (signal !== 'PUBLISHED') logger.warn(`AUTH_OUTBOX.${signal}`); },
             );
             authWorker.start();
+        }
+        if (process.env.SCHEDULER_ENABLED === 'true') {
+            scheduler = new CoreBackgroundSchedulerService(source, {
+                onLog: (level, msg) => (level === 'warn' ? logger.warn(msg) : logger.log(msg)),
+            });
+            scheduler.start();
         }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
     } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }

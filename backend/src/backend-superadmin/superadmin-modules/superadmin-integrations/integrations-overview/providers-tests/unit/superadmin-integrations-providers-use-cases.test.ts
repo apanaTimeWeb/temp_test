@@ -31,7 +31,7 @@ function createProvidersSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_integrations_providers_records')) {
       const key = String(params[0]);
-      rows.set(key, {
+      const row = {
         provider_key: key,
         enabled: Boolean(params[1]),
         environment: params[2],
@@ -40,8 +40,9 @@ function createProvidersSqlFakeDataSource() {
         credentials_masked: params[5] ? JSON.parse(String(params[5])) : null,
         notes: params[6],
         updated_at: '2026-12-16T00:00:00.000Z',
-      });
-      return [];
+      };
+      rows.set(key, row);
+      return [row];
     }
     if (sql.includes('AND provider_key = $1')) {
       const found = rows.get(String(params[0]));
@@ -119,5 +120,18 @@ test('integrations-providers fails closed on uninitialized DataSource, path mism
   await assert.rejects(
     () => service.list({ actorId: 'a1', roleId: 'SUPERADMIN', permissions: [] }),
     /FORBIDDEN/,
+  );
+
+  // Soft-deleted 0-row RETURNING must throw 409 Conflict instead of returning stale input
+  const deletedDs = {
+    isInitialized: true,
+    query: async () => [],
+    transaction: async <T>(work: (m: { query: () => Promise<unknown[]> }) => Promise<T>) =>
+      work({ query: async () => [] }),
+  } as unknown as DataSource;
+  const deletedRepo = new SuperadminIntegrationsProvidersReadRepository(deletedDs);
+  await assert.rejects(
+    () => deletedRepo.saveAsync({ providerKey: 'STRIPE', enabled: true, environment: 'SANDBOX', updatedAt: '2026-12-24T00:00:00.000Z' }),
+    /soft-deleted|CONFLICT_DELETED/i,
   );
 });

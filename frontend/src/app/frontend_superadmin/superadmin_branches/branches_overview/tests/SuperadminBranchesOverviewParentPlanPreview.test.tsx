@@ -42,6 +42,9 @@ describe('Phase 4: SuperadminBranchesOverviewParentPlanPreview', () => {
     expect(screen.getByTestId('superadmin_branches_overview-change-plan-link').getAttribute('href')).toBe(
       '/superadmin/superadmin_subscriptions/subscriptions_overview',
     );
+    expect(screen.getByTestId('superadmin_branches_overview-feature-overrides-link').getAttribute('href')).toBe(
+      '/superadmin/superadmin_features/features_overview',
+    );
     expect(screen.getByText('Locker Matrix')).toBeTruthy();
     expect(screen.getByText('Collect Fee')).toBeTruthy();
   });

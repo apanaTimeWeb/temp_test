@@ -48,6 +48,10 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     setSearchQuery,
     statusFilter,
     setStatusFilter,
+    planFilter,
+    setPlanFilter,
+    cycleFilter,
+    setCycleFilter,
     selectedSub,
     isActionModalOpen,
     setIsActionModalOpen,
@@ -56,6 +60,8 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     handleOpenNewModal,
     isHistoryModalOpen,
     setIsHistoryModalOpen,
+    isBulkWhatsAppOpen,
+    setIsBulkWhatsAppOpen,
     planCatalog,
     plansLoading,
     plansError,
@@ -64,13 +70,26 @@ export default function SuperadminSubscriptionsOverviewPageClient({
     librariesError,
     isCreating,
     isUpdating,
+    isDispatchingWhatsapp,
     showToast,
     handleOpenAction,
     handleOpenHistory,
     handleSaveAction,
     handleCreateSubscription,
+    handleDispatchWhatsappBatch,
     refetch,
   } = useSuperadminSubscriptionsOverview();
+
+  const planOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const p of planCatalog) {
+      if (p.name.trim()) names.add(p.name.trim());
+    }
+    for (const s of subscribers) {
+      if (s.plan?.trim()) names.add(s.plan.trim());
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [planCatalog, subscribers]);
 
   // Effect contract: pre-select a subscription record when navigated via `?id=` deep link.
   useEffect(() => {
@@ -116,7 +135,7 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         />
       </SuperadminSubscriptionsOverviewSectionBoundary>
 
-      <div className="rounded-xl border border-success-border bg-success-bg p-3.5 text-xs text-success-text flex items-start sm:items-center gap-3">
+      <div className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text flex items-start sm:items-center gap-3">
         <ShieldCheck size={18} className="text-success-text shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
         <div>
           <span className="font-bold text-text-primary">{t('COPY.SAFETY_POLICY_TITLE')} </span>
@@ -129,17 +148,31 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         setSearchQuery={setSearchQuery}
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
+        planFilter={planFilter}
+        setPlanFilter={setPlanFilter}
+        cycleFilter={cycleFilter}
+        setCycleFilter={setCycleFilter}
+        planOptions={planOptions}
         onReset={() => {
           setSearchQuery('');
           setStatusFilter('all');
+          setPlanFilter('all');
+          setCycleFilter('all');
         }}
+        onOpenBulkWhatsApp={() => setIsBulkWhatsAppOpen(true)}
         onExportCsv={() => {
           downloadSuperadminSubscriptionsCsv(filteredSubscribers);
-          showToast(t('COPY.TOAST_EXPORT_CSV'), 'superadmin-subscriptions-export-csv');
+          showToast(
+            t('COPY.TOAST_EXPORT_CSV_COUNT', { count: filteredSubscribers.length, total }),
+            'superadmin-subscriptions-export-csv',
+          );
         }}
         onExportExcel={() => {
           downloadSuperadminSubscriptionsExcel(filteredSubscribers, 'superadmin_subscriptions_roster.xls', locale);
-          showToast(t('COPY.TOAST_EXPORT_EXCEL'), 'superadmin-subscriptions-export-excel');
+          showToast(
+            t('COPY.TOAST_EXPORT_EXCEL_COUNT', { count: filteredSubscribers.length, total }),
+            'superadmin-subscriptions-export-excel',
+          );
         }}
         onPrint={() => printSuperadminSubscriptionsRoster(filteredSubscribers, undefined, locale)}
         filteredCount={filteredSubscribers.length}
@@ -152,7 +185,7 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         <>
           {errorMessage && (
             <div
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg p-4 text-sm text-danger-text"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
               role="alert"
             >
               <div className="flex items-start gap-3 min-w-0">
@@ -162,7 +195,7 @@ export default function SuperadminSubscriptionsOverviewPageClient({
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 {t('COPY.RETRY_MODULE_ROUTE')}
               </button>
@@ -174,7 +207,7 @@ export default function SuperadminSubscriptionsOverviewPageClient({
             message={t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}
             retryLabel={t('COPY.RETRY_MODULE_ROUTE')}
           >
-            <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+            <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
               <SuperadminSubscriptionsOverviewSemanticTable
                 rowData={filteredSubscribers as unknown as readonly Record<string, unknown>[]}
                 columnDefs={colDefs}
@@ -212,6 +245,11 @@ export default function SuperadminSubscriptionsOverviewPageClient({
         librariesError={librariesError}
         isHistoryModalOpen={isHistoryModalOpen}
         onCloseHistoryModal={() => setIsHistoryModalOpen(false)}
+        isBulkWhatsAppOpen={isBulkWhatsAppOpen}
+        onCloseBulkWhatsApp={() => setIsBulkWhatsAppOpen(false)}
+        subscribers={filteredSubscribers}
+        onDispatchWhatsappBatch={handleDispatchWhatsappBatch}
+        isDispatchingWhatsapp={isDispatchingWhatsapp}
       />
     </div>
   );

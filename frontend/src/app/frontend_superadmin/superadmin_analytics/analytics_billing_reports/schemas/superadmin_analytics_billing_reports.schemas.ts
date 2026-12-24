@@ -56,6 +56,11 @@ export const billingReportsOverviewSchema = z.object({
   ),
   items: z.array(billingReportTableRecordSchema),
   totalCount: z.number(),
+  page: z.number().optional(),
+  limit: z.number().optional(),
+  totalPages: z.number().optional(),
+  hasNextPage: z.boolean().optional(),
+  hasPrevPage: z.boolean().optional(),
   filterOptions: z.object({
     libraries: z.array(z.object({ id: z.string(), name: z.string() })),
     branches: z.array(z.object({ id: z.string(), name: z.string() })),

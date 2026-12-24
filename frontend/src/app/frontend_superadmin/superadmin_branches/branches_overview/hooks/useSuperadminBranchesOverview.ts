@@ -17,7 +17,8 @@ import {
 } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.query_keys';
 import { useSuperadminBranchesOverviewMutations } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverviewMutations';
 import { extractBranchesArray } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_envelope';
-import { buildLocalAuditEntry, mapLibraryLookupRows } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
+import { BranchesOverviewRequestError } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_error';
+import { buildLocalAuditEntry, mapLibraryLookupRows, normalizeBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_mappers';
 import { filterBranchesByTerm } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 import type {
   SuperadminBranchRecord,
@@ -44,15 +45,24 @@ export function useSuperadminBranchesOverview() {
 
   const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | BranchOperatingStatus>('all');
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const branchesQuery = useQuery<SuperadminBranchRecord[]>({
     queryKey: listKey,
     queryFn: async () => {
       const res = await fetchSuperadminBranchesApi();
-      if (!res.success) throw new Error('LOAD_ERROR');
-      return (extractBranchesArray(res) ?? []) as SuperadminBranchRecord[];
+      if (!res.success) {
+        const failure = res as { statusCode?: number; errorCode?: string };
+        throw new BranchesOverviewRequestError('LOAD_ERROR', failure.statusCode, failure.errorCode);
+      }
+      return (extractBranchesArray(res) ?? []).map(normalizeBranchRecord);
     },
   });
 
@@ -111,11 +121,12 @@ export function useSuperadminBranchesOverview() {
     setBranchesCache,
     availableLibraries,
     recordAudit,
+    onBranchQuotaChange: () => { void queryClient.invalidateQueries({ queryKey: librariesKey }); },
   });
 
   const filteredBranches = useMemo(
-    () => filterBranchesByTerm(branches, search, selectedLibraryId, statusFilter),
-    [branches, search, selectedLibraryId, statusFilter],
+    () => filterBranchesByTerm(branches, debouncedSearch, selectedLibraryId, statusFilter),
+    [branches, debouncedSearch, selectedLibraryId, statusFilter],
   );
 
   return {

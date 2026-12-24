@@ -182,7 +182,7 @@ export default function PublicAuthSignInForm({
           </Link>
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-center">
           <span className="text-xs text-text-secondary">{t('LOGIN.needAccess')}</span>
           <a
             href={PUBLIC_AUTH_WHATSAPP_ENQUIRY_URL}

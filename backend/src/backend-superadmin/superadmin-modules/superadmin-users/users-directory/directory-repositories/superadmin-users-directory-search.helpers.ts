@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Pure SQL mapping, escaping, audit normalization and error translation helpers for users-directory repository (no DB I/O).
+// RESPONSIBILITY: Pure row mapping, audit normalization, status translation, and PG error helpers for users-directory (Rule 75 <= 120L).
 // FLOW: SuperadminUsersDirectorySearchRepository -> superadmin-users-directory-search.helpers.ts
 
 import { isIP } from 'node:net';
@@ -15,26 +15,11 @@ import type {
   SuperadminDirectoryUserRecord,
   UsersDirectoryActorContext,
   UsersDirectoryKpiSummary,
-  UsersDirectoryListQueryFilters,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export const USERS_DIRECTORY_COLUMNS = `id::text AS id, display_name, username, email, phone, role, library_id::text AS library_id, branch, two_factor, status, is_temporary_password, last_login_at, updated_at`;
-
-export const USERS_DIRECTORY_SUMMARY_SQL = `SELECT
-  COUNT(*)::int AS total_users,
-  COUNT(*) FILTER (WHERE status = 'Active')::int AS active_count,
-  COUNT(*) FILTER (WHERE status = 'Locked')::int AS locked_count,
-  COUNT(*) FILTER (WHERE two_factor = true)::int AS two_factor_count,
-  COUNT(*) FILTER (WHERE role = 'SuperAdmin')::int AS super_admin_count
-FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL`;
-
 export type TxQueryRunner = { query(sql: string, params?: unknown[]): Promise<unknown> };
-
-export function escapeDirectoryLikePattern(input: string): string {
-  return input.replace(/[\\%_]/g, (ch) => `\\${ch}`);
-}
 
 export function normalizeAuditMeta(actor: UsersDirectoryActorContext): {
   requestId: string | null;
@@ -83,35 +68,6 @@ export function mapDirectorySummaryRow(row?: Record<string, unknown>): UsersDire
     twoFactorEnabledCount: Number(row?.two_factor_count ?? 0),
     superAdminCount: Number(row?.super_admin_count ?? 0),
   });
-}
-
-export function buildDirectoryWhereClause(filters: UsersDirectoryListQueryFilters): { whereClause: string; params: unknown[] } {
-  const conditions: string[] = ['deleted_at IS NULL'];
-  const params: unknown[] = [];
-  const search = filters.search?.trim();
-  if (search) {
-    params.push(`%${escapeDirectoryLikePattern(search)}%`);
-    const p = `$${params.length}`;
-    conditions.push(`(username ILIKE ${p} ESCAPE '\\' OR email ILIKE ${p} ESCAPE '\\' OR display_name ILIKE ${p} ESCAPE '\\' OR branch ILIKE ${p} ESCAPE '\\' OR role ILIKE ${p} ESCAPE '\\' OR COALESCE(phone, '') ILIKE ${p} ESCAPE '\\')`);
-  }
-  const role = filters.role?.trim();
-  if (role && role.toLowerCase() !== 'all') {
-    params.push(role);
-    conditions.push(`role = $${params.length}`);
-  }
-  const status = filters.status?.trim();
-  if (status && status.toLowerCase() !== 'all') {
-    params.push(status);
-    conditions.push(`status = $${params.length}`);
-  }
-  if (filters.twoFactor === 'enabled') conditions.push(`two_factor = true`);
-  else if (filters.twoFactor === 'disabled') conditions.push(`two_factor = false`);
-  const branch = filters.branch?.trim();
-  if (branch && branch.toLowerCase() !== 'all') {
-    params.push(branch);
-    conditions.push(`LOWER(branch) = LOWER($${params.length})`);
-  }
-  return { whereClause: conditions.join(' AND '), params };
 }
 
 export function toUsersTableStatus(status: SuperadminDirectoryUserRecord['status']): 'ACTIVE' | 'LOCKED' | 'SUSPENDED' {

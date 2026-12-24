@@ -15,15 +15,18 @@ superadmin-branches is a Tier-3 aggregator (`superadmin-branches.module.ts`) tha
 ## Sub-Module Inventory
 | Sub-module | Routes | Tables | Events | Real tests / scaffold tests |
 |---|---|---|---|---|
-| `branches-overview` | 4 | `branches`, `changed`, `branch_manager_assignments` | `BRANCHES.BRANCH.CREATED`, `BRANCHES.BRANCH.UPDATED`, `BRANCHES.BRANCH.STATUS_CHANGED`, `BRANCHES.BRANCH.CLOSED` (+2 more) | 6 / 8 |
+| `branches-overview` | 7 | `branches`, `changed`, `branch_manager_assignments` | `BRANCHES.BRANCH.CREATED`, `BRANCHES.BRANCH.UPDATED`, `BRANCHES.BRANCH.STATUS_CHANGED`, `BRANCHES.BRANCH.CLOSED`, `BRANCHES.BRANCH.RESTORED` | 6 / 8 |
 
 ## Endpoint Inventory
 | Sub-module | Method | Path |
 |---|---|---|
 | branches-overview | POST | `/api/v1/superadmin/branches` |
 | branches-overview | POST | `/api/v1/superadmin/branches/close` |
-| branches-overview | POST | `/api/v1/superadmin/branches/transfer-manager` |
+| branches-overview | PATCH | `/api/v1/superadmin/branches/:id` |
+| branches-overview | PATCH | `/api/v1/superadmin/branches/:id/status` |
 | branches-overview | GET | `/api/v1/superadmin/branches` |
+| branches-overview | GET | `/api/v1/superadmin/branches/libraries` |
+| branches-overview | GET | `/api/v1/superadmin/branches/:id/audit-logs` |
 
 ## Edge Cases / AI Warnings
 - Sub-modules `branches-overview` are siblings: they MUST NOT import each other; use domain events (Rule 0A.2 item 4, Gate 3).

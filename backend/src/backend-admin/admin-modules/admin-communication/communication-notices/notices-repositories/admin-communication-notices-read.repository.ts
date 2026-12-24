@@ -14,12 +14,12 @@ import type {
 const LIST_SELECT_SQL = `SELECT n.*, b.name AS branch_name
   FROM public.admin_notices n
   LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
- WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL`;
+ WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb`;
 
 const BY_ID_FOR_UPDATE_SQL = `SELECT n.*,
   (SELECT b.name FROM public.branches b WHERE b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name
   FROM public.admin_notices n
- WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND ($3::uuid IS NULL OR n.branch_id = $3::uuid) AND n.deleted_at IS NULL
+ WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND ($3::uuid IS NULL OR n.branch_id = $3::uuid) AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb
  FOR UPDATE OF n`;
 
 export async function listAdminNotices(
@@ -54,7 +54,7 @@ export async function listAdminNotices(
     `SELECT COUNT(*)::int AS total
        FROM public.admin_notices n
        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
-      WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL${filterSql}`,
+      WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb${filterSql}`,
     params,
   )) as Array<{ total?: number }>;
   const total = Number(countRows[0]?.total ?? 0);

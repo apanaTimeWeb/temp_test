@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Search input and multi-dimensional filter bar for notification overview with Cyber-Luxury styling.
 // FLOW: Overview -> OverviewFilters -> update filter state.
 
+import { useEffect, useState } from 'react';
 import { Filter, Globe, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type {
@@ -34,7 +35,20 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
   resetFilters,
 }: OverviewFiltersProps) {
   const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
-  const isFilterActive = targetScopeFilter !== 'ALL' || channelFilter !== 'ALL' || statusFilter !== 'ALL' || searchQuery.trim().length > 0;
+  const [localSearch, setLocalSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    setLocalSearch(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (localSearch !== searchQuery) setSearchQuery(localSearch);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [localSearch, searchQuery, setSearchQuery]);
+
+  const isFilterActive = targetScopeFilter !== 'ALL' || channelFilter !== 'ALL' || statusFilter !== 'ALL' || localSearch.trim().length > 0;
 
   return (
     <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-card space-y-3.5">
@@ -42,13 +56,16 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
         {/* Search Box */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input maxLength={100}
+          <input
+            id="notif-overview-search"
+            name="searchQuery"
+            maxLength={100}
             type="text"
             aria-label={t('FILTER_SEARCH_ARIA')}
             placeholder={t('FILTER_SEARCH_PLACEHOLDER')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
+            className="min-h-11 w-full pl-10 pr-4 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
             data-testid="notif-search-input"
           />
         </div>
@@ -58,7 +75,7 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
           <button
             type="button"
             onClick={() => setTargetScopeFilter('ALL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               targetScopeFilter === 'ALL'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -69,7 +86,7 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
           <button
             type="button"
             onClick={() => setTargetScopeFilter('GLOBAL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               targetScopeFilter === 'GLOBAL'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -81,7 +98,7 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
           <button
             type="button"
             onClick={() => setTargetScopeFilter('ACCOUNT_SPECIFIC')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               targetScopeFilter === 'ACCOUNT_SPECIFIC'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -101,10 +118,12 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
         </span>
 
         <select
+          id="notif-overview-channel"
+          name="channelFilter"
           aria-label={t('FILTER_CHANNEL_ARIA')}
           value={channelFilter}
           onChange={(e) => setChannelFilter(e.target.value as never)}
-          className="px-3 py-1.5 rounded-xl bg-input border border-border text-text-primary text-xs focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
+          className="min-h-11 px-3 py-1.5 rounded-xl bg-input border border-border text-text-primary text-xs focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
         >
           <option value="ALL">{t('FILTER_ALL_CHANNELS')}</option>
           <option value="EMAIL">{t('FILTER_EMAIL_ONLY')}</option>
@@ -113,12 +132,15 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
         </select>
 
         <select
+          id="notif-overview-status"
+          name="statusFilter"
           aria-label={t('FILTER_STATUS_ARIA')}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as never)}
-          className="px-3 py-1.5 rounded-xl bg-input border border-border text-text-primary text-xs focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
+          className="min-h-11 px-3 py-1.5 rounded-xl bg-input border border-border text-text-primary text-xs focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
         >
           <option value="ALL">{t('FILTER_ALL_STATUSES')}</option>
+          <option value="DISPATCHED">{t('FILTER_DISPATCHED')}</option>
           <option value="DELIVERED">{t('FILTER_DELIVERED')}</option>
           <option value="SENT">{t('FILTER_SENT')}</option>
           <option value="PENDING">{t('FILTER_PENDING')}</option>
@@ -129,8 +151,8 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
         {isFilterActive && (
           <button
             type="button"
-            onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs font-semibold cursor-pointer motion-safe:transition-all"
+            onClick={() => { setLocalSearch(''); resetFilters(); }}
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs font-semibold cursor-pointer motion-safe:transition-all"
           >
             <RotateCcw className="w-3 h-3 text-primary-text" aria-hidden="true" />
             <span>{t('FILTER_CLEAR')}</span>

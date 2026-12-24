@@ -64,3 +64,13 @@ export const INTEGRATION_TABS = [
 ] as const;
 
 export type IntegrationTabId = 'gateways' | 'webhooks' | 'api-keys' | 'logs' | 'entitlements';
+
+/** Target paths evaluated by the API Guard Policy Probe (not FE client endpoints — those live strictly in url_config.ts). */
+export const API_GUARD_PROBE_TARGETS = [
+  { path: '/api/v1/integrations/gateways/ping', name: 'Gateway Health Probe', method: 'GET' },
+  { path: '/api/v1/integrations/webhooks/dispatch', name: 'Webhook Event Dispatch', method: 'POST' },
+  { path: '/api/v1/integrations/api-keys/validate', name: 'API Key & Token Validator', method: 'POST' },
+  { path: '/api/v1/integrations/rate-limits/check', name: 'Rate Limiter Token Bucket', method: 'GET' },
+  { path: '/api/v1/tenants/modules/guard', name: 'Zero-Trust Module Guard', method: 'POST' },
+  { path: '/api/v1/finance/payments/collect', name: 'Payment Gateway Execution', method: 'POST' },
+] as const;

@@ -39,6 +39,10 @@ export interface BillingInvoiceRow {
   readonly retry_count: number;
   readonly failure_reason: string | null;
   readonly webhook_verified: boolean;
+  readonly payment_reference?: string | null;
+  readonly utr?: string | null;
+  readonly verified_at?: Date | string | null;
+  readonly verified_by?: string | null;
   readonly credit_note_id: string | null;
   readonly items: SuperadminBillingInvoiceRecord['items'] | string | null;
   readonly revision: number;
@@ -97,6 +101,10 @@ export function mapInvoiceRow(row: BillingInvoiceRow): SuperadminBillingInvoiceR
     retryCount: Number(row.retry_count ?? 0),
     ...(row.failure_reason != null ? { failureReason: row.failure_reason } : {}),
     webhookVerified: Boolean(row.webhook_verified),
+    ...(row.payment_reference != null ? { paymentReference: row.payment_reference } : {}),
+    ...(row.utr != null ? { utr: row.utr } : {}),
+    ...(row.verified_at != null ? { verifiedAt: toIsoOrEmpty(row.verified_at) } : {}),
+    ...(row.verified_by != null ? { verifiedBy: row.verified_by } : {}),
     ...(row.credit_note_id != null ? { creditNoteId: row.credit_note_id } : {}),
     items: parsedItems,
     revision: Number(row.revision ?? 0),

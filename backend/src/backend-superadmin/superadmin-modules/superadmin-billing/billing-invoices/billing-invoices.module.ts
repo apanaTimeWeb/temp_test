@@ -8,7 +8,10 @@ import { SuperadminBillingInvoicesQueryController } from '@/backend-superadmin/s
 import { SuperadminBillingInvoicesFinancialLedgerEntryMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-financial-ledger-entry.mapper.js';
 import { SuperadminBillingInvoicesRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-rag.mapper.js';
 import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesAutoGenerateRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-auto-generate.repository.js';
+import { SuperadminBillingInvoicesCreditNoteAndPaymentRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note-and-payment.repository.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAutoGenerateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-auto-generate.service.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 import { SuperadminBillingInvoicesCreditNoteIssueService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-credit-note-issue.service.js';
 import { SuperadminBillingInvoicesInvoiceCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-create.service.js';
@@ -25,6 +28,8 @@ import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/ba
   ],
   providers: [
     SuperadminBillingInvoicesSearchRepository,
+    SuperadminBillingInvoicesCreditNoteAndPaymentRepository,
+    SuperadminBillingInvoicesAutoGenerateRepository,
     SuperadminBillingInvoicesFinancialLedgerEntryMapper,
     SuperadminBillingInvoicesResponseMapper,
     SuperadminBillingInvoicesRagMapper,
@@ -35,6 +40,7 @@ import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/ba
     SuperadminBillingInvoicesInvoiceUpdateService,
     SuperadminBillingInvoicesCreditNoteIssueService,
     SuperadminBillingInvoicesPaymentFailurePolicyUpdateService,
+    SuperadminBillingInvoicesAutoGenerateService,
     SuperadminBillingInvoicesOrchestratorService,
   ],
   exports: [

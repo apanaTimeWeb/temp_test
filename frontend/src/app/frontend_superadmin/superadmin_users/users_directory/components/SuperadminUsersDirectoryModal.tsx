@@ -252,7 +252,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
               disabled={isSubmitting}
               data-testid="superadmin-users-users-saving-preview-9"
             >

@@ -11,23 +11,23 @@ export const OVERAGE_POLICIES = {
   HARD_STOP: {
     label: 'Hard Block on Limit',
     description: 'Creation disabled upon reaching cap. Zero silent extra billing.',
-    badgeClass: 'bg-danger-bg text-danger-text border-danger-border',
+    badgeClass: 'bg-danger-bg text-danger-text border-danger',
   },
   UPGRADE_REQUIRED: {
     label: 'Upgrade Required',
     description: 'Current plan maxed. Must upgrade tier to unlock more capacity.',
-    badgeClass: 'bg-warning-bg text-warning-text border-warning-border',
+    badgeClass: 'bg-warning-bg text-warning-text border-warning',
   },
   ADDON_ACTIVE: {
     label: 'Addon Allocation',
     description: 'Supplemental branch/quota granted via SuperAdmin approval.',
-    badgeClass: 'bg-info-bg text-info-text border-info-border',
+    badgeClass: 'bg-info-bg text-info-text border-info',
   },
 } as const;
 
 export const USAGE_CATEGORY_TABS = [
-  { id: 'all', label: 'All 12 Resources' },
-  { id: 'branches', label: 'Branches & Users' },
+  { id: 'all', label: 'All Resources' },
+  { id: 'branches', label: 'Branches, Seats & Users' },
   { id: 'storage', label: 'Storage & Files' },
   { id: 'communication', label: 'SMS, WhatsApp & Email' },
   { id: 'system', label: 'APIs, Exports & Backups' },
@@ -39,9 +39,9 @@ export const USAGE_TABLE_COLUMNS = [
   { id: 'branches', label: 'Branches (Cur / Max)' },
   { id: 'users', label: 'Admins & Staff' },
   { id: 'members', label: 'Members' },
-  { id: 'storage', label: 'Storage & Files' },
-  { id: 'communication', label: 'SMS & WhatsApp' },
-  { id: 'system', label: 'API & Backups' },
-  { id: 'overage', label: 'Overage Policy' },
+  { id: 'seats_lockers', label: 'Seats & Lockers' },
+  { id: 'storage', label: 'Storage Quota' },
+  { id: 'communication', label: 'SMS & WA Quota' },
+  { id: 'overage', label: 'Quota Status' },
   { id: 'actions', label: 'Actions' },
 ] as const;

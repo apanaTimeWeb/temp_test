@@ -29,6 +29,6 @@ export function buildProfileUpdatePayload(data: SuperadminSystemProfileFormValue
   return {
     fullName: data.fullName.trim(),
     email: data.email.trim(),
-    phone: data.phone.trim(),
+    phone: (data.phone ?? '').trim(),
   };
 }

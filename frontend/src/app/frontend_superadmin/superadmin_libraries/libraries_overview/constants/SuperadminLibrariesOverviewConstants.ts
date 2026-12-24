@@ -1,13 +1,13 @@
 // RESPONSIBILITY: Define stable module-owned constants for libraries overview; it does not perform I/O or mutate feature state.
 // FLOW: Feature consumers -> superadmin_libraries/libraries_overview/constants/SuperadminLibrariesOverviewConstants.ts -> typed constants -> component/hook/config behavior.
 /** Authoritative UI vocabulary for the library-management feature. */
-export const SUPERADMIN_LIBRARIES_STATUS_VALUES = ['Active', 'Maintenance'] as const;
+export const SUPERADMIN_LIBRARIES_STATUS_VALUES = ['Active', 'Trial', 'Maintenance', 'Suspended', 'Draft'] as const;
 /**
  * Defines the public SuperadminLibrariesStatus contract for libraries overview. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */
 export type SuperadminLibrariesStatus = (typeof SUPERADMIN_LIBRARIES_STATUS_VALUES)[number];
 
-export const SUPERADMIN_LIBRARIES_PLAN_VALUES = ['Starter', 'Pro', 'Enterprise'] as const;
+export const SUPERADMIN_LIBRARIES_PLAN_VALUES = ['Starter', 'Pro', 'Enterprise', 'Custom', 'Unassigned'] as const;
 /**
  * Defines the public SuperadminLibrariesPlan contract for libraries overview. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */

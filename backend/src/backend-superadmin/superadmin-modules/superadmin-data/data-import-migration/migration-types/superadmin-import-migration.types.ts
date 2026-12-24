@@ -16,6 +16,8 @@ export interface ImportBatchRecord {
   readonly libraryId: string;
   readonly tenantId: string;
   readonly tenantName: string;
+  readonly branchId: string | null;
+  readonly branchName: string | null;
   readonly entityType: string;
   readonly originalFileName: string;
   readonly fileSizeBytes: number;
@@ -28,6 +30,7 @@ export interface ImportBatchRecord {
   readonly status: string;
   readonly rollbackSnapshotId: string | null;
   readonly errorCsvUrl: string | null;
+  readonly executionMode: string;
   readonly requestedBy: string | null;
   readonly operatorId: string;
   readonly rolledBackBy: string | null;
@@ -67,6 +70,28 @@ export interface ImportOverviewMetrics {
   readonly activeRollbackSnapshotsCount: number;
 }
 
+export interface ImportBranchOption {
+  readonly id: string;
+  readonly libraryId: string;
+  readonly name: string;
+  readonly code: string;
+  readonly status: string;
+}
+
+export interface OverwrittenRowSnapshot {
+  readonly table: 'admin_members' | 'admin_seats' | 'admin_lockers' | 'admin_payments';
+  readonly id: string;
+  readonly previous: Record<string, unknown>;
+}
+
+export interface CommitExecutionMeta {
+  readonly insertedIds: readonly string[];
+  readonly overwrittenRows: readonly OverwrittenRowSnapshot[];
+  readonly insertedCount: number;
+  readonly overwrittenCount: number;
+  readonly skippedCount: number;
+}
+
 export interface ImportBatchRow {
   readonly id: string;
   readonly library_id: string;
@@ -87,6 +112,7 @@ export interface ImportBatchRow {
   readonly rollback_snapshot_id?: string | null;
   readonly completed_at?: Date | string | null;
   readonly error_count?: number | string | null;
+  readonly metadata?: Record<string, unknown> | null;
   readonly created_at: Date | string;
   readonly updated_at: Date | string;
 }

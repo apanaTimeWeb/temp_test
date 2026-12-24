@@ -4,6 +4,7 @@
 export type CommunicationNoticeAudienceScope = 'ALL_LIBRARIES' | 'SPECIFIC_LIBRARIES';
 export type CommunicationNoticeTargetRole = 'ADMIN' | 'MANAGER';
 export type CommunicationNoticeDeliveryChannel = 'IN_APP' | 'WHATSAPP';
+export type CommunicationNoticePriority = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface CommunicationNoticeTargetLibrary {
   readonly id: string;
@@ -18,6 +19,8 @@ export interface CommunicationNoticeRecord {
   readonly title: string;
   readonly message: string;
   readonly validTill: string;
+  readonly priority?: CommunicationNoticePriority;
+  readonly category?: string;
   readonly targetLibrariesCount: number;
   readonly audienceScope: CommunicationNoticeAudienceScope;
   readonly targetLibraryIds: readonly string[];
@@ -25,8 +28,10 @@ export interface CommunicationNoticeRecord {
   readonly deliveryChannels: readonly CommunicationNoticeDeliveryChannel[];
   readonly status: 'ACTIVE' | 'EXPIRED';
   readonly postedBy?: string;
+  readonly postedByName?: string;
   readonly createdAt: string;
   readonly lastBroadcastAt?: string;
+  readonly inAppBellSynced?: boolean;
 }
 
 export interface CommunicationNoticeAuditContext {

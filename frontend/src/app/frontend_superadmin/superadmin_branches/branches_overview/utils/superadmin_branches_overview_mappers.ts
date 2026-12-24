@@ -33,19 +33,48 @@ export function mapLibraryLookupRows(items: unknown[]): SuperadminLibraryOption[
     .filter((l) => Boolean(l.id));
 }
 
-export function buildBranchUpdatePayload(updates: Partial<SuperadminBranchRecord>) {
+export function buildBranchUpdatePayload(updates: Partial<SuperadminBranchRecord> & { expectedRevision?: number }) {
   return {
     ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
     ...(updates.city !== undefined && updates.city.trim() ? { city: updates.city.trim() } : {}),
     ...(updates.state !== undefined && updates.state.trim() ? { state: updates.state.trim() } : {}),
-    ...(updates.address !== undefined && updates.address.trim() ? { address: updates.address.trim() } : {}),
-    ...(updates.pinCode !== undefined && updates.pinCode.trim() ? { pinCode: updates.pinCode.trim() } : {}),
-    ...(updates.phone !== undefined && updates.phone.trim() ? { phone: updates.phone.trim() } : {}),
-    ...(updates.email !== undefined && updates.email.trim() ? { email: updates.email.trim() } : {}),
+    ...(updates.address !== undefined ? { address: updates.address.trim() || null } : {}),
+    ...(updates.pinCode !== undefined ? { pinCode: updates.pinCode.trim() || null } : {}),
+    ...(updates.phone !== undefined ? { phone: updates.phone.trim() || null } : {}),
+    ...(updates.email !== undefined ? { email: updates.email.trim() || null } : {}),
     ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
     ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
     ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),
     ...(updates.allowedModules !== undefined ? { allowedModules: updates.allowedModules } : {}),
+    ...(typeof updates.expectedRevision === 'number' && Number.isInteger(updates.expectedRevision)
+      ? { expectedRevision: updates.expectedRevision }
+      : {}),
+  };
+}
+
+export function normalizeBranchRecord(raw: unknown): SuperadminBranchRecord {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const duesMinorStr = r.memberDuesMinor !== undefined && r.memberDuesMinor !== null ? String(r.memberDuesMinor) : '0';
+  const duesMinorNum = Number(duesMinorStr);
+  const memberDues =
+    typeof r.memberDues === 'number' && Number.isFinite(r.memberDues)
+      ? r.memberDues
+      : Number.isFinite(duesMinorNum)
+        ? Math.round(duesMinorNum) / 100
+        : 0;
+  return {
+    ...(r as unknown as SuperadminBranchRecord),
+    capacity: Number(r.capacity ?? 0) || 0,
+    configuredSeats: Number(r.configuredSeats ?? 0) || 0,
+    activeMembers: Number(r.activeMembers ?? 0) || 0,
+    physicalBooks: Number(r.physicalBooks ?? 0) || 0,
+    outstandingBooks: Number(r.outstandingBooks ?? 0) || 0,
+    memberDuesMinor: duesMinorStr,
+    memberDues,
+    cashBalance: Number(r.cashBalance ?? 0) || 0,
+    ...(typeof r.revision === 'number' && Number.isInteger(r.revision) ? { revision: r.revision } : {}),
+    adminName: typeof r.adminName === 'string' ? r.adminName : '',
+    adminEmail: typeof r.adminEmail === 'string' ? r.adminEmail : '',
   };
 }
 

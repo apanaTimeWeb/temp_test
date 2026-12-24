@@ -33,7 +33,6 @@ export default function SuperadminBillingCreateInvoicePaymentControls({
           {tCopy('INVOICES.STATUS_LABEL')}
         </label>
         <select id="create-invoice-status" {...register('status')} className={selectClass}>
-          <option value="Paid" className="bg-popover text-text-primary">{tCopy('COPY.PAID')}</option>
           <option value="Pending" className="bg-popover text-text-primary">{tCopy('INVOICES.STATUS_PENDING_VERIFY')}</option>
           <option value="Overdue" className="bg-popover text-text-primary">{tCopy('COPY.OVERDUE')}</option>
         </select>
@@ -44,6 +43,7 @@ export default function SuperadminBillingCreateInvoicePaymentControls({
         </label>
         <select id="create-invoice-cycle" {...register('billingCycle')} className={selectClass}>
           <option value="Monthly" className="bg-popover text-text-primary">{tCopy('INVOICES.CYCLE_MONTHLY')}</option>
+          <option value="Half-Yearly" className="bg-popover text-text-primary">{tCopy('INVOICES.CYCLE_HALF_YEARLY')}</option>
           <option value="Annual" className="bg-popover text-text-primary">{tCopy('INVOICES.CYCLE_ANNUAL')}</option>
         </select>
       </div>

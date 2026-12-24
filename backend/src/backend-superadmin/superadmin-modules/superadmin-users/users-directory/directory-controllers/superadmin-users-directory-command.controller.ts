@@ -26,7 +26,6 @@ type ControllerRequest = { user?: Record<string, unknown>; headers?: Record<stri
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
-@UseInterceptors(SuperadminResponseInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - users-directory')
 @Controller([SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX}`])
@@ -36,7 +35,7 @@ export class SuperadminUsersDirectoryCommandController {
     private readonly whatsappService: SuperadminUsersDirectoryBulkWhatsappDispatchService,
   ) {}
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (root)' })
   @ApiBody({ type: SuperadminUsersDirectoryUserCreateRequestDto })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Directory user created.' })
@@ -48,7 +47,7 @@ export class SuperadminUsersDirectoryCommandController {
     return this.createService.create(this.extractActor(req), body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'POST users-directory (whatsapp-dispatch)' })
   @ApiBody({ type: SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Bulk WhatsApp dispatch executed.' })
@@ -59,7 +58,7 @@ export class SuperadminUsersDirectoryCommandController {
     return this.whatsappService.execute(this.extractActor(req), body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'PATCH users-directory (:id)' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: SuperadminUsersDirectoryUserUpdateRequestDto })
@@ -72,7 +71,7 @@ export class SuperadminUsersDirectoryCommandController {
     return this.createService.update(this.extractActor(req), id, body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'PATCH users-directory (:id/status)' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: HttpStatus.OK, description: 'Directory user status updated.' })
@@ -84,7 +83,7 @@ export class SuperadminUsersDirectoryCommandController {
     return this.createService.updateStatus(this.extractActor(req), id, body);
   }
 
-  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @UseInterceptors(SuperadminIdempotencyInterceptor, SuperadminResponseInterceptor)
   @ApiOperation({ summary: 'DELETE users-directory (:id)' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: HttpStatus.OK, description: 'Directory user soft-deleted.' })

@@ -44,7 +44,7 @@ export class SuperadminBranchesOverviewBranchCloseService {
         HttpStatus.BAD_REQUEST,
       );
     }
-    if (parsed.data.outstandingBooks > 0 || parsed.data.memberDuesMinor > 0) {
+    if (!parsed.data.forceOverride && (parsed.data.outstandingBooks > 0 || parsed.data.memberDuesMinor > 0)) {
       throw new BranchCloseSafetyException(
         parsed.data.branchId,
         parsed.data.outstandingBooks,

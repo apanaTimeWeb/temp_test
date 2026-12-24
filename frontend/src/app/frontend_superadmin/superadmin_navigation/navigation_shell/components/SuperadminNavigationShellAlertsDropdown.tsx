@@ -62,7 +62,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
               disabled={isLoading}
               aria-label={t('COPY.REFRESH_NOTIFICATIONS')}
               title={t('COPY.REFRESH_NOTIFICATIONS')}
-              className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 items-center justify-center p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
               data-testid="superadmin-navigation-header-alerts-refresh"
             >
               <RefreshCw size={12} aria-hidden="true" className={isLoading ? 'motion-safe:animate-spin' : ''} />
@@ -105,8 +105,16 @@ export default function SuperadminNavigationShellAlertsDropdown({
             return (
               <div
                 key={alert.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onMarkAlertRead(alert.id, alert.link)}
-                className={`sa-notif-item p-3.5 hover:bg-surface-hover motion-safe:transition-all cursor-pointer flex gap-3 text-left ${
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onMarkAlertRead(alert.id, alert.link);
+                  }
+                }}
+                className={`sa-notif-item p-3.5 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer flex gap-3 text-left ${
                   alert.unread ? 'sa-notif-item--unread bg-primary-subtle' : ''
                 }`}
               >

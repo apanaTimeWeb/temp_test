@@ -17,6 +17,7 @@ import {
   BRANDING_FALLBACK_ACCENT_HEX, BRANDING_FALLBACK_PRIMARY_HEX,
   normalizeBrandingHexColor, readBrandingCssToken, readBrandingSessionScope,
 } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/utils/SuperadminSettingsBrandingEnvelope';
+import { formatSettingsBrandingErrorTag } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/utils/SuperadminSettingsBrandingError';
 
 export const normalizeHexColor = normalizeBrandingHexColor;
 
@@ -26,7 +27,7 @@ export function useSuperadminSettingsBranding() {
   const scope = useMemo(() => readBrandingSessionScope(), []);
   const scopedKey = useMemo(() => SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.scopedDetail(scope, 'global'), [scope]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const saveKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const [validationMessage, setValidationMessage] = useState('');
   const [activePreviewTab, setActivePreviewTab] = useState<'all' | 'sidebar' | 'login' | 'idcard'>('all');
 
@@ -77,9 +78,10 @@ export function useSuperadminSettingsBranding() {
 
   const saveMutation = useMutation({
     mutationFn: async (data: SuperadminSystemBrandingFormValues) => {
-      const key = saveKeyRef.current ?? createIdempotencyKey();
-      saveKeyRef.current = key;
-      return updateBrandingSettings({ libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor, logoUrl: data.logoUrl ?? null, logoFileName: data.logoFileName ?? null }, key);
+      const payload = { libraryName: data.libraryName, tagline: data.tagline, primaryColor: data.primaryColor, accentColor: data.accentColor, logoUrl: data.logoUrl ?? null, logoFileName: data.logoFileName ?? null };
+      const sig = JSON.stringify(payload);
+      if (saveKeyRef.current?.sig !== sig) saveKeyRef.current = { sig, key: createIdempotencyKey() };
+      return updateBrandingSettings(payload, saveKeyRef.current.key);
     },
     onSuccess: (saved) => {
       saveKeyRef.current = null;
@@ -89,7 +91,7 @@ export function useSuperadminSettingsBranding() {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.scopedAll(scope) });
       toast.success(tCopy('COPY.BRANDING_SAVE_SUCCESS'), { id: 'superadmin:settings_branding:save-success' });
     },
-    onError: () => { toast.error(tCopy('COPY.BRANDING_SAVE_ERROR'), { id: 'superadmin:settings_branding:save-error' }); },
+    onError: (err) => { toast.error(`${tCopy('COPY.BRANDING_SAVE_ERROR')}${formatSettingsBrandingErrorTag(err)}`, { id: 'superadmin:settings_branding:save-error' }); },
   });
 
   const handleSave = handleSubmit((data) => { saveMutation.mutate(data); });

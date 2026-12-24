@@ -20,15 +20,17 @@ export interface ServiceNode {
   uptime: string;
 }
 
-const CATEGORIES = ['All', 'Database', 'Cache', 'Security', 'Compute', 'Integration', 'Storage', 'Search', 'Observability'] as const;
+const CATEGORIES = ['All', 'Database', 'Queue', 'Cache', 'Security', 'Compute', 'Integration', 'Storage', 'Search', 'Observability'] as const;
 
 export default function SuperadminSystemHealthOverviewServicesTable({
   remoteServices,
+  cpuCount = null,
   onRefresh,
   onExecuteAction,
 }: {
   remoteServices?: ServiceNode[];
-  onRefresh?: () => void;
+  cpuCount?: number | null;
+  onRefresh?: () => void | Promise<unknown>;
   onExecuteAction?: (payload: {
     actionType: SystemHealthActionType;
     targetId: string;
@@ -73,24 +75,29 @@ export default function SuperadminSystemHealthOverviewServicesTable({
     return filteredNodes.slice(start, start + pageSize);
   }, [filteredNodes, page, pageSize]);
 
-  const handlePing = (name: string, id?: string) => {
+  const handlePing = async (name: string, id?: string) => {
     const targetId = id || services.find((s) => s.name === name)?.id;
     if (targetId) setPingingId(targetId);
-    onRefresh?.();
-    const matched = services.find((s) => s.name === name || s.id === targetId);
-    setPingingId(null);
-    toast.success(`Live health check refreshed for ${name} (${matched?.latency ?? 'N/A'})`, {
-      id: `superadmin:system_health:service-ping:${targetId || name}`,
-    });
+    try {
+      await Promise.resolve(onRefresh?.());
+      toast.success(`Live health check refreshed for ${name}`, {
+        id: `superadmin:system_health:service-ping:${targetId || name}`,
+      });
+    } finally {
+      setPingingId(null);
+    }
   };
 
-  const handlePingAll = () => {
+  const handlePingAll = async () => {
     setPingAllActive(true);
-    onRefresh?.();
-    setPingAllActive(false);
-    toast.success(`Refreshed live health telemetry for ${services.length} service(s)`, {
-      id: 'superadmin:system_health:ping-all',
-    });
+    try {
+      await Promise.resolve(onRefresh?.());
+      toast.success(`Refreshed live health telemetry for ${services.length} service(s)`, {
+        id: 'superadmin:system_health:ping-all',
+      });
+    } finally {
+      setPingAllActive(false);
+    }
   };
 
   const handleRestartComplete = async (serviceId: string) => {
@@ -102,19 +109,19 @@ export default function SuperadminSystemHealthOverviewServicesTable({
 
   return (
     <>
-      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden mb-6">
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden mb-6">
         <div className="flex flex-col gap-4 p-5 sm:p-6 border-b border-border bg-surface">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-text-primary flex items-center gap-2.5 flex-wrap">
                 <Server size={20} className="text-success-text" />
                 <span>Core Microservices & Server Telemetry</span>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success-border text-success-text">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success text-success-text">
                   {services.filter((s) => s.status === 'Healthy').length}/{services.length} Healthy
                 </span>
               </h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Real-time heartbeat probes, memory allocation & latency benchmarks across AWS ap-south-1 nodes
+                Real-time probe status, memory footprint & latency measurements across configured runtime services
               </p>
             </div>
 
@@ -122,7 +129,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
               type="button"
               onClick={handlePingAll}
               disabled={pingAllActive}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm motion-safe:active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm motion-safe:active:scale-95 disabled:opacity-50"
             >
               <RefreshCw size={13} className={pingAllActive ? 'motion-safe:animate-spin' : ''} />
               <span>{pingAllActive ? 'Pinging All Nodes...' : 'Ping All Services'}</span>
@@ -143,7 +150,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                   }}
                   className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     active
-                      ? 'bg-success-bg border border-success-border text-success-text shadow-sm'
+                      ? 'bg-success-bg border border-success text-success-text shadow-sm'
                       : 'border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
@@ -242,6 +249,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
 
       <SuperadminSystemHealthOverviewInspectModal
         service={inspectingService}
+        cpuCount={cpuCount}
         onClose={() => setInspectingService(null)}
       />
 

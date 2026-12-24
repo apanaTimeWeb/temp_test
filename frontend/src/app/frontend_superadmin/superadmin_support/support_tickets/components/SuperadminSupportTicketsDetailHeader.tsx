@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
-import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
+import { useSuperadminSupportTicketAgents } from '@/app/frontend_superadmin/superadmin_support/support_tickets/hooks/useSuperadminSupportTicketLookups';
+import { formatAccessLeaseRemaining } from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewMappers';
 import {
   Building2,
   Check,
@@ -22,7 +24,6 @@ import type {
   SuperadminSupportTicketStatus,
   SuperadminSupportTimeLimitedAccess,
 } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
-import { SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
 import { SuperadminSupportTicketsCategoryIcon } from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsCategoryIcon';
 
 interface SuperadminSupportTicketsDetailHeaderProps {
@@ -62,27 +63,31 @@ export default function SuperadminSupportTicketsDetailHeader({
   onSavePreview,
   t,
 }: SuperadminSupportTicketsDetailHeaderProps) {
+  const { assigneeOptions } = useSuperadminSupportTicketAgents(assignee);
+  const leaseStatus = timeLimitedAccess.hasActiveAccess ? formatAccessLeaseRemaining(timeLimitedAccess.expiresAt) : null;
+  const isLeaseLive = Boolean(timeLimitedAccess.hasActiveAccess && leaseStatus && !leaseStatus.expired);
+
   return (
     <>
       {/* Header - Compact & Sleek Top Bar (Fixed) */}
       <div className="p-3.5 sm:p-4 border-b border-border bg-card shrink-0 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded-lg border border-primary-border shadow-xs">
+            <span className="font-mono text-xs font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded-lg border border-primary shadow-xs">
               {tkt.id}
             </span>
 
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border shadow-xs ${
                 status === 'Resolved'
-                  ? 'text-success-text bg-success-bg border-success-border'
+                  ? 'text-success-text bg-success-bg border-success'
                   : status === 'Escalated'
-                  ? 'text-danger-text bg-danger-bg border-danger-border motion-safe:animate-pulse'
+                  ? 'text-danger-text bg-danger-bg border-danger motion-safe:animate-pulse'
                   : status === 'Reopened'
-                  ? 'text-info-text bg-info-bg border-info-border'
+                  ? 'text-info-text bg-info-bg border-info'
                   : status === 'Open'
-                  ? 'text-danger-text bg-danger-bg border-danger-border'
-                  : 'text-warning-text bg-warning-bg border-warning-border'
+                  ? 'text-danger-text bg-danger-bg border-danger'
+                  : 'text-warning-text bg-warning-bg border-warning'
               }`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${status === 'Resolved' ? 'bg-success-text' : status === 'Escalated' ? 'bg-danger-text' : status === 'Open' ? 'bg-danger-text' : 'bg-warning-text motion-safe:animate-pulse'}`} />
@@ -95,9 +100,9 @@ export default function SuperadminSupportTicketsDetailHeader({
               onChange={(e) => setPriority(e.target.value as SuperadminSupportTicketPriority)}
               className={`text-xs font-bold px-2 py-0.5 rounded-full border shadow-xs bg-input cursor-pointer outline-none ${
                 priority === 'Urgent' || priority === 'High'
-                  ? 'text-danger-text border-danger-border'
+                  ? 'text-danger-text border-danger'
                   : priority === 'Medium'
-                  ? 'text-warning-text border-warning-border'
+                  ? 'text-warning-text border-warning'
                   : 'text-text-secondary border-border'
               }`}
             >
@@ -107,14 +112,14 @@ export default function SuperadminSupportTicketsDetailHeader({
               <option value="Low">Low Priority</option>
             </select>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-primary-subtle border border-primary-border text-primary-text font-medium text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-primary-subtle border border-primary text-primary-text font-medium text-xs">
               <SuperadminSupportTicketsCategoryIcon category={tkt.category} />
               <span>{tkt.category}</span>
             </span>
 
             <span
               className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border shadow-xs ${
-                tkt.slaBreach ? 'text-danger-text bg-danger-bg border-danger-border motion-safe:animate-pulse' : 'text-success-text bg-success-bg border-success-border'
+                tkt.slaBreach ? 'text-danger-text bg-danger-bg border-danger motion-safe:animate-pulse' : 'text-success-text bg-success-bg border-success'
               }`}
             >
               <Timer size={12} className={tkt.slaBreach ? 'text-danger-text' : 'text-success-text'} />
@@ -124,46 +129,20 @@ export default function SuperadminSupportTicketsDetailHeader({
 
           <div className="flex items-center gap-1.5 shrink-0">
             {status !== 'Resolved' && status !== 'Closed' && (
-              <button
-                type="button"
-                onClick={onOpenEscalate}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
-                title={t('COPY.ESCALATE_TICKET')}
-              >
-                <Zap size={12} className="text-danger-text" />
-                <span className="hidden sm:inline">{t('COPY.ESCALATE_TICKET')}</span>
+              <button type="button" onClick={onOpenEscalate} className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-danger bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-[0.97]" title={t('COPY.ESCALATE_TICKET')}>
+                <Zap size={12} className="text-danger-text" /><span className="hidden sm:inline">{t('COPY.ESCALATE_TICKET')}</span>
               </button>
             )}
-
             {status === 'Resolved' || status === 'Closed' ? (
-              <button
-                type="button"
-                onClick={onOpenReopen}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info-border bg-info-bg hover:bg-surface-hover text-info-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
-                title={t('COPY.REOPEN_TICKET')}
-              >
-                <RotateCcw size={12} className="text-info-text" />
-                <span>{t('COPY.REOPEN_TICKET')}</span>
+              <button type="button" onClick={onOpenReopen} className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg hover:bg-surface-hover text-info-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-[0.97]" title={t('COPY.REOPEN_TICKET')}>
+                <RotateCcw size={12} className="text-info-text" /><span>{t('COPY.REOPEN_TICKET')}</span>
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={onOpenResolve}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer active:scale-[0.97]"
-                title={t('COPY.RESOLVE_TICKET')}
-              >
-                <CheckCircle2 size={12} className="text-success-text" />
-                <span>{t('COPY.RESOLVE_TICKET')}</span>
+              <button type="button" onClick={onOpenResolve} className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-success bg-success-bg hover:bg-surface-hover text-success-text text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-[0.97]" title={t('COPY.RESOLVE_TICKET')}>
+                <CheckCircle2 size={12} className="text-success-text" /><span>{t('COPY.RESOLVE_TICKET')}</span>
               </button>
             )}
-
-            <button
-              type="button"
-              aria-label={t('COPY.CLOSE_TICKET_DETAILS')}
-              className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-              onClick={onClose}
-              data-testid="superadmin-support-tickets-support-tickets-detail-close-ticket-details-1"
-            >
+            <button type="button" aria-label={t('COPY.CLOSE_TICKET_DETAILS')} className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" onClick={onClose} data-testid="superadmin-support-tickets-support-tickets-detail-close-ticket-details-1">
               <X size={18} />
             </button>
           </div>
@@ -200,16 +179,13 @@ export default function SuperadminSupportTicketsDetailHeader({
             <div className="flex-1 min-w-0">
               <SearchableCombobox
                 aria-label="Ticket Assignee"
-                options={SUPERADMIN_SUPPORT_TICKETS_ASSIGNEE_OPTIONS.map((option): ComboboxOption => ({
-                  value: option,
-                  label: option,
-                }))}
+                options={assigneeOptions}
                 value={assignee}
                 onChange={setAssignee}
                 placeholder="Select assignee..."
-                searchPlaceholder="Search assignee..."
+                searchPlaceholder="Search support agent..."
                 clearable={false}
-                countLabel="assignees"
+                countLabel="agents"
                 data-testid="superadmin-support-tickets-detail-assignee"
               />
             </div>
@@ -240,44 +216,39 @@ export default function SuperadminSupportTicketsDetailHeader({
             <div className="flex items-center gap-1.5">
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${
-                  timeLimitedAccess.hasActiveAccess
-                    ? 'bg-success-bg border-success-border text-success-text'
-                    : 'bg-primary-subtle border-primary-border text-primary-text'
+                  isLeaseLive
+                    ? 'bg-warning-bg border-warning text-warning-text'
+                    : timeLimitedAccess.hasActiveAccess
+                    ? 'bg-surface border-border text-text-secondary'
+                    : 'bg-primary-subtle border-primary text-primary-text'
                 }`}
-                title={timeLimitedAccess.hasActiveAccess ? `Elevated Access Active (${timeLimitedAccess.expiresAt})` : 'Zero-Trust Shield Enforced'}
+                title={
+                  timeLimitedAccess.hasActiveAccess
+                    ? (timeLimitedAccess.persistedInDb ? `Persisted DB lease (${leaseStatus?.label ?? 'Expired'})` : `Audit record only (${leaseStatus?.label ?? 'Expired'})`)
+                    : 'Zero-Trust Shield Enforced'
+                }
               >
-                <ShieldCheck size={11} className={timeLimitedAccess.hasActiveAccess ? 'text-success-text' : 'text-primary-text'} />
-                <span>{timeLimitedAccess.hasActiveAccess ? 'Elevated Active' : 'Privacy Shield'}</span>
+                <ShieldCheck size={11} className={isLeaseLive ? 'text-warning-text' : 'text-primary-text'} />
+                <span>
+                  {timeLimitedAccess.hasActiveAccess
+                    ? (isLeaseLive
+                      ? `${timeLimitedAccess.persistedInDb ? 'DB Lease' : 'Audit Lease'}: ${leaseStatus?.label}`
+                      : 'Lease Expired')
+                    : 'Privacy Shield'}
+                </span>
               </span>
               {timeLimitedAccess.hasActiveAccess ? (
-                <button
-                  type="button"
-                  onClick={onRevokeAccess}
-                  className="p-1 rounded-lg border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-bold cursor-pointer"
-                  title={t('COPY.REVOKE_ACCESS')}
-                >
-                  <Lock size={11} />
+                <button type="button" onClick={onRevokeAccess} aria-label={t('COPY.REVOKE_ACCESS')} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-danger bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-bold cursor-pointer" title={t('COPY.REVOKE_ACCESS')}>
+                  <Lock size={14} />
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={onOpenGrantAccess}
-                  className="p-1 rounded-lg border border-primary-border bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-bold cursor-pointer"
-                  title={t('COPY.TIME_LIMITED_ACCESS')}
-                >
-                  <Key size={11} className="text-primary-text" />
+                <button type="button" onClick={onOpenGrantAccess} aria-label={t('COPY.TIME_LIMITED_ACCESS')} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-primary bg-primary-subtle hover:bg-surface-hover text-primary-text text-xs font-bold cursor-pointer" title={t('COPY.TIME_LIMITED_ACCESS')}>
+                  <Key size={14} className="text-primary-text" />
                 </button>
               )}
             </div>
-
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary px-3 py-1 text-xs font-bold text-on-primary shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.97] shrink-0"
-              onClick={onSavePreview}
-              data-testid="superadmin-support-tickets-detail-save-changes"
-            >
-              <Check size={13} />
-              <span>Save Changes</span>
+            <button type="button" className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-3.5 py-2 text-xs font-bold text-on-primary shadow-sm motion-safe:transition-all cursor-pointer motion-safe:active:scale-[0.97] shrink-0" onClick={onSavePreview} data-testid="superadmin-support-tickets-detail-save-changes">
+              <Check size={13} /><span>{t('COPY.APPLY_LOCAL_PREVIEW_CHANGES')}</span>
             </button>
           </div>
         </div>

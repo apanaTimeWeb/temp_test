@@ -23,6 +23,10 @@ import {
   mapRevenueKpis,
   type BillingRevenueKpiSummary,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsMappers';
+import {
+  BillingRevenueReportsRequestError,
+  formatBillingRevenueReportsErrorTag,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsError';
 
 export type { BillingRevenueKpiSummary };
 
@@ -56,7 +60,7 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
         ? await fetchBillingOutstandingReports(stableFilters)
         : await fetchBillingOutstandingReports();
       if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        throw new Error('Failed to load outstanding revenue report');
+        throw new BillingRevenueReportsRequestError('Failed to load outstanding revenue report', res.statusCode, res.errorCode);
       }
       const data = (res as { data?: { kpis?: Partial<BillingRevenueKpiSummary> } })?.data;
       return {
@@ -80,7 +84,7 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
         lateFeeKeyRef.current = { invoiceId, key: createIdempotencyKey() };
       }
       const res = await applyBillingLateFee({ invoiceId, feeAmountInr: 500 }, lateFeeKeyRef.current.key);
-      if (!res.success) throw new Error('Failed to apply late fee');
+      if (!res.success) throw new BillingRevenueReportsRequestError('Failed to apply late fee', res.statusCode, res.errorCode);
       return res;
     },
     onSuccess: async (_res, invoiceId) => {
@@ -90,8 +94,8 @@ export function useSuperadminBillingRevenueReportsData(filters?: BillingOutstand
         id: `superadmin:billing_revenue_reports:late-fee:${invoiceId}`,
       });
     },
-    onError: (_err, invoiceId) => {
-      toast.error(tCopy('TOAST_LATE_FEE_ERR'), {
+    onError: (err, invoiceId) => {
+      toast.error(`${tCopy('TOAST_LATE_FEE_ERR')}${formatBillingRevenueReportsErrorTag(err)}`, {
         id: `superadmin:billing_revenue_reports:late-fee-error:${invoiceId}`,
       });
     },

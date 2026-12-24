@@ -31,6 +31,7 @@ export interface PlatformLibraryLifecycleFilter {
   readonly startDate?: string; readonly endDate?: string; readonly status?: string;
   readonly plan?: string; readonly paymentStatus?: string; readonly searchQuery?: string;
   readonly page?: number; readonly limit?: number; readonly sortBy?: string; readonly sortOrder?: PlatformSortOrder;
+  readonly endExclusive?: boolean;
 }
 
 export interface PlatformLibraryLifecycleCounts {
@@ -76,6 +77,8 @@ export interface PlatformAnalyticsReportOverview {
   readonly generatedAt: string; readonly kpis: PlatformReportKpis;
   readonly growthTimeline: PlatformGrowthTimelinePoint[]; readonly statusDistribution: PlatformStatusDistributionItem[];
   readonly items: PlatformLibraryReportItem[]; readonly totalCount: number; readonly filterOptions: PlatformFilterOptions;
+  readonly page?: number; readonly limit?: number; readonly totalPages?: number;
+  readonly hasNextPage?: boolean; readonly hasPrevPage?: boolean;
 }
 
 export interface PlatformAnalyticsExportResult {
@@ -96,6 +99,7 @@ export interface PlatformReportExportAuditInput {
 export interface LibraryLifecycleSqlRow {
   readonly active_cnt?: number | string | null; readonly churned_cnt?: number | string | null;
   readonly total_cnt?: number | string | null; readonly total_branches?: number | string | null;
+  readonly new_30d_cnt?: number | string | null; readonly prior_30d_cnt?: number | string | null;
 }
 
 export interface PlatformGrowthSqlRow {

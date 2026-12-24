@@ -68,4 +68,43 @@ describe('security_overview audit regressions', () => {
     expect(govCard).not.toMatch(/(?<![-\w])text-primary(?![-\w])/);
     expect(notFound).toContain('min-h-11');
   });
+
+  it('replaces dynamic sa-w-* and undefined border/shadow tokens, adds id/name and min-h-11, and delays CSV revokeObjectURL', () => {
+    const tokenFiles = [
+      'components/SuperadminSecurityOverviewComplianceCard.tsx',
+      'components/SuperadminSecurityOverviewGovernanceCard.tsx',
+      'components/SuperadminSecurityOverviewMetricsGrid.tsx',
+      'components/SuperadminSecurityOverviewPageClient.tsx',
+      'components/SuperadminSecurityOverviewSectionBoundary.tsx',
+      'components/SuperadminSecurityOverviewTenantIsolationCard.tsx',
+      'components/SuperadminSecurityOverviewThreatEventsTable.tsx',
+    ];
+    for (const rel of tokenFiles) {
+      const content = readFileSync(resolve(ROOT, rel), 'utf8');
+      expect(content).not.toMatch(/\bborder-(?:danger|success|warning|info)-border\b/);
+      expect(content).not.toContain('shadow-card');
+    }
+    const grid = readFileSync(resolve(ROOT, 'components/SuperadminSecurityOverviewMetricsGrid.tsx'), 'utf8');
+    const gov = readFileSync(resolve(ROOT, 'components/SuperadminSecurityOverviewGovernanceCard.tsx'), 'utf8');
+    const iso = readFileSync(resolve(ROOT, 'components/SuperadminSecurityOverviewTenantIsolationCard.tsx'), 'utf8');
+    const table = readFileSync(resolve(ROOT, 'components/SuperadminSecurityOverviewThreatEventsTable.tsx'), 'utf8');
+    const hook = readFileSync(resolve(ROOT, 'hooks/useSuperadminSecurityOverview.ts'), 'utf8');
+    const fallback = readFileSync(resolve(ROOT, 'components/SuperadminSecurityOverviewErrorFallback.tsx'), 'utf8');
+
+    expect(grid).not.toContain('sa-w-');
+    expect(grid).toContain('role="progressbar"');
+    expect(gov).toContain('id="impersonate-target-admin"');
+    expect(gov).toContain('id="impersonate-duration"');
+    expect(gov).toContain('min-h-11');
+    expect(iso).toContain('id="isolation-source-tenant"');
+    expect(iso).toContain('id="isolation-target-tenant"');
+    expect(iso).toContain('id="isolation-probe-endpoint"');
+    expect(iso).toContain('min-h-11');
+    expect(table).toContain('id="security-overview-threat-search"');
+    expect(table).toContain('id="security-overview-severity-filter"');
+    expect(table).toContain('min-h-11');
+    expect(fallback).toContain('min-h-11');
+    expect(hook).toContain('1000');
+    expect(hook.split('\n').length).toBeLessThanOrEqual(150);
+  });
 });

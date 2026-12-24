@@ -1,8 +1,7 @@
-// RESPONSIBILITY: Pure KPI card, filter option, and collection selectors for dashboard_overview.
+// RESPONSIBILITY: Pure KPI card, server-driven filter option, and collection selectors for dashboard_overview.
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/utils/SuperadminDashboardOverviewFormatters';
 import type {
-  SuperadminDashboardFilterState,
   SuperadminDashboardOverviewKpiCard,
   SuperadminDashboardOverviewLivePayload,
 } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
@@ -31,36 +30,32 @@ export function buildDashboardOverviewKpis(
     { title: 'Monthly Recurring Revenue', value: formattedMrr, icon: 'indian_rupee', subtitle: 'Platform MRR (INR)', href: routes.BILLING, colorTheme: 'amber' },
     { title: 'Active Sessions', value: String(counts.activeUsers ?? 0), icon: 'groups', subtitle: 'Currently active sessions', href: routes.SECURITY, colorTheme: 'sky' },
     { title: 'Open Support Tickets', value: String(liveData.openSupportTickets ?? 0), icon: 'life_buoy', subtitle: 'Pending resolution', href: routes.SUPPORT_TICKETS, colorTheme: 'orange' },
-    { title: 'System Health Score', value: healthValue, icon: 'activity', subtitle: 'Database & API status', href: routes.SYSTEM_HEALTH, colorTheme: 'emerald' },
+    { title: 'System Health Score', value: healthValue, icon: 'activity', subtitle: 'Database & background jobs', href: routes.SYSTEM_HEALTH, colorTheme: 'emerald' },
   ];
 }
 
-export function buildDashboardFilterOptions(liveData: SuperadminDashboardOverviewLivePayload) {
-  const unique = (vals: (string | undefined)[]) =>
-    Array.from(new Set(vals.filter((v): v is string => Boolean(v && v.trim()))));
+export function buildDashboardFilterOptions(
+  liveData: SuperadminDashboardOverviewLivePayload,
+  selectedAccountId = 'all',
+) {
+  const fo = liveData.filterOptions;
+  const scopedBranches = (fo?.branches ?? []).filter(
+    (b) => selectedAccountId === 'all' || !b.libraryId || b.libraryId === selectedAccountId,
+  );
   return {
-    accountOptions: [{ value: 'all', label: 'All Accounts' }, ...unique((liveData.recentLibraries ?? []).map((l) => l.name)).map((v) => ({ value: v, label: v }))],
-    branchOptions: [{ value: 'all', label: 'All Branches' }, ...unique((liveData.recentBranches ?? []).map((b) => b.branchName)).map((v) => ({ value: v, label: v }))],
-    planOptions: [{ value: 'all', label: 'All Plans' }, ...unique((liveData.recentLibraries ?? []).map((l) => l.plan)).map((v) => ({ value: v, label: v }))],
+    accountOptions: [{ value: 'all', label: 'All Accounts' }, ...(fo?.accounts ?? []).map((a) => ({ value: a.value, label: a.label }))],
+    branchOptions: [{ value: 'all', label: 'All Branches' }, ...scopedBranches.map((b) => ({ value: b.value, label: b.label }))],
+    planOptions: [{ value: 'all', label: 'All Plans' }, ...(fo?.plans ?? []).map((p) => ({ value: p.value, label: p.label }))],
   };
 }
 
-export function filterDashboardOverviewData(
-  liveData: SuperadminDashboardOverviewLivePayload,
-  filters: SuperadminDashboardFilterState,
-) {
-  const eq = (a: string | undefined, b: string) => (a ?? '').toLowerCase() === b.toLowerCase();
-  const byAccount = filters.account !== 'all';
+export function filterDashboardOverviewData(liveData: SuperadminDashboardOverviewLivePayload) {
   return {
-    activeLibraries: (liveData.recentLibraries ?? []).filter(
-      (lib) => (!byAccount || eq(lib.name, filters.account)) && (filters.plan === 'all' || eq(lib.plan, filters.plan)) && (filters.status === 'all' || eq(lib.status, filters.status)),
-    ),
-    activeBranches: (liveData.recentBranches ?? []).filter(
-      (b) => (!byAccount || eq(b.libraryName, filters.account)) && (filters.branch === 'all' || eq(b.branchName, filters.branch)) && (filters.status === 'all' || eq(b.status, filters.status)),
-    ),
-    activePendingBranches: byAccount ? (liveData.pendingBranches ?? []).filter((b) => eq(b.libraryName, filters.account)) : (liveData.pendingBranches ?? []),
-    activePendingUpgrades: byAccount ? (liveData.pendingUpgrades ?? []).filter((u) => eq(u.libraryName, filters.account)) : (liveData.pendingUpgrades ?? []),
-    activeAlerts: byAccount ? (liveData.alerts ?? []).filter((a) => eq(a.entityName, filters.account)) : (liveData.alerts ?? []),
-    activeTickets: byAccount ? (liveData.openTickets ?? []).filter((t) => eq(t.libraryName, filters.account)) : (liveData.openTickets ?? []),
+    activeLibraries: liveData.recentLibraries ?? [],
+    activeBranches: liveData.recentBranches ?? [],
+    activePendingBranches: liveData.pendingBranches ?? [],
+    activePendingUpgrades: liveData.pendingUpgrades ?? [],
+    activeAlerts: liveData.alerts ?? [],
+    activeTickets: liveData.openTickets ?? [],
   };
 }

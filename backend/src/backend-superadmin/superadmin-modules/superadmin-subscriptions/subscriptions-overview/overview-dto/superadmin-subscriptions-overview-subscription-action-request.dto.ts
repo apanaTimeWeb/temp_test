@@ -26,7 +26,7 @@ export const SuperadminSubscriptionsOverviewActionRequestSchema = z
   .object({
     subscriptionId: z.string().trim().min(1),
     plan: z.string().trim().min(1).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH),
-    cycle: z.enum(['Monthly', 'Yearly']),
+    cycle: z.enum(['Monthly', 'Half-Yearly', 'Yearly']),
     mrr: z.coerce.number().min(0),
     status: z.enum(SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES),
     gracePeriodDays: z.coerce
@@ -35,6 +35,11 @@ export const SuperadminSubscriptionsOverviewActionRequestSchema = z
       .min(0)
       .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS),
     autoRenewal: z.boolean(),
+    renewalDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date format')
+      .optional(),
     discountPercent: z.coerce
       .number()
       .min(0)
@@ -61,9 +66,9 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionRequestDto {
   @MaxLength(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_PLAN_LENGTH)
   declare plan: string;
 
-  @ApiProperty({ enum: ['Monthly', 'Yearly'] })
-  @IsIn(['Monthly', 'Yearly'])
-  declare cycle: 'Monthly' | 'Yearly';
+  @ApiProperty({ enum: ['Monthly', 'Half-Yearly', 'Yearly'] })
+  @IsIn(['Monthly', 'Half-Yearly', 'Yearly'])
+  declare cycle: 'Monthly' | 'Half-Yearly' | 'Yearly';
 
   @ApiProperty({ minimum: 0 })
   @Type(() => Number)
@@ -85,6 +90,12 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionRequestDto {
   @ApiProperty()
   @IsBoolean()
   declare autoRenewal: boolean;
+
+  @ApiPropertyOptional({ example: '2027-01-31', description: 'Optional renewal date (YYYY-MM-DD).' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  renewalDate?: string;
 
   @ApiPropertyOptional({ minimum: 0, maximum: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT })
   @IsOptional()

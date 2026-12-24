@@ -18,11 +18,12 @@ export default function SuperadminPlansPromotionsPageClient() {
   const promoDialogRef = useRef<HTMLDivElement>(null);
   const createPromoButtonRef = useRef<HTMLButtonElement>(null);
   const vm = useSuperadminPlansPromotions();
-
   const { showModal, requestClosePromo } = vm;
 
   useEffect(() => {
     if (!showModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const returnFocusButton = createPromoButtonRef.current;
     const getFocusable = () =>
@@ -43,6 +44,7 @@ export default function SuperadminPlansPromotionsPageClient() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
       else returnFocusButton?.focus();
@@ -56,7 +58,7 @@ export default function SuperadminPlansPromotionsPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {vm.errorMessage && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           <div className="flex items-start gap-2 min-w-0">
             <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span className="min-w-0 flex-1">{vm.tCopy('COPY.PROMO_LOAD_ERROR')}</span>
@@ -64,7 +66,7 @@ export default function SuperadminPlansPromotionsPageClient() {
           <button
             type="button"
             onClick={() => void vm.refetchPromos()}
-            className="min-h-11 rounded-xl border border-danger-border bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {vm.tCopy('COPY.RETRY_MODULE_ROUTE')}
           </button>
@@ -83,12 +85,12 @@ export default function SuperadminPlansPromotionsPageClient() {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {vm.tCopy('COPY.PROMO_CODES_AND_OFFERS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   {vm.tCopy('COPY.PROMO_ENGINE_ACTIVE')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-                  {vm.tCopy('COPY.PROMO_CAMPAIGNS_BADGE', { count: vm.meta.total })}
+                  {vm.tCopy('COPY.PROMO_CAMPAIGNS_BADGE', { count: vm.summary.totalPromotions })}
                 </span>
               </div>
               <p className="mt-1 text-xs sm:text-sm text-text-secondary">{vm.tCopy('COPY.PROMO_HERO_SUBTITLE')}</p>
@@ -119,7 +121,7 @@ export default function SuperadminPlansPromotionsPageClient() {
         </div>
       </div>
 
-      {/* Interactive KPI Cards */}
+      {/* Catalog-wide Interactive KPI Cards */}
       <SuperadminPlansPromotionsSectionBoundary
         sectionName="kpis"
         title={vm.tCopy('COPY.PROMO_SECTION_ERROR_TITLE')}
@@ -127,10 +129,11 @@ export default function SuperadminPlansPromotionsPageClient() {
         retryLabel={vm.tCopy('COPY.RETRY_MODULE_ROUTE')}
       >
         <SuperadminPlansPromotionsKpiGrid
-          activeCount={vm.activeCount}
-          totalUses={vm.totalUses}
-          totalMaxUses={vm.totalMaxUses}
-          expiredCount={vm.expiredCount}
+          activeCount={vm.summary.activeCount}
+          inactiveCount={vm.summary.inactiveCount}
+          totalUses={vm.summary.totalUses}
+          totalMaxUses={vm.summary.totalMaxUses}
+          expiredCount={vm.summary.expiredCount}
           activeStatusFilter={vm.statusFilter}
           onSelectStatus={vm.setStatusFilter}
         />
@@ -185,6 +188,7 @@ export default function SuperadminPlansPromotionsPageClient() {
         <SuperadminPlansPromotionsCampaignList
           promos={vm.promos}
           rawPromoById={vm.rawPromoById}
+          planNameById={vm.planNameById}
           meta={vm.meta}
           page={vm.page}
           setPage={vm.setPage}
@@ -194,9 +198,10 @@ export default function SuperadminPlansPromotionsPageClient() {
           setStatusFilter={vm.setStatusFilter}
           hasActiveFilters={vm.hasActiveFilters}
           onResetFilters={vm.resetFilters}
-          isUpdating={vm.updatePromoMutation.isPending}
+          isUpdating={vm.updatePromoMutation.isPending || vm.deletePromoMutation.isPending}
           onOpenEdit={vm.openEditModal}
           onToggleActive={(dto) => void vm.handleTogglePromoActive(dto)}
+          onDelete={(dto) => void vm.handleDeletePromo(dto)}
           locale={vm.locale}
           tCopy={vm.tCopy}
         />
@@ -206,11 +211,16 @@ export default function SuperadminPlansPromotionsPageClient() {
         showModal={vm.showModal}
         isEditing={Boolean(vm.editingPromo)}
         isSaving={vm.createPromoMutation.isPending || vm.updatePromoMutation.isPending}
+        planOptions={vm.planOptions}
+        isPlanOptionsLoading={vm.isPlanOptionsLoading}
         promoDialogRef={promoDialogRef}
         requestClosePromo={() => void vm.requestClosePromo()}
         handleSubmit={vm.handleSubmit}
         handleSavePromo={vm.handleSavePromo}
         register={vm.register}
+        watch={vm.watch}
+        setValue={vm.setValue}
+        setFocus={vm.setFocus}
         errors={vm.errors}
         translateValidationMessage={translateValidationMessage}
         tCopy={vm.tCopy}

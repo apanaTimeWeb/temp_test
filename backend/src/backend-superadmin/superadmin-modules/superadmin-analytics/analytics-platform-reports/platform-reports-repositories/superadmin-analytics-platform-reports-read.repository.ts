@@ -98,7 +98,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
         ds.query(`SELECT count(*)::int AS total_count ${PLATFORM_LIBRARIES_FROM_JOINS} WHERE ${whereClause}`, params) as Promise<CountSqlRow[]>,
         ds.query(
           `SELECT l.id::text AS id, l.name, l.code, l.city, l.state, l.owner_name, l.contact_email,
-                  COALESCE(p.name, 'Standard') AS plan_name, COALESCE(br.branch_count, 0) AS branch_count,
+                  COALESCE(p.name, 'Unassigned') AS plan_name, COALESCE(br.branch_count, 0) AS branch_count,
                   COALESCE(p.branch_limit, 1) AS branch_limit, l.status,
                   COALESCE(inv.payment_status, 'PENDING') AS payment_status, l.created_at, l.updated_at
            ${PLATFORM_LIBRARIES_FROM_JOINS}

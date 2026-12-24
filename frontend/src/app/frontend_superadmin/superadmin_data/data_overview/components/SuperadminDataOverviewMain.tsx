@@ -35,6 +35,7 @@ export function SuperadminDataOverviewMain() {
     triggerQuickBackup,
     isSubmittingQuickBackup,
     handleSimulateSandboxDrill,
+    handleDownloadBackup,
   } = useSuperadminDataOverview();
 
   if (isLoading) {
@@ -56,7 +57,7 @@ export function SuperadminDataOverviewMain() {
         <button
           type="button"
           onClick={refetch}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <RefreshCw size={12} aria-hidden="true" />
           {t('ERR_RETRY')}
@@ -95,7 +96,7 @@ export function SuperadminDataOverviewMain() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-all motion-safe:duration-300 shadow-card motion-safe:active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-all motion-safe:duration-300 shadow-card motion-safe:active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             data-testid="data_overview-top-refresh-btn"
             title={t('REFRESH_TITLE')}
           >
@@ -108,7 +109,7 @@ export function SuperadminDataOverviewMain() {
           <button
             type="button"
             onClick={openQuickBackupModal}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-200 shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-200 shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             data-testid="data_overview-top-backup-btn"
           >
             <span className="p-1 rounded-md bg-surface text-text-primary border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
@@ -144,6 +145,7 @@ export function SuperadminDataOverviewMain() {
           activities={activities}
           currentFilter={activityFilter}
           onFilterChange={setActivityFilter}
+          onDownloadBackup={handleDownloadBackup}
         />
       </SuperadminDataOverviewSectionBoundary>
 

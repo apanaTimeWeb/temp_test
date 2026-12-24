@@ -17,16 +17,21 @@ import type {
   ActiveSessionRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-types/superadmin-security-active-sessions-record.types.js';
 
+import {
+  ACTIVE_SESSION_FROM_SQL,
+  ACTIVE_SESSION_PREDICATE_SQL,
+  ACTIVE_SESSION_SELECT_COLUMNS,
+  SUPERADMIN_SCOPE_SQL,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-repositories/superadmin-security-active-sessions-sql.js';
+
+export {
+  ACTIVE_SESSION_FROM_SQL,
+  ACTIVE_SESSION_PREDICATE_SQL,
+  ACTIVE_SESSION_SELECT_COLUMNS,
+  SUPERADMIN_SCOPE_SQL,
+};
+
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-export const ACTIVE_SESSION_SELECT_COLUMNS =
-  'session_id, actor_id, ip_address, user_agent, status, created_at, location, role, user_label';
-
-export const SUPERADMIN_SCOPE_SQL = `(
-  LOWER(COALESCE(role, '')) LIKE '%super%'
-  OR LOWER(COALESCE(user_label, '')) LIKE '%super%'
-  OR LOWER(actor_id) LIKE '%super%'
-)`;
 
 export interface ActiveSessionRow {
   readonly session_id: string;
@@ -77,8 +82,13 @@ export function mapActiveSessionPgError(
   fallbackMessage: string,
 ): HttpException {
   if (err instanceof HttpException) return err;
+  const rawObj = err && typeof err === 'object' ? (err as { code?: unknown; driverError?: { code?: unknown } }) : null;
   const pgCode =
-    err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+    rawObj?.code !== undefined
+      ? String(rawObj.code)
+      : rawObj?.driverError?.code !== undefined
+        ? String(rawObj.driverError.code)
+        : '';
   if (pgCode === '23505') {
     return new HttpException(
       {
@@ -109,19 +119,23 @@ async function resolveAuditableActorId(tx: TxQueryPort, actorId: string): Promis
   return rows.length > 0 ? actorId : null;
 }
 
+export function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
 export function buildActiveSessionWhere(query: {
   scope: 'all' | 'superadmin' | 'library_admin';
   search?: string;
 }): { whereSql: string; params: unknown[] } {
-  const whereParts: string[] = [`deleted_at IS NULL`, `UPPER(status) <> 'REVOKED'`];
+  const whereParts: string[] = [ACTIVE_SESSION_PREDICATE_SQL];
   const params: unknown[] = [];
   if (query.scope === 'superadmin') whereParts.push(SUPERADMIN_SCOPE_SQL);
   else if (query.scope === 'library_admin') whereParts.push(`NOT ${SUPERADMIN_SCOPE_SQL}`);
   if (query.search?.trim()) {
-    params.push(`%${query.search.trim()}%`);
+    params.push(`%${escapeLikePattern(query.search.trim())}%`);
     const idx = params.length;
     whereParts.push(
-      `(actor_id ILIKE $${idx} OR COALESCE(user_label,'') ILIKE $${idx} OR ip_address ILIKE $${idx} OR user_agent ILIKE $${idx} OR COALESCE(location,'') ILIKE $${idx} OR session_id ILIKE $${idx})`,
+      `(us.user_id::text ILIKE $${idx} ESCAPE '\\' OR COALESCE(u.display_name,'') ILIKE $${idx} ESCAPE '\\' OR COALESCE(u.email,'') ILIKE $${idx} ESCAPE '\\' OR COALESCE(us.ip_address::text,'') ILIKE $${idx} ESCAPE '\\' OR COALESCE(us.device,'') ILIKE $${idx} ESCAPE '\\' OR COALESCE(us.browser,'') ILIKE $${idx} ESCAPE '\\' OR COALESCE(us.location,'') ILIKE $${idx} ESCAPE '\\' OR us.id::text ILIKE $${idx} ESCAPE '\\')`,
     );
   }
   return { whereSql: whereParts.join(' AND '), params };

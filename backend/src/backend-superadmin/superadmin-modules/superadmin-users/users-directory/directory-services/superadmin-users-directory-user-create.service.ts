@@ -106,19 +106,17 @@ export class SuperadminUsersDirectoryUserCreateService {
 
     const { password: rawPassword, ...userFields } = parsed.data;
     const hasTempPassword = typeof rawPassword === 'string' && rawPassword.length > 0;
-    let passwordHash: string | undefined;
-    if (hasTempPassword) {
-      const salt = randomBytes(16).toString('hex');
-      const derived = scryptSync(rawPassword, salt, 64).toString('hex');
-      passwordHash = `${salt}:${derived}`;
-    }
+    const secretMaterial = hasTempPassword ? rawPassword : randomBytes(24).toString('base64url');
+    const salt = randomBytes(16).toString('hex');
+    const derived = scryptSync(secretMaterial, salt, 64).toString('hex');
+    const passwordHash = `${salt}:${derived}`;
 
     const now = new Date().toISOString();
     const record: SuperadminDirectoryUserRecord = Object.freeze({
       id: randomUUID(),
       ...userFields,
       status: 'Active',
-      ...(hasTempPassword ? { isTemporaryPassword: true } : {}),
+      isTemporaryPassword: true,
       updatedAt: now,
     });
 
@@ -127,7 +125,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       operation: 'CREATE_DIRECTORY_USER',
       actor,
       passwordHash,
-      isTemporaryPassword: hasTempPassword,
+      isTemporaryPassword: true,
     });
 
     await this.audit?.record({

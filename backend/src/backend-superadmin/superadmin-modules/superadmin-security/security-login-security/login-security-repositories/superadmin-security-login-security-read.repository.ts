@@ -145,10 +145,11 @@ export class SuperadminSecurityLoginSecurityReadRepository {
     const policyKey = `${LOCKED_PREFIX}${id.trim()}`;
     try {
       return await ds.transaction(async (tx) => {
-        const rows = (await tx.query(
+        const raw = await tx.query(
           `UPDATE public.superadmin_security_login_policy_records SET deleted_at = NOW(), updated_at = NOW() WHERE policy_key = $1 AND deleted_at IS NULL RETURNING policy_key, email`,
           [policyKey],
-        )) as Array<{ policy_key: string; email?: string | null }>;
+        );
+        const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ policy_key: string; email?: string | null }>;
         if (rows.length === 0) {
           throw new SuperadminSecurityLoginSecurityNotFoundException(
             ERROR_CODES.LOCKED_ACCOUNT_NOT_FOUND,
@@ -173,10 +174,11 @@ export class SuperadminSecurityLoginSecurityReadRepository {
     const recoverySentAt = new Date().toISOString();
     try {
       return await ds.transaction(async (tx) => {
-        const rows = (await tx.query(
+        const raw = await tx.query(
           `UPDATE public.superadmin_security_login_policy_records SET recovery_sent_at = $2, updated_at = NOW() WHERE policy_key = $1 AND deleted_at IS NULL RETURNING policy_key, email`,
           [policyKey, recoverySentAt],
-        )) as Array<{ policy_key: string; email?: string | null }>;
+        );
+        const rows = (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ policy_key: string; email?: string | null }>;
         if (rows.length === 0) {
           throw new SuperadminSecurityLoginSecurityNotFoundException(
             ERROR_CODES.LOCKED_ACCOUNT_NOT_FOUND,

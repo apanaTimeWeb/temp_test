@@ -30,7 +30,6 @@ export interface PlanDependencyEvidence {
  // Must be authoritative, transaction-bound and coordinated with the dependency owner's write path.
  hasAnyReference(tx:WriteTransaction,id:string):Promise<boolean>;
 }
-const protectedFields=["currency","branchLimit","memberLimit","adminLimit","staffLimit","seatLimit","lockerLimit","smsCredits","whatsappCredits","storageLimitBytes","apiAccess","exportAccess","advancedReports","freeTrial","trialDays","backupPolicy","supportLevel","tierType","active"] as const;
 const projection:AuditProjectionPolicy=Object.freeze({revision:'int32',monthlyMinor:'uint63',yearlyMinor:'uint63',halfYearlyMinor:'uint63',branchLimit:'int32',memberLimit:'int32',adminLimit:'int32',staffLimit:'int32',seatLimit:'int32',lockerLimit:'int32',smsCredits:'int32',whatsappCredits:'int32',storageLimitBytes:'uint63',apiAccess:'boolean',exportAccess:'boolean',advancedReports:'boolean',freeTrial:'boolean',trialDays:'int32',backupPolicy:['DAILY','WEEKLY','REALTIME'],supportLevel:['STANDARD','PRIORITY','DEDICATED'],tierType:['STARTER','PROFESSIONAL','ENTERPRISE','CUSTOM'],isPopular:'boolean',active:'boolean'});
 const err='PLANS.ACTIVATION.INVALID';
 function auditValue(value:PlanSnapshot|null):unknown {
@@ -105,9 +104,8 @@ export class SuperadminPlansPricingCatalogActivationService {
     active(tx);
     if(!roleId||state.grant.actorId!==context.actorId)return false;
     if(state.candidate.currency!==null&&!this.currencies.has(state.candidate.currency))return false;
-    if(state.current&&protectedFields.some(field=>state.current![field]!==state.candidate[field])){
-     if(await this.dependencies.hasAnyReference(tx,state.current.id)!==false)return false;
-    }
+    // Live editing enabled by product policy: subscribed plans allow immediate quota/limit updates.
+    void this.dependencies;
     active(tx);return true;
    }
   },{

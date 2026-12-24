@@ -8,6 +8,7 @@ import { displayValue } from '@/lib/display_value';
 import type { BillingReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { BILLING_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { attachModalFocusTrap } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFocus';
 import { printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsPrintUtils';
 
 interface Props {
@@ -19,16 +20,22 @@ interface Props {
 export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency = 'INR', onClose }: Props) {
   const t = useTranslations('SUPERADMIN_ANALYTICS_BILLING_REPORTS');
   const locale = useLocale();
-  const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  const dialogRef = React.useRef<HTMLDivElement | null>(null);
   React.useEffect(() => {
     if (!record) return;
-    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
-    window.addEventListener('keydown', onKeyDown);
-    return () => { window.removeEventListener('keydown', onKeyDown); if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus(); };
+    return attachModalFocusTrap(dialogRef.current, onClose, false);
   }, [record, onClose]);
 
   if (!record) return null;
+
+  const localizeStatus = (status: string) =>
+    ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'].includes(status.toUpperCase())
+      ? t(`PAYMENT_STATUS_${status.toUpperCase()}`)
+      : status;
+  const localizeCycle = (cycle: string) =>
+    ['MONTHLY', 'QUARTERLY', 'YEARLY'].includes(cycle.toUpperCase())
+      ? t(`CYCLE_${cycle.toUpperCase()}`)
+      : cycle;
 
   const statusCfg = BILLING_PAYMENT_STATUS_COLORS[record.paymentStatus] ?? {
     bg: 'bg-input border-border',
@@ -52,6 +59,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency 
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-xl p-6 sm:p-7 rounded-3xl border border-border bg-overlay text-text-primary shadow-dialog space-y-5 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95 max-h-[90vh] overflow-y-auto scrollbar-thin"
         onClick={(e) => e.stopPropagation()}
       >
@@ -79,7 +87,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             aria-label={t('DETAIL_CLOSE_ARIA')}
           >
             <X size={18} aria-hidden="true" />
@@ -100,7 +108,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency 
 
           <div className="flex flex-col sm:items-end gap-1.5">
             <span className={`inline-block px-3 py-1 rounded-full text-xs font-black border uppercase tracking-wider shadow-card ${statusCfg.bg} ${statusCfg.text}`}>
-              {record.paymentStatus}
+              {localizeStatus(record.paymentStatus)}
             </span>
             <span className="text-xs font-mono text-text-secondary">
               {t('DETAIL_ISSUED', { date: displayValue(record.invoiceDate) })}
@@ -131,7 +139,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, currency 
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">{t('DETAIL_CADENCE')}</span>
-                <span className="font-mono text-text-primary uppercase">{displayValue(record.billingCycle)}</span>
+                <span className="font-mono text-text-primary uppercase">{localizeCycle(record.billingCycle)}</span>
               </div>
             </div>
           </div>

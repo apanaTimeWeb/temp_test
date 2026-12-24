@@ -17,7 +17,7 @@ export function downloadSuperadminSupportTicketsExcel(
   const tableRows = tickets
     .map((tkt, idx) => {
       const statusColor = tkt.status === 'Resolved' ? '#059669' : tkt.status === 'Open' ? '#e11d48' : '#d97706';
-      const priorityColor = tkt.priority === 'High' ? '#e11d48' : tkt.priority === 'Medium' ? '#d97706' : '#64748b';
+      const priorityColor = tkt.priority === 'Urgent' || tkt.priority === 'High' ? '#e11d48' : tkt.priority === 'Medium' ? '#d97706' : '#64748b';
       return `
       <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
         <td style="padding: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: bold;">${escapeHtml(tkt.id)}</td>

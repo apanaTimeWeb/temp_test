@@ -19,13 +19,18 @@ export interface SuperadminBillingInvoicesRagDocument {
   };
 }
 
+const sanitizeRagCell = (value: unknown): string =>
+  String(value ?? '').replace(/[\r\n\t`|\u0000-\u001F\u007F]+/g, ' ').trim();
+
 @Injectable()
 export class SuperadminBillingInvoicesRagMapper {
   toRagDocument(
     list: SuperadminBillingInvoicesInvoiceListResponseDto,
   ): SuperadminBillingInvoicesRagDocument {
+    const totalPages = Math.max(1, Math.ceil(list.total / Math.max(1, list.limit)));
     const lines: string[] = [
       '# Superadmin Billing & Invoices',
+      `- Page: ${list.page} of ${totalPages} (Showing ${list.items.length} of ${list.total})`,
       `- Total Invoices: ${list.summary.totalInvoices} | Paid: ${list.summary.paidCount} | Overdue: ${list.summary.overdueCount} | Failed: ${list.summary.failedCount}`,
       `- Billed: ${list.summary.totalBilledAmount} | Collected: ${list.summary.totalCollectedAmount} | Outstanding: ${list.summary.totalOutstandingAmount}`,
       '',
@@ -34,7 +39,7 @@ export class SuperadminBillingInvoicesRagMapper {
 
     for (const inv of list.items) {
       lines.push(
-        `- [${inv.invoiceNumber}] ${inv.tenant} | Cycle: ${inv.billingCycle} | Amount: ${inv.amount} | Balance: ${inv.balanceDue} | Status: ${inv.status}`,
+        `- [${sanitizeRagCell(inv.invoiceNumber)}] ${sanitizeRagCell(inv.tenant)} | Cycle: ${sanitizeRagCell(inv.billingCycle)} | Amount: ${inv.amount} | Balance: ${inv.balanceDue} | Status: ${sanitizeRagCell(inv.status)}`,
       );
     }
 

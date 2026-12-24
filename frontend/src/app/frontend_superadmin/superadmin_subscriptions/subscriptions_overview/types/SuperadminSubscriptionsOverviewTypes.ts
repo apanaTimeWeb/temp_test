@@ -29,8 +29,9 @@ export interface SuperadminSubscriptionRecord {
   planId?: string;
   tenant: string;
   plan: string;
-  cycle: 'Monthly' | 'Yearly';
+  cycle: 'Monthly' | 'Half-Yearly' | 'Yearly';
   mrr: number;
+  currency?: string | null;
   status: SuperadminSubscriptionPaymentStatus;
   startDate?: string;
   renewalDate?: string;
@@ -39,8 +40,9 @@ export interface SuperadminSubscriptionRecord {
   discountPercent?: number;
   branchesCount?: number;
   adminContact?: string;
-  email?: string;
-  phone?: string;
+  billingContact?: string | null;
+  email?: string | null;
+  phone?: string | null;
   customPrice?: number;
   history?: SuperadminSubscriptionAuditEntry[];
   [key: string]: unknown;

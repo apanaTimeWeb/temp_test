@@ -3,6 +3,7 @@
 
 import { ImportBatchRecordSchema } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/schemas/superadmin_data_import_migration.schemas';
 import type { ImportBatchRecord } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
+import { ImportMigrationRequestError } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/utils/SuperadminDataImportMigrationError';
 
 export function safeApiError(res: unknown, fallback = 'Request failed'): string {
   const code =
@@ -19,7 +20,8 @@ export function safeApiError(res: unknown, fallback = 'Request failed'): string 
 
 export function assertNotExplicitFailure(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(safeApiError(res, 'Request failed'));
+    const meta = res as { statusCode?: number; errorCode?: string };
+    throw new ImportMigrationRequestError(safeApiError(res, 'Request failed'), meta.statusCode, meta.errorCode);
   }
 }
 
@@ -71,7 +73,9 @@ export function normalizeImportBatchRecord(raw: unknown): ImportBatchRecord | nu
     batchNumber: String(r.batchNumber ?? r.batch_number ?? `MIG-${id.slice(0, 8).toUpperCase()}`),
     tenantId,
     tenantName: String(r.tenantName ?? r.tenant_name ?? tenantId),
-    entityType: String(r.entityType ?? r.entity_type ?? 'PATRONS'),
+    branchId: r.branchId ? String(r.branchId) : null,
+    branchName: r.branchName ? String(r.branchName) : null,
+    entityType: String(r.entityType ?? r.entity_type ?? 'MEMBERS'),
     originalFileName: String(r.originalFileName ?? r.original_file_name ?? r.fileName ?? 'import.csv'),
     totalRecords,
     importedRecords: Number(r.importedRecords ?? r.imported_records ?? (status === 'COMPLETED' ? totalRecords : 0)),

@@ -14,7 +14,6 @@ import { SuperadminDataExportManagementTenantExportCard } from '@/app/frontend_s
 import { SuperadminDataExportManagementBranchExportCard } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementBranchExportCard';
 import { SuperadminDataExportManagementJobQueueTable } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementJobQueueTable';
 import { SuperadminDataExportManagementExportModal } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementExportModal';
-import { SuperadminDataExportManagementEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementEmptyState';
 import SuperadminDataExportManagementSectionBoundary from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementSectionBoundary';
 import { AlertCircle, CheckCircle2, Clock, FileArchive, HardDrive, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -24,6 +23,7 @@ export function SuperadminDataExportManagementMain() {
   const t = useTranslations('SUPERADMIN_DATA_EXPORT_MANAGEMENT');
   const {
     overview,
+    overviewError,
     isRefreshing,
     refetchAll,
     jobs,
@@ -36,6 +36,8 @@ export function SuperadminDataExportManagementMain() {
     triggerExport,
     isTriggeringExport,
     cancelExport,
+    downloadingJobId,
+    handleDownloadExport,
     isExportModalOpen,
     preselectedScope,
     preselectedTenantId,
@@ -65,7 +67,7 @@ export function SuperadminDataExportManagementMain() {
         <button
           type="button"
           onClick={refetchAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-colors cursor-pointer"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           {t('retry')}
@@ -76,6 +78,22 @@ export function SuperadminDataExportManagementMain() {
 
   return (
     <div className="space-y-6">
+      {overviewError ? (
+        <div className="p-3 rounded-xl bg-danger-bg border border-danger text-danger-text flex flex-wrap items-center justify-between gap-2 text-xs" role="alert">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-danger-text shrink-0" aria-hidden="true" />
+            <span>{t('error_load')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={refetchAll}
+            className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            {t('retry')}
+          </button>
+        </div>
+      ) : null}
       {/* 0. Overview Strip */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-card">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1 min-w-0">
@@ -121,7 +139,7 @@ export function SuperadminDataExportManagementMain() {
           type="button"
           onClick={refetchAll}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
+          className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
           <span>{isRefreshing ? t('refreshing') : t('refresh')}</span>
@@ -145,20 +163,20 @@ export function SuperadminDataExportManagementMain() {
         </div>
       </SuperadminDataExportManagementSectionBoundary>
 
-      {/* 2. Asynchronous Export Job Queue & Download Center */}
+      {/* 2. Export Job Queue & Download Center (filter bar always visible) */}
       <SuperadminDataExportManagementSectionBoundary title={t('boundary_queue')}>
-        {jobs.length === 0 ? (
-          <SuperadminDataExportManagementEmptyState onResetFilters={resetFilters} />
-        ) : (
-          <SuperadminDataExportManagementJobQueueTable
-            jobs={jobs}
-            filterScope={filterScope}
-            onFilterScopeChange={setFilterScope}
-            filterStatus={filterStatus}
-            onFilterStatusChange={setFilterStatus}
-            onCancelJob={cancelExport}
-          />
-        )}
+        <SuperadminDataExportManagementJobQueueTable
+          jobs={jobs}
+          filterScope={filterScope}
+          onFilterScopeChange={setFilterScope}
+          filterStatus={filterStatus}
+          onFilterStatusChange={setFilterStatus}
+          hasActiveFilters={filterScope !== 'ALL' || filterStatus !== 'ALL'}
+          onResetFilters={resetFilters}
+          onCancelJob={cancelExport}
+          downloadingJobId={downloadingJobId}
+          onDownloadJob={(id, exportNumber, format) => { void handleDownloadExport(id, exportNumber, format); }}
+        />
       </SuperadminDataExportManagementSectionBoundary>
 
       {/* 3. Export Configuration Dialog */}

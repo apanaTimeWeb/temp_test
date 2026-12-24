@@ -11,15 +11,24 @@ import {
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
 import type { TenantMessagingWallet } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { createIdempotencyKey } from '@/lib/api';
+import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 export function SuperadminCommunicationTenantWalletView() {
   const t = useTranslations('SUPERADMIN_NOTIFICATION_CENTER');
   const { data: walletsData, isLoading, isError, refetch } = useSuperadminTenantWalletsQuery();
   const topUpMutation = useTopUpTenantWalletMutation();
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedWallet, setSelectedWallet] = useState<TenantMessagingWallet | null>(null);
   const [topUpAmount, setTopUpAmount] = useState<number>(1000);
   const intentKeysRef = useRef<Map<string, string>>(new Map());
+
+  useModalScrollLock(Boolean(selectedWallet));
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     if (!selectedWallet) return;
@@ -31,7 +40,7 @@ export function SuperadminCommunicationTenantWalletView() {
   const wallets = walletsData ?? [];
 
   const filtered = wallets.filter((w) =>
-    w.tenant.toLowerCase().includes(search.toLowerCase()) || w.plan.toLowerCase().includes(search.toLowerCase())
+    w.tenant.toLowerCase().includes(debouncedSearch.toLowerCase()) || w.plan.toLowerCase().includes(debouncedSearch.toLowerCase())
   );
 
   const totalPool = wallets.reduce((sum, w) => sum + w.balance, 0);
@@ -68,8 +77,8 @@ export function SuperadminCommunicationTenantWalletView() {
         <p className="text-sm font-semibold text-danger-text">{t('WALLET_LOAD_ERROR')}</p>
         <button
           type="button"
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+          onClick={() => { void refetch(); }}
+          className="inline-flex min-h-11 items-center px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
         >
           {t('LOGS_RETRY_FETCH')}
         </button>
@@ -115,13 +124,16 @@ export function SuperadminCommunicationTenantWalletView() {
           </div>
           <div className="relative w-full sm:w-64">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input maxLength={100}
+            <input
+              id="notif-wallet-search"
+              name="walletSearch"
+              maxLength={100}
               type="search"
               aria-label="Filter tenant wallets by library name or plan"
               placeholder="Filter by library name or plan..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
+              className="min-h-11 w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
             />
           </div>
         </div>
@@ -183,7 +195,7 @@ export function SuperadminCommunicationTenantWalletView() {
                     <button
                       type="button"
                       onClick={() => setSelectedWallet(w)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm cursor-pointer motion-safe:transition-all motion-safe:active:scale-95"
+                      className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm cursor-pointer motion-safe:transition-all motion-safe:active:scale-95"
                     >
                       <Plus size={12} /> Top-Up Wallet
                     </button>
@@ -250,14 +262,14 @@ export function SuperadminCommunicationTenantWalletView() {
                 <button
                   type="button"
                   onClick={() => setSelectedWallet(null)}
-                  className="px-4 py-2 rounded-xl border border-border text-text-secondary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
+                  className="min-h-11 px-4 py-2 rounded-xl border border-border text-text-secondary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
                 >
                   {t('WALLET_CANCEL')}
                 </button>
                 <button
                   type="submit"
                   disabled={topUpMutation.isPending}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {topUpMutation.isPending ? (
                     <>

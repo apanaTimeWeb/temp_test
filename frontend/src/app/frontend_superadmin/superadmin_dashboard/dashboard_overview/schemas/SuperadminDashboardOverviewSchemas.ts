@@ -29,10 +29,17 @@ const infraHealthSchema = z
     dbReadLatency: z.string(),
     dbWriteLatency: z.string(),
     backupSize: z.string(),
-    backupStatus: z.enum(['success', 'warning', 'failed']),
+    backupStatus: z.enum(['success', 'running', 'warning', 'failed', 'none']),
     failedJobsCount: z.number(),
+    pendingJobsCount: z.number().optional(),
   })
   .optional();
+
+const filterOptionSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+  libraryId: z.string().nullable().optional(),
+});
 
 export const superadminDashboardOverviewLivePayloadSchema = z.object({
   activeLibraries: z.number().optional(),
@@ -42,6 +49,13 @@ export const superadminDashboardOverviewLivePayloadSchema = z.object({
   systemHealthScore: z.number().optional(),
   generatedAt: z.string().optional(),
   counts: countsSchema,
+  filterOptions: z
+    .object({
+      accounts: z.array(filterOptionSchema),
+      branches: z.array(filterOptionSchema),
+      plans: z.array(filterOptionSchema),
+    })
+    .optional(),
   infraHealth: infraHealthSchema,
   recentLibraries: z.array(z.any()).optional(),
   recentBranches: z.array(z.any()).optional(),

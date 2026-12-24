@@ -90,4 +90,27 @@ describe('superadmin_data/data_import_migration audit regressions', () => {
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
   });
+
+  it('fixes border-danger-border, surfaces overviewError, adds id/name/useId, and preserves HTTP error tags', () => {
+    const boundary = read('components/SuperadminDataImportMigrationSectionBoundary.tsx');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).toContain('min-h-11');
+
+    const main = read('components/SuperadminDataImportMigrationMain.tsx');
+    expect(main).toContain('overviewError');
+
+    const table = read('components/SuperadminDataImportMigrationHistoryTable.tsx');
+    expect(table).toContain('id="import-filter-tenant"');
+    expect(table).toContain('id="import-filter-status"');
+
+    const pagination = read('components/SuperadminDataImportMigrationPagination.tsx');
+    expect(pagination).toContain('useId()');
+
+    const wizard = read('components/SuperadminDataImportMigrationUploadWizard.tsx');
+    expect(wizard).toContain('htmlFor="import-file-input"');
+
+    const normalizers = read('utils/SuperadminDataImportMigrationNormalizers.ts');
+    expect(normalizers).toContain('ImportMigrationRequestError');
+  });
 });

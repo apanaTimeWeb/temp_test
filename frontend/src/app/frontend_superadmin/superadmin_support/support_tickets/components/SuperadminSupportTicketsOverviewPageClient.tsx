@@ -1,8 +1,6 @@
 'use client';
 
 import { toast } from 'sonner';
-/** Responsibility: renders the superadmin_support overview route UI; the module Main remains a thin composition boundary. */
-/** Data-Flow: canonical route -> SuperadminSupportTicketsOverviewPageClient -> useSuperadminSupportTicketsOverview -> live backend API. */
 import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewSemanticTable';
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { SuperadminSupportTicketsPagination } from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsPagination';
@@ -11,11 +9,10 @@ import { useSuperadminSupportTicketsOverview } from '@/app/frontend_superadmin/s
 import SuperadminSupportTicketsListSkeleton from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsListSkeleton';
 import type { SuperadminSupportTicket, SuperadminSupportTicketsFilter } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
 import { SUPERADMIN_SUPPORT_TICKETS_FILTERS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
+import { fetchAllSupportTickets } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
+import { formatFirstResponseDuration, mapBackendTicketToUi } from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewMappers';
 import { buildSuperadminSupportTicketsPreviewCsv, downloadSuperadminSupportTicketsPreviewCsv, filterSuperadminSupportTickets } from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewUtilities';
-import {
-  downloadSuperadminSupportTicketsExcel,
-  printSuperadminSupportTicketsRoster
-} from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewExportUtils';
+import { downloadSuperadminSupportTicketsExcel, printSuperadminSupportTicketsRoster } from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewExportUtils';
 import SuperadminSupportTicketsOverviewDetailPanel from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewDetailPanel';
 import SuperadminSupportTicketsOverviewKpiCards from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewKpiCards';
 import SuperadminSupportTicketsCreateModal from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsCreateModal';
@@ -34,24 +31,10 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
   const [limit, setLimit] = useState(10);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selected, setSelected] = useState<SuperadminSupportTicket | null>(null);
-  const {
-    tickets,
-    total,
-    summary,
-    loading,
-    isRefreshing,
-    error,
-    reload,
-    handleTransitionTicket,
-    handleCreateTicket,
-  } = useSuperadminSupportTicketsOverview({
-    status: filter,
-    priority: priorityFilter,
-    category: categoryFilter,
-    search: searchQuery,
-    page,
-    limit,
-  });
+  const [isExporting, setIsExporting] = useState(false);
+
+  const { tickets, total, summary, loading, isRefreshing, error, reload, handleTransitionTicket, handleCreateTicket } =
+    useSuperadminSupportTicketsOverview({ status: filter, priority: priorityFilter, category: categoryFilter, search: searchQuery, page, limit });
 
   useEffect(() => {
     const allowed: SuperadminSupportTicketsFilter[] = ['All', ...SUPERADMIN_SUPPORT_TICKETS_FILTERS.filter((item) => item !== 'All')];
@@ -85,81 +68,63 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
         showToast(`Updated support ticket ${savedTicket.id}`);
       });
     },
-    [handleTransitionTicket, showToast]
+    [handleTransitionTicket, showToast],
   );
 
-  const handleCloseDetail = useCallback(() => setSelected(null), []);
-
-  const exportSampleTickets = () => {
-    downloadSuperadminSupportTicketsPreviewCsv(buildSuperadminSupportTicketsPreviewCsv(filtered));
-    showToast(`Exported ${filtered.length} support ticket(s) to CSV`);
-  };
+  const runFullExport = useCallback(
+    async (mode: 'csv' | 'excel' | 'print') => {
+      if (isExporting) return;
+      setIsExporting(true);
+      try {
+        const result = await fetchAllSupportTickets({ status: filter, priority: priorityFilter, category: categoryFilter, search: searchQuery });
+        const rows = result.items.map((raw) => mapBackendTicketToUi(raw));
+        if (mode === 'csv') downloadSuperadminSupportTicketsPreviewCsv(buildSuperadminSupportTicketsPreviewCsv(rows));
+        else if (mode === 'excel') downloadSuperadminSupportTicketsExcel(rows, 'superadmin_support_tickets.xls');
+        else printSuperadminSupportTicketsRoster(rows, 'Helpdesk Support Tickets');
+        const suffix = result.truncated ? ' (cap reached)' : '';
+        showToast(`Exported ${rows.length} of ${result.total} support ticket(s)${suffix}`);
+      } catch {
+        toast.error(t('COPY.EXPORT_FAILED'), { id: 'superadmin:support_tickets:export-error' });
+      } finally {
+        setIsExporting(false);
+      }
+    },
+    [isExporting, filter, priorityFilter, categoryFilter, searchQuery, showToast, t],
+  );
 
   const filtered = useMemo(() => {
     let result = filterSuperadminSupportTickets(tickets, filter);
-    if (priorityFilter !== 'all') {
-      result = result.filter((tkt) => tkt.priority.toLowerCase() === priorityFilter.toLowerCase());
-    }
-    if (categoryFilter !== 'all') {
-      result = result.filter((tkt) => tkt.category.toLowerCase() === categoryFilter.toLowerCase());
-    }
+    if (priorityFilter !== 'all') result = result.filter((tkt) => tkt.priority.toLowerCase() === priorityFilter.toLowerCase());
+    if (categoryFilter !== 'all') result = result.filter((tkt) => tkt.category.toLowerCase() === categoryFilter.toLowerCase());
     const q = searchQuery.trim().toLowerCase();
     if (q) {
-      result = result.filter((tkt) => {
-        const matchesId = tkt.id.toLowerCase().includes(q);
-        const matchesSubj = tkt.subject.toLowerCase().includes(q);
-        const matchesTenant = tkt.tenant.toLowerCase().includes(q);
-        const matchesAssignee = tkt.assignee.toLowerCase().includes(q);
-        const matchesDesc = tkt.desc.toLowerCase().includes(q);
-        const matchesContact = tkt.contact ? tkt.contact.toLowerCase().includes(q) : false;
-        return matchesId || matchesSubj || matchesTenant || matchesAssignee || matchesDesc || matchesContact;
-      });
+      result = result.filter((tkt) =>
+        [tkt.id, tkt.subject, tkt.tenant, tkt.assignee, tkt.desc, tkt.contact ?? ''].some((val) => val.toLowerCase().includes(q)),
+      );
     }
     return result;
   }, [tickets, filter, priorityFilter, categoryFilter, searchQuery]);
 
   const hasActiveFilters = Boolean(searchQuery || priorityFilter !== 'all' || categoryFilter !== 'all' || filter !== 'All');
-  const resetAllFilters = () => {
-    setSearchQuery('');
-    setPriorityFilter('all');
-    setCategoryFilter('all');
-    setFilter('All');
-    setPage(1);
-  };
-
-  const exportSampleTicketsExcel = () => {
-    downloadSuperadminSupportTicketsExcel(filtered, 'superadmin_support_tickets.xls');
-    showToast(`Exported ${filtered.length} ticket(s) to Excel (.xls)`);
-  };
-
-  const printTicketsRoster = () => {
-    printSuperadminSupportTicketsRoster(filtered, 'Helpdesk Support Tickets');
-    showToast(`Prepared ${filtered.length} ticket(s) for printing`);
-  };
-
+  const resetAllFilters = () => { setSearchQuery(''); setPriorityFilter('all'); setCategoryFilter('all'); setFilter('All'); setPage(1); };
   const colDefs = useSupportTicketsColumns({ t, setSelected, showToast });
-  const openCount = summary.openCount;
-  const slaBreachCount = summary.slaBreachCount;
+  const slaCompliance = typeof summary.slaCompliancePercent === 'number'
+    ? summary.slaCompliancePercent
+    : summary.total > 0 ? Math.round(((summary.total - summary.slaBreachCount) / summary.total) * 100) : null;
 
-  if (loading && tickets.length === 0) {
-    return <SuperadminSupportTicketsListSkeleton />;
-  }
+  if (loading && tickets.length === 0) return <SuperadminSupportTicketsListSkeleton />;
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-4 pb-8">
       {error && (
-        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <span>{t('COPY.SUPPORT_TICKETS_LOAD_ERROR')}</span>
-          <button
-            type="button"
-            onClick={reload}
-            className="shrink-0 min-h-11 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
-          >
+          <button type="button" onClick={reload} className="shrink-0 min-h-11 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
             {t('COPY.RETRY')}
           </button>
         </div>
       )}
-      {selected && <SuperadminSupportTicketsOverviewDetailPanel key={selected.id} tkt={selected} onClose={handleCloseDetail} onSave={handleSave} />}
+      {selected && <SuperadminSupportTicketsOverviewDetailPanel key={selected.id} tkt={selected} onClose={() => setSelected(null)} onSave={handleSave} />}
       {showCreateModal && (
         <SuperadminSupportTicketsCreateModal
           isOpen={showCreateModal}
@@ -175,64 +140,36 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
 
       <SuperadminSupportTicketsHeroControls
         t={t}
-        searchQuery={searchQuery}
-        setSearchQuery={(val) => {
-          setSearchQuery(val);
-          setPage(1);
-        }}
-        priorityFilter={priorityFilter}
-        setPriorityFilter={(val) => {
-          setPriorityFilter(val);
-          setPage(1);
-        }}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={(val) => {
-          setCategoryFilter(val);
-          setPage(1);
-        }}
-        filter={filter}
-        setFilter={(val) => {
-          setFilter(val);
-          setPage(1);
-        }}
-        hasActiveFilters={hasActiveFilters}
-        resetAllFilters={resetAllFilters}
+        searchQuery={searchQuery} setSearchQuery={(val) => { setSearchQuery(val); setPage(1); }}
+        priorityFilter={priorityFilter} setPriorityFilter={(val) => { setPriorityFilter(val); setPage(1); }}
+        categoryFilter={categoryFilter} setCategoryFilter={(val) => { setCategoryFilter(val); setPage(1); }}
+        filter={filter} setFilter={(val) => { setFilter(val); setPage(1); }}
+        hasActiveFilters={hasActiveFilters} resetAllFilters={resetAllFilters}
         onOpenCreate={() => setShowCreateModal(true)}
-        onRefresh={reload}
-        isRefreshing={isRefreshing}
-        exportSampleTickets={exportSampleTickets}
-        exportSampleTicketsExcel={exportSampleTicketsExcel}
-        printTicketsRoster={printTicketsRoster}
+        onRefresh={reload} isRefreshing={isRefreshing} isExporting={isExporting}
+        exportSampleTickets={() => void runFullExport('csv')}
+        exportSampleTicketsExcel={() => void runFullExport('excel')}
+        printTicketsRoster={() => void runFullExport('print')}
       />
 
       <SuperadminSupportTicketsSectionErrorBoundary sectionName="Support Tickets KPIs">
         <SuperadminSupportTicketsOverviewKpiCards
-          openCount={openCount}
-          slaBreachCount={slaBreachCount}
-          avgResponse={summary.total > 0 ? `${Math.round(((summary.total - slaBreachCount) / summary.total) * 100)}% SLA` : '—'}
+          openCount={summary.openCount}
+          slaBreachCount={summary.slaBreachCount}
+          avgResponse={formatFirstResponseDuration(summary.avgFirstResponseMinutes)}
           totalCount={summary.total}
           resolvedCount={summary.resolvedCount}
+          slaCompliancePercent={slaCompliance}
         />
       </SuperadminSupportTicketsSectionErrorBoundary>
 
       <SuperadminSupportTicketsSectionErrorBoundary sectionName="Support Tickets Table">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
-          <SuperadminSupportTicketsOverviewSemanticTable
-            rowData={filtered}
-            columnDefs={colDefs}
-            pagination={false}
-            hideFilter
-            onRowClick={setSelected}
-          />
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-4">
+          <SuperadminSupportTicketsOverviewSemanticTable rowData={filtered} columnDefs={colDefs} pagination={false} hideFilter onRowClick={setSelected} />
           <SuperadminSupportTicketsPagination
-            page={Math.max(0, page - 1)}
-            pageSize={limit}
-            totalItems={total}
+            page={Math.max(0, page - 1)} pageSize={limit} totalItems={total}
             onPageChange={(nextPage) => setPage(nextPage + 1)}
-            onPageSizeChange={(nextLimit) => {
-              setLimit(nextLimit);
-              setPage(1);
-            }}
+            onPageSizeChange={(nextLimit) => { setLimit(nextLimit); setPage(1); }}
             itemLabel="support tickets"
           />
         </div>

@@ -3,7 +3,7 @@ feature: "superadmin-users-directory"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "users-directory-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-23"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "GENERATED_FROM_SOURCE_SCAN"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
@@ -12,10 +12,10 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 # Superadmin users-directory Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 7 HTTP routes under `/api/v1/superadmin/users/directory`: `GET /`, `GET /libraries`, `POST /`, `POST /whatsapp-dispatch`, `PATCH /:id`, `PATCH /:id/status`, `DELETE /:id`
-- **In-Scope**: Services `SuperadminUsersDirectoryAuthorizationService`, `SuperadminUsersDirectoryBulkWhatsappDispatchService`, `SuperadminUsersDirectoryUserCreateService` (+ internal projection helpers) and repository `SuperadminUsersDirectorySearchRepository` (split with `search.helpers.ts` & `provisioning.helpers.ts`).
+- **In-Scope**: 13 HTTP routes under `/api/v1/superadmin/users/directory`: `GET /`, `GET /libraries`, `POST /`, `POST /whatsapp-dispatch`, `PATCH /:id`, `PATCH /:id/status`, `DELETE /:id`, `GET /:id/security`, `POST /:id/lock`, `POST /:id/reset-password`, `POST /:id/reset-mfa`, `POST /:id/sessions/revoke`, `POST /:id/sessions/revoke-all`
+- **In-Scope**: Services `SuperadminUsersDirectoryAuthorizationService`, `SuperadminUsersDirectoryBulkWhatsappDispatchService`, `SuperadminUsersDirectoryUserCreateService`, `SuperadminUsersDirectorySecurityService` (+ internal projection helpers) and repositories `SuperadminUsersDirectorySearchRepository` (split with `query.helpers.ts`, `search.helpers.ts`, `provisioning.helpers.ts`, `audit-outbox.helpers.ts`) and `SuperadminUsersDirectorySecurityRepository` (split with `security.helpers.ts`).
 - **In-Scope**: Permission codes `superadmin.users.directory.view`, `superadmin.users.directory.detail`, `superadmin.users.directory.create`, `superadmin.users.directory.update`, `superadmin.users.directory.whatsapp_dispatch`.
-- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `users-roles-permissions`, `users-security-accounts` are never imported (events only, Rule 0A.2).
+- **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; legacy sibling sub-modules `users-roles-permissions` and `users-security-accounts` have been deleted after consolidating live user security actions here.
 
 ## 2. Sub-Module Directory & Component Inventory
 | Directory / File | Type | Responsibility |
@@ -35,9 +35,13 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `directory-exceptions/superadmin-users-directory-exceptions.ts` | exception | Typed exception classes and error codes for users-directory. |
 | `directory-mappers/superadmin-users-directory-rag.mapper.ts` | mapper | Pure mapping for users-directory (rag); no I/O, no framework state (Rule 89). |
 | `directory-mappers/superadmin-users-directory-response.mapper.ts` | mapper | Pure mapping for users-directory (response); no I/O, no framework state (Rule 89). |
-| `directory-repositories/superadmin-users-directory-provisioning.helpers.ts` | helper | Transactional `public.users`, role/library, `public.admin_staff` sync & audit+Rule 50 outbox helpers. |
-| `directory-repositories/superadmin-users-directory-search.helpers.ts` | helper | Pure SQL row mapping, `escapeDirectoryLikePattern`, `buildDirectoryWhereClause`, `normalizeAuditMeta`, `mapDirectoryPgError`. |
-| `directory-repositories/superadmin-users-directory-search.repository.ts` | repository | Slim fail-closed PostgreSQL repository on `superadmin_users_directory_records` (no soft-delete resurrection, `Promise.all` reads, post-commit cache invalidation). |
+| `directory-repositories/superadmin-users-directory-audit-outbox.helpers.ts` | helper | Transactional `admin_staff` sync & audit+Rule 50 outbox writers (Rule 75 <= 120L). |
+| `directory-repositories/superadmin-users-directory-provisioning.helpers.ts` | helper | Transactional `public.users`, role, and library sync helpers (Rule 75 <= 120L). |
+| `directory-repositories/superadmin-users-directory-query.helpers.ts` | helper | Pure SQL query fragments, `escapeDirectoryLikePattern`, and `buildDirectoryWhereClause` (Rule 75 <= 120L). |
+| `directory-repositories/superadmin-users-directory-search.helpers.ts` | helper | Pure SQL row mapping, `normalizeAuditMeta`, status translation, and `mapDirectoryPgError` (Rule 75 <= 120L). |
+| `directory-repositories/superadmin-users-directory-search.repository.ts` | repository | Fail-closed PostgreSQL repository reading live unified `public.users` (no soft-delete resurrection, clears lock flag on status `Active`, `Promise.all` reads, post-commit cache invalidation). |
+| `directory-repositories/superadmin-users-directory-security.helpers.ts` | helper | Pure row mappers and security audit/outbox writers (Rule 75 <= 120L). |
+| `directory-repositories/superadmin-users-directory-security.repository.ts` | repository | Fail-closed PostgreSQL repository for lock/unlock, password reset flag, MFA reset, and session revocation (`FOR UPDATE` user existence check). |
 | `directory-services/superadmin-users-directory-authorization.service.ts` | service | Application service for users-directory (authorization): orchestrates domain rules; owns no SQL (Rule 7). |
 | `directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.ts` | service | Application service for users-directory (bulk whatsapp dispatch): orchestrates SuperadminUsersDirectoryAuthorizationService, SuperadminUsersDirectorySearchRepository; owns no SQL (Rule 7). |
 | `directory-services/superadmin-users-directory-role-assignments-query.service.ts` | service | Authorize the internal projection before reading persisted grant metadata. |
@@ -183,7 +187,7 @@ Evidence is a static source scan run on 2026-12-10; items that cannot be proven 
 | Rule | Check | Status | Evidence |
 |---|---|---|---|
 | 0A.2 | Universal 4-tier hierarchy (backend-superadmin/superadmin-modules/superadmin-users/users-directory/) | COMPLIANT | Directory location verified by path. |
-| 0A.2 | Zero cross-submodule imports (siblings: users-roles-permissions, users-security-accounts) | COMPLIANT | 0 sibling-path imports found by static scan. |
+| 0A.2 | Zero cross-submodule imports (no sibling imports) | COMPLIANT | 0 sibling-path imports found by static scan (`users-roles-permissions` & `users-security-accounts` removed). |
 | 10 | Absolute imports only (no relative imports) | COMPLIANT | 0 relative imports in non-test source. |
 | 84 | No barrel/index.ts files | COMPLIANT | 0 index.ts files. |
 | 0I | Source-file count within Gate 3 bounds (3..25 non-spec non-mig .ts) | PARTIALLY_COMPLIANT | 27 non-test non-migration .ts files (`>25` after Rule 75 repository split). |

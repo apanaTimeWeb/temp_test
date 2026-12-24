@@ -71,32 +71,10 @@ export interface LibraryPlanSelectionState {
   planId: string;
   billingCycle: LibraryCreateBillingCycle;
   isTrial: boolean;
-}
-
-export interface LibraryBranchCreationItem {
-  id: string;
-  branchName: string;
-  branchCode: string;
-  branchAddress: string;
-  contactNumber: string;
-  branchEmail: string;
-  branchManager: string;
-  openingDate: string;
-  workingHours: string;
-  weeklyHolidays: string;
-  logoUrl?: string;
-  status: 'Active' | 'Setup' | 'Maintenance';
-  allowedModules: {
-    lockers: boolean;
-    members: boolean;
-    seats: boolean;
-    finance: boolean;
-    accounts: boolean;
-    communication: boolean;
-  };
-  capacitySeats: number;
-  hasAirConditioning: boolean;
-  hasLockers: boolean;
+  couponCode?: string;
+  appliedPromoCode?: string;
+  appliedDiscountSummary?: string;
+  finalPriceMinor?: string;
 }
 
 export interface LibraryProvisioningResult {
@@ -111,5 +89,6 @@ export interface LibraryProvisioningResult {
   readonly adminEmail: string;
   readonly adminUsername?: string;
   readonly adminStatus: 'Active';
+  readonly appliedPromoCode?: string;
   readonly adminError?: string;
 }

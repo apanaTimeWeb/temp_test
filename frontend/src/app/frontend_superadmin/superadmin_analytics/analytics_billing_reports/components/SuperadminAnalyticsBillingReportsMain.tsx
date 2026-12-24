@@ -5,6 +5,8 @@
 import React from 'react';
 import { Receipt, RefreshCw, Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { StatusCodes } from 'http-status-codes';
+import { ApiResponseError } from '@/lib/api';
 import { useSuperadminAnalyticsBillingReports } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/hooks/useSuperadminAnalyticsBillingReports';
 import { SuperadminAnalyticsBillingReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsKpiGrid';
 import { SuperadminAnalyticsBillingReportsCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsCharts';
@@ -29,6 +31,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
     isPending,
     isFetching,
     isError,
+    error,
     refetch,
     exportReport,
     selectedRecord,
@@ -36,6 +39,19 @@ export function SuperadminAnalyticsBillingReportsMain() {
     isExportModalOpen,
     setIsExportModalOpen,
   } = useSuperadminAnalyticsBillingReports();
+
+  const resolvedErrorText = (() => {
+    if (!isError) return null;
+    if (error instanceof ApiResponseError) {
+      if (error.statusCode === StatusCodes.UNAUTHORIZED) return t('LOAD_ERROR_401');
+      if (error.statusCode === StatusCodes.FORBIDDEN) return t('LOAD_ERROR_403');
+      if (error.statusCode === StatusCodes.NOT_FOUND) return t('LOAD_ERROR_404');
+      if (error.statusCode === StatusCodes.GATEWAY_TIMEOUT || error.statusCode === StatusCodes.REQUEST_TIMEOUT) {
+        return t('LOAD_ERROR_TIMEOUT');
+      }
+    }
+    return t('LOAD_ERROR');
+  })();
 
   return (
     <div
@@ -85,12 +101,12 @@ export function SuperadminAnalyticsBillingReportsMain() {
 
       {/* ── Error Banner ── */}
       {isError && (
-        <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex items-center justify-between" role="alert">
-          <span>{t('LOAD_ERROR')}</span>
+        <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex items-center justify-between gap-3" role="alert" data-testid="billing-reports-error-banner">
+          <span>{resolvedErrorText ?? t('LOAD_ERROR')}</span>
           <button
             type="button"
             onClick={() => refetch()}
-            className="font-bold underline hover:no-underline cursor-pointer"
+            className="font-bold underline hover:no-underline cursor-pointer shrink-0 min-h-[44px] px-2"
           >
             {t('RETRY_QUERY')}
           </button>
@@ -154,6 +170,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
+        totalCount={reportData?.totalCount ?? filteredRecords.length}
         currency={currency}
         overviewData={reportData ?? undefined}
         onExportReport={exportReport}

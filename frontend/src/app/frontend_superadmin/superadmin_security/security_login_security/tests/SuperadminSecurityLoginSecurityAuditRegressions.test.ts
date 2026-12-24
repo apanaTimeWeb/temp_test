@@ -70,4 +70,23 @@ describe('security_login_security audit regressions', () => {
     expect(routePage).not.toMatch(/(?<![-\w])text-secondary(?![-\w])/);
     expect(notFound).toContain('min-h-11');
   });
+
+  it('replaces undefined border-*-border tokens and enforces aria-pressed, pageSize id/name, and >=44px touch targets', () => {
+    const pageClient = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecurityPageClient.tsx'), 'utf8');
+    const panels = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecurityPolicyPanels.tsx'), 'utf8');
+    const invite = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecurityInviteTravelSection.tsx'), 'utf8');
+    const lockedTable = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecurityLockedAccountsTable.tsx'), 'utf8');
+    const pagination = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecurityPagination.tsx'), 'utf8');
+    const boundary = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecuritySectionBoundary.tsx'), 'utf8');
+    const fallback = readFileSync(resolve(ROOT, 'components/SuperadminSecurityLoginSecurityErrorFallback.tsx'), 'utf8');
+
+    for (const src of [pageClient, panels, lockedTable, boundary]) {
+      expect(src).not.toMatch(/border-(?:danger|success|warning)-border/);
+    }
+    expect(invite).toContain('aria-pressed={inviteExpiryHours === hours}');
+    expect(pagination).toContain('id="security-login-security-page-size"');
+    for (const src of [pageClient, panels, invite, lockedTable, pagination, boundary, fallback]) {
+      expect(src).toContain('min-h-11');
+    }
+  });
 });

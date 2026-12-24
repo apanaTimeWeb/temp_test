@@ -26,11 +26,11 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
     <section
       id="section-data_retention"
       aria-labelledby="heading-data-retention"
-      className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all"
+      className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all"
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg border border-success-border text-success-text">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg border border-success text-success-text">
             <Database size={20} aria-hidden="true" />
           </div>
           <div>
@@ -45,12 +45,12 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.dataArchiveRetention}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-success-bg hover:bg-surface-hover border border-success-border text-success-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-success-bg hover:bg-surface-hover border border-success text-success-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Data Module 14</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-success-bg border border-success-border px-3 py-1 text-xs font-semibold text-success-text">
+          <span className="rounded-full bg-success-bg border border-success px-3 py-1 text-xs font-semibold text-success-text">
             DPDP / GDPR Compliant
           </span>
         </div>
@@ -71,7 +71,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <Archive size={13} className="text-primary-text" aria-hidden="true" />
               Member Access Logs Retention
             </label>
-            <span className="text-xs font-bold text-success-text bg-success-bg border border-success-border px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {memberLogsDays} Days
             </span>
           </div>
@@ -101,7 +101,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <ShieldCheck size={13} className="text-success-text" aria-hidden="true" />
               SuperAdmin Audit Trail Retention
             </label>
-            <span className="text-xs font-bold text-success-text bg-success-bg border border-success-border px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {auditLogsYears} Years
             </span>
           </div>
@@ -131,7 +131,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <Calendar size={13} className="text-warning-text" aria-hidden="true" />
               Member Biometric & Punch Logs
             </label>
-            <span className="text-xs font-bold text-success-text bg-success-bg border border-success-border px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {punchLogsDays} Days
             </span>
           </div>
@@ -161,7 +161,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
               <Trash2 size={13} className="text-danger-text" aria-hidden="true" />
               Soft-Deleted Records Auto-Purge
             </label>
-            <span className="text-xs font-bold text-success-text bg-success-bg border border-success-border px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {trashPurgeDays} Days
             </span>
           </div>

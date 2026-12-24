@@ -2,7 +2,6 @@
 import { useRef, type ChangeEvent, type FC } from 'react';
 import { Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { SuperadminSettingsBrandingLabel as Label } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLabel';
 
 interface SuperadminSettingsBrandingLogoUploadProps {
   label: string;
@@ -89,12 +88,13 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
 
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <p id="branding-logo-upload-label" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{label}</p>
       <div
         id="branding-logo-upload"
+        aria-labelledby="branding-logo-upload-label"
         className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-border-focus rounded-2xl p-6 bg-surface motion-safe:transition-all text-center group"
       >
-        <div className="h-16 w-16 rounded-2xl flex items-center justify-center text-3xl font-bold mb-3 bg-purple-bg border border-border text-purple-text shadow-card motion-safe:group-hover:scale-105 motion-safe:transition-transform overflow-hidden">
+        <div className="h-16 w-16 rounded-2xl flex items-center justify-center text-3xl font-bold mb-3 bg-purple-bg border border-border text-purple-text shadow-sm motion-safe:group-hover:scale-105 motion-safe:transition-transform overflow-hidden">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt={label} className="h-full w-full object-contain p-1" />
@@ -104,6 +104,8 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
         </div>
         <input
           ref={inputRef}
+          id="branding-logo-file"
+          name="logoFile"
           type="file"
           aria-label={label}
           accept="image/png,image/jpeg,image/webp"
@@ -115,7 +117,7 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
             type="button"
             title="Upload brand logo (PNG, JPG, WEBP, max 90 KB)"
             onClick={() => inputRef.current?.click()}
-            className="text-xs font-semibold text-text-primary flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-xl bg-card border border-border hover:border-border-focus motion-safe:transition-all"
+            className="min-h-11 text-xs font-semibold text-text-primary flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-xl bg-card border border-border hover:border-border-focus motion-safe:transition-all"
             data-testid="superadmin-system-system-branding-logo-upload-btn"
           >
             <Upload size={13} className="text-purple-text" />
@@ -129,7 +131,7 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
                 onLogoChange?.(null, null);
               }}
               aria-label="Remove uploaded logo"
-              className="text-xs font-semibold text-danger-text flex items-center gap-1 cursor-pointer px-2.5 py-1.5 rounded-xl bg-danger-bg border border-danger-border motion-safe:transition-all"
+              className="min-h-11 text-xs font-semibold text-danger-text flex items-center gap-1 cursor-pointer px-2.5 py-1.5 rounded-xl bg-danger-bg border border-danger motion-safe:transition-all"
             >
               <Trash2 size={12} />
               <span>Remove</span>

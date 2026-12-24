@@ -1,10 +1,10 @@
 ---
 feature: "superadmin_usage"
 owner_role: "superadmin"
-module_version: 1
-api_contract_source: "normative-rules"
-last_verified_date: "2026-11-21"
-last_verified_commit: "head"
+module_version: 2
+api_contract_source: "verified-live-source"
+last_verified_date: "2026-12-24"
+last_verified_commit: "WORKING_TREE"
 documentation_status: "current"
 portability_score: "8/8"
 ---
@@ -12,33 +12,21 @@ portability_score: "8/8"
 # SuperAdmin Usage & Limit Monitoring — Domain Architecture Map
 
 ## 1. Scope and System Context
-The SuperAdmin Usage domain (`src/app/frontend_superadmin/superadmin_usage/`) provides multi-tenant resource consumption tracking and quota governance across all registered library accounts.
-It enables SuperAdmins to:
-1. Track Allowed vs Current capacity across **12 distinct resource metrics** (Branches, Admins, Staff, Members, Cloud Storage, File Uploads, SMS Credits, WhatsApp Credits, Email Sending Statistics, API Rate Requests, Export Activity, Backup Snapshots).
-2. Enforce the **Zero Silent Extra Billing Guarantee**: Hard stops trigger when limits are reached with transparent overage warnings rather than unapproved background charges.
-3. Review and process **Quota & Branch Expansion Requests**: When a library admin hits plan ceilings (e.g. 3/3 branches used and attempts to create a 4th branch), SuperAdmin can approve or reject the request with double-confirmation and customized allocation notes.
+The SuperAdmin Usage domain (`src/app/frontend_superadmin/superadmin_usage/`) provides multi-tenant live resource consumption tracking against SaaS plan quotas across all registered library accounts.
 
-### Sub-Module Hierarchy (Tier 3 -> Tier 4)
-- `usage_overview/` — Comprehensive 12-resource quota monitoring, high-utilization alerts, library usage table, and detailed resource inspection drawer.
-- `usage_quota_requests/` — SuperAdmin approval/rejection queue for branch and resource upgrade requests.
+### Active Sub-Module (Tier 3 -> Tier 4)
+- `usage_overview/` — Live PostgreSQL counts vs plan limits for enforced resources (`Branches`, `Members`, `Staff`, `Seats`, `Lockers`) plus `Admins` (live count, unenforced) and honest plan-quota-only display for unmetered resources (`Storage`, `Files`, `SMS`, `WhatsApp`, `Email`, `Exports`, `Backups`, `Audit Events (30d)`). Includes working category tab column filtering, dynamic plan tier dropdown, and detail inspection modal.
 
-## 2. Universal 12-Resource Metric Matrix
-| Metric # | Resource Name | Tracking Unit | Policy Behavior at Cap |
-|---|---|---|---|
-| 1 | Branch Usage | Branches Allowed vs Active | Hard Block on (Limit + 1) creation; Upgrade/Request CTA |
-| 2 | Admin Usage | Admin Accounts Allowed vs Active | Hard Block; requires seat upgrade or SuperAdmin grant |
-| 3 | Staff Usage | Staff Seats Allowed vs Active | Warning at 90%, Hard Block at 100% |
-| 4 | Member Usage | Active Enrolled Students vs Cap | Notification banner; student registration blocked |
-| 5 | Storage Usage | Used GB vs Plan Limit (GB) | Block media upload when cap reached |
-| 6 | File Uploads | Total Count & Size in MB/GB | File size limit validation + total volume cap |
-| 7 | SMS Usage | Consumed Credits vs Plan Cap | Gateway pause; auto-topup request option |
-| 8 | WhatsApp Usage | Consumed Messages vs Cap | Session messaging queue pause |
-| 9 | Email Usage | Sent Count vs Limit + Delivery/Bounce % | Rate limiting; reputation safeguard |
-| 10 | API Requests | Monthly Requests vs Plan Quota | 429 Too Many Requests response at cap |
-| 11 | Export Usage | Export Count & Data Volume (MB) | Rate-limited bulk export operations |
-| 12 | Backup Usage | Snapshot Storage (GB) & Status | Automated daily verification & snapshot limits |
+## 2. Quota Enforcement Matrix
+| Resource | Source | Enforcement |
+|---|---|---|
+| Branches | `public.branches` | Hard-stop via `CoreQuotaPolicyService` (`BRANCHES`) |
+| Members | `public.admin_members` | Hard-stop via `CoreQuotaPolicyService` (`MEMBERS`) |
+| Staff | `public.admin_staff` | Hard-stop via `CoreQuotaPolicyService` (`STAFF`) |
+| Seats | `public.admin_seats` | Hard-stop via `CoreQuotaPolicyService` (`SEATS`) |
+| Lockers | `public.admin_lockers` | Hard-stop via `CoreQuotaPolicyService` (`LOCKERS`) |
+| Admins | `public.role_user_assignments` | Live count shown; creation guard not yet wired |
+| Storage, Files, SMS, WhatsApp, Email, Exports, Backups, HTTP APIs | Plan quotas | Displayed honestly as `Plan quota only — not metered yet` |
 
-## 3. Overage Policy & No-Silent-Billing Mandate
-- **Explicit Hard Block:** When a library hits 100% of its quota (e.g., 3 out of 3 branches), further creation of that entity is blocked.
-- **Zero Surprise Charges:** No automatic extra debit occurs. The user sees clear upgrade options and can submit an add-on request.
-- **SuperAdmin Approval:** SuperAdmin reviews the request in `usage_quota_requests`, and upon approval, updates the library's active quota.
+## 3. Plan Upgrade & Retirement Note
+- `usage_quota_requests` was cleanly retired on `2026-12-24` (redirects to `/superadmin/superadmin_usage/usage_overview`). Plan upgrades are executed directly via `superadmin_subscriptions/subscriptions_overview` and `superadmin_plans/plans_pricing_catalog`.

@@ -7,10 +7,10 @@
    Rule: 0A.2 item 2, Critical Structure Gate.
 
 2. **Never create `superadmin-analytics/common/` or `superadmin-analytics/shared/`.**
-   Consequence: hidden coupling across analytics-billing-reports, analytics-platform-reports, analytics-security-reports, analytics-usage-reports; WET isolation lost.
+   Consequence: hidden coupling across analytics-billing-reports, analytics-platform-reports; WET isolation lost.
    Rule: 0A.2 item 3.
 
-3. **Never import one sub-module's service/repository/DTO from another (analytics-billing-reports ↔ analytics-platform-reports ↔ analytics-security-reports ↔ analytics-usage-reports).**
+3. **Never import one sub-module's service/repository/DTO from another (analytics-billing-reports ↔ analytics-platform-reports).**
    Consequence: the ZIP Guarantee and sibling isolation firewall (Gate 3) fail.
    Rule: 0A.2 item 4, 0B.
 

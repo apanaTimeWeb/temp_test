@@ -6,7 +6,12 @@ import type {
   SubscriptionLibraryCatalogItem,
   SubscriptionPlanCatalogItem,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverviewQueries';
+import type {
+  BulkWhatsappDispatchRequestDto,
+  BulkWhatsappDispatchResponseDto,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import SuperadminSubscriptionsOverviewActionModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewActionModal';
+import SuperadminSubscriptionsOverviewBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewBulkWhatsAppModal';
 import SuperadminSubscriptionsOverviewNewModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewNewModal';
 import SuperadminSubscriptionsOverviewHistoryModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewHistoryModal';
 
@@ -28,6 +33,11 @@ export interface SuperadminSubscriptionsOverviewModalsProps {
   librariesError?: boolean;
   isHistoryModalOpen: boolean;
   onCloseHistoryModal: () => void;
+  isBulkWhatsAppOpen: boolean;
+  onCloseBulkWhatsApp: () => void;
+  subscribers: readonly SuperadminSubscriptionRecord[];
+  onDispatchWhatsappBatch: (payload: BulkWhatsappDispatchRequestDto) => Promise<BulkWhatsappDispatchResponseDto>;
+  isDispatchingWhatsapp?: boolean;
 }
 
 export default function SuperadminSubscriptionsOverviewModals({
@@ -48,6 +58,11 @@ export default function SuperadminSubscriptionsOverviewModals({
   librariesError = false,
   isHistoryModalOpen,
   onCloseHistoryModal,
+  isBulkWhatsAppOpen,
+  onCloseBulkWhatsApp,
+  subscribers,
+  onDispatchWhatsappBatch,
+  isDispatchingWhatsapp = false,
 }: SuperadminSubscriptionsOverviewModalsProps) {
   return (
     <>
@@ -75,6 +90,13 @@ export default function SuperadminSubscriptionsOverviewModals({
         subscription={selectedSub}
         isOpen={isHistoryModalOpen}
         onClose={onCloseHistoryModal}
+      />
+      <SuperadminSubscriptionsOverviewBulkWhatsAppModal
+        isOpen={isBulkWhatsAppOpen}
+        onClose={onCloseBulkWhatsApp}
+        subscribers={subscribers}
+        onDispatchBatch={onDispatchWhatsappBatch}
+        isDispatching={isDispatchingWhatsapp}
       />
     </>
   );

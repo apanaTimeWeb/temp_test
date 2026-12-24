@@ -37,7 +37,7 @@ export default class SuperadminSecurityLoginSecuritySectionBoundary extends Comp
       return (
         <div
           role="alert"
-          className="rounded-xl border border-danger-border bg-danger-bg p-5 text-xs text-danger-text space-y-2"
+          className="rounded-xl border border-danger bg-danger-bg p-5 text-xs text-danger-text space-y-2"
         >
           <p className="font-semibold">
             {this.props.title ?? 'This login security section could not be displayed.'}
@@ -45,7 +45,7 @@ export default class SuperadminSecurityLoginSecuritySectionBoundary extends Comp
           <button
             type="button"
             onClick={this.handleReset}
-            className="rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            className="min-h-11 rounded-lg border border-danger bg-card px-3.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
           >
             Retry section
           </button>

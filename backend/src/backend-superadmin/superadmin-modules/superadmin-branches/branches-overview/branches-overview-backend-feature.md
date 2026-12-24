@@ -12,7 +12,7 @@ portability_score: "UNIT_AND_PG_READONLY_VERIFIED (Rule 0I split & host gates ma
 # Superadmin branches-overview Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 8 HTTP routes under `/api/v1/superadmin/branches`: `GET /`, `GET /libraries`, `GET /:id/audit-logs`, `POST /`, `POST /close`, `POST /transfer-manager`, `PATCH /:id`, `PATCH /:id/status` (see `branches-overview-backend-contract.md`).
+- **In-Scope**: 7 HTTP routes under `/api/v1/superadmin/branches`: `GET /`, `GET /libraries`, `GET /:id/audit-logs`, `POST /`, `POST /close`, `PATCH /:id`, `PATCH /:id/status` (see `branches-overview-backend-contract.md`).
 - **In-Scope**: Business services `superadmin-branches-overview-activity-report.service.ts`, `superadmin-branches-overview-admin-change.service.ts`, `SuperadminBranchesOverviewAuthorizationService`, `superadmin-branches-overview-branch-activate.service.ts`, `SuperadminBranchesOverviewBranchCloseService`, `SuperadminBranchesOverviewBranchCreateService`, `superadmin-branches-overview-branch-deactivate.service.ts`, `superadmin-branches-overview-branch-detail-query.service.ts`, `SuperadminBranchesOverviewBranchDirectoryQueryService`, `superadmin-branches-overview-branch-export.service.ts`, `superadmin-branches-overview-branch-report.service.ts`, `superadmin-branches-overview-branch-restore.service.ts` (+11 more) and repositories `SuperadminBranchesOverviewConditionalWriteRepository`, `SuperadminBranchesOverviewDirectoryReadRepository`, `superadmin-branches-overview-read.repository.ts`, `SuperadminBranchesOverviewRuntimeRepository`, `superadmin-branches-overview-search.repository.ts`; owned tables `branches`, `branch_manager_assignments`.
 - **In-Scope**: Permission codes none.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules none are never imported (events only, Rule 0A.2).
@@ -38,7 +38,6 @@ portability_score: "UNIT_AND_PG_READONLY_VERIFIED (Rule 0I split & host gates ma
 | `overview-dto/superadmin-branches-overview-branch-update-request.dto.ts` | dto | Request DTO and Zod schema for updating a branch (Rule 3 & Rule 116). |
 | `overview-dto/superadmin-branches-overview-command-response.dto.ts` | dto | Command response DTO for branch lifecycle mutations (Rule 28 & Rule 116). |
 | `overview-dto/superadmin-branches-overview-filter.dto.ts` | dto | Query filter DTO for paginated branch directory reads (Rule 17, Rule 92, Rule 94). |
-| `overview-dto/superadmin-branches-overview-manager-transfer-request.dto.ts` | dto | Request DTO and Zod schema for audited branch manager transfer (Rule 3, Rule 30, Rule 116). |
 | `overview-exceptions/superadmin-branches-overview-exceptions.ts` | exception | Typed domain exceptions for branches-overview (Rule 6 & Rule 64). |
 | `overview-mappers/superadmin-branches-overview-branch.mapper.ts` | mapper | Explicit branch ORM/domain translation. |
 | `overview-mappers/superadmin-branches-overview-manager-assignment.mapper.ts` | mapper | Map assignment history without leaking ORM relations. |
@@ -60,7 +59,6 @@ portability_score: "UNIT_AND_PG_READONLY_VERIFIED (Rule 0I split & host gates ma
 | `overview-services/superadmin-branches-overview-branch-directory-query.service.ts` | service | Use-case query service for branch directory reads & RAG projection (Rule 1, Rule 48, Rule 117). |
 | `overview-services/superadmin-branches-overview-context-authority.service.ts` | service | Branch-specific read authorization derived from trusted tenant request context, not HTTP claims. |
 | `overview-services/superadmin-branches-overview-directory-read.service.ts` | service | Internal authorized tenant-directory orchestration. No controller or unverified host binding. |
-| `overview-services/superadmin-branches-overview-manager-transfer.service.ts` | service | Use-case command service for audited branch manager transfer (Rule 1, Rule 30, Rule 103). |
 | `overview-services/superadmin-branches-overview-read-composition.service.ts` | service | Bind owner read orchestration to the shared tenant lease and context-backed authorization. |
 | `overview-types/superadmin-branches-overview-types.ts` | types | Pure TypeScript contracts for branches-overview (Rule 4). |
 
@@ -71,7 +69,6 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 |---|---|---|---|---|---|
 | `SuperadminBranchesOverviewCommandController.create` | POST | `/api/v1/superadmin/branches` | POST branches-overview (root) | SuperadminJwtAuthGuard, SuperadminRolesGuard | UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN |
 | `SuperadminBranchesOverviewCommandController.closeSafely` | POST | `/api/v1/superadmin/branches/close` | POST branches-overview (close) | SuperadminJwtAuthGuard, SuperadminRolesGuard | UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN |
-| `SuperadminBranchesOverviewCommandController.transferManager` | POST | `/api/v1/superadmin/branches/transfer-manager` | POST branches-overview (transfer-manager) | SuperadminJwtAuthGuard, SuperadminRolesGuard | UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN |
 | `SuperadminBranchesOverviewQueryController.list` | GET | `/api/v1/superadmin/branches` | GET branches-overview (root) | SuperadminJwtAuthGuard, SuperadminRolesGuard | UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN |
 
 ## 4. Frozen API Contract
@@ -80,7 +77,6 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 |---|---|---|
 | `POST /api/v1/superadmin/branches` | body: BranchCreateRequestSchema(name, code, libraryId, city, address, capacity, shifts, managerName, managerPhone, managerEmail, openingDate, workingHours, weeklyHolidays, status, allowedModules); SuperadminBranchesOverviewBranchCreateRequestDto(); SuperadminBranchesOverviewCommandResponseDto() | `Idempotency-Key`/`X-Idempotency-Key` header read |
 | `POST /api/v1/superadmin/branches/close` | body: BranchCloseRequestSchema(branchId, outstandingBooks, memberDuesMinor, closureNotes); SuperadminBranchesOverviewBranchCloseRequestDto(); SuperadminBranchesOverviewCommandResponseDto() | `Idempotency-Key`/`X-Idempotency-Key` header read |
-| `POST /api/v1/superadmin/branches/transfer-manager` | body: ManagerTransferRequestSchema(branchId, newManagerName, newManagerEmail, newManagerPhone, reason); SuperadminBranchesOverviewManagerTransferRequestDto(); SuperadminBranchesOverviewCommandResponseDto() | `Idempotency-Key`/`X-Idempotency-Key` header read |
 | `GET /api/v1/superadmin/branches` | query: BranchDirectoryFilterSchema(page, limit, libraryId, status, search, sortBy, sortOrder, format); SuperadminBranchesOverviewFilterDto() | — |
 
 ### Response Shapes
@@ -103,11 +99,6 @@ Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY,
 **POST /api/v1/superadmin/branches/close**
 1. SuperadminBranchesOverviewCommandController.closeSafely runs guards (SuperadminJwtAuthGuard, SuperadminRolesGuard) and resolves the verified actor.
 2. delegates to SuperadminBranchesOverviewBranchCloseService.execute().
-3. SuperadminBranchesOverviewAuthorizationService checks the permission code.
-
-**POST /api/v1/superadmin/branches/transfer-manager**
-1. SuperadminBranchesOverviewCommandController.transferManager runs guards (SuperadminJwtAuthGuard, SuperadminRolesGuard) and resolves the verified actor.
-2. delegates to SuperadminBranchesOverviewManagerTransferService.execute().
 3. SuperadminBranchesOverviewAuthorizationService checks the permission code.
 
 **GET /api/v1/superadmin/branches**
@@ -133,7 +124,7 @@ No permission constants declared.
 | `SuperadminBranchesOverviewConditionalWriteRepository` | `branches`, `changed`, `branch_manager_assignments` | `create`, `edit`, `transfer` | yes | no |
 | `SuperadminBranchesOverviewDirectoryReadRepository` | `branches` | `list`, `detail` | no | no |
 | `superadmin-branches-overview-read.repository.ts` | none | none | no | no |
-| `SuperadminBranchesOverviewRuntimeRepository` | `branches` | `onModuleInit`, `listBranches`, `createBranch`, `closeBranch`, `transferManager` | no | no |
+| `SuperadminBranchesOverviewRuntimeRepository` | `branches` | `onModuleInit`, `listBranches`, `createBranch`, `closeBranch` | no | no |
 | `superadmin-branches-overview-search.repository.ts` | none | none | no | no |
 
 ## 10. Caching Strategy & Redis Key Registry
@@ -147,7 +138,6 @@ No permission constants declared.
 | `BRANCH_STATUS_CHANGED` | `BRANCHES.BRANCH.STATUS_CHANGED` | none |
 | `BRANCH_CLOSED` | `BRANCHES.BRANCH.CLOSED` | none |
 | `BRANCH_RESTORED` | `BRANCHES.BRANCH.RESTORED` | none |
-| `MANAGER_TRANSFERRED` | `BRANCHES.MANAGER.TRANSFERRED` | none |
 
 - Consumed events: none declared in `contracts/required-core-contracts.json` or source (no @OnEvent/subscribe usage).
 
@@ -156,8 +146,8 @@ No permission constants declared.
 
 ## 13. Concurrency, Locks & Idempotency Rules
 - Pessimistic locks: `SuperadminBranchesOverviewConditionalWriteRepository` use FOR UPDATE (Rule 41).
-- Idempotency-handling services: `SuperadminBranchesOverviewBranchCloseService`, `SuperadminBranchesOverviewBranchCreateService`, `SuperadminBranchesOverviewManagerTransferService`.
-- Mutating routes: `POST /api/v1/superadmin/branches [idem]`, `POST /api/v1/superadmin/branches/close [idem]`, `POST /api/v1/superadmin/branches/transfer-manager [idem]`.
+- Idempotency-handling services: `SuperadminBranchesOverviewBranchCloseService`, `SuperadminBranchesOverviewBranchCreateService`.
+- Mutating routes: `POST /api/v1/superadmin/branches [idem]`, `POST /api/v1/superadmin/branches/close [idem]`, `PATCH /api/v1/superadmin/branches/:id [idem]`, `PATCH /api/v1/superadmin/branches/:id/status [idem]`.
 
 ## 14. Error & Exception Registry
 | Exception | Error code |

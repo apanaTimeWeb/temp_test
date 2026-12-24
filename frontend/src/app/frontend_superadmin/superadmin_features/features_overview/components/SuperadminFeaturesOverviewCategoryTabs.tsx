@@ -54,7 +54,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               type="button"
               onClick={() => onViewModeChange('grid')}
               aria-label={t('view_grid')}
-              className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 viewMode === 'grid'
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary'
@@ -67,7 +67,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               type="button"
               onClick={() => onViewModeChange('table')}
               aria-label={t('view_table')}
-              className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 viewMode === 'table'
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary'
@@ -89,7 +89,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               key={cat.id}
               type="button"
               onClick={() => onCategoryChange(cat.id)}
-              className={`px-3.5 py-1.5 text-xs rounded-xl font-bold whitespace-nowrap motion-safe:transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+              className={`min-h-11 px-3.5 py-1.5 text-xs rounded-xl font-bold whitespace-nowrap motion-safe:transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 isActive
                   ? 'bg-primary text-on-primary border-border-focus shadow-card'
                   : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover'

@@ -69,6 +69,11 @@ export interface PlatformReportsOverviewData {
   statusDistribution: PlatformStatusDistributionPoint[];
   items: PlatformReportTableRecord[];
   totalCount: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  hasNextPage?: boolean;
+  hasPrevPage?: boolean;
   filterOptions: {
     libraries: Array<{ id: string; name: string }>;
     branches: Array<{ id: string; name: string }>;

@@ -3,6 +3,7 @@
 
 import { apiFetch } from '@/lib/api';
 import { extractNotificationCenterArray } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/utils/SuperadminCommunicationNotificationCenterEnvelope';
+import { NotificationCenterRequestError } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/utils/SuperadminCommunicationNotificationCenterError';
 import type { ApiResponse } from '@/lib/api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/config/superadmin_communication_notification_center.url_config';
 import type {
@@ -32,6 +33,12 @@ const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnref
 function safeApiError(res: unknown, fallback: string): string {
   const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
   return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
+function toRequestError(res: unknown, fallback: string): NotificationCenterRequestError {
+  const obj = res && typeof res === 'object' ? (res as { statusCode?: unknown; errorCode?: unknown }) : undefined;
+  const statusCode = typeof obj?.statusCode === 'number' ? obj.statusCode : undefined;
+  const errorCode = typeof obj?.errorCode === 'string' ? obj.errorCode : undefined;
+  return new NotificationCenterRequestError(safeApiError(res, fallback), statusCode, errorCode);
 }
 
 function unwrapNotificationPayload(res: unknown): Record<string, unknown> | null {
@@ -97,7 +104,7 @@ export async function fetchSuperadminNotifications(
     };
   }
   if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationRecord[]>;
-  throw new Error(safeApiError(res, 'Failed to load notifications'));
+  throw toRequestError(res, 'Failed to load notifications');
 }
 
 /** Dispatch a new global or account-specific notification with Idempotency-Key */
@@ -139,7 +146,7 @@ export async function dispatchSuperadminNotification(
       data: normalizeNotificationRecord(unwrapped),
     };
   }
-  throw new Error(safeApiError(res, 'Failed to dispatch notification'));
+  throw toRequestError(res, 'Failed to dispatch notification');
 }
 
 /** Retry a failed notification transmission with Idempotency-Key */
@@ -162,5 +169,5 @@ export async function retrySuperadminNotification(
       data: normalizeNotificationRecord(unwrapped),
     };
   }
-  throw new Error(safeApiError(res, 'Failed to retry notification'));
+  throw toRequestError(res, 'Failed to retry notification');
 }

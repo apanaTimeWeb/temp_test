@@ -69,15 +69,20 @@ export function normalizeAuditMeta(meta?: ProfileWriteActorMeta): {
   return { requestId, actorRole, ipAddress };
 }
 
+const LIVE_SESSION_FILTER_SQL =
+  "deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'ACTIVE' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())";
+
 export async function loadProfileTelemetry(
   dataSource: DataSource,
   actorId: string,
+  currentSessionId?: string,
 ): Promise<{
   mfaEnabled: boolean;
   mfaMethod: string | null;
   activeSessions: LibraryProfileSessionSummary[];
+  activeSessionsTotal: number;
 }> {
-  const [mfaRows, sessionRows] = await Promise.all([
+  const [mfaRows, countRows, sessionRows] = await Promise.all([
     dataSource.query(
       `SELECT method
        FROM public.user_mfa_enrollments
@@ -87,11 +92,17 @@ export async function loadProfileTelemetry(
       [actorId],
     ) as Promise<Array<{ method: string }>>,
     dataSource.query(
+      `SELECT COUNT(*)::int AS total
+       FROM public.user_sessions
+       WHERE user_id = $1::uuid AND ${LIVE_SESSION_FILTER_SQL}`,
+      [actorId],
+    ) as Promise<Array<{ total: number }>>,
+    dataSource.query(
       `SELECT id::text AS id, device, browser, location, ip_address::text AS ip_address, last_seen_at, status
        FROM public.user_sessions
-       WHERE user_id = $1::uuid AND deleted_at IS NULL AND UPPER(status) = 'ACTIVE'
+       WHERE user_id = $1::uuid AND ${LIVE_SESSION_FILTER_SQL}
        ORDER BY last_seen_at DESC, id DESC
-       LIMIT 5`,
+       LIMIT 20`,
       [actorId],
     ) as Promise<
       Array<{
@@ -109,6 +120,7 @@ export async function loadProfileTelemetry(
   return {
     mfaEnabled: mfaRows.length > 0,
     mfaMethod: mfaRows[0]?.method ?? null,
+    activeSessionsTotal: Number(countRows[0]?.total ?? sessionRows.length),
     activeSessions: sessionRows.map((row) => ({
       id: row.id,
       device: row.device,
@@ -117,6 +129,7 @@ export async function loadProfileTelemetry(
       ipAddress: row.ip_address ?? null,
       lastSeenAt: row.last_seen_at instanceof Date ? row.last_seen_at.toISOString() : String(row.last_seen_at),
       status: row.status,
+      isCurrent: Boolean(currentSessionId && row.id === currentSessionId),
     })),
   };
 }
@@ -129,6 +142,8 @@ export async function appendProfileAuditAndOutbox(
     auditMeta: { requestId: string | null; actorRole: string; ipAddress: string | null };
     oldRevision: number;
     newRevision: number;
+    resourceType?: string;
+    resourceId?: string;
   },
 ): Promise<void> {
   await tx.query(
@@ -137,7 +152,7 @@ export async function appendProfileAuditAndOutbox(
        resource_type, resource_id, request_id, old_value, new_value, ip_address
      ) VALUES (
        $1::uuid, $2::uuid, $3, $4, CURRENT_TIMESTAMP, 'SUCCESS',
-       'PROFILE', $2::text, $5::uuid, $6::jsonb, $7::jsonb, $8::inet
+       $9, $10, $5::uuid, $6::jsonb, $7::jsonb, $8::inet
      )`,
     [
       randomUUID(),
@@ -148,6 +163,8 @@ export async function appendProfileAuditAndOutbox(
       JSON.stringify({ revision: params.oldRevision }),
       JSON.stringify({ revision: params.newRevision }),
       params.auditMeta.ipAddress,
+      params.resourceType ?? 'PROFILE',
+      params.resourceId ?? params.actorId,
     ],
   );
   await tx.query(

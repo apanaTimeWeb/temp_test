@@ -32,10 +32,10 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
   onSendRecoveryLink,
 }: SuperadminSecurityLoginSecurityLockedAccountsTableProps) {
   return (
-    <div className="p-5 sm:p-6 border border-danger-border bg-surface rounded-2xl shadow-card space-y-4">
+    <div className="p-5 sm:p-6 border border-danger bg-surface rounded-2xl shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-xl bg-danger-bg border border-danger-border text-danger-text shrink-0">
+          <div className="p-2 rounded-xl bg-danger-bg border border-danger text-danger-text shrink-0">
             <UserX size={18} aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -47,7 +47,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-bg border border-danger-border text-danger-text shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-bg border border-danger text-danger-text shrink-0 self-start sm:self-auto">
           {totalItems} Accounts Currently Locked
         </span>
       </div>
@@ -94,7 +94,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
                             type="button"
                             disabled={isUnlocking || isSending}
                             onClick={() => onUnlockAccount(acc.id, acc.email)}
-                            className="px-3 py-1 rounded-lg border border-success-border bg-success-bg hover:opacity-90 text-xs font-semibold text-success-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                            className="min-h-11 px-3 py-1 rounded-lg border border-success bg-success-bg hover:opacity-90 text-xs font-semibold text-success-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                           >
                             {isUnlocking ? 'Unlocking...' : 'Unlock'}
                           </button>
@@ -102,7 +102,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
                             type="button"
                             disabled={isUnlocking || isSending}
                             onClick={() => onSendRecoveryLink(acc.id, acc.email)}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border bg-primary-subtle hover:opacity-90 text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                            className="min-h-11 inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border bg-primary-subtle hover:opacity-90 text-xs font-semibold text-primary-text motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                           >
                             <Send size={11} aria-hidden="true" />
                             <span>{isSending ? 'Sending...' : 'Send Link'}</span>

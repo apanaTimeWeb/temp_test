@@ -34,6 +34,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
   const [whatsappBody, setWhatsappBody] = useState(selectedTemplate?.channelTemplates.whatsapp.body ?? '');
   const [copiedVar, setCopiedVar] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!selectedTemplate) return;
@@ -42,7 +43,15 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
     setEmailBody(selectedTemplate.channelTemplates.email.body ?? '');
     setSmsBody(selectedTemplate.channelTemplates.sms.body ?? '');
     setWhatsappBody(selectedTemplate.channelTemplates.whatsapp.body ?? '');
+    idempotencyKeyRef.current = null;
   }, [selectedTemplate, isTemplateModalOpen]);
+
+  useEffect(() => {
+    if (!isTemplateModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsTemplateModalOpen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isTemplateModalOpen, setIsTemplateModalOpen]);
 
   useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
@@ -56,7 +65,8 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
   };
 
   const handleSave = async () => {
-    const idempotencyKey = createIdempotencyKey();
+    const idempotencyKey = idempotencyKeyRef.current ?? createIdempotencyKey();
+    idempotencyKeyRef.current = idempotencyKey;
     try {
       await updateMutation.mutateAsync({
         id: selectedTemplate.id,
@@ -87,6 +97,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
         },
         idempotencyKey,
       });
+      idempotencyKeyRef.current = null;
       setIsTemplateModalOpen(false);
     } catch {
       // Error surfaced via mutation onError toast
@@ -124,7 +135,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <button
             type="button"
             onClick={() => setIsTemplateModalOpen(false)}
-            className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close template dialog"
           >
             <X className="w-5 h-5" />
@@ -136,7 +147,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <button
             type="button"
             onClick={() => setActiveChannel('EMAIL')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
               activeChannel === 'EMAIL'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -149,7 +160,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <button
             type="button"
             onClick={() => setActiveChannel('SMS')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
               activeChannel === 'SMS'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -162,7 +173,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <button
             type="button"
             onClick={() => setActiveChannel('WHATSAPP')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer ${
               activeChannel === 'WHATSAPP'
                 ? 'bg-primary text-on-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -201,17 +212,17 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
         {activeChannel === 'EMAIL' && (
           <div className="space-y-3.5">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-secondary">Email Subject</label>
-              <input maxLength={300}
+              <label htmlFor="tmpl-email-subject" className="text-xs font-bold text-text-secondary">Email Subject</label>
+              <input id="tmpl-email-subject" name="emailSubject" maxLength={300}
                 type="text"
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
+                className="min-h-11 w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-secondary">Email HTML / Plaintext Body</label>
-              <textarea maxLength={4000}
+              <label htmlFor="tmpl-email-body" className="text-xs font-bold text-text-secondary">Email HTML / Plaintext Body</label>
+              <textarea id="tmpl-email-body" name="emailBody" maxLength={4000}
                 rows={5}
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
@@ -228,8 +239,8 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
               <span>Length: <strong className="text-text-primary">{smsBody.length}</strong> chars (1 SMS unit)</span>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-secondary">SMS Body (GSM 7-bit)</label>
-              <textarea maxLength={500}
+              <label htmlFor="tmpl-sms-body" className="text-xs font-bold text-text-secondary">SMS Body (GSM 7-bit)</label>
+              <textarea id="tmpl-sms-body" name="smsBody" maxLength={500}
                 rows={4}
                 value={smsBody}
                 onChange={(e) => setSmsBody(e.target.value)}
@@ -248,8 +259,8 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
               </span>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-secondary">WhatsApp Template Message</label>
-              <textarea maxLength={4000}
+              <label htmlFor="tmpl-wa-body" className="text-xs font-bold text-text-secondary">WhatsApp Template Message</label>
+              <textarea id="tmpl-wa-body" name="whatsappBody" maxLength={4000}
                 rows={5}
                 value={whatsappBody}
                 onChange={(e) => setWhatsappBody(e.target.value)}
@@ -264,15 +275,15 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <button
             type="button"
             onClick={() => setIsTemplateModalOpen(false)}
-            className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
+            className="min-h-11 px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
           >
             Cancel
           </button>
           <button
             type="button"
             disabled={updateMutation.isPending}
-            onClick={handleSave}
-            className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm"
+            onClick={() => { void handleSave(); }}
+            className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm"
           >
             {updateMutation.isPending ? (
               <>

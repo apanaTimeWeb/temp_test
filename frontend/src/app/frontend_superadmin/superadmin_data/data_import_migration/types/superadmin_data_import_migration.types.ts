@@ -42,6 +42,8 @@ export interface ImportBatchRecord {
   batchNumber: string;
   tenantId: string;
   tenantName: string;
+  branchId?: string | null;
+  branchName?: string | null;
   entityType: ImportEntityType | string;
   originalFileName: string;
   totalRecords: number;
@@ -58,17 +60,19 @@ export interface ImportBatchRecord {
 
 export interface PreflightValidatePayload {
   tenantId: string;
+  branchId: string;
   entityType: ImportEntityType;
   duplicateStrategy: DuplicateStrategy;
   fileName: string;
   fileSizeBytes: number;
   rowCount?: number;
-  rows?: Record<string, unknown>[];
+  rows: Record<string, unknown>[];
 }
 
 export interface CommitImportPayload {
   preflightId: string;
   tenantId: string;
+  branchId?: string;
   entityType: ImportEntityType;
   duplicateStrategy: DuplicateStrategy;
   takeRollbackSnapshot: boolean;

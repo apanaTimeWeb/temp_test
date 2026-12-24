@@ -40,10 +40,23 @@ function createInMemoryBackupRepoDouble(): SuperadminBackupOperationsStoreReposi
       store.set(entry.id, entry);
       return entry;
     },
+    runLocalBackupAsync: async (backupId: string) => ({
+      storageLocation: `platform/backups/${backupId}.dump`,
+      sizeBytes: 102400,
+      sha256Checksum: 'a'.repeat(64),
+      durationSeconds: 1,
+      dumpEntryCount: 172,
+      databaseVersion: '18.0',
+    }),
+    readVerifiedBackupFileAsync: async (backupId: string) => ({
+      buffer: Buffer.from('PGDMP'),
+      fileName: `SNP-${backupId.slice(0, 8).toUpperCase()}.dump`,
+      sha256Checksum: 'a'.repeat(64),
+    }),
   } as unknown as SuperadminBackupOperationsStoreRepository;
 }
 
-test('backup-operations triggers QUEUED backups, validates cron/PATCH/kind, supports idempotent toggle, and enforces RBAC', async () => {
+test('backup-operations executes local backup engine, validates cron/PATCH/kind, supports idempotent toggle, download, and RBAC', async () => {
   const service = new SuperadminBackupOperationsService(createInMemoryBackupRepoDouble());
 
   const backup = await service.trigger(ACTOR, {
@@ -53,9 +66,16 @@ test('backup-operations triggers QUEUED backups, validates cron/PATCH/kind, supp
     includeAuditLogs: true,
     reason: 'Pre-deployment full backup snapshot',
   });
-  assert.equal(backup.status, 'QUEUED');
+  assert.equal(backup.status, 'COMPLETED');
+  assert.equal(backup.verificationStatus, 'VERIFIED');
+  assert.equal(backup.encryptionMode, 'NONE');
+  assert.equal(backup.dualCloudSync, false);
+  assert.equal(backup.sizeBytes, 102400);
   assert.equal(backup.snapshotLabel, 'release-precheck');
   assert.equal((await service.list(ACTOR)).total, 1);
+  const dl = await service.downloadBackup(ACTOR, backup.id);
+  assert.ok(dl.buffer.length > 0);
+  await assert.rejects(() => service.downloadBackup(ACTOR, 'bad-id'), SuperadminBackupOperationsValidationException);
 
   await assert.rejects(() => service.trigger(ACTOR, { scope: 'TENANT_SNAPSHOT' }), SuperadminBackupOperationsValidationException);
   await assert.rejects(
@@ -149,8 +169,8 @@ test('store repository uses deterministic bounded SQL, refuses soft-delete resur
     { id: 'op-text-1', kind: 'EXECUTION', scope: 'FULL_PLATFORM', status: 'QUEUED', createdAt: '2026-12-20T00:00:00.000Z' },
     { actorId: ACTOR.actorId, operation: 'BACKUP.OPERATION.QUEUED', detail: 'Test backup' },
   );
-  assert.equal(auditCalls[1].params?.[4], 'op-text-1');
-  assert.ok(auditCalls[1].sql.includes('$5::text'));
+  assert.equal(auditCalls[1].params?.[5], 'op-text-1');
+  assert.ok(auditCalls[1].sql.includes('$6::text'));
 });
 
 test('backup-operations RAG mapper formats compact markdown', () => {

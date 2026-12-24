@@ -76,6 +76,8 @@ export interface SuperadminDashboardRecentLibrary {
   branches?: number;
   city?: string;
   students: number;
+  configuredSeats?: number;
+  totalCapacity?: number;
   status: 'active' | 'setup' | 'inactive';
   plan: string;
   joinedAt: string;
@@ -152,9 +154,11 @@ export type {
   SuperadminDashboardSupportTicketItem,
   SuperadminDashboardInfrastructureHealthExtended,
   SuperadminDashboardFilterState,
+  SuperadminDashboardFilterOptions,
 } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewOperationalTypes';
 
 import type {
+  SuperadminDashboardFilterOptions as OpFilterOptions,
   SuperadminDashboardPendingBranchRequest as OpPendingBranch,
   SuperadminDashboardPendingUpgradeRequest as OpPendingUpgrade,
   SuperadminDashboardPlatformAlert as OpPlatformAlert,
@@ -183,6 +187,7 @@ export interface SuperadminDashboardOverviewLivePayload {
     activeUsers?: number;
   };
   infraHealth?: OpInfraHealth;
+  filterOptions?: OpFilterOptions;
   recentLibraries?: SuperadminDashboardRecentLibrary[];
   recentBranches?: OpRecentBranch[];
   pendingBranches?: OpPendingBranch[];

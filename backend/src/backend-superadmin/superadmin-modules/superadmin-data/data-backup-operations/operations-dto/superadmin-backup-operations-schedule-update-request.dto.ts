@@ -5,7 +5,10 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
+  SUPERADMIN_BACKUP_ENCRYPTION_STANDARDS,
+  SUPERADMIN_BACKUP_FREQUENCIES,
   SUPERADMIN_BACKUP_SCOPES,
+  SUPERADMIN_BACKUP_STORAGE_TARGETS,
   type SuperadminBackupScope,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-constants/superadmin-backup-operations-constants.js';
 
@@ -47,15 +50,15 @@ export class SuperadminBackupOperationsScheduleUpdateRequestDto {
   @IsBoolean()
   isActive?: boolean;
 
-  @ApiPropertyOptional({ description: 'Updated schedule frequency preset.' })
+  @ApiPropertyOptional({ description: 'Updated schedule frequency preset.', enum: SUPERADMIN_BACKUP_FREQUENCIES })
   @IsOptional()
-  @IsIn(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY'])
-  frequency?: 'HOURLY_WAL' | 'DAILY' | 'TWICE_DAILY' | 'WEEKLY';
+  @IsIn(SUPERADMIN_BACKUP_FREQUENCIES)
+  frequency?: (typeof SUPERADMIN_BACKUP_FREQUENCIES)[number];
 
-  @ApiPropertyOptional({ description: 'Updated storage cluster.' })
+  @ApiPropertyOptional({ description: 'Updated storage cluster.', enum: SUPERADMIN_BACKUP_STORAGE_TARGETS })
   @IsOptional()
-  @IsIn(['DUAL_REGION', 'PRIMARY_ONLY', 'GLACIER_ARCHIVE', 'AWS_S3_STANDARD'])
-  storageTarget?: 'DUAL_REGION' | 'PRIMARY_ONLY' | 'GLACIER_ARCHIVE' | 'AWS_S3_STANDARD';
+  @IsIn(SUPERADMIN_BACKUP_STORAGE_TARGETS)
+  storageTarget?: (typeof SUPERADMIN_BACKUP_STORAGE_TARGETS)[number];
 
   @ApiPropertyOptional({ description: 'Updated retention window in days.' })
   @IsOptional()
@@ -64,8 +67,8 @@ export class SuperadminBackupOperationsScheduleUpdateRequestDto {
   @Max(3650)
   retentionDays?: number;
 
-  @ApiPropertyOptional({ description: 'Updated cipher standard.' })
+  @ApiPropertyOptional({ description: 'Updated cipher standard.', enum: SUPERADMIN_BACKUP_ENCRYPTION_STANDARDS })
   @IsOptional()
-  @IsIn(['AES_256_GCM', 'CHACHA20'])
-  encryptionStandard?: 'AES_256_GCM' | 'CHACHA20';
+  @IsIn(SUPERADMIN_BACKUP_ENCRYPTION_STANDARDS)
+  encryptionStandard?: (typeof SUPERADMIN_BACKUP_ENCRYPTION_STANDARDS)[number];
 }

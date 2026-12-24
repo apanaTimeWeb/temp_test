@@ -27,21 +27,21 @@ export default function SuperadminSubscriptionsOverviewQuickControls({
         <button
           type="button"
           onClick={onActivate}
-          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-success bg-success-bg text-success-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <PlayCircle size={12} aria-hidden="true" /> {t('COPY.QUICK_ACTIVATE')}
         </button>
         <button
           type="button"
           onClick={onPause}
-          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-warning bg-warning-bg text-warning-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <PauseCircle size={12} aria-hidden="true" /> {t('COPY.QUICK_PAUSE')}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-danger-border bg-danger-bg text-danger-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <XCircle size={12} aria-hidden="true" /> {t('COPY.QUICK_CANCEL')}
         </button>

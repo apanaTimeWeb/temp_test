@@ -94,5 +94,43 @@ describe('libraries_profile_configuration audit regressions', () => {
     expect(securitySrc).toContain('currentPassword === newPassword');
     expect(securitySrc).toContain('maxLength={128}');
     expect(securitySrc).toContain("role={passwordStatus.isError ? 'alert' : 'status'}");
+    expect(securitySrc).toContain("PROFILE_PWD_ERR_NUM_REQ");
+    expect(securitySrc).toContain("PROFILE_PWD_ERR_SYM_REQ");
+    expect(pageSrc).not.toContain('validate-profile-preview-btn');
+    expect(pageSrc.split(/\r?\n/).length).toBeLessThanOrEqual(300);
+    expect(heroSrc).toContain('text-warning-text');
+    expect(devicesSrc).toContain('bg-warning-bg');
+    expect(devicesSrc).toContain('onRevokeSession');
+    expect(read('locales/superadmin_libraries_profile_configuration_en.json')).not.toContain('user_mfa_enrollments');
+    expect(read('locales/superadmin_libraries_profile_configuration_hi.json')).not.toContain('user_mfa_enrollments');
+  });
+
+  it('uses defined border-danger token, form field names, focus refs, and 44px mobile touch targets', () => {
+    const inputSrc = read('components/SuperadminLibrariesProfileConfigurationInput.tsx');
+    const boundarySrc = read('components/SuperadminLibrariesProfileSectionBoundary.tsx');
+    const avatarSrc = read('components/SuperadminLibrariesProfileAvatarCard.tsx');
+    const securitySrc = read('components/SuperadminLibrariesProfileSecurityCard.tsx');
+    const devicesSrc = read('components/SuperadminLibrariesProfileDevicesCard.tsx');
+    const heroSrc = read('components/SuperadminLibrariesProfileHero.tsx');
+    const pageSrc = read('components/SuperadminLibrariesProfileConfigurationPageClient.tsx');
+    const errorSrc = read('components/SuperadminLibrariesProfileConfigurationErrorFallback.tsx');
+
+    expect(inputSrc).not.toContain('border-danger-border');
+    expect(inputSrc).toContain('border-danger');
+    expect(boundarySrc).not.toContain('border-danger-border');
+    expect(boundarySrc).toContain('border-danger');
+    expect(avatarSrc).toContain('id="profile-avatar-file-input"');
+    expect(avatarSrc).toContain('name="avatar"');
+    expect(securitySrc).toContain('name="currentPassword"');
+    expect(securitySrc).toContain('name="newPassword"');
+    expect(securitySrc).toContain('name="confirmPassword"');
+    expect(securitySrc).toContain('currentPasswordRef.current?.focus()');
+    expect(securitySrc).toContain('min-h-11 min-w-11');
+    expect(securitySrc).toContain('border-danger bg-danger-bg');
+    expect(devicesSrc).toContain('min-h-11 sm:min-h-9');
+    expect(heroSrc).toContain('min-h-11 sm:min-h-9');
+    expect(pageSrc).toContain('border-danger bg-danger-bg');
+    expect(pageSrc).toContain('w-full sm:w-auto min-h-11');
+    expect(errorSrc).toContain('min-h-11');
   });
 });

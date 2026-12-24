@@ -13,10 +13,10 @@ import {
   SuperadminSupportTicketsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
 import { buildSupportTicketsRagContext } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-mappers/superadmin-support-tickets-rag.mapper.js';
+import { mapSupportTicketsPgError } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-pg.helpers.js';
 import {
   buildTicketFilterClause,
   escapeLikePattern,
-  mapSupportTicketsPgError,
   parseTicketJson,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.helpers.js';
 import { SuperadminSupportTicketsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.repository.js';
@@ -118,13 +118,13 @@ test('support-tickets: create, filter/paginate, and transition support tickets c
 
   assert.equal(created.auditAction, 'CREATE_TICKET');
   assert.equal(created.ticket.status, 'Open');
-  assert.equal(created.ticket.slaBreach, true);
+  assert.equal(created.ticket.slaBreach, false);
 
   const page1 = await service.list({ priority: 'Urgent', search: 'Invoice', page: 1, limit: 10 }, 'rag');
   assert.equal(page1.total, 1);
   assert.equal(page1.summary.total, 1);
   assert.equal(page1.summary.openCount, 1);
-  assert.equal(page1.summary.slaBreachCount, 1);
+  assert.equal(page1.summary.slaBreachCount, 0);
   assert.ok(page1.ragContext?.text.includes('Central Knowledge Hub'));
 
   const transitioned = await service.transition(

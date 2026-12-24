@@ -22,13 +22,13 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
     <section
       id="section-maintenance_mode"
       aria-labelledby="heading-maintenance-mode"
-      className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all"
+      className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all"
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
             isMaintenanceActive
-              ? 'bg-danger-bg border-danger-border text-danger-text'
+              ? 'bg-danger-bg border-danger text-danger-text'
               : 'bg-danger-bg border-border text-danger-text'
           }`}>
             <ShieldAlert size={20} aria-hidden="true" />
@@ -45,12 +45,12 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.systemHealthOverview}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-danger-bg hover:bg-surface-hover border border-danger-border text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-danger-bg hover:bg-surface-hover border border-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open System Health 15</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-danger-bg border border-danger-border px-3 py-1 text-xs font-semibold text-danger-text">
+          <span className="rounded-full bg-danger-bg border border-danger px-3 py-1 text-xs font-semibold text-danger-text">
             Disaster Recovery
           </span>
         </div>
@@ -60,7 +60,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
       {isMaintenanceActive && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-danger-bg border border-danger-border flex items-start gap-3 shadow-card"
+          className="p-4 rounded-xl bg-danger-bg border border-danger flex items-start gap-3 shadow-sm"
           data-testid="settings-maintenance-active-banner"
         >
           <AlertTriangle className="text-danger-text shrink-0 mt-0.5" size={20} aria-hidden="true" />
@@ -89,7 +89,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
           id="settings-maintenance-toggle"
           type="checkbox"
           {...register('maintenance.enabled')}
-          className="h-5 w-5 rounded-md border-danger-border bg-input text-danger-text accent-danger cursor-pointer"
+          className="h-5 w-5 rounded-md border-danger bg-input text-danger-text accent-danger cursor-pointer"
           data-testid="settings-maintenance-toggle-input"
         />
       </div>

@@ -10,6 +10,11 @@ import {
   SuperadminRestoreOperationsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-exceptions/superadmin-restore-operations-exceptions.js';
 import { SuperadminRestoreOperationsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-store.repository.js';
+import {
+  formatRestoreZodIssues,
+  sanitizeVerifyError,
+  unwrapReturningRows,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-repositories/superadmin-restore-operations-helpers.js';
 import { SuperadminRestoreOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-services/superadmin-restore-operations.service.js';
 
 const SUPERADMIN_ACTOR = {
@@ -57,11 +62,24 @@ function createFakeDataSource() {
     if (sql.includes('UPDATE public.superadmin_backup_operations_records')) {
       const found = backupSnapshots.get(String(params[0]));
       if (!found) return [];
-      found.verification_status = 'VERIFIED';
+      found.verification_status = String(params[1] ?? 'VERIFIED');
       return [{ id: found.id }];
+    }
+    if (sql.includes('SELECT id, storage_location, sha256_checksum, status')) {
+      const id = String(params[0]);
+      if (id === SNAPSHOT_ID || id === BACKUP_ONLY_SNAPSHOT_ID) {
+        return [{ id, storage_location: `platform/backups/${id}.dump`, sha256_checksum: 'a'.repeat(64), status: 'COMPLETED' }];
+      }
+      return [];
     }
     if (sql.includes('FROM public.libraries WHERE id = $1::uuid')) {
       return params[0] === LIBRARY_ID ? [{ id: LIBRARY_ID }] : [];
+    }
+    if (sql.includes('SELECT status, checksum_verified, created_at FROM public.superadmin_restore_operations_records')) {
+      return jobs.filter((j) => j.operation_type === 'SANDBOX_DRILL');
+    }
+    if (sql.includes('SELECT COUNT(*)::int AS total_snapshots')) {
+      return [{ total_snapshots: backupSnapshots.size, verified_snapshots: 0 }];
     }
     if (sql.includes('FROM public.superadmin_restore_operations_records') && sql.includes('ORDER BY created_at DESC, id DESC')) {
       if (params.length === 1 && (params[0] === 'RESTORE' || params[0] === 'SANDBOX_DRILL')) return jobs.filter((j) => j.operation_type === params[0]);
@@ -91,15 +109,20 @@ function createFakeDataSource() {
 test('restore-operations executes restore/drill with canonical events, $6::text audit cast, and deterministic tie-breakers', async () => {
   const ds = createFakeDataSource();
   const repo = new SuperadminRestoreOperationsStoreRepository(ds as never);
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: true, actualSha256: 'a'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 2,
+  });
   const service = new SuperadminRestoreOperationsService(repo);
 
   const restoreJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Point-in-time recovery test' }, 'RESTORE');
-  assert.equal(restoreJob.status, 'PENDING_VERIFICATION');
+  assert.equal(restoreJob.status, 'VERIFIED_READY');
+  assert.equal(restoreJob.checksumVerified, true);
   assert.equal(restoreJob.operationType, 'RESTORE');
   assert.equal(ds.auditLogs[0]?.hasTextCast, true);
   assert.equal(ds.outboxEvents[0]?.eventType, 'RESTORE.OPERATION.REQUESTED');
 
   const drillJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Quarterly sandbox drill' }, 'SANDBOX_DRILL');
+  assert.equal(drillJob.status, 'COMPLETED');
   assert.equal(drillJob.operationType, 'SANDBOX_DRILL');
   assert.equal(ds.outboxEvents[1]?.eventType, 'RESTORE.SANDBOX_DRILL.TRIGGERED');
 
@@ -110,19 +133,38 @@ test('restore-operations executes restore/drill with canonical events, $6::text 
   await service.listSnapshots(SUPERADMIN_ACTOR, { tenantId: LIBRARY_ID });
   assert.ok(ds.queries.some((q) => q.includes('l.id::text = b.library_id AND l.deleted_at IS NULL')));
   assert.ok(ds.queries.some((q) => q.includes('ORDER BY b.updated_at DESC, b.id DESC')));
+
+  await service.listSnapshots(SUPERADMIN_ACTOR, { scope: 'TENANT_ISOLATED' });
+  assert.ok(ds.queries.some((q) => q.includes("'TENANT_SNAPSHOT'") && q.includes("'TENANT_DATABASES'")));
+
+  const overview = await service.getOverview(SUPERADMIN_ACTOR);
+  assert.equal(overview.lastDrillResult.status, 'PASSED');
+  assert.equal(overview.lastDrillResult.simulatedRtoMinutes, null);
 });
 
 test('restore-operations verifies checksums with canonical event and blocks missing library / bad tenant / bad format', async () => {
   const ds = createFakeDataSource();
   const repo = new SuperadminRestoreOperationsStoreRepository(ds as never);
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: true, actualSha256: 'a'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 2,
+  });
   const service = new SuperadminRestoreOperationsService(repo);
   const controller = new SuperadminRestoreOperationsQueryController(service);
 
   await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Checksum verification test' });
   const verified = await service.verifySnapshotChecksum(SUPERADMIN_ACTOR, SNAPSHOT_ID);
   assert.equal(verified.verified, true);
+  assert.equal(verified.tableEntries, 172);
   assert.equal(ds.outboxEvents[1]?.eventType, 'RESTORE.SNAPSHOT.CHECKSUM_VERIFIED');
   assert.equal((await service.verifySnapshotChecksum(SUPERADMIN_ACTOR, BACKUP_ONLY_SNAPSHOT_ID)).verified, true);
+
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: false, actualSha256: 'b'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 1,
+  });
+  await assert.rejects(() => service.verifySnapshotChecksum(SUPERADMIN_ACTOR, SNAPSHOT_ID), SuperadminRestoreOperationsConflictException);
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: true, actualSha256: 'a'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 2,
+  });
 
   await assert.rejects(() => service.verifySnapshotChecksum(SUPERADMIN_ACTOR, '33333333-3333-4333-8333-333333333333'), /was not found/i);
   await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: MISSING_LIBRARY_ID, reason: 'Missing library check' }), SuperadminRestoreOperationsNotFoundException);
@@ -153,4 +195,30 @@ test('restore-operations fails closed, maps PG 23505/22P02, and enforces RBAC + 
 
   await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: 'not-a-uuid', targetLibraryId: LIBRARY_ID, reason: 'Invalid uuid' }), SuperadminRestoreOperationsValidationException);
   await assert.rejects(() => service.list({ actorId: 'viewer-1', roleId: 'STAFF', permissions: [] }), /FORBIDDEN|permission|role|superadmin/i);
+});
+
+test('Unit 15 regressions: unwraps TypeORM RETURNING tuples, sanitizes verify errors, and formats Zod issues', async () => {
+  assert.deepEqual(unwrapReturningRows([[{ id: 'x' }], 1]), [{ id: 'x' }]);
+  assert.deepEqual(unwrapReturningRows([[], 0]), []);
+  assert.deepEqual(unwrapReturningRows([{ id: 'y' }]), [{ id: 'y' }]);
+
+  const tupleDs = {
+    isInitialized: true,
+    async transaction<T>(fn: (m: { query: (sql: string) => Promise<unknown> }) => Promise<T>): Promise<T> {
+      return fn({
+        async query(sql: string) {
+          if (sql.includes('UPDATE public.superadmin_restore_operations_records')) return [[], 0];
+          if (sql.includes('UPDATE public.superadmin_backup_operations_records')) return [[], 0];
+          return [];
+        },
+      });
+    },
+    async query() { return []; },
+  };
+  const tupleRepo = new SuperadminRestoreOperationsStoreRepository(tupleDs as never);
+  assert.equal(await tupleRepo.markChecksumVerifiedAsync(SNAPSHOT_ID), null);
+
+  assert.equal(sanitizeVerifyError(new Error('RESTORE.OPERATIONS.PG_RESTORE_MISSING')), 'RESTORE.OPERATIONS.PG_RESTORE_MISSING');
+  assert.equal(sanitizeVerifyError(new Error('ENOENT: C:\\secret\\path.dump')), 'Backup dump verification failed on disk.');
+  assert.equal(formatRestoreZodIssues({ issues: [{ path: ['snapshotId'], message: 'Invalid uuid' }] }), 'snapshotId: Invalid uuid');
 });

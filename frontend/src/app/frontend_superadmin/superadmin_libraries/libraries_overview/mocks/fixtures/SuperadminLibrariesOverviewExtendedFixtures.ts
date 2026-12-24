@@ -1,12 +1,6 @@
 // RESPONSIBILITY: Secondary realistic sample library fixtures (Libraries H to O) for pagination and multi-page testing.
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 
-const DEFAULT_MODULES = {
-  attendance: true, qr_scanner: true, seats_matrix: true, lockers: true,
-  fee_collection: true, renewals: true, daily_settlement: true,
-  expenses: true, whatsapp: true, id_card: true,
-};
-
 export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[] = [
   {
     id: 'sample-library-h',
@@ -23,11 +17,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 98450 11224',
     gstNumber: '29AAACR3344H1Z4',
     nextRenewal: '2027-12-01',
-    adminPanelEnabled: true,
     branchList: [
       { id: 'brh-01', name: 'Koramangala 4th Block', code: 'KM-01', city: 'Bengaluru', address: '80ft Road', seats: 350, shifts: 4, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-i',
@@ -44,11 +36,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 94150 67890',
     gstNumber: '09AAACA1122I1Z6',
     nextRenewal: '2027-01-10',
-    adminPanelEnabled: false,
     branchList: [
       { id: 'bri-01', name: 'Lanka BHU Gate', code: 'LK-01', city: 'Varanasi', address: 'Opposite Gate 2', seats: 210, shifts: 2, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-j',
@@ -65,11 +55,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 98300 44556',
     gstNumber: '19AAACT8899J1Z2',
     nextRenewal: '2027-03-22',
-    adminPanelEnabled: true,
     branchList: [
       { id: 'brj-01', name: 'Salt Lake Sector 1', code: 'SL-01', city: 'Kolkata', address: 'Block CD', seats: 300, shifts: 3, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-k',
@@ -86,11 +74,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 98140 99887',
     gstNumber: '03AAACA3322K1Z5',
     nextRenewal: '2027-07-19',
-    adminPanelEnabled: true,
     branchList: [
       { id: 'brk-01', name: 'Sector 17 Center', code: 'SC-01', city: 'Chandigarh', address: 'City Centre Plaza', seats: 220, shifts: 2, status: 'Maintenance' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-l',
@@ -107,11 +93,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 98490 33441',
     gstNumber: '36AAACC4455L1Z8',
     nextRenewal: '2027-05-11',
-    adminPanelEnabled: true,
     branchList: [
       { id: 'brl-01', name: 'Ameerpet Coaching Hub', code: 'AM-01', city: 'Hyderabad', address: 'Near Metro Station', seats: 350, shifts: 4, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-m',
@@ -128,11 +112,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 94251 22334',
     gstNumber: '23AAACB6677M1Z3',
     nextRenewal: '2027-10-04',
-    adminPanelEnabled: false,
     branchList: [
       { id: 'brm-01', name: 'MP Nagar Zone 2', code: 'MP-01', city: 'Bhopal', address: 'Main Commercial Belt', seats: 170, shifts: 2, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-n',
@@ -149,11 +131,9 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 94311 55667',
     gstNumber: '20AAACK9988N1Z1',
     nextRenewal: '2027-01-25',
-    adminPanelEnabled: false,
     branchList: [
       { id: 'brn-01', name: 'Lalpur Chowk', code: 'LP-01', city: 'Ranchi', address: 'Circular Road', seats: 195, shifts: 2, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
   {
     id: 'sample-library-o',
@@ -170,10 +150,8 @@ export const SUPERADMIN_LIBRARIES_EXTENDED_FIXTURES: SuperadminLibrariesLibrary[
     phone: '+91 94152 77889',
     gstNumber: '09AAACG7788O1Z4',
     nextRenewal: '2027-06-30',
-    adminPanelEnabled: true,
     branchList: [
       { id: 'bro-01', name: 'Katra University Gate', code: 'KT-01', city: 'Prayagraj', address: 'Near Anand Bhawan', seats: 260, shifts: 3, status: 'Active' },
     ],
-    managerModules: DEFAULT_MODULES,
   },
 ];

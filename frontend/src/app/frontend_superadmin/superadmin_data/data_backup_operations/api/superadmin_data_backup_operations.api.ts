@@ -1,5 +1,5 @@
 // api/superadmin_data_backup_operations.api.ts
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, apiFetchBlob, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_DATA_BACKUP_OPERATIONS_API } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/config/superadmin_data_backup_operations.url_config';
 import {
   SuperadminBackupScheduleSchema,
@@ -8,6 +8,7 @@ import {
   type SuperadminBackupScheduleFormValues,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/schemas/superadmin_data_backup_operations.schemas';
 import type {
+  SuperadminBackupLibraryOption,
   SuperadminBackupSchedule,
   SuperadminFullPlatformBackupRequest,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
@@ -16,11 +17,17 @@ import {
   normalizeBackupSchedule,
   unwrapBackupPayloadObject,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/utils/SuperadminDataBackupOperationsNormalizers';
+import { BackupOperationsRequestError } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/utils/SuperadminDataBackupOperationsError';
 
 const UNSAFE_API_MSG_RE = /postgres|sql|syntax|stack|exception|at\s+\w+|econnrefused|timeout\s+of/i;
 function safeApiError(res: unknown, fallback: string): string {
   const msg = res && typeof res === 'object' ? (res as { message?: unknown }).message : undefined;
   return typeof msg === 'string' && msg.trim() && msg.trim().length <= 180 && !UNSAFE_API_MSG_RE.test(msg) ? msg.trim() : fallback;
+}
+
+function toRequestError(res: unknown, fallback: string): BackupOperationsRequestError {
+  const meta = res && typeof res === 'object' ? (res as { statusCode?: number; errorCode?: string }) : {};
+  return new BackupOperationsRequestError(safeApiError(res, fallback), meta.statusCode, meta.errorCode);
 }
 
 function buildScheduleBody(payload: SuperadminBackupScheduleFormValues): string {
@@ -30,6 +37,7 @@ function buildScheduleBody(payload: SuperadminBackupScheduleFormValues): string 
     frequency: v.frequency,
     cronExpression: v.cronExpression,
     scope: v.scope,
+    ...(v.scope === 'TENANT_SNAPSHOT' && v.libraryId ? { libraryId: v.libraryId } : {}),
     storageTarget: v.storageTarget,
     retentionDays: v.retentionDays,
     encryptionStandard: v.encryptionStandard,
@@ -72,7 +80,7 @@ export async function createSuperadminBackupSchedule(
   if (obj && 'id' in obj) {
     return { ...(res as ApiResponse<unknown>), success: true, data: normalizeBackupSchedule(obj) };
   }
-  throw new Error(safeApiError(res, 'Unexpected response from create backup schedule endpoint'));
+  throw toRequestError(res, 'Unexpected response from create backup schedule endpoint');
 }
 
 export async function updateSuperadminBackupSchedule(
@@ -90,7 +98,7 @@ export async function updateSuperadminBackupSchedule(
   if (obj && 'id' in obj) {
     return { ...(res as ApiResponse<unknown>), success: true, data: normalizeBackupSchedule(obj) };
   }
-  throw new Error(safeApiError(res, 'Failed to update backup schedule'));
+  throw toRequestError(res, 'Failed to update backup schedule');
 }
 
 export async function toggleSuperadminBackupScheduleStatus(
@@ -112,7 +120,7 @@ export async function toggleSuperadminBackupScheduleStatus(
       data: normalizeBackupSchedule({ ...obj, id: obj.id ?? obj.scheduleId }),
     };
   }
-  throw new Error(safeApiError(res, 'Failed to toggle backup schedule status'));
+  throw toRequestError(res, 'Failed to toggle backup schedule status');
 }
 
 export async function triggerSuperadminFullPlatformBackup(
@@ -127,6 +135,7 @@ export async function triggerSuperadminFullPlatformBackup(
     body: JSON.stringify({
       snapshotLabel: v.snapshotLabel,
       scope: v.scope,
+      ...(v.scope === 'TENANT_SNAPSHOT' && v.libraryId ? { libraryId: v.libraryId } : {}),
       dualCloudSync: v.dualCloudSync,
       includeAuditLogs: v.includeAuditLogs,
       reason: v.reason,
@@ -145,5 +154,41 @@ export async function triggerSuperadminFullPlatformBackup(
       data: { snapshotId, status: parsed.status, estimatedCompletionTime: parsed.estimatedCompletionTime },
     };
   }
-  throw new Error(safeApiError(res, 'Failed to trigger full platform backup'));
+  throw toRequestError(res, 'Failed to trigger full platform backup');
+}
+
+export async function downloadSuperadminBackup(id: string): Promise<Blob> {
+  const blob = await apiFetchBlob(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.downloadBackup(id));
+  if (!blob) throw new Error('Backup dump could not be downloaded.');
+  return blob;
+}
+
+export async function fetchSuperadminBackupLibraries(): Promise<ApiResponse<SuperadminBackupLibraryOption[]>> {
+  const res = await apiFetch<unknown>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.getLibraries);
+  const obj = unwrapBackupPayloadObject(res);
+  const items = Array.isArray(obj?.items) ? obj.items : extractBackupOperationsArray(res);
+  if (items) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: items.map((r) => {
+        const rec = (r ?? {}) as Record<string, unknown>;
+        return { id: String(rec.id ?? ''), name: String(rec.name ?? ''), code: String(rec.code ?? '') };
+      }),
+    };
+  }
+  return res as ApiResponse<SuperadminBackupLibraryOption[]>;
+}
+
+export async function deleteSuperadminBackupSchedule(id: string, idempotencyKey: string): Promise<ApiResponse<{ id: string; deleted: true }>> {
+  const res = await apiFetch<unknown>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.deleteSchedule(id), {
+    method: 'DELETE',
+    idempotencyKey,
+    headers: buildJsonHeaders(idempotencyKey),
+  });
+  const obj = unwrapBackupPayloadObject(res);
+  if (obj && ('id' in obj || obj.deleted === true)) {
+    return { ...(res as ApiResponse<unknown>), success: true, data: { id: String(obj.id ?? id), deleted: true } };
+  }
+  throw toRequestError(res, 'Failed to delete backup schedule');
 }

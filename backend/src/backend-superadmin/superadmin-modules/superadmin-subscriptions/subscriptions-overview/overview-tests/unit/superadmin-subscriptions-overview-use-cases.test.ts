@@ -372,15 +372,53 @@ test('subscriptions-overview enforces fail-closed promo port, CAS conflict, safe
     /PROMOTION_LOOKUP_UNAVAILABLE/,
   );
 
-  // Conflict when DB create hits existing row (no soft-delete resurrection)
+  // Conflict when DB create hits existing row in canonical superadmin_saas_subscriptions
+  const canonicalRecord: SuperadminSubscriptionViewRecord = {
+    ...SEED_RECORDS[0],
+    id: '00000000-0000-4000-8000-000000000101',
+    libraryId: '00000000-0000-4000-8000-000000000102',
+    planId: '00000000-0000-4000-8000-000000000103',
+  };
   const conflictRepo = new SuperadminSubscriptionsOverviewSearchRepository({
     isInitialized: true,
     async query(sql: string) {
-      assert.match(sql, /ON CONFLICT \(id\) DO NOTHING RETURNING id/);
+      if (sql.includes('FROM public.superadmin_saas_plans')) return [{ id: canonicalRecord.planId }];
+      if (sql.includes('FROM public.libraries')) return [{ id: canonicalRecord.libraryId }];
+      assert.match(sql, /INSERT INTO public\.superadmin_saas_subscriptions/);
+      assert.match(sql, /ON CONFLICT \(id\) DO NOTHING RETURNING id::text AS id/);
       return [];
     },
   } as never);
-  await assert.rejects(() => conflictRepo.save(SEED_RECORDS[0]), SuperadminSubscriptionsOverviewConflictException);
+  await assert.rejects(() => conflictRepo.save(canonicalRecord), SuperadminSubscriptionsOverviewConflictException);
+
+  // Verify non-UUID lookup returns null safely, YEARLY stores 12x minor units, and plan rename resolves UUID
+  const seenParams: Array<{ sql: string; params?: unknown[] }> = [];
+  const canonicalWriteRepo = new SuperadminSubscriptionsOverviewSearchRepository({
+    isInitialized: true,
+    async query(sql: string, params?: unknown[]) {
+      seenParams.push({ sql, params });
+      if (sql.includes('FROM public.superadmin_saas_plans')) return [{ id: '00000000-0000-4000-8000-000000000999' }];
+      if (sql.includes('FROM public.libraries')) return [{ id: canonicalRecord.libraryId }];
+      return [[{ id: canonicalRecord.id }], 1];
+    },
+  } as never);
+  assert.equal(await canonicalWriteRepo.findById('not-a-uuid'), null);
+  await canonicalWriteRepo.save(canonicalRecord);
+  const insertCall = seenParams.find((c) => c.sql.includes('INSERT INTO public.superadmin_saas_subscriptions'));
+  assert.equal(insertCall?.params?.[8], String(12000 * 100 * 12));
+  assert.equal(insertCall?.params?.[9], 'INR');
+
+  // Verify TRIAL clears money/currency to satisfy CHK_superadmin_saas_subscriptions_money
+  await canonicalWriteRepo.save({ ...canonicalRecord, status: 'TRIAL', mrr: 0, recurringAmountMinor: '0', currency: 'INR' });
+  const trialInsert = seenParams.filter((c) => c.sql.includes('INSERT INTO public.superadmin_saas_subscriptions'))[1];
+  assert.equal(trialInsert?.params?.[8], null);
+  assert.equal(trialInsert?.params?.[9], null);
+
+  // Verify missing libraryId fails closed instead of generating random UUID
+  await assert.rejects(
+    () => canonicalWriteRepo.save({ ...canonicalRecord, libraryId: '' }),
+    (e: unknown) => e instanceof SuperadminSubscriptionsOverviewValidationException && e.message.includes('LIBRARY_ID_REQUIRED'),
+  );
 
   // DTO class-validator bounds
   const fDto = new SuperadminSubscriptionsOverviewFilterDto();

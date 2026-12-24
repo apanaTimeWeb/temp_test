@@ -12,7 +12,11 @@ import {
   type SuperadminCreateInvoiceFormValues,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/schemas/superadmin_billing_invoices.schema';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
-import { buildInvoiceFromFormValues } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
+import {
+  buildInvoiceFromFormValues,
+  computeInvoiceGstSplit,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
+import { formatBillingInvoicesErrorTag } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 interface UseCreateInvoiceFormArgs {
   isOpen: boolean;
@@ -27,13 +31,13 @@ interface UseCreateInvoiceFormArgs {
 const FIELD_ID_MAP: Partial<Record<keyof SuperadminCreateInvoiceFormValues, string>> = {
   invoiceId: 'create-invoice-id', tenant: 'create-invoice-custom-tenant', legalName: 'create-invoice-legal-name',
   gst: 'create-invoice-gstin', billingAddress: 'create-invoice-address', cityStatePin: 'create-invoice-city-pin',
-  email: 'create-invoice-email', phone: 'create-invoice-phone', subtotal: 'create-invoice-subtotal', discount: 'create-invoice-discount',
+  email: 'create-invoice-email', phone: 'create-invoice-phone', subtotal: 'create-invoice-subtotal', discount: 'create-invoice-discount', promoCode: 'create-invoice-promo-code',
 };
 
 const makeDefaults = (invoiceId: string): SuperadminCreateInvoiceFormValues => ({
   invoiceId, tenant: '', legalName: '', billingAddress: '', cityStatePin: '',
-  gst: '', subtotal: 15000, discount: 0, taxType: 'intra', method: 'UPI',
-  status: 'Paid', billingCycle: 'Annual', email: '', phone: '',
+  gst: '', subtotal: 0, discount: 0, promoCode: '', taxType: 'intra', method: 'UPI',
+  status: 'Pending', billingCycle: 'Monthly', email: '', phone: '',
 });
 
 export function useSuperadminBillingCreateInvoiceForm({
@@ -43,7 +47,8 @@ export function useSuperadminBillingCreateInvoiceForm({
   const [selectedLibraryOption, setSelectedLibraryOption] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const defaultId = `INV-2026-${String(nextInvoiceSequence).padStart(4, '0')}`;
+  const currentYear = new Date().getFullYear();
+  const defaultId = `INV-${currentYear}-${String(nextInvoiceSequence).padStart(4, '0')}`;
 
   const form = useForm<SuperadminCreateInvoiceFormValues>({
     resolver: zodResolver(SUPERADMIN_CREATE_INVOICE_FORM_SCHEMA),
@@ -90,8 +95,11 @@ export function useSuperadminBillingCreateInvoiceForm({
     onClose();
   }, [isDirty, confirm, dirtyWarning, onClose]);
 
-  const taxableAmount = Math.max(0, (Number(watch('subtotal')) || 0) - (Number(watch('discount')) || 0));
-  const totalAmount = taxableAmount + Math.round(taxableAmount * 0.18);
+  const totalAmount = computeInvoiceGstSplit({
+    subtotal: Number(watch('subtotal')) || 0,
+    discount: Number(watch('discount')) || 0,
+    taxType: watch('taxType') === 'inter' ? 'inter' : 'intra',
+  }).totalAmount;
 
   const focusFirstInvalid = (fieldErrors: FieldErrors<SuperadminCreateInvoiceFormValues>) => {
     const firstKey = Object.keys(fieldErrors)[0] as keyof SuperadminCreateInvoiceFormValues | undefined;
@@ -109,8 +117,8 @@ export function useSuperadminBillingCreateInvoiceForm({
       await onCreate(buildInvoiceFromFormValues(values, selectedLibraryId));
       reset(makeDefaults(defaultId));
       onClose();
-    } catch {
-      setSubmitError(createErrorFallback);
+    } catch (err) {
+      setSubmitError(`${createErrorFallback}${formatBillingInvoicesErrorTag(err)}`);
     }
   };
 

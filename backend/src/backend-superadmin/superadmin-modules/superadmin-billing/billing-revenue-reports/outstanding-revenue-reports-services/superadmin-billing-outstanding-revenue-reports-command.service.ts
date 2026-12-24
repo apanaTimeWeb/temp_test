@@ -48,12 +48,18 @@ export class SuperadminBillingOutstandingRevenueReportsCommandService {
 
     const parsed = SuperadminBillingOutstandingRevenueReportsLateFeeSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminOutstandingRevenueReportsValidationException(parsed.error.message);
+      const msg = parsed.error.issues
+        .slice(0, 4)
+        .map((i) => `${i.path.map(String).join('.') || 'payload'}: ${i.message.replace(/[\r\n]+/g, ' ').trim()}`)
+        .join('; ')
+        .slice(0, 240);
+      throw new SuperadminOutstandingRevenueReportsValidationException(msg || 'Invalid late fee request payload.');
     }
 
     return this.writeRepository.applyLateFee(parsed.data.invoiceId, parsed.data.feeAmountInr, {
       actorId: String(actor?.actorId ?? ''),
       actorRole: String(actor?.roleId ?? 'SUPERADMIN'),
+      ...(typeof parsed.data.expectedRevision === 'number' ? { expectedRevision: parsed.data.expectedRevision } : {}),
     });
   }
 }

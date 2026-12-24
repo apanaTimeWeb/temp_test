@@ -12,7 +12,6 @@ None. Sub-modules in this domain import no sibling or other-domain business code
 | branches-overview | `BRANCHES.BRANCH.STATUS_CHANGED` | `BRANCH_STATUS_CHANGED` |
 | branches-overview | `BRANCHES.BRANCH.CLOSED` | `BRANCH_CLOSED` |
 | branches-overview | `BRANCHES.BRANCH.RESTORED` | `BRANCH_RESTORED` |
-| branches-overview | `BRANCHES.MANAGER.TRANSFERRED` | `MANAGER_TRANSFERRED` |
 
 ### Consumed
 No event consumers are declared by any sub-module in this domain.

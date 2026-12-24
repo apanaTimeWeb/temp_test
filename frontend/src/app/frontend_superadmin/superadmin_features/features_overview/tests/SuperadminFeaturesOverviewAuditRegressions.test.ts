@@ -61,5 +61,27 @@ describe('features_overview audit regressions', () => {
     expect(Object.keys(hi.SUPERADMIN_FEATURES_OVERVIEW_COPY).sort()).toEqual(
       Object.keys(en.SUPERADMIN_FEATURES_OVERVIEW_COPY).sort(),
     );
+    expect(bulkSource).toContain('Promise.allSettled');
+    expect(bulkSource).toContain('createIdempotencyKey');
+  });
+
+  it('enforces Unit 16 audit fixes: border-danger, Escape in confirm modal, min-h-11 targets, and field name attrs', () => {
+    const boundary = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewSectionBoundary.tsx'), 'utf8');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+
+    const confirmModal = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewConfirmModal.tsx'), 'utf8');
+    expect(confirmModal).toContain('Escape');
+    expect(confirmModal).toContain('min-h-11 min-w-11');
+
+    const catTabs = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewCategoryTabs.tsx'), 'utf8');
+    expect(catTabs).toContain('min-h-11 min-w-11');
+
+    const scopeSel = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewScopeSelector.tsx'), 'utf8');
+    expect(scopeSel).toContain('min-h-11');
+
+    const ovrModal = readFileSync(resolve(LEAF_DIR, 'components/SuperadminFeaturesOverviewOverrideModal.tsx'), 'utf8');
+    expect(ovrModal).toContain('name="portalScope"');
+    expect(ovrModal).toContain('name="reason"');
   });
 });

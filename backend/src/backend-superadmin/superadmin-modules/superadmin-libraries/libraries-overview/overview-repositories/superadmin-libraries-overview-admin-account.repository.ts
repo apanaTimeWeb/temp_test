@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Persist Main Library Admin accounts inside libraries-overview (auto-derives unique username from email when omitted; status is strictly Active).
 // FLOW: superadmin-libraries-overview-runtime.factory.ts -> SuperadminLibrariesOverviewAdminAccountRepository -> PostgreSQL
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { BadRequestException, ConflictException, Inject, NotFoundException, Optional } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
@@ -74,7 +75,7 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
     const displayName = input.name.trim();
     const phone = input.phone?.trim() ?? null;
 
-    const dirRows = (await manager.query(
+    const dirRows = extractReturningRows<{ id: string }>(await manager.query(
       `INSERT INTO public.superadmin_users_directory_records (
          id, username, email, display_name, phone, role, library_id, branch,
          two_factor, status, is_temporary_password, updated_at, deleted_at
@@ -95,7 +96,7 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
        WHERE public.superadmin_users_directory_records.deleted_at IS NULL
        RETURNING id::text AS id`,
       [adminId, normalizedUsername, normalizedEmail, displayName, phone, library.id, library.name, hasTempPassword],
-    )) as Array<{ id: string }>;
+    ));
     if (dirRows.length === 0) throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
 
     if (hasTempPassword && rawPassword) {
@@ -107,13 +108,13 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
 
       const salt = randomBytes(16).toString('hex');
       const passwordHash = `${salt}:${scryptSync(rawPassword, salt, 64).toString('hex')}`;
-      const userRows = (await manager.query(
+      const userRows = extractReturningRows<{ id: string }>(await manager.query(
         `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
          VALUES ($1::uuid, $2, $3, $4, $5, 'ACTIVE', 0, $6, true)
          ON CONFLICT (email) DO NOTHING
          RETURNING id::text AS id`,
         [adminId, displayName, normalizedEmail, normalizedUsername, phone, passwordHash],
-      )) as Array<{ id: string }>;
+      ));
 
       const userId = userRows[0]?.id;
       if (!userId) throw new ConflictException('LIBRARY.ADMIN.CONFLICT');
@@ -122,13 +123,13 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
         `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'admin' AND deleted_at IS NULL LIMIT 1`,
       )) as Array<{ id: string }>;
       if (roleRows.length === 0) {
-        const insertedRole = (await manager.query(
+        const insertedRole = extractReturningRows<{ id: string }>(await manager.query(
           `INSERT INTO public.roles (id, name, description, revision)
            VALUES ($1::uuid, 'admin', 'System admin role', 0)
            ON CONFLICT DO NOTHING
            RETURNING id::text AS id`,
           [randomUUID()],
-        )) as Array<{ id: string }>;
+        ));
         roleRows = insertedRole.length > 0
           ? insertedRole
           : ((await manager.query(

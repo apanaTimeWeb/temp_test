@@ -87,3 +87,11 @@ export function getPgErrorCode(error: unknown): string | undefined {
   const driver = (error as { driverError?: { code?: unknown } }).driverError?.code;
   return typeof driver === 'string' ? driver : undefined;
 }
+
+export function unwrapReturningRows(raw: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(raw)) return [];
+  if (raw.length === 2 && Array.isArray(raw[0]) && typeof raw[1] === 'number') {
+    return raw[0] as Array<Record<string, unknown>>;
+  }
+  return raw as Array<Record<string, unknown>>;
+}

@@ -14,7 +14,7 @@ import {
   type SuperadminFeaturesOverviewRagDocument,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-rag.mapper.js';
 import { SuperadminFeaturesOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-response.mapper.js';
-import { filterOverviewRows } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-helpers.js';
+import { filterOverviewRows, formatFeaturesZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-helpers.js';
 import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
 import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-authorization.service.js';
 
@@ -37,7 +37,7 @@ export class SuperadminFeaturesOverviewPlatformModuleStateQueryService {
     this.auth.assertAuthorized(actor, SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS.VIEW);
     const parsed = SuperadminFeaturesOverviewFilterSchema.safeParse(rawFilter ?? {});
     if (!parsed.success) {
-      throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
+      throw new SuperadminFeaturesOverviewValidationException(formatFeaturesZodIssues(parsed.error));
     }
 
     const persistedRows = await this.repository.allAsync();

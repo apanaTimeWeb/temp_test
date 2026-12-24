@@ -17,8 +17,8 @@ Superadmin Analytics Platform Reports provides enterprise-grade visibility into 
 ### Feature Ownership & System Context
 - **Feature / Role Owner:** SuperAdmin / Platform Operations Team
 - **Backend Microservice / API Base:** `/api/v1/superadmin/analytics/platform-reports`
-- **Authoritative Database Tables:** `libraries`, `branches`, `subscriptions`, `tenant_lifecycle_events`
-- **Background / Queued Jobs:** `platform_metrics_aggregation_cron`, `report_export_worker`
+- **Authoritative Database Tables:** `public.libraries`, `public.branches`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, `public.superadmin_billing_invoices_records`
+- **Background / Queued Jobs:** None currently wired (sync export capped at 100 rows; async BullMQ/S3 export pending host wiring)
 
 ### Dependency Manifest
 - **State Pattern:** TanStack Query v5 (server state) + Local filter state
@@ -32,7 +32,7 @@ Superadmin Analytics Platform Reports provides enterprise-grade visibility into 
 | `hooks/` | Filter state, search debounce, query execution | `useSuperadminAnalyticsPlatformReports.ts` |
 | `api/` | Typed API transport & query key factory | `superadmin_analytics_platform_reports.api.ts` |
 | `types/` | TypeScript interfaces for KPIs, filters, records | `SuperadminAnalyticsPlatformReportsTypes.ts` |
-| `schemas/` | Zod validation schemas for filters and exports | `SuperadminAnalyticsPlatformReportsSchemas.ts` |
+| `schemas/` | Zod validation schemas for filters and exports | `superadmin_analytics_platform_reports.schemas.ts` |
 | `constants/` | Constant options, date ranges, status badges | `SuperadminAnalyticsPlatformReportsConstants.ts` |
 | `utils/` | Export formatters (Excel, CSV, PDF, Print, Download) | `SuperadminAnalyticsPlatformReportsFormatters.ts` |
 | `mocks/` | MSW fixtures, handlers & 5 canonical scenarios | `superadmin_analytics_platform_reports.fixtures.ts` |
@@ -115,7 +115,8 @@ Superadmin Analytics Platform Reports provides enterprise-grade visibility into 
 - Pure client-side export fallback when backend export microservice is offline.
 
 ## 18. Known Contract Gaps & Bug Log
-- None.
+- Sync export is capped at `100` rows per request (UI displays honest `EXPORT_CAP_NOTICE` and warns on backend truncation).
+- Host/core gaps: `SuperadminResponseInterceptor` omits top-level `message`/`requestId`; `SuperadminIdempotencyInterceptor` uses raw `JSON.stringify` hash without stale `PENDING` lock recovery; async BullMQ/S3 export pending host wiring.
 
 ## 19. Rule Compliance Checklist
 - [x] Universal Day-1 Sub-Module Architecture at depth = 1
@@ -130,11 +131,12 @@ Superadmin Analytics Platform Reports provides enterprise-grade visibility into 
 ## 20. Standalone Run, Mock & Test Harness
 - Primary Route: `/superadmin/superadmin_analytics/analytics_platform_reports`
 - Test Suite: `npx vitest run src/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/tests/`
-- Harness: `tests/harness/SuperadminAnalyticsPlatformReportsHarness.tsx`
+- Harness: `tests/harness/bootstrap.ts`
 
 ## 21. Module Portability & Host Integration Guide
 - Copy `analytics_platform_reports/` directory into any compatible host application.
 - Connect host router to `superadmin_analytics_platform_reports.url_config.ts`.
 
 ## 22. Deliverables & Version History (8/8 Portability Score)
+- v1.1.0 (2026-12-24): Unit 02 audit fixes — `ApiResponseError` preservation, removed redundant `idempotencyKey` from POST body, `user_superadmin` cache scope, 5 FilterBar `id`/`name` attrs, `<768px` mobile card-stack, `aria-sort`, `44×44px` touch targets, status-aware error banners, modal focus trap (`SuperadminAnalyticsPlatformReportsFocus.ts`), honest `>100` export cap notice, localized EN/HI status/payment/CSV/Excel/print labels, CSS color sanitization, honest print KPI chip (`Cities Represented`), `PaginationMeta` schema parity, updated table/schema/harness docs.
 - v1.0.0 (2026-11-21): Initial implementation with full KPI metrics, charts, 7 filters, search, and 5-mode export suite.

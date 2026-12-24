@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Step C of Library Creation Wizard; live PostgreSQL SaaS plan picker with quotas (incl. seats/lockers) and read-only Admin/Manager module preview.
 // FLOW: SuperadminLibrariesCreateAccountModal -> SuperadminLibrariesCreateStepPlanPicker -> useSuperadminLibrariesOverviewPlanOptions
 import { CheckCircle2, Info, Layers, Lock, RefreshCw } from 'lucide-react';
+import SuperadminLibrariesCreatePromoInput from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreatePromoInput';
 import { useSuperadminLibrariesOverviewPlanOptions } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverviewPlanOptions';
 import type {
   LibraryCreateBillingCycle,
@@ -94,7 +95,7 @@ export default function SuperadminLibrariesCreateStepPlanPicker({ selection, onC
             id="create-plan-cycle"
             data-testid="superadmin_libraries_overview-create-billing-cycle"
             value={selection.billingCycle}
-            onChange={(e) => onChange({ ...selection, billingCycle: e.target.value as LibraryCreateBillingCycle }, selectedPlan)}
+            onChange={(e) => onChange({ ...selection, billingCycle: e.target.value as LibraryCreateBillingCycle, appliedPromoCode: undefined, appliedDiscountSummary: undefined, finalPriceMinor: undefined }, selectedPlan)}
             className="rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus:border-border-focus focus:ring-2 focus:ring-focus-ring cursor-pointer"
           >
             <option value="MONTHLY">Monthly</option>
@@ -148,7 +149,7 @@ export default function SuperadminLibrariesCreateStepPlanPicker({ selection, onC
                 role="radio"
                 aria-checked={isSelected}
                 data-testid={`superadmin_libraries_overview-create-plan-card-${plan.id}`}
-                onClick={() => onChange({ ...selection, planId: plan.id }, plan)}
+                onClick={() => onChange({ ...selection, planId: plan.id, appliedPromoCode: undefined, appliedDiscountSummary: undefined, finalPriceMinor: undefined }, plan)}
                 className={`text-start rounded-xl border p-4 motion-safe:transition-colors cursor-pointer space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   isSelected
                     ? 'border-border-focus bg-primary-subtle shadow-card'
@@ -188,7 +189,7 @@ export default function SuperadminLibrariesCreateStepPlanPicker({ selection, onC
               <input
                 type="checkbox"
                 checked={selection.isTrial}
-                onChange={(e) => onChange({ ...selection, isTrial: e.target.checked }, selectedPlan)}
+                onChange={(e) => onChange({ ...selection, isTrial: e.target.checked, ...(e.target.checked ? { appliedPromoCode: undefined, appliedDiscountSummary: undefined, finalPriceMinor: undefined } : {}) }, selectedPlan)}
                 className="rounded border-border text-primary-text focus:ring-focus-ring w-4 h-4 cursor-pointer"
               />
               <span>
@@ -200,6 +201,14 @@ export default function SuperadminLibrariesCreateStepPlanPicker({ selection, onC
               Read-only module preview for {selectedPlan.name}
             </span>
           </div>
+          {!selection.isTrial && (
+            <SuperadminLibrariesCreatePromoInput
+              selection={selection}
+              planId={selectedPlan.id}
+              billingCycle={selection.billingCycle}
+              onChange={(patch) => onChange({ ...selection, ...patch }, selectedPlan)}
+            />
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <PortalModuleList
               title="Admin Portal Modules"

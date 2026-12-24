@@ -76,6 +76,12 @@ export default function SuperadminLibrariesCreateStepProvisioning({
               {provisioningResult.planName} ({provisioningResult.isTrial ? 'TRIAL' : provisioningResult.billingCycle})
             </span>
           </div>
+          {provisioningResult.appliedPromoCode && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-secondary font-semibold">Applied Promo:</span>
+              <span className="font-mono font-bold text-success-text">{provisioningResult.appliedPromoCode}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
             <span className="text-text-secondary font-semibold">Main Admin:</span>
             <span className="font-semibold text-text-primary break-all">{provisioningResult.adminEmail}</span>
@@ -157,6 +163,11 @@ export default function SuperadminLibrariesCreateStepProvisioning({
           <p className="text-text-secondary">
             Branches: <strong className="text-text-primary">{fmtLimit(selectedPlan?.branchLimit)}</strong> · Seats: <strong className="text-text-primary">{fmtLimit(selectedPlan?.seatLimit)}</strong> · Lockers: <strong className="text-text-primary">{fmtLimit(selectedPlan?.lockerLimit)}</strong>
           </p>
+          {!planSelection.isTrial && planSelection.appliedPromoCode && (
+            <p className="text-success-text font-semibold">
+              Promo: <span className="font-mono">{planSelection.appliedPromoCode}</span>
+            </p>
+          )}
         </div>
       </div>
 

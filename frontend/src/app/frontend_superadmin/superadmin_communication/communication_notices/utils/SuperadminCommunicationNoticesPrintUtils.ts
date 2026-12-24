@@ -28,7 +28,6 @@ export function printSuperadminNoticesRoster(
     hour: '2-digit',
     minute: '2-digit',
   });
-
   const activeCount = notices.filter((n) => n.status === 'Active').length;
   const expiredCount = notices.length - activeCount;
 
@@ -78,21 +77,23 @@ export function printSuperadminNoticesRoster(
         <table>
           <thead>
             <tr>
-              <th scope="col" style="width: 22%;">Notice Title</th>
-              <th scope="col" style="width: 38%;">Broadcast Message</th>
-              <th scope="col" style="width: 10%;">Status</th>
-              <th scope="col" style="width: 14%;">Valid Till</th>
-              <th scope="col" style="width: 16%;">Posted By</th>
+              <th scope="col" style="width: 19%;">Notice Title</th>
+              <th scope="col" style="width: 11%;">Priority</th>
+              <th scope="col" style="width: 31%;">Broadcast Message</th>
+              <th scope="col" style="width: 9%;">Status</th>
+              <th scope="col" style="width: 13%;">Valid Till</th>
+              <th scope="col" style="width: 17%;">Posted By</th>
             </tr>
           </thead>
           <tbody>
             ${notices.map((n) => `
               <tr>
                 <td><strong>${escapeHtml(n.title)}</strong></td>
+                <td>${escapeHtml(n.priority || 'STANDARD')}</td>
                 <td>${escapeHtml(n.message)}</td>
                 <td><span class="badge ${n.status === 'Active' ? 'badge-active' : 'badge-expired'}">${escapeHtml(n.status)}</span></td>
                 <td>${escapeHtml(n.validTill)}</td>
-                <td>${escapeHtml(n.postedBy || 'SuperAdmin')}</td>
+                <td>${escapeHtml(n.postedByName || 'SuperAdmin')}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -101,9 +102,7 @@ export function printSuperadminNoticesRoster(
           <span>Smart Library SaaS System · SuperAdmin Notices</span>
           <span>Confidential — Internal System Output</span>
         </div>
-        <script>
-          window.onload = function() { window.print(); }
-        </script>
+        <script>window.onload = function() { window.print(); }</script>
       </body>
     </html>
   `.trim();

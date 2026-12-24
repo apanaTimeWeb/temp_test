@@ -12,6 +12,7 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS = {
   UPDATE: 'superadmin.subscriptions.overview.update',
   ACTION: 'superadmin.subscriptions.overview.action',
   HISTORY: 'superadmin.subscriptions.overview.history',
+  WHATSAPP_DISPATCH: 'superadmin.subscriptions.overview.whatsapp_dispatch',
 } as const;
 
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS = {
@@ -28,6 +29,9 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS = {
   MAX_SEARCH_LENGTH: 120,
   MAX_PLAN_LENGTH: 80,
   MAX_REASON_LENGTH: 500,
+  MAX_BULK_RECIPIENTS: 200,
+  MAX_TEMPLATE_KEY_LENGTH: 80,
+  MAX_MESSAGE_LENGTH: 1000,
 } as const;
 
 export const SUPERADMIN_SUBSCRIPTIONS_LIFECYCLE_STATUSES = [
@@ -52,4 +56,5 @@ export const SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES = [
 ] as const;
 
 export const SUPERADMIN_SUBSCRIPTIONS_BILLING_CYCLES = ['MONTHLY', 'HALF_YEARLY', 'YEARLY'] as const;
-export const SUPERADMIN_SUBSCRIPTIONS_DISPLAY_CYCLES = ['Monthly', 'Yearly'] as const;
+export const SUPERADMIN_SUBSCRIPTIONS_DISPLAY_CYCLES = ['Monthly', 'Half-Yearly', 'Yearly'] as const;
+export const SUPERADMIN_SUBSCRIPTIONS_OVERDUE_STATUSES = ['PAST_DUE', 'GRACE_PERIOD'] as const;

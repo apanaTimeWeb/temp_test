@@ -58,7 +58,7 @@ export const SUPERADMIN_DATA_OVERVIEW_SCENARIOS = {
       success: true,
       message: 'RPO/RTO status fetched',
       data: {
-        targetRpoMinutes: 15,
+        targetRpoMinutes: 60,
         currentRpoMinutes: 0,
         rpoStatus: 'BREACHED' as const,
         targetRtoMinutes: 30,

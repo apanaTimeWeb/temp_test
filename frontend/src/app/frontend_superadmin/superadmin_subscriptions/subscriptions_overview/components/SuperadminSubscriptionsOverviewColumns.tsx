@@ -16,6 +16,10 @@ import {
 import type { SemanticCellParams, SemanticColumnDef } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewSemanticTableTypes';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { displayValue } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewDisplayValue';
+import {
+  resolveSubscriptionCurrency,
+  sanitizeBulkWhatsAppPhone,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewBulkWhatsAppUtils';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 
 const GOOD_STATUSES = new Set(['Active', 'Paid']);
@@ -91,7 +95,11 @@ export function buildSubscriptionsOverviewColumns({
       cellRenderer: (p: SemanticCellParams) => (
         <div>
           <p className="text-sm font-bold text-success-text">
-            {formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.data?.mrr ?? 0), 'INR', locale)}
+            {formatSuperadminSubscriptionsMajorPreviewCurrency(
+              Number(p.data?.mrr ?? 0),
+              resolveSubscriptionCurrency(p.data?.currency as string | null | undefined),
+              locale,
+            )}
           </p>
           <span className="inline-flex rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
             {displayValue(p.data?.cycle as string | undefined)}
@@ -111,10 +119,10 @@ export function buildSubscriptionsOverviewColumns({
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
               isGood
-                ? 'border-success-border bg-success-bg text-success-text'
+                ? 'border-success bg-success-bg text-success-text'
                 : isWarning
-                  ? 'border-warning-border bg-warning-bg text-warning-text'
-                  : 'border-danger-border bg-danger-bg text-danger-text'
+                  ? 'border-warning bg-warning-bg text-warning-text'
+                  : 'border-danger bg-danger-bg text-danger-text'
             }`}
           >
             {isGood ? <CheckCircle size={12} aria-hidden="true" /> : isWarning ? <Clock size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
@@ -158,16 +166,14 @@ export function buildSubscriptionsOverviewColumns({
               <button
                 type="button"
                 onClick={() => {
-                  let digits = (sub.phone ?? '').replace(/\D/g, '');
-                  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-                  const phone = digits.length === 10 ? `91${digits}` : digits;
+                  const phone = sanitizeBulkWhatsAppPhone(sub.phone);
                   if (!phone) return;
                   const msg = t('COPY.WHATSAPP_NOTICE_TEXT', { tenant: sub.tenant, plan: sub.plan, status: sub.status });
                   const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
                   if (popup) popup.opener = null;
                   onShowToast(t('COPY.TOAST_WHATSAPP_OPENED', { tenant: sub.tenant }), `whatsapp-${sub.id}`);
                 }}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 aria-label={t('COPY.ACTION_WHATSAPP_ARIA', { tenant: sub.tenant })}
                 title={t('COPY.ACTION_WHATSAPP_TITLE')}
               >

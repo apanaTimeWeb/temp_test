@@ -8,7 +8,7 @@
 2. **Never mark an export job `READY` without durable artifact reference, checksum, and storage verification.**
    Rule: Gate 1.03, fail-closed safety.
 
-3. **Never persist or log `encryptionPassword` in PostgreSQL, `audit_logs`, or `outbox_events`.**
+3. **Never re-introduce ignored password fields (e.g., `encryptionPassword`) without a real encryption engine — `.strict()` DTO validation must reject unknown fields (`400`).**
    Rule: Gate 4.17, secrets hygiene.
 
 4. **Never accept a `BRANCH` export whose `branchId` does not belong to the requested `libraryId`.**

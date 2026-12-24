@@ -28,6 +28,7 @@ import {
   type ExportTenantLookupItem,
   SuperadminExportManagementStoreRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store.repository.js';
+import { sanitizeExportError } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-store-helpers.js';
 
 export { ExportJobFilterSchema, ExportJobRequestSchema, ExportResponseFormatSchema, type SuperadminActorContext };
 
@@ -124,7 +125,7 @@ export class SuperadminExportManagementService {
     return { total: items.length, items };
   }
 
-  /** Queues a new export job in PostgreSQL (verifies branch belongs to libraryId; never persists encryptionPassword). */
+  /** Generates a real local CSV/JSON export artifact in PostgreSQL (verifies branch belongs to libraryId). */
   async requestExport(actor: SuperadminActorContext, rawInput: unknown): Promise<ExportJobRecord> {
     assertSuperadminActor(actor, 'superadmin.export.create', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const parsed = ExportJobRequestSchema.safeParse(rawInput);
@@ -146,11 +147,23 @@ export class SuperadminExportManagementService {
     }
     const entities = parsed.data.entities ?? (parsed.data.dataset ? [parsed.data.dataset] : ['USAGE']);
     const dataset = parsed.data.dataset ?? (scope === 'BRANCH' ? 'USAGE' : 'AUDIT_LOGS');
-    // Never mark READY without generated artifact, checksum, and storage confirmation (ISSUE-129).
-    return repo.saveAsync({
-      id: randomUUID(), dataset, scope, format: parsed.data.format, status: 'QUEUED',
+    const jobId = randomUUID();
+    const processing = await repo.saveAsync({
+      id: jobId, dataset, scope, format: parsed.data.format, status: 'PROCESSING',
       libraryId, branchId, entities, requestedBy: actor.actorId, reason: parsed.data.reason ?? null,
     });
+    if (typeof repo.generateExportArtifactAsync !== 'function' || typeof repo.markReadyAsync !== 'function') {
+      return processing;
+    }
+    try {
+      const artifact = await repo.generateExportArtifactAsync({ jobId, format: parsed.data.format, entities, libraryId, branchId });
+      const ready = await repo.markReadyAsync(jobId, actor.actorId, artifact);
+      return ready ?? processing;
+    } catch (err) {
+      const message = sanitizeExportError(err);
+      await repo.markFailedAsync?.(jobId, actor.actorId, message);
+      throw new SuperadminExportManagementInternalException('EXPORT.MANAGEMENT.GENERATION_FAILED', message);
+    }
   }
 
   /** Cancels a QUEUED or PROCESSING export job. */
@@ -172,14 +185,16 @@ export class SuperadminExportManagementService {
     return cancelled;
   }
 
-  /** Returns verified artifact download metadata only when an export job is READY. */
+  /** Streams verified export artifact bytes when an export job is READY. */
   async downloadJob(actor: SuperadminActorContext, rawId: string): Promise<{
     readonly jobId: string; readonly status: string; readonly artifactRef: string;
     readonly sha256Checksum: string | null; readonly sizeBytes: number | null; readonly actorId: string;
+    readonly buffer: Buffer; readonly fileName: string; readonly contentType: string;
   }> {
     assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const id = this.parseJobId(rawId);
-    const existing = await this.assertRepository().findByIdAsync(id);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(id);
     if (!existing) {
       throw new SuperadminExportManagementNotFoundException('EXPORT.MANAGEMENT.NOT_FOUND', `Export job ${id} was not found.`);
     }
@@ -189,9 +204,16 @@ export class SuperadminExportManagementService {
         `Export job ${id} is in status ${existing.status} and has no verified artifact ready for download.`,
       );
     }
+    let file: { buffer: Buffer; fileName: string; contentType: string };
+    try {
+      file = await repo.readVerifiedArtifactAsync(existing.artifactRef, existing.format);
+    } catch {
+      throw new SuperadminExportManagementNotFoundException('EXPORT.MANAGEMENT.ARTIFACT_MISSING', `Export artifact file for job ${id} was not found on disk.`);
+    }
     return {
       jobId: existing.id, status: existing.status, artifactRef: existing.artifactRef,
       sha256Checksum: existing.sha256Checksum, sizeBytes: existing.sizeBytes, actorId: actor.actorId,
+      buffer: file.buffer, fileName: file.fileName, contentType: file.contentType,
     };
   }
 }

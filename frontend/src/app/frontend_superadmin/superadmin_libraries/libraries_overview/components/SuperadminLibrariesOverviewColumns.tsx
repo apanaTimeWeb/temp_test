@@ -1,5 +1,6 @@
 'use client';
 /** Responsibility: Column definitions builder for SuperadminLibrariesOverviewPageClient data table. */
+import Link from 'next/link';
 import { Building, IndianRupee, MapPin, Users } from 'lucide-react';
 import type { SemanticCellParams, SemanticColumnDef } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewSemanticTable';
 import SuperadminLibrariesOverviewActionButtons from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewActionButtons';
@@ -9,8 +10,18 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 const PLAN_STYLES: Record<string, string> = {
   Enterprise: 'bg-purple-bg text-purple-text border-border',
   Pro: 'bg-primary-subtle text-primary-text border-border',
+  Custom: 'bg-warning-bg text-warning-text border-border',
   Starter: 'bg-info-bg text-info-text border-border',
+  Unassigned: 'bg-surface text-text-secondary border-border',
   Basic: 'bg-surface text-text-secondary border-border',
+};
+
+const STATUS_BADGE_STYLES: Record<string, { badge: string; dot: string; label: string }> = {
+  Active: { badge: 'bg-success-bg text-success-text border-border', dot: 'bg-success motion-safe:animate-pulse', label: 'Active' },
+  Trial: { badge: 'bg-info-bg text-info-text border-border', dot: 'bg-info', label: 'Trial' },
+  Maintenance: { badge: 'bg-warning-bg text-warning-text border-border', dot: 'bg-warning', label: 'Maintenance' },
+  Suspended: { badge: 'bg-danger-bg text-danger-text border-border', dot: 'bg-danger', label: 'Suspended' },
+  Draft: { badge: 'bg-surface text-text-secondary border-border', dot: 'bg-text-secondary', label: 'Draft' },
 };
 
 function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
@@ -28,9 +39,6 @@ interface BuildLibraryColumnsOptions {
   onView: (lib: SuperadminLibrariesLibrary) => void;
   onEdit: (lib: SuperadminLibrariesLibrary) => void;
   onToggleStatus: (id: string) => Promise<void> | void;
-  onManageBranches: (lib: SuperadminLibrariesLibrary) => void;
-  onConfigureModules: (lib: SuperadminLibrariesLibrary) => void;
-  onToggleAdminPanel: (id: string) => Promise<void> | void;
   onImpersonate: (lib: SuperadminLibrariesLibrary) => void;
   onDuplicate: (lib: SuperadminLibrariesLibrary) => void;
   onDelete?: (lib: SuperadminLibrariesLibrary) => void;
@@ -38,8 +46,7 @@ interface BuildLibraryColumnsOptions {
 }
 
 export function buildLibrariesOverviewColumnDefs({
-  locale, t, onView, onEdit, onToggleStatus, onManageBranches,
-  onConfigureModules, onToggleAdminPanel, onImpersonate, onDuplicate, onDelete, showToast,
+  locale, t, onView, onEdit, onToggleStatus, onImpersonate, onDuplicate, onDelete, showToast,
 }: BuildLibraryColumnsOptions): SemanticColumnDef<SuperadminLibrariesLibrary>[] {
   return [
     {
@@ -48,8 +55,8 @@ export function buildLibrariesOverviewColumnDefs({
       flex: 2,
       minWidth: 160,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => {
-        const plan = p.data?.plan ?? 'Basic';
-        const planCls = PLAN_STYLES[plan] ?? PLAN_STYLES.Basic;
+        const plan = p.data?.plan ?? 'Unassigned';
+        const planCls = PLAN_STYLES[plan] ?? PLAN_STYLES.Unassigned;
         const initials = p.data?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'LB';
         return (
           <div className="flex items-center gap-3">
@@ -58,15 +65,17 @@ export function buildLibrariesOverviewColumnDefs({
               <p className="font-semibold text-text-primary text-sm truncate">{p.data?.name}</p>
               <div className="flex items-center flex-wrap gap-1.5 mt-0.5">
                 <span className={`inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${planCls}`}>{plan}</span>
-                <span className="text-xs text-text-secondary truncate">{p.data?.owner}</span>
+                <span className="text-xs text-text-secondary truncate">{p.data?.owner || 'Owner unset'}</span>
+                {p.data?.code ? <span className="text-xs font-mono text-text-secondary">({p.data.code})</span> : null}
               </div>
               <div className="flex items-center flex-wrap gap-1.5 mt-1">
-                <span className={`whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-success-bg text-success-text border-border' : 'bg-warning-bg text-warning-text border-border'}`}>
-                  {p.data?.adminPanelEnabled ?? true ? 'Admin: ON' : 'Admin: OFF'}
-                </span>
-                <button type="button" onClick={(e) => { e.stopPropagation(); if (p.data) onManageBranches(p.data); }} className="whitespace-nowrap text-xs text-info-text hover:underline font-medium cursor-pointer">
-                  {p.data?.branchList?.length || p.data?.branches || 1} Branches
-                </button>
+                <Link
+                  href="/superadmin/superadmin_branches/branches_overview"
+                  onClick={(e) => e.stopPropagation()}
+                  className="whitespace-nowrap text-xs text-info-text hover:underline font-medium"
+                >
+                  {p.data?.branches ? `${p.data.branches} Branches` : 'Manage Branches'}
+                </Link>
               </div>
             </div>
           </div>
@@ -108,11 +117,12 @@ export function buildLibrariesOverviewColumnDefs({
       flex: 1,
       minWidth: 110,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => {
-        const isActive = String(p.data?.status ?? '').toUpperCase() === 'ACTIVE';
+        const key = String(p.data?.status ?? 'Maintenance');
+        const style = STATUS_BADGE_STYLES[key] ?? STATUS_BADGE_STYLES.Maintenance;
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${isActive ? 'bg-success-bg text-success-text border-border' : 'bg-warning-bg text-warning-text border-border'}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-success motion-safe:animate-pulse' : 'bg-warning-text'}`} />
-            <span>{isActive ? 'Active' : 'Maintenance'}</span>
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${style.badge}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+            <span>{style.label}</span>
           </span>
         );
       },
@@ -133,9 +143,6 @@ export function buildLibrariesOverviewColumnDefs({
             onView={onView}
             onEdit={onEdit}
             onToggleStatus={(id) => void onToggleStatus(id)}
-            onManageBranches={onManageBranches}
-            onConfigureModules={onConfigureModules}
-            onToggleAdminPanel={(id) => void onToggleAdminPanel(id)}
             onImpersonate={onImpersonate}
             onDuplicate={onDuplicate}
             onDelete={onDelete}

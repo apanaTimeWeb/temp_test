@@ -58,7 +58,7 @@ export function SuperadminCommunicationNoticesHeader({
               onClick={onRefresh}
               disabled={isFetching}
               aria-label={tCopy('COPY.NOTICES_REFRESH_ARIA')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95 disabled:opacity-50"
               title={tCopy('COPY.NOTICES_REFRESH_ARIA')}
             >
               <RefreshCw className={`w-4 h-4 text-primary-text ${isFetching ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
@@ -68,7 +68,7 @@ export function SuperadminCommunicationNoticesHeader({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
             title={tCopy('COPY.NOTICES_EXPORT_CSV_TITLE')}
           >
             <Download className="w-4 h-4 text-info-text" aria-hidden="true" />
@@ -78,7 +78,7 @@ export function SuperadminCommunicationNoticesHeader({
             <button
               type="button"
               onClick={onExportExcel}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
               title={tCopy('COPY.NOTICES_EXPORT_EXCEL_TITLE')}
             >
               <FileSpreadsheet className="w-4 h-4 text-success-text" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function SuperadminCommunicationNoticesHeader({
           <button
             type="button"
             onClick={onPrint ?? (() => window.print())}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-secondary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-secondary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95"
             title={tCopy('COPY.NOTICES_PRINT_TITLE')}
           >
             <Printer className="w-4 h-4 text-text-secondary" aria-hidden="true" />
@@ -97,7 +97,7 @@ export function SuperadminCommunicationNoticesHeader({
           <button
             type="button"
             onClick={onOpenAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
             data-testid="superadmin-communication-communication-notices-post-notice-15"
           >
             <Plus size={15} />

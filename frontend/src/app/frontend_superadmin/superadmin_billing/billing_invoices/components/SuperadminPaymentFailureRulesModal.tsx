@@ -83,15 +83,13 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   };
 
   const conditions = [
-    { condition: 'Payment Successful', behavior: 'Subscription set to Active, renewal date advanced, invoice PDF emitted, receipts dispatched via Email & WhatsApp.', status: 'Normal', badge: 'bg-success-bg text-success-text border-border' },
-    { condition: 'Payment Pending', behavior: 'Status held in Pending state until gateway verification; webhook listener awaits definitive capture response.', status: 'Pending', badge: 'bg-warning-bg text-warning-text border-border' },
-    { condition: 'Payment Failed', behavior: `Automated retry sequence activated (Attempt 1 to ${maxRetries} over 72h). SuperAdmin and Library Admin receive instant failure alerts.`, status: 'Retry', badge: 'bg-danger-bg text-danger-text border-border' },
-    { condition: 'Delayed Webhook', behavior: 'Gateway polled idempotently via polling queue; server verifies captured transaction ID before updating subscriber ledger.', status: 'Verified', badge: 'bg-primary-subtle text-primary-text border-border' },
-    { condition: 'Duplicate Callback', behavior: 'Idempotency key enforcement ensures duplicate payment callbacks from gateway are discarded with zero double charge.', status: 'Protected', badge: 'bg-info-bg text-info-text border-border' },
-    { condition: 'Renewal Overdue', behavior: `Grace period commences (${graceDays} days safety buffer). All branch services continue without operational interruption.`, status: 'Grace Buffer', badge: 'bg-warning-bg text-warning-text border-border' },
-    { condition: 'Grace Period Expired', behavior: 'Account enters Restricted / Read-Only Mode. Member additions paused, but ALL existing records remain safe.', status: 'Restricted', badge: 'bg-danger-bg text-danger-text border-border' },
-    { condition: 'Payment Post-Suspension', behavior: 'Immediate automatic restoration. Read-write permissions restored across all tenant branches in real-time.', status: 'Restored', badge: 'bg-success-bg text-success-text border-border' },
-    { condition: 'Refund Initiated', behavior: 'Credit note generated, refund transaction reference logged, access held active until end of billing cycle.', status: 'Tracked', badge: 'bg-purple-bg text-purple-text border-border' },
+    { key: 'offline', condition: tCopy('INVOICES.POLICY_COND_1_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_1_DESC'), status: tCopy('INVOICES.POLICY_BADGE_MANUAL'), badge: 'bg-success-bg text-success-text border-border' },
+    { key: 'pending', condition: tCopy('INVOICES.POLICY_COND_2_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_2_DESC'), status: tCopy('INVOICES.STATUS_PENDING'), badge: 'bg-warning-bg text-warning-text border-border' },
+    { key: 'grace', condition: tCopy('INVOICES.POLICY_COND_3_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_3_DESC', { graceDays }), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-info-bg text-info-text border-border' },
+    { key: 'retry', condition: tCopy('INVOICES.POLICY_COND_4_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_4_DESC', { maxRetries }), status: tCopy('INVOICES.POLICY_BADGE_POLICY_ONLY'), badge: 'bg-warning-bg text-warning-text border-border' },
+    { key: 'dedupe', condition: tCopy('INVOICES.POLICY_COND_5_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_5_DESC'), status: tCopy('INVOICES.POLICY_BADGE_PROTECTED'), badge: 'bg-primary-subtle text-primary-text border-border' },
+    { key: 'suspend', condition: tCopy('INVOICES.POLICY_COND_6_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_6_DESC'), status: tCopy('INVOICES.POLICY_BADGE_MANUAL'), badge: 'bg-danger-bg text-danger-text border-border' },
+    { key: 'credit', condition: tCopy('INVOICES.POLICY_COND_7_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_7_DESC'), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-purple-bg text-purple-text border-border' },
   ];
 
   const modalContent = (
@@ -112,7 +110,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
               <p className="text-xs text-text-secondary">{tCopy('INVOICES.POLICY_SUBTITLE')}</p>
             </div>
           </div>
-          <button type="button" onClick={() => { void requestClose(); }} className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" aria-label={tCopy('INVOICES.POLICY_CLOSE_ARIA')}>
+          <button type="button" onClick={() => { void requestClose(); }} className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" aria-label={tCopy('INVOICES.POLICY_CLOSE_ARIA')}>
             <X size={18} />
           </button>
         </div>
@@ -136,7 +134,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
           <h3 className="text-xs font-bold uppercase tracking-wider text-primary-text">{tCopy('INVOICES.POLICY_CONDITIONS_HEADING')}</h3>
           <div className="divide-y divide-border rounded-xl border border-border bg-input overflow-hidden text-xs">
             {conditions.map((item) => (
-              <div key={item.condition} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div key={item.key} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-text-primary">{item.condition}</span>
@@ -163,11 +161,11 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            <button type="button" disabled={isFetchingPolicy} onClick={() => void handleSyncPolicy()} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
+            <button type="button" disabled={isFetchingPolicy} onClick={() => void handleSyncPolicy()} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
               <RefreshCw size={12} className={isFetchingPolicy ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
               <span>{isFetchingPolicy ? tCopy('INVOICES.POLICY_SYNCING') : tCopy('INVOICES.POLICY_SYNC_BTN')}</span>
             </button>
-            <button type="button" onClick={handleValidateBounds} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
+            <button type="button" onClick={handleValidateBounds} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all">
               <Check size={12} aria-hidden="true" />
               <span>{tCopy('INVOICES.POLICY_VALIDATE_BTN')}</span>
             </button>
@@ -190,7 +188,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
                   // Error toast handled in hook onError; keep same idempotency key for retry.
                 }
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-11 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               {isSavingPolicy ? tCopy('INVOICES.POLICY_SAVING') : tCopy('INVOICES.POLICY_SAVE_BTN')}
             </button>

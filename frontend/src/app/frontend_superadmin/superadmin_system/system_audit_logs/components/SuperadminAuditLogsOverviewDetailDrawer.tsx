@@ -43,17 +43,35 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
   }, [onClose]);
 
   const handleCopyId = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(log.id);
-    toast.success(`Copied Audit Record ID: ${log.id}`, {
-      id: `superadmin:audit:copy-id:${log.id}`,
-    });
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(log.id)
+        .then(() => {
+          toast.success(`Copied Audit Record ID: ${log.id}`, {
+            id: `superadmin:audit:copy-id:${log.id}`,
+          });
+        })
+        .catch(() => {
+          toast.error('Unable to copy to clipboard', {
+            id: `superadmin:audit:copy-id-err:${log.id}`,
+          });
+        });
+    }
   };
 
   const handleCopyJson = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(log, null, 2));
-    toast.success('Audit record payload copied to clipboard', {
-      id: `superadmin:audit:copy-json:${log.id}`,
-    });
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(JSON.stringify(log, null, 2))
+        .then(() => {
+          toast.success('Audit record payload copied to clipboard', {
+            id: `superadmin:audit:copy-json:${log.id}`,
+          });
+        })
+        .catch(() => {
+          toast.error('Unable to copy to clipboard', {
+            id: `superadmin:audit:copy-json-err:${log.id}`,
+          });
+        });
+    }
   };
 
   const drawerContent = (
@@ -77,20 +95,20 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-surface shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle border border-primary-border text-primary-text shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle border border-primary text-primary-text shrink-0">
               <Shield size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-primary-border">{log.id}</span>
-                <span className="text-xs uppercase font-bold text-success-text bg-success-bg px-2 py-0.5 rounded-full border border-success-border">Tamper-Proof</span>
+                <span className="font-mono text-xs font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-primary">{log.id}</span>
+                <span className="text-xs uppercase font-bold text-success-text bg-success-bg px-2 py-0.5 rounded-full border border-success">Tamper-Proof</span>
               </div>
               <h2 className="text-sm font-bold text-text-primary truncate mt-0.5">Audit Record Inspection</h2>
             </div>
           </div>
           <button
             type="button"
-            className="sa-btn-icon text-text-secondary hover:text-text-primary p-2 rounded-xl hover:bg-surface-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shrink-0"
+            className="sa-btn-icon min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary p-2 rounded-xl hover:bg-surface-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer shrink-0"
             aria-label={t("COPY.CLOSE_SAMPLE_AUDIT_ENTRY")}
             onClick={onClose}
             data-testid="superadmin-audit-logs-audit-logs-detail-drawer-close-sample-audit-entry-1"
@@ -124,7 +142,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
 
           {/* Audit Reason / Justification */}
           {log.reason && (
-            <div className="rounded-xl border border-warning-border bg-warning-bg p-3 space-y-1">
+            <div className="rounded-xl border border-warning bg-warning-bg p-3 space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-warning-text">
                 <HelpCircle size={13} className="text-warning-text" aria-hidden="true" />
                 <span>Audit Reason & Justification</span>
@@ -138,11 +156,11 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             <div className="rounded-xl border border-border bg-surface p-3 space-y-1.5">
               <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">Before / After State Audit</span>
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-2 rounded bg-danger-bg border border-danger-border text-danger-text font-mono text-xs">
+                <div className="p-2 rounded bg-danger-bg border border-danger text-danger-text font-mono text-xs">
                   <span className="text-xs text-text-secondary block font-sans">Before:</span>
                   {log.beforeValue || 'None'}
                 </div>
-                <div className="p-2 rounded bg-success-bg border border-success-border text-success-text font-mono text-xs">
+                <div className="p-2 rounded bg-success-bg border border-success text-success-text font-mono text-xs">
                   <span className="text-xs text-text-secondary block font-sans">After:</span>
                   {log.afterValue || 'None'}
                 </div>
@@ -187,7 +205,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           </div>
 
           {/* Cryptographic Compliance & WORM Notice */}
-          <div className="rounded-xl border border-success-border bg-success-bg p-3 space-y-1 text-success-text">
+          <div className="rounded-xl border border-success bg-success-bg p-3 space-y-1 text-success-text">
             <div className="flex items-center gap-1.5 font-semibold">
               <CheckCircle2 size={14} className="text-success-text shrink-0" />
               <span>Immutable Audit Trail & Anti-Tamper Guarantee</span>
@@ -204,7 +222,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             <button
               type="button"
               onClick={handleCopyId}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-border bg-primary-subtle hover:bg-surface-hover text-xs font-semibold text-primary-text motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle hover:bg-surface-hover text-xs font-semibold text-primary-text motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
             >
               <Copy size={12} aria-hidden="true" />
               <span>Copy ID</span>
@@ -212,7 +230,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
             <button
               type="button"
               onClick={handleCopyJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
             >
               <FileText size={12} aria-hidden="true" />
               <span>Copy JSON</span>
@@ -222,7 +240,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-card border border-border hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
+            className="min-h-11 px-4 py-1.5 rounded-xl bg-card border border-border hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer motion-safe:active:scale-95"
           >
             Close
           </button>

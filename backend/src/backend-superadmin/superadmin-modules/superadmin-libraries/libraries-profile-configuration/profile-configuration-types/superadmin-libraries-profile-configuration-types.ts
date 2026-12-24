@@ -9,6 +9,7 @@ export interface LibraryProfileSessionSummary {
   readonly ipAddress: string | null;
   readonly lastSeenAt: string;
   readonly status: string;
+  readonly isCurrent?: boolean;
 }
 
 export interface LibraryProfileConfigurationDomainRecord {
@@ -19,13 +20,16 @@ export interface LibraryProfileConfigurationDomainRecord {
   readonly revision: number;
   readonly role?: string;
   readonly status?: string;
+  readonly hasAvatar?: boolean;
   readonly mfaEnabled?: boolean;
   readonly mfaMethod?: string | null;
   readonly activeSessions?: ReadonlyArray<LibraryProfileSessionSummary>;
+  readonly activeSessionsTotal?: number;
 }
 
 export interface ProfileWriteActorMeta {
   readonly requestId?: string;
   readonly roleId?: string;
   readonly ipAddress?: string;
+  readonly sessionId?: string;
 }

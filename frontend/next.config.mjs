@@ -157,6 +157,16 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: '/superadmin/superadmin_users/users_roles_permissions',
+        destination: '/superadmin/superadmin_users/users_directory',
+        permanent: false,
+      },
+      {
+        source: '/superadmin/superadmin_subscriptions/subscriptions_active_subscribers',
+        destination: '/superadmin/superadmin_subscriptions/subscriptions_overview',
+        permanent: false,
+      },
+      {
         source: '/superadmin/superadmin_support/support_complaints',
         destination: '/superadmin/superadmin_support/support_tickets',
         permanent: false,
@@ -218,6 +228,22 @@ const nextConfig = {
       {
         source: '/superadmin/superadmin_analytics/analytics_financials',
         destination: '/superadmin/superadmin_analytics/analytics_billing_reports',
+        permanent: false,
+      },
+      {
+        source: '/superadmin/superadmin_analytics/analytics_usage_reports',
+        destination: '/superadmin/superadmin_usage/usage_overview',
+        permanent: false,
+      },
+      {
+        source: '/superadmin/superadmin_analytics/analytics_security_reports',
+        destination: '/superadmin/superadmin_security/security_overview',
+        permanent: false,
+      },
+      // 5. Usage Quota Requests consolidation redirect
+      {
+        source: '/superadmin/superadmin_usage/usage_quota_requests',
+        destination: '/superadmin/superadmin_usage/usage_overview',
         permanent: false,
       },
     ];

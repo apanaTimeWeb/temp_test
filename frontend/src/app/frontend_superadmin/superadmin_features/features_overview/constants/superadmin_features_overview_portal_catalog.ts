@@ -122,9 +122,8 @@ export function defaultStateForModule(mod: ModuleDefinition): PlatformModuleStat
     parentModuleId: mod.parentModuleId ?? null,
     isCore: Boolean(mod.isCore),
     platformDefault: true,
-    starterPlanAllowed: mod.portalScope === 'ADMIN' || mod.portalScope === 'MANAGER' ? mod.minPlanTier === 'Starter' : true,
-    professionalPlanAllowed:
-      mod.portalScope === 'ADMIN' || mod.portalScope === 'MANAGER' ? mod.minPlanTier !== 'Enterprise' : true,
+    starterPlanAllowed: mod.isCore ? true : mod.minPlanTier === 'Starter',
+    professionalPlanAllowed: mod.isCore ? true : mod.minPlanTier !== 'Enterprise',
     enterprisePlanAllowed: true,
   };
 }

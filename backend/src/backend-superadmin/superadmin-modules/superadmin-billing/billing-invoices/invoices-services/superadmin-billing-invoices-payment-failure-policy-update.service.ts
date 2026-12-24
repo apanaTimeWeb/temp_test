@@ -12,6 +12,7 @@ import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/su
 import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
 import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.js';
 import { SuperadminBillingInvoicesValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { formatZodValidationMessage } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.helpers.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
@@ -53,7 +54,7 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
     );
     const parsed = SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
+      throw new SuperadminBillingInvoicesValidationException(formatZodValidationMessage(parsed.error));
     }
 
     const { policy: updated, persistedDurably } =

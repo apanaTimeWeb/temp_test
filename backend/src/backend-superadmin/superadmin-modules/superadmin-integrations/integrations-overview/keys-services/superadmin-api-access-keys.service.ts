@@ -22,6 +22,7 @@ import {
   SuperadminApiAccessKeysValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-exceptions/superadmin-api-access-keys-exceptions.js';
 import { SuperadminApiAccessKeysReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-repositories/superadmin-api-access-keys-read.repository.js';
+import { formatIntegrationsZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-types/superadmin-api-access-keys-record.types.js';
 
 export type { ApiAccessKeyMetadataRecord };
@@ -102,7 +103,7 @@ export class SuperadminApiAccessKeysService {
     );
     const parsed = ApiAccessKeyCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminApiAccessKeysValidationException(parsed.error.message);
+      throw new SuperadminApiAccessKeysValidationException(formatIntegrationsZodIssues(parsed.error));
     }
     const material = createCandidateKeyMaterial();
     const record: ApiAccessKeyMetadataRecord = {

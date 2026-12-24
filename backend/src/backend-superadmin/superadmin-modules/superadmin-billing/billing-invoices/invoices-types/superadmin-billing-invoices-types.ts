@@ -36,6 +36,7 @@ export interface SuperadminBillingInvoiceRecord {
   readonly amount: number;
   readonly subtotal: number;
   readonly discount: number;
+  readonly promoCode?: string;
   readonly cgst: number;
   readonly sgst: number;
   readonly igst: number;
@@ -48,12 +49,16 @@ export interface SuperadminBillingInvoiceRecord {
   readonly email?: string;
   readonly contact?: string;
   readonly planName?: string;
-  readonly billingCycle: 'Monthly' | 'Annual';
+  readonly billingCycle: 'Monthly' | 'Half-Yearly' | 'Annual';
   readonly paidAmount: number;
   readonly balanceDue: number;
   readonly retryCount: number;
   readonly failureReason?: string;
   readonly webhookVerified: boolean;
+  readonly paymentReference?: string;
+  readonly utr?: string;
+  readonly verifiedAt?: string;
+  readonly verifiedBy?: string;
   readonly creditNoteId?: string;
   readonly items: readonly SuperadminInvoiceLineItem[];
   readonly revision: number;
@@ -71,6 +76,8 @@ export interface SuperadminBillingInvoicesKpiSummary {
   readonly totalBilledAmount: number;
   readonly totalCollectedAmount: number;
   readonly totalOutstandingAmount: number;
+  readonly overdueAmount: number;
+  readonly pendingAmount: number;
   readonly totalTaxAmount: number;
 }
 

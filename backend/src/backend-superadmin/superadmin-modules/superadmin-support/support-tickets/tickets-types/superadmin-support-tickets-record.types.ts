@@ -46,6 +46,26 @@ export interface SupportTicketsSummary {
   openCount: number;
   slaBreachCount: number;
   resolvedCount: number;
+  avgFirstResponseMinutes?: number | null;
+  slaCompliancePercent?: number | null;
+}
+
+export interface SupportTicketLibraryOption {
+  id: string;
+  code: string;
+  name: string;
+  city: string;
+  ownerName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  status: string;
+}
+
+export interface SupportTicketAgentOption {
+  id: string;
+  displayName: string;
+  email: string;
+  roleName: string;
 }
 
 export interface SupportTicketsPageResult {
@@ -78,4 +98,7 @@ export interface SupportTicketsRepositoryPort {
     operation: 'create' | 'transition',
     auditMeta: SupportTicketsAuditMeta,
   ): Promise<SupportTicketRecord>;
+  listLibrariesAsync?(search?: string): Promise<SupportTicketLibraryOption[]>;
+  listAgentsAsync?(): Promise<SupportTicketAgentOption[]>;
+  getAttachmentAsync?(ticketId: string): Promise<{ buffer: Buffer; displayName: string; mimeType: string; sizeBytes: number }>;
 }

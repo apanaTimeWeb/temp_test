@@ -1,16 +1,13 @@
-// RESPONSIBILITY: Zod request/filter DTO schemas and validation helpers for superadmin-import-migration.
+// RESPONSIBILITY: Strict Zod request/filter DTO schemas for Reading Room data import-migration.
 // FLOW: controllers/services -> superadmin-import-migration.dto.ts
 
 import { z } from 'zod';
 
 export const IMPORT_ENTITY_TYPE_ENUM = z.enum([
-  'SEATS_LOCKERS_INVENTORY',
-  'PATRONS',
-  'CIRCULATION_HISTORY',
-  'FINES_FEES',
   'MEMBERS',
   'SEATS',
-  'BOOKS',
+  'LOCKERS',
+  'PAYMENTS',
 ]);
 
 export const DUPLICATE_STRATEGY_ENUM = z.enum(['SKIP', 'OVERWRITE', 'ERROR']);
@@ -31,12 +28,13 @@ export const ImportBatchSchema = z
   .object({
     libraryId: z.string().uuid().optional(),
     tenantId: z.string().uuid().optional(),
+    branchId: z.string().uuid(),
     entityType: IMPORT_ENTITY_TYPE_ENUM,
     duplicateStrategy: DUPLICATE_STRATEGY_ENUM.optional().default('SKIP'),
-    fileName: z.string().trim().min(1).max(512).optional(),
-    fileSizeBytes: z.coerce.number().int().min(1).max(524288000).optional(),
+    fileName: z.string().trim().min(1).max(512),
+    fileSizeBytes: z.coerce.number().int().min(1).max(524288000),
     rowCount: z.coerce.number().int().min(1).max(100000).optional(),
-    rows: z.array(z.record(z.string(), z.unknown())).max(10000).optional(),
+    rows: z.array(z.record(z.string(), z.unknown())).min(1).max(5000),
   })
   .strict()
   .refine((val) => Boolean(val.libraryId || val.tenantId), {
@@ -44,6 +42,9 @@ export const ImportBatchSchema = z
   })
   .refine((val) => !(val.libraryId && val.tenantId && val.libraryId !== val.tenantId), {
     message: 'libraryId and tenantId must match when both are provided',
+  })
+  .refine((val) => /\.(csv|json)$/i.test(val.fileName), {
+    message: 'Only .csv and .json import files are supported',
   });
 
 export const ImportBatchCommitSchema = z
@@ -52,6 +53,7 @@ export const ImportBatchCommitSchema = z
     preflightId: z.string().uuid().optional(),
     tenantId: z.string().uuid().optional(),
     libraryId: z.string().uuid().optional(),
+    branchId: z.string().uuid().optional(),
     entityType: IMPORT_ENTITY_TYPE_ENUM.optional(),
     duplicateStrategy: DUPLICATE_STRATEGY_ENUM.optional(),
     takeRollbackSnapshot: z.boolean().optional().default(true),

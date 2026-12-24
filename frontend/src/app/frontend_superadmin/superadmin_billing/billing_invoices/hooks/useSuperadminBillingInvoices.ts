@@ -1,29 +1,37 @@
-// RESPONSIBILITY: TanStack Query orchestration, session-scoped keys, and retry-safe idempotent mutations for billing_invoices.
+// RESPONSIBILITY: TanStack Query orchestration and server-side pagination/filtering for billing_invoices (delegates mutations to useSuperadminBillingInvoiceMutations).
 // DATA FLOW: superadmin_billing_invoices.api.ts -> useSuperadminBillingInvoices.ts -> SuperadminBillingInvoicesPageClient
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'sonner';
-import { createIdempotencyKey } from '@/lib/api';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { getCurrentUser } from '@/lib/auth';
-import {
-  createBillingInvoice,
-  fetchBillingInvoices,
-  issueCreditNote,
-} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
+import { fetchBillingInvoices } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import {
   SUPERADMIN_BILLING_INVOICES_QUERY_KEYS,
   type BillingInvoicesQueryScope,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
-import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
-import { unwrapBillingInvoicesArray } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesEnvelope';
-import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
+import type {
+  SuperadminBillingInvoiceSample,
+  SuperadminBillingInvoicesSummary,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
+import {
+  unwrapBillingInvoicesArray,
+  unwrapBillingInvoicesObject,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesEnvelope';
 import {
   normalizeBillingInvoice,
-  toCreateInvoicePayload,
+  normalizeBillingSummary,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesMappers';
+import { BillingInvoicesRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
+import { useSuperadminBillingInvoiceMutations } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoiceMutations';
+
+export interface BillingInvoicesListQueryParams {
+  search?: string;
+  status?: string;
+  method?: string;
+  page?: number;
+  limit?: number;
+}
 
 function readSessionScope(): BillingInvoicesQueryScope {
   const user = getCurrentUser('superadmin');
@@ -34,93 +42,41 @@ function readSessionScope(): BillingInvoicesQueryScope {
   };
 }
 
-export function useSuperadminBillingInvoices() {
-  const queryClient = useQueryClient();
-  const tCopy = useTranslations('SUPERADMIN_BILLING');
-  const locale = useLocale();
+export function useSuperadminBillingInvoices(params: BillingInvoicesListQueryParams = {}) {
   const scope = useMemo(() => readSessionScope(), []);
-  const createKeyRef = useRef<string | null>(null);
-  const creditNoteKeyRef = useRef<string | null>(null);
-  const listFilters = useMemo(() => ({ limit: 100 }), []);
+  const mutations = useSuperadminBillingInvoiceMutations(scope);
+
+  const listFilters = useMemo(() => ({
+    page: params.page ?? 1,
+    limit: params.limit ?? 20,
+    ...(params.search?.trim() ? { search: params.search.trim() } : {}),
+    ...(params.status && params.status !== 'all' ? { status: params.status } : {}),
+    ...(params.method && params.method !== 'all' ? { method: params.method } : {}),
+  }), [params.page, params.limit, params.search, params.status, params.method]);
 
   const invoicesQuery = useQuery({
     queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.scopedList(scope, listFilters),
-    queryFn: async () => {
+    queryFn: async (): Promise<{ items: SuperadminBillingInvoiceSample[]; total: number; summary?: SuperadminBillingInvoicesSummary }> => {
       const res = await fetchBillingInvoices(listFilters);
-      if (!res.success) throw new Error('Failed to load billing invoices');
-      const items = unwrapBillingInvoicesArray(res) ?? [];
-      return items.map(normalizeBillingInvoice).filter((x): x is SuperadminBillingInvoiceSample => x !== null);
+      if (!res.success) throw new BillingInvoicesRequestError('Failed to load billing invoices', res.statusCode, res.errorCode);
+      const items = (unwrapBillingInvoicesArray(res) ?? [])
+        .map(normalizeBillingInvoice)
+        .filter((x): x is SuperadminBillingInvoiceSample => x !== null);
+      const obj = unwrapBillingInvoicesObject(res);
+      const total = typeof obj?.total === 'number' && Number.isFinite(obj.total) ? obj.total : items.length;
+      return { items, total, summary: normalizeBillingSummary(res) };
     },
   });
-
-  const invalidateScope = () =>
-    void queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.scopedAll(scope) });
-
-  const createMutation = useMutation({
-    mutationFn: async (inv: SuperadminBillingInvoiceSample) => {
-      const key = createKeyRef.current ?? createIdempotencyKey();
-      createKeyRef.current = key;
-      const res = await createBillingInvoice(toCreateInvoicePayload(inv), key);
-      if (!res.success) throw new Error('Failed to create billing invoice');
-      return { res, inv };
-    },
-    onSuccess: ({ inv }) => {
-      createKeyRef.current = null;
-      invalidateScope();
-      toast.success(tCopy('INVOICES.TOAST_CREATE_OK', { id: inv.id, tenant: inv.tenant }), { id: 'superadmin:billing_invoices:create-success' });
-    },
-    onError: () => {
-      toast.error(tCopy('INVOICES.TOAST_CREATE_ERR'), { id: 'superadmin:billing_invoices:create-error' });
-    },
-  });
-
-  const creditNoteMutation = useMutation({
-    mutationFn: async (params: { invoiceId: string; cnId: string; amount: number; reason: string }) => {
-      const key = creditNoteKeyRef.current ?? createIdempotencyKey();
-      creditNoteKeyRef.current = key;
-      const reason = params.reason.trim().slice(0, 500);
-      const res = await issueCreditNote(
-        {
-          invoiceId: params.invoiceId,
-          creditAmount: Math.max(1, Number(params.amount) || 1),
-          reason: reason.length >= 3 ? reason : 'Billing adjustment credit note',
-        },
-        key,
-      );
-      if (!res.success) throw new Error('Failed to issue credit note');
-      return params;
-    },
-    onSuccess: ({ cnId, amount, reason }) => {
-      creditNoteKeyRef.current = null;
-      invalidateScope();
-      const formatted = FormatCurrency(Math.round(amount * 100), 'INR', locale);
-      toast.success(tCopy('INVOICES.TOAST_CREDIT_NOTE_OK', { id: cnId, amount: formatted, reason }), { id: 'superadmin:billing_invoices:credit-note-success' });
-    },
-    onError: () => {
-      toast.error(tCopy('INVOICES.TOAST_CREDIT_NOTE_ERR'), { id: 'superadmin:billing_invoices:credit-note-error' });
-    },
-  });
-
-  const handleCreateInvoice = useCallback(async (inv: SuperadminBillingInvoiceSample) => {
-    await createMutation.mutateAsync(inv);
-  }, [createMutation]);
-
-  const handleIssueCreditNote = useCallback(async (params: { invoiceId: string; cnId: string; amount: number; reason: string }) => {
-    await creditNoteMutation.mutateAsync(params);
-  }, [creditNoteMutation]);
 
   return {
-    invoices: invoicesQuery.data ?? [],
+    invoices: invoicesQuery.data?.items ?? [],
+    total: invoicesQuery.data?.total ?? 0,
+    summary: invoicesQuery.data?.summary,
     isLoading: invoicesQuery.isPending,
     isFetching: invoicesQuery.isFetching,
     isError: invoicesQuery.isError,
     error: invoicesQuery.error,
     refetch: invoicesQuery.refetch,
-    handleCreateInvoice,
-    handleIssueCreditNote,
-    resetCreateIntent: useCallback(() => { createKeyRef.current = null; }, []),
-    resetCreditNoteIntent: useCallback(() => { creditNoteKeyRef.current = null; }, []),
-    isCreating: createMutation.isPending,
-    isIssuingCreditNote: creditNoteMutation.isPending,
+    ...mutations,
   };
 }

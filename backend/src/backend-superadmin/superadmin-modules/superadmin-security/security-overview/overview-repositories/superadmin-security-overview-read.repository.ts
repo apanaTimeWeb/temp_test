@@ -39,7 +39,7 @@ export class SuperadminSecurityOverviewReadRepository {
     const ds = this.assertReadableSource();
     try {
       const [sessionRows, ipRows, threatRows, mfaRows, threatDetailRows, failedLoginRows] = await Promise.all([
-        ds.query(`SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND status = 'ACTIVE'`) as Promise<Array<{ cnt: number }>>,
+        ds.query(`SELECT COUNT(*)::int AS cnt FROM public.user_sessions WHERE deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'ACTIVE' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`) as Promise<Array<{ cnt: number }>>,
         ds.query(`SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_ip_firewall_records WHERE deleted_at IS NULL AND UPPER(action) = 'BLOCK'`) as Promise<Array<{ cnt: number }>>,
         ds.query(`SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_threats_records WHERE deleted_at IS NULL AND status IN ('OPEN', 'ACTIVE', 'DETECTED')`) as Promise<Array<{ cnt: number }>>,
         ds.query(`SELECT enforced_for_superadmin, enforced_for_library_admin FROM public.superadmin_security_mfa_policy_records WHERE policy_key = 'default' AND deleted_at IS NULL LIMIT 1`) as Promise<Array<{ enforced_for_superadmin?: boolean; enforced_for_library_admin?: boolean }>>,

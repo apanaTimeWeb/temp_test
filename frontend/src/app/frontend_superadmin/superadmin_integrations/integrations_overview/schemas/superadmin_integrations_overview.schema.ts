@@ -26,7 +26,7 @@ export const ApiKeyCreateFormSchema = z.object({
 export const RateLimitPolicyFormSchema = z.object({
   requestsPerMinute: z.coerce.number().int().min(10).max(100000),
   dailyQuota: z.coerce.number().int().min(0).max(100000000),
-  burstLimit: z.coerce.number().int().min(5).max(200000),
+  burstLimit: z.coerce.number().int().min(10).max(200000),
   enforceIpAllowlist: z.boolean(),
   globalIpAllowlist: z.array(z.string().trim().min(1)).max(128),
 });

@@ -23,6 +23,7 @@ import type {
   RestoreOperationsOverview,
 } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 import { extractRestoreOperationsArray } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/utils/SuperadminDataRestoreOperationsEnvelope';
+import { RestoreOperationsRequestError } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/utils/SuperadminDataRestoreOperationsError';
 
 export function safeApiError(res: unknown, fallback = 'Request failed'): string {
   const code =
@@ -39,7 +40,11 @@ export function safeApiError(res: unknown, fallback = 'Request failed'): string 
 
 function assertNotFailureEnvelope(res: unknown): void {
   if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
-    throw new Error(safeApiError(res, 'Request failed'));
+    const rec = res as { statusCode?: unknown; errorCode?: unknown; code?: unknown };
+    const statusCode = typeof rec.statusCode === 'number' ? rec.statusCode : undefined;
+    const errorCode =
+      typeof rec.errorCode === 'string' ? rec.errorCode : typeof rec.code === 'string' ? rec.code : undefined;
+    throw new RestoreOperationsRequestError(safeApiError(res, 'Request failed'), statusCode, errorCode);
   }
 }
 

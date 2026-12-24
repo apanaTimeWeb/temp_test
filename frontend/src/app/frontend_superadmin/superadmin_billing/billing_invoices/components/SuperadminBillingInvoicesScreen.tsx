@@ -1,6 +1,6 @@
 /** Responsibility: isolated route adapter for the Invoices & Transactions workflow. */
 /** Data-Flow: canonical route props -> SuperadminBillingInvoicesScreen -> typed leaf-owned child components; sibling business modules are not required. */
-import SuperadminBillingInvoicesPageClient from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesPageClient.tsx';
+import SuperadminBillingInvoicesPageClient from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesPageClient';
 
 /**
  * Composes the billing invoices screen from its leaf-owned presentation and interaction components.

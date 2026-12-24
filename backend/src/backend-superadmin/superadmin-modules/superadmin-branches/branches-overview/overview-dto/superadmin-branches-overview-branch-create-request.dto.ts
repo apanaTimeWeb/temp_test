@@ -24,11 +24,13 @@ export const BranchCreateRequestSchema = z
     city: z.string().trim().min(2).max(80),
     state: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.INDIAN_STATES_AND_UTS).optional(),
     address: z.string().trim().min(5).max(300),
-    capacity: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_CAPACITY_SEATS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS),
-    shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS),
-    managerName: z.string().trim().min(2).max(120),
-    managerPhone: z.string().trim().min(10).max(24),
-    managerEmail: z.string().trim().email().max(254),
+    phone: z.string().trim().min(7).max(24).optional(),
+    email: z.string().trim().email().max(254).optional(),
+    capacity: z.number().int().min(1).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS).nullable().optional(),
+    shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS).default(2),
+    managerName: z.string().trim().min(2).max(120).optional(),
+    managerPhone: z.string().trim().min(7).max(24).optional(),
+    managerEmail: z.string().trim().email().max(254).optional(),
     openingDate: z
       .string()
       .trim()
@@ -74,16 +76,20 @@ export class SuperadminBranchesOverviewBranchCreateRequestDto {
   declare state?: string;
   @ApiProperty()
   declare address: string;
-  @ApiProperty()
-  declare capacity: number;
+  @ApiPropertyOptional({ description: 'Branch help desk phone number.' })
+  declare phone?: string;
+  @ApiPropertyOptional({ description: 'Branch help desk email address.' })
+  declare email?: string;
+  @ApiPropertyOptional({ description: 'Optional metadata capacity; seat/locker enforcement uses the parent library SaaS plan.' })
+  declare capacity?: number | null;
   @ApiProperty()
   declare shifts: number;
-  @ApiProperty()
-  declare managerName: string;
-  @ApiProperty()
-  declare managerPhone: string;
-  @ApiProperty()
-  declare managerEmail: string;
+  @ApiPropertyOptional({ description: 'Legacy optional field; managers are assigned by Library Admin.' })
+  declare managerName?: string;
+  @ApiPropertyOptional({ description: 'Legacy optional field; prefer phone.' })
+  declare managerPhone?: string;
+  @ApiPropertyOptional({ description: 'Legacy optional field; prefer email.' })
+  declare managerEmail?: string;
   @ApiProperty()
   declare openingDate: string;
   @ApiProperty()

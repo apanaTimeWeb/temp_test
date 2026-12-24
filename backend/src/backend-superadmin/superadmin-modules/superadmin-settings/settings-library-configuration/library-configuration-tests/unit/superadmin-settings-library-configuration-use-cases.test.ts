@@ -165,6 +165,33 @@ test('settings-library-configuration helpers handle sender count honestly, emit 
   assert.equal(rag.format, 'rag');
   assert.ok(rag.markdown.includes('li***@icici'));
   assert.ok(!rag.markdown.includes('iVBORw0KGgo='));
+  assert.equal(rag.data.upiId, 'li***@icici');
+  assert.equal(rag.data.logoUrl, '[omitted-data-url]');
+  assert.equal(rag.data.upiQrUrl, '[omitted-data-url]');
   assert.ok(!rag.markdown.includes('|injected'));
   assert.equal(Object.keys(LIBRARY_CONFIG_MOCK_SCENARIOS).length, 8);
+});
+
+test('settings-library-configuration blocks SVG data URLs, maps nested driverError.code, and preserves HTTPS URLs in RAG', async () => {
+  const service = new SuperadminSettingsLibraryConfigurationService(createPortDouble(null));
+  await assert.rejects(
+    () =>
+      service.updateDefaults(LIBRARY_CONFIG_MOCK_ACTOR, {
+        ...LIBRARY_CONFIG_MOCK_RECORD,
+        logoUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+        updatedAt: undefined,
+      }),
+    (err: unknown) => err instanceof SuperadminSettingsLibraryConfigurationValidationException,
+  );
+  assert.throws(
+    () => mapLibraryConfigPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSettingsLibraryConfigurationConflictException,
+  );
+  const httpsRag = mapLibraryConfigToRagMarkdown({
+    ...LIBRARY_CONFIG_MOCK_RECORD,
+    logoUrl: 'https://cdn.example.com/logo.png',
+    upiQrUrl: 'https://cdn.example.com/qr.png',
+  });
+  assert.equal(httpsRag.data.logoUrl, 'https://cdn.example.com/logo.png');
+  assert.equal(httpsRag.data.upiQrUrl, 'https://cdn.example.com/qr.png');
 });

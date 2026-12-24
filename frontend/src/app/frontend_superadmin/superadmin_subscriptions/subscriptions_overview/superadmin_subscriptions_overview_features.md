@@ -3,7 +3,7 @@ feature: "superadmin_subscriptions_overview"
 owner_role: "superadmin"
 module_version: 3
 api_contract_source: "verified-backend-controllers"
-last_verified_date: "2026-12-19"
+last_verified_date: "2026-12-24"
 last_verified_commit: "post-eaa1f1b49"
 documentation_status: "current"
 portability_score: "8/8-static"
@@ -42,12 +42,14 @@ portability_score: "8/8-static"
   - `GET /api/v1/superadmin/subscriptions/overview` (`list`)
   - `GET /api/v1/superadmin/subscriptions/overview/summary` (`summary`)
   - `GET /api/v1/superadmin/subscriptions/overview/plans` (`plansCatalog`)
-  - `GET /api/v1/superadmin/subscriptions/overview/promotions/validate?code&amount` (`validatePromotion`)
+  - `GET /api/v1/superadmin/subscriptions/overview/libraries` (`librariesCatalog`)
+  - `GET /api/v1/superadmin/subscriptions/overview/promotions/validate?code&amount&planId` (`validatePromotion`)
   - `GET /api/v1/superadmin/subscriptions/overview/:subscriptionId` (`detail`)
   - `GET /api/v1/superadmin/subscriptions/overview/:subscriptionId/history` (`history`)
   - `POST /api/v1/superadmin/subscriptions/overview` (`create`, `Idempotency-Key: UUIDv4`)
   - `PATCH /api/v1/superadmin/subscriptions/overview/:subscriptionId` (`update`, `Idempotency-Key: UUIDv4`)
   - `POST /api/v1/superadmin/subscriptions/overview/actions` (`actions`, `Idempotency-Key: UUIDv4`)
+  - `POST /api/v1/superadmin/subscriptions/overview/whatsapp-dispatch` (`whatsappDispatch`, `Idempotency-Key: UUIDv4`, logs metadata batch in `audit_logs` + `outbox_events` with `SUBSCRIPTIONS.SUBSCRIPTION.WHATSAPP_DISPATCHED`)
 - `config/superadmin_subscriptions_overview.url_config.ts` exports strictly `SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES` and `SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API` (2 exports only).
 - Development/testing MSW mocks remain isolated inside `mocks/`; zero production mock fallback data is returned on API failures.
 
@@ -111,6 +113,7 @@ Screen/component evidence:
 - `createSubscription(payload, idempotencyKey)` → `POST /api/v1/superadmin/subscriptions/overview` (`Idempotency-Key: UUIDv4`, single-intent key reused on retry, form resets & closes only on confirmed success).
 - `updateSubscription(subscriptionId, payload, idempotencyKey)` → `PATCH /api/v1/superadmin/subscriptions/overview/:subscriptionId` (`Idempotency-Key: UUIDv4`).
 - `applySubscriptionAction(payload, idempotencyKey)` → `POST /api/v1/superadmin/subscriptions/overview/actions` (`Idempotency-Key: UUIDv4`, destructive status transitions `Suspended`/`Cancelled`/`Expired` require `useSuperadminSubscriptionsOverviewConfirm()`).
+- `dispatchSubscriptionWhatsappBatch(payload, idempotencyKey)` → `POST /api/v1/superadmin/subscriptions/overview/whatsapp-dispatch` (`Idempotency-Key: UUIDv4`, `{ sig, key }` intent ref, `useConfirm()` before logging, strictly filters `Past Due`/`Grace Period` when `includeOverdueOnly` is enabled).
 - Successful mutations invalidate `SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_QUERY_KEYS.all` and surface backend `res.message` with deduplicated `sonner` toast IDs.
 
 ## Permissions and Role Rules

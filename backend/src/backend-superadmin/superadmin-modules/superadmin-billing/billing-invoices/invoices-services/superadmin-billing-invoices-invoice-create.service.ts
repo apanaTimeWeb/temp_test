@@ -20,6 +20,7 @@ import {
   SuperadminBillingInvoicesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { formatZodValidationMessage } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.helpers.js';
 import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
@@ -53,7 +54,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
     this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.CREATE);
     const parsed = SuperadminBillingInvoicesCreateRequestSchema.safeParse(rawInput);
     if (!parsed.success) {
-      throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
+      throw new SuperadminBillingInvoicesValidationException(formatZodValidationMessage(parsed.error));
     }
 
     const input = parsed.data;
@@ -75,16 +76,19 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
       const tax = computeGstSplit({
         subtotal: input.subtotal,
         discount: input.discount,
+        ...(input.promoCode ? { promoCode: input.promoCode } : {}),
         taxType: input.taxType,
       });
       const now = new Date().toISOString();
-      // Never trust caller-manufactured Paid status or webhookVerified on invoice creation (ISSUE-070).
-      const initialStatus = input.status === 'Paid' ? 'Pending' : input.status;
+      // Reject Paid on creation explicitly instead of silently converting Paid -> Pending.
+      if (input.status === 'Paid' || input.status === 'Partially Paid') {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.USE_MARK_PAID_AFTER_CREATE');
+      }
+      const initialStatus = input.status;
       const paidAmount = 0;
       const balanceDue = tax.totalAmount;
       const id = randomUUID();
-
-      const resolvedLibraryId = input.libraryId ?? randomUUID();
+      const resolvedLibraryId = input.libraryId ?? '';
 
       const record: SuperadminBillingInvoiceRecord = Object.freeze({
         id,
@@ -98,6 +102,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         amount: tax.totalAmount,
         subtotal: input.subtotal,
         discount: input.discount,
+        ...(input.promoCode ? { promoCode: input.promoCode } : {}),
         cgst: tax.cgst,
         sgst: tax.sgst,
         igst: tax.igst,
@@ -126,31 +131,33 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         updatedAt: now,
       });
 
-      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
+      const saveParams = {
         record,
         actorId: actor.actorId,
         actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
         entityType: 'billing_invoice',
         payload: { invoiceNumber: record.invoiceNumber, amount: record.amount, libraryId: record.libraryId },
-      });
+      };
+      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync(saveParams);
+      const effectiveRecord = saveParams.record;
       if (!persistedDurably) {
         await (this.audit ?? this.stubs.audit).record({
           actor,
           operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
           resourceId: id,
-          payload: { invoiceNumber: record.invoiceNumber, amount: record.amount },
+          payload: { invoiceNumber: effectiveRecord.invoiceNumber, amount: effectiveRecord.amount },
         });
         await (this.outbox ?? this.stubs.outbox).publish(
           SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
           id,
-          { invoiceNumber: record.invoiceNumber, revision: 0 },
+          { invoiceNumber: effectiveRecord.invoiceNumber, revision: 0 },
         );
       }
 
       return this.responseMapper.toCommandResponse({
         operation: 'create',
-        invoice: record,
+        invoice: effectiveRecord,
         idempotencyKey: key,
         eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
       });

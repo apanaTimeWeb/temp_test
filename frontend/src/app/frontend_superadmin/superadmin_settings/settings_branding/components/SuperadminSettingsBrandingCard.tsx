@@ -12,7 +12,7 @@ export function SuperadminSettingsBrandingCard({ children, className }: Superadm
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border bg-card shadow-card p-5 sm:p-6 motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus overflow-hidden relative',
+        'rounded-2xl border border-border bg-card shadow-sm p-5 sm:p-6 motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus overflow-hidden relative',
         className
       )}
     >

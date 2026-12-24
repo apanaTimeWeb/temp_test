@@ -36,7 +36,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
               key={dep.commitSha}
               className={`group relative overflow-hidden rounded-2xl p-4 motion-safe:transition-all motion-safe:duration-300 flex flex-col justify-between ${
                 isLive
-                  ? 'border border-success-border bg-card shadow-card'
+                  ? 'border border-success bg-card shadow-sm'
                   : 'border border-border bg-surface hover:border-border-focus hover:bg-surface-hover'
               }`}
             >
@@ -52,7 +52,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider border shrink-0 ${
                     isLive
-                      ? 'border-success-border bg-success-bg text-success-text shadow-xs'
+                      ? 'border-success bg-success-bg text-success-text shadow-xs'
                       : 'border-border bg-surface text-text-secondary'
                   }`}
                 >
@@ -72,7 +72,7 @@ export default function SuperadminSystemHealthDeploymentsGrid({
                     type="button"
                     onClick={() => onRollback(dep)}
                     disabled={isRolling}
-                    className="inline-flex items-center gap-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text px-2.5 py-1 text-xs font-semibold shadow-xs motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg border border-warning bg-warning-bg hover:bg-surface-hover text-warning-text px-2.5 py-1 text-xs font-semibold shadow-xs motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
                     title="Rollback cluster to this release"
                   >
                     <RotateCcw size={11} className={isRolling ? 'motion-safe:animate-spin' : ''} />

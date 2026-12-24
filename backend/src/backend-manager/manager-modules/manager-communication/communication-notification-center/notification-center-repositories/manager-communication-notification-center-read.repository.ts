@@ -90,7 +90,8 @@ export class ManagerCommunicationNotificationCenterReadRepository {
       `SELECT COUNT(*)::int AS total
          FROM public.admin_notifications
         WHERE library_id = $1::uuid
-          AND deleted_at IS NULL${branchClause}`,
+          AND deleted_at IS NULL
+          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}`,
       params,
     )) as Array<{ total: number | string }>;
     const total = Number(countRows[0]?.total ?? 0);
@@ -100,7 +101,8 @@ export class ManagerCommunicationNotificationCenterReadRepository {
       `SELECT ${NOTIFICATION_SELECT_COLUMNS}
          FROM public.admin_notifications
         WHERE library_id = $1::uuid
-          AND deleted_at IS NULL${branchClause}
+          AND deleted_at IS NULL
+          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}
         ORDER BY created_at DESC, id DESC
         LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
       rowParams,

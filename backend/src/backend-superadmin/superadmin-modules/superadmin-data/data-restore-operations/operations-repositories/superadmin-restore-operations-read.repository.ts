@@ -59,7 +59,7 @@ export class SuperadminRestoreOperationsReadRepository {
       const [snapshotRows, drillRows] = await Promise.all([
         ds.query(
           `SELECT COUNT(*)::int AS total_snapshots,
-             COUNT(*) FILTER (WHERE COALESCE(verification_status, '') = 'VERIFIED' OR status = 'COMPLETED'
+             COUNT(*) FILTER (WHERE COALESCE(verification_status, '') = 'VERIFIED'
                OR EXISTS (SELECT 1 FROM public.superadmin_restore_operations_records r
                           WHERE r.snapshot_id::text = superadmin_backup_operations_records.id
                             AND r.checksum_verified = true AND r.deleted_at IS NULL))::int AS verified_snapshots
@@ -73,17 +73,17 @@ export class SuperadminRestoreOperationsReadRepository {
       ]);
       const latest = drillRows[0];
       const drillStatus: RestoreOperationsOverviewDto['lastDrillResult']['status'] = !latest
-        ? 'SCHEDULED'
-        : latest.status === 'COMPLETED' || latest.checksum_verified ? 'PASSED' : latest.status === 'FAILED' ? 'FAILED' : 'RUNNING';
+        ? 'NOT_TESTED'
+        : latest.status === 'COMPLETED' && latest.checksum_verified ? 'PASSED' : latest.status === 'FAILED' ? 'FAILED' : 'RUNNING';
       return {
         totalSnapshots: Number(snapshotRows[0]?.total_snapshots ?? 0),
         verifiedSnapshots: Number(snapshotRows[0]?.verified_snapshots ?? 0),
         lastDrillResult: {
           status: drillStatus,
-          simulatedRtoMinutes: latest ? 5 : 0,
+          simulatedRtoMinutes: null,
           executedAt: latest ? (toNullableIso(latest.created_at) ?? '') : '',
         },
-        tenantIsolationGuarantee: true,
+        tenantIsolationGuarantee: Boolean(latest && latest.checksum_verified),
       };
     } catch (err) {
       mapPgError(err, 'RESTORE.OPERATIONS.OVERVIEW_QUERY_FAILED', 'Failed to load restore operations overview from PostgreSQL.');
@@ -97,8 +97,8 @@ export class SuperadminRestoreOperationsReadRepository {
       const params: string[] = [];
       if (filters?.scope && filters.scope !== 'ALL') {
         const normalizedScope = filters.scope.toUpperCase();
-        if (normalizedScope === 'FULL') conditions.push(`UPPER(b.scope) IN ('FULL', 'FULL_PLATFORM', 'GLOBAL')`);
-        else if (normalizedScope === 'TENANT_ISOLATED') conditions.push(`UPPER(b.scope) IN ('TENANT_ISOLATED', 'TENANT', 'TENANT_SPECIFIC', 'TENANT_DATABASE', 'TENANT_DATABASE_ONLY')`);
+        if (normalizedScope === 'FULL') conditions.push(`UPPER(b.scope) IN ('FULL', 'FULL_PLATFORM', 'PLATFORM_FULL', 'GLOBAL')`);
+        else if (normalizedScope === 'TENANT_ISOLATED') conditions.push(`UPPER(b.scope) IN ('TENANT_ISOLATED', 'TENANT', 'TENANT_SPECIFIC', 'TENANT_DATABASE', 'TENANT_DATABASE_ONLY', 'TENANT_SNAPSHOT', 'TENANT_DATABASES')`);
         else { params.push(normalizedScope); conditions.push(`UPPER(b.scope) = $${params.length}`); }
       }
       if (filters?.tenantId && filters.tenantId !== 'ALL') { params.push(filters.tenantId); conditions.push(`b.library_id = $${params.length}`); }
@@ -127,6 +127,32 @@ export class SuperadminRestoreOperationsReadRepository {
   async listDrillsAsync(): Promise<RestoreDrillViewRecord[]> {
     const rows = await this.listAsync('SANDBOX_DRILL');
     return rows.map((row) => mapDrillRow(row));
+  }
+
+  async findSnapshotArtifactAsync(snapshotId: string): Promise<{
+    id: string;
+    storageLocation: string | null;
+    sha256Checksum: string | null;
+    status: string;
+  } | null> {
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT id, storage_location, sha256_checksum, status
+         FROM public.superadmin_backup_operations_records
+         WHERE id = $1 AND deleted_at IS NULL AND COALESCE(kind, 'EXECUTION') = 'EXECUTION' LIMIT 1`,
+        [snapshotId],
+      )) as Array<{ id: string; storage_location: string | null; sha256_checksum: string | null; status: string }>;
+      if (!rows[0]) return null;
+      return {
+        id: String(rows[0].id),
+        storageLocation: rows[0].storage_location ?? null,
+        sha256Checksum: rows[0].sha256_checksum ?? null,
+        status: String(rows[0].status ?? ''),
+      };
+    } catch (err) {
+      mapPgError(err, 'RESTORE.OPERATIONS.SNAPSHOT_QUERY_FAILED', 'Failed to inspect backup snapshot artifact in PostgreSQL.');
+    }
   }
 
   async libraryExistsAsync(libraryId: string): Promise<boolean> {

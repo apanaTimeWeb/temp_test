@@ -76,9 +76,10 @@ export class SuperadminNotificationsTemplatesService {
     assertSuperadminActor(actor, 'superadmin.notifications.templates.update', 'NOTIFICATIONS.TEMPLATES.FORBIDDEN');
     const parsed = SuperadminNotificationTemplateUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
+      const msg = parsed.error.issues.map((i) => `${i.path.join('.') || 'body'}: ${i.message}`).join('; ') || 'Invalid notification template payload.';
       throw new SuperadminNotificationsTemplatesValidationException(
         'NOTIFICATIONS.TEMPLATES.INVALID_REQUEST',
-        parsed.error.message,
+        msg,
       );
     }
     const repo = this.assertRepository();

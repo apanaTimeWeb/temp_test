@@ -2,6 +2,7 @@
 // FLOW: Feature caller -> superadmin_billing_invoices.api.ts -> apiFetch -> backend BillingInvoices controllers
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_BILLING_INVOICES_API } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
+import { BillingInvoicesRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesError';
 
 export const SUPERADMIN_BILLING_INVOICES_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -14,7 +15,7 @@ function toApiEnvelope<T>(res: unknown): ApiResponse<T> {
   if (res && typeof res === 'object' && 'success' in res && typeof (res as { success?: unknown }).success === 'boolean') {
     return res as ApiResponse<T>;
   }
-  throw new Error('Unexpected response envelope from billing invoices endpoint');
+  throw new BillingInvoicesRequestError('Unexpected response envelope from billing invoices endpoint', 502, 'INVALID_ENVELOPE');
 }
 
 export async function fetchBillingInvoices(
@@ -87,6 +88,20 @@ export async function updatePaymentFailurePolicy(
   return toApiEnvelope<unknown>(
     await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, {
       method: 'PUT',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    }),
+  );
+}
+
+export async function runAutoInvoiceGeneration(
+  payload: { billingMonth?: string; dryRun?: boolean },
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return toApiEnvelope<unknown>(
+    await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.autoGenerate, {
+      method: 'POST',
       body: JSON.stringify(payload),
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },

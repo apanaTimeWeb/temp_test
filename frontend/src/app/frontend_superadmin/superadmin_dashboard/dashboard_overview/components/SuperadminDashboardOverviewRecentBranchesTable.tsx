@@ -28,7 +28,7 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
 
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-info-bg text-xs font-semibold text-info-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-info-bg text-xs font-semibold text-info-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
         >
           <span>View All Branches</span>
           <ArrowUpRight size={13} />
@@ -76,11 +76,18 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1 text-info-text font-medium">
-                  <Users size={12} />
-                  {branch.seats} Seats
+                  <Users size={12} aria-hidden="true" />
+                  {(branch.configuredSeats ?? 0) > 0
+                    ? `${branch.configuredSeats} / ${branch.seats} seats`
+                    : `${branch.seats} cap`}
                 </span>
                 <span>•</span>
-                <span>Manager: <strong className="text-text-primary">{branch.manager}</strong></span>
+                <span>
+                  Manager: <strong className="text-text-primary">{branch.manager}</strong>
+                  {branch.managerScope === 'library' && branch.manager !== 'Unassigned' ? (
+                    <span className="ms-1 text-xs text-text-secondary">(library)</span>
+                  ) : null}
+                </span>
               </div>
             </div>
 

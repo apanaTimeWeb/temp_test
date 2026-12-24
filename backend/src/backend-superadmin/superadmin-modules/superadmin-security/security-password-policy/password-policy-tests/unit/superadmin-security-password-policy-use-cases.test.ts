@@ -154,3 +154,15 @@ test('security-password-policy helpers align default length=12, emit Rule 50 eve
   assert.ok(!rag.markdown.includes('|injected'));
   assert.equal(Object.keys(PASSWORD_POLICY_MOCK_SCENARIOS).length, 8);
 });
+
+test('security-password-policy rejects extra payload keys (.strict) and unwraps nested driverError.code', async () => {
+  const service = new SuperadminSecurityPasswordPolicyService(createRepoDouble(null));
+  await assert.rejects(
+    () => service.updatePolicy(PASSWORD_POLICY_MOCK_ACTOR, { upper: true, symbol: true, length: 12, expiry: 90, extra: 1 }),
+    (err: unknown) => err instanceof SuperadminSecurityPasswordPolicyValidationException,
+  );
+  assert.throws(
+    () => mapPasswordPolicyPgError({ driverError: { code: '23505' } }, 'FALLBACK', 'msg'),
+    (err: unknown) => err instanceof SuperadminSecurityPasswordPolicyConflictException,
+  );
+});

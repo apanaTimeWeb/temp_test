@@ -187,7 +187,8 @@ export default function SuperadminDashboardOverviewKpiCard({
             </div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
               <div
-                className={`h-full sa-w-${Math.round(Math.min(100, Math.max(0, progress)))} rounded-full motion-safe:transition-all motion-safe:duration-700 ${theme.progressGradient}`}
+                style={{ width: `${Math.round(Math.min(100, Math.max(0, progress)))}%` }}
+                className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-700 ${theme.progressGradient}`}
                 role="progressbar"
                 aria-valuenow={progress}
                 aria-valuemin={0}

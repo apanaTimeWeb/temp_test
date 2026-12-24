@@ -20,8 +20,11 @@ import {
   type RestoreDrillCommandRecord,
   SuperadminDataResilienceRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience.repository.js';
+import { formatResilienceZodIssues } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience-helpers.js';
 
 export { DataResilienceFormatSchema, QuickBackupRequestSchema, type SuperadminDataResilienceActor };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class SuperadminDataResilienceService {
@@ -61,24 +64,21 @@ export class SuperadminDataResilienceService {
 
   async triggerQuickBackup(actor: SuperadminDataResilienceActor, rawBody?: unknown): Promise<QuickBackupCommandRecord> {
     assertSuperadminActor(actor, 'superadmin.data_resilience.manage', 'DATA_RESILIENCE.FORBIDDEN');
-    const normalizedInput = rawBody && typeof rawBody === 'object' ? rawBody : {};
-    const parsed = QuickBackupRequestSchema.safeParse(normalizedInput);
+    const parsed = QuickBackupRequestSchema.safeParse(rawBody && typeof rawBody === 'object' ? rawBody : {});
     if (!parsed.success) {
-      throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_QUICK_BACKUP', parsed.error.message);
+      throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_QUICK_BACKUP', formatResilienceZodIssues(parsed.error));
     }
-
     const id = randomUUID();
     const dateStamp = new Date().toISOString().slice(0, 10);
-    const snapshotName = parsed.data.snapshotName ?? `platform-snap-${dateStamp}-${id.slice(0, 6)}`;
     const entry: QuickBackupCommandRecord = {
       id,
       snapshotId: id,
-      snapshotName,
+      snapshotName: parsed.data.snapshotName ?? `platform-snap-${dateStamp}-${id.slice(0, 6)}`,
       scope: parsed.data.backupType === 'FULL_PLATFORM' ? 'PLATFORM_FULL' : parsed.data.backupType,
       backupType: parsed.data.backupType,
-      encryptionMode: parsed.data.encryptionMode,
-      dualRegionSync: parsed.data.dualRegionSync,
-      reason: parsed.data.reason ?? 'On-demand disaster recovery snapshot',
+      encryptionMode: 'NONE',
+      dualRegionSync: false,
+      reason: parsed.data.reason ?? 'On-demand local PostgreSQL dump backup',
       status: 'QUEUED',
       actorId: actor.actorId,
       actorRole: actor.roleId,
@@ -94,5 +94,13 @@ export class SuperadminDataResilienceService {
       actorId: actor.actorId,
       actorRole: actor.roleId,
     });
+  }
+
+  async downloadBackup(actor: SuperadminDataResilienceActor, backupId: string) {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.manage', 'DATA_RESILIENCE.FORBIDDEN');
+    if (!UUID_RE.test(String(backupId ?? '').trim())) {
+      throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_BACKUP_ID', 'backupId must be a valid UUID.');
+    }
+    return this.assertRepository().readVerifiedBackupFileAsync(backupId.trim());
   }
 }

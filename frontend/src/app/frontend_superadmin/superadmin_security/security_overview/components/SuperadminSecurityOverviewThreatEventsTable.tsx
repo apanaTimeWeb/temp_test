@@ -78,12 +78,12 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
   }, [filteredThreats, page, pageSize]);
 
   return (
-    <section id="threat-events-section" className="rounded-2xl border border-border bg-card shadow-card overflow-hidden scroll-mt-6">
+    <section id="threat-events-section" className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden scroll-mt-6">
       {/* Header toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-b border-border bg-surface">
         <div className="min-w-0">
           <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger-bg border border-danger-border text-danger-text">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger-bg border border-danger text-danger-text">
               <ShieldAlert size={16} aria-hidden="true" />
             </div>
             <span>Live Security Threat Telemetry &amp; Intrusion Log</span>
@@ -100,7 +100,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
               className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
               aria-hidden="true"
             />
-            <input maxLength={100}
+            <input id="security-overview-threat-search" name="threatSearch" maxLength={100}
               type="search"
               aria-label="Search security events"
               placeholder="Search event, IP, user..."
@@ -109,18 +109,20 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
                 onSearchChange(e.target.value);
                 onPageChange(0);
               }}
-              className="pl-8 pr-3 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring w-full sm:w-56"
+              className="min-h-11 pl-8 pr-3 py-2 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring w-full sm:w-56"
             />
           </div>
 
           <select
+            id="security-overview-severity-filter"
+            name="severityFilter"
             aria-label="Filter by severity"
             value={severityFilter}
             onChange={(e) => {
               onSeverityChange(e.target.value);
               onPageChange(0);
             }}
-            className="px-3 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus"
+            className="min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus"
           >
             <option value="All">All Severities</option>
             <option value="Critical">Critical</option>
@@ -132,7 +134,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-[0.98]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs motion-safe:active:scale-[0.98]"
           >
             <Download size={13} aria-hidden="true" />
             <span>Export CSV</span>
@@ -188,9 +190,9 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                         e.severity === 'Critical'
-                          ? 'bg-danger-bg text-danger-text border-danger-border'
+                          ? 'bg-danger-bg text-danger-text border-danger'
                           : e.severity === 'High'
-                          ? 'bg-warning-bg text-warning-text border-warning-border'
+                          ? 'bg-warning-bg text-warning-text border-warning'
                           : e.severity === 'Medium'
                           ? 'bg-info-bg text-info-text border-border'
                           : 'bg-surface text-text-secondary border-border'
@@ -200,7 +202,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-xs text-success-text bg-success-bg px-2.5 py-1 rounded-full border border-success-border">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-xs text-success-text bg-success-bg px-2.5 py-1 rounded-full border border-success">
                       <CheckCircle size={12} />
                       <span>{e.actionTaken}</span>
                     </span>
@@ -222,7 +224,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
+            className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
             disabled={page === 0}
             onClick={() => onPageChange(Math.max(0, page - 1))}
           >
@@ -236,7 +238,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
 
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
+            className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs motion-safe:active:scale-[0.98]"
             disabled={page + 1 >= totalPages}
             onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
           >

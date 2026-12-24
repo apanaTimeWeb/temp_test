@@ -16,6 +16,7 @@ import SuperadminBillingRevenueReportsSectionBoundary from '@/app/frontend_super
 import { SUPERADMIN_BILLING_REVENUE_REPORTS_ROUTES } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/config/superadmin_billing_revenue_reports.url_config';
 import { useSuperadminBillingRevenueReportsData } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/hooks/useSuperadminBillingRevenueReportsData';
 import { useSuperadminBillingRevenueReportsConfirm } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/hooks/useSuperadminBillingRevenueReportsConfirm';
+import { BillingRevenueReportsRequestError } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsError';
 import { downloadOverdueAgingCsv } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsExportUtils';
 import { displayValue, FormatCurrency, maskSensitivePhone } from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/utils/SuperadminBillingRevenueReportsFormatters';
 
@@ -36,14 +37,24 @@ export default function SuperadminBillingOutstandingRevenueReports() {
   }), [agingFilter, statusFilter]);
 
   const {
-    records, kpis, isLoading, isFetching, isError, refetch,
+    records, kpis, isLoading, isFetching, isError, error, refetch,
     isApplyingLateFee, applyingInvoiceId, applyLateFee,
   } = useSuperadminBillingRevenueReportsData(apiFilters);
 
+  const totalPages = Math.max(1, Math.ceil(records.length / Math.max(1, pageSize)));
+  const safePage = Math.min(page, totalPages - 1);
   const paginatedRecords = useMemo(
-    () => records.slice(page * pageSize, (page + 1) * pageSize),
-    [records, page, pageSize],
+    () => records.slice(safePage * pageSize, (safePage + 1) * pageSize),
+    [records, safePage, pageSize],
   );
+  const errorBannerText = useMemo(() => {
+    const status = error instanceof BillingRevenueReportsRequestError ? error.statusCode : 0;
+    if (status === 401) return tCopy('LOAD_ERROR_401');
+    if (status === 403) return tCopy('LOAD_ERROR_403');
+    if (status === 404) return tCopy('LOAD_ERROR_404');
+    if (status === 408 || status === 504) return tCopy('LOAD_ERROR_TIMEOUT');
+    return tCopy('LOAD_ERROR');
+  }, [error, tCopy]);
 
   const fmt = (inr: number) => FormatCurrency(Math.round((Number.isFinite(inr) ? inr : 0) * 100), 'INR', locale);
   const lateFeeLabel = FormatCurrency(LATE_FEE_MINOR, 'INR', locale);
@@ -61,7 +72,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
     const msg = `Hello ${tenant}, gentle payment reminder for overdue Smart Library invoice ${invoiceId} (${fmt(amount)}). Kindly clear dues to avoid service interruption.`;
     const popup = window.open(`https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    toast.success(tCopy('DUNNING_OPENED', { tenant, phone: phone.trim() }), { id: `superadmin:billing_revenue_reports:dunning:${tenant}` });
+    toast.success(tCopy('DUNNING_OPENED', { tenant, phone: maskSensitivePhone(phone) }), { id: `superadmin:billing_revenue_reports:dunning:${tenant}` });
   };
 
   const handleApplyLateFee = async (tenant: string, invoiceId: string) => {
@@ -73,8 +84,8 @@ export default function SuperadminBillingOutstandingRevenueReports() {
     await applyLateFee(invoiceId);
   };
 
-  const startIdx = records.length === 0 ? 0 : page * pageSize + 1;
-  const endIdx = Math.min((page + 1) * pageSize, records.length);
+  const startIdx = records.length === 0 ? 0 : safePage * pageSize + 1;
+  const endIdx = Math.min((safePage + 1) * pageSize, records.length);
   const showingLabel = records.length === 0
     ? tCopy('PAGINATION_ZERO')
     : tCopy('PAGINATION_SHOWING', { start: startIdx, end: endIdx, total: records.length });
@@ -105,11 +116,11 @@ export default function SuperadminBillingOutstandingRevenueReports() {
           <p className="text-xs text-text-secondary">{tCopy('SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-          <button type="button" onClick={() => void refetch()} disabled={isLoading || isFetching} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all">
+          <button type="button" onClick={() => void refetch()} disabled={isLoading || isFetching} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all">
             <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} aria-hidden="true" />
             <span>{tCopy('BTN_REFRESH')}</span>
           </button>
-          <button type="button" onClick={() => { downloadOverdueAgingCsv(records); toast.success(tCopy('EXPORT_TOAST'), { id: 'superadmin:billing_revenue_reports:aging-export' }); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all">
+          <button type="button" onClick={() => { downloadOverdueAgingCsv(records); toast.success(tCopy('EXPORT_TOAST'), { id: 'superadmin:billing_revenue_reports:aging-export' }); }} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all">
             <Download size={14} aria-hidden="true" /> <span>{tCopy('BTN_EXPORT_CSV')}</span>
           </button>
         </div>
@@ -117,8 +128,8 @@ export default function SuperadminBillingOutstandingRevenueReports() {
 
       {isError && (
         <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
-          <span>{tCopy('LOAD_ERROR')}</span>
-          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">{tCopy('BTN_RETRY_QUERY')}</button>
+          <span>{errorBannerText}</span>
+          <button type="button" onClick={() => void refetch()} className="min-h-11 font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">{tCopy('BTN_RETRY_QUERY')}</button>
         </div>
       )}
 
@@ -146,21 +157,21 @@ export default function SuperadminBillingOutstandingRevenueReports() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border border-border bg-card shadow-card">
-        <select aria-label={tCopy('FILTER_AGING_ARIA')} value={agingFilter} onChange={(e) => { setAgingFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
+        <select id="revenue-reports-aging-filter" name="revenue-reports-aging-filter" aria-label={tCopy('FILTER_AGING_ARIA')} value={agingFilter} onChange={(e) => { setAgingFilter(e.target.value); setPage(0); }} className="min-h-11 px-3 py-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="" className="bg-popover text-text-primary">{tCopy('ALL_AGING')}</option>
           <option value="0-7d" className="bg-popover text-text-primary">0-7d</option>
           <option value="8-30d" className="bg-popover text-text-primary">8-30d</option>
           <option value="31-60d" className="bg-popover text-text-primary">31-60d</option>
           <option value="60+d" className="bg-popover text-text-primary">60+d</option>
         </select>
-        <select aria-label={tCopy('FILTER_STATUS_ARIA')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
+        <select id="revenue-reports-status-filter" name="revenue-reports-status-filter" aria-label={tCopy('FILTER_STATUS_ARIA')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="min-h-11 px-3 py-2 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer">
           <option value="" className="bg-popover text-text-primary">{tCopy('ALL_STATUSES')}</option>
           <option value="Overdue" className="bg-popover text-text-primary">{tCopy('STATUS_OVERDUE')}</option>
           <option value="Failed" className="bg-popover text-text-primary">{tCopy('STATUS_FAILED')}</option>
           <option value="Partially Paid" className="bg-popover text-text-primary">{tCopy('STATUS_PARTIALLY_PAID')}</option>
         </select>
         {hasFilters && (
-          <button type="button" onClick={resetFilters} className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer" title={tCopy('RESET_FILTERS')} aria-label={tCopy('RESET_FILTERS')}>
+          <button type="button" onClick={resetFilters} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer" title={tCopy('RESET_FILTERS')} aria-label={tCopy('RESET_FILTERS')}>
             <RotateCcw size={14} />
           </button>
         )}
@@ -211,10 +222,10 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                         </td>
                         <td className="p-3.5 text-right">
                           <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
-                            <button type="button" onClick={() => handleSendReminder(r.tenant, r.invoiceId, r.amount, r.phone)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors">
-                              <Send size={11} aria-hidden="true" /> {tCopy('BTN_REMIND')}
+                            <button type="button" onClick={() => handleSendReminder(r.tenant, r.invoiceId, r.amount, r.phone)} className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors">
+                              <Send size={12} aria-hidden="true" /> {tCopy('BTN_REMIND')}
                             </button>
-                            <button type="button" disabled={rowBusy} onClick={() => void handleApplyLateFee(r.tenant, r.invoiceId)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors disabled:opacity-50">
+                            <button type="button" disabled={rowBusy} onClick={() => void handleApplyLateFee(r.tenant, r.invoiceId)} className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors disabled:opacity-50">
                               {rowBusy ? tCopy('BTN_APPLYING') : tCopy('BTN_LATE_FEE', { fee: lateFeeLabel })}
                             </button>
                           </div>
@@ -226,7 +237,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
               </tbody>
             </table>
           </div>
-          <SuperadminBillingRevenueReportsPagination page={page} pageSize={pageSize} totalItems={records.length} onPageChange={setPage} onPageSizeChange={setPageSize} showingLabel={showingLabel} perPageLabel={tCopy('PAGINATION_PER_PAGE')} prevLabel={tCopy('PAGINATION_PREV')} nextLabel={tCopy('PAGINATION_NEXT')} />
+          <SuperadminBillingRevenueReportsPagination page={safePage} pageSize={pageSize} totalItems={records.length} onPageChange={setPage} onPageSizeChange={setPageSize} showingLabel={showingLabel} perPageLabel={tCopy('PAGINATION_PER_PAGE')} prevLabel={tCopy('PAGINATION_PREV')} nextLabel={tCopy('PAGINATION_NEXT')} />
         </div>
       </SuperadminBillingRevenueReportsSectionBoundary>
     </div>

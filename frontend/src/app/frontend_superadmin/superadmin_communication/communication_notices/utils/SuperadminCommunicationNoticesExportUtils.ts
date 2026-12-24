@@ -20,20 +20,29 @@ export function escapeExcelCell(value: unknown): string {
     .replaceAll("'", '&#39;');
 }
 
+const HEADERS = ['Notice ID', 'Title', 'Category', 'Priority', 'Roles', 'Channels', 'Message', 'Status', 'Valid Till', 'Posted By', 'Posted Date'];
+
+function noticeToRow(n: Notice): string[] {
+  return [
+    n.id,
+    n.title,
+    n.category || 'Operational Bulletin',
+    n.priority || 'STANDARD',
+    (n.targetRoles ?? ['ADMIN', 'MANAGER']).join(', '),
+    (n.deliveryChannels ?? ['IN_APP']).join(', '),
+    n.message,
+    n.status,
+    n.validTill,
+    n.postedByName || 'SuperAdmin',
+    n.postedDate || '—',
+  ];
+}
+
 /** Builds RFC-4180 compliant CSV string for Platform Notices with UTF-8 BOM. */
 export function buildSuperadminNoticesCsv(notices: readonly Notice[]): string {
-  const headers = ['Notice ID', 'Title', 'Message', 'Status', 'Valid Till', 'Posted By', 'Posted Date'];
   const rows = [
-    headers.map(quoteCsvCell).join(','),
-    ...notices.map((n) => [
-      n.id,
-      n.title,
-      n.message,
-      n.status,
-      n.validTill,
-      n.postedBy ?? '',
-      n.postedDate ?? '',
-    ].map(quoteCsvCell).join(',')),
+    HEADERS.map(quoteCsvCell).join(','),
+    ...notices.map((n) => noticeToRow(n).map(quoteCsvCell).join(',')),
   ];
   return `\uFEFF${rows.join('\r\n')}`;
 }
@@ -41,8 +50,7 @@ export function buildSuperadminNoticesCsv(notices: readonly Notice[]): string {
 /** Downloads notices CSV file in browser. */
 export function downloadSuperadminNoticesCsv(notices: readonly Notice[], filename = `platform_notices_${new Date().toISOString().slice(0, 10)}.csv`): void {
   if (typeof window === 'undefined') return;
-  const content = buildSuperadminNoticesCsv(notices);
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([buildSuperadminNoticesCsv(notices)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -56,21 +64,10 @@ export function downloadSuperadminNoticesCsv(notices: readonly Notice[], filenam
 
 /** Builds an HTML/XML Excel spreadsheet from notice records. */
 export function buildSuperadminNoticesExcel(notices: readonly Notice[]): string {
-  const headers = ['Notice ID', 'Title', 'Message', 'Status', 'Valid Till', 'Posted By', 'Posted Date'];
-  const rows = notices.map((n) => [
-    n.id,
-    n.title,
-    n.message,
-    n.status,
-    n.validTill,
-    n.postedBy || 'SuperAdmin',
-    n.postedDate || '—',
-  ]);
-
+  const rows = notices.map(noticeToRow);
   return `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head>
-      <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Notices</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
       <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
       <style>
         table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; }
@@ -81,12 +78,8 @@ export function buildSuperadminNoticesExcel(notices: readonly Notice[]): string 
     </head>
     <body>
       <table>
-        <thead>
-          <tr>${headers.map((h) => `<th scope="col">${escapeExcelCell(h)}</th>`).join('')}</tr>
-        </thead>
-        <tbody>
-          ${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>`).join('')}
-        </tbody>
+        <thead><tr>${HEADERS.map((h) => `<th scope="col">${escapeExcelCell(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
       </table>
     </body>
     </html>
@@ -96,8 +89,7 @@ export function buildSuperadminNoticesExcel(notices: readonly Notice[]): string 
 /** Downloads Excel (.xls) spreadsheet file for notices. */
 export function downloadSuperadminNoticesExcel(notices: readonly Notice[], filename = `platform_notices_${new Date().toISOString().slice(0, 10)}.xls`): void {
   if (typeof window === 'undefined') return;
-  const content = buildSuperadminNoticesExcel(notices);
-  const blob = new Blob([content], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const blob = new Blob([buildSuperadminNoticesExcel(notices)], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;

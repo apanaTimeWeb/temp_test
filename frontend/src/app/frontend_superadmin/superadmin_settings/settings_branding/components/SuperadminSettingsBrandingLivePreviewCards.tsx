@@ -32,7 +32,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
     <div className="w-full space-y-6">
       {/* Mini Sidebar Preview */}
       {showSidebar && (
-        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-card motion-safe:transition-all hover:border-border-focus">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-sm motion-safe:transition-all hover:border-border-focus">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
@@ -40,9 +40,9 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
             </span>
             <span className="text-xs font-medium text-text-secondary">Navigation Shell</span>
           </div>
-          <div className="w-full max-w-sm rounded-xl border border-border bg-card shadow-card overflow-hidden">
+          <div className="w-full max-w-sm rounded-xl border border-border bg-card shadow-sm overflow-hidden">
             <div className="p-3.5 flex items-center gap-3 border-b border-border">
-              <div className="h-10 w-10 rounded-xl flex items-center justify-center text-xl font-bold sys-preview-icon shrink-0 shadow-card overflow-hidden">
+              <div className="h-10 w-10 rounded-xl flex items-center justify-center text-xl font-bold sys-preview-icon shrink-0 shadow-sm overflow-hidden">
                 {logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={logoUrl} alt={displayTitle} className="h-full w-full object-contain p-1" />
@@ -86,7 +86,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
 
       {/* Mini Login Preview */}
       {showLogin && (
-        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-card motion-safe:transition-all hover:border-border-focus">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-sm motion-safe:transition-all hover:border-border-focus">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-2">
               <Lock size={13} className="text-purple-text" />
@@ -94,7 +94,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
             </span>
             <span className="text-xs font-medium text-text-secondary">Public Portal</span>
           </div>
-          <div className="w-full max-w-sm rounded-xl border border-border bg-card shadow-card overflow-hidden">
+          <div className="w-full max-w-sm rounded-xl border border-border bg-card shadow-sm overflow-hidden">
             <div className="px-3 py-2 bg-surface border-b border-border flex items-center gap-2">
               <div className="flex items-center gap-1.5">
                 <div className="h-2.5 w-2.5 rounded-full bg-danger" />
@@ -131,9 +131,8 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
               </div>
 
               <div
-                className="sys-preview-login-btn w-full py-2.5 rounded-xl font-bold text-xs shadow-md motion-safe:transition-all cursor-pointer text-center"
-                role="button"
-                tabIndex={0}
+                className="sys-preview-login-btn w-full py-2.5 rounded-xl font-bold text-xs shadow-md motion-safe:transition-all text-center select-none"
+                aria-hidden="true"
               >
                 {tCopy('COPY.LOGIN')}
               </div>
@@ -144,7 +143,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
 
       {/* Mini ID Card Preview */}
       {showIdCard && (
-        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-card motion-safe:transition-all hover:border-border-focus">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-sm motion-safe:transition-all hover:border-border-focus">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-2">
               <CreditCard size={13} className="text-purple-text" />
@@ -153,7 +152,7 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
             <span className="text-xs font-medium text-text-secondary">NFC / Barcode PVC</span>
           </div>
 
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card shadow-card overflow-hidden relative">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-card shadow-sm overflow-hidden relative">
             <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-8 h-1.5 rounded-full bg-surface border border-border z-10" />
 
             <div className="sys-preview-id-header pt-4 pb-3 px-4 flex items-center justify-between relative shadow-sm">

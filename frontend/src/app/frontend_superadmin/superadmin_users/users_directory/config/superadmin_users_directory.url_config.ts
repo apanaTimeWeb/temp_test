@@ -9,7 +9,6 @@ const SUPERADMIN_USERS_DIRECTORY_URLS = {
 const SUPERADMIN_NAVIGATION_ROUTES = {
   security_active_sessions: '/superadmin/superadmin_security/security_active_sessions',
   users_directory: '/superadmin/superadmin_users/users_directory',
-  users_roles_permissions: '/superadmin/superadmin_users/users_roles_permissions',
 } as const;
 
 export const SUPERADMIN_USERS_DIRECTORY_ROUTES = {
@@ -23,6 +22,12 @@ export const SUPERADMIN_USERS_DIRECTORY_API = {
   UPDATE: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}`,
   UPDATE_STATUS: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/status`,
   DELETE: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}`,
+  SECURITY_DETAIL: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/security`,
+  LOCK: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/lock`,
+  RESET_PASSWORD: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/reset-password`,
+  RESET_MFA: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/reset-mfa`,
+  REVOKE_SESSION: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/sessions/revoke`,
+  REVOKE_ALL_SESSIONS: (id: string) => `/api/v1/superadmin/users/directory/${encodeURIComponent(id)}/sessions/revoke-all`,
   WHATSAPP_DISPATCH: '/api/v1/superadmin/users/directory/whatsapp-dispatch',
   LIBRARIES_LIST: '/api/v1/superadmin/users/directory/libraries',
 } as const;

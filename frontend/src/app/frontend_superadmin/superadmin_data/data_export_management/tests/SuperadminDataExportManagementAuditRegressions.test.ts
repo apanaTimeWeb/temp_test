@@ -86,4 +86,29 @@ describe('superadmin_data/data_export_management audit regressions', () => {
     const hi = JSON.parse(read('locales/superadmin_data_export_management_hi.json')).SUPERADMIN_DATA_EXPORT_MANAGEMENT;
     expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
   });
+
+  it('fixes undefined Tailwind classes, surfaces overviewError, adds scrollLock, safePage, and preserves HTTP error tags', () => {
+    const boundary = read('components/SuperadminDataExportManagementSectionBoundary.tsx');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).toContain('min-h-11');
+
+    const main = read('components/SuperadminDataExportManagementMain.tsx');
+    expect(main).toContain('overviewError');
+
+    const table = read('components/SuperadminDataExportManagementJobQueueTable.tsx');
+    expect(table).not.toContain('sa-w-');
+    expect(table).toContain('role="progressbar"');
+    expect(table).toContain('safePage');
+    expect(table).toContain('id="export-filter-status"');
+
+    const modal = read('components/SuperadminDataExportManagementExportModal.tsx');
+    expect(modal).toContain('useModalScrollLock(isOpen)');
+
+    const pagination = read('components/SuperadminDataExportManagementPagination.tsx');
+    expect(pagination).toContain('useId()');
+
+    const api = read('api/superadmin_data_export_management.api.ts');
+    expect(api).toContain('ExportManagementRequestError');
+  });
 });

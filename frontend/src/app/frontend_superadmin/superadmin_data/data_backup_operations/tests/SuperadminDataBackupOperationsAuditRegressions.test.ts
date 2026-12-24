@@ -73,7 +73,7 @@ describe('superadmin_data/data_backup_operations audit regressions', () => {
     }
 
     const urlConfig = read('config/superadmin_data_backup_operations.url_config.ts');
-    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(2);
+    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(4);
 
     const api = read('api/superadmin_data_backup_operations.api.ts');
     expect(api).toContain('safeApiError');
@@ -89,5 +89,35 @@ describe('superadmin_data/data_backup_operations audit regressions', () => {
     const en = JSON.parse(read('locales/superadmin_data_backup_operations_en.json')).SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY;
     const hi = JSON.parse(read('locales/superadmin_data_backup_operations_hi.json')).SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY;
     expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
+  });
+
+  it('preserves HTTP error metadata, modal scroll lock, debounce, safePage, and valid Tailwind border tokens', () => {
+    const boundary = read('components/SuperadminDataBackupOperationsSectionBoundary.tsx');
+    expect(boundary).not.toContain('border-danger-border');
+    expect(boundary).toContain('border-danger');
+    expect(boundary).toContain('min-h-11');
+
+    const api = read('api/superadmin_data_backup_operations.api.ts');
+    expect(api).toContain('BackupOperationsRequestError');
+    expect(api).toContain('toRequestError');
+    expect(api).not.toContain('throw new Error(safeApiError');
+
+    const table = read('components/SuperadminDataBackupOperationsSchedulesTable.tsx');
+    expect(table).toContain('safePage');
+    expect(table).toContain('300');
+    expect(table).toContain('id="backup-schedules-search"');
+
+    const scheduleModal = read('components/SuperadminDataBackupOperationsScheduleModal.tsx');
+    expect(scheduleModal).toContain('useModalScrollLock(isOpen)');
+    expect(scheduleModal).toContain('htmlFor="schedule-name"');
+    expect(scheduleModal).toContain('htmlFor="schedule-storage-target"');
+    expect(scheduleModal).toContain('htmlFor="schedule-encryption"');
+
+    const fullModal = read('components/SuperadminDataBackupOperationsFullBackupModal.tsx');
+    expect(fullModal).toContain('useModalScrollLock(isOpen)');
+    expect(fullModal).toContain('LOCAL_DISK only');
+
+    const pagination = read('components/SuperadminDataBackupOperationsPagination.tsx');
+    expect(pagination).toContain('useId()');
   });
 });

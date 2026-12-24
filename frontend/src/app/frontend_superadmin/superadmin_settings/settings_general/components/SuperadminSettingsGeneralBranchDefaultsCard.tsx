@@ -10,10 +10,10 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
   const { register, formState: { errors } } = useFormContext<SuperadminSettingsFormValues>();
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
+    <div className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-bg border border-warning-border text-warning-text">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-bg border border-warning text-warning-text">
             <Building2 size={20} />
           </div>
           <div>
@@ -21,7 +21,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
             <p className="text-xs text-text-secondary">Global defaults applied automatically when new libraries and branches are provisioned.</p>
           </div>
         </div>
-        <span className="rounded-full bg-warning-bg border border-warning-border px-3 py-1 text-xs font-semibold text-warning-text">
+        <span className="rounded-full bg-warning-bg border border-warning px-3 py-1 text-xs font-semibold text-warning-text">
           Operations
         </span>
       </div>

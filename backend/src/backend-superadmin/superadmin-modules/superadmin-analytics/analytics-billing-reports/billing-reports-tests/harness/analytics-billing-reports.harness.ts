@@ -44,6 +44,9 @@ export function createAnalyticsBillingReportsHarness(options: {
       if (mode === 'FAIL_QUERY') {
         throw new Error('SECRET_INTERNAL_PG_ERROR_DO_NOT_LEAK');
       }
+      if (sql.includes('AS mrr_minor')) {
+        return [{ mrr_minor: mode === 'EMPTY' ? '0' : '199900' }];
+      }
       if (sql.includes('COUNT(*)::int AS total_count')) {
         return [{ total_count: mode === 'EMPTY' ? 0 : 1 }];
       }

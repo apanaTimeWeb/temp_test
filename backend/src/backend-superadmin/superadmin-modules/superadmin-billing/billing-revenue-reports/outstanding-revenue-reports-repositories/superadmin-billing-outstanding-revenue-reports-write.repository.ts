@@ -8,8 +8,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
 import {
+  SuperadminOutstandingRevenueReportsConflictException,
   SuperadminOutstandingRevenueReportsInternalException,
   SuperadminOutstandingRevenueReportsNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-exceptions/superadmin-billing-outstanding-revenue-reports-exceptions.js';
@@ -30,7 +32,7 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
   async applyLateFee(
     invoiceId: string,
     feeAmountInr: number,
-    actor?: { actorId: string; actorRole: string },
+    actor?: { actorId: string; actorRole: string; expectedRevision?: number },
   ): Promise<AppliedLateFeeRecord> {
     if (!this.dataSource || !this.dataSource.isInitialized) {
       throw new SuperadminOutstandingRevenueReportsInternalException(
@@ -40,7 +42,16 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
 
     try {
       return await this.dataSource.transaction(async (manager) => {
-        const rows = (await manager.query(
+        const expectedRev = actor?.expectedRevision;
+        const params = typeof expectedRev === 'number' ? [invoiceId, feeAmountInr, expectedRev] : [invoiceId, feeAmountInr];
+        const revClause = typeof expectedRev === 'number' ? ' AND revision = $3' : '';
+        const rows = extractReturningRows<{
+          record_id: string;
+          invoice_id: string;
+          library_id?: string | null;
+          updated_amount: string | number;
+          updated_balance_due: string | number;
+        }>(await manager.query(
           `UPDATE public.superadmin_billing_invoices_records
            SET amount = COALESCE(amount, 0) + $2,
                balance_due = CASE WHEN COALESCE(balance_due, 0) > 0 THEN balance_due + $2 ELSE COALESCE(amount, 0) + $2 END,
@@ -49,23 +60,28 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
                updated_at = NOW()
            WHERE deleted_at IS NULL
              AND UPPER(status) NOT IN ('PAID', 'REFUNDED')
-             AND (id::text = $1 OR invoice_number = $1)
+             AND (id::text = $1 OR invoice_number = $1)${revClause}
            RETURNING id::text AS record_id,
                      COALESCE(invoice_number, id::text) AS invoice_id,
                      NULLIF(library_id, '') AS library_id,
                      amount AS updated_amount,
                      balance_due AS updated_balance_due`,
-          [invoiceId, feeAmountInr],
-        )) as Array<{
-          record_id: string;
-          invoice_id: string;
-          library_id?: string | null;
-          updated_amount: string | number;
-          updated_balance_due: string | number;
-        }>;
+          params,
+        ));
 
         const updated = rows[0];
         if (!updated) {
+          if (typeof expectedRev === 'number') {
+            const exists = (await manager.query(
+              `SELECT id FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL AND UPPER(status) NOT IN ('PAID', 'REFUNDED') AND (id::text = $1 OR invoice_number = $1) LIMIT 1`,
+              [invoiceId],
+            )) as Array<{ id?: string }>;
+            if (exists.length > 0) {
+              throw new SuperadminOutstandingRevenueReportsConflictException(
+                `Invoice ${invoiceId} revision mismatch (expected ${expectedRev})`,
+              );
+            }
+          }
           throw new SuperadminOutstandingRevenueReportsNotFoundException(
             `Invoice ${invoiceId} not found or already settled for late fee penalty`,
           );
@@ -125,6 +141,7 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
       });
     } catch (error: unknown) {
       if (
+        error instanceof SuperadminOutstandingRevenueReportsConflictException ||
         error instanceof SuperadminOutstandingRevenueReportsNotFoundException ||
         error instanceof SuperadminOutstandingRevenueReportsInternalException
       ) {

@@ -111,7 +111,8 @@ export class ManagerCommunicationNotificationCenterRepository {
     const updatedRaw = await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchClause}
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false
+          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}
         RETURNING id`,
       params,
     );

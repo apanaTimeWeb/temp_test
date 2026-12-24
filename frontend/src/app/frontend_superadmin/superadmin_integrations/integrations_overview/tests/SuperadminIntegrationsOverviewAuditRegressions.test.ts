@@ -7,6 +7,13 @@ import {
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/config/superadmin_integrations_overview.url_config';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.query_keys';
 import { extractIntegrationsArray } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewEnvelope';
+import { resolveBackendProviderKey } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_providerKeyHelpers';
+import {
+  normalizeApiKeyItem,
+  normalizeWebhookItem,
+  normalizeWebhookRetryItem,
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_webhooks_keysNormalizers';
+import { RateLimitPolicyFormSchema } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/schemas/superadmin_integrations_overview.schema';
 
 const LEAF_DIR = resolve(__dirname, '..');
 
@@ -66,5 +73,67 @@ describe('integrations_overview audit regressions', () => {
     expect(Object.keys(hi.SUPERADMIN_INTEGRATIONS.COPY).sort()).toEqual(
       Object.keys(en.SUPERADMIN_INTEGRATIONS.COPY).sort(),
     );
+  });
+
+  it('prevents silent provider fallback, fake timestamps, hardcoded toggle env, and modal URL/status leaks', () => {
+    const apiSource = readFileSync(resolve(LEAF_DIR, 'api/superadmin_integrations_overview.api.ts'), 'utf8');
+    const modalSource = readFileSync(resolve(LEAF_DIR, 'components/SuperadminIntegrationsOverviewApiGuardSimulatorModal.tsx'), 'utf8');
+    const normLines = readFileSync(resolve(LEAF_DIR, 'utils/superadmin_integrations_overviewNormalizers.ts'), 'utf8').split(/\r?\n/).length;
+    const helperLines = readFileSync(resolve(LEAF_DIR, 'utils/superadmin_integrations_providerKeyHelpers.ts'), 'utf8').split(/\r?\n/).length;
+
+    expect(apiSource).not.toContain("environment: 'PRODUCTION'");
+    expect(apiSource).not.toContain("'Idempotency-Key': idempotencyKey");
+    expect(modalSource).not.toContain('/api/v1/');
+    expect(modalSource).toContain('StatusCodes.OK');
+    expect(normLines).toBeLessThanOrEqual(120);
+    expect(helperLines).toBeLessThanOrEqual(120);
+
+    expect(resolveBackendProviderKey('gw_whatsapp')).toBe('META_WHATSAPP');
+    expect(resolveBackendProviderKey('unknown_custom_gw')).toBe('UNKNOWN_CUSTOM_GW');
+
+    const wh = normalizeWebhookItem({ id: 'wh-1', url: 'https://hooks.example.com' });
+    expect(wh.createdAt).toBe('');
+    expect(wh.successRate).toBe('—');
+    expect(wh.isActive).toBe(false);
+
+    const retry = normalizeWebhookRetryItem({ id: 'r-1' });
+    expect(retry.statusCode).toBe(0);
+    expect(retry.lastAttemptAt).toBe('');
+
+    const key = normalizeApiKeyItem({ id: 'k-1' });
+    expect(key.createdAt).toBe('');
+
+    expect(
+      RateLimitPolicyFormSchema.safeParse({
+        requestsPerMinute: 100,
+        dailyQuota: 1000,
+        burstLimit: 9,
+        enforceIpAllowlist: false,
+        globalIpAllowlist: [],
+      }).success,
+    ).toBe(false);
+    expect(
+      RateLimitPolicyFormSchema.safeParse({
+        requestsPerMinute: 100,
+        dailyQuota: 0,
+        burstLimit: 10,
+        enforceIpAllowlist: false,
+        globalIpAllowlist: [],
+      }).success,
+    ).toBe(true);
+  });
+
+  it('enforces Unit 17 audit fixes: border-danger across 3 components and min-h-11 in ApiGuardSimulatorModal', () => {
+    for (const rel of [
+      'components/SuperadminIntegrationsOverviewApiGuardSimulatorModal.tsx',
+      'components/SuperadminIntegrationsOverviewRateLimitForm.tsx',
+      'components/SuperadminIntegrationsOverviewSectionBoundary.tsx',
+    ]) {
+      const src = readFileSync(resolve(LEAF_DIR, rel), 'utf8');
+      expect(src, `${rel} undefined token`).not.toContain('border-danger-border');
+      expect(src, `${rel} semantic token`).toContain('border-danger');
+    }
+    const sim = readFileSync(resolve(LEAF_DIR, 'components/SuperadminIntegrationsOverviewApiGuardSimulatorModal.tsx'), 'utf8');
+    expect(sim).toContain('min-h-11 min-w-11');
   });
 });

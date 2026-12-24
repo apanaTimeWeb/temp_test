@@ -39,21 +39,21 @@ describe('SuperadminUsageOverviewMain Component', () => {
     renderWithClient(<SuperadminUsageOverviewMain />);
 
     // Banner elements
-    expect(screen.getByText(/Zero Silent Extra Billing Guarantee/i)).toBeInTheDocument();
+    expect(screen.getByText(/Live Plan Quota Monitor/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Search library name or plan/i)).toBeInTheDocument();
   });
 
-  it('renders KPI meters and table showing 12-resource columns', () => {
+  it('renders KPI meters and table showing live quota columns', () => {
     renderWithClient(<SuperadminUsageOverviewMain />);
 
     // KPI meters
-    expect(screen.getByText(/1\. Branches/i)).toBeInTheDocument();
-    expect(screen.getByText(/5-6\. Cloud Storage/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Branches/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Seats & Lockers/i).length).toBeGreaterThanOrEqual(1);
 
     // Table columns & data
     expect(screen.getByText(/Branches \(Cur \/ Max\)/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Admins & Staff/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/SMS & WhatsApp/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/SMS & WA Quota/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/Patna Central Reading Rooms/i).length).toBeGreaterThanOrEqual(1);
   });
 });

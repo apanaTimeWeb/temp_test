@@ -115,7 +115,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onEnableAll}
                     title="Enable all modules in active tab for this library"
-                    className="px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <CheckCheck size={13} />
                     <span>Enable All</span>
@@ -125,7 +125,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onDisableAll}
                     title="Disable all non-core modules in active tab for this library"
-                    className="px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Ban size={13} />
                     <span>Disable All</span>
@@ -135,7 +135,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onResetAll}
                     title="Reset all custom overrides back to plan defaults"
-                    className="px-3 py-1.5 rounded-xl bg-info-bg text-info-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 px-3 py-1.5 rounded-xl bg-info-bg text-info-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <RotateCcw size={13} />
                     <span>Reset Plan</span>
