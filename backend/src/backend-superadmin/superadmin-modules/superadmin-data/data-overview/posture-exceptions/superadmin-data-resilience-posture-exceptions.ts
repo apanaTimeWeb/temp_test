@@ -6,6 +6,7 @@ import {
   ConflictException,
   ForbiddenException,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 
 export class SuperadminDataResilienceForbiddenException extends ForbiddenException {
@@ -32,6 +33,16 @@ export class SuperadminDataResilienceConflictException extends ConflictException
   constructor(
     errorCode = 'DATA_RESILIENCE.CONFLICT',
     message = 'Data overview record conflict.',
+    messageKey = errorCode,
+  ) {
+    super({ errorCode, messageKey, message });
+  }
+}
+
+export class SuperadminDataResilienceNotFoundException extends NotFoundException {
+  constructor(
+    errorCode = 'DATA_RESILIENCE.NOT_FOUND',
+    message = 'Data overview resource was not found.',
     messageKey = errorCode,
   ) {
     super({ errorCode, messageKey, message });

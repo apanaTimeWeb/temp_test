@@ -1,8 +1,9 @@
-// RESPONSIBILITY: HTTP query boundary of data-overview with RBAC, response envelope, strict ?format= validation, OpenAPI metadata, and ?format=rag support.
+// RESPONSIBILITY: HTTP query boundary of data-overview with RBAC, response envelope, verified backup download, and ?format=rag support.
 // FLOW: HTTP request -> Guards -> SuperadminResponseInterceptor -> SuperadminDataResilienceController -> SuperadminDataResilienceService
 
-import { Controller, Get, HttpStatus, Query, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -14,10 +15,7 @@ import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/s
 import { SuperadminDataResiliencePostureRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/data-resilience-posture-mappers/superadmin-data-resilience-posture-rag.mapper.js';
 import { SuperadminDataResilienceValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-exceptions/superadmin-data-resilience-posture-exceptions.js';
 import type { DataResiliencePostureRecord } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience.repository.js';
-import {
-  DataResilienceFormatSchema,
-  SuperadminDataResilienceService,
-} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-services/superadmin-data-resilience.service.js';
+import { DataResilienceFormatSchema, SuperadminDataResilienceService } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-services/superadmin-data-resilience.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UseInterceptors(SuperadminResponseInterceptor)
@@ -38,10 +36,7 @@ export class SuperadminDataResilienceController {
     if (format === undefined || format === '') return 'json';
     const parsed = DataResilienceFormatSchema.safeParse(format.toLowerCase());
     if (!parsed.success) {
-      throw new SuperadminDataResilienceValidationException(
-        'DATA_RESILIENCE.INVALID_FORMAT',
-        `Unsupported format query value "${format}". Expected json or rag.`,
-      );
+      throw new SuperadminDataResilienceValidationException('DATA_RESILIENCE.INVALID_FORMAT', `Unsupported format query value "${format}". Expected json or rag.`);
     }
     return parsed.data;
   }
@@ -49,9 +44,6 @@ export class SuperadminDataResilienceController {
   @ApiOperation({ summary: 'GET data-resilience-posture (root)' })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Data resilience posture or RAG projection.' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Unsupported format query value.' })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get()
   async getPosture(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -66,8 +58,6 @@ export class SuperadminDataResilienceController {
 
   @ApiOperation({ summary: 'GET data-resilience-posture (metrics)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Resilience metrics posture.' })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get('metrics')
   getMetrics(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.service.getOverviewMetrics(resolveVerifiedSuperadminActor(req));
@@ -75,8 +65,6 @@ export class SuperadminDataResilienceController {
 
   @ApiOperation({ summary: 'GET data-resilience-posture (rpo-rto-status)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'RPO/RTO posture.' })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get('rpo-rto-status')
   getRpoRto(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.service.getRpoRtoStatus(resolveVerifiedSuperadminActor(req));
@@ -84,8 +72,6 @@ export class SuperadminDataResilienceController {
 
   @ApiOperation({ summary: 'GET data-resilience-posture (recent-activity)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Recent resilience activity posture.' })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get('recent-activity')
   getRecentActivity(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.service.getRecentActivity(resolveVerifiedSuperadminActor(req));
@@ -93,10 +79,27 @@ export class SuperadminDataResilienceController {
 
   @ApiOperation({ summary: 'GET data-resilience-posture (storage-breakdown)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Storage breakdown posture.' })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
   @Get('storage-breakdown')
   getStorageBreakdown(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.service.getStorageBreakdown(resolveVerifiedSuperadminActor(req));
+  }
+
+  @ApiOperation({ summary: 'GET data-resilience-posture (backup/:id/download)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Streams verified local PostgreSQL backup archive.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Backup archive not found.' })
+  @Get('backup/:id/download')
+  async downloadBackup(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadBackup(resolveVerifiedSuperadminActor(req), id);
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Checksum-Sha256', file.sha256Checksum);
+    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.end(file.buffer);
   }
 }

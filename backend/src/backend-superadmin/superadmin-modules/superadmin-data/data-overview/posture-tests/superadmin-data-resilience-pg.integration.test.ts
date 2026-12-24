@@ -53,8 +53,9 @@ test('data-overview read repository executes all 5 queries cleanly against live 
     assert.ok(metrics.platformDrScore >= 0 && metrics.platformDrScore <= 100);
 
     const rpoRto = await reader.getRpoRtoStatusAsync();
-    assert.ok(rpoRto.rpoStatus === 'COMPLIANT' || rpoRto.rpoStatus === 'BREACHED');
-    assert.ok(rpoRto.lastDrillPassRate >= 0 && rpoRto.lastDrillPassRate <= 100);
+    assert.ok(rpoRto.rpoStatus === 'COMPLIANT' || rpoRto.rpoStatus === 'BREACHED' || rpoRto.rpoStatus === 'NO_BACKUP');
+    assert.ok(rpoRto.rtoStatus === 'COMPLIANT' || rpoRto.rtoStatus === 'BREACHED' || rpoRto.rtoStatus === 'NOT_TESTED');
+    assert.ok(rpoRto.lastDrillPassRate === null || (rpoRto.lastDrillPassRate >= 0 && rpoRto.lastDrillPassRate <= 100));
 
     const activity = await reader.getRecentActivityAsync();
     assert.ok(Array.isArray(activity));

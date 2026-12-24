@@ -2,6 +2,7 @@
 // FLOW: SuperadminExportManagementService -> SuperadminExportManagementStoreRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -13,6 +14,13 @@ import {
   SuperadminExportManagementInternalException,
   SuperadminExportManagementValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-exceptions/superadmin-export-management-exceptions.js';
+import { queryExportDatasetsAsync } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-dataset.helper.js';
+import {
+  type ExportArtifactResult,
+  resolveExportFileMeta,
+  resolveSafeExportPath,
+  writeExportArtifactAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-engine.helper.js';
 import { SuperadminExportManagementReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-repositories/superadmin-export-management-read.repository.js';
 import {
   type ExportBranchLookupItem,
@@ -41,36 +49,21 @@ export class SuperadminExportManagementStoreRepository {
   }
 
   private assertDataSource(): DataSource {
-    if (!this.dataSource?.isInitialized) {
-      throw new SuperadminExportManagementInternalException(
-        'EXPORT.MANAGEMENT.DATASOURCE_UNAVAILABLE',
-        'Authoritative PostgreSQL DataSource is not initialized for export management.',
-      );
-    }
+    if (!this.dataSource?.isInitialized) throw new SuperadminExportManagementInternalException('EXPORT.MANAGEMENT.DATASOURCE_UNAVAILABLE', 'PostgreSQL DataSource is not initialized for export management.');
     return this.dataSource;
   }
-
   private async runWithTransaction<T>(ds: DataSource, work: (executor: QueryRunnerExecutor) => Promise<T>): Promise<T> {
     if (typeof ds.transaction === 'function') return ds.transaction(async (m) => work(m as unknown as QueryRunnerExecutor));
     return work(ds as unknown as QueryRunnerExecutor);
   }
-
   private rethrowWriteError(error: unknown, code: string, message: string): never {
-    if (
-      error instanceof SuperadminExportManagementInternalException ||
-      error instanceof SuperadminExportManagementConflictException ||
-      error instanceof SuperadminExportManagementValidationException
-    ) throw error;
+    if (error instanceof SuperadminExportManagementInternalException || error instanceof SuperadminExportManagementConflictException || error instanceof SuperadminExportManagementValidationException) throw error;
     const pgCode = getPgErrorCode(error);
     if (pgCode === '23505') throw new SuperadminExportManagementConflictException('EXPORT.MANAGEMENT.CONFLICT', 'Export job already exists.');
     if (pgCode === '22P02') throw new SuperadminExportManagementValidationException('EXPORT.MANAGEMENT.INVALID_ID', 'Invalid identifier syntax.');
     throw new SuperadminExportManagementInternalException(code, message);
   }
-
-  private async writeAuditAndOutbox(
-    executor: QueryRunnerExecutor,
-    params: { actorId: string | null; operation: string; resourceId: string; libraryId: string | null; reason: string; detail: Record<string, unknown> },
-  ): Promise<void> {
+  private async writeAuditAndOutbox(executor: QueryRunnerExecutor, params: { actorId: string | null; operation: string; resourceId: string; libraryId: string | null; reason: string; detail: Record<string, unknown> }): Promise<void> {
     await executor.query(
       `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, library_id, reason, detail, created_at)
        VALUES ($1::uuid, $2::uuid, 'SUPERADMIN', $3, NOW(), 'SUCCESS', 'EXPORT_JOB', $4::text, $5::uuid, $6, $7, NOW())`,
@@ -121,6 +114,62 @@ export class SuperadminExportManagementStoreRepository {
     } catch (error) {
       this.rethrowWriteError(error, 'EXPORT.MANAGEMENT.SAVE_FAILED', 'Failed to persist export job to PostgreSQL.');
     }
+  }
+
+  /** Generates a real local CSV/JSON export artifact from PostgreSQL. */
+  async generateExportArtifactAsync(input: {
+    readonly jobId: string; readonly format: string; readonly entities: readonly string[];
+    readonly libraryId: string | null; readonly branchId: string | null;
+  }): Promise<ExportArtifactResult> {
+    const ds = this.assertDataSource();
+    const datasetMap = await queryExportDatasetsAsync(ds, input.entities, input.libraryId, input.branchId);
+    return writeExportArtifactAsync({ jobId: input.jobId, format: input.format, datasetMap });
+  }
+
+  /** Marks an export job READY with real artifactRef, SHA-256 checksum, and sizeBytes. */
+  async markReadyAsync(id: string, actorId: string | null, artifact: ExportArtifactResult): Promise<ExportJobRecord | null> {
+    const ds = this.assertDataSource();
+    try {
+      return await this.runWithTransaction(ds, async (executor) => {
+        const rows = (await executor.query(
+          `UPDATE public.superadmin_export_management_jobs
+           SET status = 'READY', artifact_ref = $2, sha256_checksum = $3, size_bytes = $4, updated_at = NOW()
+           WHERE id = $1 RETURNING ${RETURNING_COLS}`,
+          [id, artifact.artifactRef, artifact.sha256Checksum, artifact.sizeBytes],
+        )) as ExportJobRow[];
+        if (!rows[0]) return null;
+        await this.writeAuditAndOutbox(executor, {
+          actorId, operation: 'EXPORT.JOB.READY', resourceId: rows[0].id, libraryId: rows[0].library_id,
+          reason: `Generated export artifact ${artifact.fileName} (${artifact.sizeBytes} bytes)`,
+          detail: { id: rows[0].id, status: 'READY', artifactRef: artifact.artifactRef, sizeBytes: artifact.sizeBytes, sha256Checksum: artifact.sha256Checksum },
+        });
+        return mapExportJobRow(rows[0]);
+      });
+    } catch (error) {
+      this.rethrowWriteError(error, 'EXPORT.MANAGEMENT.READY_FAILED', 'Failed to finalize export job in PostgreSQL.');
+    }
+  }
+
+  /** Marks an export job FAILED with reason and audit trail. */
+  async markFailedAsync(id: string, actorId: string | null, reason: string): Promise<void> {
+    const ds = this.assertDataSource();
+    await this.runWithTransaction(ds, async (executor) => {
+      await executor.query(
+        `UPDATE public.superadmin_export_management_jobs SET status = 'FAILED', reason = $2, updated_at = NOW() WHERE id = $1`,
+        [id, reason.slice(0, 500)],
+      );
+      await this.writeAuditAndOutbox(executor, {
+        actorId, operation: 'EXPORT.JOB.FAILED', resourceId: id, libraryId: null, reason, detail: { id, status: 'FAILED', reason },
+      });
+    }).catch(() => undefined);
+  }
+
+  /** Reads a verified local export artifact buffer from disk (strict UUID path guard). */
+  async readVerifiedArtifactAsync(artifactRef: string, format: string): Promise<{ buffer: Buffer; fileName: string; contentType: string }> {
+    const fullPath = resolveSafeExportPath(artifactRef);
+    const buffer = await readFile(fullPath);
+    const { contentType } = resolveExportFileMeta(format);
+    return { buffer, fileName: artifactRef.split('/').pop() ?? 'export.csv', contentType };
   }
 
   /** Cancels a QUEUED or PROCESSING export job together with transactional audit_logs and outbox_events. */

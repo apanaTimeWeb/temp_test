@@ -93,4 +93,13 @@ export class SuperadminDataArchivalRetentionPolicyCommandController {
   legalHoldRecord(@Req() req: SuperadminRequest, @Param('id') id: string, @Body() body: unknown) {
     return this.service.legalHoldRecord(resolveVerifiedSuperadminActor(req), id, body);
   }
+
+  @ApiOperation({ summary: 'POST data-archival-retention-policy (retention/sweep)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Evaluates active retention rules and returns eligible counts.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authentication context.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @Post('retention/sweep')
+  runArchivalSweep(@Req() req: SuperadminRequest) {
+    return this.service.runArchivalSweep(resolveVerifiedSuperadminActor(req));
+  }
 }

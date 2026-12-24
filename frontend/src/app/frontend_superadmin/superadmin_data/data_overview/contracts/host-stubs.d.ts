@@ -21,6 +21,7 @@ declare module '@/lib/api' {
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
   export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export function apiFetchBlob(url: string, init?: { signal?: AbortSignal }): Promise<Blob | null>;
 }
 
 declare module '@/lib/logger' {

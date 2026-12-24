@@ -129,6 +129,32 @@ export class SuperadminRestoreOperationsReadRepository {
     return rows.map((row) => mapDrillRow(row));
   }
 
+  async findSnapshotArtifactAsync(snapshotId: string): Promise<{
+    id: string;
+    storageLocation: string | null;
+    sha256Checksum: string | null;
+    status: string;
+  } | null> {
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT id, storage_location, sha256_checksum, status
+         FROM public.superadmin_backup_operations_records
+         WHERE id = $1 AND deleted_at IS NULL AND COALESCE(kind, 'EXECUTION') = 'EXECUTION' LIMIT 1`,
+        [snapshotId],
+      )) as Array<{ id: string; storage_location: string | null; sha256_checksum: string | null; status: string }>;
+      if (!rows[0]) return null;
+      return {
+        id: String(rows[0].id),
+        storageLocation: rows[0].storage_location ?? null,
+        sha256Checksum: rows[0].sha256_checksum ?? null,
+        status: String(rows[0].status ?? ''),
+      };
+    } catch (err) {
+      mapPgError(err, 'RESTORE.OPERATIONS.SNAPSHOT_QUERY_FAILED', 'Failed to inspect backup snapshot artifact in PostgreSQL.');
+    }
+  }
+
   async libraryExistsAsync(libraryId: string): Promise<boolean> {
     const ds = this.assertDataSource();
     try {

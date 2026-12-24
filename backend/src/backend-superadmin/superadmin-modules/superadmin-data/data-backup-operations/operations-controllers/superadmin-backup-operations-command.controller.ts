@@ -110,6 +110,10 @@ export class SuperadminBackupOperationsCommandController {
   ): Promise<SuperadminBackupOperationsCommandResponseDto & { snapshotId: string; estimatedCompletionTime: string }> {
     const payload = { ...(body ?? {}), scope: body?.scope ?? 'PLATFORM_FULL' };
     const created = await this.service.trigger(resolveVerifiedSuperadminActor(req), payload);
-    return { ...created, snapshotId: created.id, estimatedCompletionTime: '2 minutes' };
+    return {
+      ...created,
+      snapshotId: created.id,
+      estimatedCompletionTime: created.status === 'COMPLETED' ? 'Completed' : 'Pending',
+    };
   }
 }

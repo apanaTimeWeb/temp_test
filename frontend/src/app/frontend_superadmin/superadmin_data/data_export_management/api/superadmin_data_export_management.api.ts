@@ -4,7 +4,7 @@
  * @description API client for Tenant & Branch Data Export Operations.
  */
 
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch, apiFetchBlob, createIdempotencyKey } from '@/lib/api';
 import { extractExportManagementArray } from '@/app/frontend_superadmin/superadmin_data/data_export_management/utils/SuperadminDataExportManagementEnvelope';
 import { EXPORT_MANAGEMENT_URLS } from '@/app/frontend_superadmin/superadmin_data/data_export_management/config/superadmin_data_export_management.url_config';
 import {
@@ -186,4 +186,10 @@ export async function cancelExportJob(
   });
   assertNotExplicitFailure(res);
   return { success: true };
+}
+
+export async function downloadExportJob(id: string, fallbackFileName = 'export.csv'): Promise<{ blob: Blob; fileName: string }> {
+  const blob = await apiFetchBlob(EXPORT_MANAGEMENT_URLS.DOWNLOAD_EXPORT(id));
+  if (!blob) throw new Error('Export file could not be downloaded.');
+  return { blob, fileName: fallbackFileName };
 }

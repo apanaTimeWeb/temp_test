@@ -31,6 +31,10 @@ import {
   mapRecordActionRow,
   mapRuleRow,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-row-mappers.js';
+import {
+  type ArchivalSweepResult,
+  executeArchivalSweepAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-repositories/superadmin-data-archival-retention-policy-sweep.helper.js';
 
 /** Authoritative transactional write repository for retention policies, rules, and archive record actions. */
 @Injectable()
@@ -38,12 +42,9 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
   private assertReady(): DataSource {
-    if (!this.dataSource?.isInitialized) {
-      throw new SuperadminDataArchivalRetentionPolicyInternalException('PostgreSQL DataSource is not initialized for data archival retention policy');
-    }
+    if (!this.dataSource?.isInitialized) throw new SuperadminDataArchivalRetentionPolicyInternalException('PostgreSQL DataSource is not initialized for data archival retention policy');
     return this.dataSource;
   }
-
   private async runWithTransaction<T>(ds: DataSource, work: (executor: QueryRunnerExecutor) => Promise<T>): Promise<T> {
     if (typeof ds.transaction === 'function') return ds.transaction(async (m) => work(m as unknown as QueryRunnerExecutor));
     return work(ds as unknown as QueryRunnerExecutor);
@@ -165,7 +166,7 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
         if (!rows[0]) throw new SuperadminDataArchivalRetentionPolicyNotFoundException(action.recordId);
         await this.writeAuditAndOutbox(executor, {
           actorId: action.actorId,
-          operation: action.status === 'QUEUED_UNARCHIVE' ? 'DATA_ARCHIVAL.RECORD.UNARCHIVED' : 'DATA_ARCHIVAL.LEGAL_HOLD.UPDATED',
+          operation: action.status === 'UNARCHIVED' ? 'DATA_ARCHIVAL.RECORD.UNARCHIVED' : 'DATA_ARCHIVAL.LEGAL_HOLD.UPDATED',
           resourceType: 'ARCHIVE_RECORD', resourceId: action.recordId,
           detail: action.reason || `Updated archive record action (${action.status ?? 'LEGAL_HOLD'})`,
           payload: action as unknown as Record<string, unknown>,
@@ -174,6 +175,24 @@ export class SuperadminDataArchivalRetentionPolicyWriteRepository {
       });
     } catch (error: unknown) {
       this.rethrowPersistenceError(error, 'Failed to persist archive record action in PostgreSQL');
+    }
+  }
+
+  /** Evaluates active retention rules and returns non-destructive eligible archival counts. */
+  async runArchivalSweepAsync(actorId: string): Promise<ArchivalSweepResult> {
+    const ds = this.assertReady();
+    try {
+      return await this.runWithTransaction(ds, async (executor) => {
+        const result = await executeArchivalSweepAsync(executor);
+        await this.writeAuditAndOutbox(executor, {
+          actorId, operation: 'DATA_ARCHIVAL.SWEEP.EXECUTED', resourceType: 'RETENTION_SWEEP',
+          resourceId: null, detail: `Evaluated ${result.scannedRules} retention rules (${result.archivedRecords} eligible records)`,
+          payload: result as unknown as Record<string, unknown>,
+        });
+        return result;
+      });
+    } catch (error: unknown) {
+      this.rethrowPersistenceError(error, 'Failed to execute retention archival sweep in PostgreSQL');
     }
   }
 }

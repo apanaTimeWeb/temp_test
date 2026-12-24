@@ -35,6 +35,7 @@ export function SuperadminDataOverviewMain() {
     triggerQuickBackup,
     isSubmittingQuickBackup,
     handleSimulateSandboxDrill,
+    handleDownloadBackup,
   } = useSuperadminDataOverview();
 
   if (isLoading) {
@@ -144,6 +145,7 @@ export function SuperadminDataOverviewMain() {
           activities={activities}
           currentFilter={activityFilter}
           onFilterChange={setActivityFilter}
+          onDownloadBackup={handleDownloadBackup}
         />
       </SuperadminDataOverviewSectionBoundary>
 

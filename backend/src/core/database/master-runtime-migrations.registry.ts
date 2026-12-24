@@ -193,6 +193,7 @@ import { SuperadminFeaturesOverviewAlignBundlePlanDefaults1796600000077 } from '
 import { CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078 } from '@/core/tenant-registry/migrations/master/1796600000078-CoreTenantRegistry-DropLegacyLibraryModuleFlags.js';
 import { SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796600000079-SuperadminSupportTickets-TwoWaySyncAndNormalize.js';
 import { SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused1796600000080 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000080-SuperadminCommunicationNotices-SyncRolesPriorityAndDropUnused.js';
+import { SuperadminBackupOperationsDropUnusedDataDuplicateTables1796600000081 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-migrations/1796600000081-SuperadminBackupOperations-DropUnusedDataDuplicateTables.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -387,4 +388,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078,
   SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079,
   SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused1796600000080,
+  SuperadminBackupOperationsDropUnusedDataDuplicateTables1796600000081,
 ] as const;

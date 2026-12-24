@@ -89,4 +89,29 @@ describe('superadmin_data/data_overview audit regressions', () => {
       expect(src, `${rel} bare text-danger`).not.toMatch(/\btext-danger(?!-text)\b/);
     }
   });
+
+  it('enforces honest DR states, exact i18n coverage, and Rule 75 ceilings', () => {
+    const kpis = read('components/SuperadminDataOverviewKpis.tsx');
+    const gauges = read('components/SuperadminDataOverviewRpoRtoGauges.tsx');
+    const storage = read('components/SuperadminDataOverviewStorageBreakdown.tsx');
+    const feed = read('components/SuperadminDataOverviewActivityFeed.tsx');
+    const modal = read('components/SuperadminDataOverviewQuickBackupModal.tsx');
+    const en = read('locales/superadmin_data_overview_en.json');
+
+    expect(kpis).toContain('KPI_SINGLE_NODE_BADGE');
+    expect(kpis).toContain('KPI_NO_QUOTA');
+    expect(gauges).toContain("useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY')");
+    expect(gauges).toContain('NO_BACKUP');
+    expect(gauges).toContain('NOT_TESTED');
+    expect(storage).toContain("useTranslations('SUPERADMIN_DATA_OVERVIEW_COPY')");
+    expect(storage).not.toContain('AES-256 Verified');
+    expect(feed).toContain('XCircle');
+    expect(modal).toContain('MODAL_LOCAL_NOTE');
+    expect(modal).not.toContain('Hardware-Accelerated');
+    expect(en).not.toContain('"KPI_HA_BADGE": "PostgreSQL HA"');
+
+    for (const src of [kpis, gauges, storage, feed, modal]) {
+      expect(src.split(/\r?\n/).length).toBeLessThanOrEqual(300);
+    }
+  });
 });

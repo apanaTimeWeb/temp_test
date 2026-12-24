@@ -104,6 +104,7 @@ export class SuperadminImportMigrationService {
       id: batchId, batchNumber, libraryId, entityType: data.entityType, originalFileName, fileSizeBytes,
       duplicateStrategy: data.duplicateStrategy, rowCount: totalRows, validRows, invalidRows, duplicateRows,
       status: 'VALIDATED', requestedBy: actor.actorId, actorRole: actor.roleId, issues: issues.slice(0, 200),
+      rows: Array.isArray(data.rows) ? data.rows : undefined,
     });
     return { ...saved, preflightId: saved.id, fileName: saved.originalFileName, fileSizeBytes: saved.fileSizeBytes, totalRows, validRows, invalidRows, duplicateRows, issues, canProceed };
   }

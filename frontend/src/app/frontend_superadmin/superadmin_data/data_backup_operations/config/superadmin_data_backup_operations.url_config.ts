@@ -13,4 +13,5 @@ export const SUPERADMIN_DATA_BACKUP_OPERATIONS_API = {
   updateSchedule: (id: string) => `/api/v1/superadmin/data/backup-operations/schedules/${encodeURIComponent(id)}` as const,
   toggleScheduleStatus: (id: string) => `/api/v1/superadmin/data/backup-operations/schedules/${encodeURIComponent(id)}/toggle` as const,
   triggerFullPlatformBackup: '/api/v1/superadmin/data/backup-operations/full-platform-backup' as const,
+  downloadBackup: (id: string) => `/api/v1/superadmin/data/backup-operations/${encodeURIComponent(id)}/download` as const,
 } as const;

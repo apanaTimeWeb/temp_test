@@ -57,8 +57,15 @@ function createFakeDataSource() {
     if (sql.includes('UPDATE public.superadmin_backup_operations_records')) {
       const found = backupSnapshots.get(String(params[0]));
       if (!found) return [];
-      found.verification_status = 'VERIFIED';
+      found.verification_status = String(params[1] ?? 'VERIFIED');
       return [{ id: found.id }];
+    }
+    if (sql.includes('SELECT id, storage_location, sha256_checksum, status')) {
+      const id = String(params[0]);
+      if (id === SNAPSHOT_ID || id === BACKUP_ONLY_SNAPSHOT_ID) {
+        return [{ id, storage_location: `platform/backups/${id}.dump`, sha256_checksum: 'a'.repeat(64), status: 'COMPLETED' }];
+      }
+      return [];
     }
     if (sql.includes('FROM public.libraries WHERE id = $1::uuid')) {
       return params[0] === LIBRARY_ID ? [{ id: LIBRARY_ID }] : [];
@@ -91,15 +98,20 @@ function createFakeDataSource() {
 test('restore-operations executes restore/drill with canonical events, $6::text audit cast, and deterministic tie-breakers', async () => {
   const ds = createFakeDataSource();
   const repo = new SuperadminRestoreOperationsStoreRepository(ds as never);
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: true, actualSha256: 'a'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 2,
+  });
   const service = new SuperadminRestoreOperationsService(repo);
 
   const restoreJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Point-in-time recovery test' }, 'RESTORE');
-  assert.equal(restoreJob.status, 'PENDING_VERIFICATION');
+  assert.equal(restoreJob.status, 'VERIFIED_READY');
+  assert.equal(restoreJob.checksumVerified, true);
   assert.equal(restoreJob.operationType, 'RESTORE');
   assert.equal(ds.auditLogs[0]?.hasTextCast, true);
   assert.equal(ds.outboxEvents[0]?.eventType, 'RESTORE.OPERATION.REQUESTED');
 
   const drillJob = await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Quarterly sandbox drill' }, 'SANDBOX_DRILL');
+  assert.equal(drillJob.status, 'COMPLETED');
   assert.equal(drillJob.operationType, 'SANDBOX_DRILL');
   assert.equal(ds.outboxEvents[1]?.eventType, 'RESTORE.SANDBOX_DRILL.TRIGGERED');
 
@@ -115,14 +127,26 @@ test('restore-operations executes restore/drill with canonical events, $6::text 
 test('restore-operations verifies checksums with canonical event and blocks missing library / bad tenant / bad format', async () => {
   const ds = createFakeDataSource();
   const repo = new SuperadminRestoreOperationsStoreRepository(ds as never);
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: true, actualSha256: 'a'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 2,
+  });
   const service = new SuperadminRestoreOperationsService(repo);
   const controller = new SuperadminRestoreOperationsQueryController(service);
 
   await service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: LIBRARY_ID, reason: 'Checksum verification test' });
   const verified = await service.verifySnapshotChecksum(SUPERADMIN_ACTOR, SNAPSHOT_ID);
   assert.equal(verified.verified, true);
+  assert.equal(verified.tableEntries, 172);
   assert.equal(ds.outboxEvents[1]?.eventType, 'RESTORE.SNAPSHOT.CHECKSUM_VERIFIED');
   assert.equal((await service.verifySnapshotChecksum(SUPERADMIN_ACTOR, BACKUP_ONLY_SNAPSHOT_ID)).verified, true);
+
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: false, actualSha256: 'b'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 1,
+  });
+  await assert.rejects(() => service.verifySnapshotChecksum(SUPERADMIN_ACTOR, SNAPSHOT_ID), SuperadminRestoreOperationsConflictException);
+  repo.verifyDumpFileAsync = async () => ({
+    checksumMatch: true, actualSha256: 'a'.repeat(64), sizeBytes: 4096, entryCount: 1911, tableEntries: 172, durationSeconds: 2,
+  });
 
   await assert.rejects(() => service.verifySnapshotChecksum(SUPERADMIN_ACTOR, '33333333-3333-4333-8333-333333333333'), /was not found/i);
   await assert.rejects(() => service.executeRestore(SUPERADMIN_ACTOR, { snapshotId: SNAPSHOT_ID, targetLibraryId: MISSING_LIBRARY_ID, reason: 'Missing library check' }), SuperadminRestoreOperationsNotFoundException);

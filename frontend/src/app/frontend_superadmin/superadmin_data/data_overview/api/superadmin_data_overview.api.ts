@@ -1,7 +1,7 @@
 // api/superadmin_data_overview.api.ts
 // API service client for Superadmin Data Overview
 
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, apiFetchBlob, type ApiResponse } from '@/lib/api';
 import { extractDataOverviewArray } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/SuperadminDataOverviewEnvelope';
 import { SUPERADMIN_DATA_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_data/data_overview/config/superadmin_data_overview.url_config';
 import {
@@ -124,17 +124,33 @@ export async function triggerSuperadminQuickBackup(
   const raw = unwrapPayload(res) as Record<string, unknown>;
   const parsed = SuperadminQuickBackupResponseSchema.safeParse({
     snapshotId: raw?.snapshotId ?? raw?.id ?? '',
-    status: raw?.status ?? 'QUEUED',
+    status: raw?.status ?? 'COMPLETED',
+    ...(raw?.sizeBytes !== undefined ? { sizeBytes: raw.sizeBytes } : {}),
+    ...(typeof raw?.sha256Checksum === 'string' ? { sha256Checksum: raw.sha256Checksum } : {}),
   });
   if (!parsed.success) {
     throw new Error('Invalid quick backup response from server');
   }
   return {
     success: true,
-    message: 'Quick Backup Snapshot queued successfully!',
+    message: 'Local backup completed.',
     data: parsed.data,
     requestId: '',
   };
+}
+
+export async function downloadSuperadminBackup(backupId: string): Promise<void> {
+  const blob = await apiFetchBlob(SUPERADMIN_DATA_OVERVIEW_API.downloadBackup(backupId));
+  if (!blob) throw new Error('Backup download unavailable');
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `library-backup-${backupId.slice(0, 8)}.dump`;
+  anchor.hidden = true;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function runSuperadminRestoreDrill(

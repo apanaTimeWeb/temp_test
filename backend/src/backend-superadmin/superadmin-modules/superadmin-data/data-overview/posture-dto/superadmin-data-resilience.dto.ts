@@ -7,8 +7,8 @@ export const QuickBackupRequestSchema = z
   .object({
     snapshotName: z.string().trim().min(3).max(100).optional(),
     backupType: z.enum(['FULL_PLATFORM', 'TENANT_DATABASE_ONLY', 'BLOB_STORAGE_ONLY']).optional().default('FULL_PLATFORM'),
-    encryptionMode: z.literal('AES_256_GCM').optional().default('AES_256_GCM'),
-    dualRegionSync: z.boolean().optional().default(true),
+    encryptionMode: z.enum(['AES_256_GCM', 'NONE']).optional().default('NONE'),
+    dualRegionSync: z.boolean().optional().default(false),
     reason: z.string().trim().min(5).max(500).optional(),
   })
   .strict();

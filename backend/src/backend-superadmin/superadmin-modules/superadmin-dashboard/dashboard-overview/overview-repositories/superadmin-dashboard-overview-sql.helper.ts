@@ -103,11 +103,11 @@ export const PLATFORM_AUDIT_SQL = (sinceClause: string) => `
 `.trim();
 
 export const LATEST_BACKUP_SQL = `
-  SELECT created_at, size_bytes, verification_status FROM (
-    SELECT created_at, size_bytes, COALESCE(verification_status, 'VERIFIED') AS verification_status
-    FROM public.superadmin_backup_snapshots WHERE deleted_at IS NULL
-    UNION ALL
-    SELECT updated_at AS created_at, size_bytes, COALESCE(verification_status, last_run_status, status) AS verification_status
-    FROM public.superadmin_backup_operations_records WHERE deleted_at IS NULL AND size_bytes IS NOT NULL
-  ) b ORDER BY created_at DESC LIMIT 1
+  SELECT updated_at AS created_at, size_bytes, COALESCE(verification_status, last_run_status, status) AS verification_status
+  FROM public.superadmin_backup_operations_records
+  WHERE deleted_at IS NULL
+    AND COALESCE(kind, 'EXECUTION') <> 'SCHEDULE'
+    AND UPPER(status) = 'COMPLETED'
+    AND size_bytes IS NOT NULL
+  ORDER BY updated_at DESC LIMIT 1
 `.trim();

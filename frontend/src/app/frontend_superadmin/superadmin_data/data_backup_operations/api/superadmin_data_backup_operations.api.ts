@@ -1,5 +1,5 @@
 // api/superadmin_data_backup_operations.api.ts
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, apiFetchBlob, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_DATA_BACKUP_OPERATIONS_API } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/config/superadmin_data_backup_operations.url_config';
 import {
   SuperadminBackupScheduleSchema,
@@ -146,4 +146,10 @@ export async function triggerSuperadminFullPlatformBackup(
     };
   }
   throw new Error(safeApiError(res, 'Failed to trigger full platform backup'));
+}
+
+export async function downloadSuperadminBackup(id: string): Promise<Blob> {
+  const blob = await apiFetchBlob(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.downloadBackup(id));
+  if (!blob) throw new Error('Backup dump could not be downloaded.');
+  return blob;
 }

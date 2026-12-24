@@ -233,7 +233,7 @@ function buildMigrationSchema() {
 }
 
 const IGNORE_TABLES = new Set([
-  'information_schema', 'pg_catalog', 'pg_stat_activity', 'pg_stat_user_tables', 'pg_class',
+  'information_schema', 'pg_catalog', 'pg_stat_activity', 'pg_stat_user_tables', 'pg_stat_replication', 'pg_class',
   'pg_namespace', 'pg_constraint', 'pg_index', 'pg_attribute', 'pg_tables', 'dual', 'unnest',
   'jsonb_array_elements', 'jsonb_array_elements_text', 'jsonb_each', 'jsonb_to_recordset',
   'generate_series', 'migrations', 'excluded', 'cte', 'changed', 'logged', 'queued', 'updated',

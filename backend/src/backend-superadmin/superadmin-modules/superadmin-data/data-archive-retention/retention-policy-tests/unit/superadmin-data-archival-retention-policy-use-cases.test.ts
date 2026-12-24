@@ -105,7 +105,7 @@ test('data-archive-retention updates policy, rules, preserves fields on partial 
 
   const heldOff = await service.legalHoldRecord(ACTOR, 'rec-1', { legalHold: false, reason: 'Released' });
   assert.equal(heldOff.legalHold, false);
-  assert.equal((await service.unarchiveRecord(ACTOR, 'rec-1')).status, 'QUEUED_UNARCHIVE');
+  assert.equal((await service.unarchiveRecord(ACTOR, 'rec-1')).status, 'UNARCHIVED');
 
   const overview = await service.getOverview(ACTOR);
   assert.equal(overview.activeRetentionRulesCount, 0);
@@ -189,11 +189,11 @@ test('write repository refuses soft-delete resurrection, maps PG error codes, an
     isInitialized: true,
     query: async (sql: string, params?: unknown[]) => {
       auditCalls.push({ sql, params });
-      return sql.includes('RETURNING') ? [{ record_id: 'rec-abc', status: 'QUEUED_UNARCHIVE', legal_hold: false, actor_id: ACTOR.actorId }] : [];
+      return sql.includes('RETURNING') ? [{ record_id: 'rec-abc', status: 'UNARCHIVED', legal_hold: false, actor_id: ACTOR.actorId }] : [];
     },
   } as unknown as DataSource;
   await new SuperadminDataArchivalRetentionPolicyWriteRepository(okDs).saveRecordActionAsync({
-    recordId: 'rec-abc', status: 'QUEUED_UNARCHIVE', legalHold: false, updatedAt: null, actorId: ACTOR.actorId,
+    recordId: 'rec-abc', status: 'UNARCHIVED', legalHold: false, updatedAt: null, actorId: ACTOR.actorId,
   });
   assert.equal(auditCalls[1].params?.[4], 'rec-abc');
   assert.ok(auditCalls[1].sql.includes('$5::text'));

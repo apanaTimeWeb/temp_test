@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP query boundary of backup-operations: serves GET / and GET /schedules with DTO validation, response envelope, and ?format=rag support.
 // FLOW: HTTP request -> Guards -> SuperadminResponseInterceptor -> SuperadminValidationPipe -> Controller -> Service
 
-import { Controller, Get, HttpStatus, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query, Req, Res, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 
@@ -70,5 +70,24 @@ export class SuperadminBackupOperationsQueryController {
     @Query() filter: SuperadminBackupOperationsFilterDto,
   ): Promise<SuperadminBackupOperationsBackupSchedulesResponseDto> {
     return this.service.listSchedules(resolveVerifiedSuperadminActor(req), filter);
+  }
+
+  @ApiOperation({ summary: 'GET backup-operations (:id/download)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Verified PostgreSQL custom-format backup dump stream.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid backup UUID.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Backup artifact not found or incomplete.' })
+  @Get(':id/download')
+  async downloadBackup(
+    @Req() req: SuperadminRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const file = await this.service.downloadBackup(resolveVerifiedSuperadminActor(req), id);
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (file.sha256Checksum) res.setHeader('X-Checksum-Sha256', file.sha256Checksum);
+    res.status(HttpStatus.OK).send(file.buffer);
   }
 }

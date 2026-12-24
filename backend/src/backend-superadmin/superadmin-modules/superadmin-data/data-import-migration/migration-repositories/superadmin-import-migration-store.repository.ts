@@ -9,6 +9,10 @@ import type { DataSource, EntityManager } from 'typeorm';
 import { SuperadminImportMigrationInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-exceptions/superadmin-import-migration-exceptions.js';
 import { SuperadminImportMigrationReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-read.repository.js';
 import {
+  removeImportStageArtifactAsync,
+  writeImportStageArtifactAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-artifact.helper.js';
+import {
   type AuditOutboxContext, type ImportBatchFilter, type ImportBatchRecord, type ImportBatchRow,
   type ImportOverviewMetrics, type ImportValidationIssueRecord, mapBatchRow, mapPgError, toNullableUuid,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-repositories/superadmin-import-migration-store-helpers.js';
@@ -75,7 +79,18 @@ export class SuperadminImportMigrationStoreRepository {
     readonly rowCount: number; readonly validRows: number; readonly invalidRows: number; readonly duplicateRows: number;
     readonly status: string; readonly requestedBy?: string | null; readonly actorRole?: string;
     readonly issues?: readonly ImportValidationIssueRecord[];
+    readonly rows?: readonly Record<string, unknown>[];
   }): Promise<ImportBatchRecord> {
+    let artifactMeta: { artifactRef: string; sha256Checksum: string; sizeBytes: number } | null = null;
+    if (Array.isArray(batch.rows) && batch.rows.length > 0) {
+      artifactMeta = await writeImportStageArtifactAsync({
+        batchId: batch.id,
+        libraryId: batch.libraryId,
+        entityType: batch.entityType,
+        duplicateStrategy: batch.duplicateStrategy,
+        rows: batch.rows,
+      }).catch(() => null);
+    }
     try {
       const saved = await this.runWithTransaction(async (query) => {
         const rows = (await query(
@@ -87,7 +102,12 @@ export class SuperadminImportMigrationStoreRepository {
             batch.id, batch.libraryId, batch.entityType, batch.rowCount, batch.status, batch.requestedBy ?? null,
             batch.batchNumber, batch.originalFileName, batch.fileSizeBytes, batch.duplicateStrategy,
             batch.rowCount, 0, batch.invalidRows, batch.duplicateRows,
-            JSON.stringify({ duplicateStrategy: batch.duplicateStrategy, fileSizeBytes: batch.fileSizeBytes, originalFileName: batch.originalFileName }),
+            JSON.stringify({
+              duplicateStrategy: batch.duplicateStrategy,
+              fileSizeBytes: batch.fileSizeBytes,
+              originalFileName: batch.originalFileName,
+              ...(artifactMeta ? { artifactRef: artifactMeta.artifactRef, sha256Checksum: artifactMeta.sha256Checksum, stagedBytes: artifactMeta.sizeBytes, executionMode: 'DURABLE_STAGED_JSON' } : { executionMode: 'METADATA_ONLY' }),
+            }),
           ],
         )) as ImportBatchRow[];
         const row = rows[0];
@@ -167,6 +187,7 @@ export class SuperadminImportMigrationStoreRepository {
         });
         return row;
       });
+      if (rolledBackRow) await removeImportStageArtifactAsync(batchId);
       return rolledBackRow ? ((await this.findByIdAsync(String(rolledBackRow.id))) ?? mapBatchRow(rolledBackRow)) : null;
     } catch (error) {
       mapPgError(error, 'IMPORT.MIGRATION.ROLLBACK_FAILED', 'Failed to roll back import batch in PostgreSQL.');

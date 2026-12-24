@@ -17,4 +17,5 @@ export const ARCHIVE_RETENTION_URLS = {
   ARCHIVE_RECORDS_LIST: '/api/v1/superadmin/data/archive/records',
   UNARCHIVE_RECORD: (id: string) => `/api/v1/superadmin/data/archive/records/${encodeURIComponent(id)}/unarchive`,
   TOGGLE_LEGAL_HOLD: (id: string) => `/api/v1/superadmin/data/archive/records/${encodeURIComponent(id)}/legal-hold`,
+  RUN_SWEEP: '/api/v1/superadmin/data/retention/sweep',
 } as const;
