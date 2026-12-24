@@ -22,10 +22,11 @@ export function buildInfraHealth(params: {
   dbLatencyMs: number;
   activeUsers: number;
   failedJobsCount: number;
+  pendingJobsCount?: number;
   pgActivity?: DashboardPgActivityRow;
   latestBackup?: DashboardBackupRow | null;
 }) {
-  const { dbReady, dbLatencyMs, activeUsers, failedJobsCount, pgActivity, latestBackup } = params;
+  const { dbReady, dbLatencyMs, activeUsers, failedJobsCount, pendingJobsCount = 0, pgActivity, latestBackup } = params;
   const hasBackup = Boolean(latestBackup?.created_at);
   const backupStatusRaw = String(latestBackup?.verification_status ?? '').toUpperCase();
   const backupStatus: 'success' | 'running' | 'failed' | 'none' = !hasBackup
@@ -38,11 +39,14 @@ export function buildInfraHealth(params: {
 
   const systemHealthScore = !dbReady
     ? 0
-    : Math.max(40, 100 - Math.min(40, failedJobsCount * 5) - (hasBackup ? 0 : 10));
+    : Math.max(
+        40,
+        100 - Math.min(40, failedJobsCount * 5) - (pendingJobsCount >= 50 ? 10 : 0) - (hasBackup ? 0 : 10),
+      );
 
   const serverStatus: 'healthy' | 'degraded' | 'down' = !dbReady
     ? 'down'
-    : failedJobsCount > 0 || backupStatus === 'failed'
+    : failedJobsCount > 0 || pendingJobsCount >= 50 || backupStatus === 'failed'
       ? 'degraded'
       : 'healthy';
 
@@ -68,6 +72,7 @@ export function buildInfraHealth(params: {
       backupSize: hasBackup ? formatBytes(latestBackup?.size_bytes) : '—',
       backupStatus,
       failedJobsCount,
+      pendingJobsCount,
     },
   };
 }

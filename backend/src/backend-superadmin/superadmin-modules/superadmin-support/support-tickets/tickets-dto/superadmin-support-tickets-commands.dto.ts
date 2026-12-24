@@ -85,3 +85,18 @@ export class SuperadminSupportTicketTransitionDto {
   @ApiPropertyOptional({ minimum: 0 }) @IsOptional() @IsInt() @Min(0) replies?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() hasAttachment?: boolean;
 }
+
+export const SuperadminSupportTicketGrantLeaseSchema = z.object({
+  granteeUserId: z.string().trim().uuid(),
+  durationMinutes: z.coerce.number().int().min(5).max(1440),
+  scope: z.enum(['Read-Only Diagnostics', 'Full Troubleshooting Mutation']),
+  justification: z.string().trim().min(5).max(2000),
+}).strict();
+
+export class SuperadminSupportTicketGrantLeaseDto {
+  @ApiProperty({ format: 'uuid' }) @IsString() @MinLength(36) @MaxLength(36) declare granteeUserId: string;
+  @ApiProperty({ minimum: 5, maximum: 1440 }) @IsInt() @Min(5) declare durationMinutes: number;
+  @ApiProperty({ enum: ['Read-Only Diagnostics', 'Full Troubleshooting Mutation'] })
+  @IsIn(['Read-Only Diagnostics', 'Full Troubleshooting Mutation']) declare scope: 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation';
+  @ApiProperty({ minLength: 5, maxLength: 2000 }) @IsString() @MinLength(5) @MaxLength(2000) declare justification: string;
+}

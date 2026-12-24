@@ -130,8 +130,25 @@ export function buildOverviewFilterClause(filters: {
   }
   if (status && status !== 'all') {
     const normalizedStatus = status.replace(/_/g, ' ');
-    params.push(normalizedStatus);
-    cond.push(`REPLACE(LOWER(s.status), '_', ' ') = $${params.length}`);
+    if (normalizedStatus === 'grace due' || normalizedStatus === 'grace group') {
+      cond.push(`REPLACE(LOWER(s.status), '_', ' ') IN ('grace period', 'past due', 'trial')`);
+    } else if (normalizedStatus === 'restricted' || normalizedStatus === 'restricted group') {
+      cond.push(`REPLACE(LOWER(s.status), '_', ' ') IN ('suspended', 'cancelled', 'expired')`);
+    } else if (normalizedStatus.includes(',')) {
+      const tokens = Array.from(
+        new Set(normalizedStatus.split(',').map((t) => t.trim()).filter((t) => t.length > 0 && t !== 'all')),
+      );
+      if (tokens.length > 0) {
+        const placeholders = tokens.map((tok) => {
+          params.push(tok);
+          return `$${params.length}`;
+        });
+        cond.push(`REPLACE(LOWER(s.status), '_', ' ') IN (${placeholders.join(', ')})`);
+      }
+    } else {
+      params.push(normalizedStatus);
+      cond.push(`REPLACE(LOWER(s.status), '_', ' ') = $${params.length}`);
+    }
   }
   if (cycle && cycle.toLowerCase() !== 'all') {
     params.push(normalizeFilterCycle(cycle));

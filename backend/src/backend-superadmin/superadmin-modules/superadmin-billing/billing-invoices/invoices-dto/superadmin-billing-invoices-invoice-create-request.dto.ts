@@ -36,6 +36,7 @@ export const SuperadminBillingInvoicesCreateRequestSchema = z
     email: z.string().trim().email().max(254).optional(),
     phone: z.string().trim().max(30).optional(),
     libraryId: z.string().uuid().optional(),
+    promoCode: z.string().trim().toUpperCase().min(2).max(40).optional(),
     gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer']).optional(),
   })
   .strict();
@@ -74,6 +75,8 @@ export class SuperadminBillingInvoicesInvoiceCreateRequestDto {
   phone?: string;
   @ApiPropertyOptional()
   libraryId?: string;
+  @ApiPropertyOptional({ maxLength: 40 })
+  promoCode?: string;
   @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
 }

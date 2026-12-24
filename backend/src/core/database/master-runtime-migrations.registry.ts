@@ -217,6 +217,9 @@ import { SuperadminSystemAuditLogsSyncPermissions1796600000101 } from '@/backend
 import { SuperadminSystemHealthOverviewSyncPermissions1796600000102 } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-migrations/1796600000102-SuperadminSystemHealthOverview-SyncPermissions.js';
 import { SuperadminUsageOverviewSyncPermissions1796600000103 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796600000103-SuperadminUsageOverview-SyncPermissions.js';
 import { SuperadminUsersDirectorySyncPermissions1796600000104 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-migrations/1796600000104-SuperadminUsersDirectory-SyncPermissions.js';
+import { SuperadminNotificationCleanupDropUnusedLegacyTables1796600000105 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796600000105-SuperadminNotificationCleanup-DropUnusedLegacyTables.js';
+import { SuperadminNotificationFanoutAllowNullableBranchId1796600000106 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796600000106-SuperadminNotificationFanout-AllowNullableBranchId.js';
+import { CoreAuthorizationSupportAccessGrantsEnableTicketRecordLeases1796600000107 } from '@/core/authorization/migrations/master/1796600000107-CoreAuthorizationSupportAccessGrants-EnableTicketRecordLeases.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -435,4 +438,7 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminSystemHealthOverviewSyncPermissions1796600000102,
   SuperadminUsageOverviewSyncPermissions1796600000103,
   SuperadminUsersDirectorySyncPermissions1796600000104,
+  SuperadminNotificationCleanupDropUnusedLegacyTables1796600000105,
+  SuperadminNotificationFanoutAllowNullableBranchId1796600000106,
+  CoreAuthorizationSupportAccessGrantsEnableTicketRecordLeases1796600000107,
 ] as const;

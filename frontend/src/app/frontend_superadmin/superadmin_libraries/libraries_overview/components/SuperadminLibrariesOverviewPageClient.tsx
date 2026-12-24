@@ -30,13 +30,17 @@ export default function SuperadminLibrariesOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_LIBRARIES');
   const confirmAction = useSuperadminLibrariesOverviewConfirm();
-  const { libraries, loading, error, refetch, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, deleteLibrary } = useSuperadminLibrariesOverview();
-  
   const [selected, setSelected] = useState<SuperadminLibrariesLibrary | null>(null);
   const [panelMode, setPanelMode] = useState<SuperadminLibrariesPanelMode>('view');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [planFilter, setPlanFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => window.clearTimeout(id);
+  }, [searchQuery]);
+  const { libraries, loading, error, refetch, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, deleteLibrary } = useSuperadminLibrariesOverview({ search: debouncedSearch, plan: planFilter, status: statusFilter });
   const [impersonateLib, setImpersonateLib] = useState<SuperadminLibrariesLibrary | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const searchParams = useSearchParams();

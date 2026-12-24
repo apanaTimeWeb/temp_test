@@ -81,6 +81,23 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
           </span>
         </div>
       </div>
+
+      <div className="pt-2 border-t border-border flex flex-col sm:flex-row sm:items-end gap-2">
+        <div className="flex-1">
+          <label htmlFor="create-invoice-promo-code" className="block font-semibold text-text-secondary mb-1">
+            Promo / Coupon Code (Optional)
+          </label>
+          <input
+            id="create-invoice-promo-code"
+            type="text"
+            maxLength={40}
+            placeholder="e.g. WELCOME20"
+            {...register('promoCode')}
+            className="w-full rounded-xl border border-border bg-card px-3 py-1.5 text-text-primary font-mono uppercase focus:outline-none focus:ring-2 focus:ring-focus-ring"
+          />
+        </div>
+        <p className="text-xs text-text-secondary sm:pb-2">Validated &amp; applied atomically on server (BigInt paise).</p>
+      </div>
     </div>
   );
 }

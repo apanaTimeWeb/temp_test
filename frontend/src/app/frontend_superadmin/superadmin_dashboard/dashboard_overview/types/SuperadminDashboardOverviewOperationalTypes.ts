@@ -98,6 +98,7 @@ export interface SuperadminDashboardInfrastructureHealthExtended {
   backupSize: string;
   backupStatus: 'success' | 'running' | 'failed' | 'none';
   failedJobsCount: number;
+  pendingJobsCount?: number;
 }
 
 export interface SuperadminDashboardFilterState {

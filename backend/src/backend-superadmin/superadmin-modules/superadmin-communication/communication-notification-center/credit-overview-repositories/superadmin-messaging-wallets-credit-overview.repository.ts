@@ -14,7 +14,6 @@ import {
 import {
   computeWalletStatus,
   writeWalletTopUpAuditAndOutbox,
-  type CreditBalanceRow,
   type QueryExecutorLike,
   type TenantMessagingWalletRecord,
   type TenantWalletAuditContext,
@@ -37,22 +36,23 @@ export class SuperadminMessagingWalletsCreditOverviewRepository {
   }
 
   /**
-   * Queries messaging wallet credit balances from PostgreSQL.
+   * Aggregates live messaging credit balances per channel from public.superadmin_messaging_tenant_wallets.
    */
   async findAllAsync(): Promise<readonly MessagingWalletCreditProjectionItemDto[]> {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT channel, available_credits, reserved_credits, low_balance_threshold
-         FROM public.superadmin_messaging_wallets_credit_balances
-         WHERE deleted_at IS NULL ORDER BY channel ASC`,
-      )) as CreditBalanceRow[];
-      return rows.map((row) => ({
-        channel: row.channel,
-        availableCredits: Number(row.available_credits),
-        reservedCredits: Number(row.reserved_credits),
-        lowBalanceThreshold: Number(row.low_balance_threshold),
-      }));
+        `SELECT
+           COALESCE(SUM(wa_credits), 0)::bigint AS wa_credits,
+           COALESCE(SUM(sms_credits), 0)::bigint AS sms_credits
+         FROM public.superadmin_messaging_tenant_wallets
+         WHERE deleted_at IS NULL`,
+      )) as Array<{ wa_credits?: string | number; sms_credits?: string | number }>;
+      const agg = rows[0] ?? {};
+      return [
+        { channel: 'SMS', availableCredits: Number(agg.sms_credits ?? 0), reservedCredits: 0, lowBalanceThreshold: 500 },
+        { channel: 'WHATSAPP', availableCredits: Number(agg.wa_credits ?? 0), reservedCredits: 0, lowBalanceThreshold: 1000 },
+      ];
     } catch (error) {
       if (error instanceof SuperadminMessagingWalletsInternalException) throw error;
       throw new SuperadminMessagingWalletsInternalException('MESSAGING_WALLETS.QUERY_FAILED', 'Failed to query messaging wallet credit balances from PostgreSQL.');

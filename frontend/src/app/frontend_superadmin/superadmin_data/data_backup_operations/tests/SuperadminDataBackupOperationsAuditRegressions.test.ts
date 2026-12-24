@@ -73,7 +73,7 @@ describe('superadmin_data/data_backup_operations audit regressions', () => {
     }
 
     const urlConfig = read('config/superadmin_data_backup_operations.url_config.ts');
-    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(3);
+    expect((urlConfig.match(/encodeURIComponent\(id\)/g) ?? []).length).toBe(4);
 
     const api = read('api/superadmin_data_backup_operations.api.ts');
     expect(api).toContain('safeApiError');

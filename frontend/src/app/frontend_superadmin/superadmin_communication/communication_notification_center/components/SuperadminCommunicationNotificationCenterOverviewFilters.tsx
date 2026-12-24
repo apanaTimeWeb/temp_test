@@ -140,6 +140,7 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
           className="min-h-11 px-3 py-1.5 rounded-xl bg-input border border-border text-text-primary text-xs focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
         >
           <option value="ALL">{t('FILTER_ALL_STATUSES')}</option>
+          <option value="DISPATCHED">{t('FILTER_DISPATCHED')}</option>
           <option value="DELIVERED">{t('FILTER_DELIVERED')}</option>
           <option value="SENT">{t('FILTER_SENT')}</option>
           <option value="PENDING">{t('FILTER_PENDING')}</option>

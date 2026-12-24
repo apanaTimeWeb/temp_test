@@ -15,11 +15,8 @@ const fullActor = {
 
 function createFakeDataSource() {
   const execQuery = async (sql: string, params: unknown[] = []) => {
-    if (sql.includes('FROM public.superadmin_messaging_wallets_credit_balances')) {
-      return [
-        { channel: 'SMS', available_credits: 12000, reserved_credits: 300, low_balance_threshold: 2000 },
-        { channel: 'WHATSAPP', available_credits: 50000, reserved_credits: 500, low_balance_threshold: 5000 },
-      ];
+    if (sql.includes('FROM public.superadmin_messaging_tenant_wallets') && sql.includes('SUM(wa_credits)')) {
+      return [{ sms_credits: 12000, wa_credits: 50000 }];
     }
     if (sql.includes('FROM public.libraries') && sql.includes('WHERE l.id = $1::uuid')) {
       return [{ id: String(params[0]), tenant: 'Apex Library', code: 'APEX-1', plan: 'Enterprise' }];

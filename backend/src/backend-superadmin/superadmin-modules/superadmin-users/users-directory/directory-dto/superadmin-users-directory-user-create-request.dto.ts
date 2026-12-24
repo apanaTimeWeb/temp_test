@@ -5,6 +5,16 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import { z } from 'zod';
 
+const OPTIONAL_PHONE_REGEX = /^\+?[0-9\s\-()]{7,20}$/;
+
+function isValidOptionalPhone(val: string | undefined): boolean {
+  if (!val || val.trim() === '') return true;
+  if (!OPTIONAL_PHONE_REGEX.test(val)) return false;
+  const digits = val.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) return false;
+  return !/^(\d)\1+$/.test(digits);
+}
+
 export const SuperadminUsersDirectoryUserCreateSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
@@ -15,7 +25,12 @@ export const SuperadminUsersDirectoryUserCreateSchema = z
       .max(64)
       .regex(/^[A-Za-z0-9._-]+$/),
     email: z.string().trim().email().max(254),
-    phone: z.string().trim().max(30).optional(),
+    phone: z
+      .string()
+      .trim()
+      .max(30)
+      .refine(isValidOptionalPhone, 'Phone number must contain 7-15 valid digits')
+      .optional(),
     role: z.enum(['Admin'], { message: 'Superadmin can only create Admin (Library Owner) accounts' }),
     libraryId: z.string().uuid().optional(),
     branch: z.string().trim().min(1).max(120),

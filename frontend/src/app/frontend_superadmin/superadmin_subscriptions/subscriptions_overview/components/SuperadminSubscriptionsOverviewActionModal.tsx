@@ -2,7 +2,7 @@
 // DATA FLOW: PageClient -> ActionModal -> useSuperadminSubscriptionsOverviewActionModal -> onSave mutation.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Calendar, Check, Loader2, Package, ShieldAlert, X } from 'lucide-react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
@@ -32,18 +32,13 @@ export default function SuperadminSubscriptionsOverviewActionModal({
 }: SuperadminSubscriptionsOverviewActionModalProps) {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const locale = useLocale();
-  const [renewalDate, setRenewalDate] = useState('');
   const { form, handleRequestClose, submitForm } = useSuperadminSubscriptionsOverviewActionModal({
-    subscription, isOpen, onClose, onSave: (updated, reason) => onSave({ ...updated, renewalDate: renewalDate || undefined }, reason), planCatalog,
+    subscription, isOpen, onClose, onSave, planCatalog,
   });
   const { register, setValue, watch, formState: { errors } } = form;
   const selectedPlan = watch('plan');
   const autoRenewal = watch('autoRenewal');
-
-  // Effect contract: synchronize local renewalDate display picker with active subscription record.
-  useEffect(() => {
-    if (isOpen && subscription) setRenewalDate(subscription.renewalDate ?? '');
-  }, [isOpen, subscription]);
+  const renewalDate = watch('renewalDate') ?? '';
 
   // Effect contract: close dialog safely on Escape while open.
   useEffect(() => {
@@ -59,7 +54,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
     const parsed = renewalDate ? new Date(renewalDate) : new Date();
     const base = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
     base.setDate(base.getDate() + days);
-    setRenewalDate(base.toISOString().split('T')[0] ?? '');
+    setValue('renewalDate', base.toISOString().split('T')[0] ?? '', { shouldDirty: true });
   };
 
   if (!isOpen || !subscription) return null;
@@ -125,7 +120,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
               <span className="text-xs text-text-secondary">{displayValue(renewalDate)}</span>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <input id="action-sub-renewal" type="date" value={renewalDate} onChange={(e) => setRenewalDate(e.target.value)} className="flex-1 min-h-11 rounded-xl border border-border bg-input px-2.5 py-1 text-text-primary text-xs focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring" />
+              <input id="action-sub-renewal" type="date" {...register('renewalDate')} aria-invalid={Boolean(errors.renewalDate)} aria-describedby={errors.renewalDate ? 'action-sub-renewal-error' : undefined} className="flex-1 min-h-11 rounded-xl border border-border bg-input px-2.5 py-1 text-text-primary text-xs focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring" />
               <div className="flex items-center gap-1">
                 {[15, 30, 90].map((d) => (
                   <button key={d} type="button" onClick={() => handleExtendDays(d)} className="min-h-11 px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">+{d}d</button>

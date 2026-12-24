@@ -165,6 +165,8 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
         accessDuration={actions.accessDuration} setAccessDuration={actions.setAccessDuration}
         accessScope={actions.accessScope} setAccessScope={actions.setAccessScope}
         accessJustification={actions.accessJustification} setAccessJustification={actions.setAccessJustification}
+        granteeUserId={actions.granteeUserId} setGranteeUserId={actions.setGranteeUserId}
+        leaseAgents={actions.leaseAgents} isLeaseSubmitting={actions.isLeaseSubmitting}
         onGrantAccessSubmit={actions.handleGrantAccessSubmit}
         t={t}
       />

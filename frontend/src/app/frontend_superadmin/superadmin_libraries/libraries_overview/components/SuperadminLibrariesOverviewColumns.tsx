@@ -10,6 +10,7 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 const PLAN_STYLES: Record<string, string> = {
   Enterprise: 'bg-purple-bg text-purple-text border-border',
   Pro: 'bg-primary-subtle text-primary-text border-border',
+  Custom: 'bg-warning-bg text-warning-text border-border',
   Starter: 'bg-info-bg text-info-text border-border',
   Unassigned: 'bg-surface text-text-secondary border-border',
   Basic: 'bg-surface text-text-secondary border-border',

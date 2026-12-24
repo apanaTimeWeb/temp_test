@@ -28,7 +28,7 @@ test('communication-notification-center live PostgreSQL read-only schema and que
   try {
     await client.query('BEGIN READ ONLY');
     for (const sql of [
-      'SELECT channel, available_credits, reserved_credits, low_balance_threshold FROM public.superadmin_messaging_wallets_credit_balances WHERE deleted_at IS NULL ORDER BY channel ASC',
+      'SELECT COALESCE(SUM(wa_credits), 0)::bigint AS wa_credits, COALESCE(SUM(sms_credits), 0)::bigint AS sms_credits FROM public.superadmin_messaging_tenant_wallets WHERE deleted_at IS NULL',
       'SELECT id, channel, recipient, status, sent_at FROM public.superadmin_notifications_delivery_logs_records WHERE deleted_at IS NULL ORDER BY sent_at DESC, id DESC LIMIT 20',
       'SELECT id, category, title, status, created_at FROM public.superadmin_notifications_dispatch_records WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC LIMIT 20',
       'SELECT id, category, name, default_priority, active, updated_at FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC LIMIT 20',

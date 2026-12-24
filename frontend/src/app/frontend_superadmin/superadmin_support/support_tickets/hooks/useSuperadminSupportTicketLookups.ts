@@ -39,7 +39,7 @@ export function useSuperadminSupportTicketAgents(currentAssignee: string) {
     return items;
   }, [agentsQuery.data, currentAssignee]);
 
-  return { assigneeOptions, isLoading: agentsQuery.isLoading };
+  return { assigneeOptions, agents: agentsQuery.data ?? [], isLoading: agentsQuery.isLoading };
 }
 
 export function useSuperadminSupportTicketLibraries() {

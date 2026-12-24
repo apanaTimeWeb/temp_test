@@ -13,6 +13,7 @@ import {
 import {
   Body,
   Controller,
+  Delete,
   HttpStatus,
   Param,
   Patch,
@@ -36,6 +37,7 @@ import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.f
 import { SUPERADMIN_SUPPORT_TICKETS_ROUTE_PREFIX } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-constants/superadmin-support-tickets-constants.js';
 import {
   SuperadminSupportTicketCreateDto,
+  SuperadminSupportTicketGrantLeaseDto,
   SuperadminSupportTicketTransitionDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-commands.dto.js';
 import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
@@ -100,5 +102,25 @@ export class SuperadminSupportTicketsCommandController {
       requestId: actor.requestId,
       ipAddress: actor.ipAddress,
     });
+  }
+
+  @ApiOperation({ summary: 'Grant an audited time-limited support access lease (dual-control enforced)' })
+  @ApiHeader({ name: 'Idempotency-Key', required: false })
+  @ApiParam({ name: 'ticketId', type: String })
+  @ApiBody({ type: SuperadminSupportTicketGrantLeaseDto })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Support access lease persisted.' })
+  @Post(':ticketId/access-lease')
+  grantAccessLease(@Req() req: TicketsReq, @Param('ticketId') ticketId: string, @Body() body: unknown) {
+    const actor = this.extractActor(req);
+    return this.service.grantAccessLease(ticketId, body, { actorId: actor.actorId, roleId: actor.roleId, requestId: actor.requestId, ipAddress: actor.ipAddress });
+  }
+
+  @ApiOperation({ summary: 'Revoke active support access leases for a ticket' })
+  @ApiParam({ name: 'ticketId', type: String })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Support access lease revoked.' })
+  @Delete(':ticketId/access-lease')
+  revokeAccessLease(@Req() req: TicketsReq, @Param('ticketId') ticketId: string) {
+    const actor = this.extractActor(req);
+    return this.service.revokeAccessLease(ticketId, { actorId: actor.actorId, roleId: actor.roleId, requestId: actor.requestId, ipAddress: actor.ipAddress });
   }
 }

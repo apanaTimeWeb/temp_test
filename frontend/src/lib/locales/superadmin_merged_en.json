@@ -2387,7 +2387,7 @@
       "UPDATE_PREVIEW": "Update Library",
       "SAVE_PREVIEW": "Save Changes",
       "TABLE_COLUMN_CAPACITY_BRANCHES_USERS": "Capacity (Branches & Users)",
-      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "LTV Revenue",
+      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "Monthly MRR",
       "TABLE_COLUMN_STATUS": "Status",
       "TABLE_COLUMN_ACTIONS": "Actions",
       "TABLE_ARIA_LABEL": "Data table",
@@ -3322,7 +3322,7 @@
       "EMAIL_ADDRESS": "Email Address",
       "ENFORCE_2FA": "Enforce 2FA",
       "ENFORCE_TWO_FACTOR_AUTHENTICATION": "Enforce two-factor authentication",
-      "EXPORT_SAMPLE_USERS_CSV": "Export Sample Users CSV",
+      "EXPORT_SAMPLE_USERS_CSV": "Export Users CSV",
       "FULL_NAME": "Full Name",
       "KILL_SESSION": "Kill Session",
       "MANAGER": "Manager",
@@ -3346,9 +3346,9 @@
       "USERS_ACCESS": "Users & Access",
       "USERS_ACCESS_CONTROL": "Users & Access Control",
       "USER_ACCESS_VIEWS": "User access views",
-      "USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE": "User and session records are illustrative in-memory sample data. Provisioning, status changes, RBAC writes, password resets, and session revocation require verified host API contracts and do not change server state here.",
+      "USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE": "Live platform user access, RBAC matrix, and session controls connected to PostgreSQL.",
       "LIBRARY_OS": "Library OS",
-      "DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT": "Downloaded a sample preview CSV only; this is not a live user export.",
+      "DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT": "Exported live users directory CSV.",
       "USER_CHANGES_LOCAL_PREVIEW_ONLY": "Preview only: user changes are local to this page; no server mutation was submitted.",
       "USER_ADDED_LOCAL_NO_SERVER_ACCOUNT": "Preview only: user was added to this page state only; no account was created on the server.",
       "USER_STATUS_CHANGED_LOCAL_ONLY": "Preview only: user status changed locally only; no server mutation was submitted.",
@@ -3433,7 +3433,8 @@
       "DELETE": "Delete",
       "DELETE_USER_TITLE": "Delete User Account",
       "DELETE_USER_BUTTON": "Delete User",
-      "DELETE_USER_CONFIRM": "Are you sure you want to delete user \"{name}\"? Their active sessions will be revoked immediately."
+      "DELETE_USER_CONFIRM": "Are you sure you want to delete user \"{name}\"? Their active sessions will be revoked immediately.",
+      "KPI_TOTAL_USERS": "Total Users"
     }
   },
   "SUPERADMIN_SETTINGS": {
@@ -5285,7 +5286,7 @@
   },
   "SUPERADMIN_NOTIFICATION_CENTER": {
     "HEADER_TITLE": "Notification Center",
-    "HEADER_BADGE": "Gateways Active",
+    "HEADER_BADGE": "In-App Active (External Pending)",
     "HEADER_SUBTITLE": "Manage global platform broadcasts and account-specific notifications across Email, SMS, and WhatsApp with delivery tracking.",
     "HEADER_EMAIL_TITLE": "Email Dispatches",
     "HEADER_SMS_TITLE": "SMS Dispatches",
@@ -5313,9 +5314,9 @@
     "KPI_NEEDS_ATTENTION": "Needs Attention",
     "KPI_ZERO_ERRORS": "Zero Errors",
     "KPI_RETRY_ENABLED": "1-Click Retry Enabled",
-    "KPI_POLICIES": "Automated Policies",
-    "KPI_ALL_ACTIVE": "All Active",
-    "KPI_TRIGGERS_SUB": "Invites, Renewals & Outages",
+    "KPI_POLICIES": "Active Templates",
+    "KPI_ALL_ACTIVE": "Template Catalog",
+    "KPI_TRIGGERS_SUB": "Reusable email/SMS/WhatsApp templates",
     "FILTER_SEARCH_ARIA": "Search notifications",
     "FILTER_SEARCH_PLACEHOLDER": "Search by title, recipient, library name or message content...",
     "FILTER_ALL_TARGETS": "All Targets",
@@ -5383,7 +5384,9 @@
     "TOAST_TEMPLATE_UPDATED": "Template \"{name}\" updated successfully",
     "TOAST_TEMPLATE_ERROR": "Failed to update template",
     "TOAST_WALLET_TOPPED_UP": "Wallet topped up for {tenant}. New balance: ₹{balance}",
-    "TOAST_WALLET_ERROR": "Failed to recharge tenant wallet"
+    "TOAST_WALLET_ERROR": "Failed to recharge tenant wallet",
+    "KPI_SLA_NO_DATA": "No External Deliveries",
+    "FILTER_DISPATCHED": "Dispatched (In-App / Queued)"
   },
   "SUPERADMIN_DATA_OVERVIEW_COPY": {
     "ERR_TITLE": "Failed to load Disaster Recovery metrics",
@@ -5499,13 +5502,13 @@
     "boundary_snapshot": "Full platform snapshot banner could not be displayed.",
     "boundary_table": "Backup schedules table could not be displayed.",
     "empty_title": "No Automated Backup Schedules Configured",
-    "empty_desc": "Automated schedules ensure continuous PostgreSQL WAL streaming and daily midnight snapshots so your RPO target (≤ 15 mins) is never compromised.",
+    "empty_desc": "Automated schedules ensure consistent PostgreSQL snapshot policies aligned to your RPO target (≤ 60 mins).",
     "empty_cta": "Create First Backup Policy",
     "snapshot_title": "Full Platform Disaster Recovery Snapshot",
-    "snapshot_badge": "RPO Target ≤ 15m",
-    "snapshot_desc": "Generates an atomic, point-in-time image of all tenant PostgreSQL databases, binary object storage, and active WAL records. Replicated synchronously to secondary disaster recovery regions with hardware-level AES-256-GCM encryption.",
-    "feature_dual_sync": "Dual-Region Cloud Sync",
-    "feature_encrypted": "AES-256-GCM Encrypted",
+    "snapshot_badge": "RPO Target ≤ 60m",
+    "snapshot_desc": "Generates a real local PostgreSQL custom-format pg_dump archive with SHA-256 checksum and pg_restore --list verification. Stored on server LOCAL_DISK (external cloud sync and at-rest KMS encryption are not enabled in this runtime).",
+    "feature_dual_sync": "Local Disk Storage (Cloud Pending)",
+    "feature_encrypted": "SHA-256 Verified (KMS Pending)",
     "feature_zero_bleed": "Zero Tenant Bleed Partition",
     "trigger_full_backup": "Trigger Full Platform Backup",
     "not_found_title": "Backup Schedule Not Found",
@@ -5518,7 +5521,9 @@
     "toast_toggle_ok": "Backup schedule status updated!",
     "toast_toggle_err": "Failed to update schedule status",
     "toast_backup_ok": "Full Platform Backup snapshot initiated!",
-    "toast_backup_err": "Failed to trigger full platform backup"
+    "toast_backup_err": "Failed to trigger full platform backup",
+    "toast_delete_ok": "Backup policy schedule deleted!",
+    "toast_delete_err": "Failed to delete backup schedule"
   },
   "SUPERADMIN_DATA_RESTORE_OPERATIONS": {
     "error_load_snapshots": "Failed to load backup snapshots history. Please retry.",

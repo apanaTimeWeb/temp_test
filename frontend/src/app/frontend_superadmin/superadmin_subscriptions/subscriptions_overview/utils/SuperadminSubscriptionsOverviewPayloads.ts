@@ -43,6 +43,9 @@ export function buildSubscriptionActionPayload(
       Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0)),
     ),
     autoRenewal: Boolean(updated.autoRenewal),
+    ...(typeof updated.renewalDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(updated.renewalDate.trim())
+      ? { renewalDate: updated.renewalDate.trim() }
+      : {}),
     ...(typeof updated.discountPercent === 'number'
       ? {
           discountPercent: Math.min(

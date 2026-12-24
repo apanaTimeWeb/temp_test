@@ -10,11 +10,16 @@ import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
 const LIBRARY_DIRECTORY_PLAN_TIERS = new Map<string, string>([
   ['starter', 'STARTER'],
   ['pro', 'PROFESSIONAL'],
+  ['professional', 'PROFESSIONAL'],
   ['enterprise', 'ENTERPRISE'],
+  ['custom', 'CUSTOM'],
 ]);
 const LIBRARY_DIRECTORY_STATUSES = new Map<string, string>([
   ['active', 'ACTIVE'],
+  ['trial', 'TRIAL'],
   ['maintenance', 'MAINTENANCE'],
+  ['suspended', 'SUSPENDED'],
+  ['draft', 'DRAFT'],
 ]);
 
 function parseOptionalFilterEnum(rawValue: unknown, allowed: Map<string, string>): string | null {
@@ -72,8 +77,8 @@ export function parseLibraryPlanDirectoryQuery(input: unknown) {
   }
   const page = parseLibraryDirectoryQuery(Object.fromEntries([...values].filter(([k]) => k === 'page' || k === 'limit')));
   const search = values.get('search') ?? '';
-  const tiers = new Map([['starter','STARTER'],['pro','PROFESSIONAL'],['enterprise','ENTERPRISE']]);
-  const statuses = new Map([['active','ACTIVE'],['maintenance','MAINTENANCE']]);
+  const tiers = new Map([['starter','STARTER'],['pro','PROFESSIONAL'],['professional','PROFESSIONAL'],['enterprise','ENTERPRISE'],['custom','CUSTOM']]);
+  const statuses = new Map([['active','ACTIVE'],['trial','TRIAL'],['maintenance','MAINTENANCE'],['suspended','SUSPENDED'],['draft','DRAFT']]);
   function label(key: string, allowed: Map<string,string>): string | null {
     const raw = (values.get(key) ?? 'all').toLowerCase();
     if (raw === 'all') return null;

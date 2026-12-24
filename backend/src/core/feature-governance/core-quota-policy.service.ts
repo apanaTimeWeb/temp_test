@@ -9,7 +9,7 @@ import {
 } from '@/core/feature-governance/core-feature-entitlement-resolver.js';
 import type { FeatureSubscriptionStatus } from '@/core/feature-governance/core-feature-entitlement.types.js';
 
-export type QuotaResourceKey = 'BRANCHES' | 'MEMBERS' | 'STAFF' | 'SEATS' | 'LOCKERS';
+export type QuotaResourceKey = 'BRANCHES' | 'MEMBERS' | 'STAFF' | 'SEATS' | 'LOCKERS' | 'ADMINS';
 
 export interface QuotaQueryExecutor {
   query(sql: string, parameters?: unknown[]): Promise<unknown>;
@@ -46,6 +46,7 @@ const LIMIT_COLUMN_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string | null>
   STAFF: 'p.staff_limit',
   SEATS: 'p.seat_limit',
   LOCKERS: 'p.locker_limit',
+  ADMINS: 'p.admin_limit',
 };
 
 const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
@@ -54,6 +55,7 @@ const COUNT_SQL_BY_RESOURCE: Readonly<Record<QuotaResourceKey, string>> = {
   STAFF: 'SELECT COUNT(*)::int AS total FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL',
   SEATS: 'SELECT COUNT(*)::int AS total FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL',
   LOCKERS: 'SELECT COUNT(*)::int AS total FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL',
+  ADMINS: `SELECT COUNT(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.library_id = $1::uuid AND rua.deleted_at IS NULL AND LOWER(r.name) = 'admin'`,
 };
 
 function parseNullableLimit(raw: string | number | null | undefined): number | null {

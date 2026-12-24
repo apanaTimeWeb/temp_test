@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Root client orchestrator for Superadmin Backup Operations. Owns layout and modals; no direct fetch calls.
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { CalendarClock, Plus, AlertCircle, RefreshCw, History } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -12,6 +12,8 @@ import { SuperadminDataBackupOperationsFullSnapshotCard } from '@/app/frontend_s
 import { SuperadminDataBackupOperationsSchedulesTable } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsSchedulesTable';
 import { SuperadminDataBackupOperationsScheduleModal } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsScheduleModal';
 import { SuperadminDataBackupOperationsFullBackupModal } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsFullBackupModal';
+import { SuperadminDataBackupOperationsDeleteModal } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsDeleteModal';
+import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
 import { SuperadminDataBackupOperationsSkeleton } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsSkeleton';
 import { SuperadminDataBackupOperationsEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsEmptyState';
 import SuperadminDataBackupOperationsSectionBoundary from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsSectionBoundary';
@@ -20,6 +22,7 @@ export function SuperadminDataBackupOperationsMain() {
   const t = useTranslations('SUPERADMIN_DATA_BACKUP_OPERATIONS_COPY');
   const {
     schedules,
+    libraries,
     isLoading,
     isFetching,
     isError,
@@ -37,10 +40,13 @@ export function SuperadminDataBackupOperationsMain() {
     isCreatingSchedule,
     updateSchedule,
     isUpdatingSchedule,
+    deleteSchedule,
+    isDeletingSchedule,
     toggleSchedule,
     triggerFullPlatformBackup,
     isSubmittingFullBackup,
   } = useSuperadminDataBackupOperations();
+  const [scheduleToDelete, setScheduleToDelete] = useState<SuperadminBackupSchedule | null>(null);
 
   if (isLoading) {
     return <SuperadminDataBackupOperationsSkeleton />;
@@ -140,6 +146,7 @@ export function SuperadminDataBackupOperationsMain() {
             onSearchChange={setSearchFilter}
             onToggleStatus={toggleSchedule}
             onEditSchedule={(schedule) => openCreateScheduleModal(schedule)}
+            onDeleteSchedule={(schedule) => setScheduleToDelete(schedule)}
           />
         )}
       </SuperadminDataBackupOperationsSectionBoundary>
@@ -148,6 +155,7 @@ export function SuperadminDataBackupOperationsMain() {
       <SuperadminDataBackupOperationsScheduleModal
         isOpen={isCreateScheduleModalOpen}
         initialSchedule={selectedScheduleForEdit}
+        libraries={libraries}
         onClose={closeCreateScheduleModal}
         onSubmit={(values) =>
           selectedScheduleForEdit
@@ -160,9 +168,20 @@ export function SuperadminDataBackupOperationsMain() {
       {/* ── Full Platform Backup Modal ── */}
       <SuperadminDataBackupOperationsFullBackupModal
         isOpen={isFullBackupModalOpen}
+        libraries={libraries}
         onClose={closeFullBackupModal}
         onSubmit={triggerFullPlatformBackup}
         isSubmitting={isSubmittingFullBackup}
+      />
+
+      {/* ── Delete Schedule Confirmation Modal ── */}
+      <SuperadminDataBackupOperationsDeleteModal
+        schedule={scheduleToDelete}
+        isDeleting={isDeletingSchedule}
+        onCancel={() => setScheduleToDelete(null)}
+        onConfirm={(id) => {
+          void deleteSchedule(id).then(() => setScheduleToDelete(null)).catch(() => undefined);
+        }}
       />
     </div>
   );

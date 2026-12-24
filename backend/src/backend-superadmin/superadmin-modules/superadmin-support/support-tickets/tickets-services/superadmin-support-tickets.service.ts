@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 
 import {
   SuperadminSupportTicketCreateSchema,
+  SuperadminSupportTicketGrantLeaseSchema,
   SuperadminSupportTicketTransitionSchema,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-commands.dto.js';
 import {
@@ -17,6 +18,10 @@ import {
   SuperadminSupportTicketsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
 import { buildSupportTicketsRagContext } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-mappers/superadmin-support-tickets-rag.mapper.js';
+import type {
+  SuperadminSupportTicketsAccessLeaseRepository,
+  SupportAccessLeaseRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-access-lease.helper.js';
 import { formatSafeValidationCode } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-pg.helpers.js';
 import {
   buildTenantSyncedMessages,
@@ -39,7 +44,10 @@ export { SuperadminSupportTicketCreateSchema, SuperadminSupportTicketTransitionS
 
 @Injectable()
 export class SuperadminSupportTicketsService {
-  constructor(private readonly repository: SupportTicketsRepositoryPort) {}
+  constructor(
+    private readonly repository: SupportTicketsRepositoryPort,
+    private readonly leaseRepository?: SuperadminSupportTicketsAccessLeaseRepository,
+  ) {}
 
   async list(
     query: SupportTicketsListQuery,
@@ -204,5 +212,40 @@ export class SuperadminSupportTicketsService {
       throw new SuperadminSupportTicketsNotFoundException('SUPPORT.TICKETS.ATTACHMENT_NOT_FOUND', 'No downloadable attachment found for this ticket.');
     }
     return this.repository.getAttachmentAsync(ticketId);
+  }
+
+  async getAccessLease(ticketId: string): Promise<{ lease: SupportAccessLeaseRecord | null }> {
+    if (!this.leaseRepository) return { lease: null };
+    return { lease: await this.leaseRepository.getLatestLeaseAsync(ticketId.trim()) };
+  }
+
+  async grantAccessLease(
+    ticketId: string,
+    payload: unknown,
+    auditMeta: SupportTicketsAuditMeta,
+  ): Promise<{ lease: SupportAccessLeaseRecord; auditAction: string }> {
+    const parsed = SuperadminSupportTicketGrantLeaseSchema.safeParse(payload);
+    if (!parsed.success) {
+      throw new SuperadminSupportTicketsValidationException(
+        formatSafeValidationCode('SUPPORT.TICKETS.INVALID_LEASE', parsed.error.issues),
+        'Invalid access lease payload.',
+      );
+    }
+    if (!this.leaseRepository) {
+      throw new SuperadminSupportTicketsNotFoundException('SUPPORT.TICKETS.LEASE_REPO_UNAVAILABLE', 'Access lease repository is unavailable.');
+    }
+    const lease = await this.leaseRepository.grantLeaseAsync({ ticketId: ticketId.trim(), ...parsed.data }, auditMeta);
+    return { lease, auditAction: 'SUPPORT_ACCESS_GRANTED' };
+  }
+
+  async revokeAccessLease(
+    ticketId: string,
+    auditMeta: SupportTicketsAuditMeta,
+  ): Promise<{ ticketId: string; revokedCount: number; auditAction: string }> {
+    if (!this.leaseRepository) {
+      throw new SuperadminSupportTicketsNotFoundException('SUPPORT.TICKETS.LEASE_REPO_UNAVAILABLE', 'Access lease repository is unavailable.');
+    }
+    const result = await this.leaseRepository.revokeLeaseAsync(ticketId.trim(), auditMeta);
+    return { ...result, auditAction: 'SUPPORT_ACCESS_REVOKED' };
   }
 }

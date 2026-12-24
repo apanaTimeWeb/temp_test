@@ -31,12 +31,12 @@ interface UseCreateInvoiceFormArgs {
 const FIELD_ID_MAP: Partial<Record<keyof SuperadminCreateInvoiceFormValues, string>> = {
   invoiceId: 'create-invoice-id', tenant: 'create-invoice-custom-tenant', legalName: 'create-invoice-legal-name',
   gst: 'create-invoice-gstin', billingAddress: 'create-invoice-address', cityStatePin: 'create-invoice-city-pin',
-  email: 'create-invoice-email', phone: 'create-invoice-phone', subtotal: 'create-invoice-subtotal', discount: 'create-invoice-discount',
+  email: 'create-invoice-email', phone: 'create-invoice-phone', subtotal: 'create-invoice-subtotal', discount: 'create-invoice-discount', promoCode: 'create-invoice-promo-code',
 };
 
 const makeDefaults = (invoiceId: string): SuperadminCreateInvoiceFormValues => ({
   invoiceId, tenant: '', legalName: '', billingAddress: '', cityStatePin: '',
-  gst: '', subtotal: 0, discount: 0, taxType: 'intra', method: 'UPI',
+  gst: '', subtotal: 0, discount: 0, promoCode: '', taxType: 'intra', method: 'UPI',
   status: 'Pending', billingCycle: 'Monthly', email: '', phone: '',
 });
 

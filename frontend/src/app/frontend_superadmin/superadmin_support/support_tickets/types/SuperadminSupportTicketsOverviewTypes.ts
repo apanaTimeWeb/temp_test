@@ -57,6 +57,10 @@ export interface SuperadminSupportTicketResolution {
 
 export interface SuperadminSupportTimeLimitedAccess {
   hasActiveAccess: boolean;
+  grantId?: string;
+  granteeUserId?: string;
+  scopeKey?: 'support.diagnostics:read' | 'support.troubleshooting:write';
+  persistedInDb?: boolean;
   grantedTo?: string;
   grantedBy?: string;
   scope?: 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation';

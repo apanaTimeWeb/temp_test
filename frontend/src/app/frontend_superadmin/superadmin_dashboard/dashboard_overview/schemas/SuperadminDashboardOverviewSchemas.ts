@@ -31,6 +31,7 @@ const infraHealthSchema = z
     backupSize: z.string(),
     backupStatus: z.enum(['success', 'running', 'warning', 'failed', 'none']),
     failedJobsCount: z.number(),
+    pendingJobsCount: z.number().optional(),
   })
   .optional();
 

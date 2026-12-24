@@ -32,7 +32,8 @@ export function unwrapBackupPayloadObject(raw: unknown): Record<string, unknown>
 }
 
 function normalizeScope(scope: string): SuperadminBackupSchedule['scope'] {
-  if (scope === 'TENANT_DATABASES' || scope === 'TENANT_SNAPSHOT') return 'TENANT_DATABASES';
+  if (scope === 'TENANT_SNAPSHOT') return 'TENANT_SNAPSHOT';
+  if (scope === 'TENANT_DATABASES') return 'TENANT_DATABASES';
   if (scope === 'BINARY_BLOBS') return 'BINARY_BLOBS';
   return 'FULL_PLATFORM';
 }
@@ -58,6 +59,7 @@ export function normalizeBackupSchedule(raw: Record<string, unknown>): Superadmi
     frequency: parsed.frequency,
     cronExpression: parsed.cronExpression,
     scope: normalizeScope(parsed.scope),
+    ...(parsed.libraryId ? { libraryId: parsed.libraryId } : {}),
     storageTarget: normalizeStorageTarget(parsed.storageTarget),
     retentionDays: parsed.retentionDays,
     encryptionStandard: parsed.encryptionStandard,

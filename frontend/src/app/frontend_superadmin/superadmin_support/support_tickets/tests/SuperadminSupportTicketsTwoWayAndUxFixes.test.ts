@@ -67,7 +67,9 @@ describe('support_tickets deep fixes regressions', () => {
 
     expect(hero).not.toContain('bg-surface text-on-primary');
     expect(hero).toContain('min-h-11');
-    expect(grant).toContain('COPY.AUDIT_RECORD_ONLY_TITLE');
+    expect(SUPERADMIN_SUPPORT_TICKETS_API.ACCESS_LEASE('TKT/1')).toBe('/api/v1/superadmin/support/tickets/TKT%2F1/access-lease');
+    expect(grant).toContain('public.support_access_grants');
+    expect(grant).toContain('Persisted DB Lease + Immutable Audit Log');
     expect(grant).toContain('motion-safe:active:scale-[0.97]');
     expect(kpi).not.toContain('24/7 Priority Support Desk');
     expect(pageClient).toContain('fetchAllSupportTickets');

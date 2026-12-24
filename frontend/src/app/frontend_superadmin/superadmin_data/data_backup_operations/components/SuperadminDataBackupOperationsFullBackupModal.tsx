@@ -12,8 +12,11 @@ import {
   type SuperadminFullPlatformBackupFormValues,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/schemas/superadmin_data_backup_operations.schemas';
 
+import type { SuperadminBackupLibraryOption } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
+
 interface SuperadminDataBackupOperationsFullBackupModalProps {
   isOpen: boolean;
+  libraries?: readonly SuperadminBackupLibraryOption[];
   onClose: () => void;
   onSubmit: (values: SuperadminFullPlatformBackupFormValues) => void;
   isSubmitting: boolean;
@@ -21,6 +24,7 @@ interface SuperadminDataBackupOperationsFullBackupModalProps {
 
 export function SuperadminDataBackupOperationsFullBackupModal({
   isOpen,
+  libraries = [],
   onClose,
   onSubmit,
   isSubmitting,
@@ -30,6 +34,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
     reset,
   } = useForm<SuperadminFullPlatformBackupFormValues>({
@@ -37,7 +42,8 @@ export function SuperadminDataBackupOperationsFullBackupModal({
     defaultValues: {
       snapshotLabel: '',
       scope: 'FULL_PLATFORM',
-      dualCloudSync: true,
+      libraryId: '',
+      dualCloudSync: false,
       includeAuditLogs: true,
       reason: '',
     },
@@ -121,9 +127,29 @@ export function SuperadminDataBackupOperationsFullBackupModal({
             >
               <option value="FULL_PLATFORM">Full Platform (Database + WAL Logs + Documents)</option>
               <option value="TENANT_DATABASES">All Tenant Databases Only</option>
+              <option value="TENANT_SNAPSHOT">Single Tenant Snapshot</option>
               <option value="BINARY_BLOBS">Binary Document Storage Only</option>
             </select>
           </div>
+
+          {watch('scope') === 'TENANT_SNAPSHOT' && (
+            <div>
+              <label htmlFor="full-backup-library-id" className="block font-semibold text-text-secondary mb-1">Target Library</label>
+              <select
+                id="full-backup-library-id"
+                {...register('libraryId')}
+                className="min-h-11 w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
+              >
+                <option value="">Select a library...</option>
+                {libraries.map((lib) => (
+                  <option key={lib.id} value={lib.id}>{lib.name}{lib.code ? ` (${lib.code})` : ''}</option>
+                ))}
+              </select>
+              {errors.libraryId && (
+                <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.libraryId.message}</span>
+              )}
+            </div>
+          )}
 
           <div className="space-y-2 p-3 rounded-lg bg-surface border border-border">
             <div className="flex items-center justify-between gap-2">

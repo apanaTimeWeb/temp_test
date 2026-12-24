@@ -104,6 +104,8 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
         <option value="all">{t('COPY.FILTER_STATUS_ALL')}</option>
+        <option value="grace_due">{t('COPY.KPI_GRACE_DUE')}</option>
+        <option value="restricted">{t('COPY.KPI_RESTRICTED')}</option>
         {SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES.map((status) => (
           <option key={status} value={status}>
             {status}

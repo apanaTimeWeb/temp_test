@@ -165,7 +165,7 @@ export default function SuperadminUsersDirectoryHeroControls({
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('COPY.USERS_OVERVIEW_SUMMARY')}>
         <div className="relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-sm motion-safe:transition-all hover:border-primary">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-primary-text uppercase tracking-wider">{t('COPY.TABLE_COLUMN_USER')}</span>
+            <span className="text-xs font-semibold text-primary-text uppercase tracking-wider">{t('COPY.KPI_TOTAL_USERS')}</span>
             <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary text-primary-text">
               <Users size={18} />
             </div>
@@ -178,7 +178,15 @@ export default function SuperadminUsersDirectoryHeroControls({
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-primary-subtle overflow-hidden">
-            <div className="h-full sa-w-85 bg-primary rounded-full" />
+            <div
+              role="progressbar"
+              aria-valuenow={Math.max(0, Math.min(100, effectiveTotal > 0 ? Math.round((activeCount / effectiveTotal) * 100) : 0))}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t('COPY.KPI_TOTAL_USERS')}
+              className="h-full bg-primary rounded-full"
+              style={{ width: `${Math.max(0, Math.min(100, effectiveTotal > 0 ? Math.round((activeCount / effectiveTotal) * 100) : 0))}%` }}
+            />
           </div>
         </div>
 

@@ -64,7 +64,7 @@
       "UPDATE_PREVIEW": "लाइब्रेरी अपडेट करें",
       "SAVE_PREVIEW": "बदलाव सहेजें",
       "TABLE_COLUMN_CAPACITY_BRANCHES_USERS": "क्षमता (शाखाएँ और उपयोगकर्ता)",
-      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "LTV राजस्व",
+      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "मासिक MRR",
       "TABLE_COLUMN_STATUS": "स्थिति",
       "TABLE_COLUMN_ACTIONS": "कार्रवाइयाँ",
       "TABLE_ARIA_LABEL": "डेटा तालिका",

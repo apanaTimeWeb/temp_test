@@ -30,6 +30,7 @@ export default function SuperadminUsersDirectoryContent({
           rowHeight={56}
           pagination={!(typeof total === 'number' && onPageChange)}
           paginationPageSize={limit}
+          hideFilter
           suppressCellFocus={false}
           getRowId={(params) => params.data.id}
         />

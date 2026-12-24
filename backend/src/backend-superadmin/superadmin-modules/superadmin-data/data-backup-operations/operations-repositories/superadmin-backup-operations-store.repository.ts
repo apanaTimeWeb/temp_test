@@ -31,8 +31,13 @@ import {
   normalizeUuidOrNull,
   unwrapReturningRows,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-store-helpers.js';
+import {
+  type BackupLibraryOption,
+  listBackupLibrariesAsync,
+  softDeleteScheduleAsync,
+} from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-schedule-queries.helper.js';
 
-export type { BackupOperationAuditContext, BackupOperationListFilter, BackupOperationRecord };
+export type { BackupLibraryOption, BackupOperationAuditContext, BackupOperationListFilter, BackupOperationRecord };
 
 const UPSERT_BACKUP_OP_SQL = `INSERT INTO public.superadmin_backup_operations_records (
   id, kind, name, frequency, cron_expression, enabled, is_active, scope,
@@ -90,40 +95,26 @@ export class SuperadminBackupOperationsStoreRepository {
     throw new SuperadminBackupOperationsInternalException(fallback);
   }
 
-  /** Lists non-deleted backup operations or schedules matching optional filters with deterministic ordering. */
+  /** Lists non-deleted backup operations or schedules matching optional filters. */
   async listAsync(filter?: BackupOperationListFilter): Promise<BackupOperationRecord[]> {
-    const ds = this.assertReady();
-    const conditions: string[] = ['deleted_at IS NULL'];
-    const params: string[] = [];
+    const ds = this.assertReady(), conditions: string[] = ['deleted_at IS NULL'], params: string[] = [];
     if (filter?.kind) { params.push(filter.kind); conditions.push(`kind = $${params.length}`); }
     if (filter?.scope) { params.push(filter.scope); conditions.push(`scope = $${params.length}`); }
     if (filter?.status) { params.push(filter.status); conditions.push(`status = $${params.length}`); }
     if (filter?.libraryId) { params.push(filter.libraryId); conditions.push(`library_id = $${params.length}`); }
     try {
-      const rows = (await ds.query(
-        `SELECT ${BACKUP_OP_SELECT_COLUMNS} FROM public.superadmin_backup_operations_records
-         WHERE ${conditions.join(' AND ')} ORDER BY updated_at DESC, id DESC LIMIT 200`,
-        params,
-      )) as BackupOperationRow[];
+      const rows = (await ds.query(`SELECT ${BACKUP_OP_SELECT_COLUMNS} FROM public.superadmin_backup_operations_records WHERE ${conditions.join(' AND ')} ORDER BY updated_at DESC, id DESC LIMIT 200`, params)) as BackupOperationRow[];
       return rows.map((r) => mapBackupOpRow(r));
-    } catch (error: unknown) {
-      this.rethrowPersistenceError(error, 'Failed to query backup operations from PostgreSQL');
-    }
+    } catch (error: unknown) { this.rethrowPersistenceError(error, 'Failed to query backup operations from PostgreSQL'); }
   }
 
   /** Finds a single non-deleted backup operation or schedule record by ID. */
   async findByIdAsync(id: string): Promise<BackupOperationRecord | undefined> {
     const ds = this.assertReady();
     try {
-      const rows = (await ds.query(
-        `SELECT ${BACKUP_OP_SELECT_COLUMNS} FROM public.superadmin_backup_operations_records
-         WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
-        [id],
-      )) as BackupOperationRow[];
+      const rows = (await ds.query(`SELECT ${BACKUP_OP_SELECT_COLUMNS} FROM public.superadmin_backup_operations_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`, [id])) as BackupOperationRow[];
       return rows[0] ? mapBackupOpRow(rows[0]) : undefined;
-    } catch (error: unknown) {
-      this.rethrowPersistenceError(error, 'Failed to fetch backup operation record from PostgreSQL');
-    }
+    } catch (error: unknown) { this.rethrowPersistenceError(error, 'Failed to fetch backup operation record from PostgreSQL'); }
   }
 
   private async runWithTransaction<T>(ds: DataSource, work: (executor: QueryRunnerExecutor) => Promise<T>): Promise<T> {
@@ -191,5 +182,15 @@ export class SuperadminBackupOperationsStoreRepository {
     } catch (error: unknown) {
       this.rethrowPersistenceError(error, 'Failed to persist backup operation record in PostgreSQL');
     }
+  }
+
+  /** Lists active libraries for TENANT_SNAPSHOT selection. */
+  async listLibrariesAsync(): Promise<BackupLibraryOption[]> {
+    try { return await listBackupLibrariesAsync(this.assertReady()); } catch (error: unknown) { this.rethrowPersistenceError(error, 'Failed to query libraries for backup scope'); }
+  }
+
+  /** Soft-deletes a schedule atomically with audit_logs + outbox_events. */
+  async deleteScheduleAsync(scheduleId: string, actorId: string): Promise<{ id: string; deleted: true; deletedAt: string }> {
+    try { return await softDeleteScheduleAsync(this.assertReady(), scheduleId, actorId); } catch (error: unknown) { this.rethrowPersistenceError(error, 'Failed to delete backup schedule'); }
   }
 }

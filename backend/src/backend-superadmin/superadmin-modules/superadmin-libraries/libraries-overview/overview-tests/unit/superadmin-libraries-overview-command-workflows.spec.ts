@@ -68,10 +68,12 @@ test('settings command supports live profile edits, 16-char phone, and explicit 
   if (parsed.kind === 'settings') {
     const receipt = await new LibrarySettingsRepository('master_db').update(tx, parsed);
     assert.deepEqual(receipt, { id, revision: 3 });
-    assert.match(calls[0].sql, /owner_name=CASE WHEN \$12::boolean/);
-    assert.match(calls[0].sql, /contact_email=CASE WHEN \$13::boolean/);
-    assert.deepEqual(calls[0].params?.slice(11, 15), [true, true, true, true]);
+    assert.match(calls[0].sql, /owner_name=CASE WHEN \$10::boolean/);
+    assert.match(calls[0].sql, /contact_email=CASE WHEN \$11::boolean/);
+    assert.match(calls[0].sql, /contact_phone=CASE WHEN \$12::boolean/);
+    assert.match(calls[0].sql, /tax_registration_number=CASE WHEN \$13::boolean/);
+    assert.deepEqual(calls[0].params?.slice(9, 13), [true, true, true, true]);
+    assert.equal(calls[0].params?.[6], null);
     assert.equal(calls[0].params?.[8], null);
-    assert.equal(calls[0].params?.[10], null);
   }
 });

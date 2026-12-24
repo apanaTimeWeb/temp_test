@@ -284,4 +284,16 @@ export class SuperadminBackupOperationsService {
     );
     return { scheduleId: saved.id, enabled: nextEnabled, status: saved.status, toggledAt, actorId: actor.actorId };
   }
+
+  async listLibraries(actor: SuperadminBackupOperationsActor): Promise<{ items: Array<{ id: string; name: string; code: string }> }> {
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.VIEW, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
+    return { items: await this.assertRepository().listLibrariesAsync() };
+  }
+
+  async deleteSchedule(actor: SuperadminBackupOperationsActor, scheduleId: string): Promise<{ id: string; deleted: true; deletedAt: string }> {
+    assertSuperadminActor(actor, SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS.TRIGGER, SUPERADMIN_BACKUP_OPERATIONS_ERRORS.FORBIDDEN);
+    const cleanId = scheduleId.trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleanId)) throw new SuperadminBackupOperationsValidationException('BACKUP.SCHEDULE_ID.INVALID_UUID');
+    return this.assertRepository().deleteScheduleAsync(cleanId, actor.actorId);
+  }
 }

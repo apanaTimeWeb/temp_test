@@ -31,6 +31,7 @@ export interface SuperadminBillingInvoiceSample {
   amount: number;
   subtotal?: number;
   discount?: number;
+  promoCode?: string;
   cgst?: number;
   sgst?: number;
   igst?: number;

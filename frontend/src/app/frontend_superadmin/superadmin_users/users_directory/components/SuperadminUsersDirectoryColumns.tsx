@@ -70,7 +70,7 @@ export function useUsersDirectoryColumns({
             <div className="flex flex-col justify-center gap-1 leading-tight">
               <span className="text-text-primary text-xs sm:text-sm font-mono truncate">{maskSensitiveData(String(p.value ?? ''))}</span>
               <div className="flex items-center gap-1.5 flex-wrap">
-                {phone && <span className="text-xs font-mono text-text-secondary">{phone}</span>}
+                {phone && <span className="text-xs font-mono text-text-secondary">{maskSensitiveData(phone)}</span>}
                 <div className="flex items-center gap-1 ml-auto shrink-0">
                   {user?.email && (
                     <a

@@ -224,14 +224,16 @@ export default function SuperadminSupportTicketsDetailHeader({
                 }`}
                 title={
                   timeLimitedAccess.hasActiveAccess
-                    ? `Audit record only (${leaseStatus?.label ?? 'Expired'})`
+                    ? (timeLimitedAccess.persistedInDb ? `Persisted DB lease (${leaseStatus?.label ?? 'Expired'})` : `Audit record only (${leaseStatus?.label ?? 'Expired'})`)
                     : 'Zero-Trust Shield Enforced'
                 }
               >
                 <ShieldCheck size={11} className={isLeaseLive ? 'text-warning-text' : 'text-primary-text'} />
                 <span>
                   {timeLimitedAccess.hasActiveAccess
-                    ? (isLeaseLive ? `Audit Lease: ${leaseStatus?.label}` : 'Lease Expired')
+                    ? (isLeaseLive
+                      ? `${timeLimitedAccess.persistedInDb ? 'DB Lease' : 'Audit Lease'}: ${leaseStatus?.label}`
+                      : 'Lease Expired')
                     : 'Privacy Shield'}
                 </span>
               </span>

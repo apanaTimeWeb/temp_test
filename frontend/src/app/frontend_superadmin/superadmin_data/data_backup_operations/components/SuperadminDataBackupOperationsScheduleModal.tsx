@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, CalendarClock, Loader2, Plus, Save } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
+import type { SuperadminBackupLibraryOption, SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
 import {
   SuperadminBackupScheduleSchema,
   type SuperadminBackupScheduleFormValues,
@@ -21,6 +21,7 @@ import {
 interface SuperadminDataBackupOperationsScheduleModalProps {
   isOpen: boolean;
   initialSchedule?: SuperadminBackupSchedule | null;
+  libraries?: readonly SuperadminBackupLibraryOption[];
   onClose: () => void;
   onSubmit: (values: SuperadminBackupScheduleFormValues) => void;
   isSubmitting: boolean;
@@ -31,15 +32,17 @@ const DEFAULT_SCHEDULE_VALUES: SuperadminBackupScheduleFormValues = {
   frequency: 'DAILY',
   cronExpression: '0 0 * * *',
   scope: 'FULL_PLATFORM',
-  storageTarget: 'DUAL_REGION',
+  libraryId: '',
+  storageTarget: 'LOCAL_DISK',
   retentionDays: 30,
-  encryptionStandard: 'AES_256_GCM',
+  encryptionStandard: 'NONE',
   isActive: true,
 };
 
 export function SuperadminDataBackupOperationsScheduleModal({
   isOpen,
   initialSchedule,
+  libraries = [],
   onClose,
   onSubmit,
   isSubmitting,
@@ -63,7 +66,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
     if (initialSchedule) {
       reset({
         name: initialSchedule.name, frequency: initialSchedule.frequency, cronExpression: initialSchedule.cronExpression,
-        scope: initialSchedule.scope, storageTarget: initialSchedule.storageTarget, retentionDays: initialSchedule.retentionDays,
+        scope: initialSchedule.scope, libraryId: initialSchedule.libraryId ?? '', storageTarget: initialSchedule.storageTarget, retentionDays: initialSchedule.retentionDays,
         encryptionStandard: initialSchedule.encryptionStandard, isActive: initialSchedule.isActive,
       });
     } else reset(DEFAULT_SCHEDULE_VALUES);
@@ -169,6 +172,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
               <select id="schedule-scope" {...register('scope')} className={DEFAULT_SCHEDULE_CLASS}>
                 <option value="FULL_PLATFORM">Full Platform Recovery</option>
                 <option value="TENANT_DATABASES">Tenant PostgreSQL DBs Only</option>
+                <option value="TENANT_SNAPSHOT">Single Tenant Snapshot</option>
                 <option value="BINARY_BLOBS">Binary Object Blobs Only</option>
               </select>
             </div>
@@ -178,6 +182,19 @@ export function SuperadminDataBackupOperationsScheduleModal({
               {errors.retentionDays && <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.retentionDays.message}</span>}
             </div>
           </div>
+
+          {watch('scope') === 'TENANT_SNAPSHOT' && (
+            <div>
+              <label htmlFor="schedule-library-id" className="block font-semibold text-text-secondary mb-1">Target Library</label>
+              <select id="schedule-library-id" {...register('libraryId')} className={DEFAULT_SCHEDULE_CLASS}>
+                <option value="">Select a library...</option>
+                {libraries.map((lib) => (
+                  <option key={lib.id} value={lib.id}>{lib.name}{lib.code ? ` (${lib.code})` : ''}</option>
+                ))}
+              </select>
+              {errors.libraryId && <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.libraryId.message}</span>}
+            </div>
+          )}
 
           <div>
             <label htmlFor="schedule-storage-target" className="block font-semibold text-text-secondary mb-1">Target Storage Cluster</label>

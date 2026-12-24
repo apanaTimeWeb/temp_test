@@ -13,6 +13,10 @@ interface SuperadminSupportTicketsGrantAccessModalProps {
   setAccessScope: (val: 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation') => void;
   accessJustification: string;
   setAccessJustification: (val: string) => void;
+  granteeUserId: string;
+  setGranteeUserId: (val: string) => void;
+  leaseAgents: Array<{ id: string; displayName: string; roleName: string }>;
+  isLeaseSubmitting: boolean;
   onGrantAccessSubmit: () => void;
   t: (key: string, values?: Record<string, string | number>) => string;
 }
@@ -26,6 +30,10 @@ export default function SuperadminSupportTicketsGrantAccessModal({
   setAccessScope,
   accessJustification,
   setAccessJustification,
+  granteeUserId,
+  setGranteeUserId,
+  leaseAgents,
+  isLeaseSubmitting,
   onGrantAccessSubmit,
   t,
 }: SuperadminSupportTicketsGrantAccessModalProps) {
@@ -62,6 +70,21 @@ export default function SuperadminSupportTicketsGrantAccessModal({
         </div>
 
         <div className="space-y-3.5">
+          <div>
+            <label htmlFor="grant-access-grantee" className="block text-xs font-semibold text-text-secondary mb-1">Grantee Support Agent (Dual-Control)</label>
+            <select
+              id="grant-access-grantee"
+              value={granteeUserId}
+              onChange={(e) => setGranteeUserId(e.target.value)}
+              className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
+            >
+              <option value="">Select target support agent...</option>
+              {leaseAgents.map((agent) => (
+                <option key={agent.id} value={agent.id}>{agent.displayName} ({agent.roleName})</option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label htmlFor="grant-access-duration" className="block text-xs font-semibold text-text-secondary mb-1">{t('COPY.GRANT_DURATION_LABEL')}</label>
             <select
@@ -102,26 +125,28 @@ export default function SuperadminSupportTicketsGrantAccessModal({
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-warning-bg border border-warning text-xs text-text-secondary space-y-1">
-            <p className="flex items-center gap-1.5 text-warning-text font-semibold"><ShieldCheck size={13} />{t('COPY.AUDIT_RECORD_ONLY_TITLE')}</p>
-            <p className="text-text-primary">{t('COPY.AUDIT_RECORD_ONLY_BODY')}</p>
+          <div className="p-3 rounded-xl bg-info-bg border border-info text-xs text-text-secondary space-y-1">
+            <p className="flex items-center gap-1.5 text-info-text font-semibold"><ShieldCheck size={13} />Persisted DB Lease + Immutable Audit Log</p>
+            <p className="text-text-primary">Stored in <code>public.support_access_grants</code> with dual-control enforcement (grantee must differ from grantor). Append-only: revoked via <code>revoked_at</code>, never deleted.</p>
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
           <button
             type="button"
+            disabled={isLeaseSubmitting}
             onClick={() => setShowGrantAccessModal(false)}
-            className="min-h-11 px-4 py-2 rounded-xl text-xs text-text-secondary hover:text-text-primary motion-safe:active:scale-[0.97] cursor-pointer"
+            className="min-h-11 px-4 py-2 rounded-xl text-xs text-text-secondary hover:text-text-primary motion-safe:active:scale-[0.97] cursor-pointer disabled:opacity-50"
           >
             {t('COPY.CONFIRM_DIALOG_CANCEL')}
           </button>
           <button
             type="button"
+            disabled={isLeaseSubmitting}
             onClick={onGrantAccessSubmit}
-            className="min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-md cursor-pointer motion-safe:active:scale-[0.97]"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-md cursor-pointer motion-safe:active:scale-[0.97] disabled:opacity-50"
           >
-            {t('COPY.GRANT_ACCESS')}
+            {isLeaseSubmitting ? 'Granting...' : t('COPY.GRANT_ACCESS')}
           </button>
         </div>
       </div>

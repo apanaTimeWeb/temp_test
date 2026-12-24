@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP command boundary of backup-operations with DTO validation, response envelope, idempotency, and schedule lifecycle delegation.
 // FLOW: HTTP request -> Guards -> SuperadminResponseInterceptor -> SuperadminIdempotencyInterceptor -> Pipe -> Controller -> Service
 
-import { Body, Controller, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Body, Controller, Delete, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -115,5 +115,17 @@ export class SuperadminBackupOperationsCommandController {
       snapshotId: created.id,
       estimatedCompletionTime: created.status === 'COMPLETED' ? 'Completed' : 'Pending',
     };
+  }
+
+  @ApiOperation({ summary: 'DELETE backup-operations (schedules/:id)' })
+  @ApiParam({ name: 'id', description: 'Backup schedule UUID.' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Schedule soft-deleted.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Backup schedule not found.' })
+  @Delete('schedules/:id')
+  async deleteSchedule(
+    @Req() req: SuperadminRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<{ id: string; deleted: true; deletedAt: string }> {
+    return this.service.deleteSchedule(resolveVerifiedSuperadminActor(req), id);
   }
 }

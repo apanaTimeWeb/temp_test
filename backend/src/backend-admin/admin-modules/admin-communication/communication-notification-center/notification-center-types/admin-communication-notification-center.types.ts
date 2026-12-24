@@ -6,7 +6,7 @@ import type { AdminNotificationPriorityType } from '@/backend-admin/admin-module
 export interface AdminNotificationSqlRow {
   readonly id: string;
   readonly library_id: string;
-  readonly branch_id: string;
+  readonly branch_id: string | null;
   readonly branch_name?: string | null;
   readonly title: string;
   readonly message: string;

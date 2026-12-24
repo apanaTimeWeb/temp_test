@@ -76,6 +76,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
       const tax = computeGstSplit({
         subtotal: input.subtotal,
         discount: input.discount,
+        ...(input.promoCode ? { promoCode: input.promoCode } : {}),
         taxType: input.taxType,
       });
       const now = new Date().toISOString();
@@ -101,6 +102,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         amount: tax.totalAmount,
         subtotal: input.subtotal,
         discount: input.discount,
+        ...(input.promoCode ? { promoCode: input.promoCode } : {}),
         cgst: tax.cgst,
         sgst: tax.sgst,
         igst: tax.igst,
@@ -129,31 +131,33 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         updatedAt: now,
       });
 
-      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync({
+      const saveParams = {
         record,
         actorId: actor.actorId,
         actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
         entityType: 'billing_invoice',
         payload: { invoiceNumber: record.invoiceNumber, amount: record.amount, libraryId: record.libraryId },
-      });
+      };
+      const persistedDurably = await this.repository.saveWithAuditAndOutboxAsync(saveParams);
+      const effectiveRecord = saveParams.record;
       if (!persistedDurably) {
         await (this.audit ?? this.stubs.audit).record({
           actor,
           operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
           resourceId: id,
-          payload: { invoiceNumber: record.invoiceNumber, amount: record.amount },
+          payload: { invoiceNumber: effectiveRecord.invoiceNumber, amount: effectiveRecord.amount },
         });
         await (this.outbox ?? this.stubs.outbox).publish(
           SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
           id,
-          { invoiceNumber: record.invoiceNumber, revision: 0 },
+          { invoiceNumber: effectiveRecord.invoiceNumber, revision: 0 },
         );
       }
 
       return this.responseMapper.toCommandResponse({
         operation: 'create',
-        invoice: record,
+        invoice: effectiveRecord,
         idempotencyKey: key,
         eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
       });

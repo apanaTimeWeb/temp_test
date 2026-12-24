@@ -57,4 +57,22 @@ WHERE u.id=$1::uuid AND u.deleted_at IS NULL AND current_database()=$2 ORDER BY 
     }
     invariant(new Set(items.map(i=>i.id)).size===items.length, invalid); return pageResult(items,page,pageSize);
   }
+  // Read-only audited check for active non-revoked, non-expired time-limited support leases.
+  async hasActiveSupportAccessGrant(
+    tx: PermissionTransaction,
+    granteeUserId: string,
+    libraryId: string,
+    scopeKey: 'support.diagnostics:read' | 'support.troubleshooting:write',
+  ): Promise<boolean> {
+    invariant(uuid(granteeUserId) && uuid(libraryId), invalid);
+    await this.verify(tx);
+    const rows = await tx.query(
+      `SELECT 1 AS ok FROM public.support_access_grants
+        WHERE grantee_user_id = $1::uuid AND library_id = $2::uuid AND scope_key = $3
+          AND revoked_at IS NULL AND expires_at > clock_timestamp() AND current_database() = $4 LIMIT 1`,
+      [granteeUserId, libraryId, scopeKey, this.master],
+    );
+    active(tx);
+    return Array.isArray(rows) && rows.length > 0;
+  }
 }

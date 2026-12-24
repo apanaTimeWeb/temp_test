@@ -72,6 +72,15 @@ export class SuperadminBackupOperationsQueryController {
     return this.service.listSchedules(resolveVerifiedSuperadminActor(req), filter);
   }
 
+  @ApiOperation({ summary: 'GET backup-operations (libraries)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active libraries for TENANT_SNAPSHOT scope selection.' })
+  @Get('libraries')
+  async listLibraries(
+    @Req() req: SuperadminRequest,
+  ): Promise<{ items: Array<{ id: string; name: string; code: string }> }> {
+    return this.service.listLibraries(resolveVerifiedSuperadminActor(req));
+  }
+
   @ApiOperation({ summary: 'GET backup-operations (:id/download)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Verified PostgreSQL custom-format backup dump stream.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid backup UUID.' })

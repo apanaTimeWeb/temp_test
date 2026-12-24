@@ -35,6 +35,12 @@ export const SUPERADMIN_SUBSCRIPTION_ACTION_SCHEMA = z.object({
   status: z.enum(SUPERADMIN_SUBSCRIPTION_DISPLAY_STATUSES),
   gracePeriodDays: z.coerce.number().int().min(0).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS),
   autoRenewal: z.boolean(),
+  renewalDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD date format')
+    .optional()
+    .or(z.literal('')),
   discountPercent: z.coerce.number().min(0).max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT).optional(),
   reason: z.string().trim().max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_REASON_LENGTH).optional(),
 });

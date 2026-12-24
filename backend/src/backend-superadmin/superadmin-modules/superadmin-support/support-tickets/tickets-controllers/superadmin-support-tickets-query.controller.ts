@@ -120,4 +120,14 @@ export class SuperadminSupportTicketsQueryController {
     res.setHeader('Content-Disposition', `attachment; filename="${file.displayName.replaceAll('"', '')}"`);
     res.end(file.buffer);
   }
+
+  @ApiOperation({ summary: 'Get latest persisted support access lease for a ticket' })
+  @ApiParam({ name: 'ticketId', type: String })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Access lease returned (or null).' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Unauthorized.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @Get(':ticketId/access-lease')
+  getAccessLease(@Param('ticketId') ticketId: string) {
+    return this.service.getAccessLease(ticketId);
+  }
 }

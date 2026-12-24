@@ -58,9 +58,27 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           <p className="text-3xl font-black tracking-tight tabular-nums text-success-text">
             {usage?.overallDeliveryRate ?? 0}%
           </p>
-          <span className="inline-flex items-center text-xs font-semibold text-success-text bg-success-bg border border-border px-2.5 py-0.5 rounded-full">
-            {t('KPI_SLA_BADGE')}
-          </span>
+          {(() => {
+            const dispatched = usage?.totalDispatched ?? 0;
+            const rate = usage?.overallDeliveryRate ?? 0;
+            const isHealthy = dispatched > 0 && rate >= 95;
+            const isDegraded = dispatched > 0 && rate < 95;
+            const cls = isHealthy
+              ? 'text-success-text bg-success-bg'
+              : isDegraded
+                ? 'text-warning-text bg-warning-bg'
+                : 'text-text-secondary bg-surface';
+            const label = isHealthy
+              ? t('KPI_SLA_BADGE')
+              : isDegraded
+                ? t('KPI_NEEDS_ATTENTION')
+                : t('KPI_SLA_NO_DATA');
+            return (
+              <span className={`inline-flex items-center text-xs font-semibold border border-border px-2.5 py-0.5 rounded-full ${cls}`}>
+                {label}
+              </span>
+            );
+          })()}
         </div>
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border tabular-nums">

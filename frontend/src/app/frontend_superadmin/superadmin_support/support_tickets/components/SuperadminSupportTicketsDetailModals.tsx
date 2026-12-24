@@ -36,6 +36,10 @@ interface SuperadminSupportTicketsDetailModalsProps {
   setAccessScope: (val: 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation') => void;
   accessJustification: string;
   setAccessJustification: (val: string) => void;
+  granteeUserId: string;
+  setGranteeUserId: (val: string) => void;
+  leaseAgents: Array<{ id: string; displayName: string; roleName: string }>;
+  isLeaseSubmitting: boolean;
   onGrantAccessSubmit: () => void;
   t: (key: string, values?: Record<string, string | number>) => string;
 }
@@ -71,6 +75,10 @@ export default function SuperadminSupportTicketsDetailModals({
   setAccessScope,
   accessJustification,
   setAccessJustification,
+  granteeUserId,
+  setGranteeUserId,
+  leaseAgents,
+  isLeaseSubmitting,
   onGrantAccessSubmit,
   t,
 }: SuperadminSupportTicketsDetailModalsProps) {
@@ -260,6 +268,10 @@ export default function SuperadminSupportTicketsDetailModals({
         setAccessScope={setAccessScope}
         accessJustification={accessJustification}
         setAccessJustification={setAccessJustification}
+        granteeUserId={granteeUserId}
+        setGranteeUserId={setGranteeUserId}
+        leaseAgents={leaseAgents}
+        isLeaseSubmitting={isLeaseSubmitting}
         onGrantAccessSubmit={onGrantAccessSubmit}
         t={t}
       />

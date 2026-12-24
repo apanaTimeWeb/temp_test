@@ -35,6 +35,11 @@ export const SuperadminSubscriptionsOverviewActionRequestSchema = z
       .min(0)
       .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS),
     autoRenewal: z.boolean(),
+    renewalDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date format')
+      .optional(),
     discountPercent: z.coerce
       .number()
       .min(0)
@@ -85,6 +90,12 @@ export class SuperadminSubscriptionsOverviewSubscriptionActionRequestDto {
   @ApiProperty()
   @IsBoolean()
   declare autoRenewal: boolean;
+
+  @ApiPropertyOptional({ example: '2027-01-31', description: 'Optional renewal date (YYYY-MM-DD).' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  renewalDate?: string;
 
   @ApiPropertyOptional({ minimum: 0, maximum: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT })
   @IsOptional()

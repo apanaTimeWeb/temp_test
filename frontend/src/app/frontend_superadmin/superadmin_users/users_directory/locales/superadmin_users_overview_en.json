@@ -80,6 +80,7 @@
       "TABLE_COLUMN_LAST_LOGIN": "Last Login",
       "TABLE_COLUMN_ACTIONS": "Actions",
       "TABLE_COLUMN_USER": "User",
+      "KPI_TOTAL_USERS": "Total Users",
       "TABLE_COLUMN_DEVICE_BROWSER": "Device & Browser",
       "TABLE_COLUMN_IP_ADDRESS": "IP Address",
       "TABLE_COLUMN_LOCATION": "Location",

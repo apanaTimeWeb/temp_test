@@ -7,7 +7,7 @@ export const SUPERADMIN_LIBRARIES_STATUS_VALUES = ['Active', 'Trial', 'Maintenan
  */
 export type SuperadminLibrariesStatus = (typeof SUPERADMIN_LIBRARIES_STATUS_VALUES)[number];
 
-export const SUPERADMIN_LIBRARIES_PLAN_VALUES = ['Starter', 'Pro', 'Enterprise', 'Unassigned'] as const;
+export const SUPERADMIN_LIBRARIES_PLAN_VALUES = ['Starter', 'Pro', 'Enterprise', 'Custom', 'Unassigned'] as const;
 /**
  * Defines the public SuperadminLibrariesPlan contract for libraries overview. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */

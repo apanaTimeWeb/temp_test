@@ -91,7 +91,7 @@ export class SuperadminDashboardOverviewReadRepository {
       ),
       this.runQuery<DashboardCountRow>(`SELECT count(*) FILTER (WHERE LOWER(COALESCE(t.status, 'Open')) IN ${OPEN_TICKET_STATUSES_SQL})::int AS active FROM public.superadmin_support_tickets_records t WHERE t.deleted_at IS NULL ${tktW.andSql}`, tktW.params),
       this.runQuery<DashboardCountRow>(`SELECT count(*)::int AS active FROM public.user_sessions WHERE deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'ACTIVE' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > NOW()) ${sessW.andSql}`, sessW.params),
-      this.runQuery<DashboardCountRow>(`SELECT count(*)::int AS active FROM public.outbox_events WHERE status = 'DEAD_LETTER'`),
+      this.runQuery<DashboardCountRow>(`SELECT count(*) FILTER (WHERE status = 'DEAD_LETTER')::int AS active, count(*) FILTER (WHERE status = 'PENDING')::int AS total FROM public.outbox_events`),
       this.runQuery<DashboardPgActivityRow>(`SELECT count(*)::int AS total, count(*) FILTER (WHERE state = 'active')::int AS active FROM pg_stat_activity WHERE datname = current_database()`),
       this.runQuery<DashboardBackupRow>(LATEST_BACKUP_SQL),
     ]);

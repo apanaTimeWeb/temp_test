@@ -40,26 +40,16 @@ export class SuperadminBillingInvoicesSearchRepository {
     this.records.clear();
     for (const item of records) this.records.set(item.id, item);
   }
-
   save(record: SuperadminBillingInvoiceRecord): void {
-    if (!this.seededForOfflineTest) {
-      throw new SuperadminBillingInvoicesInternalException('Synchronous save is only supported in offline test harness');
-    }
+    if (!this.seededForOfflineTest) throw new SuperadminBillingInvoicesInternalException('Synchronous save is only supported in offline test harness');
     this.records.set(record.id, record);
   }
-
   async saveAsync(record: SuperadminBillingInvoiceRecord): Promise<void> {
     const ds = this.assertDb();
-    if (!ds) {
-      this.records.set(record.id, record);
-      return;
-    }
+    if (!ds) { this.records.set(record.id, record); return; }
     await upsertInvoiceRecord(ds, record);
   }
-
-  all(): readonly SuperadminBillingInvoiceRecord[] {
-    return Array.from(this.records.values());
-  }
+  all(): readonly SuperadminBillingInvoiceRecord[] { return Array.from(this.records.values()); }
 
   async allAsync(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
     const ds = this.assertDb();
@@ -146,7 +136,8 @@ export class SuperadminBillingInvoicesSearchRepository {
       this.records.set(params.record.id, params.record);
       return false;
     }
-    await saveInvoiceWithAuditAndOutboxTx(ds, params);
+    const saved = await saveInvoiceWithAuditAndOutboxTx(ds, params);
+    params.record = saved;
     return true;
   }
 

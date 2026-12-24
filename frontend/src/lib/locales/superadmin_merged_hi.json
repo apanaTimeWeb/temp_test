@@ -2387,7 +2387,7 @@
       "UPDATE_PREVIEW": "लाइब्रेरी अपडेट करें",
       "SAVE_PREVIEW": "बदलाव सहेजें",
       "TABLE_COLUMN_CAPACITY_BRANCHES_USERS": "क्षमता (शाखाएँ और उपयोगकर्ता)",
-      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "LTV राजस्व",
+      "TABLE_COLUMN_LTV_REVENUE_SAMPLE": "मासिक MRR",
       "TABLE_COLUMN_STATUS": "स्थिति",
       "TABLE_COLUMN_ACTIONS": "कार्रवाइयाँ",
       "TABLE_ARIA_LABEL": "डेटा तालिका",
@@ -3322,7 +3322,7 @@
       "EMAIL_ADDRESS": "ईमेल पता",
       "ENFORCE_2FA": "2FA अनिवार्य करें",
       "ENFORCE_TWO_FACTOR_AUTHENTICATION": "दो-कारक प्रमाणीकरण अनिवार्य करें",
-      "EXPORT_SAMPLE_USERS_CSV": "नमूना उपयोगकर्ताओं की CSV निर्यात करें",
+      "EXPORT_SAMPLE_USERS_CSV": "उपयोगकर्ता CSV निर्यात करें",
       "FULL_NAME": "पूरा नाम",
       "KILL_SESSION": "सेशन समाप्त करें",
       "MANAGER": "मैनेजर",
@@ -3346,9 +3346,9 @@
       "USERS_ACCESS": "उपयोगकर्ता और पहुँच",
       "USERS_ACCESS_CONTROL": "उपयोगकर्ता और पहुँच नियंत्रण",
       "USER_ACCESS_VIEWS": "उपयोगकर्ता पहुँच दृश्य",
-      "USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE": "उपयोगकर्ता और सेशन रिकॉर्ड केवल मेमोरी में रखे नमूना डेटा हैं। उपयोगकर्ता बनाना, स्थिति बदलना, RBAC बदलाव, पासवर्ड रीसेट और सेशन रद्द करने के लिए सत्यापित होस्ट API अनुबंध चाहिए; यहाँ सर्वर की स्थिति नहीं बदलती।",
+      "USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE": "लाइव उपयोगकर्ता पहुँच, RBAC मैट्रिक्स और सेशन नियंत्रण PostgreSQL से जुड़े हैं।",
       "LIBRARY_OS": "Library OS",
-      "DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT": "केवल नमूना पूर्वावलोकन CSV डाउनलोड की गई; यह लाइव उपयोगकर्ता निर्यात नहीं है।",
+      "DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT": "लाइव उपयोगकर्ता डायरेक्टरी CSV सफलतापूर्वक निर्यात की गई।",
       "USER_CHANGES_LOCAL_PREVIEW_ONLY": "केवल पूर्वावलोकन: उपयोगकर्ता बदलाव इसी पृष्ठ तक सीमित हैं; सर्वर परिवर्तन सबमिट नहीं किया गया।",
       "USER_ADDED_LOCAL_NO_SERVER_ACCOUNT": "केवल पूर्वावलोकन: उपयोगकर्ता केवल इस पृष्ठ की स्थिति में जोड़ा गया; सर्वर पर खाता नहीं बनाया गया।",
       "USER_STATUS_CHANGED_LOCAL_ONLY": "केवल पूर्वावलोकन: उपयोगकर्ता की स्थिति स्थानीय रूप से बदली गई; सर्वर परिवर्तन सबमिट नहीं किया गया।",
@@ -3433,7 +3433,8 @@
       "DELETE": "हटाएं",
       "DELETE_USER_TITLE": "उपयोगकर्ता खाता हटाएं",
       "DELETE_USER_BUTTON": "उपयोगकर्ता हटाएं",
-      "DELETE_USER_CONFIRM": "क्या आप वाकई उपयोगकर्ता \"{name}\" को हटाना चाहते हैं? उनके सभी सक्रिय सत्र तुरंत रद्द हो जाएंगे।"
+      "DELETE_USER_CONFIRM": "क्या आप वाकई उपयोगकर्ता \"{name}\" को हटाना चाहते हैं? उनके सभी सक्रिय सत्र तुरंत रद्द हो जाएंगे।",
+      "KPI_TOTAL_USERS": "कुल उपयोगकर्ता"
     }
   },
   "SUPERADMIN_SETTINGS": {
@@ -5285,7 +5286,7 @@
   },
   "SUPERADMIN_NOTIFICATION_CENTER": {
     "HEADER_TITLE": "सूचना केंद्र",
-    "HEADER_BADGE": "गेटवे सक्रिय",
+    "HEADER_BADGE": "इन-ऐप सक्रिय (बाहरी लंबित)",
     "HEADER_SUBTITLE": "डिलीवरी ट्रैकिंग के साथ ईमेल, एसएमएस और व्हाट्सएप पर वैश्विक प्लेटफ़ॉर्म प्रसारण और खाता-विशिष्ट सूचनाएं प्रबंधित करें।",
     "HEADER_EMAIL_TITLE": "ईमेल प्रेषण",
     "HEADER_SMS_TITLE": "एसएमएस प्रेषण",
@@ -5313,9 +5314,9 @@
     "KPI_NEEDS_ATTENTION": "ध्यान आवश्यक",
     "KPI_ZERO_ERRORS": "शून्य त्रुटियां",
     "KPI_RETRY_ENABLED": "1-क्लिक पुनः प्रयास सक्षम",
-    "KPI_POLICIES": "स्वचालित नीतियां",
-    "KPI_ALL_ACTIVE": "सभी सक्रिय",
-    "KPI_TRIGGERS_SUB": "आमंत्रण, नवीनीकरण और आउटेज",
+    "KPI_POLICIES": "सक्रिय टेम्पलेट",
+    "KPI_ALL_ACTIVE": "टेम्पलेट सूची",
+    "KPI_TRIGGERS_SUB": "पुनः प्रयोज्य ईमेल/एसएमएस/व्हाट्सएप टेम्पलेट",
     "FILTER_SEARCH_ARIA": "सूचनाएं खोजें",
     "FILTER_SEARCH_PLACEHOLDER": "शीर्षक, प्राप्तकर्ता, लाइब्रेरी नाम या संदेश सामग्री से खोजें...",
     "FILTER_ALL_TARGETS": "सभी लक्ष्य",
@@ -5383,7 +5384,9 @@
     "TOAST_TEMPLATE_UPDATED": "टेम्पलेट \"{name}\" सफलतापूर्वक अपडेट किया गया",
     "TOAST_TEMPLATE_ERROR": "टेम्पलेट अपडेट करने में विफल",
     "TOAST_WALLET_TOPPED_UP": "{tenant} के लिए वॉलेट टॉप-अप हो गया। नया शेष: ₹{balance}",
-    "TOAST_WALLET_ERROR": "टेनेंट वॉलेट रीचार्ज करने में विफल"
+    "TOAST_WALLET_ERROR": "टेनेंट वॉलेट रीचार्ज करने में विफल",
+    "KPI_SLA_NO_DATA": "कोई बाहरी डिलीवरी नहीं",
+    "FILTER_DISPATCHED": "प्रेषित (इन-ऐप / कतार में)"
   },
   "SUPERADMIN_DATA_OVERVIEW_COPY": {
     "ERR_TITLE": "डिज़ास्टर रिकवरी मीट्रिक लोड करने में विफल",
@@ -5499,13 +5502,13 @@
     "boundary_snapshot": "पूर्ण प्लेटफ़ॉर्म स्नैपशॉट बैनर प्रदर्शित नहीं किया जा सका।",
     "boundary_table": "बैकअप शेड्यूल तालिका प्रदर्शित नहीं की जा सकी।",
     "empty_title": "कोई स्वचालित बैकअप शेड्यूल कॉन्फ़िगर नहीं है",
-    "empty_desc": "स्वचालित शेड्यूल निरंतर PostgreSQL WAL स्ट्रीमिंग और दैनिक मध्यरात्रि स्नैपशॉट सुनिश्चित करते हैं ताकि आपका RPO लक्ष्य (≤ 15 मिनट) कभी प्रभावित न हो।",
+    "empty_desc": "स्वचालित शेड्यूल आपके RPO लक्ष्य (≤ 60 मिनट) के अनुरूप नियमित PostgreSQL स्नैपशॉट नीतियाँ सुनिश्चित करते हैं।",
     "empty_cta": "पहली बैकअप नीति बनाएं",
     "snapshot_title": "पूर्ण प्लेटफ़ॉर्म आपदा पुनर्प्राप्ति स्नैपशॉट",
-    "snapshot_badge": "RPO लक्ष्य ≤ 15m",
-    "snapshot_desc": "सभी किरायेदार PostgreSQL डेटाबेस, बाइनरी ऑब्जेक्ट स्टोरेज और सक्रिय WAL रिकॉर्ड की एक एटॉमिक, पॉइंट-इन-टाइम छवि बनाता है। हार्डवेयर-स्तरीय AES-256-GCM एन्क्रिप्शन के साथ द्वितीयक आपदा पुनर्प्राप्ति क्षेत्रों में सिंक्रोनस रूप से दोहराया जाता है।",
-    "feature_dual_sync": "दोहरा-क्षेत्र क्लाउड सिंक",
-    "feature_encrypted": "AES-256-GCM एन्क्रिप्टेड",
+    "snapshot_badge": "RPO लक्ष्य ≤ 60m",
+    "snapshot_desc": "SHA-256 चेकसम और pg_restore --list सत्यापन के साथ वास्तविक लोकल PostgreSQL pg_dump आर्काइव बनाता है। सर्वर LOCAL_DISK पर सहेजा जाता है (बाहरी क्लाउड सिंक और KMS एन्क्रिप्शन इस रनटाइम में सक्रिय नहीं हैं)।",
+    "feature_dual_sync": "लोकल डिस्क स्टोरेज (क्लाउड लंबित)",
+    "feature_encrypted": "SHA-256 सत्यापित (KMS लंबित)",
     "feature_zero_bleed": "ज़ीरो टेनेंट ब्लीड विभाजन",
     "trigger_full_backup": "पूर्ण प्लेटफ़ॉर्म बैकअप ट्रिगर करें",
     "not_found_title": "बैकअप शेड्यूल नहीं मिला",
@@ -5518,7 +5521,9 @@
     "toast_toggle_ok": "बैकअप शेड्यूल स्थिति अपडेट हो गई!",
     "toast_toggle_err": "शेड्यूल स्थिति अपडेट करने में विफल",
     "toast_backup_ok": "पूर्ण प्लेटफ़ॉर्म बैकअप स्नैपशॉट शुरू किया गया!",
-    "toast_backup_err": "पूर्ण प्लेटफ़ॉर्म बैकअप ट्रिगर करने में विफल"
+    "toast_backup_err": "पूर्ण प्लेटफ़ॉर्म बैकअप ट्रिगर करने में विफल",
+    "toast_delete_ok": "बैकअप नीति शेड्यूल हटा दिया गया!",
+    "toast_delete_err": "बैकअप शेड्यूल हटाने में विफल"
   },
   "SUPERADMIN_DATA_RESTORE_OPERATIONS": {
     "error_load_snapshots": "बैकअप स्नैपशॉट इतिहास लोड करने में विफल। कृपया पुनः प्रयास करें।",

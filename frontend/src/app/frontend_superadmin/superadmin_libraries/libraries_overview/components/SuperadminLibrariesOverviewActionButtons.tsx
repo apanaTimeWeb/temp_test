@@ -29,6 +29,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
 }: SuperadminLibrariesOverviewActionButtonsProps) {
   const upperStatus = String(library.status ?? '').toUpperCase();
   const isActive = upperStatus === 'ACTIVE' || upperStatus === 'TRIAL';
+  const isExplicitOnly = upperStatus === 'SUSPENDED' || upperStatus === 'DRAFT';
 
   return (
     <div className="grid grid-cols-5 gap-1.5 w-[184px]">
@@ -56,14 +57,17 @@ export default function SuperadminLibrariesOverviewActionButtons({
 
       <button
         type="button"
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-xs motion-safe:active:scale-95 cursor-pointer motion-safe:transition-all shrink-0 ${
-          isActive
-            ? 'border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger'
-            : 'border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary'
+        disabled={isExplicitOnly}
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border shadow-xs motion-safe:active:scale-95 motion-safe:transition-all shrink-0 ${
+          isExplicitOnly
+            ? 'border-border bg-surface text-text-secondary opacity-50 cursor-not-allowed'
+            : isActive
+              ? 'border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger cursor-pointer'
+              : 'border-border bg-success-bg text-success-text hover:bg-success hover:text-on-primary cursor-pointer'
         }`}
-        aria-label={`Toggle status for ${library.name}`}
-        onClick={(e) => { e.stopPropagation(); onToggleStatus(library.id); }}
-        title={isActive ? 'Put into Maintenance' : 'Activate Library'}
+        aria-label={isExplicitOnly ? `Change ${library.status} status for ${library.name} via Edit Settings` : `Toggle status for ${library.name}`}
+        onClick={(e) => { e.stopPropagation(); if (!isExplicitOnly) onToggleStatus(library.id); }}
+        title={isExplicitOnly ? `Status "${library.status}" — use Edit Settings to update explicitly` : isActive ? 'Put into Maintenance' : 'Activate Library'}
         data-testid={`superadmin-libraries-libraries-overview-toggle-library-status-preview-aria-label-3-${testIdSuffix}`}
       >
         {isActive ? <ShieldAlert size={14} strokeWidth={2} /> : <CheckCircle size={14} strokeWidth={2} />}

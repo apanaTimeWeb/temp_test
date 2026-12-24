@@ -4,7 +4,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import SuperadminDataBackupOperationsPagination from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsPagination';
-import { CalendarClock, Edit3, Search } from 'lucide-react';
+import { CalendarClock, Edit3, Search, Trash2 } from 'lucide-react';
 import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
 import {
   formatFrequencyLabel,
@@ -19,6 +19,7 @@ interface SuperadminDataBackupOperationsSchedulesTableProps {
   onSearchChange: (search: string) => void;
   onToggleStatus: (id: string, isActive: boolean) => void;
   onEditSchedule?: (schedule: SuperadminBackupSchedule) => void;
+  onDeleteSchedule?: (schedule: SuperadminBackupSchedule) => void;
 }
 
 export function SuperadminDataBackupOperationsSchedulesTable({
@@ -27,6 +28,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
   onSearchChange,
   onToggleStatus,
   onEditSchedule,
+  onDeleteSchedule,
 }: SuperadminDataBackupOperationsSchedulesTableProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -143,6 +145,18 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                         >
                           <Edit3 size={12} aria-hidden="true" />
                           <span>Edit</span>
+                        </button>
+                      )}
+                      {onDeleteSchedule && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteSchedule(schedule)}
+                          aria-label={`Delete ${schedule.name}`}
+                          className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-danger bg-danger-bg hover:opacity-90 text-xs font-semibold text-danger-text motion-safe:transition-colors cursor-pointer"
+                          title={`Delete ${schedule.name}`}
+                        >
+                          <Trash2 size={12} aria-hidden="true" />
+                          <span>Delete</span>
                         </button>
                       )}
                       <div className="flex flex-col items-end gap-1">

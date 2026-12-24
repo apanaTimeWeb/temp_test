@@ -8,6 +8,7 @@ import {
   type SuperadminBackupScheduleFormValues,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/schemas/superadmin_data_backup_operations.schemas';
 import type {
+  SuperadminBackupLibraryOption,
   SuperadminBackupSchedule,
   SuperadminFullPlatformBackupRequest,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
@@ -36,6 +37,7 @@ function buildScheduleBody(payload: SuperadminBackupScheduleFormValues): string 
     frequency: v.frequency,
     cronExpression: v.cronExpression,
     scope: v.scope,
+    ...(v.scope === 'TENANT_SNAPSHOT' && v.libraryId ? { libraryId: v.libraryId } : {}),
     storageTarget: v.storageTarget,
     retentionDays: v.retentionDays,
     encryptionStandard: v.encryptionStandard,
@@ -133,6 +135,7 @@ export async function triggerSuperadminFullPlatformBackup(
     body: JSON.stringify({
       snapshotLabel: v.snapshotLabel,
       scope: v.scope,
+      ...(v.scope === 'TENANT_SNAPSHOT' && v.libraryId ? { libraryId: v.libraryId } : {}),
       dualCloudSync: v.dualCloudSync,
       includeAuditLogs: v.includeAuditLogs,
       reason: v.reason,
@@ -158,4 +161,34 @@ export async function downloadSuperadminBackup(id: string): Promise<Blob> {
   const blob = await apiFetchBlob(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.downloadBackup(id));
   if (!blob) throw new Error('Backup dump could not be downloaded.');
   return blob;
+}
+
+export async function fetchSuperadminBackupLibraries(): Promise<ApiResponse<SuperadminBackupLibraryOption[]>> {
+  const res = await apiFetch<unknown>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.getLibraries);
+  const obj = unwrapBackupPayloadObject(res);
+  const items = Array.isArray(obj?.items) ? obj.items : extractBackupOperationsArray(res);
+  if (items) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: items.map((r) => {
+        const rec = (r ?? {}) as Record<string, unknown>;
+        return { id: String(rec.id ?? ''), name: String(rec.name ?? ''), code: String(rec.code ?? '') };
+      }),
+    };
+  }
+  return res as ApiResponse<SuperadminBackupLibraryOption[]>;
+}
+
+export async function deleteSuperadminBackupSchedule(id: string, idempotencyKey: string): Promise<ApiResponse<{ id: string; deleted: true }>> {
+  const res = await apiFetch<unknown>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.deleteSchedule(id), {
+    method: 'DELETE',
+    idempotencyKey,
+    headers: buildJsonHeaders(idempotencyKey),
+  });
+  const obj = unwrapBackupPayloadObject(res);
+  if (obj && ('id' in obj || obj.deleted === true)) {
+    return { ...(res as ApiResponse<unknown>), success: true, data: { id: String(obj.id ?? id), deleted: true } };
+  }
+  throw toRequestError(res, 'Failed to delete backup schedule');
 }

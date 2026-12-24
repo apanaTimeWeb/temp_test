@@ -30,7 +30,7 @@ function getColumnWidthClass(width?: number, minWidth?: number, field?: string):
  * Performs the superadmin users directory semantic table operation within users directory; inputs and outputs follow the declared TypeScript contract.
  * @param parameter Input required by the declared feature contract. Declared type: SemanticTableProps<T>.
  */
-export default function SuperadminUsersDirectorySemanticTable<T extends object>({ rowData, columnDefs, pagination = false, paginationPageSize = 10, className = '', getRowId, rowClassRules }: SemanticTableProps<T>) {
+export default function SuperadminUsersDirectorySemanticTable<T extends object>({ rowData, columnDefs, pagination = false, paginationPageSize = 10, hideFilter = false, className = '', getRowId, rowClassRules }: SemanticTableProps<T>) {
   const tCopy = useTranslations('SUPERADMIN_USERS');
   const { sort, setSort, page, setPage, filterText, setFilterText, sortedRows, pageCount, visibleRows } = useSuperadminUsersDirectorySemanticTableState({ rowData, paginationPageSize , paginationEnabled: pagination});
   const columns = (columnDefs ?? []).filter((column) => !column.hide);
@@ -38,6 +38,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
   return (
     <div className={`overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-sm shadow-sm ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {/* Search Header */}
+      {!hideFilter && (
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border bg-surface">
         <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider hidden sm:inline">
           {tCopy('COPY.TABLE_ARIA_LABEL')}
@@ -64,6 +65,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
           )}
         </div>
       </div>
+      )}
 
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">

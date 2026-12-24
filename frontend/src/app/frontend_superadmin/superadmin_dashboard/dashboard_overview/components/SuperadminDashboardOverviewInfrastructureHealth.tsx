@@ -95,6 +95,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
               </div>
               <div className="flex items-baseline justify-between text-xs text-text-secondary gap-2 flex-wrap">
                 <span>Dead-Letter: <strong className={health.failedJobsCount > 0 ? 'text-danger-text' : 'text-success-text'}>{health.failedJobsCount}</strong></span>
+                <span>Pending: <strong className={(health.pendingJobsCount ?? 0) > 0 ? 'text-warning-text' : 'text-text-primary'}>{health.pendingJobsCount ?? 0}</strong></span>
                 <span>Err Rate: <strong className="text-text-primary">{health.apiErrorRate}</strong></span>
               </div>
             </div>
@@ -146,10 +147,14 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
           <span>Telemetry sampled directly from PostgreSQL</span>
-          <span className={health.failedJobsCount > 0 ? 'text-danger-text font-semibold' : 'text-success-text font-medium'}>
+          <span className={health.failedJobsCount > 0 ? 'text-danger-text font-semibold' : (health.pendingJobsCount ?? 0) >= 50 ? 'text-warning-text font-semibold' : 'text-success-text font-medium'}>
             {health.failedJobsCount > 0
-              ? `${health.failedJobsCount} dead-letter outbox event(s)`
-              : 'No dead-letter background events'}
+              ? `${health.failedJobsCount} dead-letter outbox event(s)${(health.pendingJobsCount ?? 0) > 0 ? ` • ${health.pendingJobsCount} pending` : ''}`
+              : (health.pendingJobsCount ?? 0) >= 50
+                ? `${health.pendingJobsCount} stuck pending outbox event(s)`
+                : (health.pendingJobsCount ?? 0) > 0
+                  ? `${health.pendingJobsCount} pending outbox event(s)`
+                  : 'No dead-letter background events'}
           </span>
         </div>
       </div>

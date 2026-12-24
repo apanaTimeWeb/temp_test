@@ -32,8 +32,18 @@ export async function fetchLibrariesDirectory(
   return res;
 }
 
-export async function fetchLibraryPlans(): Promise<ApiResponse<unknown[]>> {
-  return apiFetch<unknown[]>(SUPERADMIN_LIBRARIES_OVERVIEW_API.plans, { method: 'GET' });
+export async function fetchLibraryPlans(
+  params?: Record<string, string | number | boolean | undefined>,
+): Promise<ApiResponse<unknown[]>> {
+  const qs = params
+    ? new URLSearchParams(
+        Object.entries(params)
+          .filter(([, v]) => v !== undefined && v !== '')
+          .map(([k, v]) => [k, String(v)]),
+      ).toString()
+    : '';
+  const url = qs ? `${SUPERADMIN_LIBRARIES_OVERVIEW_API.plans}?${qs}` : SUPERADMIN_LIBRARIES_OVERVIEW_API.plans;
+  return apiFetch<unknown[]>(url, { method: 'GET' });
 }
 
 export async function fetchLibraryPlanOptions(): Promise<ApiResponse<unknown[]>> {

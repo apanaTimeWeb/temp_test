@@ -7,11 +7,14 @@ import type { DataSource } from 'typeorm';
 
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import {
-  SuperadminBillingInvoicesConflictException, SuperadminBillingInvoicesInternalException,
+  SuperadminBillingInvoicesConflictException,
+  SuperadminBillingInvoicesInternalException,
+  SuperadminBillingInvoicesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
 import {
   escapeLikePattern, mapFailurePolicyRow, mapInvoiceRow, type BillingFailurePolicyRow, type BillingInvoiceRow,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-persistence.mapper.js';
+import { applyPromoCodeInTx } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-promo.helper.js';
 import {
   buildFailurePolicyParams, buildInvoiceWriteParams, FAILURE_POLICY_SELECT_COLUMNS,
   INVOICE_INSERT_COLUMNS_SQL, INVOICE_INSERT_VALUES_SQL, INVOICE_SELECT_COLUMNS, UUID_V4_REGEX,
@@ -110,8 +113,8 @@ export async function saveInvoiceWithAuditAndOutboxTx(
     record: SuperadminBillingInvoiceRecord;
     expectedRevision?: number;
   },
-): Promise<void> {
-  const { record } = params;
+): Promise<SuperadminBillingInvoiceRecord> {
+  let effectiveRecord = params.record;
   try {
     await ds.transaction(async (manager) => {
       if (typeof params.expectedRevision === 'number') {
@@ -123,10 +126,10 @@ export async function saveInvoiceWithAuditAndOutboxTx(
            WHERE id = $1 AND deleted_at IS NULL AND revision = $12
            RETURNING id`,
           [
-            record.id, record.status ?? 'Pending', record.method ?? 'UPI', record.gateway ?? null,
-            Number(record.paidAmount ?? 0), Number(record.balanceDue ?? 0), Number(record.retryCount ?? 0),
-            record.failureReason ?? null, Boolean(record.webhookVerified), record.creditNoteId ?? null,
-            Number(record.revision ?? 0), params.expectedRevision,
+            effectiveRecord.id, effectiveRecord.status ?? 'Pending', effectiveRecord.method ?? 'UPI', effectiveRecord.gateway ?? null,
+            Number(effectiveRecord.paidAmount ?? 0), Number(effectiveRecord.balanceDue ?? 0), Number(effectiveRecord.retryCount ?? 0),
+            effectiveRecord.failureReason ?? null, Boolean(effectiveRecord.webhookVerified), effectiveRecord.creditNoteId ?? null,
+            Number(effectiveRecord.revision ?? 0), params.expectedRevision,
           ],
         ));
         if (updated.length !== 1) {
@@ -135,18 +138,26 @@ export async function saveInvoiceWithAuditAndOutboxTx(
           );
         }
       } else {
+        const applied = await applyPromoCodeInTx(manager, effectiveRecord);
+        if (applied) effectiveRecord = applied.record;
         await manager.query(
           `INSERT INTO public.superadmin_billing_invoices_records (${INVOICE_INSERT_COLUMNS_SQL}) VALUES (${INVOICE_INSERT_VALUES_SQL})`,
-          buildInvoiceWriteParams(record),
+          buildInvoiceWriteParams(effectiveRecord),
         );
       }
       await writeAuditAndOutboxWithManager(manager, {
         actorId: params.actorId, actorRole: params.actorRole, operation: params.operation,
-        entityType: params.entityType, resourceId: record.id, payload: params.payload,
+        entityType: params.entityType, resourceId: effectiveRecord.id,
+        payload: { ...params.payload, amount: effectiveRecord.amount, discount: effectiveRecord.discount, ...(effectiveRecord.promoCode ? { promoCode: effectiveRecord.promoCode } : {}) },
       });
     });
+    return effectiveRecord;
   } catch (error: unknown) {
-    if (error instanceof SuperadminBillingInvoicesConflictException || error instanceof SuperadminBillingInvoicesInternalException) throw error;
+    if (
+      error instanceof SuperadminBillingInvoicesConflictException ||
+      error instanceof SuperadminBillingInvoicesValidationException ||
+      error instanceof SuperadminBillingInvoicesInternalException
+    ) throw error;
     throw new SuperadminBillingInvoicesInternalException('Failed to persist billing invoice atomically in PostgreSQL');
   }
 }

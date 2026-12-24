@@ -22,4 +22,6 @@ export const SUPERADMIN_SUPPORT_TICKETS_API = {
     `/api/v1/superadmin/support/tickets/${encodeURIComponent(ticketId)}/transition`,
   ATTACHMENT: (ticketId: string) =>
     `/api/v1/superadmin/support/tickets/${encodeURIComponent(ticketId)}/attachment`,
+  ACCESS_LEASE: (ticketId: string) =>
+    `/api/v1/superadmin/support/tickets/${encodeURIComponent(ticketId)}/access-lease`,
 } as const;

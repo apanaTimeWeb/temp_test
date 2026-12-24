@@ -4,10 +4,13 @@
 import { apiFetch, apiFetchBlob } from '@/lib/api';
 import { SUPERADMIN_SUPPORT_TICKETS_API } from '@/app/frontend_superadmin/superadmin_support/support_tickets/config/superadmin_support_tickets.url_config';
 import {
+  SupportTicketAccessLeaseResponseSchema,
   SupportTicketAgentsResponseSchema,
   SupportTicketCreatePayloadSchema,
+  SupportTicketGrantLeasePayloadSchema,
   SupportTicketLibrariesResponseSchema,
   SupportTicketMutationResponseSchema,
+  SupportTicketRevokeLeaseResponseSchema,
   SupportTicketsListResponseSchema,
   SupportTicketTransitionPayloadSchema,
   type SupportTicketAgentOptionContract,
@@ -151,4 +154,38 @@ export async function fetchSupportTicketAgents(): Promise<SupportTicketAgentOpti
 
 export async function fetchSupportTicketAttachmentBlob(ticketId: string): Promise<Blob | null> {
   return apiFetchBlob(SUPERADMIN_SUPPORT_TICKETS_API.ATTACHMENT(ticketId));
+}
+
+export async function grantSupportTicketAccessLease(
+  ticketId: string,
+  payload: {
+    granteeUserId: string;
+    durationMinutes: number;
+    scope: 'Read-Only Diagnostics' | 'Full Troubleshooting Mutation';
+    justification: string;
+  },
+  idempotencyKey: string,
+) {
+  const validated = SupportTicketGrantLeasePayloadSchema.parse(payload);
+  const res = await apiFetch<unknown>(SUPERADMIN_SUPPORT_TICKETS_API.ACCESS_LEASE(ticketId), {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify(validated),
+  });
+  const parsed = SupportTicketAccessLeaseResponseSchema.safeParse(unwrapEnvelope(res));
+  if (!parsed.success || !parsed.data.lease) {
+    throw new Error(parsed.success ? 'Missing persisted lease' : (parsed.error.issues[0]?.message ?? 'Invalid lease response'));
+  }
+  return parsed.data.lease;
+}
+
+export async function revokeSupportTicketAccessLease(ticketId: string) {
+  const res = await apiFetch<unknown>(SUPERADMIN_SUPPORT_TICKETS_API.ACCESS_LEASE(ticketId), {
+    method: 'DELETE',
+  });
+  const parsed = SupportTicketRevokeLeaseResponseSchema.safeParse(unwrapEnvelope(res));
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid revoke lease response');
+  }
+  return parsed.data;
 }

@@ -42,6 +42,15 @@ const mapCycle = (raw: string): 'Monthly' | 'Half-Yearly' | 'Annual' =>
 const formatCityStatePin = (r: BillableSubRow): string =>
   [r.city, r.state, r.postal_code].filter((x) => Boolean(x && x.trim())).join(', ');
 
+const normalizeStateName = (val: string | null | undefined): string =>
+  String(val ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+function resolveTaxType(platformState: string, tenantState: string | null | undefined): 'intra' | 'inter' {
+  const p = normalizeStateName(platformState);
+  const t = normalizeStateName(tenantState);
+  return p && t && p !== t ? 'inter' : 'intra';
+}
+
 const computeDueDate = (graceDays: number): string =>
   new Date(Date.now() + Math.max(1, graceDays) * 86400000).toISOString().slice(0, 10);
 
@@ -70,8 +79,9 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
     const compactMonth = params.billingMonth.replace('-', '');
 
     try {
-      const [policyRows, subRows] = await Promise.all([
+      const [policyRows, settingsRows, subRows] = await Promise.all([
         ds.query(`SELECT grace_days_before_suspension FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`) as Promise<Array<{ grace_days_before_suspension?: number }>>,
+        ds.query(`SELECT COALESCE(gst_tax_config->>'state', '') AS platform_state FROM public.superadmin_settings_general_records WHERE deleted_at IS NULL LIMIT 1`).catch(() => []) as Promise<Array<{ platform_state?: string }>>,
         ds.query(`
           SELECT s.id::text AS subscription_id, s.library_id::text AS library_id,
                  l.name AS library_name, l.legal_business_name, l.address, l.city, l.state, l.postal_code,
@@ -91,6 +101,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
       ]);
 
       const graceDays = Number(policyRows[0]?.grace_days_before_suspension ?? DEFAULT_FAILURE_POLICY.graceDaysBeforeSuspension);
+      const platformState = String(settingsRows[0]?.platform_state ?? '');
       const dueDate = computeDueDate(graceDays);
       const todayIso = new Date().toISOString().slice(0, 10);
       const createdInvoiceNumbers: string[] = [];
@@ -113,7 +124,8 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
           if (subtotal <= 0) { skippedCount += 1; continue; }
 
           const cycle = mapCycle(sub.billing_cycle);
-          const tax = computeGstSplit({ subtotal, discount: 0, taxType: 'intra' });
+          const taxType = resolveTaxType(platformState, sub.state);
+          const tax = computeGstSplit({ subtotal, discount: 0, taxType });
           if (params.dryRun) {
             createdInvoiceNumbers.push(invoiceNumber);
             continue;
@@ -126,7 +138,7 @@ export class SuperadminBillingInvoicesAutoGenerateRepository {
             billingAddress: sub.address ?? undefined,
             cityStatePin: formatCityStatePin(sub) || undefined,
             date: todayIso, dueDate, amount: tax.totalAmount, subtotal, discount: 0,
-            cgst: tax.cgst, sgst: tax.sgst, igst: tax.igst, taxType: 'intra',
+            cgst: tax.cgst, sgst: tax.sgst, igst: tax.igst, taxType,
             status: 'Pending', method: 'Direct Transfer', gateway: 'Direct Transfer',
             gst: (sub.gstin ?? '').trim(), phone: sub.contact_phone ?? undefined,
             email: sub.contact_email ?? undefined, planName: sub.plan_name ?? 'Platform Subscription',

@@ -80,6 +80,7 @@
       "TABLE_COLUMN_LAST_LOGIN": "अंतिम लॉगिन",
       "TABLE_COLUMN_ACTIONS": "कार्रवाइयाँ",
       "TABLE_COLUMN_USER": "उपयोगकर्ता",
+      "KPI_TOTAL_USERS": "कुल उपयोगकर्ता",
       "TABLE_COLUMN_DEVICE_BROWSER": "डिवाइस और ब्राउज़र",
       "TABLE_COLUMN_IP_ADDRESS": "IP पता",
       "TABLE_COLUMN_LOCATION": "स्थान",

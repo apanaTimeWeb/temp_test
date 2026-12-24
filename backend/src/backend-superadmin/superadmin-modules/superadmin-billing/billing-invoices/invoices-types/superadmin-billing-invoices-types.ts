@@ -36,6 +36,7 @@ export interface SuperadminBillingInvoiceRecord {
   readonly amount: number;
   readonly subtotal: number;
   readonly discount: number;
+  readonly promoCode?: string;
   readonly cgst: number;
   readonly sgst: number;
   readonly igst: number;

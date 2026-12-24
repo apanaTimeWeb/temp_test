@@ -49,6 +49,7 @@ export function buildInvoiceFromFormValues(
   const split = computeInvoiceGstSplit({
     subtotal: values.subtotal,
     discount: values.discount,
+    ...(values.promoCode.trim() ? { promoCode: values.promoCode.trim().toUpperCase() } : {}),
     taxType: values.taxType,
   });
   return {
@@ -63,6 +64,7 @@ export function buildInvoiceFromFormValues(
     amount: split.totalAmount,
     subtotal: values.subtotal,
     discount: values.discount,
+    ...(values.promoCode.trim() ? { promoCode: values.promoCode.trim().toUpperCase() } : {}),
     cgst: split.cgst > 0 ? split.cgst : undefined,
     sgst: split.sgst > 0 ? split.sgst : undefined,
     igst: split.igst > 0 ? split.igst : undefined,
@@ -133,6 +135,7 @@ export function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Rec
     ...(inv.gst && inv.gst.trim().length === 15 ? { gst: inv.gst.trim() } : {}),
     subtotal: Number(inv.subtotal || inv.amount || 1),
     discount: Number(inv.discount || 0),
+    ...(inv.promoCode?.trim() ? { promoCode: inv.promoCode.trim().toUpperCase() } : {}),
     taxType: (inv.igst ?? 0) > 0 ? 'inter' : 'intra',
     method: inv.method || 'UPI',
     status: inv.status || 'Pending',

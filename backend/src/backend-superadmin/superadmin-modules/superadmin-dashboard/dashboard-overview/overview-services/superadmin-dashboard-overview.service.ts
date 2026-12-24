@@ -63,10 +63,11 @@ export class SuperadminDashboardOverviewService {
     const totalMrrInr = Number(subStats?.mrr_inr ?? 0);
     const openSupportTickets = Number(ticketStats?.active ?? 0);
     const failedJobsCount = Number(failedJobStats?.active ?? failedJobRows.length);
+    const pendingJobsCount = Number(failedJobStats?.total ?? 0);
 
     const { systemHealthScore, infraHealth } = buildInfraHealth({
       dbReady: this.readRepository.isDatabaseReady(),
-      dbLatencyMs, activeUsers, failedJobsCount, pgActivity, latestBackup,
+      dbLatencyMs, activeUsers, failedJobsCount, pendingJobsCount, pgActivity, latestBackup,
     });
 
     const recentLibraries = recentLibRows.map((r) => {

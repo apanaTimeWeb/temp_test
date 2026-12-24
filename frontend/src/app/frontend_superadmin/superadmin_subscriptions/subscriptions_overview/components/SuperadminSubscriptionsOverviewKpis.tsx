@@ -93,9 +93,9 @@ export default function SuperadminSubscriptionsOverviewKpis({
 
       <button
         type="button"
-        onClick={() => handleToggle('Grace Period')}
-        aria-pressed={activeStatusFilter === 'Grace Period'}
-        className={`${cardBase} ${activeStatusFilter === 'Grace Period' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+        onClick={() => handleToggle('grace_due')}
+        aria-pressed={activeStatusFilter === 'grace_due'}
+        className={`${cardBase} ${activeStatusFilter === 'grace_due' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-warning-text">{t('COPY.KPI_GRACE_DUE')}</span>
@@ -114,9 +114,9 @@ export default function SuperadminSubscriptionsOverviewKpis({
 
       <button
         type="button"
-        onClick={() => handleToggle('Suspended')}
-        aria-pressed={activeStatusFilter === 'Suspended'}
-        className={`${cardBase} ${activeStatusFilter === 'Suspended' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
+        onClick={() => handleToggle('restricted')}
+        aria-pressed={activeStatusFilter === 'restricted'}
+        className={`${cardBase} ${activeStatusFilter === 'restricted' ? 'border-primary ring-1 ring-focus-ring' : 'border-border hover:border-border-focus'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-danger-text">{t('COPY.KPI_RESTRICTED')}</span>

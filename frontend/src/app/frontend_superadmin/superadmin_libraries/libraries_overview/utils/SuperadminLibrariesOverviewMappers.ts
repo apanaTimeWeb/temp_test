@@ -57,7 +57,9 @@ export function normalizeDirectoryRow(raw: Record<string, unknown>): SuperadminL
       ? 'Enterprise'
       : rawPlanStr.includes('PRO')
         ? 'Pro'
-        : 'Starter';
+        : rawPlanStr.includes('CUSTOM')
+          ? 'Custom'
+          : 'Starter';
   return {
     ...(raw as unknown as SuperadminLibrariesLibrary),
     id: String(raw.id ?? ''),

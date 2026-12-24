@@ -80,6 +80,44 @@ export const SupportTicketTransitionPayloadSchema = z.object({
   hasAttachment: z.boolean().optional(),
 });
 
+export const SupportTicketGrantLeasePayloadSchema = z.object({
+  granteeUserId: z.string().trim().uuid(),
+  durationMinutes: z.number().int().min(5).max(1440),
+  scope: z.enum(['Read-Only Diagnostics', 'Full Troubleshooting Mutation']),
+  justification: z.string().trim().min(5).max(2000),
+});
+
+export const SupportTicketAccessLeaseSchema = z.object({
+  grantId: z.string().uuid(),
+  ticketId: z.string().uuid(),
+  libraryId: z.string().uuid(),
+  granteeUserId: z.string().uuid(),
+  grantorUserId: z.string().uuid(),
+  grantedTo: z.string(),
+  grantedBy: z.string(),
+  scopeKey: z.enum(['support.diagnostics:read', 'support.troubleshooting:write']),
+  scope: z.enum(['Read-Only Diagnostics', 'Full Troubleshooting Mutation']),
+  justification: z.string(),
+  grantedAt: z.string(),
+  expiresAt: z.string(),
+  revokedAt: z.string().nullable(),
+  auditId: z.string().uuid(),
+  hasActiveAccess: z.boolean(),
+  durationMinutes: z.number().int().min(1),
+  persistedInDb: z.literal(true),
+});
+
+export const SupportTicketAccessLeaseResponseSchema = z.object({
+  lease: SupportTicketAccessLeaseSchema.nullable(),
+  auditAction: z.string().optional(),
+});
+
+export const SupportTicketRevokeLeaseResponseSchema = z.object({
+  ticketId: z.string(),
+  revokedCount: z.number().int().min(0),
+  auditAction: z.string(),
+});
+
 export type SupportTicketsSummaryContract = z.infer<typeof SupportTicketSummarySchema>;
 export type SupportTicketsListContract = z.infer<typeof SupportTicketsListResponseSchema>;
 export type SupportTicketMutationContract = z.infer<typeof SupportTicketMutationResponseSchema>;
