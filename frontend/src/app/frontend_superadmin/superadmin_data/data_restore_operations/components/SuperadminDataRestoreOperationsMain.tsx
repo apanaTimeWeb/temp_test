@@ -15,7 +15,6 @@ import { SuperadminDataRestoreOperationsTenantIsolationBanner } from '@/app/fron
 import { SuperadminDataRestoreOperationsSandboxDrillCard } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSandboxDrillCard';
 import { SuperadminDataRestoreOperationsSnapshotsTable } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSnapshotsTable';
 import { SuperadminDataRestoreOperationsRestoreModal } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsRestoreModal';
-import { SuperadminDataRestoreOperationsEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsEmptyState';
 import SuperadminDataRestoreOperationsSectionBoundary from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSectionBoundary';
 import { AlertCircle, RotateCcw, RefreshCw, Database, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -77,6 +76,16 @@ export function SuperadminDataRestoreOperationsMain() {
   }
 
   const lastDrill = drills.length > 0 ? drills[0] : null;
+  const hasSnapshots = (overview?.totalSnapshots ?? snapshots.length) > 0;
+  const hasActiveFilters = scopeFilter !== 'ALL' || searchQuery.trim().length > 0;
+  const latestDrillLabel =
+    overview?.lastDrillResult.status === 'NOT_TESTED'
+      ? t('drill_status_not_tested')
+      : overview?.lastDrillResult.status === 'PASSED'
+        ? t('drill_verified_passed')
+        : overview?.lastDrillResult.status === 'FAILED'
+          ? t('drill_status_failed')
+          : (overview?.lastDrillResult.status ?? t('drill_status_not_tested'));
 
   return (
     <div className="space-y-6">
@@ -125,7 +134,7 @@ export function SuperadminDataRestoreOperationsMain() {
               <ShieldCheck className="w-4 h-4 text-success-text" aria-hidden="true" />
             </div>
             <p className="text-sm font-bold text-text-primary mt-2">
-              {overview.lastDrillResult.status}
+              {latestDrillLabel}
             </p>
           </div>
         </div>
@@ -133,13 +142,14 @@ export function SuperadminDataRestoreOperationsMain() {
 
       {/* 1. Tenant Isolation Assurance Law Banner */}
       <SuperadminDataRestoreOperationsTenantIsolationBanner
-        guaranteed={overview?.tenantIsolationGuarantee ?? true}
+        guaranteed={overview?.tenantIsolationGuarantee ?? false}
       />
 
       {/* 2. Automated Restore Verification & Sandbox Drills */}
       <SuperadminDataRestoreOperationsSectionBoundary title={t('boundary_drill')}>
         <SuperadminDataRestoreOperationsSandboxDrillCard
           lastDrill={lastDrill}
+          hasSnapshots={snapshots.length > 0 || hasSnapshots}
           onTriggerDrill={() => {
             const targetSnapshotId = snapshots[0]?.id;
             if (!targetSnapshotId) {
@@ -148,29 +158,27 @@ export function SuperadminDataRestoreOperationsMain() {
             }
             triggerDrill({
               snapshotId: targetSnapshotId,
-              notes: 'Weekly automated sandbox disaster recovery verification',
+              notes: 'Archive integrity verification drill (SHA-256 & pg_restore --list)',
             });
           }}
           isTriggering={isTriggeringDrill}
         />
       </SuperadminDataRestoreOperationsSectionBoundary>
 
-      {/* 3. Backup History Snapshot Catalog */}
+      {/* 3. Backup History Snapshot Catalog (filter bar always visible) */}
       <SuperadminDataRestoreOperationsSectionBoundary title={t('boundary_catalog')}>
-        {snapshots.length === 0 ? (
-          <SuperadminDataRestoreOperationsEmptyState onResetFilters={resetFilters} />
-        ) : (
-          <SuperadminDataRestoreOperationsSnapshotsTable
-            snapshots={snapshots}
-            scopeFilter={scopeFilter}
-            onScopeFilterChange={setScopeFilter}
-            searchQuery={searchQuery}
-            onSearchQueryChange={setSearchQuery}
-            onSelectRestore={openRestoreModal}
-            onVerifyChecksum={verifyChecksum}
-            isVerifyingChecksum={isVerifyingChecksum}
-          />
-        )}
+        <SuperadminDataRestoreOperationsSnapshotsTable
+          snapshots={snapshots}
+          scopeFilter={scopeFilter}
+          onScopeFilterChange={setScopeFilter}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={resetFilters}
+          onSelectRestore={openRestoreModal}
+          onVerifyChecksum={verifyChecksum}
+          isVerifyingChecksum={isVerifyingChecksum}
+        />
       </SuperadminDataRestoreOperationsSectionBoundary>
 
       {/* 4. Double Verification Authorized Restore Dialog */}

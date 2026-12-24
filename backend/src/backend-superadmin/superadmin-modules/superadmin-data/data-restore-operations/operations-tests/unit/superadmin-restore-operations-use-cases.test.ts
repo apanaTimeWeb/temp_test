@@ -70,6 +70,12 @@ function createFakeDataSource() {
     if (sql.includes('FROM public.libraries WHERE id = $1::uuid')) {
       return params[0] === LIBRARY_ID ? [{ id: LIBRARY_ID }] : [];
     }
+    if (sql.includes('SELECT status, checksum_verified, created_at FROM public.superadmin_restore_operations_records')) {
+      return jobs.filter((j) => j.operation_type === 'SANDBOX_DRILL');
+    }
+    if (sql.includes('SELECT COUNT(*)::int AS total_snapshots')) {
+      return [{ total_snapshots: backupSnapshots.size, verified_snapshots: 0 }];
+    }
     if (sql.includes('FROM public.superadmin_restore_operations_records') && sql.includes('ORDER BY created_at DESC, id DESC')) {
       if (params.length === 1 && (params[0] === 'RESTORE' || params[0] === 'SANDBOX_DRILL')) return jobs.filter((j) => j.operation_type === params[0]);
       return jobs;
@@ -122,6 +128,13 @@ test('restore-operations executes restore/drill with canonical events, $6::text 
   await service.listSnapshots(SUPERADMIN_ACTOR, { tenantId: LIBRARY_ID });
   assert.ok(ds.queries.some((q) => q.includes('l.id::text = b.library_id AND l.deleted_at IS NULL')));
   assert.ok(ds.queries.some((q) => q.includes('ORDER BY b.updated_at DESC, b.id DESC')));
+
+  await service.listSnapshots(SUPERADMIN_ACTOR, { scope: 'TENANT_ISOLATED' });
+  assert.ok(ds.queries.some((q) => q.includes("'TENANT_SNAPSHOT'") && q.includes("'TENANT_DATABASES'")));
+
+  const overview = await service.getOverview(SUPERADMIN_ACTOR);
+  assert.equal(overview.lastDrillResult.status, 'PASSED');
+  assert.equal(overview.lastDrillResult.simulatedRtoMinutes, null);
 });
 
 test('restore-operations verifies checksums with canonical event and blocks missing library / bad tenant / bad format', async () => {

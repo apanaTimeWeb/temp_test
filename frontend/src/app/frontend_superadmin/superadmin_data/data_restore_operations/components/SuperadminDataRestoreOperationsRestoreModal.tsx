@@ -3,14 +3,14 @@
 
 /**
  * @file SuperadminDataRestoreOperationsRestoreModal.tsx
- * @description High-security Double-Verification Restore Modal requiring explicit
- * confirmation string "CONFIRM-RESTORE" and business justification.
+ * @description Double-verification restore safety-gate modal requiring "CONFIRM-RESTORE" & reason.
  */
 
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertOctagon, X, RotateCcw, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { BackupSnapshotRecord } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 import {
   RestoreExecutionSchema,
@@ -28,19 +28,12 @@ interface RestoreModalProps {
 }
 
 export function SuperadminDataRestoreOperationsRestoreModal({
-  isOpen,
-  snapshot,
-  onClose,
-  onConfirm,
-  isSubmitting,
+  isOpen, snapshot, onClose, onConfirm, isSubmitting,
 }: RestoreModalProps) {
+  const t = useTranslations('SUPERADMIN_DATA_RESTORE_OPERATIONS');
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   const {
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    formState: { errors, isValid },
+    register, handleSubmit, reset, watch, formState: { errors, isValid },
   } = useForm<RestoreExecutionFormData>({
     resolver: zodResolver(RestoreExecutionSchema),
     mode: 'onChange',
@@ -69,10 +62,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) {
-        e.preventDefault();
-        onClose();
-      }
+      if (e.key === 'Escape' && !isSubmitting) { e.preventDefault(); onClose(); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -83,8 +73,7 @@ export function SuperadminDataRestoreOperationsRestoreModal({
 
   if (!isOpen || !snapshot) return null;
 
-  const confirmationValue = watch('confirmationText');
-  const isMatch = confirmationValue === RESTORE_TYPE_CONFIRM_KEY;
+  const isMatch = watch('confirmationText') === RESTORE_TYPE_CONFIRM_KEY;
 
   return (
     <div
@@ -92,123 +81,102 @@ export function SuperadminDataRestoreOperationsRestoreModal({
       aria-modal="true"
       aria-labelledby="restore-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) onClose();
-      }}
+      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
-        {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border bg-danger-bg">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-card text-danger-text border border-border">
               <AlertOctagon className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="restore-modal-title" className="text-base font-semibold text-danger-text">
-                Authorize Point-in-Time Restore
-              </h2>
-              <p className="text-xs text-danger-text">
-                High-Impact Recovery Action (Audit Logged)
-              </p>
+              <h2 id="restore-modal-title" className="text-base font-semibold text-danger-text">{t('modal_title')}</h2>
+              <p className="text-xs text-danger-text">{t('modal_subtitle')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close restore modal"
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            aria-label={t('modal_close_aria')}
+            className="p-1.5 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Snapshot Summary Box */}
         <div className="p-5 space-y-4">
           <div className="p-3.5 rounded-xl bg-surface border border-border text-xs space-y-1.5">
             <div className="flex justify-between gap-2">
-              <span className="text-text-secondary">Target Snapshot:</span>
-              <span className="font-semibold text-text-primary font-mono">
-                {snapshot.snapshotNumber}
-              </span>
+              <span className="text-text-secondary">{t('modal_target_snapshot')}</span>
+              <span className="font-semibold text-text-primary font-mono">{snapshot.snapshotNumber}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-text-secondary">Scope / Target:</span>
+              <span className="text-text-secondary">{t('modal_scope_label')}</span>
               <span className="font-medium text-text-primary">
                 {snapshot.scope === 'TENANT_ISOLATED'
-                  ? `Isolated: ${snapshot.tenantName ?? 'Tenant'}`
-                  : 'Full Platform'}
+                  ? t('modal_scope_tenant', { name: snapshot.tenantName ?? t('scope_tenant') })
+                  : t('scope_badge_full')}
               </span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-text-secondary">Snapshot Timestamp:</span>
-              <span className="text-text-primary">
-                {formatTimestamp(snapshot.createdAt)}
-              </span>
+              <span className="text-text-secondary">{t('modal_timestamp')}</span>
+              <span className="text-text-primary">{formatTimestamp(snapshot.createdAt)}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-text-secondary">Archive Size:</span>
-              <span className="font-mono text-text-primary">
-                {formatBytes(snapshot.sizeBytes)}
-              </span>
+              <span className="text-text-secondary">{t('modal_archive_size')}</span>
+              <span className="font-mono text-text-primary">{formatBytes(snapshot.sizeBytes)}</span>
             </div>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit(onConfirm)} className="space-y-4">
             <div>
-              <label htmlFor="restore-reason" className="block text-xs font-medium text-text-primary mb-1">
-                Disaster Recovery Justification / Audit Reason *
-              </label>
-              <textarea id="restore-reason" maxLength={1000}
+              <label htmlFor="restore-reason" className="block text-xs font-medium text-text-primary mb-1">{t('modal_reason_label')}</label>
+              <textarea
+                id="restore-reason"
+                maxLength={1000}
                 {...register('reason')}
                 rows={2}
-                placeholder="Explain the necessity for this restore (e.g. database corruption recovery or audited rollback)..."
+                placeholder={t('modal_reason_placeholder')}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
               />
-              {errors.reason && (
-                <span className="text-xs text-danger-text mt-0.5 block">{errors.reason.message}</span>
-              )}
+              {errors.reason && <span className="text-xs text-danger-text mt-0.5 block">{errors.reason.message}</span>}
             </div>
 
             <div>
               <label htmlFor="restore-confirm-text" className="block text-xs font-medium text-text-primary mb-1">
-                Type <span className="font-mono font-bold text-danger-text">{RESTORE_TYPE_CONFIRM_KEY}</span> to confirm *
+                {t('modal_confirm_prefix')} <span className="font-mono font-bold text-danger-text">{RESTORE_TYPE_CONFIRM_KEY}</span> {t('modal_confirm_suffix')}
               </label>
-              <input id="restore-confirm-text" maxLength={30}
+              <input
+                id="restore-confirm-text"
+                maxLength={30}
                 type="text"
                 {...register('confirmationText')}
                 placeholder={RESTORE_TYPE_CONFIRM_KEY}
-                className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
+                className="w-full min-h-11 px-3 py-2 text-xs font-mono rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
               />
-              {errors.confirmationText && (
-                <span className="text-xs text-danger-text mt-0.5 block">
-                  {errors.confirmationText.message}
-                </span>
-              )}
+              {errors.confirmationText && <span className="text-xs text-danger-text mt-0.5 block">{errors.confirmationText.message}</span>}
             </div>
 
-            {/* Tenant Isolation Reassurance */}
-            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-success-bg text-success-text text-xs">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-success-text" aria-hidden="true" />
-              <span>Multi-Tenant Quarantine verified: zero collateral impact on sibling tenants.</span>
+            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-warning-bg text-warning-text text-xs">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{t('modal_safety_note')}</span>
             </div>
 
-            {/* Footer buttons */}
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border">
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full sm:w-auto px-4 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full sm:w-auto min-h-11 px-4 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
-                Cancel
+                {t('modal_cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!isMatch || !isValid || isSubmitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-danger bg-danger hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-card motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-danger bg-danger hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-card motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                {isSubmitting ? 'Authorizing Restore...' : 'Authorize & Execute Restore'}
+                {isSubmitting ? t('modal_submitting') : t('modal_submit')}
               </button>
             </div>
           </form>

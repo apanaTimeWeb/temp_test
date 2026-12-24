@@ -67,7 +67,7 @@ export function mapSnapshotRow(row: BackupSnapshotRow): BackupSnapshotViewRecord
   const scope: BackupSnapshotViewRecord['scope'] =
     rawScope === 'INCREMENTAL'
       ? 'INCREMENTAL'
-      : ['TENANT_ISOLATED', 'TENANT', 'TENANT_SPECIFIC', 'TENANT_DATABASE', 'TENANT_DATABASE_ONLY'].includes(rawScope)
+      : ['TENANT_ISOLATED', 'TENANT', 'TENANT_SPECIFIC', 'TENANT_DATABASE', 'TENANT_DATABASE_ONLY', 'TENANT_SNAPSHOT', 'TENANT_DATABASES'].includes(rawScope)
         ? 'TENANT_ISOLATED'
         : 'FULL';
   const createdAt = toNullableIso(row.created_at) ?? toNullableIso(row.updated_at) ?? '';
@@ -78,7 +78,14 @@ export function mapSnapshotRow(row: BackupSnapshotRow): BackupSnapshotViewRecord
       : Number.isFinite(createdMs)
         ? new Date(createdMs + 30 * 24 * 60 * 60 * 1000).toISOString()
         : '';
-  const isVerified = Boolean(row.restore_checksum_verified) || row.verification_status === 'VERIFIED' || row.status === 'COMPLETED';
+  const isVerified = Boolean(row.restore_checksum_verified) || row.verification_status === 'VERIFIED';
+  const rawAlgo = String(row.encryption_algorithm ?? 'NONE').toUpperCase();
+  const encryptionAlgorithm: BackupSnapshotViewRecord['encryptionAlgorithm'] =
+    rawAlgo === 'CHACHA20-POLY1305'
+      ? 'CHACHA20-POLY1305'
+      : rawAlgo === 'AES-GCM-256' || rawAlgo === 'AES_256_GCM'
+        ? 'AES-GCM-256'
+        : 'NONE';
   return {
     id: row.id,
     snapshotNumber: row.snapshot_number || row.name || `SNP-${row.id.slice(0, 8).toUpperCase()}`,
@@ -88,30 +95,31 @@ export function mapSnapshotRow(row: BackupSnapshotRow): BackupSnapshotViewRecord
     createdAt,
     sizeBytes: Number(row.size_bytes ?? 0),
     sha256Checksum: typeof row.sha256_checksum === 'string' ? row.sha256_checksum : '',
-    encryptionAlgorithm: row.encryption_algorithm === 'CHACHA20-POLY1305' ? 'CHACHA20-POLY1305' : 'AES-GCM-256',
-    storageLocation: row.storage_location || 'pg-backup-vault',
-    verificationStatus: isVerified ? 'VERIFIED' : row.status === 'FAILED' ? 'FAILED' : 'UNTESTED',
+    encryptionAlgorithm,
+    storageLocation: row.storage_location || '—',
+    verificationStatus: isVerified ? 'VERIFIED' : row.status === 'FAILED' || row.verification_status === 'FAILED' ? 'FAILED' : 'UNTESTED',
     lastDrillAt: toNullableIso(row.last_drill_at),
     retentionExpiresAt,
     metadata: {
       totalRecords: Number(row.total_records ?? 0),
-      databaseVersion: row.database_version || 'PostgreSQL 16',
-      schemaMigrationVersion: row.schema_migration_version || 'latest',
+      databaseVersion: row.database_version || 'PostgreSQL',
+      schemaMigrationVersion: row.schema_migration_version || '—',
     },
   };
 }
 
 export function mapDrillRow(row: RestoreJobRecord): RestoreDrillViewRecord {
+  const passed = row.status === 'COMPLETED' && row.checksumVerified;
   return {
     id: row.id,
     snapshotId: row.snapshotId,
     snapshotNumber: `SNP-${row.snapshotId.slice(0, 8).toUpperCase()}`,
     executedAt: row.createdAt,
     durationSeconds: 0,
-    status: row.status === 'COMPLETED' || row.checksumVerified ? 'PASSED' : row.status === 'FAILED' ? 'FAILED' : 'RUNNING',
-    simulatedRtoMinutes: 5,
+    status: passed ? 'PASSED' : row.status === 'FAILED' ? 'FAILED' : 'RUNNING',
+    simulatedRtoMinutes: null,
     checksumMatch: row.checksumVerified,
-    tenantIsolationPass: true,
+    tenantIsolationPass: passed,
     notes: row.reason,
     operatorId: row.actorId,
   };
