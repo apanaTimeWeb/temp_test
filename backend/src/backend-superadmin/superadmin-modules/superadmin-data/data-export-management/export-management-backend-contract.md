@@ -8,7 +8,7 @@ Interceptors: `SuperadminResponseInterceptor` (both controllers), `SuperadminIde
 ### 1. `POST /api/v1/superadmin/data/exports` (root)
 - **Handler**: `SuperadminExportManagementCommandController.requestExport` -> `service.requestExport()`
 - **Permission**: `superadmin.export.create`
-- **Behavior**: Verifies `branchId` belongs to `libraryId` when `scope === 'BRANCH'`; persists `QUEUED` job + `audit_logs` + `outbox_events` (`EXPORT.JOB.QUEUED`). Never stores `encryptionPassword`.
+- **Behavior**: Verifies `branchId` belongs to `libraryId` when `scope === 'BRANCH'`; accepts strictly `CSV` or `JSON` (`.strict()` rejects unknown fields such as legacy `encryptionPassword` with `400`); generates local artifact with SHA-256 checksum, persists `READY` job + `audit_logs` + `outbox_events`.
 
 ### 2. `POST /api/v1/superadmin/data/exports/trigger`
 - **Handler**: `SuperadminExportManagementCommandController.triggerExport` -> `requestExport()`

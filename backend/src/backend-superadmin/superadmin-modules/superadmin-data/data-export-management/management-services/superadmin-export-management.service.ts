@@ -124,7 +124,7 @@ export class SuperadminExportManagementService {
     return { total: items.length, items };
   }
 
-  /** Queues a new export job in PostgreSQL (verifies branch belongs to libraryId; never persists encryptionPassword). */
+  /** Generates a real local CSV/JSON export artifact in PostgreSQL (verifies branch belongs to libraryId). */
   async requestExport(actor: SuperadminActorContext, rawInput: unknown): Promise<ExportJobRecord> {
     assertSuperadminActor(actor, 'superadmin.export.create', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const parsed = ExportJobRequestSchema.safeParse(rawInput);

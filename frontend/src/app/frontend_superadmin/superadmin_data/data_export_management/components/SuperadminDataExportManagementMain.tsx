@@ -14,7 +14,6 @@ import { SuperadminDataExportManagementTenantExportCard } from '@/app/frontend_s
 import { SuperadminDataExportManagementBranchExportCard } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementBranchExportCard';
 import { SuperadminDataExportManagementJobQueueTable } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementJobQueueTable';
 import { SuperadminDataExportManagementExportModal } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementExportModal';
-import { SuperadminDataExportManagementEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementEmptyState';
 import SuperadminDataExportManagementSectionBoundary from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementSectionBoundary';
 import { AlertCircle, CheckCircle2, Clock, FileArchive, HardDrive, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -36,6 +35,8 @@ export function SuperadminDataExportManagementMain() {
     triggerExport,
     isTriggeringExport,
     cancelExport,
+    downloadingJobId,
+    handleDownloadExport,
     isExportModalOpen,
     preselectedScope,
     preselectedTenantId,
@@ -145,20 +146,20 @@ export function SuperadminDataExportManagementMain() {
         </div>
       </SuperadminDataExportManagementSectionBoundary>
 
-      {/* 2. Asynchronous Export Job Queue & Download Center */}
+      {/* 2. Export Job Queue & Download Center (filter bar always visible) */}
       <SuperadminDataExportManagementSectionBoundary title={t('boundary_queue')}>
-        {jobs.length === 0 ? (
-          <SuperadminDataExportManagementEmptyState onResetFilters={resetFilters} />
-        ) : (
-          <SuperadminDataExportManagementJobQueueTable
-            jobs={jobs}
-            filterScope={filterScope}
-            onFilterScopeChange={setFilterScope}
-            filterStatus={filterStatus}
-            onFilterStatusChange={setFilterStatus}
-            onCancelJob={cancelExport}
-          />
-        )}
+        <SuperadminDataExportManagementJobQueueTable
+          jobs={jobs}
+          filterScope={filterScope}
+          onFilterScopeChange={setFilterScope}
+          filterStatus={filterStatus}
+          onFilterStatusChange={setFilterStatus}
+          hasActiveFilters={filterScope !== 'ALL' || filterStatus !== 'ALL'}
+          onResetFilters={resetFilters}
+          onCancelJob={cancelExport}
+          downloadingJobId={downloadingJobId}
+          onDownloadJob={(id, exportNumber, format) => { void handleDownloadExport(id, exportNumber, format); }}
+        />
       </SuperadminDataExportManagementSectionBoundary>
 
       {/* 3. Export Configuration Dialog */}

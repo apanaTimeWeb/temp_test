@@ -13,23 +13,23 @@ import type {
 
 export const MOCK_EXPORT_OVERVIEW: ExportManagementOverview = {
   activeJobsCount: 1,
-  completedTodayCount: 8,
-  totalStorageUsedBytes: 42949672960, // 40 GB
-  totalExportsGenerated: 194,
+  completedTodayCount: 2,
+  totalStorageUsedBytes: 51200,
+  totalExportsGenerated: 3,
 };
 
 export const MOCK_EXPORT_TENANTS: TenantOption[] = [
-  { id: 'tnt-delhi-central', name: 'Delhi Central Library', code: 'DCL-01', totalBranches: 4, recordCount: 184500 },
-  { id: 'tnt-mumbai-suburb', name: 'Mumbai Metro Library Network', code: 'MML-02', totalBranches: 6, recordCount: 312000 },
-  { id: 'tnt-bangalore-tech', name: 'Bengaluru Digital Learning Vault', code: 'BDL-03', totalBranches: 2, recordCount: 98000 },
+  { id: 'tnt-delhi-central', name: 'Delhi Central Library', code: 'DCL-01', totalBranches: 4, recordCount: 1845 },
+  { id: 'tnt-mumbai-suburb', name: 'Mumbai Metro Library Network', code: 'MML-02', totalBranches: 6, recordCount: 3120 },
+  { id: 'tnt-bangalore-tech', name: 'Bengaluru Digital Learning Vault', code: 'BDL-03', totalBranches: 2, recordCount: 980 },
 ];
 
 export const MOCK_EXPORT_BRANCHES: BranchOption[] = [
-  { id: 'br-dcl-north', tenantId: 'tnt-delhi-central', name: 'North Campus Branch', code: 'DCL-NC', recordCount: 82000 },
-  { id: 'br-dcl-south', tenantId: 'tnt-delhi-central', name: 'South Extension Branch', code: 'DCL-SE', recordCount: 61500 },
-  { id: 'br-dcl-central', tenantId: 'tnt-delhi-central', name: 'Connaught Place Main', code: 'DCL-CP', recordCount: 41000 },
-  { id: 'br-mml-bandra', tenantId: 'tnt-mumbai-suburb', name: 'Bandra West Branch', code: 'MML-BW', recordCount: 120000 },
-  { id: 'br-mml-andheri', tenantId: 'tnt-mumbai-suburb', name: 'Andheri Hub', code: 'MML-AH', recordCount: 192000 },
+  { id: 'br-dcl-north', tenantId: 'tnt-delhi-central', name: 'North Campus Branch', code: 'DCL-NC', recordCount: 820 },
+  { id: 'br-dcl-south', tenantId: 'tnt-delhi-central', name: 'South Extension Branch', code: 'DCL-SE', recordCount: 615 },
+  { id: 'br-dcl-central', tenantId: 'tnt-delhi-central', name: 'Connaught Place Main', code: 'DCL-CP', recordCount: 410 },
+  { id: 'br-mml-bandra', tenantId: 'tnt-mumbai-suburb', name: 'Bandra West Branch', code: 'MML-BW', recordCount: 1200 },
+  { id: 'br-mml-andheri', tenantId: 'tnt-mumbai-suburb', name: 'Andheri Hub', code: 'MML-AH', recordCount: 1920 },
 ];
 
 export const MOCK_EXPORT_JOBS: ExportJobRecord[] = [
@@ -41,9 +41,9 @@ export const MOCK_EXPORT_JOBS: ExportJobRecord[] = [
     tenantName: 'Delhi Central Library',
     branchId: null,
     branchName: null,
-    format: 'ENCRYPTED_ZIP',
-    entities: ['catalogs', 'patrons', 'circulations', 'financials'],
-    sizeBytes: 421098400, // 401 MB
+    format: 'CSV',
+    entities: ['members', 'seats', 'lockers', 'payments'],
+    sizeBytes: 18432,
     sha256Checksum: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
     downloadUrl: '/api/v1/superadmin/data/exports/jobs/exp-job-001/download',
     status: 'READY',
@@ -60,8 +60,8 @@ export const MOCK_EXPORT_JOBS: ExportJobRecord[] = [
     tenantName: 'Delhi Central Library',
     branchId: 'br-dcl-north',
     branchName: 'North Campus Branch',
-    format: 'CSV_ARCHIVE',
-    entities: ['catalogs', 'patrons'],
+    format: 'JSON',
+    entities: ['members', 'seats'],
     sizeBytes: null,
     sha256Checksum: null,
     downloadUrl: null,
@@ -79,9 +79,9 @@ export const MOCK_EXPORT_JOBS: ExportJobRecord[] = [
     tenantName: 'Mumbai Metro Library Network',
     branchId: null,
     branchName: null,
-    format: 'SQL_DUMP',
-    entities: ['catalogs', 'patrons', 'circulations', 'financials', 'configurations'],
-    sizeBytes: 1073741824, // 1 GB
+    format: 'JSON',
+    entities: ['members', 'seats', 'lockers', 'payments', 'shifts'],
+    sizeBytes: 32768,
     sha256Checksum: 'a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e',
     downloadUrl: '/api/v1/superadmin/data/exports/jobs/exp-job-003/download',
     status: 'READY',

@@ -162,7 +162,6 @@ export async function triggerDataExport(
       ...(validated.scope === 'BRANCH' && validated.branchId ? { branchId: validated.branchId } : {}),
       format: validated.format,
       entities: validated.entities,
-      ...(validated.encryptionPassword ? { encryptionPassword: validated.encryptionPassword } : {}),
       reason: validated.reason,
     }),
   });

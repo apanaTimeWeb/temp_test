@@ -1,7 +1,7 @@
 // frontend/src/app/frontend_superadmin/superadmin_data/data_export_management/constants/superadmin_data_export_management.constants.ts
 /**
  * @file superadmin_data_export_management.constants.ts
- * @description Constants for Tenant Export, Branch Export, format specifications, and lifecycle states.
+ * @description Constants for Tenant Export, Branch Export, honest format specifications, and lifecycle states.
  */
 
 export const EXPORT_SCOPES = {
@@ -10,10 +10,8 @@ export const EXPORT_SCOPES = {
 } as const;
 
 export const EXPORT_FORMATS = {
-  ENCRYPTED_ZIP: 'ENCRYPTED_ZIP',
+  CSV: 'CSV',
   JSON: 'JSON',
-  CSV_ARCHIVE: 'CSV_ARCHIVE',
-  SQL_DUMP: 'SQL_DUMP',
 } as const;
 
 export const EXPORT_STATUS = {
@@ -26,12 +24,14 @@ export const EXPORT_STATUS = {
 } as const;
 
 export const EXPORT_DATA_ENTITIES = [
-  { id: 'catalogs', label: 'Seat & Locker Inventories', defaultChecked: true },
-  { id: 'patrons', label: 'Patron Profiles & Memberships', defaultChecked: true },
-  { id: 'circulations', label: 'Circulation & Loan History', defaultChecked: true },
-  { id: 'financials', label: 'Fines, Invoices & Fee Ledger', defaultChecked: true },
-  { id: 'configurations', label: 'Library & Branch Configurations', defaultChecked: false },
-  { id: 'audit_logs', label: 'Security & Access Audit Logs', defaultChecked: false },
+  { id: 'members', labelKey: 'entity_members', defaultChecked: true },
+  { id: 'seats', labelKey: 'entity_seats', defaultChecked: true },
+  { id: 'lockers', labelKey: 'entity_lockers', defaultChecked: true },
+  { id: 'payments', labelKey: 'entity_payments', defaultChecked: true },
+  { id: 'shifts', labelKey: 'entity_shifts', defaultChecked: false },
+  { id: 'audit_logs', labelKey: 'entity_audit_logs', defaultChecked: false },
 ] as const;
+
+export const DEFAULT_EXPORT_ENTITIES = ['members', 'seats', 'lockers', 'payments'] as const;
 
 export const EXPORT_TTL_DAYS = 7;

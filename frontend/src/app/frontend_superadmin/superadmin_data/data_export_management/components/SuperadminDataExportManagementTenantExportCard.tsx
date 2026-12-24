@@ -61,7 +61,7 @@ export function SuperadminDataExportManagementTenantExportCard({
               options={tenants.map((tenant): ComboboxOption => ({
                 value: tenant.id,
                 label: tenant.name,
-                subLabel: `${tenant.code} — ${tenant.totalBranches} Branches`,
+                subLabel: `${tenant.code} — ${tenant.totalBranches} ${t('branch_count_label')}`,
               }))}
               value={selectedTenantId}
               onChange={setSelectedTenantId}
@@ -96,7 +96,7 @@ export function SuperadminDataExportManagementTenantExportCard({
           type="button"
           onClick={() => onInitiateExport(selectedTenantId)}
           disabled={!selectedTenantId}
-          className="group w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="group w-full min-h-11 inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <span className="p-1 rounded-md bg-surface text-primary-text border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

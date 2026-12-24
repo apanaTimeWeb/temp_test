@@ -57,7 +57,6 @@ export interface CreateExportPayload {
   branchId?: string | null;
   format: ExportFormat;
   entities: string[];
-  encryptionPassword?: string | null;
   reason: string;
 }
 

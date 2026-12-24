@@ -89,11 +89,10 @@ test('export-management queues jobs, enforces branch ownership, emits outbox on 
   });
   const service = new SuperadminExportManagementService(repo);
 
-  const job = await service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV', encryptionPassword: 'secret-never-stored' });
+  const job = await service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV' });
   assert.equal(job.status, 'READY');
   assert.equal(job.sizeBytes, 256);
   assert.equal(job.sha256Checksum, 'a'.repeat(64));
-  assert.equal(ds.calls.some((c) => JSON.stringify(c.params).includes('secret-never-stored')), false);
 
   const listResult = await service.list(fullActor, {});
   assert.equal(listResult.total, 1);
@@ -113,12 +112,24 @@ test('export-management queues jobs, enforces branch ownership, emits outbox on 
   assert.ok(ds.calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.sql.includes('$4::text')));
 
   await assert.rejects(
-    () => service.requestExport(fullActor, { scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_WRONG, format: 'ENCRYPTED_ZIP', entities: ['catalogs'] }),
+    () => service.requestExport(fullActor, { scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_WRONG, format: 'CSV', entities: ['members'] }),
+    SuperadminExportManagementValidationException,
+  );
+  await assert.rejects(
+    () => service.requestExport(fullActor, { scope: 'TENANT', tenantId: LIB_1, format: 'ENCRYPTED_ZIP', entities: ['members'] }),
+    SuperadminExportManagementValidationException,
+  );
+  await assert.rejects(
+    () => service.requestExport(fullActor, { scope: 'TENANT', tenantId: LIB_1, format: 'SQL_DUMP', entities: ['members'] }),
+    SuperadminExportManagementValidationException,
+  );
+  await assert.rejects(
+    () => service.requestExport(fullActor, { dataset: 'INVOICES', format: 'CSV', encryptionPassword: 'legacy-field-rejected' }),
     SuperadminExportManagementValidationException,
   );
 
   const branchJob = await service.requestExport(fullActor, {
-    scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_1, format: 'ENCRYPTED_ZIP', entities: ['catalogs', 'patrons'], reason: 'Branch compliance export',
+    scope: 'BRANCH', tenantId: LIB_1, branchId: BRANCH_1, format: 'JSON', entities: ['members', 'seats'], reason: 'Branch compliance export',
   });
   assert.equal(branchJob.scope, 'BRANCH');
   await assert.rejects(() => service.cancelExport(fullActor, pendingJob.id), /cannot be cancelled/i);

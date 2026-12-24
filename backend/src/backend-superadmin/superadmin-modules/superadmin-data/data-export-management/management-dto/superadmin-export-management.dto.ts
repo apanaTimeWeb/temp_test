@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 export const EXPORT_DATASETS = ['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS'] as const;
 export const EXPORT_SCOPES = ['TENANT', 'BRANCH'] as const;
-export const EXPORT_FORMATS = ['CSV', 'JSON', 'XLSX', 'ENCRYPTED_ZIP', 'CSV_ARCHIVE', 'SQL_DUMP'] as const;
+export const EXPORT_FORMATS = ['CSV', 'JSON'] as const;
 export const EXPORT_STATUSES = ['QUEUED', 'PROCESSING', 'READY', 'CANCELLED', 'FAILED'] as const;
 
 export const ExportJobRequestSchema = z
@@ -17,7 +17,6 @@ export const ExportJobRequestSchema = z
     tenantId: z.string().uuid().optional(),
     branchId: z.string().uuid().nullable().optional(),
     entities: z.array(z.string().trim().min(1).max(64)).min(1).optional(),
-    encryptionPassword: z.string().max(128).nullable().optional(),
     reason: z.string().trim().min(1).max(500).optional(),
   })
   .strict()
