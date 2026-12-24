@@ -75,7 +75,7 @@ export default function PublicAuthSignInRoleSelector({
           <span className="block truncate text-xs font-bold text-text-primary">
             {t(`ROLES.${selectedRole.id}.label`)} {t('LOGIN.portalSuffix')}
           </span>
-          <span className="block truncate text-xs text-text-secondary">
+          <span className="block break-words text-xs leading-snug text-text-secondary">
             {t('LOGIN.destinationPrefix')} {t(`ROLES.${selectedRole.id}.description`)}
           </span>
         </div>

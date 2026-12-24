@@ -2,7 +2,6 @@
 import { useRef, type ChangeEvent, type FC } from 'react';
 import { Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { SuperadminSettingsBrandingLabel as Label } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/components/SuperadminSettingsBrandingLabel';
 
 interface SuperadminSettingsBrandingLogoUploadProps {
   label: string;
@@ -89,9 +88,10 @@ export const SuperadminSettingsBrandingLogoUpload: FC<SuperadminSettingsBranding
 
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <p id="branding-logo-upload-label" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{label}</p>
       <div
         id="branding-logo-upload"
+        aria-labelledby="branding-logo-upload-label"
         className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-border-focus rounded-2xl p-6 bg-surface motion-safe:transition-all text-center group"
       >
         <div className="h-16 w-16 rounded-2xl flex items-center justify-center text-3xl font-bold mb-3 bg-purple-bg border border-border text-purple-text shadow-sm motion-safe:group-hover:scale-105 motion-safe:transition-transform overflow-hidden">

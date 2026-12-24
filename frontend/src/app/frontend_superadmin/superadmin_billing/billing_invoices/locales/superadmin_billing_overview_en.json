@@ -322,7 +322,7 @@
       "POLICY_COND_4_TITLE": "Max Retry Policy (Saved)",
       "POLICY_COND_4_DESC": "Configured max {maxRetries} retries is stored for future Razorpay/Stripe auto-charge worker execution (not running without gateway keys).",
       "POLICY_COND_5_TITLE": "Duplicate Run Protection",
-      "POLICY_COND_5_DESC": "Idempotency keys and deterministic INV-YYYYMM-<sub8> numbers prevent duplicate invoices when Run Auto-Invoice Job is re-run.",
+      "POLICY_COND_5_DESC": "Idempotency keys and deterministic INV-YYYYMM-SUB8 numbers prevent duplicate invoices when Run Auto-Invoice Job is re-run.",
       "POLICY_COND_6_TITLE": "Automated Suspension (Not Active)",
       "POLICY_COND_6_DESC": "No background cron auto-suspends overdue libraries yet. Existing tenant data is never deleted; suspend manually in Libraries Overview if required.",
       "POLICY_COND_7_TITLE": "Credit Note / Refund Ledger",
