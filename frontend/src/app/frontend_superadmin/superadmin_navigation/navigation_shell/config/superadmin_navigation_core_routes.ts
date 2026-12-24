@@ -38,5 +38,4 @@ export const SUPERADMIN_NAVIGATION_CORE_ROUTES = {
   // 08 Usage & Limit Monitoring
   superadmin_usage: '/superadmin/superadmin_usage/usage_overview',
   usage_overview: '/superadmin/superadmin_usage/usage_overview',
-  usage_quota_requests: '/superadmin/superadmin_usage/usage_quota_requests',
 } as const;

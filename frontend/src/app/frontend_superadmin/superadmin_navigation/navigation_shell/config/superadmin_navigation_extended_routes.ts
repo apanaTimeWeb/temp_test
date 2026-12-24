@@ -17,8 +17,6 @@ export const SUPERADMIN_NAVIGATION_EXTENDED_ROUTES = {
   superadmin_analytics: '/superadmin/superadmin_analytics/analytics_platform_reports',
   analytics_platform_reports: '/superadmin/superadmin_analytics/analytics_platform_reports',
   analytics_billing_reports: '/superadmin/superadmin_analytics/analytics_billing_reports',
-  analytics_usage_reports: '/superadmin/superadmin_analytics/analytics_usage_reports',
-  analytics_security_reports: '/superadmin/superadmin_analytics/analytics_security_reports',
 
   // 11 Support & Ticket Management
   superadmin_support: '/superadmin/superadmin_support/support_tickets',

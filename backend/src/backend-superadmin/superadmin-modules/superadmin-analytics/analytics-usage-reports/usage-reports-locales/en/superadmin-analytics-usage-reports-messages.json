@@ -1,4 +1,0 @@
-{
-  "usageReports.messages.exportCompleted": "Exported {count} usage records as {format}.",
-  "usageReports.messages.exportTruncated": "Exported {count} usage records as {format} (truncated from {total} matching records; limit {limit})."
-}

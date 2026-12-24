@@ -5,7 +5,6 @@ import { toIsoDateOnly } from '@/backend-superadmin/superadmin-modules/superadmi
 import type {
   DashboardBackupRow,
   DashboardPgActivityRow,
-  DashboardQuotaRequestRow,
   DashboardTicketRow,
 } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-types/superadmin-dashboard-overview-types.js';
 
@@ -73,28 +72,8 @@ export function buildInfraHealth(params: {
   };
 }
 
-export function buildPendingUpgrades(
-  quotaRequestRows: readonly DashboardQuotaRequestRow[],
-  openTicketRows: readonly DashboardTicketRow[],
-) {
-  const fromQuota = quotaRequestRows.map((q) => {
-    const fee = Number(q.addon_fee_monthly_inr ?? 0);
-    const delta = Math.max(0, Number(q.requested_limit ?? 0) - Number(q.current_limit ?? 0));
-    const unit = q.unit?.trim() || 'units';
-    return {
-      id: `quota-${q.id}`,
-      libraryName: q.library_name || 'Platform',
-      libraryId: q.library_id || q.id,
-      currentPlan: `${q.plan_name || 'Current'} (${Number(q.current_limit ?? 0)} ${unit})`,
-      requestedPlan: `${q.resource_type || 'Quota'}: ${Number(q.requested_limit ?? 0)} ${unit}`,
-      priceDelta: fee > 0 ? `+₹${fee.toLocaleString('en-IN')}/mo` : `+${delta} ${unit}`,
-      requestedAt: toIsoDateOnly(q.requested_at || q.submitted_at || q.updated_at) || '—',
-      status: 'pending' as const,
-      href: '/superadmin/superadmin_usage/usage_quota_requests',
-    };
-  });
-
-  const fromTickets = openTicketRows
+export function buildPendingUpgrades(openTicketRows: readonly DashboardTicketRow[]) {
+  return openTicketRows
     .filter((t) => String(t.category ?? '').toLowerCase() === 'plan upgrade request')
     .map((t) => ({
       id: t.id,
@@ -107,6 +86,4 @@ export function buildPendingUpgrades(
       status: 'pending' as const,
       href: '/superadmin/superadmin_plans/plans_pricing_catalog',
     }));
-
-  return [...fromQuota, ...fromTickets];
 }

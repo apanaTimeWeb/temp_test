@@ -96,6 +96,7 @@ export interface PlatformReportExportAuditInput {
 export interface LibraryLifecycleSqlRow {
   readonly active_cnt?: number | string | null; readonly churned_cnt?: number | string | null;
   readonly total_cnt?: number | string | null; readonly total_branches?: number | string | null;
+  readonly new_30d_cnt?: number | string | null; readonly prior_30d_cnt?: number | string | null;
 }
 
 export interface PlatformGrowthSqlRow {

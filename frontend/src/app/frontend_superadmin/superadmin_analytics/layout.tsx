@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Building2, Receipt, Gauge, ShieldCheck } from 'lucide-react';
+import { Building2, Receipt } from 'lucide-react';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
 
 // RESPONSIBILITY: Render secondary top tab navigation boundary for Superadmin Reports & Analytics domain with Cyber-Luxury styling.
@@ -21,18 +21,6 @@ const TABS = [
     label: 'Billing Reports',
     href: SUPERADMIN_NAVIGATION_ROUTES.analytics_billing_reports,
     icon: Receipt,
-  },
-  {
-    key: 'usage_reports',
-    label: 'Usage Reports',
-    href: SUPERADMIN_NAVIGATION_ROUTES.analytics_usage_reports,
-    icon: Gauge,
-  },
-  {
-    key: 'security_reports',
-    label: 'Security Reports',
-    href: SUPERADMIN_NAVIGATION_ROUTES.analytics_security_reports,
-    icon: ShieldCheck,
   },
 ] as const;
 

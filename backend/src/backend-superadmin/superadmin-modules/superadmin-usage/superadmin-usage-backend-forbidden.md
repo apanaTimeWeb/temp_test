@@ -7,10 +7,10 @@
    Rule: 0A.2 item 2, Critical Structure Gate.
 
 2. **Never create `superadmin-usage/common/` or `superadmin-usage/shared/`.**
-   Consequence: hidden coupling across usage-overview, usage-quota-requests; WET isolation lost.
+   Consequence: hidden coupling inside usage-overview; WET isolation lost.
    Rule: 0A.2 item 3.
 
-3. **Never import one sub-module's service/repository/DTO from another (usage-overview ↔ usage-quota-requests).**
+3. **Never import one sub-module's service/repository/DTO from another (usage-overview ↔ other domains).**
    Consequence: the ZIP Guarantee and sibling isolation firewall (Gate 3) fail.
    Rule: 0A.2 item 4, 0B.
 

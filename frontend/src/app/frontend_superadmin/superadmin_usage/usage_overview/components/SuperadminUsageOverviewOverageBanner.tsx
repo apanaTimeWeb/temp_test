@@ -9,12 +9,10 @@ import { SUPERADMIN_USAGE_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/supe
 
 interface SuperadminUsageOverviewOverageBannerProps {
   exceededCount: number;
-  pendingRequestsCount: number;
 }
 
 export function SuperadminUsageOverviewOverageBanner({
   exceededCount,
-  pendingRequestsCount,
 }: SuperadminUsageOverviewOverageBannerProps) {
   const t = useTranslations('SUPERADMIN_USAGE_OVERVIEW');
   return (
@@ -48,18 +46,16 @@ export function SuperadminUsageOverviewOverageBanner({
               </div>
               <p className="text-xs text-text-secondary leading-relaxed">
                 {t('banner_exceeded_desc', { count: exceededCount })}
-                {pendingRequestsCount > 0 ? t('banner_pending_suffix', { pending: pendingRequestsCount }) : ''}
+                {t('banner_pending_suffix')}
               </p>
             </div>
           </div>
-          {pendingRequestsCount > 0 && (
-            <Link
-              href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.quotaRequests}
-              className="inline-flex items-center gap-1.5 shrink-0 rounded-xl px-4 py-2 text-xs font-bold bg-card border border-warning-border hover:bg-surface-hover text-warning-text motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer"
-            >
-              {t('banner_review_cta', { pending: pendingRequestsCount })} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          )}
+          <Link
+            href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.subscriptions}
+            className="inline-flex items-center gap-1.5 shrink-0 min-h-11 rounded-xl px-4 py-2 text-xs font-bold bg-card border border-warning-border hover:bg-surface-hover text-warning-text motion-safe:transition-all shadow-card motion-safe:active:scale-95 cursor-pointer"
+          >
+            {t('banner_review_cta')} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       )}
     </div>

@@ -230,6 +230,22 @@ const nextConfig = {
         destination: '/superadmin/superadmin_analytics/analytics_billing_reports',
         permanent: false,
       },
+      {
+        source: '/superadmin/superadmin_analytics/analytics_usage_reports',
+        destination: '/superadmin/superadmin_usage/usage_overview',
+        permanent: false,
+      },
+      {
+        source: '/superadmin/superadmin_analytics/analytics_security_reports',
+        destination: '/superadmin/superadmin_security/security_overview',
+        permanent: false,
+      },
+      // 5. Usage Quota Requests consolidation redirect
+      {
+        source: '/superadmin/superadmin_usage/usage_quota_requests',
+        destination: '/superadmin/superadmin_usage/usage_overview',
+        permanent: false,
+      },
     ];
   },
 };

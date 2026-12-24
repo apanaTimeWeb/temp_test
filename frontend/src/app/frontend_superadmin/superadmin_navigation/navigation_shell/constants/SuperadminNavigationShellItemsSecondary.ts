@@ -42,12 +42,10 @@ export const SUPERADMIN_SECONDARY_MODULES: SuperadminNavigationItem[] = [
     icon: BarChart2,
     colorBg: 'var(--success-bg)',
     colorText: 'var(--success-text)',
-    description: 'Business, branch, billing, usage aur platform reports',
+    description: 'Executive platform growth, retention & billing financial reports',
     subItems: [
       { id: 'rep_platform', label: 'Platform Reports', href: SUPERADMIN_NAVIGATION_ROUTES.analytics_platform_reports },
       { id: 'rep_billing', label: 'Billing & Financial Reports', href: SUPERADMIN_NAVIGATION_ROUTES.analytics_billing_reports },
-      { id: 'rep_usage', label: 'Usage Reports', href: SUPERADMIN_NAVIGATION_ROUTES.analytics_usage_reports },
-      { id: 'rep_security', label: 'Security Reports', href: SUPERADMIN_NAVIGATION_ROUTES.analytics_security_reports },
     ],
   },
   {

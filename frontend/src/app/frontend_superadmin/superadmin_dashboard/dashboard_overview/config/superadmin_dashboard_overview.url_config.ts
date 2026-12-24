@@ -12,7 +12,6 @@ const SUPERADMIN_DASHBOARD_URLS = {
   BILLING: '/superadmin/superadmin_billing/billing_invoices',
   FEATURES: '/superadmin/superadmin_features/features_overview',
   USAGE: '/superadmin/superadmin_usage/usage_overview',
-  QUOTA_REQUESTS: '/superadmin/superadmin_usage/usage_quota_requests',
   SECURITY: '/superadmin/superadmin_security/security_overview',
   REPORTS: '/superadmin/superadmin_analytics/analytics_platform_reports',
   SUPPORT_TICKETS: '/superadmin/superadmin_support/support_tickets',

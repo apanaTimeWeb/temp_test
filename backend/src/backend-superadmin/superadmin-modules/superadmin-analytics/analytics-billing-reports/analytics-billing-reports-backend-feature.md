@@ -136,7 +136,7 @@ Verified read-only against `frontend/src/app/frontend_superadmin/superadmin_anal
 - Architecture exceptions: None.
 
 ## 18. ADR & Known Contract Gaps
-- **ADR-001 (MRR/ARR Semantics)**: Current frontend contract (`billingReportsOverviewSchema`) and legacy unit contract expect `mrrMinor = paidMinor`, `yrrMinor = paidMinor * 12` for the active filter window. Retained to preserve frozen frontend parity; normalized recurring-run-rate formula across mixed billing cycles requires owner product sign-off.
+- **ADR-001 (MRR/ARR Semantics)**: Updated per owner decision to compute normalized active-subscription MRR from `public.superadmin_saas_subscriptions` (`YEARLY / 12`, `HALF_YEARLY / 6`, `QUARTERLY / 3`, `MONTHLY * 1`) and `yrrMinor = mrrMinor * 12`, cleanly separated from `totalRevenueMinor` (actual collected invoice revenue in the filtered window).
 - **CONTRACT_MISSING (Multi-Currency FX)**: DB allows arbitrary 3-char ISO-4217 currencies; FX conversion rates are not supplied. Service surfaces `MIN(UPPER(currency))` (default `'INR'`).
 - **Host/Shared Follow-Ups**: (a) Register `ANALYTICS.BILLING_REPORT.EXPORTED` in `src/core/event-registry.constants.ts`; (b) `CoreApiExceptionFilter` strips field `validationErrors` and domain sub-codes; (c) `SuperadminIdempotencyInterceptor` wraps handler in DB TX and has non-durable fallback when actor UUID is absent from `public.users`. (d) `superadmin_analytics_billing_reports_features.md` lists `/overview` path while real `url_config.ts` and backend use `/api/v1/superadmin/analytics/billing-reports`.
 

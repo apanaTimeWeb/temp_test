@@ -63,21 +63,6 @@ export interface DashboardTicketRow {
   updated_at: string;
 }
 
-export interface DashboardQuotaRequestRow {
-  id: string;
-  library_id: string | null;
-  library_name: string | null;
-  plan_name: string | null;
-  resource_type: string | null;
-  current_limit: number | null;
-  requested_limit: number | null;
-  unit: string | null;
-  addon_fee_monthly_inr: string | number | null;
-  requested_at: string | null;
-  submitted_at: string | null;
-  updated_at: string;
-}
-
 export interface DashboardFailedJobRow {
   id: string;
   event_type: string;
@@ -156,7 +141,6 @@ export interface DashboardOverviewSnapshot {
   pendingBranchRows: DashboardRecentBranchRow[];
   recentBranchRows: DashboardRecentBranchRow[];
   openTicketRows: DashboardTicketRow[];
-  quotaRequestRows?: DashboardQuotaRequestRow[];
   loginRows: DashboardLoginRow[];
   auditRows: DashboardAuditRow[];
   superadminAuditRows?: DashboardAuditRow[];

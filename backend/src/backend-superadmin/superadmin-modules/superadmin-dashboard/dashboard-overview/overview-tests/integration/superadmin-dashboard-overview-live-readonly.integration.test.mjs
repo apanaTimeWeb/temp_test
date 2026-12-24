@@ -53,7 +53,6 @@ test('dashboard-overview live PostgreSQL read-only query parity', async () => {
       RECENT_LOGINS_SQL(''),
       SUPERADMIN_AUDIT_SQL(''),
       PLATFORM_AUDIT_SQL(''),
-      `SELECT id, library_id, library_name, plan_name, resource_type, current_limit, requested_limit, unit, addon_fee_monthly_inr, requested_at, submitted_at, updated_at FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'PENDING' ORDER BY COALESCE(requested_at, submitted_at, updated_at) DESC, id DESC LIMIT 10`,
       `SELECT inv.id::text AS id, inv.amount_minor FROM public.superadmin_billing_invoices inv WHERE inv.deleted_at IS NULL AND UPPER(COALESCE(inv.payment_status, '')) IN ('FAILED', 'OVERDUE', 'PAST_DUE') ORDER BY inv.updated_at DESC, inv.id DESC LIMIT 5`,
       `SELECT s.id::text AS id, s.expires_at FROM public.superadmin_saas_subscriptions s WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND s.expires_at IS NOT NULL AND s.expires_at <= NOW() + INTERVAL '7 days' ORDER BY s.expires_at ASC, s.id ASC LIMIT 5`,
     ]) {
@@ -65,7 +64,6 @@ test('dashboard-overview live PostgreSQL read-only query parity', async () => {
       buildBranchClause,
       buildLibraryClause,
       buildLoginClause,
-      buildQuotaClause,
       buildRoleAssignmentClause,
       buildSessionClause,
       buildSubscriptionClause,
@@ -88,7 +86,6 @@ test('dashboard-overview live PostgreSQL read-only query parity', async () => {
     const tC = buildTicketClause(filteredCriteria);
     const lgC = buildLoginClause(filteredCriteria);
     const aC = buildAuditClause(filteredCriteria);
-    const qC = buildQuotaClause(filteredCriteria);
     const fLib = await client.query(`SELECT count(*)::int AS total FROM public.libraries l WHERE l.deleted_at IS NULL ${lC.andSql}`, lC.params);
     const fBr = await client.query(`SELECT count(*)::int AS total FROM public.branches b WHERE b.deleted_at IS NULL ${bC.andSql}`, bC.params);
     await client.query(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'admin' ${rC.andSql}`, rC.params);
@@ -98,7 +95,6 @@ test('dashboard-overview live PostgreSQL read-only query parity', async () => {
     await client.query(RECENT_LOGINS_SQL(lgC.andSql), lgC.params);
     await client.query(SUPERADMIN_AUDIT_SQL(aC.andSql), aC.params);
     await client.query(PLATFORM_AUDIT_SQL(aC.andSql), aC.params);
-    await client.query(`SELECT count(*)::int AS total FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL ${qC.andSql}`, qC.params);
     const optLibs = await client.query(`SELECT id::text AS value, name AS label FROM public.libraries WHERE deleted_at IS NULL ORDER BY name ASC, id ASC LIMIT 500`);
     const optBranches = await client.query(`SELECT id::text AS value, name AS label, library_id::text AS library_id FROM public.branches WHERE deleted_at IS NULL ORDER BY name ASC, id ASC LIMIT 500`);
     const optPlans = await client.query(`SELECT id::text AS value, name AS label FROM public.superadmin_saas_plans WHERE deleted_at IS NULL ORDER BY name ASC, id ASC LIMIT 200`);

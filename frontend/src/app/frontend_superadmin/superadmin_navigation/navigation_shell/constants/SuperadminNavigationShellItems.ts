@@ -137,11 +137,8 @@ const SUPERADMIN_PRIMARY_MODULES: SuperadminNavigationItem[] = [
     icon: Gauge,
     colorBg: 'var(--info-bg)',
     colorText: 'var(--info-text)',
-    description: 'Branches, users, members, storage, messages, API usage',
-    subItems: [
-      { id: 'use_overview', label: 'Usage Overview & Quotas', href: SUPERADMIN_NAVIGATION_ROUTES.usage_overview },
-      { id: 'use_quota_requests', label: 'Branch & Quota Requests', href: SUPERADMIN_NAVIGATION_ROUTES.usage_quota_requests },
-    ],
+    description: 'Live members, staff, seats, lockers, branches & plan quotas',
+    subItems: [],
   },
 ];
 

@@ -23,9 +23,9 @@ export class SuperadminUsageOverviewRagMapper {
     list: SuperadminUsageOverviewUsageListResponseDto,
   ): SuperadminUsageOverviewRagDocument {
     const lines: string[] = [
-      '# Superadmin Usage & Limit Overview (12-Resource Monitor)',
+      '# Superadmin Usage & Limit Overview (Live Quotas Monitor)',
       `- Libraries: ${list.summary.totalLibraries} | Warning/Critical: ${list.summary.warningOrCriticalCount} | Exceeded: ${list.summary.exceededCount}`,
-      `- Storage: ${list.summary.totalStorageUsedGb}/${list.summary.totalStorageLimitGb} GB | Branches: ${list.summary.totalBranchesUsed}/${list.summary.totalBranchesLimit}`,
+      `- Branches: ${list.summary.totalBranchesUsed}/${list.summary.totalBranchesLimit} | Members: ${list.summary.totalMembersUsed}/${list.summary.totalMembersLimit} | Seats: ${list.summary.totalSeatsUsed ?? 0}/${list.summary.totalSeatsLimit ?? 0} | Lockers: ${list.summary.totalLockersUsed ?? 0}/${list.summary.totalLockersLimit ?? 0}`,
       '',
       '## Libraries',
     ];

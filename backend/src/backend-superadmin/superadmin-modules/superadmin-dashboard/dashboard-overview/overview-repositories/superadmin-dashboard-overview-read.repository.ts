@@ -13,12 +13,12 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-sql.helper.js';
 import {
   buildAuditClause, buildBranchClause, buildLibraryClause, buildLoginClause,
-  buildQuotaClause, buildRoleAssignmentClause, buildSessionClause, buildSubscriptionClause, buildTicketClause,
+  buildRoleAssignmentClause, buildSessionClause, buildSubscriptionClause, buildTicketClause,
 } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-repositories/superadmin-dashboard-overview-where.helper.js';
 import type {
   DashboardAuditRow, DashboardBackupRow, DashboardCountRow, DashboardExpiringSubRow,
   DashboardFailedJobRow, DashboardFilterCriteria, DashboardFilterOptionRow, DashboardInvoiceAlertRow,
-  DashboardLoginRow, DashboardOverviewSnapshot, DashboardPgActivityRow, DashboardQuotaRequestRow,
+  DashboardLoginRow, DashboardOverviewSnapshot, DashboardPgActivityRow,
   DashboardRecentBranchRow, DashboardRecentLibraryRow, DashboardTicketRow,
 } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/overview-types/superadmin-dashboard-overview-types.js';
 
@@ -65,7 +65,6 @@ export class SuperadminDashboardOverviewReadRepository {
     const tktW = buildTicketClause(c);
     const loginW = buildLoginClause(c);
     const auditW = buildAuditClause(c);
-    const quotaW = buildQuotaClause(c);
     const invLibAnd = c.libraryId ? 'AND inv.library_id = $1::text' : '';
     const invParams = c.libraryId ? [c.libraryId] : [];
     const expSubAnd = c.libraryId ? 'AND s.library_id = $1::uuid' : '';
@@ -80,10 +79,11 @@ export class SuperadminDashboardOverviewReadRepository {
       this.runQuery<DashboardCountRow>(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'admin' ${roleW.andSql}`, roleW.params),
       this.runQuery<DashboardCountRow>(`SELECT count(DISTINCT rua.user_id)::int AS total FROM public.role_user_assignments rua JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'manager' ${roleW.andSql}`, roleW.params),
       this.runQuery<DashboardCountRow>(
-        `SELECT count(*) FILTER (WHERE UPPER(s.status) IN ('ACTIVE', 'TRIAL'))::int AS active,
-                ROUND(COALESCE(SUM(CASE WHEN UPPER(s.status) IN ('ACTIVE', 'TRIAL') THEN
-                  CASE s.billing_cycle WHEN 'YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 1200
+        `SELECT count(*) FILTER (WHERE UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.expires_at IS NULL OR s.expires_at > NOW()))::int AS active,
+                ROUND(COALESCE(SUM(CASE WHEN UPPER(s.status) IN ('ACTIVE', 'TRIAL') AND (s.expires_at IS NULL OR s.expires_at > NOW()) THEN
+                  CASE UPPER(COALESCE(s.billing_cycle, 'MONTHLY')) WHEN 'YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 1200
                     WHEN 'HALF_YEARLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 600
+                    WHEN 'QUARTERLY' THEN COALESCE(s.recurring_amount_minor, 0)::numeric / 300
                     ELSE COALESCE(s.recurring_amount_minor, 0)::numeric / 100 END
                 ELSE 0 END), 0), 0)::bigint AS mrr_inr
          FROM public.superadmin_saas_subscriptions s WHERE s.deleted_at IS NULL ${subW.andSql}`,
@@ -98,7 +98,7 @@ export class SuperadminDashboardOverviewReadRepository {
 
     const [
       recentLibRows, recentBranchRows, loginRows, pendingBranchRows, openTicketRows,
-      quotaRequestRows, superadminAuditRows, auditRows, failedInvoiceRows, expiringSubRows,
+      superadminAuditRows, auditRows, failedInvoiceRows, expiringSubRows,
       failedJobRows, accountOptionRows, branchOptionRows, planOptionRows,
     ] = await Promise.all([
       this.runQuery<DashboardRecentLibraryRow>(RECENT_LIBRARIES_SQL(libW.andSql), libW.params),
@@ -119,12 +119,6 @@ export class SuperadminDashboardOverviewReadRepository {
          WHERE t.deleted_at IS NULL AND LOWER(COALESCE(t.status, 'Open')) IN ${OPEN_TICKET_STATUSES_SQL} ${tktW.andSql}
          ORDER BY t.updated_at DESC, t.id DESC LIMIT 10`,
         tktW.params,
-      ),
-      this.runQuery<DashboardQuotaRequestRow>(
-        `SELECT id, library_id, library_name, plan_name, resource_type, current_limit, requested_limit, unit, addon_fee_monthly_inr, requested_at, submitted_at, updated_at
-         FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL AND UPPER(COALESCE(status, '')) = 'PENDING' ${quotaW.andSql}
-         ORDER BY COALESCE(requested_at, submitted_at, updated_at) DESC, id DESC LIMIT 10`,
-        quotaW.params,
       ),
       this.runQuery<DashboardAuditRow>(SUPERADMIN_AUDIT_SQL(auditW.andSql), auditW.params),
       this.runQuery<DashboardAuditRow>(PLATFORM_AUDIT_SQL(auditW.andSql), auditW.params),
@@ -155,7 +149,7 @@ export class SuperadminDashboardOverviewReadRepository {
     return {
       dbLatencyMs, libStats, branchStats, adminStats, staffStats, subStats, ticketStats, sessionStats,
       failedJobStats, pgActivity, latestBackup: latestBackup ?? null,
-      recentLibRows, pendingBranchRows, recentBranchRows, openTicketRows, quotaRequestRows,
+      recentLibRows, pendingBranchRows, recentBranchRows, openTicketRows,
       loginRows, auditRows, superadminAuditRows, failedInvoiceRows, expiringSubRows, failedJobRows,
       accountOptionRows, branchOptionRows, planOptionRows,
     };

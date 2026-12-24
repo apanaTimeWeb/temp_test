@@ -5,6 +5,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { HttpStatus } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 import { SUPERADMIN_BRANCHES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-events.constants.js';
 import { BranchCloseSafetyException, BranchNotFoundException, SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { BRANCH_RETURNING_COLS, mapBranchDbError, mapBranchRow, persistBranchAuditAndOutbox, runWithOptionalTransaction, unwrapRows } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime-helpers.js';
@@ -34,13 +35,14 @@ async function generateUniqueBranchCode(runner: { query(sql: string, params?: un
   throw new SuperadminBranchesOverviewException('BRANCHES.CODE.GENERATION_FAILED', 'Unable to allocate unique branch code.', HttpStatus.CONFLICT);
 }
 
-export async function execCreateBranch(ds: DataSource, actorId: string, p: BranchCreatePayload): Promise<BranchOverviewDomainRecord> {
+export async function execCreateBranch(ds: DataSource, actorId: string, p: BranchCreatePayload, quotaPolicy?: CoreQuotaPolicyService): Promise<BranchOverviewDomainRecord> {
   const id = randomUUID();
   const modulesObj: Record<string, boolean> = {};
   for (const m of p.allowedModules ?? []) modulesObj[m] = true;
   const explicitCode = typeof p.code === 'string' && p.code.trim().length > 0 ? p.code.trim().toUpperCase() : undefined;
   try {
     return await runWithOptionalTransaction(ds, async (runner) => {
+      if (quotaPolicy) await quotaPolicy.assertCanCreate({ executor: runner, libraryId: p.libraryId, resource: 'BRANCHES', delta: 1, enforceBlock: true });
       const resolvedCode = explicitCode ?? (await generateUniqueBranchCode(runner, p.city));
       const resolvedPhone = (p.phone ?? p.managerPhone ?? '').trim() || null;
       const resolvedEmail = (p.email ?? p.managerEmail ?? '').trim() || null;

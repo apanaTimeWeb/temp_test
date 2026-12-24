@@ -136,7 +136,11 @@ export class SuperadminAnalyticsBillingReportsService {
       readRepo.getInvoiceItemsAndCount(repoFilter),
       analyticsRepo.getFilterOptions(),
     ]);
-    const summary = computeBillingSummaryMetrics(breakdown.totals.paidMinor, breakdown.totals.totalMinor);
+    const summary = computeBillingSummaryMetrics(
+      breakdown.totals.paidMinor,
+      breakdown.totals.totalMinor,
+      String(breakdown.kpis.mrrMinor),
+    );
 
     return {
       mrrInr: summary.mrrInr,

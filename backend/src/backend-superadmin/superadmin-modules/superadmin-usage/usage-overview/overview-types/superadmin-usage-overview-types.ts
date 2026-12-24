@@ -21,6 +21,8 @@ export interface LibraryUsageRecord {
   readonly adminUsage: ResourceMetric;
   readonly staffUsage: ResourceMetric;
   readonly memberUsage: ResourceMetric;
+  readonly seatUsage?: ResourceMetric;
+  readonly lockerUsage?: ResourceMetric;
   readonly storageUsage: ResourceMetric;
   readonly smsUsage: ResourceMetric;
   readonly whatsappUsage: ResourceMetric;
@@ -44,6 +46,11 @@ export interface SystemUsageAggregates {
   readonly totalStaffLimit: number;
   readonly totalMembersUsed: number;
   readonly totalMembersLimit: number;
+  readonly totalSeatsUsed?: number;
+  readonly totalSeatsLimit?: number;
+  readonly totalLockersUsed?: number;
+  readonly totalLockersLimit?: number;
+  readonly availablePlans?: readonly string[];
   readonly totalStorageUsedGb: number;
   readonly totalStorageLimitGb: number;
   readonly totalStorageGbUsed: number;

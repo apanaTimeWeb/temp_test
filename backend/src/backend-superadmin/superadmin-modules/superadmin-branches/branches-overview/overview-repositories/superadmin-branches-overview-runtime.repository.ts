@@ -5,6 +5,7 @@ import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { DataSource } from 'typeorm';
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import {
@@ -39,7 +40,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
     BranchCreateWritePort,
     BranchCloseWritePort
 {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource, @Optional() private readonly quotaPolicy?: CoreQuotaPolicyService) {}
 
   private assertReady(): DataSource {
     if (!this.dataSource?.isInitialized) {
@@ -175,7 +176,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
   }
 
   async createBranch(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {
-    return execCreateBranch(this.assertReady(), actorId, payload as BranchCreatePayload);
+    return execCreateBranch(this.assertReady(), actorId, payload as BranchCreatePayload, this.quotaPolicy);
   }
 
   async closeBranch(actorId: string, _idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord> {

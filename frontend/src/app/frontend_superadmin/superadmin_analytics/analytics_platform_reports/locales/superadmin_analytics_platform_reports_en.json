@@ -50,7 +50,7 @@
     "KPI_ACTIVE_ACCOUNTS": "Active Accounts",
     "KPI_ACTIVE_ACCOUNTS_SUB": "{rate}% operational rate",
     "KPI_GROWTH": "Platform Growth",
-    "KPI_GROWTH_SUB": "MoM expansion velocity",
+    "KPI_GROWTH_SUB": "New vs prior baseline",
     "KPI_CREATIONS": "New Account Creation",
     "KPI_CREATIONS_SUB": "Onboarded this period",
     "KPI_CANCELLATIONS": "Account Cancellation",

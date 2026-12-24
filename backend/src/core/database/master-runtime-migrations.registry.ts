@@ -18,7 +18,7 @@ import { SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001 } fr
 import { SuperadminBillingInvoicesCreateDraftInvoices1796476400002 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476400002-SuperadminBillingInvoices-CreateDraftInvoices.js';
 import { SuperadminAccountingFinancialLedgerCreatePlatformLedger1796476600001 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-migrations/1796476600001-SuperadminAccountingFinancialLedger-CreatePlatformLedger.js';
 import { SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.js';
-import { SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.js';
+import { SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001 } from '@/core/database/legacy-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.js';
 import { CoreFeatureGovernanceCreateConditionalDefinitions1796477200001 } from '@/core/feature-governance/migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.js';
 import { SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477200002-SuperadminFeaturesOverview-CreateConditionalDefaults.js';
 import { SuperadminFeaturesTenantOverridesCreateConditionalOverrides1796477200003 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-migrations/1796477200003-SuperadminFeaturesTenantOverrides-CreateConditionalOverrides.js';
@@ -89,7 +89,7 @@ import { SuperadminSubscriptionsOverviewCreateRecordsTables1796479600009 } from 
 import { SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-migrations/1796479600010-SuperadminAccountingFinancialLedger-AddTenantEntryIndex.js';
 import { SuperadminUsageOverviewCreateRecordsTable1796479600010 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796479600010-SuperadminUsageOverview-CreateRecordsTable.js';
 import { CoreIdentityAddUserLockAndSessionIndex1796479600011 } from '@/core/identity/migrations/master/1796479600011-CoreIdentity-AddUserLockAndSessionIndex.js';
-import { SuperadminUsageQuotaRequestsCreateRecordsTable1796479600011 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796479600011-SuperadminUsageQuotaRequests-CreateRecordsTable.js';
+import { SuperadminUsageQuotaRequestsCreateRecordsTable1796479600011 } from '@/core/database/legacy-migrations/1796479600011-SuperadminUsageQuotaRequests-CreateRecordsTable.js';
 import { CoreAuditAddQueryIndexes1796479600012 } from '@/core/audit/migrations/master/1796479600012-CoreAudit-AddQueryIndexes.js';
 import { SuperadminUsersDirectoryCreateRecordsTable1796479600012 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-migrations/1796479600012-SuperadminUsersDirectory-CreateRecordsTable.js';
 import { CoreEventInfrastructureAddOutboxPollIndex1796479600013 } from '@/core/event-infrastructure/migrations/master/1796479600013-CoreEventInfrastructure-AddOutboxPollIndex.js';
@@ -194,6 +194,8 @@ import { CoreTenantRegistryDropLegacyLibraryModuleFlags1796600000078 } from '@/c
 import { SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796600000079-SuperadminSupportTickets-TwoWaySyncAndNormalize.js';
 import { SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused1796600000080 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000080-SuperadminCommunicationNotices-SyncRolesPriorityAndDropUnused.js';
 import { SuperadminBackupOperationsDropUnusedDataDuplicateTables1796600000081 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-migrations/1796600000081-SuperadminBackupOperations-DropUnusedDataDuplicateTables.js';
+import { SuperadminUsageCleanupDropRetiredTables1796600000082 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796600000082-SuperadminUsageCleanup-DropRetiredTables.js';
+import { SuperadminUsageCleanupRemoveRetiredPermissions1796600000083 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796600000083-SuperadminUsageCleanup-RemoveRetiredPermissions.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -389,4 +391,6 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminSupportTicketsTwoWaySyncAndNormalize1796600000079,
   SuperadminCommunicationNoticesSyncRolesPriorityAndDropUnused1796600000080,
   SuperadminBackupOperationsDropUnusedDataDuplicateTables1796600000081,
+  SuperadminUsageCleanupDropRetiredTables1796600000082,
+  SuperadminUsageCleanupRemoveRetiredPermissions1796600000083,
 ] as const;

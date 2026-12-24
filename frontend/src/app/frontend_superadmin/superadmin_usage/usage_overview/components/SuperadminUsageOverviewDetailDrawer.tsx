@@ -52,17 +52,19 @@ export function SuperadminUsageOverviewDetailDrawer({
 
   const resources = [
     { num: '01', title: 'Branch Usage', cur: library.branchUsage.current, max: library.branchUsage.limit, unit: 'branches', icon: Building2, status: library.branchUsage.status, extra: library.branchUsage.details },
-    { num: '02', title: 'Admin Accounts', cur: library.adminUsage.current, max: library.adminUsage.limit, unit: 'admins', icon: ShieldCheck, status: library.adminUsage.status },
-    { num: '03', title: 'Staff Accounts', cur: library.staffUsage.current, max: library.staffUsage.limit, unit: 'staff', icon: Users, status: library.staffUsage.status },
-    { num: '04', title: 'Active Members', cur: library.memberUsage.current, max: library.memberUsage.limit, unit: 'members', icon: Users, status: library.memberUsage.status },
-    { num: '05', title: 'Cloud Storage', cur: library.storageUsage.current, max: library.storageUsage.limit, unit: 'GB', icon: HardDrive, status: library.storageUsage.status },
-    { num: '06', title: 'File Uploads', cur: library.fileUploadUsage.fileCount, max: library.fileUploadUsage.fileCountLimit, unit: 'files', icon: HardDrive, status: library.fileUploadUsage.status, extra: `${library.fileUploadUsage.current} GB volume` },
-    { num: '07', title: 'SMS Credits', cur: library.smsUsage.current, max: library.smsUsage.limit, unit: 'credits', icon: MessageSquare, status: library.smsUsage.status },
-    { num: '08', title: 'WhatsApp Messages', cur: library.whatsappUsage.current, max: library.whatsappUsage.limit, unit: 'messages', icon: MessageSquare, status: library.whatsappUsage.status },
-    { num: '09', title: 'Email Sending', cur: library.emailUsage.sentCount, max: library.emailUsage.monthlyLimit, unit: 'emails/mo', icon: Mail, status: library.emailUsage.status, extra: `Delivery: ${library.emailUsage.deliveryRatePercent}% • Bounce: ${library.emailUsage.bounceRatePercent}%` },
-    { num: '10', title: 'API Requests', cur: library.apiUsage?.monthlyCalls ?? 0, max: library.apiUsage?.monthlyLimit ?? 0, unit: 'calls/mo', icon: Zap, status: library.apiUsage?.status ?? 'Healthy', extra: `Daily: ${(library.apiUsage?.dailyCalls ?? 0).toLocaleString()} • Rate Limit: ${library.apiUsage?.rateLimitPerMinute ?? 0}/min` },
-    { num: '11', title: 'Data Exports', cur: library.exportUsage.monthlyExportsCount, max: library.exportUsage.monthlyExportsLimit, unit: 'exports/mo', icon: Download, status: library.exportUsage.status, extra: `Volume: ${library.exportUsage.dataExportedMb} MB` },
-    { num: '12', title: 'Automated Backups', cur: library.backupUsage.backupSizeGb, max: library.backupUsage.backupSizeLimitGb, unit: 'GB', icon: Database, status: library.backupUsage.status, extra: `Snapshots: ${library.backupUsage.snapshotCount} • Status: ${library.backupUsage.backupStatus}` },
+    { num: '02', title: 'Admin Accounts', cur: library.adminUsage.current, max: library.adminUsage.limit, unit: 'admins', icon: ShieldCheck, status: library.adminUsage.status, extra: library.adminUsage.details },
+    { num: '03', title: 'Staff Accounts', cur: library.staffUsage.current, max: library.staffUsage.limit, unit: 'staff', icon: Users, status: library.staffUsage.status, extra: library.staffUsage.details },
+    { num: '04', title: 'Members', cur: library.memberUsage.current, max: library.memberUsage.limit, unit: 'members', icon: Users, status: library.memberUsage.status, extra: library.memberUsage.details },
+    { num: '05', title: 'Seats (Enforced)', cur: library.seatUsage?.current ?? 0, max: library.seatUsage?.limit ?? 0, unit: 'seats', icon: Database, status: library.seatUsage?.status ?? 'NORMAL', extra: library.seatUsage?.details ?? 'Live count • Hard-stop enforced' },
+    { num: '06', title: 'Lockers (Enforced)', cur: library.lockerUsage?.current ?? 0, max: library.lockerUsage?.limit ?? 0, unit: 'lockers', icon: Database, status: library.lockerUsage?.status ?? 'NORMAL', extra: library.lockerUsage?.details ?? 'Live count • Hard-stop enforced' },
+    { num: '07', title: 'Cloud Storage Quota', cur: library.storageUsage.current, max: library.storageUsage.limit, unit: 'GB', icon: HardDrive, status: library.storageUsage.status, extra: library.storageUsage.details ?? 'Plan quota only — not metered yet' },
+    { num: '08', title: 'SMS Credits Quota', cur: library.smsUsage.current, max: library.smsUsage.limit, unit: 'credits', icon: MessageSquare, status: library.smsUsage.status, extra: library.smsUsage.details ?? 'Plan quota only — not metered yet' },
+    { num: '09', title: 'WhatsApp Credits Quota', cur: library.whatsappUsage.current, max: library.whatsappUsage.limit, unit: 'messages', icon: MessageSquare, status: library.whatsappUsage.status, extra: library.whatsappUsage.details ?? 'Plan quota only — not metered yet' },
+    { num: '10', title: 'File Uploads', cur: library.fileUploadUsage.fileCount, max: library.fileUploadUsage.fileCountLimit, unit: 'files', icon: HardDrive, status: library.fileUploadUsage.status, extra: library.fileUploadUsage.details ?? 'Plan quota only — not metered yet' },
+    { num: '11', title: 'Email Sending', cur: library.emailUsage.sentCount, max: library.emailUsage.monthlyLimit, unit: 'emails/mo', icon: Mail, status: library.emailUsage.status, extra: library.emailUsage.details ?? 'Plan quota only — not metered yet' },
+    { num: '12', title: 'Audit Events (30d)', cur: library.apiUsage?.monthlyCalls ?? 0, max: library.apiUsage?.monthlyLimit ?? 0, unit: 'events/30d', icon: Zap, status: library.apiUsage?.status ?? 'NORMAL', extra: library.apiUsage?.details ?? 'HTTP ingress not metered yet' },
+    { num: '13', title: 'Data Exports', cur: library.exportUsage.monthlyExportsCount, max: library.exportUsage.monthlyExportsLimit, unit: 'exports/mo', icon: Download, status: library.exportUsage.status, extra: library.exportUsage.details ?? 'Plan quota only — not metered yet' },
+    { num: '14', title: 'Automated Backups', cur: library.backupUsage.backupSizeGb, max: library.backupUsage.backupSizeLimitGb, unit: 'GB', icon: Database, status: library.backupUsage.status, extra: library.backupUsage.details ?? 'Platform-level backups (Data Recovery module)' },
   ];
 
   return (
@@ -93,7 +95,7 @@ export function SuperadminUsageOverviewDetailDrawer({
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5 font-medium truncate">
-                12-Resource Granular Quota Breakdown • ID: <span className="font-mono text-text-primary">{library.id}</span>
+                Live Quota & Allocation Breakdown • ID: <span className="font-mono text-text-primary">{library.id}</span>
               </p>
             </div>
           </div>
@@ -165,9 +167,9 @@ export function SuperadminUsageOverviewDetailDrawer({
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-info-text motion-safe:animate-pulse" />
-                <span>12 Resource Utilization Monitors</span>
+                <span>Live Counts & Plan Allocations</span>
               </h3>
-              <span className="text-xs font-mono text-text-secondary">All Live telemetry</span>
+              <span className="text-xs font-mono text-text-secondary">PostgreSQL Live</span>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5">
@@ -191,9 +193,11 @@ export function SuperadminUsageOverviewDetailDrawer({
                       </div>
                       <div className="flex items-center gap-2 font-mono">
                         <span className={`font-bold ${colors.text}`}>
-                          {(res.cur ?? 0).toLocaleString()} / {(res.max ?? 0).toLocaleString()} {res.unit}
+                          {(res.cur ?? 0).toLocaleString()} / {res.max > 0 ? (res.max ?? 0).toLocaleString() : '∞'} {res.unit}
                         </span>
-                        <span className="text-xs text-text-secondary font-semibold">({pct}%)</span>
+                        <span className="text-xs text-text-secondary font-semibold">
+                          {res.max > 0 && !String(res.extra ?? '').toLowerCase().includes('not metered') ? `(${pct}%)` : '(—)'}
+                        </span>
                       </div>
                     </div>
 
@@ -206,17 +210,17 @@ export function SuperadminUsageOverviewDetailDrawer({
                     {res.extra && (
                       <div className="text-xs text-text-secondary flex items-center justify-between pt-0.5 flex-wrap gap-1">
                         <span>{res.extra}</span>
-                        {pct >= 100 ? (
+                        {res.max > 0 && pct >= 100 ? (
                           <span className="text-danger-text font-bold px-2 py-0.5 rounded-full bg-danger-bg border border-danger-border flex items-center gap-1">
-                            <AlertOctagon size={11} /> Hard Limit Hit
+                            <AlertOctagon size={11} aria-hidden="true" /> Hard Limit Hit
                           </span>
-                        ) : pct >= 80 ? (
+                        ) : res.max > 0 && pct >= 80 ? (
                           <span className="text-warning-text font-semibold px-2 py-0.5 rounded-full bg-warning-bg border border-warning-border flex items-center gap-1">
-                            <AlertTriangle size={11} /> High Utilization
+                            <AlertTriangle size={11} aria-hidden="true" /> High Utilization
                           </span>
                         ) : (
                           <span className="text-success-text font-semibold px-2 py-0.5 rounded-full bg-success-bg border border-success-border flex items-center gap-1">
-                            <CheckCircle2 size={11} /> Normal
+                            <CheckCircle2 size={11} aria-hidden="true" /> {res.max > 0 ? 'Normal' : 'Not Limited / Unmetered'}
                           </span>
                         )}
                       </div>
@@ -231,10 +235,10 @@ export function SuperadminUsageOverviewDetailDrawer({
         {/* ── Fixed Modal Footer (Last Content - Always Visible) ── */}
         <div className="shrink-0 p-4 sm:p-5 border-t border-border bg-surface flex items-center justify-between gap-3 shadow-lg z-10">
           <Link
-            href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.quotaRequests}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-95"
+            href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.subscriptions}
+            className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 text-xs font-bold rounded-xl border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover motion-safe:transition-all shadow-xs cursor-pointer motion-safe:active:scale-95"
           >
-            Review Quota Requests <ArrowUpRight className="h-3.5 w-3.5" />
+            Manage Subscriptions <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
 
           <button

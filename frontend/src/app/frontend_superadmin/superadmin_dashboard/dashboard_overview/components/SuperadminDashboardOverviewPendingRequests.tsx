@@ -165,7 +165,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   <Link
-                    href={req.href || SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.QUOTA_REQUESTS}
+                    href={req.href || SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.PLANS}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-sm motion-safe:transition-all cursor-pointer"
                   >
                     <ShieldCheck size={12} aria-hidden="true" />

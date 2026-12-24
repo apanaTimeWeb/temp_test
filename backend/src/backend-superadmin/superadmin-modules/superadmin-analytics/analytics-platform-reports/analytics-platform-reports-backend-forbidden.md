@@ -2,7 +2,7 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs, or `@Module` from sibling sub-modules (`analytics-billing-reports`, `analytics-security-reports`, `analytics-usage-reports`).**
+1. **Never import services, repositories, DTOs, or `@Module` from sibling sub-modules (`analytics-billing-reports`).**
    Consequence: Breaks the Backend Sub-Module ZIP Guarantee and couples independent analytics repair units.
    Rule: 0A.2 items 4 & 7, Gate 3.
 

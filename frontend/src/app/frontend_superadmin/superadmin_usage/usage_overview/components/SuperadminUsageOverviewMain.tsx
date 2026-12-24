@@ -48,7 +48,6 @@ export default function SuperadminUsageOverviewMain() {
       {/* ── 1. Policy & Overage Notice Banner ── */}
       <SuperadminUsageOverviewOverageBanner
         exceededCount={summary?.exceededLibrariesCount ?? 0}
-        pendingRequestsCount={summary?.pendingRequestsCount ?? 0}
       />
 
       {/* ── 2. Global Resource Consumption Meters ── */}
@@ -61,6 +60,7 @@ export default function SuperadminUsageOverviewMain() {
         <SuperadminUsageOverviewFilters
           onRefresh={refetch}
           isRefreshing={isFetching && !isPending}
+          availablePlans={summary?.availablePlans ?? Array.from(new Set(libraries.map((l) => l.planName).filter((n) => n && n !== 'Unassigned'))).sort()}
         />
 
         {/* ── 4. Main Quota Consumption Table / Empty State ── */}

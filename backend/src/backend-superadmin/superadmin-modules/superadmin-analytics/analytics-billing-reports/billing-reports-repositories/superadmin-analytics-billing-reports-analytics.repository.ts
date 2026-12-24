@@ -42,9 +42,7 @@ import type { DataSource } from 'typeorm';
 @Injectable()
 export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
   private readonly logger = new Logger(SuperadminAnalyticsBillingReportsAnalyticsRepository.name);
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
-
   private assertReady(): DataSource {
     if (!this.dataSource || !this.dataSource.isInitialized) {
       throw new SuperadminAnalyticsBillingReportsInternalException(
@@ -54,19 +52,13 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
     }
     return this.dataSource;
   }
-
-  /**
-   * @description Aggregates KPI metrics, credit-note refunds under active filters, plan-wise income, and monthly trend.
-   * @param filter - Validated billing filter bounds.
-   * @returns Promise resolving to BillingReportAnalyticsBreakdown.
-   * @throws SuperadminAnalyticsBillingReportsInternalException on uninitialized DB or query failure.
-   */
   async getKpiAndBreakdown(filter: BillingInvoiceTotalsFilter = {}): Promise<BillingReportAnalyticsBreakdown> {
     const ds = this.assertReady();
     const { whereClause, params } = buildBillingInvoiceFilterPredicate(filter);
 
     try {
-      const [kpiRows, planRows, trendRows] = await Promise.all([
+      const mrrParams = [filter.libraryId ?? null, filter.plan ?? null, filter.status ?? null, filter.adminId ?? null];
+      const [kpiRows, planRows, trendRows, mrrRows] = await Promise.all([
         ds.query(
           `WITH filtered_invoices AS (
              SELECT i.id,
@@ -106,20 +98,37 @@ export class SuperadminAnalyticsBillingReportsAnalyticsRepository {
            GROUP BY DATE_TRUNC('month', i.updated_at) ORDER BY DATE_TRUNC('month', i.updated_at) ASC`,
           params,
         ) as Promise<TrendSqlRow[]>,
+        ds.query(
+          `SELECT COALESCE(SUM(CASE UPPER(COALESCE(s.billing_cycle, 'MONTHLY'))
+                    WHEN 'YEARLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 12)
+                    WHEN 'HALF_YEARLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 6)
+                    WHEN 'QUARTERLY' THEN ROUND(COALESCE(s.recurring_amount_minor, 0)::numeric / 3)
+                    ELSE COALESCE(s.recurring_amount_minor, 0)::numeric END), 0)::bigint::text AS mrr_minor
+           FROM public.superadmin_saas_subscriptions s
+           LEFT JOIN public.libraries l ON l.id = s.library_id AND l.deleted_at IS NULL
+           LEFT JOIN public.superadmin_saas_plans p ON p.id = s.plan_id AND p.deleted_at IS NULL
+           WHERE s.deleted_at IS NULL AND UPPER(s.status) IN ('ACTIVE', 'TRIAL')
+             AND UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'
+             AND (s.expires_at IS NULL OR s.expires_at > NOW())
+             AND ($1::uuid IS NULL OR s.library_id = $1::uuid) AND ($2::text IS NULL OR COALESCE(NULLIF(BTRIM(p.name), ''), '') = $2::text)
+             AND ($3::text IS NULL OR UPPER(l.status) = UPPER($3::text)) AND ($4::text IS NULL OR COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) = $4::text)`,
+          mrrParams,
+        ) as Promise<Array<{ mrr_minor?: string | null }>>,
       ]);
 
       const kpi = kpiRows[0] ?? {};
       const paidMinorStr = String(kpi.paid_minor ?? '0');
       const totalMinorStr = String(kpi.total_minor ?? '0');
       const paidMinorBig = BigInt(paidMinorStr);
+      const mrrMinorBig = BigInt(String(mrrRows[0]?.mrr_minor ?? '0'));
 
       return {
         totals: { paidMinor: paidMinorStr, totalMinor: totalMinorStr },
         currency: kpi.primary_currency ?? 'INR',
         kpis: {
           totalRevenueMinor: Number(paidMinorBig),
-          mrrMinor: Number(paidMinorBig),
-          yrrMinor: Number(paidMinorBig * 12n),
+          mrrMinor: Number(mrrMinorBig),
+          yrrMinor: Number(mrrMinorBig * 12n),
           pendingInvoicesCount: Number(kpi.pending_count ?? 0),
           pendingAmountMinor: Number(kpi.pending_minor ?? 0),
           failedPaymentsCount: Number(kpi.failed_count ?? 0),

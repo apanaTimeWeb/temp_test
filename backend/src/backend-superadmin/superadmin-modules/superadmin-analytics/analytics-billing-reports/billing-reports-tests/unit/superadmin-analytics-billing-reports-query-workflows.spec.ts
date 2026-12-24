@@ -20,6 +20,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-mappers/superadmin-analytics-billing-reports-filter.mapper.js';
 import { mapInvoiceItemRows } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-mappers/superadmin-analytics-billing-reports.mapper.js';
 import { SuperadminAnalyticsBillingReportsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-mappers/superadmin-analytics-billing-reports-rag.mapper.js';
+import { SuperadminAnalyticsBillingReportsAnalyticsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-analytics.repository.js';
 import { SuperadminAnalyticsBillingReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-repositories/superadmin-analytics-billing-reports-read.repository.js';
 import { SuperadminAnalyticsBillingReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-services/superadmin-analytics-billing-reports.service.js';
 import { SUPERADMIN_ANALYTICS_BILLING_REPORTS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-tests/fixtures/superadmin-analytics-billing-reports-mock-scenarios.js';
@@ -72,8 +73,11 @@ test('read repository queries amount_minor/payment_status and sanitizes DB error
 test('service computes BIGINT metrics, fails fast on missing repos, invalid/inverted dates, and RBAC denial', async () => {
   const active = createAnalyticsBillingReportsHarness({ mode: 'ACTIVE' });
   const report = await active.service.getReport(ACTOR);
-  assert.equal(report.mrrInr, 5900);
-  assert.equal(report.arrInr, 70800);
+  assert.equal(report.mrrInr, 1999);
+  assert.equal(report.arrInr, 23988);
+  assert.equal(report.kpis.totalRevenueMinor, 590000);
+  assert.equal(report.kpis.mrrMinor, 199900);
+  assert.equal(report.kpis.yrrMinor, 2398800);
   assert.equal(report.collectionEfficiencyPercent, 50);
   assert.equal(report.currency, 'INR');
   assert.equal(report.items[0].billingCycle, 'QUARTERLY');
@@ -173,4 +177,23 @@ test('RAG mapper outputs KPIs and plan breakdown and 8-state mock catalog covers
   for (const key of expectedKeys) {
     assert.ok(key in SUPERADMIN_ANALYTICS_BILLING_REPORTS_MOCK_SCENARIOS, `Missing scenario ${key}`);
   }
+});
+
+test('billing analytics repository guards MRR query to INR and unexpired active/trial subscriptions', async () => {
+  const captured: Array<{ sql: string }> = [];
+  const repo = new SuperadminAnalyticsBillingReportsAnalyticsRepository({
+    isInitialized: true,
+    async query(sql: string) {
+      captured.push({ sql });
+      if (sql.includes('AS mrr_minor')) return [{ mrr_minor: '99900' }];
+      if (sql.includes('AS paid_minor')) return [{ paid_minor: '0', total_minor: '0', primary_currency: 'INR' }];
+      return [];
+    },
+  } as never);
+  const res = await repo.getKpiAndBreakdown({});
+  assert.equal(res.kpis.mrrMinor, 99900);
+  const mrrSql = captured.find((c) => c.sql.includes('AS mrr_minor'))?.sql ?? '';
+  assert.ok(mrrSql.includes("UPPER(COALESCE(NULLIF(BTRIM(s.currency), ''), 'INR')) = 'INR'"));
+  assert.ok(mrrSql.includes("WHEN 'QUARTERLY' THEN"));
+  assert.ok(mrrSql.includes('s.expires_at > NOW()'));
 });

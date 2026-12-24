@@ -2,7 +2,7 @@
 
 ## What is NEVER allowed in this sub-module
 
-1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (usage-quota-requests) from usage-overview.**
+1. **Never import services, repositories, DTOs or the @Module of sibling sub-modules (sibling domains) from usage-overview.**
    Consequence: The Backend Sub-Module ZIP Guarantee breaks: usage-overview can no longer be compiled/repaired in isolation and a change in a sibling silently alters usage-overview behaviour.
    Rule: 0A.2 items 4 & 7, Gate 3
 

@@ -15,13 +15,9 @@ No event consumers are declared by any sub-module in this domain.
 |---|---|
 | analytics-billing-reports | `SuperadminJwtAuthGuard`, `SuperadminRolesGuard`, `SuperadminIdempotencyInterceptor`, `SuperadminCurrentUserDecorator`, `SuperadminValidationPipe`, `SuperadminResponseInterceptor` |
 | analytics-platform-reports | `SuperadminJwtAuthGuard`, `SuperadminRolesGuard`, `SuperadminIdempotencyInterceptor`, `SuperadminCurrentUserDecorator`, `SuperadminValidationPipe`, `SuperadminResponseInterceptor` |
-| analytics-security-reports | `SuperadminJwtAuthGuard`, `SuperadminRolesGuard`, `SuperadminIdempotencyInterceptor`, `SuperadminCurrentUserDecorator`, `SuperadminValidationPipe`, `SuperadminResponseInterceptor` |
-| analytics-usage-reports | `SuperadminJwtAuthGuard`, `SuperadminRolesGuard`, `SuperadminIdempotencyInterceptor`, `SuperadminCurrentUserDecorator`, `SuperadminValidationPipe`, `SuperadminResponseInterceptor` |
 
 ## External packages per sub-module
 | Sub-module | Packages |
 |---|---|
 | analytics-billing-reports | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `typeorm` |
 | analytics-platform-reports | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `typeorm` |
-| analytics-security-reports | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `typeorm` |
-| analytics-usage-reports | `@nestjs/common`, `@nestjs/swagger`, `@nestjs/typeorm`, `typeorm` |

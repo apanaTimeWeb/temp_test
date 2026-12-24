@@ -137,13 +137,17 @@ export function resolveExportFormat(input: Pick<BillingAnalyticsExportInput, 'ex
 }
 
 /**
- * Computes BIGINT-safe MRR, ARR, and collection efficiency metrics from invoice totals.
- * Intent: Preserve integer precision for paise/minor-unit arithmetic before converting to DTO numbers.
+ * Computes BIGINT-safe normalized MRR, ARR, and collection efficiency metrics.
+ * Intent: Preserve integer precision for paise/minor-unit arithmetic; never treat raw period payments as MRR.
  * Edge Cases: Returns 0% efficiency when totalMinor is 0 to avoid divide-by-zero.
  * Side Effects: None.
  * AI Notes: Rule 73 / Rule 109 minor-unit compliance.
  */
-export function computeBillingSummaryMetrics(paidMinor: string, totalMinor: string): {
+export function computeBillingSummaryMetrics(
+  paidMinor: string,
+  totalMinor: string,
+  normalizedMrrMinor = '0',
+): {
   readonly paidMinorBig: bigint;
   readonly totalMinorBig: bigint;
   readonly mrrInr: number;
@@ -152,7 +156,8 @@ export function computeBillingSummaryMetrics(paidMinor: string, totalMinor: stri
 } {
   const paidMinorBig = BigInt(paidMinor);
   const totalMinorBig = BigInt(totalMinor);
-  const mrrInr = Number((paidMinorBig + 50n) / 100n);
+  const mrrMinorBig = BigInt(normalizedMrrMinor);
+  const mrrInr = Number((mrrMinorBig + 50n) / 100n);
   const collectionEfficiencyPercent =
     totalMinorBig > 0n ? Number((paidMinorBig * 1000n) / totalMinorBig) / 10 : 0;
   return {

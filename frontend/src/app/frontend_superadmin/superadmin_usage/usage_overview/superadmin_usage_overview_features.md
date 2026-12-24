@@ -20,4 +20,4 @@ Provides high-altitude and granular 12-resource utilization monitoring across al
 ## Key Workflows
 - **Overage Detection**: Flags accounts reaching >=80% (Warning), >=90% (Critical), or 100% (Exceeded).
 - **12-Resource Inspection Drawer**: Granular slide-over inspector displaying all metrics per library.
-- **Quota Request Forwarding**: Direct routing to `/superadmin/superadmin_usage/usage_quota_requests` for pending expansion reviews.
+- **Plan Upgrade Forwarding**: Direct routing to `/superadmin/superadmin_subscriptions/subscriptions_overview` when quotas are reached.

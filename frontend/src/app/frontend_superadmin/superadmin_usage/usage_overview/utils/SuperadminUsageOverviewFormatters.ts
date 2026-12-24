@@ -2,11 +2,12 @@
 import type { QuotaSeverity } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 
 export function calculateUsagePercent(current: number, limit: number): number {
-  if (limit <= 0) return 100;
+  if (!Number.isFinite(limit) || limit <= 0) return 0;
   return Math.min(100, Math.round((current / limit) * 100));
 }
 
 export function determineQuotaSeverity(current: number, limit: number): QuotaSeverity {
+  if (!Number.isFinite(limit) || limit <= 0) return 'NORMAL';
   const percent = calculateUsagePercent(current, limit);
   if (percent >= 100) return 'EXCEEDED_100';
   if (percent >= 90) return 'CRITICAL_90';

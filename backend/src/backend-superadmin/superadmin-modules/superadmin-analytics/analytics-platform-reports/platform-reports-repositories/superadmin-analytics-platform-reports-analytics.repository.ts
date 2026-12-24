@@ -59,13 +59,18 @@ export class SuperadminAnalyticsPlatformReportsAnalyticsRepository {
   async getKpiAndBreakdown(filter: PlatformLibraryLifecycleFilter = {}): Promise<PlatformAnalyticsBreakdown> {
     const ds = this.assertReady();
     const { whereClause, params } = buildPlatformLibraryFilterPredicate(filter);
+    const priorCohort = filter.startDate
+      ? buildPlatformLibraryFilterPredicate({ ...filter, startDate: undefined, endDate: filter.startDate })
+      : null;
 
     try {
-      const [countSummaryRows, growthRows, statusRows] = await Promise.all([
+      const [countSummaryRows, growthRows, statusRows, priorRows] = await Promise.all([
         ds.query(
           `SELECT count(*) FILTER (WHERE UPPER(l.status) IN ('ACTIVE', 'TRIAL'))::int AS active_cnt,
                   count(*) FILTER (WHERE UPPER(l.status) IN ('SUSPENDED', 'ARCHIVED', 'CHURNED'))::int AS churned_cnt,
                   count(*)::int AS total_cnt,
+                  count(*) FILTER (WHERE l.created_at >= COALESCE($3::timestamptz, NOW()) - INTERVAL '30 days')::int AS new_30d_cnt,
+                  count(*) FILTER (WHERE l.created_at < COALESCE($3::timestamptz, NOW()) - INTERVAL '30 days')::int AS prior_30d_cnt,
                   COALESCE(SUM(COALESCE(br.branch_count, 0)), 0)::int AS total_branches
            ${PLATFORM_LIBRARIES_FROM_JOINS} WHERE ${whereClause}`,
           params,
@@ -91,13 +96,21 @@ export class SuperadminAnalyticsPlatformReportsAnalyticsRepository {
            GROUP BY 1`,
           params,
         ) as Promise<PlatformStatusSqlRow[]>,
+        priorCohort
+          ? (ds.query(
+              `SELECT count(*)::int AS cnt ${PLATFORM_LIBRARIES_FROM_JOINS} WHERE ${priorCohort.whereClause.replace('l.created_at <= $3::timestamptz', 'l.created_at < $3::timestamptz')}`,
+              priorCohort.params,
+            ) as Promise<Array<{ cnt?: number | string | null }>>)
+          : Promise.resolve([]),
       ]);
 
       const summary = countSummaryRows[0] ?? {};
       const activeCount = Number(summary.active_cnt ?? 0);
       const churnedCount = Number(summary.churned_cnt ?? 0);
       const totalLibraries = Number(summary.total_cnt ?? 0);
-      const metrics = computePlatformRetentionMetrics(activeCount, churnedCount, totalLibraries);
+      const newInPeriod = filter.startDate ? totalLibraries : Number(summary.new_30d_cnt ?? 0);
+      const priorBaseline = filter.startDate ? Number(priorRows[0]?.cnt ?? 0) : Number(summary.prior_30d_cnt ?? 0);
+      const metrics = computePlatformRetentionMetrics(activeCount, churnedCount, totalLibraries, newInPeriod, priorBaseline);
 
       return {
         counts: { activeCount, churnedCount, totalCount: totalLibraries },

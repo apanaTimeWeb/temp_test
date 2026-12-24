@@ -108,9 +108,3 @@ export function buildAuditClause(c: DashboardFilterCriteria): SqlClause {
   if (c.libraryId) b.addUuid('a.library_id', c.libraryId);
   return b.build();
 }
-
-export function buildQuotaClause(c: DashboardFilterCriteria): SqlClause {
-  const b = new ClauseBuilder().addDateRange('COALESCE(requested_at, submitted_at, updated_at)', c);
-  if (c.libraryId) b.parts.push(`library_id::text = ${b.push(c.libraryId)}`);
-  return b.build();
-}

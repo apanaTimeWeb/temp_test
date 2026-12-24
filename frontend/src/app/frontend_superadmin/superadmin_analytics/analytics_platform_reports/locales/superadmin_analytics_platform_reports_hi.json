@@ -50,7 +50,7 @@
     "KPI_ACTIVE_ACCOUNTS": "सक्रिय खाते",
     "KPI_ACTIVE_ACCOUNTS_SUB": "{rate}% परिचालन दर",
     "KPI_GROWTH": "प्लेटफ़ॉर्म विकास",
-    "KPI_GROWTH_SUB": "मासिक विस्तार गति",
+    "KPI_GROWTH_SUB": "पिछले आधार से नए खाते",
     "KPI_CREATIONS": "नए खाते निर्माण",
     "KPI_CREATIONS_SUB": "इस अवधि में जुड़े",
     "KPI_CANCELLATIONS": "खाता रद्दीकरण",

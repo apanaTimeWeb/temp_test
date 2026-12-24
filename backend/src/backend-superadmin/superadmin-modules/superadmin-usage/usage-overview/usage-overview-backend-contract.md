@@ -28,4 +28,4 @@ None (read-only module).
 None declared.
 
 ## Table Notes
-- Owns `public.superadmin_usage_overview_records` (`0` rows as of audit).
+- Reads live counts from `public.libraries`, `public.branches`, `public.superadmin_saas_subscriptions`, `public.superadmin_saas_plans`, `public.role_user_assignments`, `public.roles`, `public.admin_staff`, `public.admin_members`, `public.admin_seats`, `public.admin_lockers`, `public.audit_logs`. Empty legacy table `public.superadmin_usage_overview_records` is dropped by `1796600000082`.

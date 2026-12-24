@@ -1,6 +1,0 @@
-{
-  "securityReports.errors.forbidden": "Insufficient permissions for security analytics reports.",
-  "securityReports.errors.validationFailed": "Invalid security analytics report parameters.",
-  "securityReports.errors.queryFailed": "Unable to load security analytics report at this time.",
-  "securityReports.errors.exportFailed": "Unable to record security analytics export audit trail."
-}

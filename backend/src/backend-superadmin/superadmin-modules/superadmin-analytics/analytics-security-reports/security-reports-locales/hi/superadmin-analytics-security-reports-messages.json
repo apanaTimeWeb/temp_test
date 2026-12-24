@@ -1,4 +1,0 @@
-{
-  "securityReports.messages.exportCompleted": "{count} suraksha ghatnayein {format} roop mein export ki gayin.",
-  "securityReports.messages.exportTruncated": "{count} suraksha ghatnayein {format} roop mein export ki gayin (kul {total} mein se seema {limit} tak)."
-}

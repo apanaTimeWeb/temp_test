@@ -26,8 +26,8 @@ export const OVERAGE_POLICIES = {
 } as const;
 
 export const USAGE_CATEGORY_TABS = [
-  { id: 'all', label: 'All 12 Resources' },
-  { id: 'branches', label: 'Branches & Users' },
+  { id: 'all', label: 'All Resources' },
+  { id: 'branches', label: 'Branches, Seats & Users' },
   { id: 'storage', label: 'Storage & Files' },
   { id: 'communication', label: 'SMS, WhatsApp & Email' },
   { id: 'system', label: 'APIs, Exports & Backups' },
@@ -39,9 +39,9 @@ export const USAGE_TABLE_COLUMNS = [
   { id: 'branches', label: 'Branches (Cur / Max)' },
   { id: 'users', label: 'Admins & Staff' },
   { id: 'members', label: 'Members' },
-  { id: 'storage', label: 'Storage & Files' },
-  { id: 'communication', label: 'SMS & WhatsApp' },
-  { id: 'system', label: 'API & Backups' },
-  { id: 'overage', label: 'Overage Policy' },
+  { id: 'seats_lockers', label: 'Seats & Lockers' },
+  { id: 'storage', label: 'Storage Quota' },
+  { id: 'communication', label: 'SMS & WA Quota' },
+  { id: 'overage', label: 'Quota Status' },
   { id: 'actions', label: 'Actions' },
 ] as const;

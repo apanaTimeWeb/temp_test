@@ -57,7 +57,9 @@ export interface LibraryUsageRecord {
   adminUsage: ResourceMetric;         // 2. Admin Usage (Allowed vs Current)
   staffUsage: ResourceMetric;         // 3. Staff Usage (Allowed vs Current)
   memberUsage: ResourceMetric;        // 4. Member Usage (Allowed vs Current)
-  storageUsage: ResourceMetric;       // 5. Storage Usage (Used vs Limit GB)
+  seatUsage?: ResourceMetric;         // Enforced Seat Usage (Live DB vs Plan Limit)
+  lockerUsage?: ResourceMetric;       // Enforced Locker Usage (Live DB vs Plan Limit)
+  storageUsage: ResourceMetric;       // 5. Storage Usage (Plan Quota Only)
   fileUploadUsage: FileUploadMetric;  // 6. File Uploads (Number and Size)
   smsUsage: ResourceMetric;           // 7. SMS Usage (Credits Consumed vs Limit)
   whatsappUsage: ResourceMetric;      // 8. WhatsApp Usage (Credits Consumed vs Limit)
@@ -81,6 +83,11 @@ export interface SystemUsageAggregates {
   totalStaffLimit: number;
   totalMembersUsed: number;
   totalMembersLimit: number;
+  totalSeatsUsed?: number;
+  totalSeatsLimit?: number;
+  totalLockersUsed?: number;
+  totalLockersLimit?: number;
+  availablePlans?: string[];
   totalStorageGbUsed: number;
   totalStorageGbLimit: number;
   totalFilesUploaded: number;

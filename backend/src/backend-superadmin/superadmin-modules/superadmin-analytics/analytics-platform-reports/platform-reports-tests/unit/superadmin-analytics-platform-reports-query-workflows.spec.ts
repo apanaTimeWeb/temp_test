@@ -20,6 +20,7 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-mappers/superadmin-analytics-platform-reports-filter.mapper.js';
 import { mapPlatformLibraryItemRows } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-mappers/superadmin-analytics-platform-reports.mapper.js';
 import { SuperadminAnalyticsPlatformReportsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-mappers/superadmin-analytics-platform-reports-rag.mapper.js';
+import { SuperadminAnalyticsPlatformReportsAnalyticsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-repositories/superadmin-analytics-platform-reports-analytics.repository.js';
 import { SuperadminAnalyticsPlatformReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-repositories/superadmin-analytics-platform-reports-read.repository.js';
 import { SuperadminAnalyticsPlatformReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';
 import { SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-tests/fixtures/superadmin-analytics-platform-reports-mock-scenarios.js';
@@ -73,7 +74,9 @@ test('service computes consistent churn/retention/growth, fails fast without rep
   assert.equal(report.activeLibraries, 8);
   assert.equal(report.churnRatePercent, 20);
   assert.equal(report.netRetentionPercent, 80);
-  assert.equal(report.kpis.growthRate, 80);
+  assert.equal(report.kpis.growthRate, 0);
+  assert.equal(computePlatformRetentionMetrics(10, 0, 10, 0, 10).growthRate, 0);
+  assert.equal(computePlatformRetentionMetrics(12, 0, 12, 2, 10).growthRate, 20);
 
   const empty = createAnalyticsPlatformReportsHarness({ mode: 'EMPTY' });
   const emptyReport = await empty.service.getReport(ACTOR);
@@ -144,4 +147,22 @@ test('RAG mapper omits contact_email PII and 8-state mock catalog covers all can
   for (const key of ['ACTIVE', 'EMPTY', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'VALIDATION_ERROR', 'SERVER_500', 'TIMEOUT'] as const) {
     assert.ok(key in SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_MOCK_SCENARIOS, `Missing scenario ${key}`);
   }
+});
+
+test('analytics repository anchors 30d growth window to endDate when startDate is omitted', async () => {
+  const captured: Array<{ sql: string; params: unknown[] }> = [];
+  const repo = new SuperadminAnalyticsPlatformReportsAnalyticsRepository({
+    isInitialized: true,
+    async query(sql: string, params: unknown[]) {
+      captured.push({ sql, params });
+      if (sql.includes('AS new_30d_cnt')) {
+        return [{ active_cnt: 5, churned_cnt: 0, total_cnt: 5, new_30d_cnt: 1, prior_30d_cnt: 4, total_branches: 5 }];
+      }
+      return [];
+    },
+  } as never);
+
+  const res = await repo.getKpiAndBreakdown({ endDate: '2026-06-30T23:59:59.000Z' });
+  assert.equal(res.kpis.growthRate, 25);
+  assert.ok(captured[0].sql.includes("COALESCE($3::timestamptz, NOW()) - INTERVAL '30 days'"));
 });

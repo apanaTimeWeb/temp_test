@@ -44,8 +44,7 @@ function createMockReadRepository(captured?: Array<DashboardFilterCriteria | Dat
         recentLibRows: [{ id: 'lib-1', name: 'Apex Library', owner_name: 'Asha Rao', city: 'Pune', status: 'ACTIVE', plan_name: 'Pro', created_at: '2026-12-01T00:00:00.000Z', branch_count: 2, total_seats: 240, student_count: 14, configured_seats: 40 }],
         pendingBranchRows: [{ id: 'br-p1', library_id: 'lib-1', name: 'Pending Annex', city: 'Pune', capacity: 80, status: 'draft', created_at: '2026-12-02T00:00:00.000Z', library_name: 'Apex Library' }],
         recentBranchRows: [{ id: 'br-1', library_id: 'lib-1', name: 'Main Branch', city: 'Pune', capacity: 120, configured_seats: 40, status: 'ACTIVE', created_at: '2026-12-01T00:00:00.000Z', library_name: 'Apex Library', manager_name: 'Vikram Kulkarni', manager_scope: 'branch' }],
-        openTicketRows: [],
-        quotaRequestRows: [{ id: 'qr-1', library_id: 'lib-1', library_name: 'Apex Library', plan_name: 'Pro', resource_type: 'SEATS', current_limit: 40, requested_limit: 80, unit: 'seats', addon_fee_monthly_inr: 500, requested_at: '2026-12-09T00:00:00.000Z', submitted_at: null, updated_at: '2026-12-09T00:00:00.000Z' }],
+        openTicketRows: [{ id: 'tkt-1', library_id: 'lib-1', library_name: 'Apex Library', current_plan: 'Pro', subject: 'Upgrade to Enterprise', priority: 'medium', status: 'open', category: 'Plan Upgrade Request', sla_due_at: null, created_at: '2026-12-09T00:00:00.000Z', updated_at: '2026-12-09T00:00:00.000Z' }],
         loginRows: [{ id: 'log-1', email: 'admin@apex.in', display_name: 'Asha Rao', role_name: 'admin', library_name: 'Apex Library', ip_address: '198.51.100.2', device: 'Chrome', browser: 'macOS', status: 'FAILED', created_at: '2026-12-10T10:00:00.000Z' }],
         auditRows: [{ id: 'aud-1', actor_id: 'u1', actor_role: 'ADMIN', operation: 'MEMBER.CREATED', outcome: 'SUCCESS', ip_address: null, occurred_at: '' }],
         superadminAuditRows: [{ id: 'sa-1', actor_id: 'sa1', actor_role: 'SUPERADMIN', operation: 'FEATURES.TOGGLED', outcome: 'SUCCESS', ip_address: null, occurred_at: '' }],
@@ -86,7 +85,8 @@ test('dashboard-overview returns KPIs, real libraryId, no fake IP/timestamp, ISO
   assert.equal(json.recentLibraries[0]?.totalCapacity, 240);
   assert.equal(json.recentLibraries[0]?.joinedAt, '2026-12-01');
   assert.equal(json.pendingBranches[0]?.libraryId, 'lib-1');
-  assert.equal(json.pendingUpgrades[0]?.priceDelta, '+₹500/mo');
+  assert.equal(json.pendingUpgrades[0]?.priceDelta, 'Quote pending');
+  assert.equal(json.pendingUpgrades[0]?.href, '/superadmin/superadmin_plans/plans_pricing_catalog');
   assert.equal(json.adminLogins[0]?.role, 'ADMIN');
   assert.equal(json.superadminActivities[0]?.action, 'FEATURES.TOGGLED');
   assert.equal(json.recentActivities[0]?.title, 'MEMBER.CREATED');

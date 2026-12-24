@@ -25,91 +25,75 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
 
   const branchPct = calculateUsagePercent(summary.totalBranchesUsed, summary.totalBranchesLimit);
   const memberPct = calculateUsagePercent(summary.totalMembersUsed, summary.totalMembersLimit);
-  const storagePct = calculateUsagePercent(summary.totalStorageGbUsed, summary.totalStorageGbLimit);
-  const smsPct = calculateUsagePercent(summary.totalSmsSent, summary.totalSmsLimit);
   const adminStaffUsed = summary.totalAdminsUsed + summary.totalStaffUsed;
   const adminStaffLimit = summary.totalAdminsLimit + summary.totalStaffLimit;
   const adminStaffPct = calculateUsagePercent(adminStaffUsed, adminStaffLimit);
+  const seatsUsed = summary.totalSeatsUsed ?? 0;
+  const seatsLimit = summary.totalSeatsLimit ?? 0;
+  const lockersUsed = summary.totalLockersUsed ?? 0;
+  const lockersLimit = summary.totalLockersLimit ?? 0;
+  const seatsLockersPct = calculateUsagePercent(seatsUsed + lockersUsed, seatsLimit + lockersLimit);
 
   const kpis = [
     {
       id: 'branches',
       title: t('kpi_branches'),
       used: summary.totalBranchesUsed,
-      limit: t('kpi_cap_suffix', { count: summary.totalBranchesLimit }),
+      limit: summary.totalBranchesLimit > 0 ? t('kpi_cap_suffix', { count: summary.totalBranchesLimit }) : t('kpi_unlimited'),
       pct: branchPct,
+      pctLabel: summary.totalBranchesLimit > 0 ? `${branchPct}%` : '—',
       icon: Building2,
-      border: 'border-info-border',
-      bg: 'bg-card',
-      iconTile: 'bg-info-bg border-info-border text-info-text',
-      text: 'text-info-text',
-      bar: 'bg-primary',
+      border: 'border-info-border', bg: 'bg-card', iconTile: 'bg-info-bg border-info-border text-info-text', text: 'text-info-text', bar: 'bg-primary',
     },
     {
       id: 'admins_staff',
       title: t('kpi_admins_staff'),
       used: adminStaffUsed,
-      limit: t('kpi_cap_suffix', { count: adminStaffLimit }),
+      limit: adminStaffLimit > 0 ? t('kpi_cap_suffix', { count: adminStaffLimit }) : t('kpi_unlimited'),
       pct: adminStaffPct,
+      pctLabel: adminStaffLimit > 0 ? `${adminStaffPct}%` : '—',
       icon: ShieldCheck,
-      border: 'border-primary-border',
-      bg: 'bg-card',
-      iconTile: 'bg-primary-subtle border-primary-border text-primary-text',
-      text: 'text-primary-text',
-      bar: 'bg-primary',
+      border: 'border-primary-border', bg: 'bg-card', iconTile: 'bg-primary-subtle border-primary-border text-primary-text', text: 'text-primary-text', bar: 'bg-primary',
     },
     {
       id: 'members',
       title: t('kpi_members'),
       used: (summary?.totalMembersUsed ?? 0).toLocaleString(),
-      limit: (summary?.totalMembersLimit ?? 0).toLocaleString(),
+      limit: summary.totalMembersLimit > 0 ? (summary?.totalMembersLimit ?? 0).toLocaleString() : t('kpi_unlimited'),
       pct: memberPct,
+      pctLabel: summary.totalMembersLimit > 0 ? `${memberPct}%` : '—',
       icon: Users,
-      border: 'border-success-border',
-      bg: 'bg-card',
-      iconTile: 'bg-success-bg border-success-border text-success-text',
-      text: 'text-success-text',
-      bar: 'bg-primary',
+      border: 'border-success-border', bg: 'bg-card', iconTile: 'bg-success-bg border-success-border text-success-text', text: 'text-success-text', bar: 'bg-primary',
+    },
+    {
+      id: 'seats_lockers',
+      title: t('kpi_seats_lockers'),
+      used: `${seatsUsed.toLocaleString()}S`,
+      limit: `${lockersUsed.toLocaleString()}L`,
+      pct: seatsLockersPct,
+      pctLabel: seatsLimit + lockersLimit > 0 ? `${seatsLockersPct}%` : '—',
+      icon: Database,
+      border: 'border-info-border', bg: 'bg-card', iconTile: 'bg-info-bg border-info-border text-info-text', text: 'text-info-text', bar: 'bg-primary',
     },
     {
       id: 'storage',
       title: t('kpi_storage'),
-      used: `${summary.totalStorageGbUsed.toFixed(1)} GB`,
-      limit: `${summary.totalStorageGbLimit} GB`,
-      pct: storagePct,
+      used: `${summary.totalStorageGbLimit} GB`,
+      limit: t('kpi_unmetered'),
+      pct: 0,
+      pctLabel: '—',
       icon: HardDrive,
-      border: 'border-primary-border',
-      bg: 'bg-card',
-      iconTile: 'bg-primary-subtle border-primary-border text-primary-text',
-      text: 'text-primary-text',
-      bar: 'bg-primary',
+      border: 'border-primary-border', bg: 'bg-card', iconTile: 'bg-primary-subtle border-primary-border text-primary-text', text: 'text-primary-text', bar: 'bg-primary',
     },
     {
       id: 'comms',
       title: t('kpi_comms'),
-      used: `${(summary?.totalSmsSent ?? 0).toLocaleString()} SMS`,
-      limit: `${(summary?.totalWhatsappSent ?? 0).toLocaleString()} WA`,
-      pct: smsPct,
+      used: `${(summary?.totalSmsLimit ?? 0).toLocaleString()} SMS`,
+      limit: `${(summary?.totalWhatsappLimit ?? 0).toLocaleString()} WA`,
+      pct: 0,
+      pctLabel: '—',
       icon: MessageSquare,
-      border: 'border-warning-border',
-      bg: 'bg-card',
-      iconTile: 'bg-warning-bg border-warning-border text-warning-text',
-      text: 'text-warning-text',
-      bar: 'bg-primary',
-    },
-    {
-      id: 'apis_backups',
-      title: t('kpi_apis_backups'),
-      used: t('kpi_apis_suffix', { count: (summary.totalApiCallsMonthly / 1000).toFixed(0) }),
-      limit: t('kpi_snapshots_suffix', { count: summary.totalBackupsHealthyCount }),
-      pct: 100,
-      pctLabel: t('kpi_healthy'),
-      icon: Database,
-      border: 'border-info-border',
-      bg: 'bg-card',
-      iconTile: 'bg-info-bg border-info-border text-info-text',
-      text: 'text-info-text',
-      bar: 'bg-primary',
+      border: 'border-warning-border', bg: 'bg-card', iconTile: 'bg-warning-bg border-warning-border text-warning-text', text: 'text-warning-text', bar: 'bg-primary',
     },
   ];
 
