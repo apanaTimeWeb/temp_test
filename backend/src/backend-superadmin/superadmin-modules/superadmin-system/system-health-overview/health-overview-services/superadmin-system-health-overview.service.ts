@@ -10,6 +10,7 @@ import {
   SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_PERMISSIONS,
   type AllowedRuntimeControlKey,
 } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-constants/superadmin-system-health-overview-constants.js';
+import { probeRedisAsync } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-domain/superadmin-system-health-overview-redis.helper.js';
 import {
   DEFAULT_DEPLOYMENTS,
   DEFAULT_RUNTIME_CONTROLS,
@@ -38,10 +39,13 @@ export class SuperadminSystemHealthOverviewService {
   ) {
     assertSuperadminActor(actor, SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_PERMISSIONS.VIEW, 'SYSTEM.HEALTH.FORBIDDEN');
 
-    const [db, persistedControls, persistedDeployments] = await Promise.all([
+    const redisUrl = this.configService?.get<string>('REDIS_URL');
+    const redisEnabled = this.configService?.get<string>('REDIS_ENABLED') === 'true';
+    const [db, persistedControls, persistedDeployments, redisProbe] = await Promise.all([
       this.repository.checkDatabaseHealth(),
       this.repository.getStateAsync<SystemRuntimeControlsState>('runtime-controls'),
       this.repository.getStateAsync<SystemDeploymentRecord[]>('deployments'),
+      probeRedisAsync(redisUrl, redisEnabled),
     ]);
 
     const runtimeControls: SystemRuntimeControlsState = {
@@ -53,7 +57,7 @@ export class SuperadminSystemHealthOverviewService {
         ? persistedDeployments
         : DEFAULT_DEPLOYMENTS;
 
-    const overview = buildHealthOverviewSnapshot(db, runtimeControls, deployments, this.configService);
+    const overview = buildHealthOverviewSnapshot(db, runtimeControls, deployments, this.configService, redisProbe);
     if (options.format === 'rag') {
       return SuperadminSystemHealthOverviewRagMapper.toRagResponse(overview);
     }
@@ -69,8 +73,13 @@ export class SuperadminSystemHealthOverviewService {
   }) {
     assertSuperadminActor(actor, SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_PERMISSIONS.VIEW, 'SYSTEM.HEALTH.FORBIDDEN');
     const started = performance.now();
-    const db = await this.repository.checkDatabaseHealth();
-    const steps = buildDiagnosticSteps(db, this.configService);
+    const redisUrl = this.configService?.get<string>('REDIS_URL');
+    const redisEnabled = this.configService?.get<string>('REDIS_ENABLED') === 'true';
+    const [db, redisProbe] = await Promise.all([
+      this.repository.checkDatabaseHealth(),
+      probeRedisAsync(redisUrl, redisEnabled),
+    ]);
+    const steps = buildDiagnosticSteps(db, this.configService, redisProbe);
 
     const auditMeta: SystemHealthAuditMeta = {
       actorId: actor.actorId,
@@ -150,13 +159,13 @@ export class SuperadminSystemHealthOverviewService {
     const latencyMs = Math.max(1, Math.round(performance.now() - started));
     const health = await this.getHealth(actor, { format: 'json' });
     const verbMessages: Record<string, string> = {
-      optimize_compute: `Worker compute telemetry refreshed in ${latencyMs}ms (DB pool verified).`,
-      optimize_db: `PostgreSQL pool check completed (${db.dbConnections} connections, ${db.dbLatencyMs}ms).`,
-      ping_integration: `Provider gateway verification completed in ${latencyMs}ms.`,
-      run_cron: `Outbox/background sweep verified (${db.outboxLagEvents} queued) in ${latencyMs}ms.`,
-      restart_service: `Control plane reload acknowledged for ${input.targetId} in ${latencyMs}ms.`,
-      toggle_flag: `Runtime control ${input.targetId} ${input.enabled ? 'activated' : 'isolated'} and persisted.`,
-      rollback_release: `Deployment rollback to ${input.targetId} persisted and audited in ${latencyMs}ms.`,
+      optimize_compute: `Host compute telemetry refreshed in ${latencyMs}ms (no autoscaler configured).`,
+      optimize_db: `PostgreSQL pool probed (${db.dbConnections} connections, ${db.dbLatencyMs}ms).`,
+      ping_integration: `Health telemetry refreshed in ${latencyMs}ms.`,
+      run_cron: `Outbox queue checked (${db.outboxLagEvents} pending) in ${latencyMs}ms.`,
+      restart_service: `Reload event audited for ${input.targetId} (no OS/PM2 restart executed).`,
+      toggle_flag: `Policy flag ${input.targetId} saved as ${input.enabled ? 'ENABLED' : 'DISABLED'} (not auto-enforced at runtime).`,
+      rollback_release: `Release record ${input.targetId} marked Live in PostgreSQL (does not redeploy code).`,
     };
 
     return {

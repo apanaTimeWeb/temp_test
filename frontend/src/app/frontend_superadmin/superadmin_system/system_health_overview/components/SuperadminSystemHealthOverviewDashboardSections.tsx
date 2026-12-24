@@ -116,6 +116,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
       {(isVisible('server') || isVisible('database')) && (
         <SuperadminSystemHealthOverviewServicesTable
           remoteServices={remoteServices}
+          cpuCount={typeof remoteTelemetry?.cpuCount === 'number' ? remoteTelemetry.cpuCount : null}
           onRefresh={onRefresh}
           onExecuteAction={onExecuteAction}
         />
@@ -148,6 +149,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
       {/* 6. Releases, Deployment History & Feature Controls */}
       {(isVisible('releases') || isVisible('server')) && (
         <SuperadminSystemHealthOverviewReleasesControlsCard
+          remoteTelemetry={remoteTelemetry}
           remoteRuntimeControls={
             remoteHealth?.runtimeControls && typeof remoteHealth.runtimeControls === 'object'
               ? (remoteHealth.runtimeControls as Partial<SystemRuntimeControls>)

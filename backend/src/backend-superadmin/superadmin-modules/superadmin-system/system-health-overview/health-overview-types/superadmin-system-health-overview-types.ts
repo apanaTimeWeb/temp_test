@@ -23,6 +23,9 @@ export interface SystemHealthDatabaseProbe {
   postgresMaster: 'UP' | 'DOWN';
   outboxLagEvents: number;
   outboxFailedEvents: number;
+  outboxDeadLetterEvents?: number;
+  completedBackupsCount?: number;
+  lastBackupAt?: string | null;
   dbLatencyMs: number;
   dbConnections: number;
   dbSizeMb: number;

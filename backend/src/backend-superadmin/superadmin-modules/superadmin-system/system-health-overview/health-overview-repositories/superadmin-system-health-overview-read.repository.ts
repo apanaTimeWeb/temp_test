@@ -33,6 +33,9 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
     let postgresMaster: 'UP' | 'DOWN' = 'DOWN';
     let outboxLagEvents = 0;
     let outboxFailedEvents = 0;
+    let outboxDeadLetterEvents = 0;
+    let completedBackupsCount = 0;
+    let lastBackupAt: string | null = null;
     let dbLatencyMs = 0;
     let dbConnections = 0;
     let dbSizeMb = 0;
@@ -44,12 +47,14 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
         dbLatencyMs = Math.max(0.1, Math.round((performance.now() - t0) * 10) / 10);
         postgresMaster = 'UP';
         const rows = (await this.dataSource.query(
-          `SELECT count(*) FILTER (WHERE published_at IS NULL)::int AS lag,
-                  count(*) FILTER (WHERE status = 'FAILED')::int AS failed
+          `SELECT count(*) FILTER (WHERE published_at IS NULL AND status = 'PENDING')::int AS lag,
+                  count(*) FILTER (WHERE status = 'FAILED')::int AS failed,
+                  count(*) FILTER (WHERE status = 'DEAD_LETTER')::int AS dead_letter
            FROM public.outbox_events`,
-        )) as Array<{ lag?: number; failed?: number }>;
+        )) as Array<{ lag?: number; failed?: number; dead_letter?: number }>;
         outboxLagEvents = Number(rows[0]?.lag ?? 0);
         outboxFailedEvents = Number(rows[0]?.failed ?? 0);
+        outboxDeadLetterEvents = Number(rows[0]?.dead_letter ?? 0);
       } catch {
         postgresMaster = 'DOWN';
       }
@@ -65,10 +70,22 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
         } catch {
           // pg_stat_activity / pg_database_size optional
         }
+        try {
+          const bkp = (await this.dataSource.query(
+            `SELECT count(*)::int AS cnt, MAX(updated_at) AS last_at
+             FROM public.superadmin_backup_operations_records
+             WHERE deleted_at IS NULL AND COALESCE(kind, 'EXECUTION') <> 'SCHEDULE' AND UPPER(status) = 'COMPLETED'`,
+          )) as Array<{ cnt?: number; last_at?: Date | string | null }>;
+          completedBackupsCount = Number(bkp[0]?.cnt ?? 0);
+          const lastRaw = bkp[0]?.last_at;
+          lastBackupAt = lastRaw instanceof Date ? lastRaw.toISOString() : lastRaw ? String(lastRaw) : null;
+        } catch {
+          // Backup table optional in minimal unit-test mocks
+        }
       }
     }
 
-    return { postgresMaster, outboxLagEvents, outboxFailedEvents, dbLatencyMs, dbConnections, dbSizeMb };
+    return { postgresMaster, outboxLagEvents, outboxFailedEvents, outboxDeadLetterEvents, completedBackupsCount, lastBackupAt, dbLatencyMs, dbConnections, dbSizeMb };
   }
 
   async getStateAsync<T>(id: string): Promise<T | null> {
@@ -159,13 +176,15 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
           [randomUUID(), auditableActorId, meta.actorRole, params.operation, params.resourceId, meta.requestId, JSON.stringify(params.auditDetail ?? { resourceId: params.resourceId }), meta.ipAddress],
         );
 
-        const outboxAggregateId = UUID_REGEX.test(params.resourceId) ? params.resourceId : auditableActorId ?? randomUUID();
-        await tx.query(
-          `INSERT INTO public.outbox_events (
-             id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-           ) VALUES ($1::uuid,$2::uuid,$3::text,$4::uuid,$5::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
-          [randomUUID(), randomUUID(), eventType, outboxAggregateId, JSON.stringify({ actorId: params.auditMeta.actorId, operation: params.operation, resourceId: params.resourceId, ...(params.auditDetail ?? {}) })],
-        );
+        if (params.operation !== 'HEALTH_DIAGNOSTICS_RUN') {
+          const outboxAggregateId = UUID_REGEX.test(params.resourceId) ? params.resourceId : auditableActorId ?? randomUUID();
+          await tx.query(
+            `INSERT INTO public.outbox_events (
+               id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+             ) VALUES ($1::uuid,$2::uuid,$3::text,$4::uuid,$5::jsonb,1,CURRENT_TIMESTAMP,0,'PENDING')`,
+            [randomUUID(), randomUUID(), eventType, outboxAggregateId, JSON.stringify({ actorId: params.auditMeta.actorId, operation: params.operation, resourceId: params.resourceId, ...(params.auditDetail ?? {}) })],
+          );
+        }
       });
     } catch (err) {
       if (err instanceof SystemHealthOverviewInternalException) throw err;

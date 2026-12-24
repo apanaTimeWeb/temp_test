@@ -31,12 +31,12 @@ interface DiagnosticLogLine {
 }
 
 const INITIAL_STEPS: DiagnosticStep[] = [
-  { id: 'step-1', name: 'DNS & Global Edge Handshake', category: 'Network', icon: Wifi, status: 'pending', latency: '—', details: 'Resolving active node telemetry handshake...' },
-  { id: 'step-2', name: 'Primary DB Pool & Replication', category: 'Database', icon: Database, status: 'pending', latency: '—', details: 'Checking PostgreSQL read/write latency and connection leases...' },
-  { id: 'step-3', name: 'Redis Sentinel Quorum & Cache', category: 'Cache', icon: Layers, status: 'pending', latency: '—', details: 'Checking cache responsiveness...' },
-  { id: 'step-4', name: 'Auth Token Gateway & JWT Keystore', category: 'Security', icon: ShieldCheck, status: 'pending', latency: '—', details: 'Verifying keystore and active session validation...' },
-  { id: 'step-5', name: 'Worker Cluster & Queue Latency', category: 'Compute', icon: Cpu, status: 'pending', latency: '—', details: 'Measuring runtime CPU and event-loop responsiveness...' },
-  { id: 'step-6', name: 'Cloud Storage & CDN Read/Write', category: 'Storage', icon: Server, status: 'pending', latency: '—', details: 'Checking storage probe & volume availability...' },
+  { id: 'step-1', name: 'API Gateway & Node Runtime', category: 'Network', icon: Wifi, status: 'pending', latency: '—', details: 'Checking active Node.js runtime process...' },
+  { id: 'step-2', name: 'Primary DB Pool & Outbox', category: 'Database', icon: Database, status: 'pending', latency: '—', details: 'Checking PostgreSQL latency and active connections...' },
+  { id: 'step-3', name: 'Redis TCP Ping Probe', category: 'Cache', icon: Layers, status: 'pending', latency: '—', details: 'Sending RESP PING to configured Redis store...' },
+  { id: 'step-4', name: 'Auth Token & JWT Configuration', category: 'Security', icon: ShieldCheck, status: 'pending', latency: '—', details: 'Verifying JWT signing secret configuration...' },
+  { id: 'step-5', name: 'Host Compute & Memory Headroom', category: 'Compute', icon: Cpu, status: 'pending', latency: '—', details: 'Measuring host CPU and memory allocation...' },
+  { id: 'step-6', name: 'Outbox Dispatcher Queue Lag', category: 'Queue', icon: Server, status: 'pending', latency: '—', details: 'Inspecting pending & dead-letter outbox events...' },
 ];
 
 export default function SuperadminSystemHealthOverviewDiagnosticsModal({

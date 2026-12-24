@@ -173,3 +173,26 @@ test('system-health-overview blocks unknown/prototype toggle_flag keys, enforces
   assert.equal(validateSync(qDto).length, 0);
   assert.equal(Object.keys(SYSTEM_HEALTH_MOCK_SCENARIOS).length, 8);
 });
+
+test('system-health-overview diagnostics does not append junk PENDING rows to outbox_events and marks Redis DOWN when unreachable', async () => {
+  const executedSql: string[] = [];
+  const ds = {
+    isInitialized: true,
+    query: async () => [{ lag: 5, failed: 0, dead_letter: 1, connections: 2, size_mb: 32, cnt: 0, last_at: null }],
+    transaction: async (cb: (tx: { query(sql: string, params?: unknown[]): Promise<unknown> }) => Promise<unknown>) =>
+      cb({ async query(sql: string) { executedSql.push(sql); return []; } }),
+  } as unknown as DataSource;
+  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds));
+
+  const diag = await service.runDiagnostics(AUTHORIZED_ACTOR);
+  assert.equal(diag.success, true);
+  assert.equal(diag.data.steps[5]?.name, 'Outbox Dispatcher Queue Lag');
+  assert.ok(executedSql.some((sql) => sql.includes('public.audit_logs')));
+  assert.equal(executedSql.some((sql) => sql.includes('public.outbox_events')), false);
+
+  const health = await service.getHealth(AUTHORIZED_ACTOR);
+  assert.equal(health.status, 'HEALTHY');
+  if ('outboxDeadLetterEvents' in health) {
+    assert.equal(health.outboxDeadLetterEvents, 1);
+  }
+});

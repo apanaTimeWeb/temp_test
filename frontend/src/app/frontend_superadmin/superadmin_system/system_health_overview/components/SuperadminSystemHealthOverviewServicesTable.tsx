@@ -20,15 +20,17 @@ export interface ServiceNode {
   uptime: string;
 }
 
-const CATEGORIES = ['All', 'Database', 'Cache', 'Security', 'Compute', 'Integration', 'Storage', 'Search', 'Observability'] as const;
+const CATEGORIES = ['All', 'Database', 'Queue', 'Cache', 'Security', 'Compute', 'Integration', 'Storage', 'Search', 'Observability'] as const;
 
 export default function SuperadminSystemHealthOverviewServicesTable({
   remoteServices,
+  cpuCount = null,
   onRefresh,
   onExecuteAction,
 }: {
   remoteServices?: ServiceNode[];
-  onRefresh?: () => void;
+  cpuCount?: number | null;
+  onRefresh?: () => void | Promise<unknown>;
   onExecuteAction?: (payload: {
     actionType: SystemHealthActionType;
     targetId: string;
@@ -73,24 +75,29 @@ export default function SuperadminSystemHealthOverviewServicesTable({
     return filteredNodes.slice(start, start + pageSize);
   }, [filteredNodes, page, pageSize]);
 
-  const handlePing = (name: string, id?: string) => {
+  const handlePing = async (name: string, id?: string) => {
     const targetId = id || services.find((s) => s.name === name)?.id;
     if (targetId) setPingingId(targetId);
-    onRefresh?.();
-    const matched = services.find((s) => s.name === name || s.id === targetId);
-    setPingingId(null);
-    toast.success(`Live health check refreshed for ${name} (${matched?.latency ?? 'N/A'})`, {
-      id: `superadmin:system_health:service-ping:${targetId || name}`,
-    });
+    try {
+      await Promise.resolve(onRefresh?.());
+      toast.success(`Live health check refreshed for ${name}`, {
+        id: `superadmin:system_health:service-ping:${targetId || name}`,
+      });
+    } finally {
+      setPingingId(null);
+    }
   };
 
-  const handlePingAll = () => {
+  const handlePingAll = async () => {
     setPingAllActive(true);
-    onRefresh?.();
-    setPingAllActive(false);
-    toast.success(`Refreshed live health telemetry for ${services.length} service(s)`, {
-      id: 'superadmin:system_health:ping-all',
-    });
+    try {
+      await Promise.resolve(onRefresh?.());
+      toast.success(`Refreshed live health telemetry for ${services.length} service(s)`, {
+        id: 'superadmin:system_health:ping-all',
+      });
+    } finally {
+      setPingAllActive(false);
+    }
   };
 
   const handleRestartComplete = async (serviceId: string) => {
@@ -114,7 +121,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
                 </span>
               </h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Real-time heartbeat probes, memory allocation & latency benchmarks across AWS ap-south-1 nodes
+                Real-time probe status, memory footprint & latency measurements across configured runtime services
               </p>
             </div>
 
@@ -242,6 +249,7 @@ export default function SuperadminSystemHealthOverviewServicesTable({
 
       <SuperadminSystemHealthOverviewInspectModal
         service={inspectingService}
+        cpuCount={cpuCount}
         onClose={() => setInspectingService(null)}
       />
 

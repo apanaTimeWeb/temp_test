@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Activity, RefreshCw, ShieldCheck, Download, Stethoscope, CheckCircle2, Radio } from 'lucide-react';
+import { Activity, AlertTriangle, RefreshCw, ShieldCheck, Download, Stethoscope, CheckCircle2, Radio } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import SuperadminSystemHealthOverviewDiagnosticsModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDiagnosticsModal';
@@ -11,11 +11,7 @@ import type { SystemHealthTelemetryData } from '@/app/frontend_superadmin/supera
 
 interface HeaderStatusProps {
   onRefresh?: () => void;
-  onRunDiagnostics?: () => Promise<{
-    steps: SystemHealthDiagnosticStepResult[];
-    completedAt: string;
-    totalDurationMs: number;
-  }>;
+  onRunDiagnostics?: () => Promise<{ steps: SystemHealthDiagnosticStepResult[]; completedAt: string; totalDurationMs: number }>;
   lastUpdated?: Date;
   isRefreshing?: boolean;
   autoRefreshInterval?: number;
@@ -25,14 +21,8 @@ interface HeaderStatusProps {
 }
 
 export default function SuperadminSystemHealthOverviewHeaderStatus({
-  onRefresh,
-  onRunDiagnostics,
-  lastUpdated = new Date(),
-  isRefreshing = false,
-  autoRefreshInterval = 15,
-  setAutoRefreshInterval,
-  services = [],
-  remoteHealth = null,
+  onRefresh, onRunDiagnostics, lastUpdated = new Date(), isRefreshing = false,
+  autoRefreshInterval = 15, setAutoRefreshInterval, services = [], remoteHealth = null,
 }: HeaderStatusProps) {
   const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
@@ -41,106 +31,97 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
 
   useEffect(() => {
     setSecondsAgo(0);
-    const interval = setInterval(() => {
-      setSecondsAgo((prev) => prev + 1);
-    }, 1000);
+    const interval = setInterval(() => setSecondsAgo((prev) => prev + 1), 1000);
     return () => clearInterval(interval);
   }, [lastUpdated]);
 
   const handleManualRefresh = () => {
     setSecondsAgo(0);
-    if (onRefresh) {
-      onRefresh();
-    }
-    toast.success(`Telemetry matrix refresh requested across ${services.length} active node(s)`, {
+    onRefresh?.();
+    toast.success(`Telemetry refresh requested across ${services.length} configured service(s)`, {
       id: 'superadmin:system_health:telemetry-refresh',
     });
   };
 
-  const telemetryRaw =
-    remoteHealth?.telemetry && typeof remoteHealth.telemetry === 'object'
-      ? (remoteHealth.telemetry as Record<string, unknown>)
-      : null;
+  const telemetryRaw = remoteHealth?.telemetry && typeof remoteHealth.telemetry === 'object'
+    ? (remoteHealth.telemetry as Record<string, unknown>)
+    : null;
 
+  const hasServices = services.length > 0;
   const healthyCount = services.filter((s) => s.status === 'Healthy').length;
+  const degradedCount = services.filter((s) => s.status === 'Degraded').length;
+  const allHealthy = hasServices && degradedCount === 0 && healthyCount > 0;
+  const hostLabel = typeof telemetryRaw?.hostname === 'string' && telemetryRaw.hostname
+    ? `${telemetryRaw.hostname}${typeof telemetryRaw.platform === 'string' ? ` (${telemetryRaw.platform})` : ''}`
+    : 'Single-Host Runtime';
+
   const exportTelemetry: SystemHealthTelemetryData = {
-    rps: telemetryRaw && typeof telemetryRaw.dbConnections === 'number'
-      ? `${telemetryRaw.dbConnections} active DB conn`
-      : '—',
-    latency: telemetryRaw && typeof telemetryRaw.dbLatencyMs === 'number'
-      ? `${telemetryRaw.dbLatencyMs}ms`
-      : '—',
-    errorRate: services.length > 0
-      ? `${(((services.length - healthyCount) / services.length) * 100).toFixed(2)}%`
-      : '—',
-    webSockets: String(services.length),
-    uptime: services.length > 0
-      ? `${((healthyCount / services.length) * 100).toFixed(1)}%`
-      : '—',
+    rps: 'N/A (No APM)',
+    latency: telemetryRaw && typeof telemetryRaw.dbLatencyMs === 'number' ? `${telemetryRaw.dbLatencyMs}ms (DB)` : '—',
+    errorRate: services.length > 0 ? `${((degradedCount / services.length) * 100).toFixed(1)}% services degraded` : '—',
+    webSockets: `${healthyCount}/${services.length} healthy`,
+    uptime: services.length > 0 ? `${((healthyCount / services.length) * 100).toFixed(1)}%` : '—',
   };
 
-  const refreshing = isRefreshing;
+  const bannerTone = !hasServices
+    ? { bar: 'border-border bg-surface text-text-secondary', card: 'border-border', iconBox: 'border-border bg-surface text-text-secondary', heading: 'text-text-primary' }
+    : allHealthy
+      ? { bar: 'border-success-border bg-success-bg text-success-text', card: 'border-success-border', iconBox: 'border-success-border bg-success-bg text-success-text', heading: 'text-success-text' }
+      : { bar: 'border-warning-border bg-warning-bg text-warning-text', card: 'border-warning-border', iconBox: 'border-warning-border bg-warning-bg text-warning-text', heading: 'text-warning-text' };
 
   return (
     <>
-      {/* Top Operations Command Bar */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-success-border bg-success-bg px-4 py-2.5 text-xs text-success-text shadow-card">
-        <div className="flex items-center gap-2.5">
+      <div className={`mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs shadow-card ${bannerTone.bar}`}>
+        <div className="flex items-center gap-2.5 flex-wrap">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success-text" />
+            <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${allHealthy ? 'bg-success-text' : 'bg-warning-text'}`} />
           </span>
-          <span className="font-semibold text-success-text">{t("COPY.SYSTEM_OPERATIONAL")}</span>
-          <span className="text-success-text" aria-hidden="true">•</span>
-          <span className="text-text-primary">Cluster Telemetry Stream: <strong className="text-success-text">{services.length} Edge Nodes Online</strong></span>
+          <span className="font-semibold">{!hasServices ? 'Checking Services…' : allHealthy ? t('COPY.SYSTEM_OPERATIONAL') : `${degradedCount} Degraded Service(s)`}</span>
+          <span aria-hidden="true">•</span>
+          <span className="text-text-primary">{healthyCount}/{services.length} services healthy</span>
         </div>
 
         <div className="flex items-center gap-3 text-text-secondary">
-          <span className="text-xs font-mono">
-            Synced: <strong className="text-text-primary">{secondsAgo}s ago</strong>
-          </span>
-          <span className="inline-flex items-center gap-1 text-success-text font-medium">
-            <ShieldCheck size={13} />
-            <span>0 Active Incidents</span>
+          <span className="text-xs font-mono">Synced: <strong className="text-text-primary">{secondsAgo}s ago</strong></span>
+          <span className={`inline-flex items-center gap-1 font-medium ${allHealthy ? 'text-success-text' : 'text-warning-text'}`}>
+            {allHealthy ? <ShieldCheck size={13} aria-hidden="true" /> : <AlertTriangle size={13} aria-hidden="true" />}
+            <span>{degradedCount} Degraded</span>
           </span>
         </div>
       </div>
 
-      {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card mb-6 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-success-bg text-success-text border border-success-border">
+              <span className="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-info-bg text-info-text border border-info-border">
                 Observability Control Plane
               </span>
-              <span className="text-xs text-text-secondary font-mono">ap-south-1 (Mumbai Core)</span>
+              <span className="text-xs text-text-secondary font-mono">{hostLabel}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary flex items-center gap-3 tracking-tight">
-              <Activity className="text-success-text motion-safe:animate-pulse" size={28} aria-hidden="true" />
-              <span>{t("COPY.SYSTEM_HEALTH_TELEMETRY")}</span>
+              <Activity className={allHealthy ? 'text-success-text' : 'text-warning-text'} size={28} aria-hidden="true" />
+              <span>{t('COPY.SYSTEM_HEALTH_TELEMETRY')}</span>
             </h1>
             <p className="text-xs sm:text-sm text-text-secondary max-w-2xl">
-              Autonomous cluster health monitoring, live microservice heartbeats, latency histograms, and infrastructure diagnostics
+              Live Node.js runtime telemetry, PostgreSQL latency & connection stats, Redis TCP ping checks, and outbox queue monitoring.
             </p>
           </div>
 
-          {/* Action Buttons Toolbar */}
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Auto Refresh Interval Dropdown */}
             {setAutoRefreshInterval && (
-              <div className="flex items-center rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-secondary">
-                <Radio size={13} className="text-success-text mr-1.5 motion-safe:animate-pulse" />
+              <div className="flex items-center min-h-11 rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-secondary">
+                <Radio size={13} className="text-success-text mr-1.5" aria-hidden="true" />
                 <span className="text-text-secondary mr-1 text-xs">Stream:</span>
                 <select
                   value={autoRefreshInterval}
+                  aria-label="Auto refresh interval"
                   onChange={(e) => {
                     const val = Number(e.target.value);
                     setAutoRefreshInterval(val);
-                    if (val > 0) toast.info(`Live telemetry auto-refresh set to ${val}s`, { id: 'superadmin:system_health:auto-refresh' });
-                    else toast.info('Auto-refresh paused', { id: 'superadmin:system_health:auto-refresh' });
+                    toast.info(val > 0 ? `Auto-refresh set to ${val}s` : 'Auto-refresh paused', { id: 'superadmin:system_health:auto-refresh' });
                   }}
-                  className="bg-transparent text-success-text font-semibold focus:outline-none cursor-pointer"
+                  className="bg-transparent text-text-primary font-semibold focus:outline-none cursor-pointer"
                 >
                   <option value={5} className="bg-card text-text-primary">5s (Live)</option>
                   <option value={15} className="bg-card text-text-primary">15s</option>
@@ -150,95 +131,64 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
               </div>
             )}
 
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={handleManualRefresh}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50"
-              data-testid="superadmin-system-health-refresh-telemetry-btn"
-            >
-              <RefreshCw size={14} className={refreshing ? 'motion-safe:animate-spin' : ''} />
-              <span>{refreshing ? 'Refreshing...' : t("COPY.REFRESH_TELEMETRY")}</span>
+            <button type="button" onClick={handleManualRefresh} disabled={isRefreshing} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50" data-testid="superadmin-system-health-refresh-telemetry-btn">
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : t('COPY.REFRESH_TELEMETRY')}</span>
             </button>
 
-            {/* Deep Diagnostics */}
-            <button
-              type="button"
-              onClick={() => setDiagnosticsOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-            >
-              <Stethoscope size={14} className="text-info-text" />
-              <span>{t("COPY.RUN_DIAGNOSTICS")}</span>
+            <button type="button" onClick={() => setDiagnosticsOpen(true)} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold shadow-sm cursor-pointer">
+              <Stethoscope size={14} className="text-info-text" aria-hidden="true" />
+              <span>{t('COPY.RUN_DIAGNOSTICS')}</span>
             </button>
 
-            {/* Export Snapshot */}
-            <button
-              type="button"
-              onClick={() => setExportOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-            >
-              <Download size={14} />
-              <span>{t("COPY.EXPORT_SNAPSHOT")}</span>
+            <button type="button" onClick={() => setExportOpen(true)} className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold shadow-sm cursor-pointer">
+              <Download size={14} aria-hidden="true" />
+              <span>{t('COPY.EXPORT_SNAPSHOT')}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Status Banner */}
-      <section className="rounded-2xl border border-success-border bg-card p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden shadow-card" aria-labelledby="superadmin-system-health-status-title">
+      <section className={`rounded-2xl border bg-card p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden shadow-card ${bannerTone.card}`} aria-labelledby="superadmin-system-health-status-title">
         <div className="flex items-center gap-4 relative z-10">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-success-border bg-success-bg shadow-inner shrink-0">
-            <ShieldCheck size={28} className="text-success-text" aria-hidden="true" />
+          <div className={`flex h-14 w-14 items-center justify-center rounded-2xl border shadow-inner shrink-0 ${bannerTone.iconBox}`}>
+            {allHealthy ? <ShieldCheck size={28} aria-hidden="true" /> : <AlertTriangle size={28} aria-hidden="true" />}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 id="superadmin-system-health-status-title" className="text-lg font-bold text-success-text">
-                {t("COPY.SYSTEM_OPERATIONAL")}
+              <h2 id="superadmin-system-health-status-title" className={`text-lg font-bold ${bannerTone.heading}`}>
+                {!hasServices ? 'Loading Service Telemetry…' : allHealthy ? t('COPY.SYSTEM_OPERATIONAL') : 'System Degraded — Attention Needed'}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success-border text-success-text flex items-center gap-1">
-                <CheckCircle2 size={10} />
-                SLA Tier 1
-              </span>
+              {allHealthy && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg border border-success-border text-success-text flex items-center gap-1">
+                  <CheckCircle2 size={10} aria-hidden="true" />
+                  Live Check
+                </span>
+              )}
             </div>
             <p className="text-xs text-text-secondary mt-1">
-              All {services.length} core services running with optimal throughput. Automated health probes passing every 15 seconds.
+              {!hasServices
+                ? 'Awaiting live telemetry probe results from the backend.'
+                : allHealthy
+                  ? `All ${services.length} monitored service probes are passing or idle.`
+                  : `${degradedCount} of ${services.length} monitored services reported degraded status. Review the Services & Outbox sections below.`}
             </p>
           </div>
         </div>
 
         <div className="sm:text-right relative z-10 bg-surface p-3 sm:p-0 rounded-xl sm:bg-transparent w-full sm:w-auto">
           <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-            {t("COPY.GLOBAL_UPTIME_30_DAYS")}
+            Live Service Health Ratio
           </p>
-          <div className="text-3xl font-extrabold text-success-text tracking-tight font-mono flex items-center sm:justify-end gap-1.5">
-            <span>
-              {services.length > 0
-                ? `${((services.filter((s) => s.status === 'Healthy').length / services.length) * 100).toFixed(1)}%`
-                : '—'}
-            </span>
-            <span className="text-xs text-success-text font-sans font-medium">
-              ({services.filter((s) => s.status === 'Healthy').length}/{services.length} Healthy)
-            </span>
+          <div className={`text-3xl font-extrabold tracking-tight font-mono flex items-center sm:justify-end gap-1.5 ${bannerTone.heading}`}>
+            <span>{services.length > 0 ? `${((healthyCount / services.length) * 100).toFixed(1)}%` : '—'}</span>
+            <span className="text-xs font-sans font-medium">({healthyCount}/{services.length} Healthy)</span>
           </div>
         </div>
       </section>
 
-      {/* Diagnostics Modal */}
-      <SuperadminSystemHealthOverviewDiagnosticsModal
-        isOpen={diagnosticsOpen}
-        onClose={() => setDiagnosticsOpen(false)}
-        onRunDiagnostics={onRunDiagnostics}
-      />
-
-      {/* Export Modal */}
-      <SuperadminSystemHealthOverviewExportModal
-        isOpen={exportOpen}
-        onClose={() => setExportOpen(false)}
-        telemetryData={exportTelemetry}
-        services={services}
-        snapshotTime={lastUpdated}
-      />
+      <SuperadminSystemHealthOverviewDiagnosticsModal isOpen={diagnosticsOpen} onClose={() => setDiagnosticsOpen(false)} onRunDiagnostics={onRunDiagnostics} />
+      <SuperadminSystemHealthOverviewExportModal isOpen={exportOpen} onClose={() => setExportOpen(false)} telemetryData={exportTelemetry} services={services} snapshotTime={lastUpdated} />
     </>
   );
 }
