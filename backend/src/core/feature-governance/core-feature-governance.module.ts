@@ -5,11 +5,12 @@ import { Global, Module } from '@nestjs/common';
 
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
+import { CorePlanCapabilityService } from '@/core/feature-governance/core-plan-capability.service.js';
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 @Global()
 @Module({
-  providers: [CoreFeatureEntitlementService, CoreFeatureEntitlementGuard, CoreQuotaPolicyService],
-  exports: [CoreFeatureEntitlementService, CoreFeatureEntitlementGuard, CoreQuotaPolicyService],
+  providers: [CoreFeatureEntitlementService, CoreFeatureEntitlementGuard, CoreQuotaPolicyService, CorePlanCapabilityService],
+  exports: [CoreFeatureEntitlementService, CoreFeatureEntitlementGuard, CoreQuotaPolicyService, CorePlanCapabilityService],
 })
 export class CoreFeatureGovernanceModule {}

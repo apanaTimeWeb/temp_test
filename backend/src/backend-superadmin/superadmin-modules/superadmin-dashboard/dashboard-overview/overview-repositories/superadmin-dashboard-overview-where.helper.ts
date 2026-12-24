@@ -100,6 +100,10 @@ export function buildLoginClause(c: DashboardFilterCriteria): SqlClause {
     const p = b.push(c.libraryId);
     b.parts.push(`EXISTS (SELECT 1 FROM public.role_user_assignments rx WHERE rx.user_id = u.id AND rx.library_id = ${p}::uuid AND rx.deleted_at IS NULL)`);
   }
+  if (c.loginRole) {
+    const p = b.push(c.loginRole.toLowerCase());
+    b.parts.push(`LOWER(COALESCE(role_info.role_name, '')) = ${p}`);
+  }
   return b.build();
 }
 

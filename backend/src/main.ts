@@ -42,6 +42,7 @@ import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/ser
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
 import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
+import { CoreBackgroundSchedulerService } from '@/core/scheduler/core-background-scheduler.service.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 import { SuperadminSubscriptionsOverviewBootstrapRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-bootstrap.repository.js';
@@ -58,8 +59,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         : null;
     redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
-    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, adminWorker: CoreResourceChangeOutboxWorker | undefined, authWorker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
-    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await Promise.all([worker?.stop(), superadminWorker?.stop(), adminWorker?.stop(), authWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, superadminWorker: CoreResourceChangeOutboxWorker | undefined, adminWorker: CoreResourceChangeOutboxWorker | undefined, authWorker: CoreResourceChangeOutboxWorker | undefined, scheduler: CoreBackgroundSchedulerService | undefined, stopping: Promise<void> | undefined;
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); scheduler?.stop(); try { await Promise.all([worker?.stop(), superadminWorker?.stop(), adminWorker?.stop(), authWorker?.stop()]); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
     try {
         await source.initialize();
         let activeRedis: Redis | null = null;
@@ -199,6 +200,12 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 signal => { if (signal !== 'PUBLISHED') logger.warn(`AUTH_OUTBOX.${signal}`); },
             );
             authWorker.start();
+        }
+        if (process.env.SCHEDULER_ENABLED === 'true') {
+            scheduler = new CoreBackgroundSchedulerService(source, {
+                onLog: (level, msg) => (level === 'warn' ? logger.warn(msg) : logger.log(msg)),
+            });
+            scheduler.start();
         }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
     } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }

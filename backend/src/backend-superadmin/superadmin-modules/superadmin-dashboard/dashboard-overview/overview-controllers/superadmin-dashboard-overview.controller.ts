@@ -40,6 +40,7 @@ export class SuperadminDashboardOverviewController {
     @Query('branchId') branchId?: string,
     @Query('planId') planId?: string,
     @Query('status') status?: string,
+    @Query('loginRole') loginRole?: string,
   ) {
     return this.service.getOverview(resolveVerifiedSuperadminActor(req), format, {
       timeRange,
@@ -49,6 +50,7 @@ export class SuperadminDashboardOverviewController {
       branchId,
       planId,
       status,
+      loginRole,
     });
   }
 }

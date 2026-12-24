@@ -7,6 +7,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import {
   SuperadminUsersDirectoryConflictException,
@@ -36,27 +37,24 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
     @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
   ) {}
-
   private assertReadableSource(): DataSource {
     if (this.dataSource?.isInitialized) return this.dataSource;
     throw new SuperadminUsersDirectoryInternalException('USERS.DIRECTORY.DATASOURCE_UNAVAILABLE');
   }
-
   async allAsync(): Promise<readonly SuperadminDirectoryUserRecord[]> {
     try {
       const rows = (await this.assertReadableSource().query(`SELECT ${USERS_DIRECTORY_COLUMNS} FROM ${UNIFIED_USERS_SUBQUERY} ORDER BY updated_at DESC, id ASC`)) as Array<Record<string, unknown>>;
       return rows.map(mapDirectoryUserRow);
     } catch (error) { mapDirectoryPgError(error, 'USERS.DIRECTORY.QUERY_FAILED'); }
   }
-
   async findByIdAsync(id: string): Promise<SuperadminDirectoryUserRecord | null> {
     try {
       const rows = (await this.assertReadableSource().query(`SELECT ${USERS_DIRECTORY_COLUMNS} FROM ${UNIFIED_USERS_SUBQUERY} WHERE deleted_at IS NULL AND id = $1 LIMIT 1`, [id])) as Array<Record<string, unknown>>;
       return rows[0] ? mapDirectoryUserRow(rows[0]) : null;
     } catch (error) { mapDirectoryPgError(error, 'USERS.DIRECTORY.QUERY_FAILED'); }
   }
-
   async findByIdsAsync(ids: readonly string[]): Promise<readonly SuperadminDirectoryUserRecord[]> {
     const ds = this.assertReadableSource();
     if (ids.length === 0) return [];
@@ -65,7 +63,6 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
       return rows.map(mapDirectoryUserRow);
     } catch (error) { mapDirectoryPgError(error, 'USERS.DIRECTORY.QUERY_FAILED'); }
   }
-
   async findByUsernameOrEmailAsync(username: string, email: string): Promise<SuperadminDirectoryUserRecord | null> {
     try {
       const rows = (await this.assertReadableSource().query(`SELECT ${USERS_DIRECTORY_COLUMNS} FROM ${UNIFIED_USERS_SUBQUERY} WHERE deleted_at IS NULL AND (LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2)) LIMIT 1`, [username, email])) as Array<Record<string, unknown>>;
@@ -96,6 +93,9 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     try {
       await ds.transaction(async (tx) => {
         if (params.operation === 'CREATE_DIRECTORY_USER') {
+          if (this.quotaPolicy && validLibraryId && record.role === 'Admin') {
+            await this.quotaPolicy.assertCanCreate({ executor: tx, libraryId: validLibraryId, resource: 'ADMINS', delta: 1 });
+          }
           const inserted = (await tx.query(
             `INSERT INTO public.superadmin_users_directory_records (id, username, email, display_name, phone, role, library_id, branch, two_factor, status, is_temporary_password, last_login_at, updated_at, deleted_at)
              VALUES ($1, $2, $3, $4, $5, $6, $7::uuid, $8, $9, $10, $11, $12::timestamptz, NOW(), NULL) ON CONFLICT (id) DO NOTHING RETURNING id`,

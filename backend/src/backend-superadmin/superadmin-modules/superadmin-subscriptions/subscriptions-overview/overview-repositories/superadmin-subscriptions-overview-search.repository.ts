@@ -7,6 +7,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 
 import { SuperadminSubscriptionsOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
+import { createInitialInvoiceForSubscriptionTx } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-auto-invoice.helper.js';
 import {
   lockAndQuotePromotionInTx,
   queryLibrariesCatalogAsync,
@@ -51,24 +52,16 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
     if (this.dataSource?.isInitialized) return this.dataSource;
     throw new SuperadminSubscriptionsOverviewInternalException('SUBSCRIPTIONS.OVERVIEW.DATASOURCE_UNAVAILABLE');
   }
-
   async save(record: SuperadminSubscriptionViewRecord): Promise<void> {
-    try {
-      await persistCanonicalSubscription(this.assertReadableSource(), record, UUID_REGEX);
-    } catch (err) {
-      mapOverviewPgError(err, 'SUBSCRIPTIONS.OVERVIEW.PERSIST_FAILED');
-    }
+    try { await persistCanonicalSubscription(this.assertReadableSource(), record, UUID_REGEX); } catch (err) { mapOverviewPgError(err, 'SUBSCRIPTIONS.OVERVIEW.PERSIST_FAILED'); }
   }
-
   async appendHistory(entry: SuperadminSubscriptionHistoryEntry): Promise<void> {
     try {
       await this.assertReadableSource().query(INSERT_HISTORY_SQL, [
         entry.id, entry.subscriptionId, entry.occurredAt, entry.actorId ?? '',
         entry.operation ?? '', entry.previousStatus ?? null, entry.nextStatus ?? '', entry.reason ?? null, Number(entry.revision ?? 0),
       ]);
-    } catch (err) {
-      mapOverviewPgError(err, 'SUBSCRIPTIONS.OVERVIEW.HISTORY_PERSIST_FAILED');
-    }
+    } catch (err) { mapOverviewPgError(err, 'SUBSCRIPTIONS.OVERVIEW.HISTORY_PERSIST_FAILED'); }
   }
 
   async commitMutationWithHistoryAsync(params: OverviewMutationCommitParams): Promise<void> {
@@ -95,6 +88,9 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
           historyReason = `Coupon applied: ${lockedPromo.code} (-${lockedPromo.effectiveDiscountPercent}%)`;
         }
         await persistCanonicalSubscription(tx, recordToPersist, UUID_REGEX, params.expectedRevision);
+        const autoInvoiceNumber = params.record.revision === 0 && params.record.status === 'ACTIVE'
+          ? await createInitialInvoiceForSubscriptionTx(tx, recordToPersist)
+          : null;
         if (lockedPromo) {
           await recordPromotionRedemptionInTx(tx, {
             promotionId: lockedPromo.promotionId,
@@ -112,7 +108,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository implements Overview
         await tx.query(
           `INSERT INTO public.audit_logs (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, new_value, ip_address)
            VALUES ($1::uuid,$2::uuid,$3,$4,CURRENT_TIMESTAMP,'SUCCESS','SUBSCRIPTION_OVERVIEW',$5::text,$6::uuid,$7::jsonb,$8::inet)`,
-          [randomUUID(), auditableActorId, meta.actorRole, params.operation, params.record.id, meta.requestId, JSON.stringify(params.auditPayload), meta.ipAddress],
+          [randomUUID(), auditableActorId, meta.actorRole, params.operation, params.record.id, meta.requestId, JSON.stringify({ ...params.auditPayload, ...(autoInvoiceNumber ? { autoInvoiceNumber } : {}) }), meta.ipAddress],
         );
         const outboxAggregateId = UUID_REGEX.test(params.record.id) ? params.record.id : auditableActorId ?? randomUUID();
         await tx.query(

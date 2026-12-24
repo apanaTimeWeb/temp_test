@@ -117,6 +117,7 @@ export interface DashboardFilterCriteria {
   readonly branchId: string | null;
   readonly planId: string | null;
   readonly status: string | null;
+  readonly loginRole?: 'SUPERADMIN' | 'ADMIN' | 'MANAGER' | null;
 }
 
 export interface DashboardFilterOptionRow {

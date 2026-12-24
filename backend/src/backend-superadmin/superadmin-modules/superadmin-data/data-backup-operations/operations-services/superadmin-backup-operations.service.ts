@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 
+import { computeNextCronRunIso } from '@/core/scheduler/core-cron-matcher.helper.js';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import {
@@ -45,9 +46,7 @@ export class SuperadminBackupOperationsService {
   constructor(@Optional() private readonly repository?: SuperadminBackupOperationsStoreRepository) {}
 
   private assertRepository(): SuperadminBackupOperationsStoreRepository {
-    if (!this.repository) {
-      throw new SuperadminBackupOperationsInternalException('Backup operations repository is not available');
-    }
+    if (!this.repository) throw new SuperadminBackupOperationsInternalException('Backup operations repository is not available');
     return this.repository;
   }
 
@@ -188,7 +187,7 @@ export class SuperadminBackupOperationsService {
       encryptionStandard: parsed.data.encryptionStandard ?? 'NONE',
       libraryId: parsed.data.libraryId,
       status: enabled ? 'ACTIVE' : 'PAUSED',
-      ...(enabled ? { nextRunTimestamp: 'Scheduled' } : {}),
+      ...(enabled ? { nextRunTimestamp: computeNextCronRunIso(parsed.data.cronExpression) ?? 'Scheduled' } : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -236,7 +235,7 @@ export class SuperadminBackupOperationsService {
       enabled: nextEnabled,
       isActive: nextEnabled,
       status: nextEnabled ? 'ACTIVE' : 'PAUSED',
-      nextRunTimestamp: nextEnabled ? (existing.nextRunTimestamp ?? 'Scheduled') : undefined,
+      nextRunTimestamp: nextEnabled ? (computeNextCronRunIso(parsed.data.cronExpression ?? existing.cronExpression ?? '') ?? existing.nextRunTimestamp ?? 'Scheduled') : undefined,
       updatedAt: new Date().toISOString(),
     };
     return repo.saveAsync(updated, {
@@ -273,7 +272,7 @@ export class SuperadminBackupOperationsService {
         enabled: nextEnabled,
         isActive: nextEnabled,
         status: nextEnabled ? 'ACTIVE' : 'PAUSED',
-        nextRunTimestamp: nextEnabled ? (existing.nextRunTimestamp ?? 'Scheduled') : undefined,
+        nextRunTimestamp: nextEnabled ? (computeNextCronRunIso(existing.cronExpression ?? '') ?? existing.nextRunTimestamp ?? 'Scheduled') : undefined,
         updatedAt: toggledAt,
       },
       {

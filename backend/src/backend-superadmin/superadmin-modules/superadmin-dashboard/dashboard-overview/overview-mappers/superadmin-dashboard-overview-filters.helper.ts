@@ -8,6 +8,7 @@ const ISO_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ALLOWED_TIME_RANGES = new Set(['all', 'today', '7d', '30d', 'this_month', 'custom']);
 const ALLOWED_STATUSES = new Set(['all', 'active', 'suspended', 'setup', 'draft', 'inactive']);
+const ALLOWED_LOGIN_ROLES = new Set(['SUPERADMIN', 'ADMIN', 'MANAGER']);
 
 export interface RawDashboardFilterInput {
   readonly timeRange?: string;
@@ -17,6 +18,7 @@ export interface RawDashboardFilterInput {
   readonly branchId?: string;
   readonly planId?: string;
   readonly status?: string;
+  readonly loginRole?: string;
 }
 
 function parseIsoDayUtc(raw: string, field: string): Date {
@@ -82,6 +84,10 @@ export function resolveDashboardFilterCriteria(raw: RawDashboardFilterInput = {}
 
   const statusRaw = raw.status?.trim().toLowerCase() || 'all';
   const status = ALLOWED_STATUSES.has(statusRaw) && statusRaw !== 'all' ? statusRaw : null;
+  const loginRoleRaw = raw.loginRole?.trim().toUpperCase() || '';
+  const loginRole = ALLOWED_LOGIN_ROLES.has(loginRoleRaw)
+    ? (loginRoleRaw as 'SUPERADMIN' | 'ADMIN' | 'MANAGER')
+    : null;
 
   return {
     timeRange,
@@ -91,5 +97,6 @@ export function resolveDashboardFilterCriteria(raw: RawDashboardFilterInput = {}
     branchId: parseOptionalUuid(raw.branchId, 'branchId'),
     planId: parseOptionalUuid(raw.planId, 'planId'),
     status,
+    loginRole,
   };
 }

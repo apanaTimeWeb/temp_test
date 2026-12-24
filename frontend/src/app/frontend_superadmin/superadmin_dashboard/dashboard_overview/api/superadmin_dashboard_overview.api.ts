@@ -66,6 +66,10 @@ export async function fetchSuperadminDashboardOverview(
     if (filters.branch && filters.branch !== 'all') qs.set('branchId', filters.branch);
     if (filters.plan && filters.plan !== 'all') qs.set('planId', filters.plan);
     if (filters.status && filters.status !== 'all') qs.set('status', filters.status);
+    if ('loginRole' in filters && typeof (filters as { loginRole?: unknown }).loginRole === 'string') {
+      const lr = String((filters as { loginRole?: string }).loginRole).toUpperCase();
+      if (lr === 'SUPERADMIN' || lr === 'ADMIN' || lr === 'MANAGER') qs.set('loginRole', lr);
+    }
   }
   const query = qs.toString() ? `?${qs.toString()}` : '';
   const res = await apiFetch<unknown>(`${SUPERADMIN_DASHBOARD_OVERVIEW_API.GET}${query}`, { method: 'GET' });
