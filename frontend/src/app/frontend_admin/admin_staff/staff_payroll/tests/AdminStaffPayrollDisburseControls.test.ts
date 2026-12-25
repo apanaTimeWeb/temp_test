@@ -153,7 +153,8 @@ describe('Admin Staff Payroll Export, Normalizer & WhatsApp Controls', () => {
       expect(csvText).toContain('31500');
 
       const excelText = await readBlobText(capturedBlobs[1]!);
-      expect(excelText).toContain('Smart Library Network - Staff Payroll Register');
+      expect(excelText).toContain('Staff Payroll Register');
+      expect(excelText).not.toContain('Smart Library Network');
       expect(excelText).toContain('Disbursement Period');
       expect(excelText).toContain('"\'=HYPERLINK');
     } finally {

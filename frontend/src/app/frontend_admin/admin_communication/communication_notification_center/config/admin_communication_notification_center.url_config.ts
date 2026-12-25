@@ -18,5 +18,6 @@ export const ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API = {
   LIST: '/api/v1/admin/communication/notifications',
   MARK_ALL_READ: '/api/v1/admin/communication/notifications/mark-all-read',
   MARK_READ: (id: string) => `/api/v1/admin/communication/notifications/${encodeURIComponent(id)}/read`,
+  MARK_UNREAD: (id: string) => `/api/v1/admin/communication/notifications/${encodeURIComponent(id)}/unread`,
   DISMISS: (id: string) => `/api/v1/admin/communication/notifications/${encodeURIComponent(id)}`,
 } as const;

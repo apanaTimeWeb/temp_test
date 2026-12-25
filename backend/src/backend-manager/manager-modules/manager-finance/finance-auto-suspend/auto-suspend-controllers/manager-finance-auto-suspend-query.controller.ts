@@ -13,6 +13,8 @@ import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/mana
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { MANAGER_AUTO_SUSPEND_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
 import { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import { mapManagerFinanceAutoSuspendListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend-rag.mapper.js';
@@ -66,6 +68,8 @@ export class ManagerFinanceAutoSuspendQueryController {
   }
 
   @Get('export-csv')
+  @UseGuards(CorePlanCapabilityGuard)
+  @RequirePlanCapability('exportAccess')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export auto-suspend queue as formula-safe CSV' })

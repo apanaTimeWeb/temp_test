@@ -52,8 +52,11 @@ describe('AdminMembersBlacklist Disciplinary Governance & Network-Wide Ban Suite
     // Check page title and action buttons
     expect(screen.getByText('TITLE')).toBeTruthy();
     expect(screen.getByText('ADD_ACTION')).toBeTruthy();
-    expect((await screen.findAllByText('Export CSV')).length).toBeGreaterThan(0);
+    // Single table export toolbar (duplicate header Export CSV removed)
+    expect(screen.queryByText('Export CSV')).toBeNull();
+    expect((await screen.findAllByText('CSV')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Excel').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Print').length).toBeGreaterThan(0);
 
     // Check table headers
     expect((await screen.findAllByText('Ban Scope')).length).toBeGreaterThan(0);

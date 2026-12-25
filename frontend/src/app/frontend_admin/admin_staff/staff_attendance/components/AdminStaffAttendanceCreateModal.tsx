@@ -14,11 +14,14 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { toast } from '@/lib/toast';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type CreateMode = 'attendance' | 'roster' | 'leave';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const toToday = () => new Date().toISOString().slice(0, 10);
+const toToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export function AdminStaffAttendanceCreateModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose: () => void; onSuccess: () => void }) {
   const { selectedBranchId, branches: rawBranches } = useAdminBranch();
@@ -26,6 +29,7 @@ export function AdminStaffAttendanceCreateModal({ isOpen, onClose, onSuccess }: 
   const defaultBranch = selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? selectedBranchId : (branches[0]?.id ?? '');
   const [mode, setMode] = useState<CreateMode>('attendance');
   const [branchId, setBranchId] = useState(defaultBranch);
+  useEffect(() => { if (isOpen && defaultBranch) setBranchId(defaultBranch); }, [isOpen, defaultBranch]);
   const [staffId, setStaffId] = useState('');
   const [attDate, setAttDate] = useState(toToday);
   const [attStatus, setAttStatus] = useState('PRESENT');

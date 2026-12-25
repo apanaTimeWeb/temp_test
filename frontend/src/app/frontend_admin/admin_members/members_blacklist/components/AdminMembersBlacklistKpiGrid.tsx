@@ -35,7 +35,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
     },
     {
       label: tl('KPI_REVOKED_SEATS', 'Revoked Seats'),
-      value: records.filter((r) => Boolean(r.revokedSeat) || Boolean(r.previousSeat && r.previousSeat.trim() && r.previousSeat.trim() !== '—')).length,
+      value: records.filter((r) => Boolean(r.revokedSeat)).length,
       icon: Lock,
       surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple-text',
@@ -70,7 +70,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
             <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={kpi.strokeColor} strokeWidth="3" strokeLinecap="round" />
           </svg>
           <div className="relative z-10 flex items-start justify-between gap-2">
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary truncate">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary break-words leading-tight">
               {kpi.label}
             </span>
             <div className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card ${kpi.iconBox}`}>

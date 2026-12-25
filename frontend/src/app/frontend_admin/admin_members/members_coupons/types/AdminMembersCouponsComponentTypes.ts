@@ -20,7 +20,11 @@ export interface AdminCouponsCreateDialogProps {
 
 export interface AdminCouponsOverviewSectionProps {
   onCreateCoupon: () => void;
-  onValidateDraft: () => void;
+  onValidateDraft?: () => void;
+  onEditCoupon?: (coupon: AdminCouponsCoupon) => void;
+  onToggleCoupon?: (coupon: AdminCouponsCoupon) => void;
+  onDeleteCoupon?: (coupon: AdminCouponsCoupon) => void;
+  isMutating?: boolean;
   coupons: readonly AdminCouponsCoupon[];
   columns: readonly DataGridColumn<AdminCouponsCoupon>[];
   isError: boolean;

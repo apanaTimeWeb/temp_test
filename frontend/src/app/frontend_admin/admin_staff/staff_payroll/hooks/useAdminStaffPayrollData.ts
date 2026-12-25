@@ -38,13 +38,15 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
     [t],
   );
 
-  const payrollQuery = useQuery<StaffSalaryRecord[], Error>({
+  const payrollQuery = useQuery<{ items: StaffSalaryRecord[]; activeStaffCount: number | null }, Error>({
     queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.list(scope),
     placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
     queryFn: async () => {
       const res = await fetchAdminStaffPayroll(effectiveBranchId);
       if (!res.success || !Array.isArray(res.data)) throw toPayrollApiError(res, t('TOAST_LOAD_ERROR'));
-      return normalizePayrollRecords(res.data);
+      const rawMeta = res.meta as { activeStaffCount?: unknown } | undefined;
+      const activeStaffCount = typeof rawMeta?.activeStaffCount === 'number' && Number.isFinite(rawMeta.activeStaffCount) && rawMeta.activeStaffCount >= 0 ? Math.trunc(rawMeta.activeStaffCount) : null;
+      return { items: normalizePayrollRecords(res.data), activeStaffCount };
     },
   });
 
@@ -54,11 +56,12 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
     }
   }, [fmtErr, payrollQuery.isError, payrollQuery.error]);
 
-  const records = payrollQuery.data ?? [];
+  const records = payrollQuery.data?.items ?? [];
+  const activeStaffCount = payrollQuery.data?.activeStaffCount ?? null;
 
   const disburseSingleMutation = useMutation({
     mutationFn: async (input: DisburseSalaryInput) => {
-      const sig = JSON.stringify({ payrollId: input.payrollId, paymentMethod: input.paymentMethod, transactionRef: input.transactionRef ?? '' });
+      const sig = JSON.stringify({ payrollId: input.payrollId, paymentMethod: input.paymentMethod, transactionRef: input.transactionRef ?? '', notes: input.notes ?? '' });
       const key =
         singleKeyRef.current && singleKeyRef.current.sig === sig
           ? singleKeyRef.current.key
@@ -123,7 +126,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const errorMessage = payrollQuery.isError ? fmtErr(payrollQuery.error, 'TOAST_LOAD_ERROR') : null;
 
   return {
-    records, isLoading: payrollQuery.isLoading, isFetching: payrollQuery.isFetching, isError: payrollQuery.isError,
+    records, activeStaffCount, isLoading: payrollQuery.isLoading, isFetching: payrollQuery.isFetching, isError: payrollQuery.isError,
     errorMessage, refetch, isDisbursing, isUpdatingStatus, disburseSingle, disburseBulk, toggleHoldStatus,
   };
 }

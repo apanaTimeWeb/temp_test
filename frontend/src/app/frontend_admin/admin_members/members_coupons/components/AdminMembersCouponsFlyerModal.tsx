@@ -125,7 +125,7 @@ export default function AdminMembersCouponsFlyerModal({
                   <div>
                     <div className="flex items-center justify-between gap-2 border-b border-border pb-3 mb-3">
                       <span className="text-xs font-bold tracking-wider text-purple-text uppercase flex items-center gap-1">
-                        <Tag size={11} aria-hidden="true" /> Smart Library
+                        <Tag size={11} aria-hidden="true" /> {getLabel('FLYER_BADGE_TITLE', 'Discount Voucher')}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full border border-border bg-purple-bg px-2 py-0.5 text-xs font-semibold text-purple-text">
                         <Building2 size={10} aria-hidden="true" />
@@ -175,7 +175,7 @@ export default function AdminMembersCouponsFlyerModal({
                         {getLabel('FLYER_VALID_TILL', 'Valid till:')} <strong className="text-text-primary">{formatAdminCouponsDate(coupon.expiry, locale)}</strong>
                       </span>
                     </div>
-                    <span className="font-mono text-xs text-text-secondary">AUTOPASS</span>
+                    <span className="font-mono text-xs text-text-secondary">{getLabel('FLYER_VERIFIED_PASS', 'VERIFIED')}</span>
                   </div>
                 </div>
               ))}

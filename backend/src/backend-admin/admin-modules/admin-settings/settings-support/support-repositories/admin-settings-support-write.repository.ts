@@ -44,6 +44,11 @@ export class AdminSettingsSupportWriteRepository {
       `SELECT name, contact_email, contact_phone FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
       [input.libraryId],
     )) as Array<{ name?: string; contact_email?: string | null; contact_phone?: string | null }>;
+    const creatorRows = input.createdByUserId ? ((await manager.query(
+      `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Library Admin') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [input.createdByUserId],
+    )) as Array<{ display_name?: string }>) : [];
+    const createdByName = String(creatorRows[0]?.display_name ?? '').trim() || 'Library Admin';
     const tenantName = String(libRows[0]?.name ?? '').trim() || 'Library Tenant';
     const contactValue = String(libRows[0]?.contact_email ?? libRows[0]?.contact_phone ?? '').trim() || '';
 
@@ -61,13 +66,10 @@ export class AdminSettingsSupportWriteRepository {
 
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_support_tickets
-        (id, library_id, branch_id, superadmin_ticket_id, ticket_code, category, subject, description, priority, status, replies_count)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, $9::text::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum, 0)
-       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
-                 ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
-                 replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
-                 attachment_name, attachment_mime, attachment_size_bytes, created_at`,
-      [ticketId, input.libraryId, input.branchId, superadminTicketId, ticketCode, normalizedCategory, input.subject, input.description, normalizedPriority],
+        (id, library_id, branch_id, superadmin_ticket_id, ticket_code, category, subject, description, priority, status, replies_count, created_by_user_id, created_by_name, created_by_role)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, $9::text::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum, 0, $10::uuid, $11, $12)
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, ticket_code, category, subject, description, priority::text AS priority, status::text AS status, replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes, attachment_name, attachment_mime, attachment_size_bytes, created_by_user_id::text AS created_by_user_id, created_by_name, created_by_role, created_at`,
+      [ticketId, input.libraryId, input.branchId, superadminTicketId, ticketCode, normalizedCategory, input.subject, input.description, normalizedPriority, input.createdByUserId ?? null, createdByName, input.createdByRole ?? 'ADMIN'],
     )) as AdminSupportTicketDbRow[];
 
     if (!rows[0]) throw new AdminSettingsSupportTransactionFailedException();
@@ -123,7 +125,7 @@ export class AdminSettingsSupportWriteRepository {
         RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                   ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
                   replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
-                  attachment_name, attachment_mime, attachment_size_bytes, created_at`,
+                  attachment_name, attachment_mime, attachment_size_bytes, created_by_user_id::text AS created_by_user_id, created_by_name, created_by_role, created_at`,
       [libraryId, ticketId, meta.storageKey, meta.displayName, meta.mimeType, meta.sizeBytes],
     )) as AdminSupportTicketDbRow[];
     if (!updatedRows[0]) throw new AdminSettingsSupportTransactionFailedException();
@@ -178,7 +180,7 @@ export class AdminSettingsSupportWriteRepository {
         RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                   ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
                   replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
-                  attachment_name, attachment_mime, attachment_size_bytes, created_at`,
+                  attachment_name, attachment_mime, attachment_size_bytes, created_by_user_id::text AS created_by_user_id, created_by_name, created_by_role, created_at`,
       [libraryId, ticketId, entry],
     )) as AdminSupportTicketDbRow[];
     if (!updatedRows[0]) throw new AdminSettingsSupportTransactionFailedException();

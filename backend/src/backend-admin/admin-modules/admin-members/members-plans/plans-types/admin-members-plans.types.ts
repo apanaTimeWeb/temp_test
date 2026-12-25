@@ -50,7 +50,7 @@ export interface AdminPlanUpdatePatch {
   readonly durationLabel?: string;
   readonly durationDays?: number;
   readonly features?: string[];
-  readonly shiftRatesMinor?: Record<string, number>;
+  readonly shiftRatesMinor?: Record<string, number> | null;
   readonly multiShiftDiscount?: string;
   readonly branchApplicability?: string;
   readonly status?: string;

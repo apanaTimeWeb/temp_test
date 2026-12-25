@@ -186,15 +186,10 @@ export interface SuperadminDashboardOverviewLivePayload {
     totalStaff?: number;
     activeUsers?: number;
   };
-  infraHealth?: OpInfraHealth;
-  filterOptions?: OpFilterOptions;
-  recentLibraries?: SuperadminDashboardRecentLibrary[];
-  recentBranches?: OpRecentBranch[];
-  pendingBranches?: OpPendingBranch[];
-  pendingUpgrades?: OpPendingUpgrade[];
-  alerts?: OpPlatformAlert[];
-  openTickets?: OpSupportTicket[];
-  adminLogins?: OpAdminLogin[];
-  superadminActivities?: OpAuditRecord[];
+  infraHealth?: OpInfraHealth; filterOptions?: OpFilterOptions;
+  recentLibraries?: SuperadminDashboardRecentLibrary[]; recentBranches?: OpRecentBranch[];
+  pendingBranches?: OpPendingBranch[]; pendingUpgrades?: OpPendingUpgrade[];
+  alerts?: OpPlatformAlert[]; openTickets?: OpSupportTicket[];
+  adminLogins?: OpAdminLogin[]; superadminActivities?: OpAuditRecord[];
   recentActivities?: SuperadminDashboardRecentActivityItem[];
 }

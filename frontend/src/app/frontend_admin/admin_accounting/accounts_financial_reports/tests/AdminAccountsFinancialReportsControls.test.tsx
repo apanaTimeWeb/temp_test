@@ -196,8 +196,8 @@ describe('Admin Accounts Financial Reports Controls', () => {
       periodTotal: 'Period total',
     });
     expect(quarterly).toEqual([
-      { month: '2026 Q1', incomeMinor: 100000, expenseMinor: 25000 },
-      { month: '2026 Q4', incomeMinor: 50000, expenseMinor: 15000 },
+      { month: '2026 Q1', incomeMinor: 100000, expenseMinor: 25000, refundMinor: 0 },
+      { month: '2026 Q4', incomeMinor: 50000, expenseMinor: 15000, refundMinor: 0 },
     ]);
     vi.doUnmock('@/lib/api');
   });
@@ -237,7 +237,7 @@ describe('Admin Accounts Financial Reports Controls', () => {
       </NextIntlClientProvider>,
     );
     expect(container.querySelector('details table')).toBeTruthy();
-    expect(screen.getByText(/Indian rupees/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Indian rupees/i)).not.toBeInTheDocument();
 
     rerender(
       <NextIntlClientProvider locale="en-US" messages={financialReportsMessages}>

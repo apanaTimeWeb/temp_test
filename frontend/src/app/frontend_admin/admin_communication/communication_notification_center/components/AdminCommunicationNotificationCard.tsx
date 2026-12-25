@@ -24,6 +24,8 @@ const CATEGORY_ICON_CONFIG = {
   CRM: { box: 'border-info bg-info-bg text-info-text', Icon: PhoneCall, labelKey: 'FILTER_CRM' },
   Operations: { box: 'border-warning bg-warning-bg text-warning-text', Icon: Armchair, labelKey: 'FILTER_OPERATIONS' },
   Attendance: { box: 'border-purple-text bg-purple-bg text-purple-text', Icon: CalendarDays, labelKey: 'FILTER_ATTENDANCE' },
+  General: { box: 'border-border bg-surface text-text-secondary', Icon: Bell, labelKey: 'FILTER_GENERAL' },
+  'Platform Notice': { box: 'border-info bg-info-bg text-info-text', Icon: Bell, labelKey: null },
 } as const;
 
 export function AdminCommunicationNotificationCard({
@@ -112,14 +114,14 @@ export function AdminCommunicationNotificationCard({
         <button
           type="button"
           onClick={() => onMarkRead(n.id)}
-          disabled={n.read || isMarking}
+          disabled={isMarking}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-card cursor-pointer disabled:cursor-default disabled:opacity-60 ${
-            !n.read ? 'border-info bg-info-bg text-info-text hover:border-primary' : 'border-border bg-surface text-text-secondary'
+            !n.read ? 'border-info bg-info-bg text-info-text hover:border-primary' : 'border-border bg-surface text-text-secondary hover:border-primary hover:text-text-primary'
           }`}
-          title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : t('NOTIFICATION_READ_TITLE')}
+          title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : (typeof t.has === 'function' && t.has('NOTIFICATION_MARK_UNREAD_TITLE') ? t('NOTIFICATION_MARK_UNREAD_TITLE') : 'Mark as unread')}
         >
           {isMarking ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
-          <span>{!n.read ? t('NOTIFICATION_MARK_READ') : t('NOTIFICATION_READ')}</span>
+          <span>{!n.read ? t('NOTIFICATION_MARK_READ') : (typeof t.has === 'function' && t.has('NOTIFICATION_MARK_UNREAD') ? t('NOTIFICATION_MARK_UNREAD') : 'Mark Unread')}</span>
         </button>
         {onDismiss && (
           <button

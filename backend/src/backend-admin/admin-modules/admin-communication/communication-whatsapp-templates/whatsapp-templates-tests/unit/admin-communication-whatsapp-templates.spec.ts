@@ -80,6 +80,7 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
     const mockManager = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
+        if (sql.includes('SELECT 1 FROM public.admin_whatsapp_templates')) return [{ '?column?': 1 }];
         if (sql.includes('COUNT(*)')) return [{ total: '3' }];
         return [];
       },
@@ -93,13 +94,30 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
     assert.equal(res.meta?.total, 3);
     assert.equal(res.meta?.page, 2);
     assert.equal(res.meta?.limit, 10);
-    assert.equal(queries.length, 2);
-    assert.equal(queries[0]?.params[0], LIB_ID);
-    assert.equal(queries[0]?.params[3], '%50\\%\\_off\\\\now%');
-    assert.match(queries[0]?.sql ?? '', /ESCAPE '\\'/);
-    assert.match(queries[0]?.sql ?? '', /COALESCE\(NULLIF\(BTRIM\(category\), ''\), 'GENERAL'\)/);
-    assert.match(queries[1]?.sql ?? '', /ORDER BY created_at ASC, id ASC/);
-    assert.match(queries[0]?.sql ?? '', /::public\.admin_whatsapp_templates_dispatch_mode_enum/);
+    const listQueries = queries.filter((q) => !q.sql.includes('SELECT 1 FROM public.admin_whatsapp_templates'));
+    assert.equal(listQueries.length, 2);
+    assert.equal(listQueries[0]?.params[0], LIB_ID);
+    assert.equal(listQueries[0]?.params[3], '%50\\%\\_off\\\\now%');
+    assert.match(listQueries[0]?.sql ?? '', /ESCAPE '\\'/);
+    assert.match(listQueries[0]?.sql ?? '', /COALESCE\(NULLIF\(BTRIM\(category\), ''\), 'GENERAL'\)/);
+    assert.match(listQueries[1]?.sql ?? '', /ORDER BY created_at ASC, id ASC/);
+    assert.match(listQueries[0]?.sql ?? '', /::public\.admin_whatsapp_templates_dispatch_mode_enum/);
+
+    // Verify brand-new empty library triggers idempotent 7 starter template inserts
+    const seedQueries: string[] = [];
+    const emptyDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => {
+          seedQueries.push(sql);
+          if (sql.includes('COUNT(*)')) return [{ total: '0' }];
+          return [];
+        },
+      },
+    } as unknown as DataSource;
+    const seedService = new AdminCommunicationWhatsappTemplatesService(emptyDs, new AdminCommunicationWhatsappTemplatesRepository());
+    await seedService.listTemplates(LIB_ID);
+    assert.equal(seedQueries.filter((s) => s.includes('INSERT INTO public.admin_whatsapp_templates')).length, 7);
 
     assert.equal(normalizeWhatsappTemplateCategory('   '), null);
     assert.equal(normalizeWhatsappTemplateCategory(undefined), null);

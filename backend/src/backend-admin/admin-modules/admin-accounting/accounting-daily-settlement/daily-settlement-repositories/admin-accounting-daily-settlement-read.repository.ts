@@ -7,6 +7,7 @@ import {
   ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY,
   ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
+import { queryServerCashbookSummary } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-cashbook.helper.js';
 import { queryDailySettlementKpis } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-kpi.helper.js';
 import {
   escapeLikePattern,
@@ -35,7 +36,17 @@ const SELECT_COLUMNS = `s.id::text AS id, s.library_id::text AS library_id, s.br
   s.actual_handover_cash_minor::text AS actual_handover_cash_minor,
   s.difference_minor::text AS difference_minor, s.currency, s.bank_deposit_slip_url,
   s.bank_reference_number, s.manager_notes, s.admin_notes, s.status,
-  s.discrepancy_reason, s.resolution_action, s.approved_by, s.approved_at, s.created_at`;
+  s.discrepancy_reason, s.resolution_action,
+  CASE
+    WHEN s.approved_by ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      COALESCE(
+        (SELECT NULLIF(TRIM(st.name), '') FROM public.admin_staff st WHERE st.library_id = s.library_id AND (st.id::text = s.approved_by OR st.master_user_id::text = s.approved_by) AND st.deleted_at IS NULL LIMIT 1),
+        (SELECT NULLIF(TRIM(u.display_name), '') FROM public.users u WHERE u.id::text = s.approved_by AND u.deleted_at IS NULL LIMIT 1),
+        s.approved_by
+      )
+    ELSE s.approved_by
+  END AS approved_by,
+  s.approved_at, s.created_at`;
 
 const FROM_JOIN = `FROM public.admin_daily_settlements s
   LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL`;
@@ -123,8 +134,8 @@ export class AdminAccountingDailySettlementReadRepository {
     return queryDailySettlementKpis(manager, libraryId, branchId, filters);
   }
 
-  /** [Scope: TENANT_DB] Derives server-verified cashbook totals from admin_payments & approved cash admin_expenses (AD-U24-B02). */
-  async getServerCashbookSummary(
+  /** [Scope: TENANT_DB] Derives server-verified cashbook totals including cash deposits and cash refunds (AD-U24-B02, S15 #3). */
+  getServerCashbookSummary(
     manager: EntityManager,
     libraryId: string,
     branchId: string,
@@ -132,58 +143,6 @@ export class AdminAccountingDailySettlementReadRepository {
     currency: string,
     client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number },
   ): Promise<AdminAccountingServerCashbookSummary> {
-    const resolvedCurrency = (currency || ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY).trim().toUpperCase();
-    const [tzRows, payRows, expRows] = await Promise.all([
-      manager.query(
-        `SELECT COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), $2::text) AS tz`,
-        [libraryId, ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE],
-      ) as Promise<Array<{ tz?: string | null }>>,
-      manager.query(
-        `SELECT
-           COUNT(*)::int AS payment_count,
-           COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)) FILTER (WHERE UPPER(p.mode) = 'CASH'), 0)::text AS cash_collected_minor,
-           COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)) FILTER (WHERE UPPER(p.mode) = 'UPI'), 0)::text AS upi_collected_minor,
-           COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)) FILTER (WHERE UPPER(p.mode) IN ('UPI', 'CARD', 'BANK')), 0)::text AS digital_collected_minor
-         FROM public.admin_payments p
-         WHERE p.library_id = $1::uuid AND p.branch_id = $2::uuid
-           AND p.payment_date = $3::date AND UPPER(p.currency) = $4::text
-           AND p.status IN ('PAID', 'COMPLETED') AND p.deleted_at IS NULL`,
-        [libraryId, branchId, settlementDate, resolvedCurrency],
-      ) as Promise<Array<{ payment_count?: number; cash_collected_minor?: string; upi_collected_minor?: string; digital_collected_minor?: string }>>,
-      manager.query(
-        `SELECT
-           COUNT(*)::int AS expense_count,
-           COALESCE(SUM(e.amount_minor), 0)::text AS cash_expenses_minor
-         FROM public.admin_expenses e
-         WHERE e.library_id = $1::uuid AND e.branch_id = $2::uuid
-           AND e.expense_date = $3::date AND UPPER(e.currency) = $4::text
-           AND UPPER(e.mode) = 'CASH' AND e.status = 'APPROVED' AND e.deleted_at IS NULL`,
-        [libraryId, branchId, settlementDate, resolvedCurrency],
-      ) as Promise<Array<{ expense_count?: number; cash_expenses_minor?: string }>>,
-    ]);
-    const cashCollectedMinor = BigInt(payRows[0]?.cash_collected_minor ?? '0');
-    const upiCollectedMinor = BigInt(payRows[0]?.upi_collected_minor ?? '0');
-    const digitalCollectedMinor = BigInt(payRows[0]?.digital_collected_minor ?? '0');
-    const cashExpensesMinor = BigInt(expRows[0]?.cash_expenses_minor ?? '0');
-    const paymentCount = Number(payRows[0]?.payment_count ?? 0);
-    const expenseCount = Number(expRows[0]?.expense_count ?? 0);
-    const expectedClosing = BigInt(client.openingCashMinor) + cashCollectedMinor - cashExpensesMinor;
-    const difference = BigInt(client.actualHandoverCashMinor) - expectedClosing;
-    return {
-      settlementDate,
-      timezone: tzRows[0]?.tz?.trim() || ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE,
-      currency: resolvedCurrency,
-      cashCollectedMinor: cashCollectedMinor.toString(),
-      upiCollectedMinor: upiCollectedMinor.toString(),
-      digitalCollectedMinor: digitalCollectedMinor.toString(),
-      cashExpensesMinor: cashExpensesMinor.toString(),
-      expectedClosingCashMinor: expectedClosing.toString(),
-      differenceMinor: difference.toString(),
-      cashVarianceMinor: (BigInt(client.cashCollectedMinor) - cashCollectedMinor).toString(),
-      expensesVarianceMinor: (BigInt(client.expensesPaidMinor) - cashExpensesMinor).toString(),
-      paymentCount,
-      expenseCount,
-      hasServerRecords: paymentCount > 0 || expenseCount > 0,
-    };
+    return queryServerCashbookSummary(manager, libraryId, branchId, settlementDate, currency, client);
   }
 }

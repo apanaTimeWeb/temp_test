@@ -101,17 +101,20 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     formatAdminWhatsappTemplatePreview(rawBody, libraryName);
 
   const handleTest = () => {
-    const waDigits = testPhone.replace(/\D/g, '');
-    if (!/^[6-9]\d{9}$/.test(waDigits)) {
-      const msg = typeof t.has === 'function' && t.has('WHATSAPP_TEST_PHONE_10_DIGIT_INVALID') ? t('WHATSAPP_TEST_PHONE_10_DIGIT_INVALID') : 'Enter a valid 10-digit Indian mobile number starting with 6-9.';
+    const rawDigits = testPhone.replace(/\D/g, '');
+    if (!/^\d{7,15}$/.test(rawDigits)) {
+      const msg = typeof t.has === 'function' && t.has('WHATSAPP_TEST_PHONE_INVALID')
+        ? t('WHATSAPP_TEST_PHONE_INVALID')
+        : 'Enter a valid phone number (7–15 digits, with country code if outside India).';
       showToast(msg, 'error');
       return;
     }
+    const waTarget = rawDigits.length === 10 && /^[6-9]/.test(rawDigits) ? `91${rawDigits}` : rawDigits;
     const activeTemplate = templates.find((tmpl) => tmpl.id === activeId);
     if (!activeTemplate) { showToast(t('WHATSAPP_TEMPLATES_LOAD_FAILED'), 'error'); return; }
-    const waUrl = `https://wa.me/91${waDigits}?text=${encodeURIComponent(formatPreview(activeTemplate.body))}`;
+    const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(formatPreview(activeTemplate.body))}`;
     if (typeof window !== 'undefined') window.open(waUrl, '_blank', 'noopener,noreferrer');
-    showToast(`Test dispatch opened in WhatsApp Web for +91${waDigits}`);
+    showToast(`Test dispatch opened in WhatsApp Web for +${waTarget}`);
     setTestPhone('');
     setShowTest(false);
   };

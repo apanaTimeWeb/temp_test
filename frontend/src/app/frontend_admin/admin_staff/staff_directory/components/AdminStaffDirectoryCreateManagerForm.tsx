@@ -23,7 +23,7 @@ import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and provisions a branch manager account via live staff directory mutation. */
-export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate, onDirtyChange }: AdminStaffDirectoryCreateManagerFormProps) {
+export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate, onDirtyChange, onCreatedFlowComplete }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const router = useRouter();
   const { branches } = useAdminBranch();
@@ -213,7 +213,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         </DialogContent>
       </Dialog>
 
-      <Dialog open={Boolean(createdManagerCreds)} onOpenChange={(open) => { if (!open) setCreatedManagerCreds(null); }}>
+      <Dialog open={Boolean(createdManagerCreds)} onOpenChange={(open) => { if (!open) { setCreatedManagerCreds(null); onCreatedFlowComplete?.(); } }}>
         <DialogContent className="space-y-4 max-w-lg">
           <div className="flex items-center gap-2 text-primary-text font-bold text-base">
             <ShieldCheck size={20} className="text-success-text" />
@@ -268,9 +268,9 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           )}
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <button type="button" onClick={() => { if (!createdManagerCreds) return; const loginUrl = typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/manager` : '/manager'; const waUrl = buildAdminStaffWhatsappUrl(createdManagerCreds.phone, `*Smart Library Management - Manager Appointment*\n\nHello ${createdManagerCreds.fullName},\nYou have been appointed as Operations Manager at *${createdManagerCreds.branchName}*.\n\n*Login URL:* ${loginUrl}\n*Username:* @${createdManagerCreds.username}\n\nYour temporary password is shared separately and is not included in this message.\nPlease change your password upon your first login.\n- Head Office Administration`); if (!waUrl) { toast.error(t('VALIDATION_PHONE'), { id: 'admin-staff-directory-wa-err' }); return; } const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-success font-semibold text-xs motion-safe:transition-colors"><MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}</button>
+            <button type="button" onClick={() => { if (!createdManagerCreds) return; const loginUrl = typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/login` : '/login'; const waUrl = buildAdminStaffWhatsappUrl(createdManagerCreds.phone, `*Manager Appointment*\n\nHello ${createdManagerCreds.fullName},\nYou have been appointed as Operations Manager at *${createdManagerCreds.branchName}*.\n\n*Login URL:* ${loginUrl}\n*Username:* @${createdManagerCreds.username}\n\nYour temporary password is shared separately and is not included in this message.\nPlease change your password upon your first login.\n- Head Office Administration`); if (!waUrl) { toast.error(t('VALIDATION_PHONE'), { id: 'admin-staff-directory-wa-err' }); return; } const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-success font-semibold text-xs motion-safe:transition-colors"><MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}</button>
             <button type="button" onClick={() => { if (createdManagerCreds) printManagerAppointmentLetter(createdManagerCreds); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-text-primary font-semibold text-xs motion-safe:transition-colors"><Printer size={14} /> {t('CREDS_PRINT_LETTER')}</button>
-            <button type="button" onClick={() => setCreatedManagerCreds(null)} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs motion-safe:transition-colors">{t('CREDS_DONE')}</button>
+            <button type="button" onClick={() => { setCreatedManagerCreds(null); onCreatedFlowComplete?.(); }} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs motion-safe:transition-colors">{t('CREDS_DONE')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

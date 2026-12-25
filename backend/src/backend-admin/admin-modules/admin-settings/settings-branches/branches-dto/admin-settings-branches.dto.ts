@@ -112,6 +112,9 @@ export class AdminSettingsBranchResponseDto {
   @ApiProperty()
   declare totalCapacity: number;
 
+  @ApiPropertyOptional()
+  declare activeSeatCount?: number;
+
   @ApiProperty({ enum: ['ACTIVE', 'INACTIVE'] })
   declare status: 'ACTIVE' | 'INACTIVE';
 

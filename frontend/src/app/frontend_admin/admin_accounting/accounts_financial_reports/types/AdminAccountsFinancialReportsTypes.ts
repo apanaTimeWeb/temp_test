@@ -6,6 +6,7 @@ export interface AdminAccountingFinancialReportPeriodRow {
   month: string;
   incomeMinor: number;
   expenseMinor: number;
+  refundMinor?: number;
 }
 
 export type AdminAccountingFinancialReportPeriod = 'monthly' | 'quarterly' | 'yearly' | 'custom';

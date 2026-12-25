@@ -25,10 +25,10 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Fee Structure & Plans Catalog</title><style>${PLANS_PRINT_CSS}</style></head>
+    <!DOCTYPE html><html><head><title>Fee Structure & Plans Catalog</title><style>${PLANS_PRINT_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="title">Smart Library Network · Membership Plans & Pricing Catalog</div><div class="subtitle">Scope: ${escapePlanHtml(branchName || 'All Branches')} · Total Plans: ${visiblePlans.length}</div></div>
+          <div><div class="title">Membership Plans & Pricing Catalog</div><div class="subtitle">Scope: ${escapePlanHtml(branchName || 'All Branches')} · Total Plans: ${visiblePlans.length}</div></div>
           <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div>
         </div>
         <table>
@@ -47,7 +47,7 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
             `).join('')}
           </tbody>
         </table>
-        <div class="footer"><span>Smart Library Plans Catalog</span><span>Page 1 of 1</span></div>
+        <div class="footer"><span>Membership Plans Catalog</span><span>Page 1 of 1</span></div>
         <script>window.onload = function() { window.print(); };</script>
       </body></html>
   `;

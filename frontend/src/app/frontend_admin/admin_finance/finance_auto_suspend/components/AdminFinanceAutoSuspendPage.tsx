@@ -103,6 +103,12 @@ export function AdminFinanceAutoSuspendPage() {
     () => ({ Morning: t('SHIFT_MORNING'), Afternoon: t('SHIFT_AFTERNOON'), Evening: t('SHIFT_EVENING'), Night: t('SHIFT_NIGHT'), 'Full Day': t('SHIFT_FULL_DAY') }),
     [t],
   );
+  const shiftOptions = useMemo(() => {
+    const base = new Set(['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day']);
+    for (const s of suspended) if (s.shift && s.shift !== '—') base.add(s.shift);
+    if (shiftFilter !== 'all' && shiftFilter.trim()) base.add(shiftFilter);
+    return Array.from(base);
+  }, [suspended, shiftFilter]);
 
   const { filtered, sortedRows } = useMemo(
     () => filterAndSortSuspendedStudents(suspended, { searchQuery, shiftFilter, overdueFilter, isAllBranches, selectedBranch, sortField, sortDirection }),
@@ -219,6 +225,7 @@ export function AdminFinanceAutoSuspendPage() {
         filteredCount={filtered.length}
         searchQuery={searchQuery}
         shiftFilter={shiftFilter}
+        shiftOptions={shiftOptions}
         overdueFilter={overdueFilter}
         hasActiveFilters={hasActiveFilters}
         onToggleGraceDays={handleToggleGraceDays}

@@ -26,6 +26,9 @@ export interface AdminSettingsSupportTicketDomain {
   readonly attachmentName?: string | null;
   readonly attachmentMime?: string | null;
   readonly attachmentSizeBytes?: number | null;
+  readonly createdByUserId?: string | null;
+  readonly createdByName?: string | null;
+  readonly createdByRole?: string | null;
   readonly createdAt: string;
 }
 

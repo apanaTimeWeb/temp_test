@@ -244,6 +244,18 @@ import { AdminCommunicationNoticesAddPinningLifecycleAndReads1796600000139 } fro
 import { AdminMembersCreateMetadataAndRemindersTables1796600000140 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796600000140-AdminMembers-CreateMetadataAndRemindersTables.js';
 import { CoreIdentityAddUserMfaColumns1796600000141 } from '@/core/identity/migrations/1796600000141-CoreIdentity-AddUserMfaColumns.js';
 import { AdminCommunicationWhatsappLogsAddReadStatus1796600000142 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-migrations/1796600000142-AdminCommunicationWhatsappLogs-AddReadStatus.js';
+import { AdminShiftsManagementPartialUniqueActiveName1796600000143 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-migrations/1796600000143-AdminShiftsManagement-PartialUniqueActiveName.js';
+import { AdminLockersMatrixPartialUniqueActiveCode1796600000144 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-migrations/1796600000144-AdminLockersMatrix-PartialUniqueActiveCode.js';
+import { AdminStaffPayrollPartialUniqueActiveMonth1796600000145 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-migrations/1796600000145-AdminStaffPayroll-PartialUniqueActiveMonth.js';
+import { AdminStaffPartialUniqueActiveEmailUsername1796600000146 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000146-AdminStaff-PartialUniqueActiveEmailUsername.js';
+import { AdminStaffAttendancePartialUniqueActiveDate1796600000147 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-migrations/1796600000147-AdminStaffAttendance-PartialUniqueActiveDate.js';
+import { AdminSecurityPoliciesPartialUniqueActiveLibrary1796600000148 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-migrations/1796600000148-AdminSecurityPolicies-PartialUniqueActiveLibrary.js';
+import { SuperadminBillingInvoicesPartialUniqueActiveInvoiceNumber1796600000149 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796600000149-SuperadminBillingInvoices-PartialUniqueActiveInvoiceNumber.js';
+import { AdminProfileSettingsPartialUniqueActiveLibrary1796600000150 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-migrations/1796600000150-AdminProfileSettings-PartialUniqueActiveLibrary.js';
+import { AdminSeatsManagementPartialUniqueActiveCodeFix1796600000151 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-migrations/1796600000151-AdminSeatsManagement-PartialUniqueActiveCodeFix.js';
+import { AdminCommunicationWhatsappTemplatesSeedStarter1796600000152 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-migrations/1796600000152-AdminCommunicationWhatsappTemplates-SeedStarterTemplates.js';
+import { AdminSettingsSupportAddCreatedByColumns1796600000153 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000153-AdminSettingsSupport-AddCreatedByColumns.js';
+import { SuperadminSecurityPoliciesSeedDefaults1796600000154 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796600000154-SuperadminSecurityPolicies-SeedDefaultPolicies.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -489,4 +501,16 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminMembersCreateMetadataAndRemindersTables1796600000140,
   CoreIdentityAddUserMfaColumns1796600000141,
   AdminCommunicationWhatsappLogsAddReadStatus1796600000142,
+  AdminShiftsManagementPartialUniqueActiveName1796600000143,
+  AdminLockersMatrixPartialUniqueActiveCode1796600000144,
+  AdminStaffPayrollPartialUniqueActiveMonth1796600000145,
+  AdminStaffPartialUniqueActiveEmailUsername1796600000146,
+  AdminStaffAttendancePartialUniqueActiveDate1796600000147,
+  AdminSecurityPoliciesPartialUniqueActiveLibrary1796600000148,
+  SuperadminBillingInvoicesPartialUniqueActiveInvoiceNumber1796600000149,
+  AdminProfileSettingsPartialUniqueActiveLibrary1796600000150,
+  AdminSeatsManagementPartialUniqueActiveCodeFix1796600000151,
+  AdminCommunicationWhatsappTemplatesSeedStarter1796600000152,
+  AdminSettingsSupportAddCreatedByColumns1796600000153,
+  SuperadminSecurityPoliciesSeedDefaults1796600000154,
 ] as const;

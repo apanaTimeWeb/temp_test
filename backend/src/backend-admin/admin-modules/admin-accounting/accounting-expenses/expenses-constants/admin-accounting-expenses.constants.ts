@@ -103,6 +103,7 @@ export const ADMIN_ACCOUNTING_EXPENSES_ERRORS = {
 
 export const ADMIN_ACCOUNTING_EXPENSES_MESSAGES = {
   CATEGORIES_LISTED: 'messages.admin_accounting_expenses.categoriesListed',
+  CATEGORY_CREATED: 'messages.admin_accounting_expenses.categoryCreated',
   KPIS_RETRIEVED: 'messages.admin_accounting_expenses.kpisRetrieved',
   LISTED: 'messages.admin_accounting_expenses.listed',
   CREATED: 'messages.admin_accounting_expenses.created',

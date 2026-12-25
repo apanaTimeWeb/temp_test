@@ -77,7 +77,7 @@ export async function queryExpenseKpis(
      AND ($6::date IS NULL OR e.expense_date <= $6::date)
      AND ($7::uuid IS NULL OR e.category_id = $7::uuid)
      AND ($8::text IS NULL OR LOWER(e.category_name) = LOWER($8::text))
-     AND ($9::text IS NULL OR e.description ILIKE $9::text ESCAPE '\\' OR e.paid_by ILIKE $9::text ESCAPE '\\' OR e.category_name ILIKE $9::text ESCAPE '\\' OR e.vendor_name ILIKE $9::text ESCAPE '\\' OR e.voucher_no ILIKE $9::text ESCAPE '\\' OR b.name ILIKE $9::text ESCAPE '\\')
+     AND ($9::text IS NULL OR e.description ILIKE $9::text ESCAPE '\\' OR e.paid_by ILIKE $9::text ESCAPE '\\' OR e.category_name ILIKE $9::text ESCAPE '\\' OR e.vendor_name ILIKE $9::text ESCAPE '\\' OR e.voucher_no ILIKE $9::text ESCAPE '\\' OR COALESCE(e.notes, '') ILIKE $9::text ESCAPE '\\' OR COALESCE(e.requested_by, '') ILIKE $9::text ESCAPE '\\' OR COALESCE((SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st WHERE st.library_id = e.library_id AND st.id::text = BTRIM(e.requested_by) AND st.deleted_at IS NULL LIMIT 1), (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u WHERE u.id::text = BTRIM(e.requested_by) AND u.deleted_at IS NULL LIMIT 1), '') ILIKE $9::text ESCAPE '\\' OR b.name ILIKE $9::text ESCAPE '\\')
      AND e.deleted_at IS NULL`;
 
   const cte = `WITH tenant_tz AS (

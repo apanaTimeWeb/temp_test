@@ -145,8 +145,8 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
         if (sql.includes('INSERT INTO public.admin_notifications')) return [makeRow()];
-        if (sql.includes('FOR UPDATE OF n')) return [makeRow()];
-        if (sql.includes('WITH target AS') && sql.includes('admin_notification_reads')) return [makeRow({ is_read: true })];
+        if (sql.includes('FOR UPDATE OF n')) return [makeRow({ is_read: sql.includes('is_read') && calls.some((c) => c.sql.includes('WITH target AS')) })];
+        if (sql.includes('WITH target AS') && sql.includes('admin_notification_reads')) return [makeRow({ is_read: !sql.includes('false AS is_read') })];
         if (sql.includes('LEFT JOIN public.admin_notification_reads nr') && sql.includes('ON CONFLICT (notification_id, user_id) DO UPDATE')) return [{ id: NOTIF_ID }];
         if (sql.includes('dismissed_at = COALESCE') && sql.includes('admin_notification_reads')) return [{ id: NOTIF_ID }];
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
@@ -162,15 +162,18 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     const read = await service.markRead(LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR);
     assert.equal(read.data.isRead, true);
 
+    const unread = await service.markUnread(LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR);
+    assert.equal(unread.data.isRead, false);
+
     const allRead = await service.markAllRead(LIBRARY_ID, BRANCH_ID, ACTOR);
     assert.equal(allRead.data.updatedCount, 1);
 
     const dismissed = await service.dismissNotification(LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR);
     assert.equal(dismissed.data.deleted, true);
-    assert.equal(txCount, 4);
+    assert.equal(txCount, 5);
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF n')));
     assert.ok(!calls.some((c) => c.sql.includes('UPDATE public.admin_notifications')));
-    assert.equal(calls.filter((c) => c.sql.includes('ON CONFLICT (notification_id, user_id) DO UPDATE')).length, 3);
+    assert.equal(calls.filter((c) => c.sql.includes('ON CONFLICT (notification_id, user_id) DO UPDATE')).length, 4);
     for (const ev of Object.values(ADMIN_NOTIFICATION_CENTER_EVENTS)) {
       assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.params?.[4] === ev));
       assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params?.[2] === ev));
@@ -206,7 +209,9 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     for (const q of queries) {
       assert.ok(q.sql.includes('LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id ='));
       assert.ok(q.sql.includes('nr.dismissed_at IS NULL'));
-      assert.ok(q.sql.includes('COALESCE(nr.is_read, n.is_read)'));
+      if (!q.sql.includes('GROUP BY n.category')) {
+        assert.ok(q.sql.includes('COALESCE(nr.is_read, n.is_read)'));
+      }
       assert.ok(q.params.includes(ACTOR_ID));
     }
     assert.ok(queries[0]?.sql.includes('COALESCE(nr.is_read, n.is_read) = false'));

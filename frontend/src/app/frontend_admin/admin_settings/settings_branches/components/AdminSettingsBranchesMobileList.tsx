@@ -34,7 +34,8 @@ export function AdminSettingsBranchesMobileList({
                   </span>
                   {branch.totalCapacity !== undefined && branch.totalCapacity !== null ? (
                     <span className="inline-flex items-center gap-1 text-xs text-primary-text font-medium">
-                      <Users size={12} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
+                      <Users size={12} aria-hidden="true" />{' '}
+                      {branch.activeSeatCount !== undefined ? `${branch.activeSeatCount} / ${branch.totalCapacity}` : branch.totalCapacity} {t('SEATS_SUFFIX')}
                     </span>
                   ) : null}
                 </div>

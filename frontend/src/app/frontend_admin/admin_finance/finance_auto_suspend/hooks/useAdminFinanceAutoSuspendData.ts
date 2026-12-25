@@ -36,7 +36,7 @@ export function useAdminFinanceAutoSuspendData(
   selectedBranchName: string | undefined,
   fallbackBranchId: string | undefined,
 ) {
-  const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
+  const [remindedStudents, setRemindedStudents] = useState<Record<string, string>>({});
   const [manualOverridesCount, setManualOverridesCount] = useState(0);
   const [lastRestoredStudent, setLastRestoredStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
   const scope = buildSessionScope(selectedBranchId);
@@ -113,8 +113,9 @@ export function useAdminFinanceAutoSuspendData(
   });
 
   const handleWhatsAppSentSuccess = (studentId: number) => {
+    const key = memberUuidMap[studentId] ?? String(studentId);
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setRemindedStudents((prev) => ({ ...prev, [studentId]: timeStr }));
+    setRemindedStudents((prev) => ({ ...prev, [key]: timeStr }));
   };
 
   const refetch = async () => {

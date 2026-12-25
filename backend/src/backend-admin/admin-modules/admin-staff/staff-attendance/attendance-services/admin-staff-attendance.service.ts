@@ -146,8 +146,8 @@ export class AdminStaffAttendanceService {
     const validDate = attendanceDate?.trim() ? this.assertCalendarDate(attendanceDate, 'attendanceDate') : undefined;
     const { page, limit, offset } = this.parsePage(query);
     try {
-      const { items, total } = await this.readRepository.listAttendance(this.assertDb().manager, validLibraryId, validBranchId, validStaffId, validDate, status?.trim() || undefined, limit, offset);
-      return { success: true, message: ADMIN_STAFF_ATTENDANCE_MESSAGES.ATTENDANCE_LISTED, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total, activeStaffCount } = await this.readRepository.listAttendance(this.assertDb().manager, validLibraryId, validBranchId, validStaffId, validDate, status?.trim() || undefined, limit, offset);
+      return { success: true, message: ADMIN_STAFF_ATTENDANCE_MESSAGES.ATTENDANCE_LISTED, data: items, meta: { ...buildPaginationMeta(total, page, limit), ...(typeof activeStaffCount === 'number' ? { activeStaffCount } : {}) }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) { this.mapPgError(err); }
   }
 

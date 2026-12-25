@@ -54,7 +54,7 @@ export function AdminMembersBlacklistDetailDossier({
       ? tl('WA_SCOPE_ALL', 'All Branches (Network-Wide)')
       : record.branch || tl('WA_SCOPE_BRANCH', 'Branch');
     openBlacklistWhatsAppNotice(record, {
-      title: tl('WA_NOTICE_TITLE', 'OFFICIAL EXPULSION & BLACKLIST NOTICE (SMART LIBRARY)'),
+      title: tl('WA_NOTICE_TITLE', 'OFFICIAL EXPULSION & BLACKLIST NOTICE'),
       body: tl('WA_NOTICE_BODY', `Dear ${record.name},\nYou are hereby notified that due to disciplinary policy violations you have been blacklisted and expelled with immediate effect.\n\n• Reason: ${record.reason}\n• Ban Scope: ${scopeText}\n• Seat Allocation: Vacated immediately\n• Biometric Access: Blocked\n\nUnauthorized entry will be treated as a policy violation. Contact the central administration office for any formal appeal.\n- Chief Security Administrator`, {
         name: record.name,
         reason: record.reason,
@@ -95,7 +95,18 @@ export function AdminMembersBlacklistDetailDossier({
               {isNetwork ? tl('DOSSIER_NETWORK_BAR', 'Network-Wide Bar') : record.branch || tl('DOSSIER_BRANCH_ONLY', 'Branch Only')}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-surface-highlight px-2.5 py-0.5 text-xs font-medium text-text-secondary border border-border">
-              {record.category || 'INDISCIPLINE_MISCONDUCT'}
+              {tl(
+                ({
+                  THEFT_STOLEN_PROPERTY: 'CAT_OPT_THEFT',
+                  INDISCIPLINE_MISCONDUCT: 'CAT_OPT_INDISCIPLINE',
+                  PHYSICAL_ALTERCATION: 'CAT_OPT_ALTERCATION',
+                  PROPERTY_VANDALISM: 'CAT_OPT_VANDALISM',
+                  UNAUTHORIZED_OCCUPANCY: 'CAT_OPT_OCCUPANCY',
+                  FEE_DEFAULT_FRAUD: 'CAT_OPT_FRAUD',
+                  OTHER: 'CAT_OPT_OTHER',
+                } as Record<string, string>)[record.category || 'INDISCIPLINE_MISCONDUCT'] ?? 'CAT_OPT_OTHER',
+                record.category || 'INDISCIPLINE_MISCONDUCT',
+              )}
             </span>
           </div>
           <p className="text-xs text-text-secondary font-mono">
@@ -125,7 +136,7 @@ export function AdminMembersBlacklistDetailDossier({
             <span>{tl('WHATSAPP_ALERT', 'WhatsApp Alert')}</span>
           </button>
 
-          {!isPardoned && (
+          {!isPardoned && record.status !== 'Expired' && (
             <button
               type="button"
               onClick={() => onPardon(record)}
@@ -159,7 +170,7 @@ export function AdminMembersBlacklistDetailDossier({
           </strong>
           <span>
             {isNetwork
-              ? tl('BAN_ALERT_NETWORK_DESC', 'Student is strictly prohibited from admission, seat reservation, or turnstile entry across ALL smart library network branches.')
+              ? tl('BAN_ALERT_NETWORK_DESC', 'Student is strictly prohibited from admission, seat reservation, or turnstile entry across ALL library network branches.')
               : tl('BAN_ALERT_BRANCH_DESC', `Student is prohibited from entering ${record.branch || 'this branch'}.`, { branch: record.branch || tl('WA_SCOPE_BRANCH', 'Branch') })}
           </span>
         </div>
@@ -176,8 +187,8 @@ export function AdminMembersBlacklistDetailDossier({
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-3">
           <span className="text-xs uppercase font-bold text-text-secondary block tracking-wider">{tl('DOSSIER_TURNSTILE', 'Turnstile & QR Entry')}</span>
-          <span className="text-xs font-semibold text-danger-text mt-1 flex items-center gap-1">
-            <Lock size={12} aria-hidden="true" />{' '}
+          <span className={`text-xs font-semibold mt-1 flex items-center gap-1 ${isPardoned ? 'text-success-text' : record.status === 'Expired' ? 'text-text-secondary' : 'text-danger-text'}`}>
+            {isPardoned ? <ShieldCheck size={12} aria-hidden="true" /> : <Lock size={12} aria-hidden="true" />}{' '}
             {isPardoned
               ? tl('ACCESS_REINSTATED', 'Access Reinstated')
               : record.status === 'Expired'

@@ -34,6 +34,9 @@ export interface AdminSupportTicketDbRow {
   readonly attachment_name?: string | null;
   readonly attachment_mime?: string | null;
   readonly attachment_size_bytes?: number | null;
+  readonly created_by_user_id?: string | null;
+  readonly created_by_name?: string | null;
+  readonly created_by_role?: string | null;
   readonly created_at: Date | string;
 }
 
@@ -67,6 +70,9 @@ export class AdminSettingsSupportMapper {
       attachmentName: row.attachment_name ?? null,
       attachmentMime: row.attachment_mime ?? null,
       attachmentSizeBytes: row.attachment_size_bytes ?? null,
+      createdByUserId: row.created_by_user_id ?? null,
+      createdByName: row.created_by_name ?? null,
+      createdByRole: row.created_by_role ?? null,
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

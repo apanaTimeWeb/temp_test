@@ -14,7 +14,7 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
-import { Download, FileSpreadsheet, Plus, Printer, Search, Tag } from 'lucide-react';
+import { Download, FileSpreadsheet, Pencil, Plus, Power, Printer, Search, Tag, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -29,7 +29,7 @@ function parseStatusFilter(value: string): CouponStatusFilter {
 }
 
 /** Header, metrics, and results are one cohesive screen section; error/loading/empty states remain mutually exclusive. */
-export default function AdminCouponsOverviewSection({ onCreateCoupon, onValidateDraft, coupons, columns, isError, isPending, onRetry, kpis }: AdminCouponsOverviewSectionProps) {
+export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoupon, onToggleCoupon, onDeleteCoupon, isMutating = false, coupons, columns, isError, isPending, onRetry, kpis }: AdminCouponsOverviewSectionProps) {
   const t = useTranslations('ADMIN_COUPONS');
   const locale = useLocale();
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-coupons-admin-coupons-results-section-1-page', 0);
@@ -160,7 +160,7 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onValidate
                   <div className="text-xs text-text-secondary">{displayValue(coupon.branchApplicability)}</div>
                 </div>
                 <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-text-primary">
-                  {displayValue(coupon.status)}
+                  {coupon.status === 'Active' ? t('STATUS_ACTIVE') : coupon.status === 'Expired' ? t('STATUS_EXPIRED') : coupon.status === 'Disabled' ? t('STATUS_DISABLED') : coupon.status === 'Exhausted' ? (typeof t.has === 'function' && t.has('STATUS_EXHAUSTED') ? t('STATUS_EXHAUSTED') : 'Exhausted') : displayValue(coupon.status)}
                 </span>
               </div>
               <dl className="grid grid-cols-2 gap-2 text-xs">
@@ -177,6 +177,19 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onValidate
                   <dd className="text-text-primary">{formatAdminCouponsDate(coupon.expiry, locale)}</dd>
                 </div>
               </dl>
+              {(onEditCoupon || onToggleCoupon || onDeleteCoupon) && (
+                <div className="flex items-center justify-end gap-1.5 border-t border-border pt-2">
+                  {onEditCoupon && (
+                    <button type="button" disabled={isMutating} onClick={() => onEditCoupon(coupon)} aria-label={`Edit coupon ${coupon.code}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-card text-text-secondary hover:text-primary-text disabled:opacity-50"><Pencil size={16} aria-hidden="true" /></button>
+                  )}
+                  {onToggleCoupon && (
+                    <button type="button" disabled={isMutating || !(coupon.status === 'Active' || coupon.status === 'Disabled')} onClick={() => onToggleCoupon(coupon)} aria-label={coupon.status === 'Active' ? `Disable coupon ${coupon.code}` : `Activate coupon ${coupon.code}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-card text-text-secondary hover:text-primary-text disabled:opacity-50"><Power size={16} aria-hidden="true" /></button>
+                  )}
+                  {onDeleteCoupon && (
+                    <button type="button" disabled={isMutating} onClick={() => onDeleteCoupon(coupon)} aria-label={t('DELETE_DEMO_COUPON_LABEL', { code: coupon.code })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-danger bg-card text-danger-text hover:bg-danger-bg disabled:opacity-50"><Trash2 size={16} aria-hidden="true" /></button>
+                  )}
+                </div>
+              )}
             </article>
           ))}
           {filteredCoupons.length === 0 && (
@@ -232,13 +245,6 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onValidate
             >
               <Plus size={16} strokeWidth={2} aria-hidden="true" />
               <span>{t('CREATE_COUPON')}</span>
-            </button>
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-              onClick={onValidateDraft}
-            >
-              {t('VALIDATE_DRAFT')}
             </button>
           </div>
         </div>

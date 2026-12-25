@@ -26,7 +26,7 @@ export async function queryMemberLedger(
   const member = await queryMemberById(manager, libraryId, memberId, branchId);
   if (!member) return null;
 
-  const [payments, incidents, auditRows, waivers] = await Promise.all([
+  const [payments, incidents, auditRows, waivers, attendanceRows] = await Promise.all([
     manager.query(
       `SELECT p.id::text AS id, p.receipt_number, p.payment_date,
               p.amount_minor::text AS amount_minor, p.late_fee_minor::text AS late_fee_minor,
@@ -61,6 +61,18 @@ export async function queryMemberLedger(
         ORDER BY granted_at DESC, id DESC LIMIT 50`,
       [libraryId, memberId],
     ) as Promise<Array<{ id: string; receipt_number: string; granted_date: Date | string; category: string; amount_minor: string; currency: string; reason: string; status: string }>>,
+    manager.query(
+      `SELECT a.id::text AS id, a.attendance_date::text AS attendance_date, a.status::text AS status,
+              a.in_time, a.out_time, a.check_in_method::text AS check_in_method,
+              a.is_overstay, a.overstay_minutes, a.excused, a.leave_reason,
+              sh.name AS shift_name, st.seat_code AS seat_number
+         FROM public.manager_member_attendances a
+         LEFT JOIN public.admin_shifts sh ON sh.id = a.shift_id AND sh.library_id = a.library_id AND sh.deleted_at IS NULL
+         LEFT JOIN public.admin_seats st ON st.id = a.seat_id AND st.library_id = a.library_id AND st.deleted_at IS NULL
+        WHERE a.library_id = $1::uuid AND a.member_id = $2::uuid AND ($3::uuid IS NULL OR a.branch_id = $3::uuid) AND a.deleted_at IS NULL
+        ORDER BY a.attendance_date DESC, a.created_at DESC, a.id DESC LIMIT 60`,
+      [libraryId, memberId, branchId ?? null],
+    ) as Promise<Array<{ id: string; attendance_date: Date | string; status: string; in_time: string | null; out_time: string | null; check_in_method: string; is_overstay: boolean; overstay_minutes: number; excused: boolean; leave_reason: string | null; shift_name: string | null; seat_number: string | null }>>,
   ]);
 
   return {
@@ -81,6 +93,13 @@ export async function queryMemberLedger(
       id: w.id, receiptNumber: w.receipt_number, date: formatMemberDateOnly(w.granted_date),
       category: w.category, amountMinor: w.amount_minor, currency: w.currency,
       reason: w.reason, status: w.status,
+    })),
+    attendances: (Array.isArray(attendanceRows) ? attendanceRows : []).map((a) => ({
+      id: a.id, attendanceDate: formatMemberDateOnly(a.attendance_date), status: a.status,
+      inTime: a.in_time ?? null, outTime: a.out_time ?? null, checkInMethod: a.check_in_method ?? 'MANUAL',
+      isOverstay: Boolean(a.is_overstay), overstayMinutes: Number(a.overstay_minutes ?? 0),
+      excused: Boolean(a.excused), leaveReason: a.leave_reason ?? null,
+      shiftName: a.shift_name ?? null, seatNumber: a.seat_number ?? null,
     })),
     incidents: incidents.map((inc) => ({
       id: inc.id, occurredAt: inc.occurred_at, item: 'Membership Conduct / Compliance',

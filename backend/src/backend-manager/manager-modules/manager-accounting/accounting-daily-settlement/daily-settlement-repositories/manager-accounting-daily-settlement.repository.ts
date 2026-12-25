@@ -91,6 +91,9 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
                 bank_deposit_slip_url = COALESCE($12, bank_deposit_slip_url),
                 bank_reference_number = COALESCE($13, bank_reference_number),
                 manager_notes = COALESCE($14, manager_notes),
+                discrepancy_reason = NULL,
+                resolution_action = NULL,
+                admin_notes = NULL,
                 status = $15::public.admin_daily_settlements_status_enum,
                 revision = revision + 1,
                 updated_at = NOW()

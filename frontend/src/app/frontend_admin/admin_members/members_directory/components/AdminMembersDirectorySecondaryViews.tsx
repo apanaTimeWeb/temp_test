@@ -239,7 +239,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = 'smart_library_members_import_template.csv';
+                link.download = 'members-import-template.csv';
                 link.click();
                 URL.revokeObjectURL(url);
               }

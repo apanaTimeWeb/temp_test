@@ -38,6 +38,8 @@ import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-a
 import { ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX, tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
 import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import { CoreAdminDomainEventConsumerService } from '@/core/event-infrastructure/services/core-admin-domain-event-consumer.service.js';
+import { CoreAdminDomainNotificationProjectorService } from '@/core/event-infrastructure/services/core-admin-domain-notification-projector.service.js';
+import { CoreAdminFraudAlertProjectorService } from '@/core/event-infrastructure/services/core-admin-fraud-alert-projector.service.js';
 import { CoreExternalNotificationDispatcherService } from '@/core/notifications/services/core-external-notification-dispatcher.service.js';
 import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
 import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
@@ -45,6 +47,8 @@ import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastruc
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
 import { SuperadminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-superadmin-domain-outbox-dispatch.service.js';
 import { CoreBackgroundSchedulerService } from '@/core/scheduler/core-background-scheduler.service.js';
+import { randomUUID } from 'node:crypto';
+import { executeLocalPgDumpAsync } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-repositories/superadmin-backup-operations-engine.helper.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.js';
 import { SuperadminSubscriptionsOverviewBootstrapRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-bootstrap.repository.js';
@@ -182,9 +186,19 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 dataSource: source,
                 logger: new Logger('ExternalNotificationDispatcher'),
             });
+            const adminNotificationProjector = new CoreAdminDomainNotificationProjectorService({
+                dataSource: source,
+                logger: new Logger('AdminNotificationProjector'),
+            });
+            const adminFraudAlertProjector = new CoreAdminFraudAlertProjectorService({
+                dataSource: source,
+                logger: new Logger('AdminFraudAlertProjector'),
+            });
             const adminEventConsumer = new CoreAdminDomainEventConsumerService({
                 logger: new Logger('AdminDomainConsumer'),
                 notificationDispatcher: adminNotificationDispatcher,
+                notificationProjector: adminNotificationProjector,
+                fraudAlertProjector: adminFraudAlertProjector,
             });
             adminWorker = new CoreResourceChangeOutboxWorker(
                 new AdminDomainOutboxDispatchService(source, command, {
@@ -214,6 +228,33 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         if (process.env.SCHEDULER_ENABLED === 'true') {
             scheduler = new CoreBackgroundSchedulerService(source, {
                 onLog: (level, msg) => (level === 'warn' ? logger.warn(msg) : logger.log(msg)),
+                onTenantSuspended: async (libraryId) => {
+                    await authCache.delByPrefix(tenantEntitlementCachePrefix(libraryId));
+                },
+                onBackupScheduleDue: async (schedule) => {
+                    const executionId = randomUUID();
+                    try {
+                        const artifact = await executeLocalPgDumpAsync(executionId, {
+                            scope: schedule.scope,
+                            libraryId: schedule.libraryId,
+                        });
+                        return {
+                            status: 'COMPLETED',
+                            executionId,
+                            sizeBytes: artifact.sizeBytes,
+                            sha256Checksum: artifact.sha256Checksum,
+                            storageLocation: artifact.storageLocation,
+                            totalRecords: artifact.dumpEntryCount,
+                            durationSeconds: artifact.durationSeconds,
+                        };
+                    } catch (err) {
+                        return {
+                            status: 'FAILED',
+                            executionId,
+                            error: err instanceof Error ? err.message : 'BACKUP.SCHEDULED.FAILED',
+                        };
+                    }
+                },
             });
             scheduler.start();
         }

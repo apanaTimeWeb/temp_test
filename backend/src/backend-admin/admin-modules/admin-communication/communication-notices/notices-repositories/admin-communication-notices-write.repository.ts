@@ -28,7 +28,7 @@ const INSERT_NOTICE_SQL = `INSERT INTO public.admin_notices (
   created_by_id, updated_by_id, created_by_name, is_pinned, publish_at, published_at
 ) VALUES (
   $1::uuid, $2::uuid, $3::uuid, $4, $5, $6::date, $7::public.admin_notices_priority_enum, $8::jsonb,
-  $9::uuid, $10::uuid, $11, COALESCE($12::boolean, false), $13::timestamptz, $14::timestamptz
+  $9::uuid, $10::uuid, COALESCE(NULLIF(BTRIM($11), ''), (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u WHERE u.id = $9::uuid AND u.deleted_at IS NULL LIMIT 1), 'Admin'), COALESCE($12::boolean, false), $13::timestamptz, $14::timestamptz
 ) RETURNING *, ${BRANCH_NAME_RETURNING}`;
 
 export async function insertAdminNotice(

@@ -30,6 +30,21 @@ export interface AdminMemberLedgerPayment {
   periodEnd?: string | null;
 }
 
+export interface AdminMemberAttendanceLog {
+  id: string;
+  attendanceDate: string;
+  status: string;
+  inTime: string | null;
+  outTime: string | null;
+  checkInMethod: string;
+  isOverstay: boolean;
+  overstayMinutes: number;
+  excused: boolean;
+  leaveReason: string | null;
+  shiftName: string | null;
+  seatNumber: string | null;
+}
+
 export interface AdminMemberLedgerResponse {
   memberId: string;
   totalPaidMinor: string;
@@ -37,6 +52,7 @@ export interface AdminMemberLedgerResponse {
   currency: string;
   payments: AdminMemberLedgerPayment[];
   waivers?: AdminMemberWaiverResponse[];
+  attendances?: AdminMemberAttendanceLog[];
   incidents: Array<{
     id: string;
     occurredAt: string;

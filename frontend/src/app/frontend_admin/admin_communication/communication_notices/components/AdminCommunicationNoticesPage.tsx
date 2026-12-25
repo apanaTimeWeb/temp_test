@@ -32,28 +32,15 @@ import { useForm } from 'react-hook-form';
 
 export { AdminCommunicationEmptyState };
 
-const BLANK_NOTICE_DEFAULTS: AdminCommunicationNoticeFormValues = { title: '', message: '', validTill: '', targetBranch: 'All Branches', sendWhatsApp: false, sendEmail: false, sendSms: false };
+const BLANK_NOTICE_DEFAULTS: AdminCommunicationNoticeFormValues = { title: '', message: '', validTill: '', targetBranch: 'All Branches', sendInApp: true, sendPush: false, sendWhatsApp: false, sendEmail: false, sendSms: false };
 
-function buildNoticePayload(
-  values: AdminCommunicationNoticeFormValues,
-  audienceScope: 'ALL_BRANCHES' | 'SINGLE_BRANCH',
-  branchId: string | undefined,
-  isEmergencyMode: boolean,
-  preservedChannels: ReadonlyArray<'in_app' | 'push' | 'whatsapp' | 'email' | 'sms'> = [],
-) {
+function buildNoticePayload(values: AdminCommunicationNoticeFormValues, audienceScope: 'ALL_BRANCHES' | 'SINGLE_BRANCH', branchId: string | undefined, isEmergencyMode: boolean) {
   const channels: Array<'IN_APP' | 'PUSH' | 'WHATSAPP' | 'EMAIL' | 'SMS'> = [
-    ...(preservedChannels.includes('in_app') ? (['IN_APP'] as const) : []),
-    ...(preservedChannels.includes('push') ? (['PUSH'] as const) : []),
-    ...(values.sendWhatsApp ? (['WHATSAPP'] as const) : []),
-    ...(values.sendEmail ? (['EMAIL'] as const) : []),
-    ...(values.sendSms ? (['SMS'] as const) : []),
+    ...(values.sendInApp ? (['IN_APP'] as const) : []), ...(values.sendPush ? (['PUSH'] as const) : []),
+    ...(values.sendWhatsApp ? (['WHATSAPP'] as const) : []), ...(values.sendEmail ? (['EMAIL'] as const) : []), ...(values.sendSms ? (['SMS'] as const) : []),
   ];
   const priority: NoticePriority = values.priority ?? (isEmergencyMode || values.isEmergency ? 'EMERGENCY' : 'STANDARD');
-  return {
-    audienceScope, ...(audienceScope === 'SINGLE_BRANCH' && branchId ? { branchId } : {}),
-    title: values.title.trim(), message: values.message.trim(), validTill: values.validTill, priority,
-    channels: channels.length > 0 ? channels : ['WHATSAPP'],
-  };
+  return { audienceScope, ...(audienceScope === 'SINGLE_BRANCH' && branchId ? { branchId } : {}), title: values.title.trim(), message: values.message.trim(), validTill: values.validTill, priority, channels: channels.length > 0 ? channels : ['IN_APP'] };
 }
 
 export function AdminCommunicationNoticesPage() {
@@ -73,6 +60,8 @@ export function AdminCommunicationNoticesPage() {
   const [broadcastItem, setBroadcastItem] = useState<Notice | null>(null);
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Expired'>('all');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | 'STANDARD' | 'URGENT' | 'EMERGENCY'>('all');
   const [toastState, setToastState] = useState<{ id: string; message: string } | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
 
@@ -126,7 +115,7 @@ export function AdminCommunicationNoticesPage() {
 
   const openAdd = () => {
     setIsEmergencyMode(false);
-    noticeForm.reset({ title: '', message: '', validTill: '', targetBranch: 'All Branches', sendWhatsApp: true, sendEmail: true, sendSms: false, priority: 'STANDARD', isEmergency: false });
+    noticeForm.reset({ title: '', message: '', validTill: '', targetBranch: 'All Branches', sendInApp: true, sendPush: false, sendWhatsApp: false, sendEmail: false, sendSms: false, priority: 'STANDARD', isEmergency: false });
     setEditItem(null); setShowAdd(true);
   };
 
@@ -136,10 +125,10 @@ export function AdminCommunicationNoticesPage() {
     tomorrow.setDate(tomorrow.getDate() + 1);
     noticeForm.reset({
       title: 'Urgent: All Library Branches Closed Today Due to Heavy Rainfall',
-      message: 'Dear Students, Due to continuous heavy rainfall, severe waterlogging, and safety guidelines from municipal authorities, all Smart Library branch halls will remain CLOSED today. Digital portal and e-resources remain 24x7 active. Next operational advisory by 8:00 PM.',
+      message: 'Dear Students, Due to continuous heavy rainfall, severe waterlogging, and safety guidelines from municipal authorities, all library branch halls will remain CLOSED today. Digital portal and e-resources remain 24x7 active. Next operational advisory by 8:00 PM.',
       validTill: formatLocalNoticeDateIso(tomorrow),
       targetBranch: 'All Branches',
-      sendWhatsApp: true, sendEmail: true, sendSms: true, priority: 'EMERGENCY', isEmergency: true,
+      sendInApp: false, sendPush: false, sendWhatsApp: true, sendEmail: true, sendSms: true, priority: 'EMERGENCY', isEmergency: true,
     });
     setEditItem(null); setShowAdd(true);
   };
@@ -150,7 +139,8 @@ export function AdminCommunicationNoticesPage() {
     setIsEmergencyMode(isEmerg);
     noticeForm.reset({
       title: n.title, message: n.message, validTill: n.validTill, targetBranch: isNetworkWide ? 'All Branches' : (n.branchId ?? n.targetBranch ?? 'All Branches'),
-      sendWhatsApp: n.channels?.includes('whatsapp') ?? true, sendEmail: n.channels?.includes('email') ?? false, sendSms: n.channels?.includes('sms') ?? false,
+      sendInApp: n.channels?.includes('in_app') ?? false, sendPush: n.channels?.includes('push') ?? false,
+      sendWhatsApp: n.channels?.includes('whatsapp') ?? false, sendEmail: n.channels?.includes('email') ?? false, sendSms: n.channels?.includes('sms') ?? false,
       priority: n.priority ?? (isEmerg ? 'EMERGENCY' : 'STANDARD'), isEmergency: isEmerg,
     });
     setEditItem(n); setShowAdd(true);
@@ -165,7 +155,7 @@ export function AdminCommunicationNoticesPage() {
     const targetBranchId = isNetworkWide ? undefined : (matchedBranch?.id ?? editItem?.branchId ?? undefined);
     if (!isNetworkWide && !targetBranchId) { showToast(t('NOTICE_SELECT_BRANCH'), 'notice-branch-err'); return; }
     try {
-      const payload = buildNoticePayload(values, isNetworkWide ? 'ALL_BRANCHES' : 'SINGLE_BRANCH', targetBranchId, isEmergencyMode, editItem?.channels);
+      const payload = buildNoticePayload(values, isNetworkWide ? 'ALL_BRANCHES' : 'SINGLE_BRANCH', targetBranchId, isEmergencyMode);
       if (editItem) {
         const res = await updateNotice({ id: editItem.id, body: payload });
         if (!res) return;
@@ -204,13 +194,15 @@ export function AdminCommunicationNoticesPage() {
   };
 
   const activeEmergencyNotice = useMemo(() => notices.find((n) => (n.priority === 'EMERGENCY' || n.isEmergency) && n.status === 'Active'), [notices]);
+  const branchScopedNotices = useMemo(() => (
+    !isAllBranches && selectedBranch
+      ? notices.filter((n) => n.audienceScope === 'ALL_BRANCHES' || (n.branchId && n.branchId === selectedBranch.id) || (!n.branchId && (!n.targetBranch || n.targetBranch === 'All Branches' || n.targetBranch.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase())))
+      : notices
+  ), [isAllBranches, selectedBranch, notices]);
   const filteredNotices = useMemo(() => {
-    const branchList = !isAllBranches && selectedBranch
-      ? notices.filter((n) => n.audienceScope === 'ALL_BRANCHES' || (n.branchId && n.branchId === selectedBranch.id) || !n.branchId || !n.targetBranch || n.targetBranch === 'All Branches' || n.targetBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()))
-      : notices;
     const q = debouncedSearch.trim().toLowerCase();
-    return q ? branchList.filter((n) => n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q) || (n.targetBranch?.toLowerCase().includes(q) ?? false) || (n.postedBy?.toLowerCase().includes(q) ?? false)) : branchList;
-  }, [isAllBranches, selectedBranch, notices, debouncedSearch]);
+    return branchScopedNotices.filter((n) => (statusFilter === 'all' || n.status === statusFilter) && (priorityFilter === 'all' || n.priority === priorityFilter) && (!q || n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q) || (n.targetBranch?.toLowerCase().includes(q) ?? false) || (n.postedBy?.toLowerCase().includes(q) ?? false)));
+  }, [branchScopedNotices, statusFilter, priorityFilter, debouncedSearch]);
 
   const totalPages = Math.max(1, Math.ceil(filteredNotices.length / 10));
   useEffect(() => {
@@ -261,8 +253,8 @@ export function AdminCommunicationNoticesPage() {
       </div>
 
       {activeEmergencyNotice && <AdminCommunicationNoticesEmergencyBanner title={activeEmergencyNotice.title} message={activeEmergencyNotice.message} targetBranch={activeEmergencyNotice.targetBranch} isMutating={isMutating} onRebroadcast={() => setBroadcastItem(activeEmergencyNotice)} />}
-      <AdminCommunicationNoticesKpiGrid totalCount={filteredNotices.length} activeCount={filteredNotices.filter((n) => n.status === 'Active').length} expiredCount={filteredNotices.filter((n) => n.status === 'Expired').length} targetScopeLabel={isAllBranches ? t('NOTICE_ALL_BRANCHES') : displayValue(selectedBranch?.name, t('NOTICE_SINGLE_BRANCH'))} />
-      <AdminCommunicationNoticesBranchBar search={search} onSearchChange={setSearch} />
+      <AdminCommunicationNoticesKpiGrid totalCount={branchScopedNotices.length} activeCount={branchScopedNotices.filter((n) => n.status === 'Active').length} expiredCount={branchScopedNotices.filter((n) => n.status === 'Expired').length} targetScopeLabel={isAllBranches ? t('NOTICE_ALL_BRANCHES') : displayValue(selectedBranch?.name, t('NOTICE_SINGLE_BRANCH'))} />
+      <AdminCommunicationNoticesBranchBar search={search} onSearchChange={setSearch} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} priorityFilter={priorityFilter} onPriorityFilterChange={setPriorityFilter} />
 
       <div className="rounded-xl border border-border bg-card overflow-hidden p-4">
         {noticesQuery.isPending ? (

@@ -2,6 +2,7 @@
 // FLOW: PublicAuthSignInService -> PublicAuthSignInWriteRepository -> Master PostgreSQL DataSource
 
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 
 import { Injectable } from '@nestjs/common';
 
@@ -18,6 +19,15 @@ import type {
   SignInAuditLogInput,
   SignInOutboxEventInput,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
+
+function normalizeSafeIp(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const mapped = trimmed.startsWith('::ffff:') ? trimmed.slice(7) : trimmed;
+  if (trimmed.startsWith('::ffff:') && isIP(mapped) === 4) return mapped;
+  return isIP(trimmed) > 0 ? trimmed : null;
+}
 
 function extractReturningRows<T>(raw: unknown): T[] {
   if (!Array.isArray(raw)) return [];
@@ -47,8 +57,8 @@ export class PublicAuthSignInWriteRepository {
   /** Inserts an immutable login attempt record into `public.user_login_attempts`. */
   async recordAttempt(manager: EntityManager, input: RecordSignInAttemptInput): Promise<void> {
     await manager.query(
-      `INSERT INTO public.user_login_attempts (id, user_id, library_id, attempted_email_masked, occurred_at, device, browser, status, failure_reason)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, clock_timestamp(), $5, $6, $7, $8)`,
+      `INSERT INTO public.user_login_attempts (id, user_id, library_id, attempted_email_masked, occurred_at, device, browser, status, failure_reason, ip_address)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, clock_timestamp(), $5, $6, $7, $8, $9::inet)`,
       [
         randomUUID(),
         input.userId,
@@ -58,6 +68,7 @@ export class PublicAuthSignInWriteRepository {
         'http-api',
         input.status,
         input.failureReason,
+        normalizeSafeIp(input.ipAddress),
       ],
     );
   }
@@ -66,9 +77,9 @@ export class PublicAuthSignInWriteRepository {
   async createSession(manager: EntityManager, input: CreateSignInSessionInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.user_sessions
-        (id, user_id, device, last_seen_at, status, started_at, expires_at, session_token_hash, revision)
-       VALUES ($1::uuid, $2::uuid, $3, clock_timestamp(), $4, clock_timestamp(), $5::timestamptz, $6, 0)`,
-      [input.sessionId, input.userId, 'web-public-auth', 'ACTIVE', input.expiresAtIso, input.sessionTokenHash],
+        (id, user_id, device, last_seen_at, status, started_at, expires_at, session_token_hash, ip_address, revision)
+       VALUES ($1::uuid, $2::uuid, $3, clock_timestamp(), $4, clock_timestamp(), $5::timestamptz, $6, $7::varchar(64), 0)`,
+      [input.sessionId, input.userId, 'web-public-auth', 'ACTIVE', input.expiresAtIso, input.sessionTokenHash, normalizeSafeIp(input.ipAddress)],
     );
   }
 

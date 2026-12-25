@@ -123,10 +123,10 @@ export class SuperadminBackupOperationsStoreRepository {
   }
 
   /** Executes a real local pg_dump backup artifact and returns checksum + size proof. */
-  async runLocalBackupAsync(backupId: string) {
+  async runLocalBackupAsync(backupId: string, options?: { scope?: string; libraryId?: string | null }) {
     const ds = this.assertReady();
     const versionRows = (await ds.query(`SELECT current_setting('server_version') AS pg_version`)) as Array<{ pg_version?: string }>;
-    const artifact = await executeLocalPgDumpAsync(backupId);
+    const artifact = await executeLocalPgDumpAsync(backupId, options);
     return { ...artifact, databaseVersion: String(versionRows[0]?.pg_version ?? 'unknown') };
   }
 

@@ -13,6 +13,8 @@ import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/a
 import type {
   AdminSeatDbRow,
   AdminSeatListFilter,
+  AdminSeatShiftDbRow,
+  AdminSeatShiftOption,
 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
 
 @Injectable()
@@ -112,6 +114,31 @@ export class AdminSeatsManagementReadRepository {
       [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
+  }
+
+  /** Lists active tenant-scoped shifts from public.admin_shifts for seat shift assignment. */
+  async listShiftsByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<AdminSeatShiftOption[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id, name, start_time, end_time
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid
+          AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+          AND active = true
+          AND deleted_at IS NULL
+        ORDER BY branch_id ASC, start_time ASC, name ASC, id ASC`,
+      [libraryId, branchId ?? null],
+    )) as AdminSeatShiftDbRow[];
+    return rows.map((r) => ({
+      id: r.id,
+      branchId: r.branch_id,
+      name: r.name,
+      startTime: r.start_time,
+      endTime: r.end_time,
+    }));
   }
 
   /** Checks whether optional shift belongs to tenant library and optional branch. */

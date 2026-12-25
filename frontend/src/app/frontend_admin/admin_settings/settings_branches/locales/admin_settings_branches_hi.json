@@ -73,6 +73,7 @@
     "PLACEHOLDER_EMAIL": "जैसे central@library.org",
     "PLACEHOLDER_TIMING": "जैसे 06:00 AM - 11:00 PM",
     "PLACEHOLDER_CAPACITY": "जैसे 150",
-    "PLACEHOLDER_ADDRESS": "जैसे 123 मेन स्ट्रीट, सेंट्रल प्लाज़ा, शहर"
+    "PLACEHOLDER_ADDRESS": "जैसे 123 मेन स्ट्रीट, सेंट्रल प्लाज़ा, शहर",
+    "SUPERADMIN_BRANCH_CREATION_NOTE": "नई शाखाएँ SuperAdmin द्वारा बनाई जाती हैं। आप यहाँ से समय, क्षमता, संपर्क जानकारी और सक्रिय स्थिति संपादित कर सकते हैं।"
   }
 }

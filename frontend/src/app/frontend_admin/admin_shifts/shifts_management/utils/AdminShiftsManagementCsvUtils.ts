@@ -15,6 +15,9 @@ export function serializeAdminShiftsCsv(rows: readonly AdminShiftsShift[]): stri
     ['occupancy', (row: AdminShiftsShift) => row.occupancy],
     ['capacity', (row: AdminShiftsShift) => row.capacity],
     ['active', (row: AdminShiftsShift) => row.active],
+    ['branch_name', (row: AdminShiftsShift) => row.branchName ?? ''],
+    ['monthly_price', (row: AdminShiftsShift) => row.monthlyPrice ?? ''],
+    ['currency', (row: AdminShiftsShift) => row.currency ?? ''],
   ] as const satisfies readonly (readonly [string, (row: AdminShiftsShift) => string | number | boolean])[];
-  return [columns.map(([header]) => header).join(','), ...rows.map((row) => columns.map(([, value]) => escapeCell(value(row))).join(','))].join('\r\n');
+  return '\uFEFF' + [columns.map(([header]) => header).join(','), ...rows.map((row) => columns.map(([, value]) => escapeCell(value(row))).join(','))].join('\r\n');
 }

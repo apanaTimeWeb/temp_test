@@ -57,7 +57,7 @@ export function printManagerAppointmentLetter(creds: ManagerAppointmentCreds): v
           <tr><td>Username:</td><td><strong>@${escapeStaffHtml(creds.username)}</strong></td></tr>
           <tr><td>Temporary Password:</td><td><strong>${escapeStaffHtml(creds.tempPassword)}</strong></td></tr>
           <tr><td>Assigned Branch:</td><td><strong>${escapeStaffHtml(creds.branchName)}</strong></td></tr>
-          <tr><td>Manager Portal URL:</td><td>https://smartlibrary.app/manager/login</td></tr>
+          <tr><td>Portal Login URL:</td><td>${escapeStaffHtml(typeof window !== 'undefined' ? `${window.location.origin}/login` : '/login')}</td></tr>
         </table>
         <div style="font-size:11px;color:#64748b;">* Note: You will be prompted to set a new password on your initial login. Never share these credentials.</div>
       </div>

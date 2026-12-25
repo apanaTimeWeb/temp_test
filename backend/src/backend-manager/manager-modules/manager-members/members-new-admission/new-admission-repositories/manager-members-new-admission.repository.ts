@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
+import { validateAndNormalizeAdmissionAmounts } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-bill-guard.helper.js';
 
 import { MANAGER_NEW_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import {
@@ -58,8 +59,13 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     }
     const planRows = (await manager.query(
       `SELECT id, price_minor::text, duration_days, currency FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, dto.planId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
+        LIMIT 1`,
+      [libraryId, dto.planId, dto.branchId],
     )) as PlanLookupRow[];
     const plan = planRows[0];
     if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
@@ -99,10 +105,11 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const joinDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
     const durationDays = plan.duration_days || 30;
     const expiryDate = addUtcDaysIso(joinDate, durationDays);
-    const dueBig = BigInt(dto.dueFeeMinor ?? 0);
-    const paidBig = BigInt(dto.amountPaidMinor);
-    const discountBig = BigInt(Math.max(0, dto.discountMinor ?? 0));
-    const depositBig = BigInt(Math.max(0, dto.securityDepositMinor ?? 0));
+    const { paidBig, dueBig, discountBig, depositBig, grossBig } = validateAndNormalizeAdmissionAmounts({
+      amountPaidMinor: dto.amountPaidMinor, dueFeeMinor: dto.dueFeeMinor,
+      discountMinor: dto.discountMinor, securityDepositMinor: dto.securityDepositMinor,
+      planPriceMinor: plan.price_minor, hasCoupon: Boolean(dto.couponId || dto.couponCode?.trim()),
+    });
     const feeStatus = dueBig > 0n ? 'DUE' : 'PAID';
     const currency = plan.currency || 'INR';
     const actorUuid = toAdmUuidOrNull(actor.actorId);
@@ -138,7 +145,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         codeToValidate = cRows[0].code;
       }
       const validated = await this.validateCoupon(
-        manager, libraryId, { code: codeToValidate, branchId: dto.branchId, amountMinor: Number(paidBig + dueBig + discountBig) }, true, joinDate,
+        manager, libraryId, { code: codeToValidate, branchId: dto.branchId, amountMinor: Number(grossBig) }, true, joinDate,
       );
       appliedCouponId = validated.couponId;
       await manager.query(

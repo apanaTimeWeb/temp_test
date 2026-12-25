@@ -52,16 +52,18 @@ export function AdminCommunicationComplaintsPage() {
   };
 
   const rawTab = searchParams.get('tab') as CStatus | 'All' | null;
+  const rawPrio = (searchParams.get('priority') ?? 'all').toUpperCase();
+  const initPrio = (['LOW', 'MEDIUM', 'HIGH', 'URGENT'].includes(rawPrio) ? rawPrio : 'all') as 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   const [tab, setTab] = useState<CStatus | 'All'>(rawTab && TABS.includes(rawTab) ? rawTab : 'All');
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [priorityFilter, setPriorityFilter] = useState<'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'>(initPrio);
+  const [hqEscalatedOnly, setHqEscalatedOnly] = useState(searchParams.get('hq') === '1');
   const lastUrlQueryRef = useRef<string>(searchParams.toString());
   const currentUser = getCurrentUser('admin');
   const branchScope = useMemo(() => ({ role: currentUser?.role ?? 'admin', libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null, userId: currentUser?.userId ?? null }), [selectedBranch, isAllBranches, currentUser?.role, currentUser?.libraryId, currentUser?.userId]);
-  const complaintsQuery = useAdminCommunicationComplaintsQuery(true, branchScope, {
-    status: tab,
-    search: debouncedSearch,
-  });
+  // Fetch unfiltered statuses so KPI cards & tab counters stay accurate when switching status tabs.
+  const complaintsQuery = useAdminCommunicationComplaintsQuery(true, branchScope, { status: 'All', search: debouncedSearch });
   const { createComplaint, updateComplaintStatus, isMutating } = useAdminCommunicationComplaintsMutations();
 
   const complaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => {
@@ -90,11 +92,11 @@ export function AdminCommunicationComplaintsPage() {
     if (curStr === lastUrlQueryRef.current) return;
     lastUrlQueryRef.current = curStr;
     const urlTab = searchParams.get('tab') as CStatus | 'All' | null;
-    const nextTab = urlTab && TABS.includes(urlTab) ? urlTab : 'All';
+    const urlPrio = (searchParams.get('priority') ?? 'all').toUpperCase();
     const nextQ = searchParams.get('q') ?? '';
-    setTab(nextTab);
-    setSearch(nextQ);
-    setDebouncedSearch(nextQ);
+    setTab(urlTab && TABS.includes(urlTab) ? urlTab : 'All'); setSearch(nextQ); setDebouncedSearch(nextQ);
+    setPriorityFilter((['LOW', 'MEDIUM', 'HIGH', 'URGENT'].includes(urlPrio) ? urlPrio : 'all') as 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT');
+    setHqEscalatedOnly(searchParams.get('hq') === '1');
   }, [searchParams]);
 
   useEffect(() => {
@@ -103,12 +105,11 @@ export function AdminCommunicationComplaintsPage() {
     const next = new URLSearchParams(curStr);
     if (tab !== 'All') next.set('tab', tab); else next.delete('tab');
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
+    if (priorityFilter !== 'all') next.set('priority', priorityFilter); else next.delete('priority');
+    if (hqEscalatedOnly) next.set('hq', '1'); else next.delete('hq');
     const nextStr = next.toString();
-    if (nextStr !== curStr) {
-      lastUrlQueryRef.current = nextStr;
-      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
-    }
-  }, [tab, debouncedSearch, pathname, router, searchParams]);
+    if (nextStr !== curStr) { lastUrlQueryRef.current = nextStr; router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false }); }
+  }, [tab, debouncedSearch, priorityFilter, hqEscalatedOnly, pathname, router, searchParams]);
 
   const isLoading = complaintsQuery.isPending;
   const errorMessage = complaintsQuery.isError ? resolveAdminCommunicationComplaintsErrorMessage(complaintsQuery.error, { network: t('COMPLAINT_ERROR_NETWORK'), timeout: t('COMPLAINT_ERROR_TIMEOUT'), generic: t('COMPLAINT_UNKNOWN_ERROR') }) : null;
@@ -147,20 +148,14 @@ export function AdminCommunicationComplaintsPage() {
 
   const filtered = useMemo(() => {
     let list = tab === 'All' ? branchFiltered : branchFiltered.filter((c) => c.status === tab);
+    if (priorityFilter !== 'all') list = list.filter((c) => (c.priority ?? 'MEDIUM') === priorityFilter);
+    if (hqEscalatedOnly) list = list.filter((c) => Boolean(c.isEscalatedToHq));
     const q = debouncedSearch.trim().toLowerCase();
     if (q) {
-      list = list.filter((c) =>
-        c.student.toLowerCase().includes(q) ||
-        (c.studentPhone ? c.studentPhone.toLowerCase().includes(q) : false) ||
-        (c.seatNumber ? c.seatNumber.toLowerCase().includes(q) : false) ||
-        c.id.toLowerCase().includes(q) ||
-        c.title.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        (c.branchName ? c.branchName.toLowerCase().includes(q) : false)
-      );
+      list = list.filter((c) => c.student.toLowerCase().includes(q) || (c.studentPhone ? c.studentPhone.toLowerCase().includes(q) : false) || (c.seatNumber ? c.seatNumber.toLowerCase().includes(q) : false) || c.id.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || (c.branchName ? c.branchName.toLowerCase().includes(q) : false));
     }
     return list;
-  }, [tab, branchFiltered, debouncedSearch]);
+  }, [tab, branchFiltered, priorityFilter, hqEscalatedOnly, debouncedSearch]);
 
   const handleAdd = async (values: AdminCommunicationComplaintFormValues) => {
     if (isMutating) return;
@@ -260,19 +255,7 @@ export function AdminCommunicationComplaintsPage() {
 
       <AdminCommunicationComplaintsKpiGrid complaints={branchFiltered} />
 
-      <AdminCommunicationComplaintsBranchBar
-        selectedBranch={selectedBranch}
-        isAllBranches={isAllBranches}
-        complaints={complaints}
-        tab={tab}
-        setTab={setTab}
-        tabs={TABS}
-        search={search}
-        onSearchChange={setSearch}
-        onExportCsv={() => { exportComplaintsCsv(filtered); showToast(t('COMPLAINT_EXPORT_CSV_TOAST', { count: filtered.length })); }}
-        onExportExcel={() => { exportComplaintsExcel(filtered); showToast(t('COMPLAINT_EXPORT_EXCEL_TOAST', { count: filtered.length })); }}
-        onPrint={() => printComplaintsReport(filtered, isAllBranches ? t('ALL_BRANCHES_LABEL') : displayValue(selectedBranch?.name))}
-      />
+      <AdminCommunicationComplaintsBranchBar selectedBranch={selectedBranch} isAllBranches={isAllBranches} complaints={complaints} tab={tab} setTab={setTab} tabs={TABS} search={search} onSearchChange={setSearch} priorityFilter={priorityFilter} onPriorityFilterChange={setPriorityFilter} hqEscalatedOnly={hqEscalatedOnly} onHqEscalatedOnlyChange={setHqEscalatedOnly} onExportCsv={() => { exportComplaintsCsv(filtered); showToast(t('COMPLAINT_EXPORT_CSV_TOAST', { count: filtered.length })); }} onExportExcel={() => { exportComplaintsExcel(filtered); showToast(t('COMPLAINT_EXPORT_EXCEL_TOAST', { count: filtered.length })); }} onPrint={() => printComplaintsReport(filtered, isAllBranches ? t('ALL_BRANCHES_LABEL') : displayValue(selectedBranch?.name))} />
 
       <div className="rounded-xl border border-border bg-card overflow-hidden p-0">
         <AdminCommunicationComplaintsTable

@@ -10,6 +10,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { getCurrentUser } from '@/lib/auth';
@@ -20,11 +21,12 @@ import { toast } from '@/lib/toast';
 
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  const currentUserId = getCurrentUser('admin')?.userId?.toLowerCase() ?? null;
+  const currentUser = getCurrentUser('admin');
+  const currentUserId = (currentUser?.userId ?? currentUser?.id)?.toLowerCase() ?? null;
   const { users, isLoading, isError, error, reload, isUpdating, toggleUserStatus } = useAdminSecurityManagedUsers();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('blockedQ', '');
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('blockedPage', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('blockedSize', 10);
   const [pendingAction, setPendingAction] = useState<{
     user: AdminSecurityManagedUserRecord;
     nextStatus: 'ACTIVE' | 'LOCKED';
@@ -231,8 +233,8 @@ export function AdminSecurityBlockedUsersPanel() {
                 disabled={isUpdating}
                 onClick={() => void handleConfirm()}
                 data-testid="admin_security-confirm-user-status-btn"
-                className={`inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-on-primary disabled:opacity-50 ${
-                  pendingAction.nextStatus === 'LOCKED' ? 'bg-danger hover:opacity-90' : 'bg-primary hover:bg-primary-hover'
+                className={`inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
+                  pendingAction.nextStatus === 'LOCKED' ? 'bg-danger text-on-danger hover:opacity-90' : 'bg-primary text-on-primary hover:bg-primary-hover'
                 }`}
               >
                 {isUpdating && <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" />}

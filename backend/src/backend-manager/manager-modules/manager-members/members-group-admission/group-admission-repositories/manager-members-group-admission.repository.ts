@@ -61,8 +61,13 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     const planRows = (await manager.query(
       `SELECT id, duration_days, currency FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND id = $2::uuid
-          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, input.planId],
+          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
+        LIMIT 1`,
+      [libraryId, input.planId, input.branchId],
     )) as Array<{ id: string; duration_days: number; currency: string }>;
     const plan = planRows[0];
     if (!plan) throw new ManagerGroupAdmissionNotFoundException('Active membership plan not found');

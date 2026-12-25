@@ -32,4 +32,6 @@ export const ADMIN_SEATS_MANAGEMENT_QUERY_KEYS = {
   lists: () => [...ADMIN_SEATS_MANAGEMENT_QUERY_KEYS.all, 'list'] as const,
   list: (scope?: AdminSeatsManagementQueryScope) =>
     [...ADMIN_SEATS_MANAGEMENT_QUERY_KEYS.lists(), normalizeScope(scope)] as const,
+  shifts: (scope?: AdminSeatsManagementQueryScope) =>
+    [...ADMIN_SEATS_MANAGEMENT_QUERY_KEYS.all, 'shifts', normalizeScope(scope)] as const,
 } as const;

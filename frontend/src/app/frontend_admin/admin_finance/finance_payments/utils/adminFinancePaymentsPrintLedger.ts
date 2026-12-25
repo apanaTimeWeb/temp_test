@@ -42,7 +42,7 @@ export function printFinancePaymentsLedger(
     <!DOCTYPE html><html><head><title>Smart Library - Fee Collections & Payments Ledger</title><style>${LEDGER_PRINT_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="title">Smart Library Network · Payments & Receipts Ledger</div><div class="subtitle">Scope: ${escapeLedgerHtml(branchLabel)} · Range: ${escapeLedgerHtml(timeRangeLabel)} · Records: ${visible.length}</div></div>
+          <div><div class="title">Library Network · Payments & Receipts Ledger</div><div class="subtitle">Scope: ${escapeLedgerHtml(branchLabel)} · Range: ${escapeLedgerHtml(timeRangeLabel)} · Records: ${visible.length}</div></div>
           <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Total Collected:</strong> ${escapeLedgerHtml(totalCollected)}</div></div>
         </div>
         <table>
@@ -54,7 +54,7 @@ export function printFinancePaymentsLedger(
                 <td>${escapeLedgerHtml(formatDate(p.date))}</td>
                 <td><strong>${escapeLedgerHtml(p.studentName)}</strong></td>
                 <td>${escapeLedgerHtml(p.smartId)}</td>
-                <td>${escapeLedgerHtml(formatAdminFinanceApiAmount(p.amount, p.currencyCode, p.amountUnit))}</td>
+                <td>${escapeLedgerHtml(formatAdminFinanceApiAmount(p.amount + (p.lateFee ?? 0), p.currencyCode, p.amountUnit))}</td>
                 <td>${escapeLedgerHtml(p.mode.toUpperCase())}</td>
                 <td>${escapeLedgerHtml(p.txnId || '—')}</td>
                 <td><span class="badge badge-${escapeLedgerHtml(p.status)}">${escapeLedgerHtml(p.status)}</span></td>
@@ -62,7 +62,7 @@ export function printFinancePaymentsLedger(
             `).join('')}
           </tbody>
         </table>
-        <div class="footer"><span>Smart Library Treasury & Accounts</span><span>Page 1 of 1</span></div>
+        <div class="footer"><span>Treasury & Accounts</span><span>Page 1 of 1</span></div>
         <script>window.onload = function() { window.print(); };</script>
       </body></html>
   `;

@@ -134,7 +134,7 @@ export class SuperadminDashboardOverviewService {
       title: a.operation,
       description: `${a.actor_role || 'Actor'} — ${a.outcome}`,
       timeLabel: toIsoTimestamp(a.occurred_at),
-      href: '/superadmin/superadmin_system/system_audit_logs',
+      href: '/superadmin/superadmin_security/security_audit_logs',
     }));
 
     const pendingBranches = pendingBranchRows.map((b) => ({

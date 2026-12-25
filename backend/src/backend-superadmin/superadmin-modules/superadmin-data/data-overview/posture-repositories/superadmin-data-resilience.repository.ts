@@ -99,7 +99,7 @@ export class SuperadminDataResilienceRepository {
     const backupId = toNullableUuid(entry.id) ?? randomUUID();
     const nowIso = new Date().toISOString();
     try {
-      const artifact = entry.status === 'QUEUED' ? await executeLocalPgDumpAsync(backupId).catch((err) => ({ error: err })) : null;
+      const artifact = entry.status === 'QUEUED' ? await executeLocalPgDumpAsync(backupId, { scope: entry.scope }).catch((err) => ({ error: err })) : null;
       const failed = artifact && 'error' in artifact;
       const okArtifact = artifact && !('error' in artifact) ? artifact : null;
       const finalStatus = okArtifact ? 'COMPLETED' : failed ? 'FAILED' : entry.status;
@@ -194,7 +194,6 @@ export class SuperadminDataResilienceRepository {
     const row = rows[0];
     if (!row?.storage_location) throw new SuperadminDataResilienceNotFoundException('DATA_RESILIENCE.BACKUP_NOT_FOUND', 'Completed local backup file was not found.');
     const buffer = await readFile(resolveSafeBackupPath(row.storage_location));
-    const safeName = `${String(row.snapshot_name || `backup-${backupId.slice(0, 8)}`).replace(/[^a-zA-Z0-9._-]+/g, '_')}.dump`;
-    return { buffer, fileName: safeName, sha256Checksum: String(row.sha256_checksum ?? '') };
+    return { buffer, fileName: `${String(row.snapshot_name || `backup-${backupId.slice(0, 8)}`).replace(/[^a-zA-Z0-9._-]+/g, '_')}.dump`, sha256Checksum: String(row.sha256_checksum ?? '') };
   }
 }

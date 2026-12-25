@@ -34,9 +34,11 @@ export function AdminAccountsFinancialReportsMonthlyChart({
         ? t('TREND_CUSTOM')
         : t('TREND_MONTHLY');
 
+  const refundsLabel = typeof t.has === 'function' && t.has('SERIES_REFUNDS') ? t('SERIES_REFUNDS') : 'Fee Refunds';
+  const hasRefunds = rows.some((row) => (row.refundMinor ?? 0) > 0);
   const options: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false }, background: 'transparent', animations: { enabled: false } },
-    colors: ['var(--chart-success)', 'var(--chart-danger)'],
+    colors: hasRefunds ? ['var(--chart-success)', 'var(--chart-danger)', 'var(--chart-warning)'] : ['var(--chart-success)', 'var(--chart-danger)'],
     plotOptions: { bar: { horizontal: false, columnWidth: '52%', borderRadius: 3 } },
     dataLabels: { enabled: false },
     stroke: { show: true, width: 1, colors: ['transparent'] },
@@ -50,6 +52,7 @@ export function AdminAccountsFinancialReportsMonthlyChart({
   const series = [
     { name: t('SERIES_INCOME'), data: rows.map((row) => row.incomeMinor) },
     { name: t('SERIES_EXPENSE'), data: rows.map((row) => row.expenseMinor) },
+    ...(hasRefunds ? [{ name: refundsLabel, data: rows.map((row) => row.refundMinor ?? 0) }] : []),
   ];
 
   return (
@@ -63,9 +66,6 @@ export function AdminAccountsFinancialReportsMonthlyChart({
       <div role="img" aria-label={t('CHART_ARIA')} className="min-h-64">
         <AdminAccountsFinancialReportsApexChart type="bar" options={options} series={series} height={260} width="100%" />
       </div>
-      {safeCurrency === 'INR' && (
-        <p className="mt-2 text-xs text-text-secondary">{t('CHART_PAISE_NOTE')}</p>
-      )}
       {rows.length > 0 && (
         <details className="mt-4 rounded-lg border border-border bg-surface-highlight">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
@@ -79,6 +79,7 @@ export function AdminAccountsFinancialReportsMonthlyChart({
                   <th scope="col" className="px-2 py-2 font-semibold">{t('REPORT_PERIOD')}</th>
                   <th scope="col" className="px-2 py-2 text-right font-semibold">{t('SERIES_INCOME')}</th>
                   <th scope="col" className="px-2 py-2 text-right font-semibold">{t('SERIES_EXPENSE')}</th>
+                  {hasRefunds && <th scope="col" className="px-2 py-2 text-right font-semibold">{refundsLabel}</th>}
                   <th scope="col" className="px-2 py-2 text-right font-semibold">{t('NET_PROFIT')}</th>
                 </tr>
               </thead>
@@ -92,8 +93,13 @@ export function AdminAccountsFinancialReportsMonthlyChart({
                     <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
                       {formatAdminAccountingCurrency(row.expenseMinor, locale, safeCurrency)}
                     </td>
+                    {hasRefunds && (
+                      <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                        {formatAdminAccountingCurrency(row.refundMinor ?? 0, locale, safeCurrency)}
+                      </td>
+                    )}
                     <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                      {formatAdminAccountingCurrency(row.incomeMinor - row.expenseMinor, locale, safeCurrency)}
+                      {formatAdminAccountingCurrency(row.incomeMinor - row.expenseMinor - (row.refundMinor ?? 0), locale, safeCurrency)}
                     </td>
                   </tr>
                 ))}

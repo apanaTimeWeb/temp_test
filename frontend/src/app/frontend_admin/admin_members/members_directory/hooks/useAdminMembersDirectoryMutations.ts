@@ -63,14 +63,16 @@ export function useAdminMembersDirectoryMutations({
 
   const handleSaveDemoMember = (member: AdminMembersMember, values: AdminMembersCreateFormValues) => {
     const ids = resolveMemberOptionIds(values, memberOptions);
-    const trimmedCategory = values.category?.trim() || values.plan.trim();
+    const trimmedCategory = values.category?.trim();
     const trimmedDepartment = values.department?.trim();
     const payload = {
       name: values.name.trim(), phone: values.phone.trim(),
-      ...(trimmedCategory ? { category: trimmedCategory.slice(0, 64) } : {}),
-      ...(trimmedDepartment ? { department: trimmedDepartment.slice(0, 80) } : {}),
-      ...(ids.planId ? { planId: ids.planId } : {}), ...(ids.shiftId ? { shiftId: ids.shiftId } : {}),
-      ...(ids.seatId ? { seatId: ids.seatId } : {}), ...(ids.lockerId ? { lockerId: ids.lockerId } : {}),
+      ...(trimmedCategory ? { category: trimmedCategory.slice(0, 64) } : values.category === '' ? { category: '' } : {}),
+      ...(trimmedDepartment ? { department: trimmedDepartment.slice(0, 80) } : values.department === '' ? { department: '' } : {}),
+      ...(ids.planId ? { planId: ids.planId } : {}),
+      ...(ids.shiftId ? { shiftId: ids.shiftId } : {}),
+      seatId: ids.seatId ?? null,
+      lockerId: ids.lockerId ?? null,
     };
     const sig = JSON.stringify({ op: 'UPDATE', id: member.id, payload });
     if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
@@ -108,8 +110,9 @@ export function useAdminMembersDirectoryMutations({
           return createAdminDirectoryMember({
             branchId: resolveMemberBranchId(m.branch, branches, selectedBranch) ?? fallbackBranchId,
             name: m.name.trim(), email: m.email.trim(), phone: m.phone.trim(), joinDate, expiryDate,
-            category: m.plan.trim().slice(0, 64) || undefined,
+            ...(m.category?.trim() ? { category: m.category.trim().slice(0, 64) } : {}),
             ...(ids.planId ? { planId: ids.planId } : {}), ...(ids.shiftId ? { shiftId: ids.shiftId } : {}),
+            ...(ids.seatId ? { seatId: ids.seatId } : {}),
           }, createIdempotencyKey());
         }));
         results.push(...batchResults);

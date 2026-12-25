@@ -195,6 +195,17 @@
     "SUB_STATEMENT_DOWNLOADED": "सब्सक्रिप्शन स्टेटमेंट डाउनलोड हो गया।",
     "REVOKE_SESSION_TITLE": "सत्र रद्द करें?",
     "REVOKE_SESSION_DESC": "यह आपके एडमिन खाते से उस डिवाइस को तुरंत साइन आउट कर देगा।",
-    "BTN_CANCEL": "रद्द करें"
+    "BTN_CANCEL": "रद्द करें",
+    "NAV_LIBRARY": "लाइब्रेरी विवरण",
+    "LIBRARY_DETAILS_TITLE": "लाइब्रेरी विवरण",
+    "LIBRARY_DETAILS_SUBTITLE": "अपनी लाइब्रेरी का नाम, टाइमज़ोन, डिफ़ॉल्ट मुद्रा, इनिशियल्स और लोगो प्रबंधित करें।",
+    "FIELD_LIBRARY_NAME": "लाइब्रेरी का नाम",
+    "FIELD_BUSINESS_TIMEZONE": "बिज़नेस टाइमज़ोन",
+    "FIELD_CURRENCY_CODE": "मुद्रा कोड",
+    "FIELD_INITIALS": "लाइब्रेरी इनिशियल्स",
+    "FIELD_LOGO_URL": "लोगो URL",
+    "BTN_SAVE_LIBRARY_DETAILS": "लाइब्रेरी विवरण सहेजें",
+    "LIBRARY_DETAILS_SAVED": "लाइब्रेरी विवरण सफलतापूर्वक अपडेट हुआ।",
+    "LIBRARY_DETAILS_ERROR": "लाइब्रेरी विवरण सहेजा नहीं जा सका।"
   }
 }

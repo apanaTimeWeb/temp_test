@@ -7,6 +7,11 @@ import {
   CoreAdminDomainEventConsumerService,
   resolveAdminDomainFamily,
 } from '@/core/event-infrastructure/services/core-admin-domain-event-consumer.service.js';
+import {
+  CoreAdminDomainNotificationProjectorService,
+  buildProjectedAdminNotification,
+  deriveProjectedNotificationId,
+} from '@/core/event-infrastructure/services/core-admin-domain-notification-projector.service.js';
 import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
 
 function makeEvent(eventType, payload = { secretEmail: 'hidden@example.com' }) {
@@ -190,4 +195,55 @@ test('invokes injected notificationDispatcher and isolates dispatcher errors wit
   assert.equal(warnings.length, 1);
   assert.equal(warnings[0].event, 'ADMIN_OUTBOX.NOTIFICATION_DISPATCH_FAILED');
   assert.equal(consumer.getMetrics().publishedCount, 2);
+});
+
+test('projects domain events idempotently into admin_notifications, skips unscoped/self-loop events, and isolates DB failures', async () => {
+  const libId = randomUUID();
+  const branchId = randomUUID();
+  const baseEvent = makeEvent('ACCOUNTING.DAILY_SETTLEMENT.DISCREPANCY_FLAGGED', {
+    tenantScope: { libraryId: libId, branchId },
+    reason: 'Short by 200',
+  });
+  const projectedA = buildProjectedAdminNotification(baseEvent);
+  const projectedB = buildProjectedAdminNotification(baseEvent);
+  assert.ok(projectedA);
+  assert.equal(projectedA.id, deriveProjectedNotificationId(baseEvent.eventId));
+  assert.equal(projectedA.id, projectedB?.id);
+  assert.equal(projectedA.libraryId, libId);
+  assert.equal(projectedA.branchId, branchId);
+  assert.equal(projectedA.priority, 'URGENT');
+  assert.equal(projectedA.actionLink, '/admin/admin_accounting/accounts_daily_settlement');
+
+  // Unscoped or notification-center self-events must skip cleanly.
+  assert.equal(buildProjectedAdminNotification(makeEvent('ACCOUNTING.EXPENSE.CREATED', { description: 'no tenant' })), null);
+  assert.equal(buildProjectedAdminNotification(makeEvent('COMMUNICATION.NOTIFICATION.CREATED', { libraryId: libId })), null);
+
+  const sqlCalls = [];
+  const projector = new CoreAdminDomainNotificationProjectorService({
+    dataSource: {
+      isInitialized: true,
+      query: async (sql, params) => {
+        sqlCalls.push({ sql, params });
+        return [];
+      },
+    },
+  });
+  const res = await projector.projectEvent(baseEvent);
+  assert.deepEqual(res, { projected: true, notificationId: projectedA.id });
+  assert.equal(sqlCalls.length, 1);
+  assert.equal(sqlCalls[0].sql.includes('ON CONFLICT (id) DO NOTHING'), true);
+  assert.equal(sqlCalls[0].sql.includes('admin_notifications_priority_enum'), true);
+
+  const warnings = [];
+  const consumer = new CoreAdminDomainEventConsumerService({
+    logger: { log: () => {}, warn: (entry) => warnings.push(entry) },
+    notificationDispatcher: null,
+    notificationProjector: {
+      projectEvent: async () => { throw new Error('PROJECTOR_DB_DOWN'); },
+    },
+  });
+  await consumer.consume(baseEvent);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].event, 'ADMIN_OUTBOX.NOTIFICATION_PROJECT_FAILED');
+  assert.equal(consumer.getMetrics().publishedCount, 1);
 });

@@ -37,7 +37,7 @@ import { AdminSeatsManagementWriteRepository } from '@/backend-admin/admin-modul
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
-import type { AdminSeatActorContext } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
+import type { AdminSeatActorContext, AdminSeatShiftOption } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
 
 @Injectable()
 export class AdminSeatsManagementService {
@@ -108,6 +108,19 @@ export class AdminSeatsManagementService {
     }
   }
 
+  /** Lists active tenant/branch shifts for seat shift dropdown without cross-module coupling. */
+  async listShifts(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatShiftOption[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listShiftsByLibraryId(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_SEATS_MANAGEMENT_MESSAGES.LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
   /** Creates a seat atomically with branch/shift ownership checks, audit trail, and outbox event. */
   async createSeat(libraryId: string | undefined, rawInput: unknown, actor?: AdminSeatActorContext): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
@@ -163,7 +176,7 @@ export class AdminSeatsManagementService {
     if (dto.lastMaintenanceDate !== undefined && !isValidSeatCalendarDate(dto.lastMaintenanceDate.trim())) {
       throw new AdminSeatsManagementValidationException('Invalid lastMaintenanceDate; expected YYYY-MM-DD');
     }
-    const shiftId = dto.shiftId?.toLowerCase();
+    const shiftId = dto.shiftId === undefined ? undefined : dto.shiftId === null ? null : dto.shiftId.toLowerCase();
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
@@ -187,9 +200,12 @@ export class AdminSeatsManagementService {
             'Unassign active student before changing seat status, code, shift, or branch',
           );
         }
+        const rawZone = dto.zoneLabel !== undefined ? dto.zoneLabel : dto.floorLabel;
+        const zoneLabel = rawZone === undefined ? undefined : rawZone === null ? null : rawZone.trim();
+        const maintenanceNote = dto.maintenanceNote === undefined ? undefined : dto.maintenanceNote === null ? null : dto.maintenanceNote.trim();
         const updated = await this.writeRepository.updateSeat(manager, validLibraryId, validSeatId, {
-          seatCode: dto.seatCode?.trim().toUpperCase(), zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim(),
-          shiftId, status: dto.status, maintenanceNote: dto.maintenanceNote?.trim(),
+          seatCode: dto.seatCode?.trim().toUpperCase(), zoneLabel,
+          shiftId, status: dto.status, maintenanceNote,
           lastMaintenanceDate: dto.lastMaintenanceDate?.trim(),
         }, validBranchId);
         if (!updated) throw new AdminSeatsManagementNotFoundException('Seat not found');

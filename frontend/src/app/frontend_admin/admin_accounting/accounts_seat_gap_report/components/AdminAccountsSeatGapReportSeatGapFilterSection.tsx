@@ -18,17 +18,22 @@ export default function AdminAccountingSeatGapFilterSection({
   onExport: () => void;
   canExport: boolean;
   exportBlockedLabel: string;
-  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; twentyFourHour: string; unassigned?: string; allStatus: string; vacant: string; maintenance: string; export: string };
+  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; evening?: string; night: string; fullDay?: string; twentyFourHour: string; unassigned?: string; allStatus: string; vacant: string; maintenance: string; export: string };
 }) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   const shiftLabelMap: Record<string, string> = {
-    Morning: labels.morning,
-    Afternoon: labels.afternoon,
-    Night: labels.night,
-    '24-Hour': labels.twentyFourHour,
-    Unassigned: labels.unassigned ?? t('UNASSIGNED'),
+    morning: labels.morning,
+    afternoon: labels.afternoon,
+    evening: labels.evening ?? t('EVENING'),
+    night: labels.night,
+    'full day': labels.fullDay ?? t('FULL_DAY'),
+    '24-hour': labels.twentyFourHour,
+    unassigned: labels.unassigned ?? t('UNASSIGNED'),
   };
-  const resolveShiftLabel = (value: string) => shiftLabelMap[value] ?? value;
+  const resolveShiftLabel = (value: string) => {
+    const key = value.trim().toLowerCase().replace(/\s+shift$/i, '');
+    return shiftLabelMap[key] ?? value;
+  };
   return (
     <section className="flex flex-wrap items-end gap-4" aria-label={t('FILTERS_ARIA')}>
       {onSearchChange && (

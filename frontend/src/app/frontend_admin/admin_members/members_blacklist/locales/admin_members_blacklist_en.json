@@ -170,6 +170,8 @@
     "PARDON_MODAL_DESC": "Lifting the ban will reinstate member access and restore turnstile permissions for {name}.",
     "PARDON_REASON_LABEL": "Pardon Justification & Undertaking Note",
     "PARDON_REASON_PLACEHOLDER": "e.g. Unconditional written apology submitted, full damages compensated, signed parent undertaking...",
-    "PARDON_CONFIRM_BTN": "Confirm & Reinstate Access"
+    "PARDON_CONFIRM_BTN": "Confirm & Reinstate Access",
+    "FILTER_STATUS_ARIA": "Filter blacklist status",
+    "STATUS_ALL": "All Statuses"
   }
 }

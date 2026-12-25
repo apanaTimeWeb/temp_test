@@ -14,6 +14,12 @@ import {
 import type { EntityManager } from 'typeorm';
 import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
+const LAST_ACTIVE_EXPR = `COALESCE(
+  s.last_active_at,
+  (SELECT MAX(us.last_seen_at) FROM public.user_sessions us WHERE us.user_id = s.master_user_id AND us.deleted_at IS NULL),
+  (SELECT MAX(la.occurred_at) FROM public.user_login_attempts la WHERE la.user_id = s.master_user_id AND la.status = 'SUCCESS')
+) AS last_active_at`;
+
 @Injectable()
 export class AdminStaffDirectoryReadRepository {
   /** Lists paginated branch staff and managers with deterministic ordering (read-only, no backfill writes). */
@@ -44,7 +50,7 @@ export class AdminStaffDirectoryReadRepository {
     const rows = (await manager.query(
       `SELECT s.id, s.library_id, s.branch_id, s.master_user_id, s.branch_manager_assignment_id,
               s.staff_code, s.name, s.username, s.email, s.phone, s.role_label,
-              s.status::text AS status, s.base_salary_minor, s.currency, s.last_active_at,
+              s.status::text AS status, s.base_salary_minor, s.currency, ${LAST_ACTIVE_EXPR},
               s.bank_details, s.revision, s.created_at, s.updated_at, b.name AS branch_name
          FROM public.admin_staff s
          LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
@@ -61,7 +67,7 @@ export class AdminStaffDirectoryReadRepository {
     const rows = (await manager.query(
       `SELECT s.id, s.library_id, s.branch_id, s.master_user_id, s.branch_manager_assignment_id,
               s.staff_code, s.name, s.username, s.email, s.phone, s.role_label,
-              s.status::text AS status, s.base_salary_minor, s.currency, s.last_active_at,
+              s.status::text AS status, s.base_salary_minor, s.currency, ${LAST_ACTIVE_EXPR},
               s.bank_details, s.revision, s.created_at, s.updated_at, b.name AS branch_name
          FROM public.admin_staff s
          LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL

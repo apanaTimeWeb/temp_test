@@ -98,7 +98,7 @@ export function openBlacklistWhatsAppNotice(record: AdminBlacklistRecord, opts?:
   const isNetwork = record.banScope === 'NETWORK_WIDE' || !record.banScope;
   const scopeText = isNetwork ? (opts?.scopeAll ?? 'All Branches (Network-Wide)') : (record.branch || opts?.scopeBranchFallback || 'Branch');
   const defaultBody = `Dear ${record.name},\nYou are hereby notified that due to disciplinary policy violations you have been blacklisted and expelled with immediate effect.\n\n• Reason: ${record.reason}\n• Ban Scope: ${scopeText}\n• Seat Allocation: Vacated immediately\n• Biometric Access: Blocked\n\nUnauthorized entry will be treated as a policy violation. Contact the central administration office for any formal appeal.\n- Chief Security Administrator`;
-  const message = `*${opts?.title ?? 'OFFICIAL EXPULSION & BLACKLIST NOTICE (SMART LIBRARY)'}*\n\n${opts?.body ?? defaultBody}`;
+  const message = `*${opts?.title ?? 'OFFICIAL EXPULSION & BLACKLIST NOTICE'}*\n\n${opts?.body ?? defaultBody}`;
   const popup = window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   if (popup) popup.opener = null;
   return true;

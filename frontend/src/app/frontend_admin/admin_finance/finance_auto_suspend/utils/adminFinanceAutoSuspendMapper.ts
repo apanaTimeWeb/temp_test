@@ -22,6 +22,7 @@ export function mapSuspendedMemberRow(
   const shiftStr = String(r.shiftName ?? r.shift ?? '').trim();
   return {
     id: numericId,
+    ...(r.id !== undefined ? { memberUuid: String(r.id) } : {}),
     studentId: numericId,
     studentName: displayValue(typeof r.fullName === 'string' ? r.fullName : typeof r.name === 'string' ? r.name : null),
     smartId: displayValue(

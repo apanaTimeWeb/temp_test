@@ -27,7 +27,7 @@ export interface SeatsManagementMutationMessages extends Partial<SeatsManagement
 }
 
 type CreateVars = { branchId: string; seatCode: string; zoneLabel?: string; floorLabel?: string; shiftId?: string; status: AdminSeatBackendStatus; maintenanceNote?: string };
-type UpdateVars = { seatId: string; seatCode: string; zoneLabel?: string | null; floorLabel?: string | null; shiftId?: string | null; status: AdminSeatBackendStatus; maintenanceNote?: string | null; lastMaintenanceDate?: string };
+type UpdateVars = { seatId: string; seatCode?: string; zoneLabel?: string | null; floorLabel?: string | null; shiftId?: string | null; status?: AdminSeatBackendStatus; maintenanceNote?: string | null; lastMaintenanceDate?: string };
 type ToggleVars = { seat: Seat; nextUiStatus: SeatStatus; nextBackendStatus: AdminSeatBackendStatus; today: string; idempotencyKey: string; isBrokenToggle?: boolean };
 
 function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string): string {
@@ -74,7 +74,10 @@ export function useAdminSeatsManagementMutations(messages: SeatsManagementMutati
 
   const updateMutation = useMutation({
     mutationFn: (v: UpdateVars) => updateAdminSeatStatus(v.seatId, {
-      seatCode: v.seatCode, zoneLabel: v.zoneLabel ?? null, status: v.status, maintenanceNote: v.maintenanceNote ?? null,
+      ...(v.seatCode !== undefined ? { seatCode: v.seatCode } : {}),
+      ...(v.zoneLabel !== undefined ? { zoneLabel: v.zoneLabel } : {}),
+      ...(v.status !== undefined ? { status: v.status } : {}),
+      ...(v.maintenanceNote !== undefined ? { maintenanceNote: v.maintenanceNote } : {}),
       ...(v.floorLabel !== undefined ? { floorLabel: v.floorLabel } : {}),
       ...(v.shiftId !== undefined ? { shiftId: v.shiftId } : {}),
       ...(v.lastMaintenanceDate ? { lastMaintenanceDate: v.lastMaintenanceDate } : {}),
@@ -98,6 +101,7 @@ export function useAdminSeatsManagementMutations(messages: SeatsManagementMutati
   });
 
   const handleToggleMaintenance = useCallback((seat: Seat) => {
+    if (seat.status === 'Occupied') return;
     const nextUiStatus: SeatStatus = seat.status === 'Working' ? 'Maintenance' : 'Working';
     const nextBackendStatus: AdminSeatBackendStatus = nextUiStatus === 'Maintenance' ? 'MAINTENANCE' : 'FREE';
     const today = toLocalCalendarIsoDate();
@@ -105,6 +109,7 @@ export function useAdminSeatsManagementMutations(messages: SeatsManagementMutati
   }, [toggleMutation]);
 
   const handleToggleBroken = useCallback((seat: Seat) => {
+    if (seat.status === 'Occupied') return;
     const nextUiStatus: SeatStatus = seat.status === 'Broken' ? 'Working' : 'Broken';
     const nextBackendStatus: AdminSeatBackendStatus = nextUiStatus === 'Broken' ? 'BROKEN' : 'FREE';
     const today = toLocalCalendarIsoDate();

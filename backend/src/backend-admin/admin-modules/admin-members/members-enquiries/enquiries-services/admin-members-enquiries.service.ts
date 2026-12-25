@@ -280,21 +280,16 @@ export class AdminMembersEnquiriesService {
     try {
       const items = await this.repository.listStaffOptions(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.STAFF_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 
   /** Lists active shift options for CRM enquiry intake. */
   async listShiftOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminEnquiryShiftOption[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
     try {
-      const items = await this.repository.listShiftOptions(ds.manager, validLibraryId, validBranchId);
+      const items = await this.repository.listShiftOptions(this.assertDb().manager, validLibraryId, validBranchId);
       return { success: true, message: ADMIN_MEMBERS_ENQUIRIES_MESSAGES.SHIFTS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 }

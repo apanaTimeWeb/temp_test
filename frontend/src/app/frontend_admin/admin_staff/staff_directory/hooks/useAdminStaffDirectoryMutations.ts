@@ -20,14 +20,9 @@ import { createIdempotencyKey } from '@/lib/api';
 import { toast } from '@/lib/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
-type CreatePayload = {
-  branchId: string; name: string; username: string; email: string; phone: string;
-  password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
-  staffCode?: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string;
-  bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
-};
+type CreatePayload = { branchId: string; name: string; username: string; email: string; phone: string; password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; staffCode?: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } };
 type UpdateVars = { managerId: string; status: AdminStaffDirectoryManager['status']; apiStatus: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; idempotencyKey: string };
 type IdempotencySlot = { sig: string; key: string } | null;
 
@@ -52,7 +47,7 @@ interface Params {
 }
 
 /** Owns staff directory create, status-update, password-reset, and delete mutations with per-intent idempotency keys. */
-export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, viewingManagerId, setActiveTab, setViewingManager, fmtErr }: Params) {
+export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, viewingManagerId, setViewingManager, fmtErr }: Params) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const queryClient = useQueryClient();
   const createKeyRef = useRef<IdempotencySlot>(null);
@@ -60,10 +55,11 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
   const resetPasswordKeyRef = useRef<IdempotencySlot>(null);
   const deleteKeyRef = useRef<IdempotencySlot>(null);
 
-  const invalidateAll = () => queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all });
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const invalidateAll = useCallback(() => queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all }), [queryClient]);
   const createMutation = useMutation({
     mutationFn: (vars: { payload: CreatePayload; idempotencyKey: string }) => createAdminStaffMember(vars.payload, vars.idempotencyKey),
-    onSuccess: async () => { createKeyRef.current = null; await invalidateAll(); setActiveTab('all'); },
+    onSuccess: async () => { createKeyRef.current = null; await invalidateAll(); },
     onError: (err) => toast.error(fmtErr(err, 'CREATE_ERROR'), { id: 'admin-staff-directory-create-error' }),
   });
   const updateMutation = useMutation({
@@ -96,26 +92,14 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
   const handleAddManager = async (values: AdminStaffDirectoryCreateManagerFormValues): Promise<AdminStaffDirectoryCreateManagerOutcome> => {
     if (createMutation.isPending) return 'blocked';
     const rawBranchId = values.branchId.trim();
-    const targetBranchId = FULL_UUID_REGEX.test(rawBranchId)
-      ? rawBranchId
-      : (selectedBranchId && FULL_UUID_REGEX.test(selectedBranchId.trim()) ? selectedBranchId.trim() : '');
+    const targetBranchId = FULL_UUID_REGEX.test(rawBranchId) ? rawBranchId : (selectedBranchId && FULL_UUID_REGEX.test(selectedBranchId.trim()) ? selectedBranchId.trim() : '');
     if (!targetBranchId) return 'blocked';
     if (managers.some((m) => m.username.toLowerCase() === values.username.trim().toLowerCase() || m.email.toLowerCase() === values.email.trim().toLowerCase())) return 'duplicate';
     const manualPassword = values.passwordSetup === 'manual' ? (values.manualPassword?.trim() ?? '') : undefined;
-    const bankDetails = {
-      ...(values.bankName?.trim() ? { bankName: values.bankName.trim() } : {}),
-      ...(values.accountNoMasked?.trim() ? { accountNoMasked: values.accountNoMasked.trim() } : {}),
-      ...(values.ifsc?.trim() ? { ifsc: values.ifsc.trim().toUpperCase() } : {}),
-    };
+    const bankDetails = { ...(values.bankName?.trim() ? { bankName: values.bankName.trim() } : {}), ...(values.accountNoMasked?.trim() ? { accountNoMasked: values.accountNoMasked.trim() } : {}), ...(values.ifsc?.trim() ? { ifsc: values.ifsc.trim().toUpperCase() } : {}) };
     const payload: CreatePayload = {
-      branchId: targetBranchId, name: values.fullName.trim(), username: values.username.trim(), email: values.email.trim(), phone: values.phone.trim(),
-      status: values.initialStatus === 'Suspended' ? 'SUSPENDED' : 'ACTIVE',
-      ...(manualPassword ? { password: manualPassword } : {}),
-      ...(values.staffCode?.trim() ? { staffCode: values.staffCode.trim() } : {}),
-      ...(values.roleLabel?.trim() ? { roleLabel: values.roleLabel.trim() } : {}),
-      ...(values.baseSalaryMinor?.trim() ? { baseSalaryMinor: values.baseSalaryMinor.trim() } : {}),
-      ...(values.currency?.trim() ? { currency: values.currency.trim().toUpperCase() } : {}),
-      ...(Object.keys(bankDetails).length > 0 ? { bankDetails } : {}),
+      branchId: targetBranchId, name: values.fullName.trim(), username: values.username.trim(), email: values.email.trim(), phone: values.phone.trim(), status: values.initialStatus === 'Suspended' ? 'SUSPENDED' : 'ACTIVE',
+      ...(manualPassword ? { password: manualPassword } : {}), ...(values.staffCode?.trim() ? { staffCode: values.staffCode.trim() } : {}), ...(values.roleLabel?.trim() ? { roleLabel: values.roleLabel.trim() } : {}), ...(values.baseSalaryMinor?.trim() ? { baseSalaryMinor: values.baseSalaryMinor.trim() } : {}), ...(values.currency?.trim() ? { currency: values.currency.trim().toUpperCase() } : {}), ...(Object.keys(bankDetails).length > 0 ? { bankDetails } : {}),
     };
     const sig = JSON.stringify({ ...payload, ...(manualPassword ? { password: hashSecretForFingerprint(manualPassword) } : {}) });
     try {
@@ -143,5 +127,18 @@ export function useAdminStaffDirectoryMutations({ managers, selectedBranchId, vi
     await deleteMutation.mutateAsync({ managerId, idempotencyKey: resolveIdempotencyKey(deleteKeyRef, managerId) });
   }, [deleteMutation]);
 
-  return { handleAddManager, handleUpdateManagerStatus, handleResetStaffPassword, isResettingPassword: resetPasswordMutation.isPending, handleDeleteStaff, isDeleting: deleteMutation.isPending };
+  const handleEditStaffProfile = useCallback(async (managerId: string, payload: { name: string; phone: string; roleLabel?: string; baseSalaryMinor?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } }): Promise<boolean> => {
+    setIsSavingProfile(true);
+    try {
+      await updateAdminStaffMember(managerId, payload, resolveIdempotencyKey(updateKeyRef, JSON.stringify({ op: 'EDIT', managerId, ...payload })));
+      updateKeyRef.current = null;
+      await invalidateAll();
+      toast.success('Staff profile updated.', { id: 'admin-staff-directory-profile-updated' });
+      return true;
+    } catch (err) {
+      toast.error(fmtErr(err, 'STATUS_UPDATE_ERROR'), { id: 'admin-staff-directory-profile-error' });
+      return false;
+    } finally { setIsSavingProfile(false); }
+  }, [fmtErr, invalidateAll]);
+  return { handleAddManager, handleUpdateManagerStatus, handleEditStaffProfile, isSavingProfile, handleResetStaffPassword, isResettingPassword: resetPasswordMutation.isPending, handleDeleteStaff, isDeleting: deleteMutation.isPending };
 }

@@ -179,3 +179,14 @@ export async function fetchAdminExpenseCategories(): Promise<Array<{ id: string;
     .filter((c) => Boolean(c && typeof c.name === 'string' && c.name.trim()))
     .map((c) => ({ id: String(c.id ?? '').trim(), libraryId: String(c.libraryId ?? '').trim(), name: c.name.trim(), color: typeof c.color === 'string' ? c.color.trim() : '' }));
 }
+
+export async function createAdminExpenseCategory(
+  body: { name: string; color?: string; budgetMinor?: number; currency?: string },
+  idempotencyKey?: string,
+): Promise<{ id: string; libraryId: string; name: string; color: string }> {
+  const res = await apiFetch<{ id: string; libraryId: string; name: string; color: string }>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES, {
+    method: 'POST', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(body),
+  });
+  if (!res.success || !res.data) throwExpenseApiError(res as ApiFailure, 'Failed to create expense category');
+  return res.data;
+}

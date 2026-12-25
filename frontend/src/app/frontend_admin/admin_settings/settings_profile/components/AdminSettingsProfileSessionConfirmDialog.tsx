@@ -47,7 +47,7 @@ export function AdminSettingsProfileSessionConfirmDialog({
             disabled={isRevoking}
             data-testid="admin_profile-confirm-revoke-session-btn"
             onClick={onConfirm}
-            className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 disabled:opacity-50"
           >
             {confirmLabel}
           </button>

@@ -104,7 +104,7 @@ export async function queryAdminDashboardBranchSummary(
      SELECT b.id::text AS branch_id,
             b.name AS branch_name,
             b.city AS city,
-            COALESCE(NULLIF(TRIM(abs.manager_name), ''), (SELECT s.name FROM public.admin_staff s WHERE s.library_id = b.library_id AND s.branch_id = b.id AND s.status::text = 'ACTIVE' AND s.deleted_at IS NULL AND LOWER(COALESCE(s.role_label, '')) LIKE '%manager%' ORDER BY s.created_at ASC LIMIT 1)) AS manager_name,
+            COALESCE(NULLIF(TRIM(abs.manager_name), ''), (SELECT st.name FROM public.admin_staff st WHERE st.library_id = b.library_id AND st.branch_id = b.id AND st.status::text = 'ACTIVE' AND st.deleted_at IS NULL AND LOWER(COALESCE(st.role_label, '')) LIKE '%manager%' ORDER BY st.created_at ASC LIMIT 1)) AS manager_name,
             (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE') AS active_members,
             (SELECT COALESCE(ROUND(COUNT(*) FILTER (WHERE m.status::text = 'ACTIVE') * 100.0 / NULLIF(COUNT(*), 0)), 0)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL) AS renewal_rate,
             (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status::text IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,

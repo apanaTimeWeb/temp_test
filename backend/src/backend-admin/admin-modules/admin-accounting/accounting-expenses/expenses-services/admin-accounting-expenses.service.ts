@@ -39,6 +39,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-audit.helper.js';
 import { AdminExpenseApprovalStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
+import { executeCreateExpenseCategory } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses-category.helper.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess, ValidationErrorItem } from '@/core/types/api-response.types.js';
@@ -97,6 +98,11 @@ export class AdminAccountingExpensesService {
     } catch (err) {
       this.mapUnexpectedError(err);
     }
+  }
+
+  /** Creates a tenant-scoped custom expense category. */
+  async createCategory(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string, actorRole?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain>> {
+    try { return await executeCreateExpenseCategory({ ds: this.assertDb(), repository: this.repository, libraryId: this.assertUuid(libraryId, 'libraryId'), actorId: trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null, actorRole, rawInput }); } catch (err) { this.mapUnexpectedError(err); }
   }
 
   /** Lists operating expenses for a tenant/branch with validated pagination, date range, and filters. */
@@ -169,7 +175,7 @@ export class AdminAccountingExpensesService {
           amountMinor: dto.amountMinor, currency: dto.currency ?? ADMIN_ACCOUNTING_EXPENSES_DEFAULT_CURRENCY,
           paidBy: dto.paidBy?.trim() || 'ADMIN', mode: dto.mode === 'BANK_TRANSFER' ? 'BANK' : dto.mode,
           vendorName: dto.vendorName?.trim() ?? null, receiptUrl: dto.receiptUrl?.trim() ?? null,
-          isPettyCashRequest: dto.isPettyCashRequest ?? false, requestedBy: dto.requestedBy?.trim() ?? null, notes: dto.notes?.trim() ?? null,
+          isPettyCashRequest: dto.isPettyCashRequest ?? false, requestedBy: dto.requestedBy?.trim() ?? null, notes: dto.notes?.trim() ?? null, actorRole: actorRole ?? 'ADMIN',
         });
         await this.repository.insertAuditLog(manager, {
           libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',

@@ -142,13 +142,8 @@ export function useSuperadminBillingInvoiceMutations(scope: BillingInvoicesQuery
     handleMarkPaid: useCallback(async (input: { invoiceId: string; paidAmount: number; method: string; paymentReference: string; expectedRevision?: number }) => { await markPaidMutation.mutateAsync(input); }, [markPaidMutation]),
     handleRunAutoGenerate: useCallback(async (input: { billingMonth: string; dryRun: boolean }) => autoGenerateMutation.mutateAsync(input), [autoGenerateMutation]),
     handleIssueCreditNote: useCallback(async (input: { invoiceId: string; cnId: string; amount: number; reason: string; expectedRevision?: number }) => { await creditNoteMutation.mutateAsync(input); }, [creditNoteMutation]),
-    resetCreateIntent: useCallback(() => { createKeyRef.current = null; }, []),
-    resetMarkPaidIntent: useCallback(() => { markPaidKeyRef.current = null; }, []),
-    resetAutoGenerateIntent: useCallback(() => { autoGenKeyRef.current = null; }, []),
-    resetCreditNoteIntent: useCallback(() => { creditNoteKeyRef.current = null; }, []),
-    isCreating: createMutation.isPending,
-    isMarkingPaid: markPaidMutation.isPending,
-    isAutoGenerating: autoGenerateMutation.isPending,
-    isIssuingCreditNote: creditNoteMutation.isPending,
+    resetCreateIntent: useCallback(() => { createKeyRef.current = null; }, []), resetMarkPaidIntent: useCallback(() => { markPaidKeyRef.current = null; }, []),
+    resetAutoGenerateIntent: useCallback(() => { autoGenKeyRef.current = null; }, []), resetCreditNoteIntent: useCallback(() => { creditNoteKeyRef.current = null; }, []),
+    isCreating: createMutation.isPending, isMarkingPaid: markPaidMutation.isPending, isAutoGenerating: autoGenerateMutation.isPending, isIssuingCreditNote: creditNoteMutation.isPending,
   };
 }

@@ -96,6 +96,19 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
                 className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
               />
             </div>
+            {(customStartDate || customEndDate) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomStartDate('');
+                  setCustomEndDate('');
+                  setTimeRange('all');
+                }}
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              >
+                {typeof t.has === 'function' && t.has('CLEAR') ? t('CLEAR') : 'Clear'}
+              </button>
+            )}
             {isInvalidRange && (
               <p id="seat-gap-custom-range-error" role="alert" className="w-full text-xs font-medium text-danger-text">
                 {t('DATE_ORDER_ERROR')}

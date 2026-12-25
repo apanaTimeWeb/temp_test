@@ -1,6 +1,7 @@
 'use client';
 
 import AdminProfileEditForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileEditForm';
+import AdminSettingsProfileLibraryForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileLibraryForm';
 import AdminProfilePasswordForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfilePasswordForm';
 import AdminSettingsProfileReadOnlyPanels from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileReadOnlyPanels';
 import AdminSettingsProfileUnsavedChangesDialog from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileUnsavedChangesDialog';
@@ -71,13 +72,9 @@ export default function AdminSettingsProfileMain() {
   const activeLabelKey = ADMIN_PROFILE_NAVIGATION_ITEMS.find((item) => item.id === activeTab)?.labelKey
     ?? (activeTab === 'sessions' ? 'NAV_SESSIONS' : activeTab === 'history' ? 'NAV_HISTORY' : activeTab === 'security' ? 'NAV_SECURITY' : 'NAV_PROFILE');
   const getTabLabel = (item: AdminProfileNavigationItem) => {
-    try {
-      const localized = t(item.labelKey);
-      if (localized && localized !== item.labelKey && !localized.includes('.')) {
-        return localized;
-      }
-    } catch {}
-    return item.label;
+    if (typeof t.has === 'function' && !t.has(item.labelKey)) return item.label;
+    const localized = t(item.labelKey);
+    return localized && localized !== item.labelKey && !localized.includes('.') ? localized : item.label;
   };
 
   return (
@@ -146,6 +143,7 @@ export default function AdminSettingsProfileMain() {
         <div className="min-w-0">
           <>
               {activeTab === 'profile' && <AdminSettingsProfileReadOnlyPanels view="profile" />}
+              {activeTab === 'library' && <AdminSettingsProfileLibraryForm onDirtyChange={setProfileDraftDirty} />}
               {activeTab === 'subscription' && <AdminSettingsProfileReadOnlyPanels view="subscription" />}
               {activeTab === 'edit' && <AdminProfileEditForm onDirtyChange={setProfileDraftDirty} />}
               {activeTab === 'password' && (

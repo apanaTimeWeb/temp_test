@@ -5,28 +5,10 @@ import { Banknote, Building2, Clock, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 export const SHIFT_BRANCH_METADATA: Record<string, { deskCount: number; maxDesksText: string; timingText: string; badgeColor: string }> = {
-  'Downtown Central': {
-    deskCount: 24,
-    maxDesksText: '24 Physical Desks',
-    timingText: '24/7 Round-the-clock operations',
-    badgeColor: 'border-border-focus bg-primary-subtle text-primary-text',
-  },
-  'Westside Branch': {
-    deskCount: 12,
-    maxDesksText: '12 Physical Desks',
-    timingText: '07:00 – 21:00 (Mall / Complex Hours)',
-    badgeColor: 'border-success bg-success-bg text-success-text',
-  },
-  'North Hub': {
-    deskCount: 12,
-    maxDesksText: '12 Physical Desks',
-    timingText: '06:00 – 23:00 (University Area)',
-    badgeColor: 'border-purple-text bg-purple-bg text-purple-text',
-  },
   'All Branches': {
-    deskCount: 24,
-    maxDesksText: 'Universal Network Template (All 3 Branches)',
-    timingText: 'Applied across network with branch desk caps',
+    deskCount: 0,
+    maxDesksText: 'Applied across active branches',
+    timingText: 'Configured per active branch schedule',
     badgeColor: 'border-info bg-info-bg text-info-text',
   },
 };

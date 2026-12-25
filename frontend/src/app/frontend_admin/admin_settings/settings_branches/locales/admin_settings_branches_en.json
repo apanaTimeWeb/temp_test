@@ -73,6 +73,7 @@
     "PLACEHOLDER_EMAIL": "e.g. central@library.org",
     "PLACEHOLDER_TIMING": "e.g. 06:00 AM - 11:00 PM",
     "PLACEHOLDER_CAPACITY": "e.g. 150",
-    "PLACEHOLDER_ADDRESS": "e.g. 123 Main Street, Central Plaza, City"
+    "PLACEHOLDER_ADDRESS": "e.g. 123 Main Street, Central Plaza, City",
+    "SUPERADMIN_BRANCH_CREATION_NOTE": "New branches are created centrally by SuperAdmin. You can update timings, capacity, contact info, and active status here."
   }
 }

@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 
 import { InternalServerErrorException } from '@nestjs/common';
+import { syncPlanCapabilitiesToFeatureRecords } from '@/core/feature-governance/core-plan-capability-sync.helper.js';
 
 import { own, uuid, validatePlanDraft, type PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
 
@@ -87,6 +88,7 @@ export class SuperadminPlansPricingCatalogWriteService {
       if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PLANS.COMMAND.TRANSACTION_REQUIRED');
       const receipt = receiptFor(target.id === null ? await this.repository.insert(transaction, persistenceDraft(candidate)) : await this.repository.replace(transaction, target.id, target.expectedRevision, persistenceDraft(candidate)), target);
       if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PLANS.COMMAND.TRANSACTION_REQUIRED');
+      await syncPlanCapabilitiesToFeatureRecords(transaction, candidate.tierType, { apiAccess: candidate.apiAccess, exportAccess: candidate.exportAccess, advancedReports: candidate.advancedReports });
       if (await this.effects.record(transaction, Object.freeze({...context, receipt})) !== true) throw new InternalServerErrorException('PLANS.COMMAND.EFFECTS_REQUIRED');
       if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PLANS.COMMAND.TRANSACTION_REQUIRED');
       return receipt;

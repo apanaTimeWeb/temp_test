@@ -11,8 +11,9 @@ import {
   formatAdminMembersDirectoryCurrency,
   getAdminMembersDirectoryCurrencyMinorDivisor,
 } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
+import { AdminMembersDirectoryDetailAttendanceTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailAttendanceTab';
 import { displayValue } from '@/lib/display_value';
-import { Activity, AlertTriangle, Clock, Eye, FileText, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, Eye, FileText, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
 interface AdminMembersDirectoryDetailOperationsTabsProps {
@@ -44,14 +45,10 @@ export function AdminMembersDirectoryDetailOperationsTabs({
 
   if (detailTab === 'attendance') {
     return (
-      <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
-          <Clock size={16} className="text-primary-text" aria-hidden="true" /> Attendance Summary
-        </div>
-        <p className="text-xs text-text-secondary">
-          Consecutive absent days recorded: <strong className="text-text-primary font-mono">{member.consecutiveAbsent ?? 0}</strong>. Biometric punch logs will appear here once hardware check-in events are synced.
-        </p>
-      </div>
+      <AdminMembersDirectoryDetailAttendanceTab
+        consecutiveAbsent={member.consecutiveAbsent ?? 0}
+        attendances={ledger?.attendances ?? []}
+      />
     );
   }
 

@@ -91,9 +91,9 @@ export function AdminLockersMatrixDisplayViews({
                 )}
               </div>
 
-              <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-xs text-text-secondary font-mono">
-                <span className="truncate">{displayValue(locker.branchName?.split(' ')[0])}</span>
-                <span className="font-bold text-text-primary">
+              <div className="mt-3 pt-2 border-t border-border flex items-center justify-between gap-2 text-xs text-text-secondary font-mono">
+                <span className="truncate">{displayValue(locker.branchName)}</span>
+                <span className="whitespace-nowrap shrink-0 font-bold text-text-primary">
                   {isOccupied ? getLabel('lockerInUseBadge', 'In Use') : isFree ? getLabel('lockerReadyBadge', 'Ready') : getLabel('lockerFixBadge', 'Fix')}
                 </span>
               </div>

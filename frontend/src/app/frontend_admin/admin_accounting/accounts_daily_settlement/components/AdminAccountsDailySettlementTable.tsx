@@ -107,7 +107,7 @@ export function AdminAccountsDailySettlementTable({
       <th
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-        className={`px-4 py-3.5 whitespace-nowrap ${
+        className={`px-2.5 py-3 whitespace-nowrap ${
           align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'
         }`}
       >
@@ -172,7 +172,7 @@ export function AdminAccountsDailySettlementTable({
               {renderSortableHeader('handoverCash', t('TABLE.HANDOVER_CASH'), 'right')}
               {renderSortableHeader('difference', t('TABLE.VARIANCE'), 'right')}
               {renderSortableHeader('status', t('TABLE.STATUS'), 'center')}
-              <th scope="col" className="px-4 py-3.5 text-center whitespace-nowrap">
+              <th scope="col" className="sticky right-0 z-10 bg-surface-highlight px-2.5 py-3 text-center whitespace-nowrap shadow-card">
                 {t('TABLE.ACTIONS')}
               </th>
             </tr>

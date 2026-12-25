@@ -10,7 +10,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { toast } from '@/lib/toast';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -23,13 +23,19 @@ function toMinorStr(val: string): string | null {
   return (BigInt(w) * 100n + BigInt(f.padEnd(2, '0'))).toString();
 }
 
+function toLocalCalendarMonth(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
 export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose: () => void; onSuccess: () => void }) {
   const { selectedBranchId, branches: rawBranches } = useAdminBranch();
   const branches = Array.isArray(rawBranches) ? rawBranches : [];
   const defaultBranch = selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? selectedBranchId : (branches[0]?.id ?? '');
   const [branchId, setBranchId] = useState(defaultBranch);
   const [staffId, setStaffId] = useState('');
-  const [payrollMonth, setPayrollMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [payrollMonth, setPayrollMonth] = useState(() => toLocalCalendarMonth());
   const [baseSalary, setBaseSalary] = useState('');
   const [allowances, setAllowances] = useState('0');
   const [deductions, setDeductions] = useState('0');
@@ -38,6 +44,7 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const keyRef = useRef<string | null>(null);
+  useEffect(() => { if (!isOpen) setError(null); else if (defaultBranch) setBranchId(defaultBranch); }, [isOpen, defaultBranch]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,12 +64,13 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
     setIsPending(true);
     try {
       keyRef.current ??= createIdempotencyKey();
+      const grossMinor = (BigInt(baseMinor) + BigInt(allowMinor)).toString();
       const res = await createAdminStaffPayroll({
         branchId: activeBranch,
         staffId: staffId.trim(),
         payrollMonth: payrollMonth.trim(),
         baseSalaryMinor: baseMinor,
-        grossAmountMinor: baseMinor,
+        grossAmountMinor: grossMinor,
         allowancesMinor: allowMinor,
         deductionsMinor: dedMinor,
         advanceSalaryDeductionMinor: advMinor,

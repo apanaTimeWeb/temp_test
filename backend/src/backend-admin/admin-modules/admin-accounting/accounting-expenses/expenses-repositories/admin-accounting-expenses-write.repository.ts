@@ -51,17 +51,21 @@ async function postExpenseLedger(manager: EntityManager, exp: AdminAccountingExp
   );
 }
 
+const ADMIN_AUTO_APPROVE_ROLES = new Set(['ADMIN', 'LIBRARY_OWNER', 'OWNER', 'LIBRARY_ADMIN']);
+
 @Injectable()
 export class AdminAccountingExpensesWriteRepository {
-  /** [Scope: TENANT_DB] Records an operating expense with collision-resistant voucher number and approval threshold. */
+  /** [Scope: TENANT_DB] Records an operating expense with collision-resistant voucher number; Admin/Owner non-petty-cash auto-approves (01-#4). */
   async createExpense(manager: EntityManager, input: CreateExpenseInput): Promise<AdminAccountingExpenseDomain> {
     const compactDate = input.expenseDate.replaceAll('-', '').slice(0, 8);
     const voucherNo = `EXP-${compactDate}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const approvalLimitMinor = resolveExpenseAutoApprovalLimitMinor(input.currency);
-    const status =
-      input.isPettyCashRequest || input.amountMinor > approvalLimitMinor
-        ? AdminExpenseApprovalStatus.PENDING_APPROVAL
-        : AdminExpenseApprovalStatus.APPROVED;
+    const isAdminActor = Boolean(input.actorRole && ADMIN_AUTO_APPROVE_ROLES.has(input.actorRole.trim().toUpperCase()));
+    const status = input.isPettyCashRequest
+      ? AdminExpenseApprovalStatus.PENDING_APPROVAL
+      : isAdminActor || (approvalLimitMinor > 0 && input.amountMinor <= approvalLimitMinor)
+        ? AdminExpenseApprovalStatus.APPROVED
+        : AdminExpenseApprovalStatus.PENDING_APPROVAL;
     const rows = extractReturningRows<ExpenseRow>(
       await manager.query(
         `INSERT INTO public.admin_expenses

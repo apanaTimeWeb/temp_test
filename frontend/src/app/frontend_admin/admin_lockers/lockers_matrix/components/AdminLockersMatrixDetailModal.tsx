@@ -81,7 +81,7 @@ export function AdminLockersMatrixDetailModal({
       setFormError(null);
       setConfirmDelete(false);
     }
-  }, [locker, monthlyRent]);
+  }, [locker]);
 
   const handleAllocateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -258,43 +258,19 @@ export function AdminLockersMatrixDetailModal({
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
-                  >
-                    {t('cancel')}
-                  </button>
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
-                  >
-                    <CheckCircle2 size={15} aria-hidden="true" />
-                    {getLabel('lockerAllocateBtn', 'Allocate Locker')}
-                  </button>
+                  <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">{t('cancel')}</button>
+                  <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"><CheckCircle2 size={15} aria-hidden="true" />{getLabel('lockerAllocateBtn', 'Allocate Locker')}</button>
                 </div>
               </div>
             </form>
-          ) : (
-            <AdminLockersMatrixOccupiedPanel
-              locker={locker}
-              monthlyRent={monthlyRent}
-              onClose={onClose}
-              onVacate={onVacate}
-              onSetMaintenance={onSetMaintenance}
-            />
-          )}
-
+          ) : <AdminLockersMatrixOccupiedPanel locker={locker} monthlyRent={monthlyRent} onClose={onClose} onVacate={onVacate} onSetMaintenance={onSetMaintenance} />}
           <div className="flex items-start gap-2 rounded-xl border border-border bg-surface-highlight p-3 text-xs text-text-secondary">
             <Info size={14} className="mt-0.5 shrink-0 text-primary-text" aria-hidden="true" />
-            <span>
-              <strong>Central Key Custody:</strong> Keys are tagged at the branch desk. Central Admin changes sync instantaneously across student audit logs.
-            </span>
+            <span><strong>Central Key Custody:</strong> Keys are tagged at the branch desk. Central Admin changes sync instantaneously across student audit logs.</span>
           </div>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
-
 export default AdminLockersMatrixDetailModal;

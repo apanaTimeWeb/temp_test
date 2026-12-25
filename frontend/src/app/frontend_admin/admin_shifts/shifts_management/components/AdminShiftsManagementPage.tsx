@@ -66,10 +66,14 @@ export function AdminShiftsManagementPage() {
   const [editingShift, setEditingShift] = useState<AdminShiftsShift | null>(null);
   const [deletingShift, setDeletingShift] = useState<AdminShiftsShift | null>(null);
 
-  const visibleShifts = useMemo(() => shifts.filter((shift) => {
+  const branchScopedShifts = useMemo(() => shifts.filter((shift) => {
     if (!isAllBranches && selectedBranch) {
-      if (shift.branchId !== selectedBranch.id) return false;
+      return shift.branchId === selectedBranch.id;
     }
+    return true;
+  }), [shifts, isAllBranches, selectedBranch]);
+
+  const visibleShifts = useMemo(() => branchScopedShifts.filter((shift) => {
     if (statusFilter === 'active' && !shift.active) return false;
     if (statusFilter === 'inactive' && shift.active) return false;
     if (searchQuery.trim()) {
@@ -80,7 +84,7 @@ export function AdminShiftsManagementPage() {
       if (!matchesName && !matchesTimes && !matchesBranch) return false;
     }
     return true;
-  }), [shifts, isAllBranches, selectedBranch, statusFilter, searchQuery]);
+  }), [branchScopedShifts, statusFilter, searchQuery]);
 
   useEffect(() => {
     setPage(0);
@@ -92,13 +96,13 @@ export function AdminShiftsManagementPage() {
   );
 
   const shiftStats = useMemo(() => {
-    const total = visibleShifts.length;
-    const active = visibleShifts.filter((s) => s.active).length;
-    const totalCapacity = visibleShifts.reduce((acc, s) => acc + (s.capacity || 0), 0);
-    const totalOccupancy = visibleShifts.reduce((acc, s) => acc + (s.occupancy || 0), 0);
+    const total = branchScopedShifts.length;
+    const active = branchScopedShifts.filter((s) => s.active).length;
+    const totalCapacity = branchScopedShifts.reduce((acc, s) => acc + (s.capacity || 0), 0);
+    const totalOccupancy = branchScopedShifts.reduce((acc, s) => acc + (s.occupancy || 0), 0);
     const avgOccupancy = totalCapacity > 0 ? Math.round((totalOccupancy / totalCapacity) * 100) : 0;
     return { total, active, totalCapacity, totalOccupancy, avgOccupancy };
-  }, [visibleShifts]);
+  }, [branchScopedShifts]);
 
   const exportCsv = () => {
     const blob = new Blob([serializeAdminShiftsCsv(visibleShifts)], { type: 'text/csv;charset=utf-8;' });
@@ -224,7 +228,7 @@ export function AdminShiftsManagementPage() {
 
       <AdminShiftsManagementAddModal
         isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)}
-        onAddShift={(newShift) => { void handleAddShift(newShift); }} selectedBranchName={selectedBranch?.name}
+        onAddShift={(newShift) => handleAddShift(newShift)} selectedBranchName={selectedBranch?.name}
       />
       <AdminShiftsManagementEditModal
         isOpen={Boolean(editingShift)} onClose={() => setEditingShift(null)}

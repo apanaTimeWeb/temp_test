@@ -36,7 +36,7 @@ export interface AdminFinanceAutoSuspendTableProps {
   onRestoreStudent: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onTestKioskScan: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   isMutating?: boolean;
-  remindedStudents?: Record<number, string>;
+  remindedStudents?: Record<string, string>;
   shiftLabels: Record<string, string>;
   labels: {
     student: string;
@@ -182,7 +182,7 @@ export function AdminFinanceAutoSuspendTable({
               </dl>
               <AutoSuspendRowActions
                 student={student}
-                wasReminded={remindedStudents[student.id]}
+                wasReminded={remindedStudents[student.memberUuid ?? String(student.id)]}
                 mobile
                 whatsappLabel={whatsappLabel}
                 restoreLabel={restoreLabel}
@@ -242,7 +242,7 @@ export function AdminFinanceAutoSuspendTable({
                   <td className="py-3.5 px-4 text-right">
                     <AutoSuspendRowActions
                       student={student}
-                      wasReminded={remindedStudents[student.id]}
+                      wasReminded={remindedStudents[student.memberUuid ?? String(student.id)]}
                       whatsappLabel={whatsappLabel}
                       restoreLabel={restoreLabel}
                       sentPrefix={sentPrefix}

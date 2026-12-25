@@ -175,37 +175,21 @@ export async function execUpdateBranchStatus(ds: DataSource, actorId: string, br
     return await runWithOptionalTransaction(ds, async (runner) => {
       const locked = unwrapRows(await runner.query('SELECT library_id::text AS library_id, status, revision FROM public.branches WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [branchId]));
       if (locked.length === 0) throw new BranchNotFoundException(branchId);
-      if (hasExpectedRevision && Number(locked[0]?.revision ?? 0) !== expectedRevision) {
-        throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.REVISION_MISMATCH', `Branch ${branchId} was modified by another request. Reload and retry.`, HttpStatus.CONFLICT);
-      }
-      if (status === 'closed' && String(locked[0]?.status ?? '') === 'closed') {
-        throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
-      }
+      if (hasExpectedRevision && Number(locked[0]?.revision ?? 0) !== expectedRevision) throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.REVISION_MISMATCH', `Branch ${branchId} was modified by another request. Reload and retry.`, HttpStatus.CONFLICT);
+      if (status === 'closed' && String(locked[0]?.status ?? '') === 'closed') throw new SuperadminBranchesOverviewException('BRANCHES.BRANCH.ALREADY_CLOSED', `Branch ${branchId} is already closed.`, HttpStatus.CONFLICT);
       const lockedLibId = String(locked[0]?.library_id ?? '');
       if (status === 'closed') {
         const realDuesMinor = await readBranchDuesMinor(runner, branchId, lockedLibId);
         if (realDuesMinor > 0n) throw new BranchCloseSafetyException(branchId, 0, realDuesMinor.toString());
       }
-      const rows = unwrapRows(
-        await runner.query(
-          `UPDATE public.branches
-           SET status = $2, closure_notes = COALESCE($3, closure_notes),
-               closed_at = CASE WHEN $2 = 'closed' THEN CURRENT_TIMESTAMP ELSE NULL END,
-               revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-           WHERE id = $1::uuid AND library_id = $4::uuid AND deleted_at IS NULL
-           RETURNING ${BRANCH_RETURNING_COLS}`,
-          [branchId, status, reason ?? null, lockedLibId],
-        ),
-      );
+      const rows = unwrapRows(await runner.query(
+        `UPDATE public.branches SET status = $2, closure_notes = COALESCE($3, closure_notes), closed_at = CASE WHEN $2 = 'closed' THEN CURRENT_TIMESTAMP ELSE NULL END, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND library_id = $4::uuid AND deleted_at IS NULL RETURNING ${BRANCH_RETURNING_COLS}`,
+        [branchId, status, reason ?? null, lockedLibId],
+      ));
       if (rows.length === 0) throw new BranchNotFoundException(branchId);
       const mapped = mapBranchRow(rows[0]);
-      await persistBranchAuditAndOutbox(runner, {
-        actorId, action: status.toUpperCase(), branchId: mapped.id, libraryId: mapped.libraryId, eventType,
-        payload: { branchCode: mapped.code, branchName: mapped.name, ...(reason ? { reason } : {}), details: `Branch status changed to ${status}` },
-      });
+      await persistBranchAuditAndOutbox(runner, { actorId, action: status.toUpperCase(), branchId: mapped.id, libraryId: mapped.libraryId, eventType, payload: { branchCode: mapped.code, branchName: mapped.name, ...(reason ? { reason } : {}), details: `Branch status changed to ${status}` } });
       return mapped;
     });
-  } catch (error: unknown) {
-    throw mapBranchDbError(error, 'Failed to update branch status in PostgreSQL.');
-  }
+  } catch (error: unknown) { throw mapBranchDbError(error, 'Failed to update branch status in PostgreSQL.'); }
 }

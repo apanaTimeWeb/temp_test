@@ -6,30 +6,19 @@ import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('Admin Accounts Expenses Controls', () => {
-  it('renders Export CSV and Excel buttons in HeaderSection', () => {
-    const onExportCsv = vi.fn();
-    const onExportExcel = vi.fn();
-
+  it('keeps HeaderSection clean without duplicate Export CSV/Excel buttons', () => {
     render(
       <NextIntlClientProvider locale="en" messages={expensesMessages}>
         <AdminAccountsExpensesHeaderSection
           onAddExpense={vi.fn()}
           canMutate={true}
-          onExportCsv={onExportCsv}
-          onExportExcel={onExportExcel}
         />
       </NextIntlClientProvider>,
     );
 
-    const csvBtn = screen.getByTitle('Export Expenses CSV');
-    expect(csvBtn).toBeInTheDocument();
-    fireEvent.click(csvBtn);
-    expect(onExportCsv).toHaveBeenCalledTimes(1);
-
-    const excelBtn = screen.getByTitle('Export Excel-compatible CSV (.csv)');
-    expect(excelBtn).toBeInTheDocument();
-    fireEvent.click(excelBtn);
-    expect(onExportExcel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTitle('Export Expenses CSV')).toBeNull();
+    expect(screen.queryByTitle('Export Excel-compatible CSV (.csv)')).toBeNull();
+    expect(screen.getByRole('button', { name: /Add expense/i })).toBeInTheDocument();
   });
 
   it('renders Date Range filter with Last Month and Custom range in FilterSection', () => {

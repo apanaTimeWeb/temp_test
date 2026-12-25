@@ -16,7 +16,7 @@ export interface AdminCommunicationWhatsappTemplatesTestModalProps {
   onSendTest: () => void;
 }
 
-const INDIAN_MOBILE_10_REGEX = /^[6-9]\d{9}$/;
+const INTERNATIONAL_PHONE_REGEX = /^\d{7,15}$/;
 
 export function AdminCommunicationWhatsappTemplatesTestModal({
   showTest,
@@ -30,9 +30,9 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
 
   if (!showTest) return null;
 
-  const invalidMsg = typeof t.has === 'function' && t.has('WHATSAPP_TEST_PHONE_10_DIGIT_INVALID')
-    ? t('WHATSAPP_TEST_PHONE_10_DIGIT_INVALID')
-    : 'Enter a valid 10-digit Indian mobile number starting with 6-9.';
+  const invalidMsg = typeof t.has === 'function' && t.has('WHATSAPP_TEST_PHONE_INVALID')
+    ? t('WHATSAPP_TEST_PHONE_INVALID')
+    : 'Enter a valid phone number with 7 to 15 digits.';
 
   const closeModal = () => {
     setPhoneError('');
@@ -42,7 +42,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
 
   const handleSubmit = () => {
     const digits = testPhone.replace(/\D/g, '');
-    if (!INDIAN_MOBILE_10_REGEX.test(digits)) {
+    if (!INTERNATIONAL_PHONE_REGEX.test(digits)) {
       setPhoneError(invalidMsg);
       return;
     }
@@ -84,13 +84,13 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
             className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono"
             type="tel"
             autoComplete="tel"
-            maxLength={10}
-            placeholder="10-digit mobile number"
+            maxLength={16}
+            placeholder="+91 9000000000"
             aria-invalid={Boolean(phoneError)}
             aria-describedby={phoneError ? 'admin-communication-test-phone-error' : undefined}
             value={testPhone}
             onChange={(e) => {
-              setTestPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+              setTestPhone(e.target.value.replace(/[^\d+]/g, '').slice(0, 16));
               if (phoneError) setPhoneError('');
             }}
           />

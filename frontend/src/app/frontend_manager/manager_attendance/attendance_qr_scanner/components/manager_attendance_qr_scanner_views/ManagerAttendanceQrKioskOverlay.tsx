@@ -163,7 +163,7 @@ export function ManagerAttendanceQrKioskOverlay({
             className="w-full max-w-lg p-5 rounded-2xl bg-danger-bg border-2 border-danger text-left space-y-3 shadow-card"
           >
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-danger text-on-primary shrink-0">
+              <div className="p-2.5 rounded-xl bg-danger text-on-danger shrink-0">
                 <ShieldAlert size={24} aria-hidden="true" />
               </div>
               <div className="min-w-0">
@@ -193,7 +193,7 @@ export function ManagerAttendanceQrKioskOverlay({
                 type="button"
                 disabled={isScanning}
                 onClick={() => onAction('CHECK_IN', true)}
-                className="min-h-11 px-3.5 py-2 rounded-xl bg-danger text-xs font-bold text-on-primary cursor-pointer disabled:opacity-60"
+                className="min-h-11 px-3.5 py-2 rounded-xl bg-danger text-xs font-bold text-on-danger cursor-pointer disabled:opacity-60"
               >
                 {tUi('early_warning_override')}
               </button>

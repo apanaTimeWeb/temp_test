@@ -4,12 +4,13 @@
 
 import { useAdminSecurityFailedLoginsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 type LoginSortField = 'occurredAt' | 'account' | 'ipAddress' | 'failureReason';
 
@@ -22,11 +23,11 @@ function formatAttemptDate(value?: string | null): string {
 export default function AdminSecurityFailedLoginsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
   const { failedLogins, isLoading, isError, error, reload } = useAdminSecurityFailedLoginsQuery();
-  const [sortField, setSortField] = useState<LoginSortField | null>(null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<string>('failedSort', '', { validValues: ['', 'occurredAt', 'account', 'ipAddress', 'failureReason'] });
+  const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('failedDir', 'desc', { validValues: ['asc', 'desc'] });
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('failedQ', '');
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('failedPage', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('failedSize', 10);
 
   const toggleSort = (field: LoginSortField) => {
     setPage(0);
@@ -51,8 +52,8 @@ export default function AdminSecurityFailedLoginsPanel() {
   const sortedLogins = useMemo(() => {
     if (!sortField) return filteredLogins;
     return [...filteredLogins].sort((a, b) => {
-      const aVal = String(a[sortField] ?? '');
-      const bVal = String(b[sortField] ?? '');
+      const aVal = String(a[sortField as LoginSortField] ?? '');
+      const bVal = String(b[sortField as LoginSortField] ?? '');
       const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
       return sortDirection === 'asc' ? cmp : -cmp;
     });

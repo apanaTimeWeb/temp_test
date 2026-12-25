@@ -98,7 +98,7 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
 
   const libraryName = typeof currentUser?.libraryName === 'string' && currentUser.libraryName.trim()
     ? currentUser.libraryName.trim()
-    : (selectedBranch?.name?.trim() || 'Smart Library');
+    : (selectedBranch?.name?.trim() || 'Library');
 
   return {
     templates,

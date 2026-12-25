@@ -15,6 +15,7 @@ import {
   redeemCouponAndComputeDiscount,
   reverseCouponAndLedger,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-coupon.helper.js';
+import { postPaymentRevenueJournal } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-journal.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -23,9 +24,6 @@ import type {
   AdminFinancePaymentOutboxEventInput,
   AdminPaymentDbRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-types/admin-finance-payments.types.js';
-
-const PAYMENT_MODE_LEDGER: Record<string, string> = { CASH: 'CASH_RECEIPTS', UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' };
-const resolvePaymentAssetAccount = (mode?: string | null): string => PAYMENT_MODE_LEDGER[(mode ?? 'CASH').trim().toUpperCase()] ?? 'CASH_RECEIPTS';
 
 const RETURNING_PAYMENT_SQL = `RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
   member_id::text AS member_id,
@@ -89,18 +87,10 @@ export async function insertPaymentAndSyncLedger(
   await manager.query(`UPDATE public.admin_members SET total_paid_minor = total_paid_minor + $3::bigint, due_fee_minor = GREATEST(0, due_fee_minor - $4::bigint), fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $4::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [input.libraryId, input.memberId, totalMinor.toString(), dueReductionMinor.toString(), input.branchId]);
   await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $3::bigint, discount_minor = discount_minor + $5::bigint, due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()]);
 
-  if (totalMinor > 0n) {
-    const journalId = randomUUID();
-    const assetAccount = resolvePaymentAssetAccount(input.mode);
-    await manager.query(
-      `INSERT INTO public.ledger_entries
-         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES
-         ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $6, 'DEBIT', $4::bigint, $5),
-         ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), input.libraryId, journalId, totalMinor.toString(), input.currency, assetAccount, randomUUID(), input.branchId, rows[0].id, input.paymentDate],
-    );
-  }
+  await postPaymentRevenueJournal(manager, {
+    libraryId: input.libraryId, branchId: input.branchId, paymentId: rows[0].id, paymentDate: input.paymentDate,
+    sourceType: 'PAYMENT', mode: input.mode, amountMinor: BigInt(input.amountMinor), lateFeeMinor: BigInt(input.lateFeeMinor), currency: input.currency,
+  });
   await postCouponDiscountLedger(manager, input, rows[0].id, couponCreditMinor);
   return rows[0];
 }
@@ -163,18 +153,10 @@ export async function reversePaymentAndPostJournal(
     [libraryId, rev.id],
   );
 
-  if (totalMinor > 0n) {
-    const journalId = randomUUID();
-    const assetAccount = resolvePaymentAssetAccount(rev.mode);
-    await manager.query(
-      `INSERT INTO public.ledger_entries
-         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES
-         ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT_REVERSAL', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $8::uuid, 'PAYMENT_REVERSAL', $9::uuid, $10::date, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, totalMinor.toString(), rev.currency, randomUUID(), assetAccount, rev.branch_id, rev.id, String(rev.payment_date).slice(0, 10)],
-    );
-  }
+  await postPaymentRevenueJournal(manager, {
+    libraryId, branchId: rev.branch_id, paymentId: rev.id, paymentDate: String(rev.payment_date).slice(0, 10),
+    sourceType: 'PAYMENT_REVERSAL', mode: rev.mode, amountMinor: BigInt(rev.amount_minor), lateFeeMinor: BigInt(rev.late_fee_minor ?? '0'), currency: rev.currency,
+  });
   return rev;
 }
 

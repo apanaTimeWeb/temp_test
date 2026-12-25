@@ -100,9 +100,11 @@ export function AdminCommunicationNoticesMobileCards({
               <button
                 type="button"
                 data-testid={`admin_communication-notice-mobile-edit-${notice.id}`}
+                disabled={Boolean(notice.superadminNoticeId)}
+                title={notice.superadminNoticeId ? 'Platform-synced notice is read-only' : undefined}
                 onClick={() => onEdit(notice)}
                 aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Edit2 size={16} aria-hidden="true" />
               </button>
@@ -118,9 +120,11 @@ export function AdminCommunicationNoticesMobileCards({
               <button
                 type="button"
                 data-testid={`admin_communication-notice-mobile-delete-${notice.id}`}
+                disabled={Boolean(notice.superadminNoticeId)}
+                title={notice.superadminNoticeId ? 'Platform-synced notice is read-only' : undefined}
                 onClick={() => onDelete(notice)}
                 aria-label={t('NOTICE_ROW_DELETE_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Trash2 size={16} aria-hidden="true" />
               </button>

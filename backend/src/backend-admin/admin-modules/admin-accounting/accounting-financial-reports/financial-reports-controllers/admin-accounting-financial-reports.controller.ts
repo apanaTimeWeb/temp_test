@@ -7,7 +7,9 @@ import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { CoreRateLimitTierGuard } from '@/core/http/guards/core-rate-limit-tier.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
@@ -21,8 +23,9 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminAccountingFinancialReportDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-domain/admin-accounting-financial-reports.domain.js';
 
 @ApiTags('Admin Accounting - Financial Reports')
-@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CoreRateLimitTierGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CorePlanCapabilityGuard, CoreRateLimitTierGuard)
 @RequireFeature('admin:accounting-financial-reports')
+@RequirePlanCapability('advancedReports')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER, AdminRole.OWNER, AdminRole.LIBRARY_ADMIN)
 @Controller('api/v1/admin/accounting/reports/financial')
 export class AdminAccountingFinancialReportsQueryController {

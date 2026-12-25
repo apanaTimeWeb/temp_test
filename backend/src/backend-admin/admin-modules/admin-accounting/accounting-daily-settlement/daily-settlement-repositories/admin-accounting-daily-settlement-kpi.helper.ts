@@ -71,7 +71,7 @@ export async function queryDailySettlementKpis(
   const endDate = filters?.endDate?.trim() || null;
   const searchPattern = filters?.search?.trim() ? `%${escapeLikePattern(filters.search.trim())}%` : null;
   const hasRangeFilter = Boolean(startDate || endDate);
-  const windowExpr = hasRangeFilter ? 'TRUE' : 's.settlement_date = bounds.today';
+  const windowExpr = 'TRUE';
   const params: unknown[] = [libraryId, branchId ?? null, ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE, ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY, startDate, endDate, searchPattern];
   const baseWhere = `WHERE s.library_id = $1::uuid AND ($2::uuid IS NULL OR s.branch_id = $2::uuid)
      AND ($5::date IS NULL OR s.settlement_date >= $5::date) AND ($6::date IS NULL OR s.settlement_date <= $6::date)

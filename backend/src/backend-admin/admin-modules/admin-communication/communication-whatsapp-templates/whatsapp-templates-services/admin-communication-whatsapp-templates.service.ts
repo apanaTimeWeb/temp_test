@@ -161,6 +161,7 @@ export class AdminCommunicationWhatsappTemplatesService {
     });
     const ds = this.assertDb();
     try {
+      await this.repository.seedStarterTemplatesIfEmpty?.(ds.manager, validLibraryId);
       const { items, total } = await this.repository.listTemplates(
         ds.manager,
         validLibraryId,

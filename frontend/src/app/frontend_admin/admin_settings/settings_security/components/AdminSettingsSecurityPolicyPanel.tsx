@@ -21,7 +21,7 @@ const IPV4_OR_CIDR_RE = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]
 const IPV6_OR_CIDR_RE = /^[0-9a-fA-F:]+(?:\/(?:12[0-8]|1[01]\d|[1-9]?\d))?$/;
 
 const PolicyFormSchema = z.object({
-  maxFailedAttempts: z.coerce.number().int().min(1, 'Minimum 1 attempt').max(50, 'Maximum 50 attempts'),
+  maxFailedAttempts: z.coerce.number().int().min(3, 'Minimum 3 attempts').max(50, 'Maximum 50 attempts'),
   sessionTimeoutMinutes: z.coerce.number().int().min(5, 'Minimum 5 minutes').max(1440, 'Maximum 1440 minutes'),
   mfaRequired: z.boolean(),
   ipAllowlistText: z

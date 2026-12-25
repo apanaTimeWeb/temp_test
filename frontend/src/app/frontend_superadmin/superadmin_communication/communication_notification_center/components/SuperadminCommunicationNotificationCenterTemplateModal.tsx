@@ -270,32 +270,10 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           </div>
         )}
 
-        {/* Footer */}
         <div className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => setIsTemplateModalOpen(false)}
-            className="min-h-11 px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={updateMutation.isPending}
-            onClick={() => { void handleSave(); }}
-            className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm"
-          >
-            {updateMutation.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                <span>Saving…</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>Save Template</span>
-              </>
-            )}
+          <button type="button" onClick={() => setIsTemplateModalOpen(false)} className="min-h-11 px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-secondary border border-border text-xs sm:text-sm font-semibold cursor-pointer motion-safe:transition-all">Cancel</button>
+          <button type="button" disabled={updateMutation.isPending} onClick={() => { void handleSave(); }} className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all flex items-center gap-2 cursor-pointer min-w-36 justify-center shadow-sm">
+            {updateMutation.isPending ? <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /><span>Saving…</span></> : <><Save className="w-4 h-4" /><span>Save Template</span></>}
           </button>
         </div>
       </div>

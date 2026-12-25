@@ -70,6 +70,7 @@ export interface CreateExpenseInput {
   readonly isPettyCashRequest: boolean;
   readonly requestedBy: string | null;
   readonly notes: string | null;
+  readonly actorRole?: string | null;
 }
 
 export interface ExpenseAuditLogInput {

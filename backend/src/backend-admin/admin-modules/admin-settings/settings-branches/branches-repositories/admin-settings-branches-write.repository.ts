@@ -77,6 +77,33 @@ export class AdminSettingsBranchesWriteRepository {
     ) as AdminSettingsBranchDbRow[];
 
     if (!rows[0]) throw new AdminSettingsBranchesTransactionFailedException();
+
+    // Keep public.branches synchronized so SuperAdmin and global branch lookups never drift from admin_branch_settings.
+    await manager.query(
+      `UPDATE public.branches
+          SET working_hours = CASE WHEN $3::boolean THEN $4 ELSE working_hours END,
+              capacity = CASE WHEN $5::integer IS NOT NULL THEN $5::integer ELSE capacity END,
+              status = CASE WHEN $6::text IS NOT NULL THEN LOWER($6::text) ELSE status END,
+              phone = CASE WHEN $7::boolean THEN $8 ELSE phone END,
+              email = CASE WHEN $9::boolean THEN $10 ELSE email END,
+              address = CASE WHEN $11::boolean THEN $12 ELSE address END,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [
+        input.libraryId,
+        input.branchId,
+        hasTiming,
+        input.timingLabel ?? null,
+        input.totalCapacity,
+        input.status,
+        hasPhone,
+        input.phone ?? null,
+        hasEmail,
+        input.email ?? null,
+        hasAddress,
+        input.address ?? null,
+      ],
+    );
     return this.mapper.toDomain(rows[0]);
   }
 

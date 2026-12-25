@@ -71,7 +71,7 @@ export function printFinancialReport(spec: FinancialReportExportSpec): void {
       <table><thead><tr><th>Period / Month</th><th>Total Revenue (${currency})</th><th>Operating Expenses (${currency})</th><th>Net Profit (${currency})</th><th>Profit Margin (%)</th></tr></thead>
       <tbody>
         ${spec.rows.map((r) => {
-          const p = r.incomeMinor - r.expenseMinor;
+          const p = r.incomeMinor - r.expenseMinor - (r.refundMinor ?? 0);
           const m = r.incomeMinor > 0 ? ((p / r.incomeMinor) * 100).toFixed(1) : '0.0';
           return `<tr><td><strong>${escapeFinancialHtml(r.month)}</strong></td><td>${fmt(r.incomeMinor)}</td><td>${fmt(r.expenseMinor)}</td><td style="color: #047857; font-weight: 600;">${fmt(p)}</td><td>${m}%</td></tr>`;
         }).join('')}

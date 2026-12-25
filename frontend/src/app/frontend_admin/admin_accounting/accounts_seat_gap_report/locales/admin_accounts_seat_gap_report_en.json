@@ -263,7 +263,7 @@
       "LIVE_UNAVAILABLE": "Unable to load live seat-gap data right now. Please retry.",
       "DATE_ORDER_ERROR": "Start date must not be after end date.",
       "TITLE": "Seat Gap Report",
-      "SUBTITLE": "Identify vacant seats and estimated revenue loss.",
+      "SUBTITLE": "Tracks vacant or maintenance physical desks and estimated revenue loss (per desk). For shift-slot capacity, open Shift Gap Analytics.",
       "TOTAL_GAP_SEATS": "Total Gap Seats",
       "VACANT_SEATS": "Vacant Seats",
       "REVENUE_LOSS": "Revenue Loss",
@@ -273,7 +273,9 @@
       "ALL_SHIFTS": "All Shifts",
       "MORNING": "Morning",
       "AFTERNOON": "Afternoon",
+      "EVENING": "Evening",
       "NIGHT": "Night",
+      "FULL_DAY": "Full Day",
       "TWENTY_FOUR_HOUR": "24-Hour",
       "UNASSIGNED": "Unassigned",
       "STATUS": "Status",
@@ -293,7 +295,7 @@
       "LOAD_FAILED": "Failed to load seat gap report.",
       "RETRY": "Retry",
       "LOADING_ARIA": "Loading seat gap report",
-      "OCCUPANCY_BADGE": "Seat Occupancy Efficiency",
+      "OCCUPANCY_BADGE": "Physical Desks · Vacancy Loss",
       "MOBILE_CARD_LIST_ARIA": "Seat gap records cards",
       "FILTERS_ARIA": "Seat gap filters",
       "SUMMARY_ARIA": "Seat gap summary",
@@ -316,7 +318,8 @@
       "GAP_SEATS_COUNT": "({count} gap seats)",
       "TRUNCATED_WARNING": "Showing the first {shown} of {total} matching gap seats. Narrow your branch, shift, or search filters to view all rows.",
       "ERROR_NETWORK": "Network error. Please check your connection and try again.",
-      "ERROR_TIMEOUT": "Request timed out. Please try again."
+      "ERROR_TIMEOUT": "Request timed out. Please try again.",
+      "CLEAR": "Clear"
     },
     "SHIFT_GAP": {
       "TITLE": "Shift Gap Analyzer",

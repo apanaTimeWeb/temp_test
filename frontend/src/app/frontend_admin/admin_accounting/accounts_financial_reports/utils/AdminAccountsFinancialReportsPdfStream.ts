@@ -56,11 +56,17 @@ export function buildFinancialReportPdfStream(spec: FinancialReportExportSpec): 
   stream += `0.92 0.94 0.96 rg\n50 ${y - 4} 495 18 re f\n0.1 0.1 0.1 rg\nBT\n/F1 8.5 Tf\n60 ${y} Td\n(PERIOD / MONTH) Tj\nET\nBT\n/F1 8.5 Tf\n200 ${y} Td\n(TOTAL REVENUE) Tj\nET\nBT\n/F1 8.5 Tf\n330 ${y} Td\n(OPERATING EXPENSES) Tj\nET\nBT\n/F1 8.5 Tf\n460 ${y} Td\n(NET MARGIN) Tj\nET\n`;
 
   y -= 16;
-  for (const row of spec.rows) {
-    const profit = row.incomeMinor - row.expenseMinor;
+  let truncatedMonths = 0;
+  for (let i = 0; i < spec.rows.length; i += 1) {
+    if (y < 220) { truncatedMonths = spec.rows.length - i; break; }
+    const row = spec.rows[i]!;
+    const profit = row.incomeMinor - row.expenseMinor - (row.refundMinor ?? 0);
     stream += `0.2 0.2 0.2 rg\nBT\n/F2 8.5 Tf\n60 ${y} Td\n(${escapePdfString(row.month)}) Tj\nET\nBT\n/F1 8.5 Tf\n200 ${y} Td\n(${escapePdfString(formatPdfMoney(row.incomeMinor, currency, locale))}) Tj\nET\nBT\n/F1 8.5 Tf\n330 ${y} Td\n(${escapePdfString(formatPdfMoney(row.expenseMinor, currency, locale))}) Tj\nET\nBT\n/F1 8.5 Tf\n460 ${y} Td\n(${escapePdfString(formatPdfMoney(profit, currency, locale))}) Tj\nET\n`;
     y -= 14;
-    if (y < 220) break;
+  }
+  if (truncatedMonths > 0) {
+    stream += `0.45 0.45 0.45 rg\nBT\n/F2 7.5 Tf\n60 ${y} Td\n(+${truncatedMonths} additional period rows omitted; use CSV/Excel for full statement) Tj\nET\n`;
+    y -= 12;
   }
 
   y -= 6;
@@ -69,9 +75,15 @@ export function buildFinancialReportPdfStream(spec: FinancialReportExportSpec): 
   stream += `0.96 0.94 0.92 rg\n50 ${y - 4} 495 18 re f\n0.2 0.1 0.1 rg\nBT\n/F1 8.5 Tf\n60 ${y} Td\n(EXPENSE CATEGORY) Tj\nET\nBT\n/F1 8.5 Tf\n250 ${y} Td\n(AMOUNT DISBURSED) Tj\nET\nBT\n/F1 8.5 Tf\n440 ${y} Td\n(PORTFOLIO SHARE) Tj\nET\n`;
 
   y -= 15;
-  for (const cat of spec.categories) {
+  let truncatedCats = 0;
+  for (let i = 0; i < spec.categories.length; i += 1) {
+    if (y < 115) { truncatedCats = spec.categories.length - i; break; }
+    const cat = spec.categories[i]!;
     stream += `0.2 0.2 0.2 rg\nBT\n/F2 8 Tf\n60 ${y} Td\n(${escapePdfString(cat.category)}) Tj\nET\nBT\n/F1 8 Tf\n250 ${y} Td\n(${escapePdfString(formatPdfMoney(cat.amountMinor, currency, locale))}) Tj\nET\nBT\n/F2 8 Tf\n440 ${y} Td\n(${cat.pct}%) Tj\nET\n`;
     y -= 13;
+  }
+  if (truncatedCats > 0) {
+    stream += `0.45 0.45 0.45 rg\nBT\n/F2 7.5 Tf\n60 ${y} Td\n(+${truncatedCats} additional categories omitted; use CSV/Excel for full breakdown) Tj\nET\n`;
   }
 
   stream += '0.3 0.3 0.3 RG\n80 85 m 220 85 l S\n0.3 0.3 0.3 RG\n380 85 m 520 85 l S\n';

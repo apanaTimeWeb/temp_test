@@ -95,10 +95,10 @@ export class PublicAuthSignInService {
     return { dto, trimmedKey };
   }
 
-  private async recordFailedAttemptDurably(userId: string | null, failureReason: string, emailSha256: string, requestId: string, libraryId?: string | null, attemptedEmailMasked?: string | null): Promise<void> {
+  private async recordFailedAttemptDurably(userId: string | null, failureReason: string, emailSha256: string, requestId: string, libraryId?: string | null, attemptedEmailMasked?: string | null, ipAddress?: string | null): Promise<void> {
     if (!this.dataSource || !this.dataSource.isInitialized) return;
     try {
-      await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, libraryId: libraryId ?? null, attemptedEmailMasked: attemptedEmailMasked ?? null, status: 'FAILED', failureReason });
+      await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, libraryId: libraryId ?? null, attemptedEmailMasked: attemptedEmailMasked ?? null, status: 'FAILED', failureReason, ipAddress: ipAddress ?? null });
       await this.writeRepository.insertOutboxEvent(this.dataSource.manager, {
         eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.LOGIN_FAILED,
         aggregateId: userId ?? PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
@@ -241,37 +241,20 @@ export class PublicAuthSignInService {
         const policyExpiryMs = policy && policy.sessionTimeoutMinutes > 0 ? Date.now() + policy.sessionTimeoutMinutes * 60_000 : Number.POSITIVE_INFINITY;
         const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyExpiryMs)).toISOString();
 
-        await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash });
-        await this.writeRepository.recordAttempt(manager, { userId: user.id, libraryId: authClaims.libraryId ?? null, attemptedEmailMasked: maskedEmail, status: 'SUCCESS', failureReason: null });
-        await this.writeRepository.insertOutboxEvent(manager, {
-          eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED,
-          aggregateId: sessionId,
-          payload: { sessionId, userId: user.id, role: dto.role, expiresAt: effectiveExpiryIso },
-        });
-        await this.writeRepository.insertAuditLog(manager, {
-          actorId: user.id, actorRole: dto.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_CREATED,
-          resourceType: 'user_session', resourceId: sessionId, requestId, detail: 'Authenticated user session issued',
-          newValue: { sessionId, role: dto.role, expiresAt: effectiveExpiryIso },
-        });
+        await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash, ipAddress: options?.ipAddress ?? null });
+        await this.writeRepository.recordAttempt(manager, { userId: user.id, libraryId: authClaims.libraryId ?? null, attemptedEmailMasked: maskedEmail, status: 'SUCCESS', failureReason: null, ipAddress: options?.ipAddress ?? null });
+        await this.writeRepository.insertOutboxEvent(manager, { eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED, aggregateId: sessionId, payload: { sessionId, userId: user.id, role: dto.role, expiresAt: effectiveExpiryIso } });
+        await this.writeRepository.insertAuditLog(manager, { actorId: user.id, actorRole: dto.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_CREATED, resourceType: 'user_session', resourceId: sessionId, requestId, detail: 'Authenticated user session issued', newValue: { sessionId, role: dto.role, expiresAt: effectiveExpiryIso } });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {
           success: true, message: 'AUTH.SIGN_IN_SUCCESS', data: this.mapper.toResponseDto({ ...issued.sessionDomain, refreshExpiresAt: effectiveExpiryIso }),
           requestId, statusCode: HttpStatus.OK,
         };
         if (trimmedKey) {
-          const redactedResponse: ApiSuccess<PublicAuthSignInResponseDto> = {
-            ...apiSuccess,
-            data: { ...apiSuccess.data, accessToken: '[REDACTED]', refreshToken: '[REDACTED]' },
-          };
-          await this.writeRepository.saveIdempotencyRecord(manager, {
-            idempotencyKey: trimmedKey, actorId: user.id, requestFingerprint, responseStatus: HttpStatus.OK,
-            responsePayload: redactedResponse, endpointKey: 'POST:/auth/login',
-          });
+          const redactedResponse: ApiSuccess<PublicAuthSignInResponseDto> = { ...apiSuccess, data: { ...apiSuccess.data, accessToken: '[REDACTED]', refreshToken: '[REDACTED]' } };
+          await this.writeRepository.saveIdempotencyRecord(manager, { idempotencyKey: trimmedKey, actorId: user.id, requestFingerprint, responseStatus: HttpStatus.OK, responsePayload: redactedResponse, endpointKey: 'POST:/auth/login' });
         }
-        warmPayload = {
-          actorId: user.id, sessionId, role: dto.role, expiresAtMs: Date.parse(effectiveExpiryIso),
-          libraryId: authClaims.libraryId, branchId: authClaims.branchId, permissions: authClaims.permissions,
-        };
+        warmPayload = { actorId: user.id, sessionId, role: dto.role, expiresAtMs: Date.parse(effectiveExpiryIso), libraryId: authClaims.libraryId, branchId: authClaims.branchId, permissions: authClaims.permissions };
         return apiSuccess;
       });
     } catch (err) {
@@ -286,7 +269,7 @@ export class PublicAuthSignInService {
 
     if (failureToRecord) {
       const failure = failureToRecord as { userId: string | null; libraryId?: string | null; reason: string; error: HttpException };
-      await this.recordFailedAttemptDurably(failure.userId, failure.reason, emailSha256, requestId, failure.libraryId ?? null, maskedEmail);
+      await this.recordFailedAttemptDurably(failure.userId, failure.reason, emailSha256, requestId, failure.libraryId ?? null, maskedEmail, options?.ipAddress ?? null);
       throw failure.error;
     }
     if (replayed) {

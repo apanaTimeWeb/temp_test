@@ -69,16 +69,34 @@ export async function runMemberAutoSuspendSweep(dataSource: DataSource): Promise
                 )`,
             [rule.library_id, rule.branch_id, seatIds],
           );
-          await manager.query(
-            `UPDATE public.manager_seat_allocation_history
-                SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
-                    occupied_till = (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date,
-                    updated_at = CURRENT_TIMESTAMP
-              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = ANY($3::uuid[])
-                AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
-            [rule.library_id, rule.branch_id, memberIds],
-          );
         }
+        await manager.query(
+          `UPDATE public.manager_seat_allocation_history
+              SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+                  occupied_till = (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = ANY($3::uuid[])
+              AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
+          [rule.library_id, rule.branch_id, memberIds],
+        );
+        await manager.query(
+          `WITH freed_lockers AS (
+             UPDATE public.admin_lockers
+                SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_by_staff_id = NULL,
+                    allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, key_number = NULL, seat_number = NULL,
+                    revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+              WHERE library_id = $1::uuid AND branch_id = $2::uuid AND allotted_member_id = ANY($3::uuid[])
+                AND status::text IN ('OCCUPIED', 'EXPIRED') AND deleted_at IS NULL
+              RETURNING id
+           )
+           UPDATE public.admin_members SET locker_id = NULL, updated_at = CURRENT_TIMESTAMP
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+              AND (id = ANY($3::uuid[]) OR locker_id IN (SELECT id FROM freed_lockers))
+              AND locker_id IS NOT NULL AND NOT EXISTS (
+                SELECT 1 FROM public.admin_lockers al WHERE al.library_id = $1::uuid AND al.id = public.admin_members.locker_id AND al.status::text IN ('OCCUPIED', 'EXPIRED') AND al.deleted_at IS NULL
+              )`,
+          [rule.library_id, rule.branch_id, memberIds],
+        );
       }
 
       if (memberIds.length > 0) {

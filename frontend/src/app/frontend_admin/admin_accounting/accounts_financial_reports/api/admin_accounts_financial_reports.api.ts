@@ -13,6 +13,7 @@ const RawMonthlyRowSchema = z.object({
   month: z.union([z.string(), z.number()]),
   incomeMinor: SafeMinorSchema,
   expenseMinor: SafeMinorSchema,
+  refundMinor: SafeMinorSchema.optional(),
 }).passthrough();
 
 const RawCategoryRowSchema = z.object({
@@ -92,6 +93,7 @@ export async function fetchAdminFinancialReports(params?: {
     month: String(m.month),
     incomeMinor: parseSafeMinor(m.incomeMinor, 'monthly.incomeMinor'),
     expenseMinor: parseSafeMinor(m.expenseMinor, 'monthly.expenseMinor'),
+    refundMinor: m.refundMinor !== undefined ? parseSafeMinor(m.refundMinor, 'monthly.refundMinor') : 0,
   }));
 
   const categories: AdminAccountingFinancialReportCategoryRow[] = (parsed.data.expenseByCategory ?? []).map((c) => ({

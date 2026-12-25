@@ -2,6 +2,7 @@ export interface FinancialReportRowSpec {
   month: string;
   incomeMinor: number;
   expenseMinor: number;
+  refundMinor?: number;
 }
 
 export interface FinancialReportCategorySpec {

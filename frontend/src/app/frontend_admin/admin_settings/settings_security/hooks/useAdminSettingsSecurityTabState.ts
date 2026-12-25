@@ -23,7 +23,6 @@ import { useCallback, useEffect, useRef } from 'react';
 const TABS: readonly AdminSecurityTab[] = [
   'active-sessions',
   'login-security',
-  'device-sessions',
   'failed-logins',
   'blocked-users',
   'events',
@@ -34,7 +33,8 @@ export default function useAdminSecurityTabState() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const value = searchParams.get('view');
+  const rawValue = searchParams.get('view');
+  const value = rawValue === 'device-sessions' ? 'active-sessions' : rawValue;
   const activeTab: AdminSecurityTab = TABS.includes(value as AdminSecurityTab) ? (value as AdminSecurityTab) : 'active-sessions';
   const setActiveTab = useCallback(
     (tab: AdminSecurityTab) => {

@@ -147,7 +147,10 @@ describe('AdminFinancePayments unit suite', () => {
 
     const ledgerCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
     assert.equal(ledgerCalls.length, 1);
-    assert.equal(ledgerCalls[0]?.params[3], '155000');
+    const lp = ledgerCalls[0]!.params;
+    assert.deepEqual([lp[7], lp[8], lp[9]], ['CASH_RECEIPTS', 'DEBIT', '155000']);
+    assert.deepEqual([lp[18], lp[19], lp[20]], ['MEMBER_FEE_REVENUE', 'CREDIT', '150000']);
+    assert.deepEqual([lp[29], lp[30], lp[31]], ['FINE_REVENUE', 'CREDIT', '5000']);
 
     const reversed = await service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR);
     assert.equal(reversed.data.status, 'REVERSED');

@@ -8,6 +8,7 @@ import { AdminMembersBlacklistTransactionFailedException } from '@/backend-admin
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { forfeitHeldDepositsForMember } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist-deposit.helper.js';
 import { mapBlacklistRow } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -86,21 +87,27 @@ export async function insertBlacklistAndBlockMember(
     // Release physical seat/locker rows using pre-update seat_id (RETURNING after SET NULL would be NULL in PG).
     if (input.revokedSeat && prevSeatId) {
       await manager.query(
-        `UPDATE public.admin_seats s
-            SET status = 'FREE'::public.admin_seats_status_enum, revision = s.revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE s.library_id = $1::uuid AND s.status::text IN ('OCCUPIED', 'EXPIRING') AND s.deleted_at IS NULL
-            AND s.id = $2::uuid`,
+        `UPDATE public.admin_seats s SET status = 'FREE'::public.admin_seats_status_enum, revision = s.revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE s.library_id = $1::uuid AND s.status::text IN ('OCCUPIED', 'EXPIRING') AND s.deleted_at IS NULL AND s.id = $2::uuid`,
         [input.libraryId, prevSeatId],
+      );
+      await manager.query(
+        `UPDATE public.manager_seat_allocation_history SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = ${TENANT_TODAY_SQL}, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
+        [input.libraryId, input.memberId, input.branchId],
       );
     }
     if (input.revokedLocker) {
       await manager.query(
         `UPDATE public.admin_lockers
-            SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL,
-                allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+            SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_by_staff_id = NULL,
+                allotted_by_manager = NULL, allotted_date = NULL, expiry_date = NULL, key_number = NULL, seat_number = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`,
         [input.libraryId, input.memberId],
       );
+    }
+    if (input.confiscatedDeposit) {
+      await forfeitHeldDepositsForMember(manager, input.libraryId, input.memberId, input.branchId);
     }
   }
   return mapBlacklistRow(rows[0]);

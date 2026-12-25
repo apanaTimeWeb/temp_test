@@ -66,7 +66,7 @@ export function AdminSystemKpiCard({ title, value, subtitle, icon, trend, trendL
       </svg>
 
       <div className="relative z-10 flex items-start justify-between gap-2">
-        <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary truncate">{title}</span>
+        <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary break-words leading-tight">{title}</span>
         {icon && (
           <div
             className={joinClasses(

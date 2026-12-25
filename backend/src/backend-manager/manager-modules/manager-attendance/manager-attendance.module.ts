@@ -7,9 +7,10 @@ import { AttendanceAbsenteeReportModule } from '@/backend-manager/manager-module
 import { AttendanceDailyModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/attendance-daily.module.js';
 import { AttendanceMonthlyHistoryModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/attendance-monthly-history.module.js';
 import { AttendanceQrScannerModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/attendance-qr-scanner.module.js';
+import { AttendanceStaffModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/attendance-staff.module.js';
 
 @Module({
-  imports: [AttendanceAbsenteeReportModule, AttendanceDailyModule, AttendanceMonthlyHistoryModule, AttendanceQrScannerModule],
-  exports: [AttendanceAbsenteeReportModule, AttendanceDailyModule, AttendanceMonthlyHistoryModule, AttendanceQrScannerModule],
+  imports: [AttendanceAbsenteeReportModule, AttendanceDailyModule, AttendanceMonthlyHistoryModule, AttendanceQrScannerModule, AttendanceStaffModule],
+  exports: [AttendanceAbsenteeReportModule, AttendanceDailyModule, AttendanceMonthlyHistoryModule, AttendanceQrScannerModule, AttendanceStaffModule],
 })
 export class ManagerAttendanceModule {}

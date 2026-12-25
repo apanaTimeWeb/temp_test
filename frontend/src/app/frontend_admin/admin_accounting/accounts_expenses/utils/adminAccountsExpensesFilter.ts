@@ -43,7 +43,9 @@ export function filterAdminExpenses(
         expense.category?.toLowerCase().includes(q) ||
         expense.branchName?.toLowerCase().includes(q) ||
         expense.voucherNo?.toLowerCase().includes(q) ||
-        expense.vendorName?.toLowerCase().includes(q);
+        expense.vendorName?.toLowerCase().includes(q) ||
+        expense.notes?.toLowerCase().includes(q) ||
+        expense.requestedBy?.toLowerCase().includes(q);
       if (!match) return false;
     }
     if (timeRange !== 'all' && expense.date) {

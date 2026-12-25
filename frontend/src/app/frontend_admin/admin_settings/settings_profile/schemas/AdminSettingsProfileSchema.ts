@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const AdminProfileLibrarySchema = z.object({
+  libraryName: z.string().trim().min(2, 'Enter at least 2 characters for the library name.').max(120, 'Library name must be 120 characters or fewer.'),
+  businessTimezone: z.string().trim().min(2, 'Enter a valid timezone (e.g. Asia/Kolkata).').max(64, 'Timezone must be 64 characters or fewer.'),
+  currencyCode: z.string().trim().regex(/^[A-Z]{3}$/, 'Use a 3-letter ISO currency code (e.g. INR).'),
+  initials: z.string().trim().max(8, 'Initials must be 8 characters or fewer.'),
+  logoUrl: z.string().trim().max(512, 'Logo URL must be 512 characters or fewer.'),
+});
+
+export type AdminProfileLibraryFormValues = z.infer<typeof AdminProfileLibrarySchema>;
+
 export const AdminProfileEditSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter at least 2 characters for your name.').max(120, 'Name must be 120 characters or fewer.'),
   phone: z.string().trim().min(1, 'Enter a contact phone number.').max(32, 'Phone number must be 32 characters or fewer.').refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 8 && digits.length <= 15 && /^[+()\d.\s-]+$/.test(value); }, 'Enter a valid phone number.'),

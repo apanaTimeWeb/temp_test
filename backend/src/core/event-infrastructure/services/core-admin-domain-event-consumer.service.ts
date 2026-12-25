@@ -4,6 +4,8 @@
 import { Logger } from '@nestjs/common';
 
 import type { ClaimedAdminDomainEvent } from '@/core/event-infrastructure/repositories/core-admin-domain-dispatch.repository.js';
+import type { CoreAdminDomainNotificationProjectorService } from '@/core/event-infrastructure/services/core-admin-domain-notification-projector.service.js';
+import type { CoreAdminFraudAlertProjectorService } from '@/core/event-infrastructure/services/core-admin-fraud-alert-projector.service.js';
 import { CoreExternalNotificationDispatcherService } from '@/core/notifications/services/core-external-notification-dispatcher.service.js';
 
 export const ADMIN_DOMAIN_FAMILIES = Object.freeze([
@@ -35,6 +37,8 @@ export interface AdminDomainConsumerMetrics {
 }
 
 export type AdminDomainNotificationDispatcher = Pick<CoreExternalNotificationDispatcherService, 'dispatchEvent'>;
+export type AdminDomainNotificationProjector = Pick<CoreAdminDomainNotificationProjectorService, 'projectEvent'>;
+export type AdminDomainFraudAlertProjector = Pick<CoreAdminFraudAlertProjectorService, 'projectEvent'>;
 
 export interface CoreAdminDomainEventConsumerOptions {
   readonly maxRecentEvents?: number;
@@ -42,6 +46,8 @@ export interface CoreAdminDomainEventConsumerOptions {
   readonly hooks?: Partial<Record<AdminDomainFamily, AdminDomainEventHook>>;
   readonly onAny?: AdminDomainEventHook;
   readonly notificationDispatcher?: AdminDomainNotificationDispatcher | null;
+  readonly notificationProjector?: AdminDomainNotificationProjector | null;
+  readonly fraudAlertProjector?: AdminDomainFraudAlertProjector | null;
 }
 
 const DEFAULT_MAX_RECENT_EVENTS = 100;
@@ -77,6 +83,8 @@ export class CoreAdminDomainEventConsumerService {
   private readonly hooks: Partial<Record<AdminDomainFamily, AdminDomainEventHook>>;
   private readonly onAny?: AdminDomainEventHook;
   private readonly notificationDispatcher: AdminDomainNotificationDispatcher | null;
+  private readonly notificationProjector: AdminDomainNotificationProjector | null;
+  private readonly fraudAlertProjector: AdminDomainFraudAlertProjector | null;
   private readonly byDomain: Record<AdminDomainFamily, number> = createZeroCounters();
   private readonly recentRing: AdminDomainConsumedEventSummary[] = [];
   private publishedCount = 0;
@@ -91,6 +99,8 @@ export class CoreAdminDomainEventConsumerService {
     this.notificationDispatcher = options.notificationDispatcher === undefined
       ? new CoreExternalNotificationDispatcherService()
       : options.notificationDispatcher;
+    this.notificationProjector = options.notificationProjector ?? null;
+    this.fraudAlertProjector = options.fraudAlertProjector ?? null;
   }
 
   /** Consumes one published Admin domain event without throwing on hook failures. */
@@ -112,9 +122,29 @@ export class CoreAdminDomainEventConsumerService {
       schemaVersion: event.schemaVersion,
       consumedAt,
     });
+    await this.invokeNotificationProjector(event, domain);
+    await this.invokeFraudAlertProjector(event, domain);
     await this.invokeNotificationDispatcher(event, domain);
     await this.invokeHook(this.hooks[domain], event, domain);
     await this.invokeHook(this.onAny, event, domain);
+  }
+
+  private async invokeNotificationProjector(event: Readonly<ClaimedAdminDomainEvent>, domain: AdminDomainFamily): Promise<void> {
+    if (!this.notificationProjector) return;
+    try {
+      await this.notificationProjector.projectEvent(event);
+    } catch {
+      this.logger.warn({ event: 'ADMIN_OUTBOX.NOTIFICATION_PROJECT_FAILED', domain, eventId: event.eventId, eventType: event.eventType });
+    }
+  }
+
+  private async invokeFraudAlertProjector(event: Readonly<ClaimedAdminDomainEvent>, domain: AdminDomainFamily): Promise<void> {
+    if (!this.fraudAlertProjector) return;
+    try {
+      await this.fraudAlertProjector.projectEvent(event);
+    } catch {
+      this.logger.warn({ event: 'ADMIN_OUTBOX.FRAUD_ALERT_PROJECT_FAILED', domain, eventId: event.eventId, eventType: event.eventType });
+    }
   }
 
   private async invokeNotificationDispatcher(event: Readonly<ClaimedAdminDomainEvent>, domain: AdminDomainFamily): Promise<void> {

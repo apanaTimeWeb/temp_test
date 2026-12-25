@@ -108,28 +108,28 @@ export default function useAdminEnquiriesPage() {
     },
   });
 
-  const filtered = useMemo(() => enquiries.filter((enquiry) => {
-    let matchBranch = true;
+  const branchScoped = useMemo(() => enquiries.filter((enquiry) => {
     if (!isAllBranches && selectedBranch) {
-      if (enquiry.branchId) {
-        matchBranch = enquiry.branchId === selectedBranch.id;
-      } else if (!enquiry.preferredBranch) {
-        matchBranch = false;
-      } else {
-        const pref = enquiry.preferredBranch.trim().toLowerCase();
-        const target = selectedBranch.name.trim().toLowerCase();
-        matchBranch = pref === target || pref === selectedBranch.id.trim().toLowerCase();
-      }
+      if (enquiry.branchId) return enquiry.branchId === selectedBranch.id;
+      if (!enquiry.preferredBranch) return false;
+      const pref = enquiry.preferredBranch.trim().toLowerCase();
+      const target = selectedBranch.name.trim().toLowerCase();
+      return pref === target || pref === selectedBranch.id.trim().toLowerCase();
     }
+    return true;
+  }), [enquiries, isAllBranches, selectedBranch]);
+
+  const filtered = useMemo(() => branchScoped.filter((enquiry) => {
     const matchSearch = matchesAdminEnquiriesEnquirySearch(enquiry, search);
-    return matchBranch && matchSearch && (statusFilter === 'All' || enquiry.status === statusFilter);
-  }), [enquiries, search, statusFilter, isAllBranches, selectedBranch]);
+    return matchSearch && (statusFilter === 'All' || enquiry.status === statusFilter);
+  }), [branchScoped, search, statusFilter]);
 
   const colEnquiries = (status: EnquiryStatus) => filtered.filter((enquiry) => enquiry.status === status);
 
   return {
     router,
     enquiries,
+    branchScoped,
     enquiriesQuery,
     isLoading: enquiriesQuery.isLoading,
     isError: enquiriesQuery.isError,

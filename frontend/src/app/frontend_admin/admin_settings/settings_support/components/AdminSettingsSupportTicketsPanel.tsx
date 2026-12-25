@@ -28,10 +28,13 @@ const PRIORITY_BADGE_MAP: Record<
   low: { key: 'PRIORITY_LOW', cls: 'border-border bg-card text-text-secondary' },
 };
 
-const CATEGORY_LOCALE_MAP: Record<string, 'CATEGORY_BUG' | 'CATEGORY_FEATURE' | 'CATEGORY_BILLING' | 'CATEGORY_OTHER'> = {
+const CATEGORY_LOCALE_MAP: Record<string, 'CATEGORY_BUG' | 'CATEGORY_FEATURE' | 'CATEGORY_BILLING' | 'CATEGORY_TECHNICAL' | 'CATEGORY_ACCOUNT' | 'CATEGORY_GENERAL' | 'CATEGORY_OTHER'> = {
   bug: 'CATEGORY_BUG',
   feature: 'CATEGORY_FEATURE',
   billing: 'CATEGORY_BILLING',
+  technical: 'CATEGORY_TECHNICAL',
+  account: 'CATEGORY_ACCOUNT',
+  general: 'CATEGORY_GENERAL',
   other: 'CATEGORY_OTHER',
 };
 
@@ -288,6 +291,7 @@ export default function AdminSupportTicketsPanel() {
         formatCategory={formatCategory}
         onClose={() => setSelectedTicketId(null)}
         onRetry={() => void reloadDetail()}
+        onStatusChanged={() => { void reload(); void reloadDetail(); }}
       />
     </div>
   );

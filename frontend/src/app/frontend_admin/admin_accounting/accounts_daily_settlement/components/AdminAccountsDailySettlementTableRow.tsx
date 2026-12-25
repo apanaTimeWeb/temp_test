@@ -44,13 +44,13 @@ export function AdminAccountsDailySettlementTableRow({
   const updateIssueLabel = typeof t.has === 'function' && t.has('UPDATE_ISSUE') ? t('UPDATE_ISSUE') : 'Update Issue';
 
   return (
-    <tr className="hover:bg-surface-hover even:bg-surface-zebra motion-safe:transition-colors">
-      <td className="px-4 py-3.5 whitespace-nowrap">
+    <tr className="group hover:bg-surface-hover even:bg-surface-zebra motion-safe:transition-colors">
+      <td className="px-2.5 py-3 whitespace-nowrap">
         <p className="font-medium text-text-primary">{formatSettlementDate(record.date, locale)}</p>
         <p className="text-xs text-text-secondary">{record.shiftName}</p>
       </td>
 
-      <td className="px-4 py-3.5 whitespace-nowrap">
+      <td className="px-2.5 py-3 whitespace-nowrap">
         <p className="font-medium text-text-primary">{displayValue(record.branchName)}</p>
         {record.bankReferenceNumber ? (
           <p className="text-xs font-mono text-text-secondary">{record.bankReferenceNumber}</p>
@@ -59,37 +59,37 @@ export function AdminAccountsDailySettlementTableRow({
         )}
       </td>
 
-      <td className="px-4 py-3.5 whitespace-nowrap">
+      <td className="px-2.5 py-3 whitespace-nowrap">
         <p className="font-medium text-text-primary">{displayValue(record.managerName)}</p>
         {record.managerNotes && (
-          <p className="text-xs text-text-secondary truncate max-w-44" title={record.managerNotes}>
+          <p className="text-xs text-text-secondary truncate max-w-36" title={record.managerNotes}>
             {record.managerNotes}
           </p>
         )}
       </td>
 
-      <td className="px-4 py-3.5 text-right font-mono text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-right font-mono text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.openingCash, locale, record.currency)}
       </td>
 
-      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+      <td className="px-2.5 py-3 text-right whitespace-nowrap">
         <p className="font-mono font-medium text-text-primary">{formatPaiseToRupees(record.cashCollected, locale, record.currency)} ({t('CASH_LABEL')})</p>
         <p className="font-mono text-xs text-text-secondary">{formatPaiseToRupees(record.upiCollected, locale, record.currency)} ({t('UPI_LABEL')})</p>
       </td>
 
-      <td className="px-4 py-3.5 text-right font-mono text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-right font-mono text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.expensesPaid, locale, record.currency)}
       </td>
 
-      <td className="px-4 py-3.5 text-right font-mono font-medium text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-right font-mono font-medium text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.expectedClosingCash, locale, record.currency)}
       </td>
 
-      <td className="px-4 py-3.5 text-right font-mono font-semibold text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-right font-mono font-semibold text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.actualHandoverCash, locale, record.currency)}
       </td>
 
-      <td className="px-4 py-3.5 text-right font-mono whitespace-nowrap">
+      <td className="px-2.5 py-3 text-right font-mono whitespace-nowrap">
         {isShortage ? (
           <span className="inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-bold bg-danger-bg text-danger-text border border-danger">
             {formatPaiseToRupees(record.difference, locale, record.currency)}
@@ -103,7 +103,7 @@ export function AdminAccountsDailySettlementTableRow({
         )}
       </td>
 
-      <td className="px-4 py-3.5 text-center whitespace-nowrap">
+      <td className="px-2.5 py-3 text-center whitespace-nowrap">
         {record.status === 'PENDING_APPROVAL' && (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning-bg px-2.5 py-0.5 text-xs font-semibold text-warning-text">
             <Clock className="h-3 w-3" aria-hidden="true" />
@@ -146,8 +146,8 @@ export function AdminAccountsDailySettlementTableRow({
         )}
       </td>
 
-      <td className="px-4 py-3.5 text-center whitespace-nowrap">
-        <div className="inline-flex items-center justify-center gap-1.5">
+      <td className="sticky right-0 z-10 bg-card group-hover:bg-surface-hover px-2.5 py-3 text-center shadow-card">
+        <div className="inline-flex flex-wrap items-center justify-center gap-1 max-w-48">
           {record.status === 'PENDING_APPROVAL' && (
             <>
               <button

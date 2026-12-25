@@ -9,7 +9,8 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertTriangle, Building2, Mail, MessageSquare, Radio, Send, ShieldAlert, X } from 'lucide-react';
+import { formatLocalNoticeDateIso } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
+import { AlertTriangle, Bell, Building2, Mail, MessageSquare, Radio, Send, ShieldAlert, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { UseFormReturn } from 'react-hook-form';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -29,6 +30,8 @@ const NOTICE_QUICK_PRESETS: ReadonlyArray<{
 ];
 
 const BROADCAST_CHANNELS = [
+  { name: 'sendInApp' as const, label: 'In-App Portal', aria: 'In-App Portal Notice', color: 'text-primary-text', Icon: Bell },
+  { name: 'sendPush' as const, label: 'Push', aria: 'Push Notification', color: 'text-purple-text', Icon: Smartphone },
   { name: 'sendWhatsApp' as const, label: 'WhatsApp', aria: 'WhatsApp Broadcast', color: 'text-success-text', Icon: MessageSquare },
   { name: 'sendEmail' as const, label: 'Email', aria: 'Email Broadcast', color: 'text-info-text', Icon: Mail },
   { name: 'sendSms' as const, label: 'SMS Alert', aria: 'SMS Flash Alert', color: 'text-warning-text', Icon: Send },
@@ -119,28 +122,30 @@ export function AdminCommunicationNoticeModal({
               </div>
             </div>
 
-            <div className="rounded-xl border border-danger bg-danger-bg p-3.5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-danger-text flex items-center gap-1.5">
-                  <AlertTriangle size={13} aria-hidden="true" className="text-danger-text" />
-                  {t('NOTICE_QUICK_PRESETS_TITLE')}
-                </span>
-                <span className="text-xs text-text-secondary">{t('NOTICE_QUICK_PRESETS_HINT')}</span>
+            {isEmergency && (
+              <div className="rounded-xl border border-danger bg-danger-bg p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-danger-text flex items-center gap-1.5">
+                    <AlertTriangle size={13} aria-hidden="true" className="text-danger-text" />
+                    {t('NOTICE_QUICK_PRESETS_TITLE')}
+                  </span>
+                  <span className="text-xs text-text-secondary">{t('NOTICE_QUICK_PRESETS_HINT')}</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {NOTICE_QUICK_PRESETS.map((item) => (
+                    <button
+                      key={item.preset}
+                      type="button"
+                      onClick={() => applyNoticePreset(item.preset, noticeForm)}
+                      className={`min-h-11 rounded-lg border p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${item.boxClass}`}
+                    >
+                      <span className={`text-xs font-bold block truncate ${item.titleClass}`}><span aria-hidden="true">{item.emoji}</span> {t(item.labelKey)}</span>
+                      <span className="text-xs text-text-secondary block truncate">{t(item.subtitleKey)}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {NOTICE_QUICK_PRESETS.map((item) => (
-                  <button
-                    key={item.preset}
-                    type="button"
-                    onClick={() => applyNoticePreset(item.preset, noticeForm)}
-                    className={`min-h-11 rounded-lg border p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${item.boxClass}`}
-                  >
-                    <span className={`text-xs font-bold block truncate ${item.titleClass}`}><span aria-hidden="true">{item.emoji}</span> {t(item.labelKey)}</span>
-                    <span className="text-xs text-text-secondary block truncate">{t(item.subtitleKey)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            )}
 
             <DialogDescription className="sr-only">{t('NOTICE_FORM_DESCRIPTION')}</DialogDescription>
             <form onSubmit={noticeForm.handleSubmit(onSave)} noValidate className="flex flex-col gap-3.5 space-y-4">
@@ -217,7 +222,7 @@ export function AdminCommunicationNoticeModal({
                   {t('NOTICE_VALID_TILL_LABEL')} <span className="text-danger-text">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="admin-communication-notice-valid-till" type="date" className="min-h-11 border-border bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full" aria-invalid={Boolean(noticeForm.formState.errors.validTill)} aria-describedby={noticeForm.formState.errors.validTill ? 'admin-communication-notice-valid-till-error' : undefined} {...noticeForm.register('validTill')} />
+                  <input id="admin-communication-notice-valid-till" type="date" min={editItem ? undefined : formatLocalNoticeDateIso()} className="min-h-11 border-border bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full" aria-invalid={Boolean(noticeForm.formState.errors.validTill)} aria-describedby={noticeForm.formState.errors.validTill ? 'admin-communication-notice-valid-till-error' : undefined} {...noticeForm.register('validTill')} />
                   <select id="admin-communication-notice-priority" aria-label={t('NOTICE_PRIORITY_LABEL')} value={noticeForm.watch('priority') ?? (isEmergency ? 'EMERGENCY' : 'STANDARD')} onChange={(e) => { const next = e.target.value as 'STANDARD' | 'URGENT' | 'EMERGENCY'; noticeForm.setValue('priority', next, { shouldDirty: true, shouldValidate: true }); noticeForm.setValue('isEmergency', next === 'EMERGENCY', { shouldDirty: true }); }} className="min-h-11 border-border bg-input text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus py-2 px-3 border rounded w-full">
                     <option value="STANDARD">{t('NOTICE_PRIORITY_STANDARD')}</option>
                     <option value="URGENT">{t('NOTICE_PRIORITY_URGENT')}</option>

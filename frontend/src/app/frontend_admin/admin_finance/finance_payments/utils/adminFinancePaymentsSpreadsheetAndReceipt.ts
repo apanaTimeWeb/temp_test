@@ -104,9 +104,10 @@ export function buildPaymentThermalReceiptHtml(payment: AdminFinancePayment) {
       <div class="row"><span>Description:</span><span>Subscription Fee</span></div>
       <div class="row"><span>Payment Mode:</span><span class="bold">${escapeReceiptHtml(payment.mode.toUpperCase())}</span></div>
       ${payment.txnId ? `<div class="row"><span>Txn Ref:</span><span>${escapeReceiptHtml(payment.txnId)}</span></div>` : ''}
+      <div class="row"><span>Base Fee:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount, ccy, unit))}</span></div>
       ${payment.lateFee && payment.lateFee > 0 ? `<div class="row"><span>Late Fee:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.lateFee, ccy, unit))}</span></div>` : ''}
       <div class="divider"></div>
-      <div class="row total-row"><span>TOTAL PAID:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount, ccy, unit))}</span></div>
+      <div class="row total-row"><span>TOTAL PAID:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), ccy, unit))}</span></div>
       <div class="divider"></div>
       <div class="row"><span>Received By:</span><span>${escapeReceiptHtml(payment.receivedBy)}</span></div>
       ${payment.remark ? `<div class="row"><span>Remark:</span><span>${escapeReceiptHtml(payment.remark)}</span></div>` : ''}

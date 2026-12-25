@@ -36,7 +36,7 @@ export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
   const usedCount = Number(row.used_count);
   const maxUses = Number(row.max_uses);
   const validUntil = formatCouponDateOnly(row.valid_until);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   const effectiveStatus = row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses
     ? 'EXHAUSTED'
     : row.status === 'ACTIVE' && validUntil && validUntil < todayIso

@@ -1,5 +1,6 @@
 'use client';
 
+import type { AdminSeatShiftOption } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.api';
 import { ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS } from '@/app/frontend_admin/admin_seats/seats_management/constants/AdminSeatsManagementConstants';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
 import { X } from 'lucide-react';
@@ -14,6 +15,7 @@ interface AdminSeatFormModalProps {
   open: boolean;
   editingSeat: Seat | null;
   branches: readonly BranchOption[];
+  shifts: readonly AdminSeatShiftOption[];
   defaultBranchId: string;
   isSubmitting: boolean;
   t: (key: string, values?: Record<string, string | number>) => string;
@@ -22,6 +24,7 @@ interface AdminSeatFormModalProps {
     branchId: string;
     seatCode: string;
     zoneLabel: string;
+    shiftId: string | null;
     status: SeatStatus;
     maintenanceNote: string;
   }) => Promise<void>;
@@ -31,6 +34,7 @@ export function AdminSeatFormModal({
   open,
   editingSeat,
   branches,
+  shifts,
   defaultBranchId,
   isSubmitting,
   t,
@@ -40,6 +44,7 @@ export function AdminSeatFormModal({
   const [branchId, setBranchId] = useState(defaultBranchId);
   const [seatCode, setSeatCode] = useState('');
   const [zoneLabel, setZoneLabel] = useState('');
+  const [shiftId, setShiftId] = useState('');
   const [status, setStatus] = useState<SeatStatus>('Working');
   const [maintenanceNote, setMaintenanceNote] = useState('');
   const [validationError, setValidationError] = useState('');
@@ -58,12 +63,14 @@ export function AdminSeatFormModal({
       setBranchId(editingSeat.branchId ?? defaultBranchId);
       setSeatCode(editingSeat.seatNo === '—' ? '' : editingSeat.seatNo);
       setZoneLabel(editingSeat.zoneLabel ?? '');
+      setShiftId(editingSeat.shiftId ?? '');
       setStatus(editingSeat.status);
       setMaintenanceNote(editingSeat.maintenanceNote ?? '');
     } else {
       setBranchId(defaultBranchId || branches[0]?.id || '');
       setSeatCode('');
       setZoneLabel('');
+      setShiftId('');
       setStatus('Working');
       setMaintenanceNote('');
     }
@@ -85,7 +92,16 @@ export function AdminSeatFormModal({
 
   if (!open) return null;
 
-  const handleSubmit = async (e: FormEvent) => {
+  const isOccupied = Boolean(
+    editingSeat &&
+      (editingSeat.status === 'Occupied' ||
+        (editingSeat.assignedTo && editingSeat.assignedTo !== '—' && editingSeat.assignedTo !== '-')),
+  );
+
+    const activeBranch = editingSeat?.branchId ?? branchId;
+    const branchShifts = activeBranch ? shifts.filter((s) => s.branchId === activeBranch) : shifts;
+
+    const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const trimmedCode = seatCode.trim();
     if (!trimmedCode) {
@@ -101,6 +117,7 @@ export function AdminSeatFormModal({
       branchId,
       seatCode: trimmedCode.toUpperCase(),
       zoneLabel: zoneLabel.trim(),
+      shiftId: shiftId || null,
       status,
       maintenanceNote: maintenanceNote.trim(),
     });
@@ -136,7 +153,7 @@ export function AdminSeatFormModal({
               <span className="text-xs font-semibold text-text-secondary">{t('branch')}</span>
               <select
                 value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
+                onChange={(e) => { setBranchId(e.target.value); setShiftId(''); }}
                 aria-label={t('branch')}
                 className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
@@ -156,9 +173,10 @@ export function AdminSeatFormModal({
               type="text"
               maxLength={32}
               value={seatCode}
-              onChange={(e) => setSeatCode(e.target.value)}
+              readOnly={isOccupied}
+              onChange={(e) => { if (!isOccupied) setSeatCode(e.target.value); }}
               placeholder="A-01"
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus read-only:opacity-60"
             />
           </label>
 
@@ -175,18 +193,42 @@ export function AdminSeatFormModal({
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-text-secondary">{t('status')}</span>
+            <span className="text-xs font-semibold text-text-secondary">{t('shiftOptionalLabel')}</span>
             <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as SeatStatus)}
-              aria-label={t('status')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              value={shiftId}
+              disabled={isOccupied}
+              onChange={(e) => setShiftId(e.target.value)}
+              aria-label={t('shiftOptionalLabel')}
+              data-testid="admin-seat-form-shift"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-60"
             >
-              {ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {t(opt.labelKey)}
+              <option value="">{t('noDefaultShift')}</option>
+              {branchShifts.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {`${s.name} (${s.startTime}–${s.endTime})`}
                 </option>
               ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-text-secondary">{t('status')}</span>
+            <select
+              value={isOccupied ? 'Occupied' : status}
+              disabled={isOccupied}
+              onChange={(e) => setStatus(e.target.value as SeatStatus)}
+              aria-label={t('status')}
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-60"
+            >
+              {isOccupied ? (
+                <option value="Occupied">{t('statusOccupied')}</option>
+              ) : (
+                ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {t(opt.labelKey)}
+                  </option>
+                ))
+              )}
             </select>
           </label>
 

@@ -16,6 +16,7 @@ export type NoticePriority = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 export interface Notice {
   id: string;
   branchId?: string | null;
+  superadminNoticeId?: string | null;
   audienceScope?: 'ALL_BRANCHES' | 'SINGLE_BRANCH';
   title: string;
   message: string;

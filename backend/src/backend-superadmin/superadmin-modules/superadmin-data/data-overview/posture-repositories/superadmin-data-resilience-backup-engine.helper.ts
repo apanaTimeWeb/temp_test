@@ -61,7 +61,15 @@ export async function verifyDumpArchiveAsync(
   return { checksumMatch, actualSha256, entryCount: lines.length, tableEntries };
 }
 
-export async function executeLocalPgDumpAsync(backupId: string): Promise<LocalBackupArtifactResult> {
+export interface LocalBackupDumpOptions {
+  readonly scope?: string | null;
+  readonly libraryId?: string | null;
+}
+
+export async function executeLocalPgDumpAsync(backupId: string, options?: LocalBackupDumpOptions): Promise<LocalBackupArtifactResult> {
+  if (options?.scope !== 'FULL_PLATFORM') {
+    throw new Error('DATA_RESILIENCE.TENANT_SNAPSHOT_NOT_IMPLEMENTED');
+  }
   const pgDump = resolvePgBinary('pg_dump');
   if (!pgDump) throw new Error('DATA_RESILIENCE.PG_DUMP_MISSING');
   const cfg = resolvePgConnectionFromEnv();

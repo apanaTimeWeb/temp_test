@@ -241,10 +241,12 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
                       e.preventDefault();
                       if (!followUpRemark.trim()) return;
                       try {
+                        const rawByStaff = (enquiry.handledBy ?? '').trim();
+                        const byStaff = rawByStaff && rawByStaff !== '—' && rawByStaff.length >= 2 ? rawByStaff : 'Admin';
                         await model.addFollowUp({
                           followUpDate,
                           remark: followUpRemark.trim(),
-                          byStaff: enquiry.handledBy || 'Admin',
+                          byStaff,
                         });
                         setFollowUpRemark('');
                         setShowFollowUpForm(false);
@@ -254,8 +256,8 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
                     }}
                   >
                     <input type="date" required value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary" aria-label={tOr('DETAIL_ADD_FOLLOWUP', 'Next follow-up date')} />
-                    <textarea rows={2} maxLength={255} required aria-label={tOr('DETAIL_ADD_FOLLOWUP', 'Follow-up note')} placeholder={tOr('DETAIL_FOLLOWUP_PLACEHOLDER', 'Enter call / visit follow-up note...')} value={followUpRemark} onChange={(e) => setFollowUpRemark(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary" />
-                    <button type="submit" disabled={model.isAddingFollowUp || !followUpRemark.trim()} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50">
+                    <textarea rows={2} minLength={3} maxLength={255} required aria-label={tOr('DETAIL_ADD_FOLLOWUP', 'Follow-up note')} placeholder={tOr('DETAIL_FOLLOWUP_PLACEHOLDER', 'Enter call / visit follow-up note (min 3 chars)...')} value={followUpRemark} onChange={(e) => setFollowUpRemark(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary" />
+                    <button type="submit" disabled={model.isAddingFollowUp || followUpRemark.trim().length < 3} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50">
                       {model.isAddingFollowUp && <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />}
                       <span>{model.isAddingFollowUp ? tOr('DETAIL_STAGE_SAVING', 'Saving...') : tOr('DETAIL_SAVE_FOLLOWUP', 'Save Follow-Up Note')}</span>
                     </button>

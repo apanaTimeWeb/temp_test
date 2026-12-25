@@ -8,11 +8,13 @@ import { displayValue } from '@/lib/display_value';
 import { useLocale, useTranslations } from 'next-intl';
 
 const SEAT_GAP_SHIFT_LABEL_KEYS: Record<string, string> = {
-  Morning: 'MORNING',
-  Afternoon: 'AFTERNOON',
-  Night: 'NIGHT',
-  '24-Hour': 'TWENTY_FOUR_HOUR',
-  Unassigned: 'UNASSIGNED',
+  morning: 'MORNING',
+  afternoon: 'AFTERNOON',
+  evening: 'EVENING',
+  night: 'NIGHT',
+  'full day': 'FULL_DAY',
+  '24-hour': 'TWENTY_FOUR_HOUR',
+  unassigned: 'UNASSIGNED',
 };
 
 export default function AdminAccountingSeatGapTableSection({ rows, columns, emptyMessage, title, page: controlledPage, onPageChange: controlledOnPageChange }: {
@@ -31,7 +33,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
   const gridLocale = locale.toLowerCase().startsWith('hi') ? 'hi' : 'en';
   const formatShiftLabel = (shift: string | undefined) => {
     if (!shift?.trim()) return displayValue(shift);
-    const key = SEAT_GAP_SHIFT_LABEL_KEYS[shift];
+    const key = SEAT_GAP_SHIFT_LABEL_KEYS[shift.trim().toLowerCase().replace(/\s+shift$/i, '')];
     return key ? t(key) : shift;
   };
   const pageSize = 10;

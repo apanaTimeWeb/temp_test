@@ -62,7 +62,7 @@ export function buildSuperadminUsersExcel(users: readonly SuperadminUserData[]):
     u.name,
     u.username,
     maskSensitiveData(u.email),
-    u.phone || '—',
+    u.phone ? maskSensitiveData(u.phone) : '—',
     u.role,
     u.branch,
     u.status,

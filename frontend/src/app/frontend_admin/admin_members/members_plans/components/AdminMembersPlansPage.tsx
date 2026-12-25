@@ -92,17 +92,15 @@ export default function AdminPlansPage() {
     if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * divisor);
     if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * divisor);
 
-    const payload = {
+    const basePayload = {
       name: values.name.trim(),
       priceMinor: Math.round(Number(values.price) * divisor),
       durationLabel: values.duration.trim(),
       durationDays: Number(values.durationDays),
       features: values.features.split('\n').map((feature) => feature.trim()).filter(Boolean),
-      ...(Object.keys(shiftRatesMinor).length > 0 ? { shiftRatesMinor } : {}),
-      ...(editing ? { multiShiftDiscount: values.multiShiftDiscount?.trim() ?? '' } : values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}),
       branchApplicability: values.branchApplicability || 'All Branches',
     };
-
+    const hasShiftRates = Object.keys(shiftRatesMinor).length > 0;
     const callbacks = {
       onSuccess: (saved: AdminPlansPlan) => {
         toast.success(t(editing ? 'PLAN_UPDATED' : 'PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
@@ -113,8 +111,11 @@ export default function AdminPlansPage() {
         toast.error(resolveAdminMembersPlansErrorMessage(err, (k) => t(k), 'PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
       },
     };
-    if (editing && editingId) updateMutation.mutate({ id: editingId, payload }, callbacks);
-    else createMutation.mutate(payload, callbacks);
+    if (editing && editingId) {
+      updateMutation.mutate({ id: editingId, payload: { ...basePayload, shiftRatesMinor: hasShiftRates ? shiftRatesMinor : null, multiShiftDiscount: values.multiShiftDiscount?.trim() ?? '' } }, callbacks);
+    } else {
+      createMutation.mutate({ ...basePayload, ...(hasShiftRates ? { shiftRatesMinor } : {}), ...(values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}) }, callbacks);
+    }
   };
 
   const handleToggleStatus = (plan: AdminPlansPlan) => {
@@ -172,7 +173,7 @@ export default function AdminPlansPage() {
         </div>
       </div>
 
-      <AdminMembersPlansKpiGrid plans={visiblePlans} kpis={!searchQuery.trim() && statusFilter === 'all' ? plansKpisQuery.data : null} />
+      <AdminMembersPlansKpiGrid plans={visiblePlans} kpis={plansKpisQuery.data ?? null} />
 
       <AdminMembersPlansPricingRuleSettings />
 

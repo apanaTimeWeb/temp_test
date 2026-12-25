@@ -19,6 +19,10 @@ interface AdminCommunicationComplaintsBranchBarProps {
   tabs: (CStatus | 'All')[];
   search: string;
   onSearchChange: (val: string) => void;
+  priorityFilter?: 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  onPriorityFilterChange?: (val: 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT') => void;
+  hqEscalatedOnly?: boolean;
+  onHqEscalatedOnlyChange?: (val: boolean) => void;
   onExportCsv?: () => void;
   onExportExcel?: () => void;
   onPrint?: () => void;
@@ -33,6 +37,10 @@ export function AdminCommunicationComplaintsBranchBar({
   tabs,
   search,
   onSearchChange,
+  priorityFilter = 'all',
+  onPriorityFilterChange,
+  hqEscalatedOnly = false,
+  onHqEscalatedOnlyChange,
   onExportCsv,
   onExportExcel,
   onPrint,
@@ -41,7 +49,8 @@ export function AdminCommunicationComplaintsBranchBar({
 
   const branchFilteredComplaints = useMemo(() => {
     if (isAllBranches || !selectedBranch) return complaints;
-    return complaints.filter((c) => !c.branchName || c.branchName.toLowerCase().includes(selectedBranch.name.toLowerCase()));
+    const target = selectedBranch.name.trim().toLowerCase();
+    return complaints.filter((c) => c.branchName?.trim().toLowerCase() === target);
   }, [isAllBranches, selectedBranch, complaints]);
 
   const statusCounts = useMemo(() => ({
@@ -124,6 +133,20 @@ export function AdminCommunicationComplaintsBranchBar({
             )}
           </div>
 
+          {onPriorityFilterChange && (
+            <select aria-label="Filter complaints by priority" value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value as 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT')} className="min-h-11 rounded-xl border border-border bg-input px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+              <option value="all">All Priorities</option>
+              <option value="URGENT">Urgent</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+          )}
+          {onHqEscalatedOnlyChange && (
+            <button type="button" aria-pressed={hqEscalatedOnly} onClick={() => onHqEscalatedOnlyChange(!hqEscalatedOnly)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${hqEscalatedOnly ? 'border-danger bg-danger-bg text-danger-text' : 'border-border bg-card text-text-secondary hover:bg-surface-hover'}`}>
+              HQ Escalated
+            </button>
+          )}
           {onPrint && (
             <button
               type="button"

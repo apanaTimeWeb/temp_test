@@ -18,6 +18,7 @@ import { AdminSeatsManagementService } from '@/backend-admin/admin-modules/admin
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
+import type { AdminSeatShiftOption } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
 
 @ApiTags('Admin Seats - Management')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -26,6 +27,21 @@ import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/a
 @Controller('api/v1/admin/seats')
 export class AdminSeatsManagementQueryController {
   constructor(private readonly service: AdminSeatsManagementService) {}
+
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
+  @ApiOperation({ summary: 'List active shifts for seat shift dropdown (tenant/branch scoped)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active shifts listed' })
+  @ApiQuery({ name: 'branchId', required: false })
+  async listShifts(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<AdminSeatShiftOption[]>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.listShifts(libraryId, authorizedBranchId);
+  }
 
   @Get()
   @HttpCode(HttpStatus.OK)

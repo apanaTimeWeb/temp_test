@@ -234,24 +234,26 @@ export default function AdminMembersMemberTable({
                         </div>
                       </div>
                     </th>
-                    <td className="px-4 py-3 text-text-primary text-xs font-mono">{displayValue(member.email || member.phone)}</td>
+                    <td className="px-4 py-3 text-text-primary text-xs font-mono">
+                      <span className="block">{displayValue(member.email || member.phone)}</span>
+                      {member.email && member.phone ? <span className="block text-text-secondary">{member.phone}</span> : null}
+                    </td>
                     <td className="px-4 py-3 text-text-primary font-medium">{displayValue(member.plan)}</td>
                     <td className="px-4 py-3 text-text-primary font-medium">{member.seat ? `Seat ${member.seat}` : '—'}</td>
                     <td className="px-4 py-3 text-text-secondary">{expiryLabel(member.expiryDate)}</td>
-                    <td className="px-4 py-3"><span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(member.status)}`}>{statusLabel(member.status)}</span></td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col items-start gap-1">
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(member.status)}`}>{statusLabel(member.status)}</span>
+                        {member.feeStatus && member.feeStatus.toUpperCase() !== 'PAID' ? <span className="inline-flex items-center rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-[11px] font-semibold text-warning-text">{member.feeStatus}</span> : null}
+                      </div>
+                    </td>
                     <td className="px-4 py-3">
                       <div className="relative flex justify-end gap-1.5">
                         {member.email && (
-                          <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 min-w-11 rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}>
-                            <Mail size={15} strokeWidth={2} aria-hidden="true" />
-                          </a>
+                          <a href={`mailto:${member.email}?subject=${encodeURIComponent('Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 min-w-11 rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}><Mail size={15} strokeWidth={2} aria-hidden="true" /></a>
                         )}
-                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}>
-                          <Eye size={17} strokeWidth={2} aria-hidden="true" />
-                        </button>
-                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
-                          <Pencil size={15} strokeWidth={2} aria-hidden="true" />
-                        </button>
+                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}><Eye size={17} strokeWidth={2} aria-hidden="true" /></button>
+                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}><Pencil size={15} strokeWidth={2} aria-hidden="true" /></button>
                         <button
                           type="button"
                           className="min-h-11 min-w-11 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer"
@@ -262,17 +264,11 @@ export default function AdminMembersMemberTable({
                             const digits = (member.phone || '').replace(/\D/g, '');
                             const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                             const phone = clean.length === 10 ? `91${clean}` : clean;
-                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Smart Library admin!`)}`, '_blank', 'noopener,noreferrer');
+                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Library admin!`)}`, '_blank', 'noopener,noreferrer');
                             if (popup) popup.opener = null;
                           }}
-                        >
-                          <MessageSquare size={17} strokeWidth={2} aria-hidden="true" />
-                        </button>
-                        {onDeleteMember && (
-                          <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}>
-                            <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
-                          </button>
-                        )}
+                        ><MessageSquare size={17} strokeWidth={2} aria-hidden="true" /></button>
+                        {onDeleteMember && <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}><Trash2 size={15} strokeWidth={2} aria-hidden="true" /></button>}
                       </div>
                     </td>
                   </tr>

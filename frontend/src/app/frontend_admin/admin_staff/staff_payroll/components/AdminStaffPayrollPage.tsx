@@ -12,13 +12,20 @@ import {
 } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
 import { AlertCircle, CheckCheck, DollarSign, Download, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Toaster } from '@/lib/toast';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 
 export function AdminStaffPayrollPage() {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const locale = useLocale();
   const model = useAdminStaffPayroll();
-  const pendingCount = model.records.filter((r) => r.status === 'PENDING').length;
+  const [confirmBulkOpen, setConfirmBulkOpen] = useState(false);
+  const pendingCount = model.kpis.pendingStaffCount;
 
   return (
     <div className="space-y-6">
@@ -41,7 +48,7 @@ export function AdminStaffPayrollPage() {
           <button
             type="button"
             data-testid="admin-staff-payroll-bulk-disburse-btn"
-            onClick={model.handleBulkDisburse}
+            onClick={() => setConfirmBulkOpen(true)}
             disabled={pendingCount === 0 || model.isDisbursing}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-md hover:opacity-90 motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={t('TITLE_BULK_DISBURSE')}
@@ -118,6 +125,7 @@ export function AdminStaffPayrollPage() {
       <AdminStaffPayrollDisburseConfirmModal
         record={model.selectedRecordForDisbursal}
         isOpen={model.selectedRecordForDisbursal !== null}
+        isDisbursing={model.isDisbursing}
         onClose={() => model.setSelectedRecordForDisbursal(null)}
         onConfirm={model.handleDisburseConfirm}
       />
@@ -127,6 +135,31 @@ export function AdminStaffPayrollPage() {
         isOpen={model.selectedRecordForSlip !== null}
         onClose={() => model.setSelectedRecordForSlip(null)}
       />
+
+      <Dialog open={confirmBulkOpen} onOpenChange={(open) => { if (!open && !model.isDisbursing) setConfirmBulkOpen(false); }}>
+        <DialogContent className="space-y-4 max-w-md">
+          <DialogTitle>{t('TITLE_BULK_DISBURSE')}</DialogTitle>
+          <DialogDescription>
+            {typeof t.has === 'function' && t.has('BULK_DISBURSE_CONFIRM_DESC')
+              ? t('BULK_DISBURSE_CONFIRM_DESC', { count: pendingCount })
+              : `Confirm disbursing ${pendingCount} pending salary payout(s)? This posts immutable ledger entries.`}
+          </DialogDescription>
+          <DialogFooter>
+            <button type="button" disabled={model.isDisbursing} onClick={() => setConfirmBulkOpen(false)} className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+              {typeof t.has === 'function' && t.has('BTN_CANCEL') ? t('BTN_CANCEL') : 'Cancel'}
+            </button>
+            <button
+              type="button"
+              data-testid="admin-staff-payroll-bulk-disburse-confirm-btn"
+              disabled={model.isDisbursing || pendingCount === 0}
+              onClick={() => { setConfirmBulkOpen(false); model.handleBulkDisburse(); }}
+              className="min-h-11 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
+              {model.isDisbursing ? t('BTN_DISBURSING') : t('BTN_BULK_DISBURSE', { count: pendingCount })}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

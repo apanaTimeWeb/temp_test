@@ -151,7 +151,7 @@ export function AdminLockersMatrixOccupiedPanel({
                   if (action === 'vacate') onVacate?.();
                   else onSetMaintenance?.(true);
                 }}
-                className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90"
+                className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90"
               >
                 {confirmAction === 'vacate' ? 'Release Locker' : 'Confirm'}
               </button>

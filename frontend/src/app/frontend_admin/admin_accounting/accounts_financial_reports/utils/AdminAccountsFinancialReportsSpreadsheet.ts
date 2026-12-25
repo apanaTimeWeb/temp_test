@@ -36,7 +36,7 @@ export function exportFinancialReportCsv(spec: FinancialReportExportSpec): void 
   const csvAmt = (minor: number) => adminAccountingMinorToMajor(minor, currency, locale).toFixed(digits);
   const pnlHeaders = ['Period / Month', `Total Revenue (${currency})`, `Operational Expenses (${currency})`, `Net Profit (${currency})`, 'Profit Margin (%)'];
   const pnlRows = spec.rows.map((r) => {
-    const profit = r.incomeMinor - r.expenseMinor;
+    const profit = r.incomeMinor - r.expenseMinor - (r.refundMinor ?? 0);
     const margin = r.incomeMinor > 0 ? ((profit / r.incomeMinor) * 100).toFixed(1) : '0.0';
     return [r.month, csvAmt(r.incomeMinor), csvAmt(r.expenseMinor), csvAmt(profit), `${margin}%`].map(escapeFinancialCsvCell);
   });
@@ -86,7 +86,7 @@ export function exportFinancialReportExcel(spec: FinancialReportExportSpec): voi
     escapeFinancialCsvCell('1. Revenue & Operating Performance Statement'),
     pnlHeaders.map(escapeFinancialCsvCell).join(','),
     ...spec.rows.map((r) => {
-      const p = r.incomeMinor - r.expenseMinor;
+      const p = r.incomeMinor - r.expenseMinor - (r.refundMinor ?? 0);
       const m = r.incomeMinor > 0 ? ((p / r.incomeMinor) * 100).toFixed(1) : '0.0';
       return [r.month, amt(r.incomeMinor), amt(r.expenseMinor), amt(p), `${m}%`].map(escapeFinancialCsvCell).join(',');
     }),

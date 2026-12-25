@@ -99,7 +99,7 @@ export class AdminAccountingDailySettlementWriteRepository {
         `UPDATE public.admin_daily_settlements
          SET status = $3,
              resolution_action = COALESCE($4, resolution_action),
-             approved_by = $5,
+             approved_by = CASE WHEN $3 = 'APPROVED' THEN $5 ELSE approved_by END,
              approved_at = CASE WHEN $3 = 'APPROVED' THEN clock_timestamp() ELSE approved_at END,
              admin_notes = COALESCE($6, admin_notes),
              discrepancy_reason = CASE WHEN $3 = 'APPROVED' THEN NULL ELSE COALESCE($8, discrepancy_reason) END,

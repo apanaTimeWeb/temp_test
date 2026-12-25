@@ -113,6 +113,7 @@ describe('AdminSettingsBranches unit suite', () => {
     const res = await service.upsertBranch(LIB_ID, BRANCH_ID, { managerName: 'Riya', phone: '+91 9876543210', email: 'Main@Lib.IN', address: '42 Main Rd' }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
     assert.equal(res.data.email, 'central@lib.in');
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_branch_settings') && q.sql.includes('admin_branch_settings_status_enum')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.branches') && q.sql.includes('library_id = $1::uuid')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SETTINGS_BRANCHES.UPDATED' && q.params[5] === 1), true);
 

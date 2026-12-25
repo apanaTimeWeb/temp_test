@@ -134,7 +134,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-email`}>{t('EMAIL')}</label>
-          <input id={`${prefix}-email`} className="admin-input" type="email" autoComplete="email" maxLength={254} aria-invalid={Boolean(errors.email)} {...register('email')} />
+          <input id={`${prefix}-email`} readOnly={isEditMode} title={isEditMode ? 'Email cannot be changed after admission' : undefined} className={`admin-input ${isEditMode ? 'opacity-60 cursor-not-allowed' : ''}`} type="email" autoComplete="email" maxLength={254} aria-invalid={Boolean(errors.email)} {...register('email')} />
           {errors.email && <p className="text-sm text-danger-text" role="alert">{validationMessage(errors.email.message)}</p>}
         </div>
         <div className="grid gap-1 text-sm">
@@ -186,7 +186,8 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
             onChange={(val) => setValue('branch', val, { shouldDirty: true, shouldValidate: true })}
             placeholder="Select Branch"
             searchPlaceholder="Search branch..."
-            clearable={true}
+            clearable={!isEditMode}
+            disabled={isEditMode}
             countLabel="branches"
           />
         </div>

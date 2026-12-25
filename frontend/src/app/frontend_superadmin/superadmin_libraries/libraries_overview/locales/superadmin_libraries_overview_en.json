@@ -33,7 +33,7 @@
       "GST_NUMBER_SAMPLE_IDENTIFIER": "GST Number / Sample Identifier",
       "LIBRARIES": "Libraries",
       "LIBRARY_NAME": "Library Name",
-      "LIFETIME_REVENUE_SAMPLE": "Lifetime Revenue (Sample)",
+      "LIFETIME_REVENUE_SAMPLE": "Monthly MRR",
       "LOADING_SAMPLE_LIBRARY_RECORDS": "Loading registered libraries…",
       "LOCATION": "Location",
       "MAINTENANCE": "Maintenance",

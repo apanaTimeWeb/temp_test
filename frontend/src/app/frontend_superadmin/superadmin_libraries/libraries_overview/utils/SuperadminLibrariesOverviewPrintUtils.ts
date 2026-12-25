@@ -78,7 +78,7 @@ export function printSuperadminLibrariesRoster(
         <div class="kpi"><span class="kpi-label">Facilities:</span><span class="kpi-val">${libraries.length}</span></div>
         <div class="kpi"><span class="kpi-label">Branches:</span><span class="kpi-val">${totalBranches}</span></div>
         <div class="kpi"><span class="kpi-label">Students:</span><span class="kpi-val">${totalStudents.toLocaleString()}</span></div>
-        <div class="kpi"><span class="kpi-label">LTV Revenue:</span><span class="kpi-val" style="color:rgb(5, 150, 105);">₹${totalRev.toLocaleString('en-IN')}</span></div>
+        <div class="kpi"><span class="kpi-label">Monthly MRR:</span><span class="kpi-val" style="color:rgb(5, 150, 105);">₹${totalRev.toLocaleString('en-IN')}</span></div>
       </div>
       <table>
         <thead>
@@ -89,7 +89,7 @@ export function printSuperadminLibrariesRoster(
             <th scope="col" style="width: 8%; text-align: right;">Students</th>
             <th scope="col" style="width: 8%; text-align: center;">Plan</th>
             <th scope="col" style="width: 8%; text-align: center;">Status</th>
-            <th scope="col" style="width: 11%; text-align: right;">LTV Revenue</th>
+            <th scope="col" style="width: 11%; text-align: right;">Monthly MRR</th>
             <th scope="col" style="width: 12%;">Owner</th>
             <th scope="col" style="width: 16%;">Contact Details</th>
           </tr>

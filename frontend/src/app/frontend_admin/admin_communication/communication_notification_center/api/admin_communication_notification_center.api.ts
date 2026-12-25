@@ -41,14 +41,19 @@ const RawNotificationPayloadSchema = z.union([
 export interface FetchAdminNotificationsResult {
   items: AdminCommunicationNotification[];
   unreadCount: number | null;
+  totalAlerts: number | null;
+  highPriorityCount: number | null;
   total: number | null;
+  byCategory: Record<string, number> | null;
 }
 
 export async function fetchAdminNotificationsWithMeta(params?: {
   branchId?: string;
   category?: string;
   search?: string;
+  unreadOnly?: boolean;
   limit?: number;
+  locale?: string;
 }): Promise<FetchAdminNotificationsResult> {
   const sp = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
@@ -59,6 +64,9 @@ export async function fetchAdminNotificationsWithMeta(params?: {
   }
   if (params?.category === 'High Only') {
     sp.set('highOnly', 'true');
+  }
+  if (params?.unreadOnly) {
+    sp.set('unreadOnly', 'true');
   }
   if (params?.search?.trim()) {
     sp.set('search', params.search.trim());
@@ -83,13 +91,20 @@ export async function fetchAdminNotificationsWithMeta(params?: {
     next.rows.forEach((r, i) => byId.set(String(r.id ?? `${p}-${i}`), r));
   }
   const rows = Array.from(byId.values());
-  const rawMeta = first.meta as { unreadCount?: unknown; total?: unknown } | undefined;
-  const unreadCount = typeof rawMeta?.unreadCount === 'number' && Number.isFinite(rawMeta.unreadCount) && rawMeta.unreadCount >= 0
-    ? Math.trunc(rawMeta.unreadCount)
-    : null;
-  const total = typeof rawMeta?.total === 'number' && Number.isFinite(rawMeta.total) && rawMeta.total >= 0
-    ? Math.trunc(rawMeta.total)
-    : null;
+  const rawMeta = first.meta as { unreadCount?: unknown; totalAlerts?: unknown; highPriorityCount?: unknown; total?: unknown; byCategory?: unknown } | undefined;
+  const toNonNegInt = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.trunc(v) : null);
+  const unreadCount = toNonNegInt(rawMeta?.unreadCount);
+  const totalAlerts = toNonNegInt(rawMeta?.totalAlerts);
+  const highPriorityCount = toNonNegInt(rawMeta?.highPriorityCount);
+  const total = toNonNegInt(rawMeta?.total);
+  let byCategory: Record<string, number> | null = null;
+  if (rawMeta?.byCategory && typeof rawMeta.byCategory === 'object' && !Array.isArray(rawMeta.byCategory)) {
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(rawMeta.byCategory as Record<string, unknown>)) {
+      const n = toNonNegInt(v); if (n !== null) out[k.trim().toLowerCase()] = n;
+    }
+    byCategory = out;
+  }
   const items: AdminCommunicationNotification[] = rows.map((r) => {
     const catRaw = String(r.category ?? '').trim();
     const catUpper = catRaw.toUpperCase();
@@ -113,14 +128,14 @@ export async function fetchAdminNotificationsWithMeta(params?: {
       icon: String(r.icon ?? 'bell'),
       titleText: String(r.title ?? '').trim() || 'Notification',
       descriptionText: String(r.message ?? ''),
-      timeText: formatAdminNotificationDateTime(r.createdAt),
+      timeText: formatAdminNotificationDateTime(r.createdAt, params?.locale),
       priority,
       link: safeLink,
       read: Boolean(r.isRead),
       branch: r.branchName ? String(r.branchName) : undefined,
     };
   });
-  return { items, unreadCount, total };
+  return { items, unreadCount, totalAlerts, highPriorityCount, total, byCategory };
 }
 
 export async function fetchAdminNotifications(params?: {
@@ -134,28 +149,34 @@ export async function fetchAdminNotifications(params?: {
 
 export async function markAllAdminNotificationsRead(branchId?: string, idempotencyKey?: string) {
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_ALL_READ}${qs}`, {
-    method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-  });
+  const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_ALL_READ}${qs}`, { method: 'PATCH', idempotencyKey: idempotencyKey ?? createIdempotencyKey() });
   if (!res.success) throwNotificationApiError(res, 'Failed to mark all notifications as read');
   return res.data;
 }
 
 export async function markAdminNotificationRead(id: string, idempotencyKey?: string) {
-  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ(id), {
-    method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-  });
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ(id), { method: 'PATCH', idempotencyKey: idempotencyKey ?? createIdempotencyKey() });
   if (!res.success) throwNotificationApiError(res, 'Failed to mark notification as read');
   return res.data;
 }
 
+export async function markAdminNotificationUnread(id: string, idempotencyKey?: string) {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_UNREAD(id), { method: 'PATCH', idempotencyKey: idempotencyKey ?? createIdempotencyKey() });
+  if (!res.success) throwNotificationApiError(res, 'Failed to mark notification as unread');
+  return res.data;
+}
+
 export async function dismissAdminNotification(id: string, idempotencyKey?: string) {
-  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), {
-    method: 'DELETE',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-  });
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), { method: 'DELETE', idempotencyKey: idempotencyKey ?? createIdempotencyKey() });
   if (!res.success) throwNotificationApiError(res, 'Failed to dismiss notification');
+  return res.data;
+}
+
+export async function createAdminNotification(
+  payload: { branchId?: string; title: string; message: string; category?: string; priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'; actionLink?: string },
+  idempotencyKey?: string,
+) {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, { method: 'POST', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(payload) });
+  if (!res.success) throwNotificationApiError(res, 'Failed to create notification');
   return res.data;
 }

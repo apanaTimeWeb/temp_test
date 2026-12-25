@@ -118,11 +118,11 @@ export class AdminCommunicationNotificationCenterService {
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const { items, total, unreadCount } = await this.repository.listNotifications(ds.manager, {
+      const { items, total, unreadCount, totalAlerts, highPriorityCount, byCategory } = await this.repository.listNotifications(ds.manager, {
         libraryId: validLibraryId, userId: validUserId, branchId: validBranchId, category: normCategory, priority,
         unreadOnly: unreadOnly === 'true', highOnly: highOnly === 'true', page: safePage, limit: safeLimit, search: search?.trim() || undefined,
       });
-      const meta = { ...buildPaginationMeta(total, safePage, safeLimit), unreadCount };
+      const meta = { ...buildPaginationMeta(total, safePage, safeLimit), unreadCount, totalAlerts, highPriorityCount, ...(byCategory ? { byCategory } : {}) };
       return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.LISTED, data: items, meta, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) { this.handleDbError(err); }
   }
@@ -187,6 +187,31 @@ export class AdminCommunicationNotificationCenterService {
         return row;
       });
       return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.READ, data: updated, requestId, statusCode: HttpStatus.OK };
+    } catch (err) { this.handleDbError(err); }
+  }
+
+  async markUnread(libraryId: string | undefined, id: string, branchId?: string, actor?: AdminNotificationActorMeta): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const trustedActor = this.assertActor(actor);
+    const ds = this.assertDb();
+    const requestId = randomUUID();
+    try {
+      const updated = await this.runInTx(ds, async (manager) => {
+        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId, trustedActor.actorId);
+        if (!before) throw new AdminNotificationCenterNotFoundException();
+        if (!before.isRead) return before;
+        const row = await this.repository.markUnread(manager, validLibraryId, validId, trustedActor.actorId, validBranchId);
+        if (!row) throw new AdminNotificationCenterNotFoundException();
+        await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.UNREAD, row.id, row.id, requestId,
+          { isRead: before.isRead, branchId: before.branchId, title: before.title, category: before.category, priority: before.priority },
+          { isRead: false, branchId: row.branchId, title: row.title, category: row.category, priority: row.priority },
+          { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id, isRead: false },
+          'Marked notification as unread', row.branchId);
+        return row;
+      });
+      return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.UNREAD, data: updated, requestId, statusCode: HttpStatus.OK };
     } catch (err) { this.handleDbError(err); }
   }
 

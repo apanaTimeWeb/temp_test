@@ -18,6 +18,7 @@ import {
   AdminSettingsSupportCreateTicketDto,
   AdminSettingsSupportListQueryDto,
   AdminSettingsSupportReplyDto,
+  AdminSettingsSupportUpdateStatusDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
@@ -36,6 +37,8 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-attachment.helper.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
+import { executeTicketStatusUpdate } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-status.helper.js';
+import { AdminSettingsSupportMapper } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
@@ -158,6 +161,7 @@ export class AdminSettingsSupportService {
           libraryId: validLibraryId, branchId, category: dto.category,
           subject: dto.subject.trim(), description: dto.description.trim(),
           priority: (dto.priority ?? 'MEDIUM').toUpperCase(),
+          createdByUserId: verifiedActor.actorId, createdByRole: verifiedActor.actorRole,
         });
         await this.writeRepository.writeAuditLog(manager, {
           libraryId: validLibraryId, actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole,
@@ -251,6 +255,26 @@ export class AdminSettingsSupportService {
     } catch (err) {
       this.mapPgError(err);
     }
+  }
+
+  /** Closes or reopens an admin support ticket atomically with audit log and outbox event. */
+  async updateTicketStatus(
+    libraryId: string | undefined, ticketId: string, rawInput: unknown, actor?: AdminSettingsSupportActor, branchId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const dto = rawInput && typeof rawInput === 'object' ? plainToInstance(AdminSettingsSupportUpdateStatusDto, rawInput) : null;
+    if (!dto || validateSync(dto, { whitelist: true, forbidNonWhitelisted: true }).length > 0) throw new AdminSettingsSupportValidationException('Status must be OPEN or CLOSED');
+    const requestId = randomUUID();
+    try {
+      const ticket = await this.assertDb().transaction((manager) => executeTicketStatusUpdate(manager, this.writeRepository, new AdminSettingsSupportMapper(), {
+        libraryId: validLibraryId, ticketId: validTicketId, branchId: validBranchId, status: dto.status,
+        actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole, eventType: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_STATUS_UPDATED, requestId,
+      }));
+      return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.STATUS_UPDATED, data: ticket, requestId, statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
   }
 
   /** Streams a verified attachment buffer scoped to the tenant and optional branch. */

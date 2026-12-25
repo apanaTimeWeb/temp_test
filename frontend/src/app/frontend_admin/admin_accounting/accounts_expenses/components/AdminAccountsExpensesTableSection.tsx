@@ -13,7 +13,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 const CATEGORY_TRANSLATION_KEY = {
-  Electricity: 'CATEGORY_ELECTRICITY', Maintenance: 'CATEGORY_MAINTENANCE',
+  Electricity: 'CATEGORY_ELECTRICITY', Utilities: 'CATEGORY_UTILITIES', Maintenance: 'CATEGORY_MAINTENANCE',
   Stationery: 'CATEGORY_STATIONERY', Internet: 'CATEGORY_INTERNET',
   Cleaning: 'CATEGORY_CLEANING', Salary: 'CATEGORY_SALARY',
   Rent: 'CATEGORY_RENT', Miscellaneous: 'CATEGORY_MISCELLANEOUS',
@@ -113,30 +113,30 @@ export function AdminAccountsExpensesTableSection({
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
 
   const columnDefs = useMemo<DataGridColumn<AdminAccountingExpense>[]>(() => [
-    { field: 'date', headerName: t('DATE'), width: 105, sortable: true },
+    { field: 'date', headerName: t('DATE'), width: 92, sortable: true },
     {
       field: 'branchName',
       headerName: t('BRANCH'),
-      width: 150,
+      width: 120,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1">
           <Building2 className="h-3.5 w-3.5 text-text-secondary shrink-0" aria-hidden="true" />
-          <span className="font-semibold text-text-primary text-xs">{displayValue(params.data.branchName)}</span>
+          <span className="truncate font-semibold text-text-primary text-xs" title={displayValue(params.data.branchName)}>{displayValue(params.data.branchName)}</span>
         </div>
       ),
     },
     {
       field: 'category',
       headerName: t('CATEGORY'),
-      width: 130,
+      width: 112,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => {
         const value = String(params.value ?? '—');
         const key = CATEGORY_TRANSLATION_KEY[value as keyof typeof CATEGORY_TRANSLATION_KEY];
         const dotColor = safeCatHex(params.data.categoryColor ?? categoryColorsByName?.[value.toLowerCase()]);
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium bg-surface-highlight text-text-primary">
+          <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs font-medium bg-surface-highlight text-text-primary truncate">
             {dotColor && <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: dotColor }} aria-hidden="true" />}
             {key ? t(key) : value}
           </span>
@@ -146,17 +146,17 @@ export function AdminAccountsExpensesTableSection({
     {
       field: 'description',
       headerName: t('DESCRIPTION'),
-      minWidth: 230,
+      minWidth: 170,
       flex: 1,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
-        <div className="flex flex-col py-1">
+        <div className="flex flex-col py-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-semibold text-text-primary text-xs sm:text-sm">{params.data.description}</span>
             {params.data.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">Petty Cash</span>}
             {params.data.vendorName && <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 text-xs font-medium text-primary-text">{params.data.vendorName}</span>}
           </div>
-          {params.data.notes && <span className="text-xs text-text-secondary truncate max-w-sm mt-0.5" title={params.data.notes}>{params.data.notes}</span>}
+          {params.data.notes && <span className="text-xs text-text-secondary truncate max-w-xs mt-0.5" title={params.data.notes}>{params.data.notes}</span>}
           {params.data.rejectionReason && <span className="text-xs text-danger-text font-medium mt-0.5">Reason: {params.data.rejectionReason}</span>}
         </div>
       ),
@@ -164,7 +164,7 @@ export function AdminAccountsExpensesTableSection({
     {
       field: 'amount',
       headerName: t('AMOUNT'),
-      width: 140,
+      width: 122,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => {
         const minorAmount = Number(params.value ?? 0);
@@ -190,19 +190,19 @@ export function AdminAccountsExpensesTableSection({
     {
       field: 'status',
       headerName: t('STATUS'),
-      width: 145,
+      width: 118,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => <ExpenseStatusBadge status={params.data.status ?? 'APPROVED'} t={t} />,
     },
     {
       field: 'requestedBy',
       headerName: t('REQUESTED_BY'),
-      width: 160,
+      width: 120,
       sortable: true,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => {
         const name = displayValue(params.data.requestedBy ?? params.data.paidBy);
         return (
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1">
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-highlight text-text-secondary border border-border shrink-0">
               <User className="h-3 w-3" aria-hidden="true" />
             </div>
@@ -214,10 +214,10 @@ export function AdminAccountsExpensesTableSection({
     {
       field: 'receiptUrl',
       headerName: typeof t.has === 'function' && t.has('VOUCHER') ? t('VOUCHER') : 'Bill / Slip',
-      width: 95,
+      width: 78,
       sortable: false,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
-        <button type="button" onClick={(e) => { e.stopPropagation(); if (onViewVoucher) onViewVoucher(params.data); }} title={t('VIEW_VOUCHER')} className="inline-flex min-h-11 items-center gap-1 justify-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
+        <button type="button" onClick={(e) => { e.stopPropagation(); if (onViewVoucher) onViewVoucher(params.data); }} title={t('VIEW_VOUCHER')} className="inline-flex min-h-11 items-center gap-1 justify-center rounded-lg border border-border bg-card px-2 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{t('VIEW_SHORT')}</span>
         </button>
@@ -225,7 +225,7 @@ export function AdminAccountsExpensesTableSection({
     },
     {
       headerName: t('ACTIONS'),
-      width: 140,
+      width: 128,
       sortable: false,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
         <ExpenseActionButtons expense={params.data} canMutate={canMutate} t={t} onRequestApprove={onRequestApprove} onRequestReject={onRequestReject} onRequestDelete={onRequestDelete} />

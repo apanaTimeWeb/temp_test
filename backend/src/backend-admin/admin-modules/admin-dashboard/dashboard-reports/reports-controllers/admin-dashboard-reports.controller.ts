@@ -14,7 +14,9 @@ import {
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 
 import {
   ADMIN_DASHBOARD_REPORT_RANGES,
@@ -29,8 +31,9 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminDashboardReportsDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-domain/admin-dashboard-reports.domain.js';
 
 @ApiTags('Admin Dashboard - Reports')
-@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CorePlanCapabilityGuard)
 @RequireFeature('admin:dashboard-reports')
+@RequirePlanCapability('advancedReports')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/reports')
 export class AdminDashboardReportsQueryController {

@@ -97,35 +97,34 @@ export function AdminLockersLockerMatrixPage() {
     setActiveBranchFilter(!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
   }, [isAllBranches, selectedBranch]);
 
-  const visibleLockers = useMemo(() => {
-    return lockers.filter((locker) => {
-      if (!isAllBranches && selectedBranch) {
-        if (locker.branchId) {
-          if (locker.branchId !== selectedBranchId) return false;
-        } else if ((locker.branchName || '').trim().toLowerCase() !== selectedBranch.name.trim().toLowerCase()) {
-          return false;
-        }
-      }
-      if (statusFilter !== 'all' && locker.status !== statusFilter) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const idMatches = locker.id.toLowerCase().includes(q) || `l-${locker.id}`.toLowerCase().includes(q);
-        const studentMatches = locker.student?.toLowerCase().includes(q) ?? false;
-        const phoneMatches = locker.phone?.includes(q) ?? false;
-        const smartIdMatches = locker.smartId?.toLowerCase().includes(q) ?? false;
-        if (!idMatches && !studentMatches && !phoneMatches && !smartIdMatches) return false;
-      }
-      return true;
-    });
-  }, [lockers, activeBranchFilter, isAllBranches, selectedBranch, selectedBranchId, statusFilter, searchQuery]);
+  const branchScopedLockers = useMemo(() => lockers.filter((locker) => {
+    if (!isAllBranches && selectedBranch) {
+      if (locker.branchId) return locker.branchId === selectedBranchId;
+      return (locker.branchName || '').trim().toLowerCase() === selectedBranch.name.trim().toLowerCase();
+    }
+    return true;
+  }), [lockers, isAllBranches, selectedBranch, selectedBranchId]);
+
+  const visibleLockers = useMemo(() => branchScopedLockers.filter((locker) => {
+    if (statusFilter !== 'all' && locker.status !== statusFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      const idMatches = locker.id.toLowerCase().includes(q) || `l-${locker.id}`.toLowerCase().includes(q);
+      const studentMatches = locker.student?.toLowerCase().includes(q) ?? false;
+      const phoneMatches = locker.phone?.includes(q) ?? false;
+      const smartIdMatches = locker.smartId?.toLowerCase().includes(q) ?? false;
+      if (!idMatches && !studentMatches && !phoneMatches && !smartIdMatches) return false;
+    }
+    return true;
+  }), [branchScopedLockers, statusFilter, searchQuery]);
 
   const stats = useMemo(() => ({
-    total: visibleLockers.length,
-    free: visibleLockers.filter((l) => l.status === 'free').length,
-    occupied: visibleLockers.filter((l) => l.status === 'occupied').length,
-    maintenance: visibleLockers.filter((l) => l.status === 'maintenance').length,
-    unknown: visibleLockers.filter((l) => l.status === 'unknown').length,
-  }), [visibleLockers]);
+    total: branchScopedLockers.length,
+    free: branchScopedLockers.filter((l) => l.status === 'free').length,
+    occupied: branchScopedLockers.filter((l) => l.status === 'occupied').length,
+    maintenance: branchScopedLockers.filter((l) => l.status === 'maintenance').length,
+    unknown: branchScopedLockers.filter((l) => l.status === 'unknown').length,
+  }), [branchScopedLockers]);
 
   const handleAllocate = (allocData: { allottedMemberId?: string; student: string; smartId?: string; expiry?: string }) => {
     if (!selectedLocker) return;
@@ -257,16 +256,14 @@ export function AdminLockersLockerMatrixPage() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         currentPolicy={pricingPolicy}
-        onSavePolicy={(updated) => {
-          savePolicy({
+        onSavePolicy={(updated) => savePolicy({
             ...(!isAllBranches && selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? { branchId: selectedBranchId } : {}),
             monthlyRentMinor: Math.round(updated.monthlyRent * 100),
             securityDepositMinor: Math.round(updated.securityDeposit * 100),
             lostKeyFeeMinor: Math.round(updated.lostKeyFee * 100),
             lateFeePerDayMinor: Math.round(updated.lateFeePerDay * 100),
             currency: updated.currency ?? 'INR',
-          });
-        }}
+          })}
       />
       <AdminLockersMatrixBulkGenerateModal
         isOpen={isBulkOpen}

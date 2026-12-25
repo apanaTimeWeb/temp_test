@@ -9,15 +9,11 @@ import AdminBlacklistRecordsSection from '@/app/frontend_admin/admin_members/mem
 import useAdminMembersBlacklistState from '@/app/frontend_admin/admin_members/members_blacklist/hooks/useAdminMembersBlacklistState';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistFormDialogProps, AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
-import {
-  exportBlacklistCsv,
-  exportBlacklistExcel,
-  formatAdminBlacklistDate,
-} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
+import { formatAdminBlacklistDate } from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
-import { AlertOctagon, Download, FileSpreadsheet, X } from 'lucide-react';
+import { AlertOctagon, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { Toaster } from '@/lib/toast';
@@ -138,14 +134,15 @@ export default function AdminMembersBlacklistMain() {
           aria-label={t('REMOVE_ARIA', { name: data.name })}
           onClick={(e) => {
             e.stopPropagation();
-            setRemoveId(data.id);
+            setPardonTarget(data);
+            setPardonReason('');
           }}
         >
           <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       ),
     },
-  ], [t, locale, setRemoveId]);
+  ], [t, locale]);
 
   const errorMessage = recordsQuery.isError ? t('LOAD_ERROR') : null;
   const visibleRecords = useMemo(() => {
@@ -172,26 +169,6 @@ export default function AdminMembersBlacklistMain() {
               <p className="text-xs sm:text-sm text-text-secondary">{t('SUBTITLE')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => exportBlacklistCsv(visibleRecords, 'smart-library-blacklist-report.csv', true)}
-                disabled={visibleRecords.length === 0}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
-                title={tl('EXPORT_CSV_TITLE', 'Export Blacklist to CSV')}
-              >
-                <Download size={14} aria-hidden="true" />
-                <span>{tl('EXPORT_CSV', 'Export CSV')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => exportBlacklistExcel(visibleRecords, 'smart-library-blacklist-report.xls', true)}
-                disabled={visibleRecords.length === 0}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
-                title={tl('EXPORT_EXCEL_TITLE', 'Export Blacklist to Excel')}
-              >
-                <FileSpreadsheet size={14} aria-hidden="true" />
-                <span>{tl('EXPORT_EXCEL', 'Excel')}</span>
-              </button>
               <button
                 type="button"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"

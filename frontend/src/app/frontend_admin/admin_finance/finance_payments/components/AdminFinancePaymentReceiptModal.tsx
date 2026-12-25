@@ -31,7 +31,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
 
   const currencyCode = payment.currencyCode ?? 'INR';
   const amountUnit = payment.amountUnit ?? 'major';
-  const formattedAmount = formatAdminFinanceApiAmount(payment.amount, currencyCode, amountUnit);
+  const formattedAmount = formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), currencyCode, amountUnit);
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;

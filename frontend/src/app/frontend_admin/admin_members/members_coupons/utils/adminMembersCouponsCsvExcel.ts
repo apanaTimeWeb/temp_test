@@ -56,7 +56,7 @@ export function exportCouponsCsv(filteredCoupons: readonly AdminCouponsCoupon[],
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'smart-library-coupons.csv';
+  anchor.download = 'coupons-export.csv';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
@@ -96,7 +96,7 @@ export function exportCouponsExcel(filteredCoupons: readonly AdminCouponsCoupon[
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'smart-library-coupons.xls';
+  anchor.download = 'coupons-export.xls';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

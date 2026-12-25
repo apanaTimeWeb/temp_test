@@ -24,21 +24,24 @@ function maskPhone(phone?: string): string {
 export default function AdminBlacklistRecordsTable({ records, columns, onRowClicked }: AdminBlacklistRecordsTableProps) {
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-blacklist-admin-blacklist-records-table-1-page', 0);
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Blacklisted' | 'Pardoned' | 'Expired'>('status', 'all', { validValues: ['all', 'Blacklisted', 'Pardoned', 'Expired'] });
   const t = useTranslations('ADMIN_BLACKLIST');
   const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return records;
-    return records.filter(
-      (r) =>
+    return records.filter((r) => {
+      if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+      if (!q) return true;
+      return Boolean(
         (r.name && r.name.toLowerCase().includes(q)) ||
         (r.phone && r.phone.toLowerCase().includes(q)) ||
         (r.reason && r.reason.toLowerCase().includes(q)) ||
         (r.blacklistedBy && r.blacklistedBy.toLowerCase().includes(q)) ||
         (r.previousSeat && r.previousSeat.toLowerCase().includes(q)),
-    );
-  }, [records, search]);
+      );
+    });
+  }, [records, search, statusFilter]);
 
   const effectivePage = Math.min(urlTablePage0, Math.max(0, Math.ceil(filteredRecords.length / 25) - 1));
   const paginatedMobileRecords = useMemo(
@@ -65,9 +68,23 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label={tl('FILTER_STATUS_ARIA', 'Filter blacklist status')}
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'all' | 'Blacklisted' | 'Pardoned' | 'Expired');
+              setUrlTablePage0(0);
+            }}
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <option value="all">{tl('STATUS_ALL', 'All Statuses')}</option>
+            <option value="Blacklisted">{t('STATUS_BLACKLISTED')}</option>
+            <option value="Pardoned">{tl('STATUS_PARDONED', 'Pardoned')}</option>
+            <option value="Expired">{tl('STATUS_EXPIRED', 'Expired')}</option>
+          </select>
           <button
             type="button"
-            onClick={() => exportBlacklistCsv(filteredRecords, 'smart-library-blacklist.csv', true)}
+            onClick={() => exportBlacklistCsv(filteredRecords, 'blacklist-records.csv', true)}
             disabled={filteredRecords.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             title={tl('EXPORT_CSV_TITLE', 'Export Blacklist to CSV')}
@@ -77,7 +94,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
           </button>
           <button
             type="button"
-            onClick={() => exportBlacklistExcel(filteredRecords, 'smart-library-blacklist.xls', true)}
+            onClick={() => exportBlacklistExcel(filteredRecords, 'blacklist-records.xls', true)}
             disabled={filteredRecords.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             title={tl('EXPORT_EXCEL_TITLE', 'Export Blacklist to Excel (.xls)')}

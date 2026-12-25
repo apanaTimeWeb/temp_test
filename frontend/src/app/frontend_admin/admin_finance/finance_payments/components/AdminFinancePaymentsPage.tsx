@@ -114,7 +114,9 @@ export function AdminFinancePaymentsPage() {
       (acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'),
       0,
     );
-    const digitalCount = validPayments.filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank').length;
+    const digitalMajor = validPayments
+      .filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank')
+      .reduce((acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
     const totalLateFeeMajor = validPayments.reduce(
       (acc, p) => acc + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'),
       0,
@@ -122,7 +124,7 @@ export function AdminFinancePaymentsPage() {
     return {
       totalCollected: formatAdminFinanceApiAmount(totalCollectedMajor, currency, 'major'),
       validCount: validPayments.length,
-      digitalShare: validPayments.length > 0 ? Math.round((digitalCount / validPayments.length) * 100) : 0,
+      digitalShare: totalCollectedMajor > 0 ? Math.round((digitalMajor / totalCollectedMajor) * 100) : 0,
       totalLateFee: formatAdminFinanceApiAmount(totalLateFeeMajor, currency, 'major'),
     };
   }, [visible]);
@@ -142,19 +144,15 @@ export function AdminFinancePaymentsPage() {
   }, [tl]);
 
   const handleEmailReceipt = useCallback((payment: AdminFinancePayment) => {
-    if (!payment.studentEmail) {
-      toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' });
-      return;
-    }
+    if (!payment.studentEmail) { toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' }); return; }
     openFinanceMailtoClient(
       payment.studentEmail,
-      `Fee Payment Receipt - ${payment.receiptNumber} - Smart Library`,
-      `Dear ${payment.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nSmart Library Accounts Division`,
+      `Fee Payment Receipt - ${payment.receiptNumber}`,
+      `Dear ${payment.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), payment.currencyCode, payment.amountUnit)}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nAccounts Division`,
     );
   }, [t]);
-
   const handleShareWhatsApp = useCallback((payment: AdminFinancePayment) => {
-    const text = `Hello ${payment.studentName}, thank you for your payment!\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}\nMode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\nSmart Library Admin`;
+    const text = `Hello ${payment.studentName}, thank you for your payment!\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), payment.currencyCode, payment.amountUnit)}\nMode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.`;
     const popup = window.open(buildWhatsAppLink(payment.studentPhone, text), '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   }, []);
@@ -162,18 +160,18 @@ export function AdminFinancePaymentsPage() {
   const renderModeLabel = (mode: AdminFinancePayment['mode']) => mode === 'cash' ? t('CASH') : mode === 'upi' ? t('UPI') : mode === 'card' ? t('CARD') : mode === 'bank' ? t('BANK_TRANSFER') : t('UNKNOWN');
 
   const columns = useMemo<readonly DataGridColumn<AdminFinancePayment>[]>(() => [
-    { field: 'receiptNumber', headerName: t('RECEIPT_NUMBER'), width: 150, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={`font-mono text-xs text-text-secondary font-medium ${isHiddenNonValidPaymentStatus(params.data.status) ? 'line-through opacity-50' : ''}`}>{String(params.value ?? '—')}</span> },
-    { field: 'date', headerName: t('DATE'), width: 120, sortable: true, valueFormatter: (params: DataGridCellParams<AdminFinancePayment>) => formatDate(String(params.value ?? '')) },
-    { field: 'studentName', headerName: t('STUDENT'), flex: 1, minWidth: 180, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <div className={`py-1 ${isHiddenNonValidPaymentStatus(params.data.status) ? 'opacity-50' : ''}`}><div className="text-sm font-semibold text-text-primary">{String(params.value ?? '—')}</div><div className="text-xs text-text-secondary">{params.data.smartId}</div></div> },
-    { field: 'amount', headerName: t('AMOUNT'), width: 120, sortable: true, valueFormatter: (params: DataGridCellParams<AdminFinancePayment>) => formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit) },
-    { field: 'mode', headerName: t('MODE'), width: 110, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={ADMIN_FINANCE_MODE_BADGE[params.data.mode]}>{renderModeLabel(params.data.mode)}</span> },
-    { field: 'txnId', headerName: t('TXN_ID'), width: 130, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className="font-mono text-xs text-text-secondary">{String(params.value ?? '—')}</span> },
-    { field: 'lateFee', headerName: t('LATE_FEE'), width: 110, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => { const amount = typeof params.value === 'number' ? params.value : null; return <span className={amount !== null && amount > 0 ? 'text-warning-text font-bold' : 'text-text-secondary'}>{amount === null ? '—' : formatAdminFinanceApiAmount(amount, params.data.currencyCode, params.data.amountUnit)}</span>; } },
-    { field: 'status', headerName: t('STATUS'), width: 130, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${resolvePaymentStatusBadgeClass(params.data.status)}`}>{resolvePaymentStatusLabel(params.data.status, { valid: t('VALID'), deleted: t('DELETED'), unknown: t('UNKNOWN') })}</span> },
+    { field: 'receiptNumber', headerName: t('RECEIPT_NUMBER'), width: 120, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={`font-mono text-xs text-text-secondary font-medium truncate block ${isHiddenNonValidPaymentStatus(params.data.status) ? 'line-through opacity-50' : ''}`} title={String(params.value ?? '—')}>{String(params.value ?? '—')}</span> },
+    { field: 'date', headerName: t('DATE'), width: 98, sortable: true, valueFormatter: (params: DataGridCellParams<AdminFinancePayment>) => formatDate(String(params.value ?? '')) },
+    { field: 'studentName', headerName: t('STUDENT'), flex: 1, minWidth: 145, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <div className={`py-1 min-w-0 ${isHiddenNonValidPaymentStatus(params.data.status) ? 'opacity-50' : ''}`}><div className="truncate text-sm font-semibold text-text-primary">{String(params.value ?? '—')}</div><div className="truncate text-xs text-text-secondary">{params.data.smartId}</div></div> },
+    { field: 'amount', headerName: t('AMOUNT'), width: 102, sortable: true, valueFormatter: (params: DataGridCellParams<AdminFinancePayment>) => formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit) },
+    { field: 'mode', headerName: t('MODE'), width: 92, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={ADMIN_FINANCE_MODE_BADGE[params.data.mode]}>{renderModeLabel(params.data.mode)}</span> },
+    { field: 'txnId', headerName: t('TXN_ID'), width: 106, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className="block truncate font-mono text-xs text-text-secondary" title={String(params.value ?? '—')}>{String(params.value ?? '—')}</span> },
+    { field: 'lateFee', headerName: t('LATE_FEE'), width: 90, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => { const amount = typeof params.value === 'number' ? params.value : null; return <span className={amount !== null && amount > 0 ? 'text-warning-text font-bold' : 'text-text-secondary'}>{amount === null ? '—' : formatAdminFinanceApiAmount(amount, params.data.currencyCode, params.data.amountUnit)}</span>; } },
+    { field: 'status', headerName: t('STATUS'), width: 104, sortable: true, cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => <span className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${resolvePaymentStatusBadgeClass(params.data.status)}`}>{resolvePaymentStatusLabel(params.data.status, { valid: t('VALID'), deleted: t('DELETED'), unknown: t('UNKNOWN') })}</span> },
     {
-      headerName: t('ACTIONS'), width: 320, sortable: false,
+      headerName: t('ACTIONS'), width: 168, sortable: false,
       cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) => params.data.status === 'valid' ? (
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1 py-1.5">
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={(e) => { e.stopPropagation(); setReceiptModalPayment(params.data); }} aria-label={t('VIEW_RECEIPT', { number: params.data.receiptNumber })} title="View receipt (80mm)"><Receipt size={15} strokeWidth={2.2} aria-hidden="true" /></button>
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={(e) => { e.stopPropagation(); setInvoiceModalPayment(params.data); }} aria-label={t('VIEW_INVOICE', { number: params.data.receiptNumber })} title="View Tax Invoice"><FileText size={15} strokeWidth={2.2} aria-hidden="true" /></button>
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" title="Direct PDF Download" aria-label={`Download PDF invoice for ${params.data.receiptNumber}`} onClick={(e) => { e.stopPropagation(); handleDownloadPdf(params.data); }}><Download size={15} strokeWidth={2.2} aria-hidden="true" /></button>
@@ -280,8 +278,8 @@ export function AdminFinancePaymentsPage() {
             onEmailReceipt={handleEmailReceipt}
             onShareWhatsApp={handleShareWhatsApp}
           />
-          <div className="hidden md:block min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
-            <div className="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-busy={false}>
+          <div className="hidden md:block min-w-0 rounded-xl border border-border bg-card shadow-card">
+            <div className="min-w-0 rounded-lg bg-card" aria-busy={false}>
               <DataGrid rowData={visible} columnDefs={columns} rowHeight={56} pagination pageSize={25} emptyMessage={visible.length === 0 && allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')} page={urlTablePage0} onPageChange={setUrlTablePage0} />
             </div>
             <p className="text-xs text-text-secondary mt-2 px-4 pb-3">{t('MOBILE_PAYMENT_NOTE')}</p>

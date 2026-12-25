@@ -130,6 +130,9 @@
     "SHIFT_NIGHT_LABEL": "Night (10P-6A)",
     "SHIFT_FULL_DAY_LABEL": "Full Day (24/7)",
     "SHIFT_MULTI_DISCOUNT_LABEL": "Multi-Shift Discount (% off for 2+ shifts):",
+    "SHIFT_ENGINE_GUIDANCE": "Individual shift rates are managed in Shifts Management so admissions always use a single source of truth.",
+    "SHIFT_ENGINE_MANAGE_LINK": "Open Shifts Management",
+    "PRICING_LOCKER_FALLBACK_NOTE": "Fallback only — Lockers Matrix policy takes priority when set",
     "KPI_INACTIVE_COUNT": "{count} Inactive"
   }
 }

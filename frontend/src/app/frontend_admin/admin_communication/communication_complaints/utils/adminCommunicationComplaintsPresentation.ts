@@ -14,7 +14,26 @@ export function resolveComplaintCategory(c: Complaint): {
   icon: LucideIcon;
   badgeClass: string;
 } {
-  const text = `${c.category ?? ''} ${c.title} ${c.description}`;
+  const explicitCategory = c.category?.trim() ?? '';
+  if (explicitCategory) {
+    if (/\b(ac|hvac|cooling|temperature|cassette)\b/i.test(explicitCategory)) {
+      return { label: explicitCategory, icon: Snowflake, badgeClass: 'text-info-text border-info bg-info-bg' };
+    }
+    if (/\b(wi-?fi|internet|ping|fiber)\b/i.test(explicitCategory)) {
+      return { label: explicitCategory, icon: Wifi, badgeClass: 'text-warning-text border-warning bg-warning-bg' };
+    }
+    if (/\b(locker|key|lock|cylinder)\b/i.test(explicitCategory)) {
+      return { label: explicitCategory, icon: KeyRound, badgeClass: 'text-purple-text border-purple-text bg-purple-bg' };
+    }
+    if (/\b(light|led|power|socket|ups)\b/i.test(explicitCategory)) {
+      return { label: explicitCategory, icon: Zap, badgeClass: 'text-warning-text border-warning bg-warning-bg' };
+    }
+    if (/\b(whisper|noise|silent|talking|discipline)\b/i.test(explicitCategory)) {
+      return { label: explicitCategory, icon: Volume2, badgeClass: 'text-danger-text border-danger bg-danger-bg' };
+    }
+    return { label: explicitCategory, icon: Tag, badgeClass: 'text-primary-text border-border-focus bg-primary-subtle' };
+  }
+  const text = `${c.title} ${c.description}`;
   if (/\b(ac|hvac|cooling|temperature|cassette)\b/i.test(text)) {
     return { label: 'HVAC & Cooling', icon: Snowflake, badgeClass: 'text-info-text border-info bg-info-bg' };
   }

@@ -25,6 +25,8 @@ export function createAdminCommunicationNoticeSchema(messages: Pick<AdminCommuni
     sendWhatsApp: z.boolean().optional(),
     sendEmail: z.boolean().optional(),
     sendSms: z.boolean().optional(),
+    sendInApp: z.boolean().optional(),
+    sendPush: z.boolean().optional(),
     priority: z.enum(['STANDARD', 'URGENT', 'EMERGENCY']).optional(),
     isEmergency: z.boolean().optional(),
   });
@@ -50,6 +52,7 @@ export const AdminCommunicationNoticeApiSchema = z.object({
   audienceScope: z.enum(['ALL_BRANCHES', 'SINGLE_BRANCH']).optional(),
   createdById: z.string().nullable().optional(),
   createdByName: z.string().nullable().optional(),
+  superadminNoticeId: z.string().nullable().optional(),
   title: z.string(),
   message: z.string(),
   priority: z.string().optional(),

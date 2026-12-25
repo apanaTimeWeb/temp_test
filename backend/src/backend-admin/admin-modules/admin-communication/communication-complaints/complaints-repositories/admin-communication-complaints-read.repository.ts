@@ -10,7 +10,16 @@ import type {
   AdminComplaintSqlRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-types/admin-communication-complaints.types.js';
 
-const LIST_SELECT_SQL = `SELECT c.*, b.name AS branch_name
+const UUID_REGEX = `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`;
+const RESOLVED_BY_EXPR = `COALESCE(
+  (SELECT NULLIF(BTRIM(st.name), '') FROM public.admin_staff st
+    WHERE st.library_id = c.library_id AND st.deleted_at IS NULL AND c.resolved_by ~* '${UUID_REGEX}'
+      AND (st.id::text = c.resolved_by OR st.master_user_id::text = c.resolved_by) LIMIT 1),
+  (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u
+    WHERE u.deleted_at IS NULL AND c.resolved_by ~* '${UUID_REGEX}' AND u.id::text = c.resolved_by LIMIT 1),
+  c.resolved_by) AS resolved_by`;
+
+const LIST_SELECT_SQL = `SELECT c.*, b.name AS branch_name, ${RESOLVED_BY_EXPR}
   FROM public.admin_complaints c
   LEFT JOIN public.branches b ON b.id = c.branch_id AND b.library_id = c.library_id AND b.deleted_at IS NULL
  WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL`;

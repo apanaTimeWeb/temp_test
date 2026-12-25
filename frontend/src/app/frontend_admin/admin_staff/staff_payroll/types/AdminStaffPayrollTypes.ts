@@ -14,9 +14,11 @@ export interface StaffPayrollKpiSummary {
   totalPayrollAmount: number;
   disbursedAmount: number;
   pendingAmount: number;
+  onHoldAmount: number;
   totalStaffCount: number;
   disbursedStaffCount: number;
   pendingStaffCount: number;
+  onHoldStaffCount: number;
   totalDeductions: number;
 }
 

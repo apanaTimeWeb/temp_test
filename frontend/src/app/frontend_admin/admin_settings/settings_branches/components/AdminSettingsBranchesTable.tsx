@@ -111,7 +111,8 @@ export function AdminSettingsBranchesTable({
                     {branch.totalCapacity !== undefined && branch.totalCapacity !== null ? (
                       <div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border-focus">
-                          <Users size={11} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
+                          <Users size={11} aria-hidden="true" />{' '}
+                          {branch.activeSeatCount !== undefined ? `${branch.activeSeatCount} / ${branch.totalCapacity}` : branch.totalCapacity} {t('SEATS_SUFFIX')}
                         </span>
                       </div>
                     ) : null}

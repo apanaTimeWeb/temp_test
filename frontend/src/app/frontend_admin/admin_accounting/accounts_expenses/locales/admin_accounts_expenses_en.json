@@ -100,7 +100,12 @@
       "PERIOD_OCT_DEC": "Oct–Dec",
       "PERIOD_JAN_MAR": "Jan–Mar",
       "PERIOD_APR": "Apr",
-      "PERIOD_TOTAL": "Period total"
+      "PERIOD_TOTAL": "Period total",
+      "SERIES_REFUNDS": "Fee Refunds",
+      "CATEGORY_UTILITIES": "Utilities",
+      "CATEGORY_STATIONERY": "Stationery",
+      "CATEGORY_CLEANING": "Cleaning",
+      "CATEGORY_RENT": "Rent"
     },
     "COMMON": {
       "DEMO_NOTICE": "Demo preview only. Changes remain local and are not persisted to a backend.",
@@ -287,7 +292,10 @@
       "DROPPED_ROWS_WARNING": "{count} expense record(s) could not be displayed due to invalid data format.",
       "FILTERED_SCOPE_BADGE": "Filtered",
       "HIGH_VALUE_TOOLTIP": "High value (> {limit}) - requires Admin approval",
-      "MANUAL_APPROVAL_BADGE": "Approval req."
+      "MANUAL_APPROVAL_BADGE": "Approval req.",
+      "CATEGORY_UTILITIES": "Utilities",
+      "HEADER_BADGE": "Operational Expense Ledger",
+      "PRINT": "Print"
     },
     "EXPENSE_ADD": {
       "LIVE_UNAVAILABLE": "Unable to reach the expense creation service right now. Please try again.",
@@ -335,7 +343,8 @@
       "UNSAVED_CHANGES_TITLE": "Discard unsaved expense?",
       "UNSAVED_CHANGES_DESCRIPTION": "Your changes have not been saved. Leave this form and discard them?",
       "KEEP_EDITING": "Keep editing",
-      "DISCARD_CHANGES": "Discard changes"
+      "DISCARD_CHANGES": "Discard changes",
+      "CATEGORY_UTILITIES": "Utilities"
     },
     "SEAT_GAP": {
       "LIVE_UNAVAILABLE": "Unable to load live seat-gap data right now. Please retry.",

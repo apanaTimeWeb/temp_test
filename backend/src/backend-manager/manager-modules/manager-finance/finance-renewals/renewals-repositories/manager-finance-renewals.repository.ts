@@ -5,25 +5,11 @@ import { randomBytes, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  MANAGER_RENEWALS_EVENTS,
-  MANAGER_RENEWALS_LIMITS,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
-import {
-  ManagerFinanceRenewalsConflictException,
-  ManagerFinanceRenewalsForbiddenException,
-  ManagerFinanceRenewalsNotFoundException,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
-import {
-  addUtcDaysToIsoDate,
-  parseSafeRenewalMinor,
-  renewalMinorToSafeNumber,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
+import { MANAGER_RENEWALS_EVENTS, MANAGER_RENEWALS_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
+import { ManagerFinanceRenewalsConflictException, ManagerFinanceRenewalsForbiddenException, ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+import { addUtcDaysToIsoDate, parseSafeRenewalMinor, renewalMinorToSafeNumber } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
-import {
-  autoReleaseSeatsTx,
-  releaseSingleSeatTx,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
+import { autoReleaseSeatsTx, releaseSingleSeatTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -45,7 +31,7 @@ export class ManagerFinanceRenewalsRepository {
     input: ManagerRenewMemberWriteInput,
     actor: ManagerRenewalsActorContext,
   ): Promise<ManagerFinanceRenewalResultDomain> {
-    const member = await this.lockMember(manager, libraryId, memberId, actor);
+    const member = await this.lockMember(manager, libraryId, memberId, actor, input.businessDate);
     const plan = await this.resolvePlan(manager, libraryId, input.planId ?? member.plan_id);
     const baseStart = member.expiry_date && member.expiry_date > input.businessDate ? member.expiry_date : input.businessDate;
     const newExpiryDate = addUtcDaysToIsoDate(baseStart, plan.duration_days || 30);
@@ -170,16 +156,24 @@ export class ManagerFinanceRenewalsRepository {
     return autoReleaseSeatsTx(manager, libraryId, businessDate, actor);
   }
 
-  private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext) {
+  private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext, businessDate: string) {
     const rows = (await manager.query(
-      `SELECT id, branch_id, shift_id, plan_id, seat_id, status::text AS status, expiry_date::text, currency FROM public.admin_members
+      `SELECT id, branch_id, shift_id, plan_id, seat_id, status::text AS status, expiry_date::text, currency, phone FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; shift_id: string | null; plan_id: string | null; seat_id: string | null; status?: string; expiry_date: string | null; currency: string }>;
+    )) as Array<{ id: string; branch_id: string; shift_id: string | null; plan_id: string | null; seat_id: string | null; status?: string; expiry_date: string | null; currency: string; phone?: string | null }>;
     const member = rows[0];
     if (!member) throw new ManagerFinanceRenewalsNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceRenewalsForbiddenException('Cross-branch access denied');
     if ((member.status ?? '').toUpperCase() === 'BLOCKED') throw new ManagerFinanceRenewalsConflictException('Blacklisted/blocked member cannot be renewed');
+    const digits = (member.phone ?? '').replace(/\D/g, '').slice(-10);
+    const blRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_blacklist_entries bl WHERE bl.library_id = $1::uuid AND bl.status::text = 'BLACKLISTED' AND bl.deleted_at IS NULL
+        AND (bl.ban_valid_until IS NULL OR bl.ban_valid_until >= $5::date) AND (bl.ban_scope::text = 'NETWORK_WIDE' OR bl.branch_id = $3::uuid)
+        AND (bl.member_id = $2::uuid OR ($4::text <> '' AND LENGTH($4::text) >= 7 AND RIGHT(REGEXP_REPLACE(COALESCE(bl.phone, ''), '\\D', '', 'g'), 10) = $4::text)) LIMIT 1`,
+      [libraryId, member.id, member.branch_id, digits, businessDate],
+    )) as Array<{ id: string }>;
+    if (blRows.length > 0) throw new ManagerFinanceRenewalsConflictException('Blacklisted member cannot be renewed');
     return member;
   }
 

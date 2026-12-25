@@ -162,7 +162,7 @@ export class AdminNavigationShellService {
       : await ds.query(
           `UPDATE public.admin_notifications
               SET is_read = true, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-            WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+            WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid OR branch_id IS NULL)
               AND is_read = false AND deleted_at IS NULL
               AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb
             RETURNING id::text AS id`,

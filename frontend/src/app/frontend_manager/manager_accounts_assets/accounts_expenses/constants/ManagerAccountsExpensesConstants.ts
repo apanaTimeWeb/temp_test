@@ -1,6 +1,6 @@
 /** Module-owned allowed values and backend DTO bounds for manager accounts_expenses. */
 export const MANAGER_ACCOUNTING_EXPENSE_CATEGORIES = [
-  'Electricity', 'Maintenance', 'Stationery', 'Internet', 'Cleaning', 'Salary', 'Rent', 'Miscellaneous',
+  'Electricity', 'Utilities', 'Maintenance', 'Stationery', 'Internet', 'Cleaning', 'Salary', 'Rent', 'Miscellaneous',
 ] as const;
 
 export const MANAGER_ACCOUNTING_PAYMENT_MODES = ['cash', 'upi', 'card', 'bank'] as const;

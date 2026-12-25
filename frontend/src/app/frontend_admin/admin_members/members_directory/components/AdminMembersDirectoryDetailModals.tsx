@@ -7,7 +7,7 @@ import {
   type WaiverCategory,
   type WaiverSlipPreview,
 } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
-import { printWaiverSlipHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
+import { downloadReceiptSlipHtml, printReceiptSlipHtml, printWaiverSlipHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
 import { getAdminMembersDirectoryCurrencySymbol } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -79,7 +79,7 @@ export function AdminMembersDirectoryDetailModals({
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary pt-2">
                 <span>File: {previewDoc.fileName}</span>
-                <button type="button" onClick={() => { toast.success(`Downloaded ${previewDoc.fileName}`, { id: 'admin-member-doc-download' }); onCloseDoc(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors">
+                <button type="button" onClick={() => { toast.info(`No downloadable file is attached for ${previewDoc.fileName} yet.`, { id: 'admin-member-doc-download' }); onCloseDoc(); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors">
                   <Download size={13} aria-hidden="true" /> Download
                 </button>
               </div>
@@ -106,8 +106,8 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="rounded-lg bg-success-bg border border-success p-2 text-center text-xs text-success-text font-semibold">✓ Confirmed & Reconciled in Central Treasury Ledger</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-                <button type="button" onClick={() => { toast.success(`Printed receipt ${previewReceipt.id}`, { id: 'admin-member-receipt-print' }); onCloseReceipt(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Slip</button>
-                <button type="button" onClick={() => { toast.success(`Downloaded voucher ${previewReceipt.id}.pdf`, { id: 'admin-member-receipt-pdf' }); onCloseReceipt(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success text-on-success font-semibold text-xs hover:opacity-90"><Download size={13} aria-hidden="true" /> Download PDF</button>
+                <button type="button" onClick={() => { if (printReceiptSlipHtml(member, previewReceipt)) toast.success(`Opened print view for receipt ${previewReceipt.id}`, { id: 'admin-member-receipt-print' }); onCloseReceipt(); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Slip</button>
+                <button type="button" onClick={() => { if (downloadReceiptSlipHtml(member, previewReceipt)) toast.success(`Downloaded voucher ${previewReceipt.id}.html`, { id: 'admin-member-receipt-pdf' }); onCloseReceipt(); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success text-on-success font-semibold text-xs hover:opacity-90"><Download size={13} aria-hidden="true" /> Download Voucher</button>
               </div>
             </>
           )}

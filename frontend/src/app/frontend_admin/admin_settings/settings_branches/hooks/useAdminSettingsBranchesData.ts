@@ -40,6 +40,7 @@ function mapBranchRow(r: Record<string, unknown>): AdminSettingsBranchRecord {
     manager: displayValue(r.manager ?? r.managerName), phone: displayValue(r.phone), email: displayValue(r.email),
     address: displayValue(r.address), timing: displayValue(r.timing ?? r.timingLabel),
     totalCapacity: Number(r.totalCapacity ?? 0),
+    ...(r.activeSeatCount !== undefined && r.activeSeatCount !== null ? { activeSeatCount: Number(r.activeSeatCount) } : {}),
     status: String(r.status ?? 'ACTIVE').toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active',
   };
 }

@@ -34,8 +34,8 @@ export function resolveSeatGapServerDateRange(
 /** Check whether a row shift label matches the selected shift filter (mirrors backend prefix matching). */
 export function matchesSeatGapShiftFilter(rowShift: string, shiftFilter: string): boolean {
   if (shiftFilter === 'all') return true;
-  const r = rowShift.toLowerCase();
-  const f = shiftFilter.toLowerCase();
+  const r = rowShift.trim().toLowerCase().replace(/\s+shift$/i, '');
+  const f = shiftFilter.trim().toLowerCase().replace(/\s+shift$/i, '');
   return r === f || r.startsWith(`${f} `);
 }
 

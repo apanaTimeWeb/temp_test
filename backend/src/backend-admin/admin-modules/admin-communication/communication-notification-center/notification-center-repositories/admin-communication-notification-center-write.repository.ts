@@ -77,6 +77,26 @@ export async function markAdminNotificationReadRow(
   return rows[0] ? mapAdminNotificationRow(rows[0]) : null;
 }
 
+export async function markAdminNotificationUnreadRow(
+  manager: EntityManager, libraryId: string, id: string, userId: string, branchId?: string,
+): Promise<AdminCommunicationNotificationDomain | null> {
+  const rows = extractReturningRows(await manager.query(
+    `WITH target AS (
+       SELECT n.id, n.library_id, n.branch_id, n.title, n.message, n.category, n.priority, n.icon, n.action_link, n.created_at, n.updated_at, ${BRANCH_NAME_ALIAS}
+         FROM public.admin_notifications n
+        WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND ($3::uuid IS NULL OR n.branch_id = $3::uuid OR n.branch_id IS NULL) AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE_N}
+     ), upserted AS (
+       INSERT INTO public.admin_notification_reads (library_id, notification_id, user_id, is_read, read_at, dismissed_at)
+       SELECT t.library_id, t.id, $4::uuid, false, NULL, NULL FROM target t
+       ON CONFLICT (notification_id, user_id) DO UPDATE SET is_read = false, read_at = NULL
+       RETURNING notification_id
+     )
+     SELECT t.*, false AS is_read FROM target t INNER JOIN upserted u ON u.notification_id = t.id`,
+    [libraryId, id, branchId ?? null, userId],
+  )) as AdminNotificationSqlRow[];
+  return rows[0] ? mapAdminNotificationRow(rows[0]) : null;
+}
+
 export async function markAllAdminNotificationsReadRows(
   manager: EntityManager,
   libraryId: string,

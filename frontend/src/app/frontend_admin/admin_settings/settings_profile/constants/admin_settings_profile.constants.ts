@@ -1,6 +1,6 @@
 import type { AdminProfileNavigationItem } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { StatusCodes } from 'http-status-codes';
-import { Clock, Crown, Edit3, Key, MonitorSmartphone, ShieldAlert, User } from 'lucide-react';
+import { Building2, Clock, Crown, Edit3, Key, MonitorSmartphone, ShieldAlert, User } from 'lucide-react';
 
 // RESPONSIBILITY: HTTP status, navigation metadata, and structural skeleton constants owned by admin_settings / settings_profile.
 
@@ -24,8 +24,9 @@ export const ADMIN_SETTINGS_PROFILE_SKELETON_ROWS = [
 
 /** Role/module-owned navigation metadata; translations are supplied by ADMIN_PROFILE locale catalogs. */
 export const ADMIN_PROFILE_NAVIGATION_ITEMS: readonly AdminProfileNavigationItem[] = [
-  { id: 'profile', labelKey: 'NAV_PROFILE', label: 'Profile Overview', icon: User },
+  { id: 'profile', labelKey: 'NAV_PROFILE', label: 'My Account', icon: User },
   { id: 'subscription', labelKey: 'NAV_SUBSCRIPTION', label: 'Platform Subscription', icon: Crown },
+  { id: 'library', labelKey: 'NAV_LIBRARY', label: 'Library Details', icon: Building2 },
   { id: 'edit', labelKey: 'NAV_EDIT', label: 'Edit Profile', icon: Edit3 },
   { id: 'password', labelKey: 'NAV_PASSWORD', label: 'Change Password', icon: Key },
   { id: 'sessions', labelKey: 'NAV_SESSIONS', label: 'Active Sessions', icon: MonitorSmartphone },

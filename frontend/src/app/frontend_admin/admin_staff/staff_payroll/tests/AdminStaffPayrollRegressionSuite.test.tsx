@@ -159,6 +159,8 @@ describe('AdminStaffPayrollRegressionSuite', () => {
     expect(bulkBtn.textContent).toContain('Bulk Disburse (3)');
 
     fireEvent.click(bulkBtn);
+    expect(disburseAdminStaffPayroll).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('admin-staff-payroll-bulk-disburse-confirm-btn'));
     await waitFor(() => {
       expect(disburseAdminStaffPayroll).toHaveBeenCalledTimes(3);
     });

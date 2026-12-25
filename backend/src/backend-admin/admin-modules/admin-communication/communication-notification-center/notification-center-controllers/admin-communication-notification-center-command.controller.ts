@@ -111,6 +111,26 @@ export class AdminCommunicationNotificationCenterCommandController {
     });
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @Patch(':id/unread')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
+  @ApiOperation({ summary: 'Mark a single notification as unread' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for safe retries' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notification marked as unread' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Notification not found' })
+  markUnread(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
+    return this.service.markUnread(libraryId, id, tenantContext?.branchId, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)

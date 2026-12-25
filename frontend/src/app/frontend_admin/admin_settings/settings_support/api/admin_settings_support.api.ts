@@ -19,6 +19,9 @@ export interface AdminSupportTicketDto {
   attachmentName?: string | null;
   attachmentMime?: string | null;
   attachmentSizeBytes?: number | null;
+  createdByUserId?: string | null;
+  createdByName?: string | null;
+  createdByRole?: string | null;
   createdAt: string;
 }
 
@@ -87,6 +90,18 @@ export async function uploadAdminSupportAttachment(
   return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.UPLOAD_ATTACHMENT(ticketId), {
     method: 'POST',
     body: formData,
+  });
+}
+
+export async function updateAdminSupportTicketStatus(
+  ticketId: string,
+  status: 'OPEN' | 'CLOSED',
+  idempotencyKey: string,
+): Promise<ApiResponse<AdminSupportTicketDto>> {
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.STATUS(ticketId), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify({ status }),
   });
 }
 

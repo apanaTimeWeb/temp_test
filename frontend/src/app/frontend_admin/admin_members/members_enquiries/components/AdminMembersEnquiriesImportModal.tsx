@@ -225,7 +225,7 @@ export default function AdminMembersEnquiriesImportModal({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-warning bg-warning-bg p-4">
             <div className="space-y-0.5">
               <span className="text-xs font-semibold text-warning-text">{tOr('IMPORT_SUPPORTED_TITLE', 'Supported Lead Sources')}</span>
-              <p className="text-xs text-text-primary">{tOr('IMPORT_SUPPORTED_DESC', 'Facebook Ads, Instagram Ads, Google Search, Walk-in, Website, or JustDial.')}</p>
+              <p className="text-xs text-text-primary">{tOr('IMPORT_SUPPORTED_DESC', 'Facebook, Google Ads, Walk-in, Instagram, or Other.')}</p>
             </div>
             <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-warning bg-card px-3.5 py-2 text-xs font-semibold text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card shrink-0">
               <Download size={14} aria-hidden="true" />

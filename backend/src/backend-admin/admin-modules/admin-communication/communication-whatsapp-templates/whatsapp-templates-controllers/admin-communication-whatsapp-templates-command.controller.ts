@@ -101,9 +101,11 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   }
 
   @Delete(':id')
+  @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a WhatsApp template' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, description: 'WhatsApp template soft-deleted' })

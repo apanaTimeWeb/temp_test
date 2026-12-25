@@ -136,8 +136,8 @@ export async function updateAdminDirectoryMember(
     department?: string;
     planId?: string;
     shiftId?: string;
-    seatId?: string;
-    lockerId?: string;
+    seatId?: string | null;
+    lockerId?: string | null;
     status?: 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'BLOCKED' | 'PENDING';
     feeStatus?: 'PAID' | 'DUE';
     expiryDate?: string;

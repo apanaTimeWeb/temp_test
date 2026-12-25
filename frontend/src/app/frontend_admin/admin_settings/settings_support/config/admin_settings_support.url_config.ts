@@ -7,6 +7,7 @@ export const ADMIN_SETTINGS_SUPPORT_API = {
   ANNOUNCEMENTS: '/api/v1/admin/support/announcements',
   DETAIL: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}`,
   REPLY: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}/reply`,
+  STATUS: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}/status`,
   UPLOAD_ATTACHMENT: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}/attachment`,
   DOWNLOAD_ATTACHMENT: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}/attachment`,
 } as const;

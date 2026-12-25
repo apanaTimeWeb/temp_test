@@ -120,7 +120,14 @@ export async function createAdminStaffMember(
 
 export async function updateAdminStaffMember(
   id: string,
-  payload: { status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; name?: string; phone?: string },
+  payload: {
+    status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+    name?: string;
+    phone?: string;
+    roleLabel?: string;
+    baseSalaryMinor?: string;
+    bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
+  },
   idempotencyKey: string,
 ): Promise<void> {
   const rawPayload = await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), { method: 'PATCH', idempotencyKey, body: JSON.stringify(payload) });

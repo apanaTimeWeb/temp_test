@@ -160,6 +160,29 @@ export default function AdminMembersEnquiriesDetailModal({
             </div>
           ) : null}
 
+          {resolvedEnquiry.notes || resolvedEnquiry.lostReason || resolvedEnquiry.convertedMemberId ? (
+            <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2 text-xs">
+              {resolvedEnquiry.notes ? (
+                <div>
+                  <span className="font-semibold uppercase tracking-wider text-text-secondary">{tOr('DETAIL_NOTES', 'Enquiry Notes')}</span>
+                  <p className="mt-1 text-text-primary whitespace-pre-wrap">{resolvedEnquiry.notes}</p>
+                </div>
+              ) : null}
+              {resolvedEnquiry.lostReason ? (
+                <div>
+                  <span className="font-semibold uppercase tracking-wider text-danger-text">{tOr('DETAIL_LOST_REASON', 'Lost Reason')}</span>
+                  <p className="mt-1 text-danger-text">{resolvedEnquiry.lostReason}</p>
+                </div>
+              ) : null}
+              {resolvedEnquiry.convertedMemberId ? (
+                <div>
+                  <span className="font-semibold uppercase tracking-wider text-success-text">{tOr('DETAIL_CONVERTED_MEMBER', 'Converted Member ID')}</span>
+                  <p className="mt-1 font-mono text-success-text">{resolvedEnquiry.convertedMemberId}</p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="rounded-xl border border-border bg-surface-highlight p-4 sm:p-5">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">

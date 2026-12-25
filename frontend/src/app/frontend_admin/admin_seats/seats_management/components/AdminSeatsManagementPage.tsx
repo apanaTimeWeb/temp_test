@@ -6,7 +6,7 @@ import { AdminSeatFormModal } from '@/app/frontend_admin/admin_seats/seats_manag
 import { AdminSeatsManagementDeleteModal } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatsManagementDeleteModal';
 import { AdminSeatsManagementKpiGrid } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatsManagementKpiGrid';
 import {
-  ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS,
+  ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS,
   ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS,
 } from '@/app/frontend_admin/admin_seats/seats_management/constants/AdminSeatsManagementConstants';
 import {
@@ -28,7 +28,7 @@ import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/u
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AlertOctagon, Armchair, ChevronDown, Download, FileSpreadsheet, Pencil, Plus, Printer, Search, Trash2, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const ACTION_BTN_CLS = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-card text-text-secondary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed';
 
@@ -55,13 +55,13 @@ export function AdminSeatsManagementPage() {
     generic: t('loadSeatsFailed'),
   }), [t]);
   const {
-    seats, isPending, isError, error, refetch, isUpdating,
+    seats, shifts, isPending, isError, error, refetch, isUpdating,
     handleToggleMaintenance, handleToggleBroken, createSeat, updateSeat, deleteSeat,
   } = useAdminSeatsManagementData(selectedBranchId, selectedBranch?.name, branches ?? [], {
     ...errorDict,
     seatCreated: t('seatCreated'),
     seatUpdated: t('seatUpdated'),
-    statusLabel: (st) => t(ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.find((o) => o.value === st)?.labelKey ?? 'statusUnknown'),
+    statusLabel: (st) => t(ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS.find((o) => o.value === st)?.labelKey ?? 'statusUnknown'),
     statusUpdated: (seatNo, statusLabel) => tOr('seatStatusUpdated', `Seat ${seatNo} marked ${statusLabel}`, { seatNo, status: statusLabel }),
     seatDeleted: (seatNo) => tOr('seatDeletedNamed', `Seat ${seatNo} deleted`, { seatNo }),
   });
@@ -71,9 +71,16 @@ export function AdminSeatsManagementPage() {
   const [confirmDeleteSeat, setConfirmDeleteSeat] = useState<Seat | null>(null);
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [searchInput, setSearchInput] = useState(search);
-  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | SeatStatus>('statusFilter', 'all', { validValues: ['all', 'Working', 'Maintenance', 'Broken'] });
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | SeatStatus>('statusFilter', 'all', { validValues: ['all', 'Working', 'Occupied', 'Maintenance', 'Broken'] });
 
   useEffect(() => setSearchInput(search), [search]);
+  const seatFilterSigRef = useRef(`${search}|${statusFilter}`);
+  useEffect(() => {
+    const nextSig = `${search}|${statusFilter}`;
+    if (seatFilterSigRef.current === nextSig) return;
+    seatFilterSigRef.current = nextSig;
+    setUrlTablePage0(0);
+  }, [search, statusFilter, setUrlTablePage0]);
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setSearch(searchInput), 300);
     return () => window.clearTimeout(timeoutId);
@@ -87,7 +94,7 @@ export function AdminSeatsManagementPage() {
 
   const stats = useMemo(() => ({
     total: branchScopedSeats.length,
-    working: branchScopedSeats.filter((s) => s.status === 'Working').length,
+    working: branchScopedSeats.filter((s) => s.status === 'Working' || s.status === 'Occupied').length,
     maintenance: branchScopedSeats.filter((s) => s.status === 'Maintenance').length,
     broken: branchScopedSeats.filter((s) => s.status === 'Broken').length,
   }), [branchScopedSeats]);
@@ -109,7 +116,7 @@ export function AdminSeatsManagementPage() {
   }), [t]);
 
   const handleEdit = (seat: Seat) => { setEditingSeat(seat); setFormOpen(true); };
-  const statusOptions = ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS;
+  const statusOptions = ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS;
   const colDefs = useMemo<readonly DataGridColumn<Seat>[]>(() => [
     { field: 'seatNo', headerName: t('seatNumber'), flex: 1, sortable: true, cellRenderer: renderSeatNoCell },
     { field: 'branch', headerName: t('branch'), flex: 2, sortable: true, cellRenderer: renderBranchCell },
@@ -130,13 +137,13 @@ export function AdminSeatsManagementPage() {
     {
       headerName: t('actions'), flex: 1.8, sortable: false,
       cellRenderer: ({ data }) => {
-        const isAssigned = Boolean(data.assignedTo && data.assignedTo !== '—' && data.assignedTo !== '-');
+        const isAssigned = data.status === 'Occupied' || Boolean(data.assignedTo && data.assignedTo !== '—' && data.assignedTo !== '-');
         const maintLbl = data.status === 'Working' ? t('markMaintenance') : t('markWorking');
         const brokenLbl = data.status === 'Broken' ? t('markWorking') : t('markBroken');
         return (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-maint-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`} title={maintLbl} aria-label={maintLbl} onClick={() => handleToggleMaintenance(data)}><Wrench size={18} strokeWidth={2} aria-hidden="true" /></button>
-            <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-broken-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-50`} title={brokenLbl} aria-label={brokenLbl} onClick={() => handleToggleBroken(data)}><AlertOctagon size={18} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-maint-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-40`} title={maintLbl} aria-label={maintLbl} onClick={() => handleToggleMaintenance(data)}><Wrench size={18} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-broken-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-40`} title={brokenLbl} aria-label={brokenLbl} onClick={() => handleToggleBroken(data)}><AlertOctagon size={18} strokeWidth={2} aria-hidden="true" /></button>
             <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-edit-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`} title={t('editSeat')} aria-label={t('editSeat')} onClick={() => handleEdit(data)}><Pencil size={18} strokeWidth={2} aria-hidden="true" /></button>
             <button type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-delete-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-40`} title={t('deleteSeat')} aria-label={t('deleteSeat')} onClick={() => setConfirmDeleteSeat(data)}><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
           </div>
@@ -221,7 +228,7 @@ export function AdminSeatsManagementPage() {
             value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | SeatStatus)}
           >
             <option value="all">{t('allStatuses')}</option>
-            {ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.map((option) => (
+            {ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{t(option.labelKey)}</option>
             ))}
           </select>
@@ -255,14 +262,18 @@ export function AdminSeatsManagementPage() {
       )}
 
       <AdminSeatFormModal
-        open={formOpen} editingSeat={editingSeat} branches={branches ?? []}
+        open={formOpen} editingSeat={editingSeat} branches={branches ?? []} shifts={shifts}
         defaultBranchId={!isAllBranches && selectedBranch ? selectedBranch.id : (branches?.[0]?.id ?? '')}
         isSubmitting={isUpdating} t={t}
         onClose={() => { setFormOpen(false); setEditingSeat(null); }}
-        onSubmit={async ({ branchId, seatCode, zoneLabel, status, maintenanceNote }) => {
+        onSubmit={async ({ branchId, seatCode, zoneLabel, shiftId, status, maintenanceNote }) => {
           try {
-            if (editingSeat) await updateSeat({ seatId: editingSeat.id, seatCode, zoneLabel: zoneLabel || null, status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || null, lastMaintenanceDate: toLocalCalendarIsoDate() });
-            else await createSeat({ branchId, seatCode, zoneLabel: zoneLabel || undefined, status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || undefined });
+            if (editingSeat) {
+              const isOcc = editingSeat.status === 'Occupied' || Boolean(editingSeat.assignedTo && editingSeat.assignedTo !== '—' && editingSeat.assignedTo !== '-');
+              await updateSeat(isOcc
+                ? { seatId: editingSeat.id, zoneLabel: zoneLabel || null, maintenanceNote: maintenanceNote || null }
+                : { seatId: editingSeat.id, seatCode, zoneLabel: zoneLabel || null, shiftId, status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || null, ...(status !== editingSeat.status ? { lastMaintenanceDate: toLocalCalendarIsoDate() } : {}) });
+            } else await createSeat({ branchId, seatCode, zoneLabel: zoneLabel || undefined, ...(shiftId ? { shiftId } : {}), status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || undefined });
             setFormOpen(false);
             setEditingSeat(null);
           } catch { /* toast handled in hook */ }

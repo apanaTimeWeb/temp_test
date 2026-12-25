@@ -40,12 +40,28 @@ export interface AdminSeatCreateInput {
   readonly maintenanceNote: string | null;
 }
 
+export interface AdminSeatShiftOption {
+  readonly id: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly startTime: string;
+  readonly endTime: string;
+}
+
+export interface AdminSeatShiftDbRow {
+  readonly id: string;
+  readonly branch_id: string;
+  readonly name: string;
+  readonly start_time: string;
+  readonly end_time: string;
+}
+
 export interface AdminSeatUpdatePatch {
   readonly seatCode?: string;
-  readonly zoneLabel?: string;
-  readonly shiftId?: string;
+  readonly zoneLabel?: string | null;
+  readonly shiftId?: string | null;
   readonly status?: string;
-  readonly maintenanceNote?: string;
+  readonly maintenanceNote?: string | null;
   readonly lastMaintenanceDate?: string;
 }
 

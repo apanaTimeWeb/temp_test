@@ -44,6 +44,7 @@ export class AdminSettingsBranchesReadRepository {
               abs.manager_name,
               COALESCE(abs.timing_label, b.working_hours) AS timing_label,
               COALESCE(abs.total_capacity, b.capacity, 0) AS total_capacity,
+              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = b.library_id AND s.branch_id = b.id AND s.deleted_at IS NULL) AS active_seat_count,
               CASE
                 WHEN abs.status IS NOT NULL THEN abs.status::text
                 WHEN lower(b.status) = 'active' THEN 'ACTIVE'

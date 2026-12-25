@@ -48,7 +48,7 @@ export async function listAdminNotices(
   if (filter.search) {
     params.push(`%${escapeLikePattern(filter.search)}%`);
     const p = `$${params.length}`;
-    filterSql += ` AND (n.title ILIKE ${p} ESCAPE '\\' OR n.message ILIKE ${p} ESCAPE '\\' OR COALESCE(b.name, CASE WHEN n.branch_id IS NULL THEN 'All Branches' ELSE '' END) ILIKE ${p} ESCAPE '\\')`;
+    filterSql += ` AND (n.title ILIKE ${p} ESCAPE '\\' OR n.message ILIKE ${p} ESCAPE '\\' OR COALESCE(n.created_by_name, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(b.name, CASE WHEN n.branch_id IS NULL THEN 'All Branches' ELSE '' END) ILIKE ${p} ESCAPE '\\')`;
   }
   const safePage = Number.isSafeInteger(filter.page) && filter.page >= 1 ? filter.page : 1;
   const safeLimit = Number.isSafeInteger(filter.limit) ? Math.min(100, Math.max(1, filter.limit)) : 20;

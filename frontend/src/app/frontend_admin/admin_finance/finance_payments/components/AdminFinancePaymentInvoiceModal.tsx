@@ -29,7 +29,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
 
   const currencyCode = payment.currencyCode ?? 'INR';
   const calcs = calculateInvoiceAmounts(payment);
-  const formattedAmount = formatAdminFinanceApiAmount(payment.amount, currencyCode, payment.amountUnit ?? 'major');
+  const formattedAmount = formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), currencyCode, payment.amountUnit ?? 'major');
   const formatPart = (val: number) =>
     formatAdminFinancePaymentsInr(val, Number.isInteger(val) ? 0 : 2, currencyCode);
 

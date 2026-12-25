@@ -25,14 +25,14 @@ export function AdminCommunicationWhatsappTemplatesCard({
   onTest,
   onDelete,
   formatPreview,
-  libraryName = 'Smart Library',
+  libraryName = 'Library',
 }: AdminCommunicationWhatsappTemplatesCardProps) {
   const t = useTranslations('ADMIN_COMMUNICATION');
 
   const label = resolveAdminWhatsappTemplateLabel(template, t);
   const templatePreview = formatPreview(template.body);
   const isAutoApi = template.dispatchMode === 'auto_api_single';
-  const tokenCount = (template.body.match(/\{\{[^}]+\}\}/g) ?? []).length;
+  const tokenCount = (template.body.match(/\{\{\s*[a-zA-Z0-9_]+\s*\}\}|(?<!\{)\{\s*[a-zA-Z0-9_]+\s*\}(?!\})/g) ?? []).length;
 
   return (
     <div

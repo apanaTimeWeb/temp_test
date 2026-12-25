@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -46,11 +46,11 @@ export class AdminSeatsCreateRequestDto {
   @IsIn(SEAT_STATUS_VALUES)
   declare status?: (typeof SEAT_STATUS_VALUES)[number];
 
-  @ApiPropertyOptional({ maxLength: 255 })
+  @ApiPropertyOptional({ maxLength: 255, nullable: true })
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  declare maintenanceNote?: string;
+  declare maintenanceNote?: string | null;
 }
 
 export class AdminSeatsUpdateRequestDto {
@@ -61,33 +61,34 @@ export class AdminSeatsUpdateRequestDto {
   @MaxLength(32)
   declare seatCode?: string;
 
-  @ApiPropertyOptional({ maxLength: 64 })
+  @ApiPropertyOptional({ maxLength: 64, nullable: true })
   @IsOptional()
   @IsString()
   @MaxLength(64)
-  declare zoneLabel?: string;
+  declare zoneLabel?: string | null;
 
-  @ApiPropertyOptional({ maxLength: 64, description: 'Alias for zoneLabel' })
+  @ApiPropertyOptional({ maxLength: 64, nullable: true, description: 'Alias for zoneLabel' })
   @IsOptional()
   @IsString()
   @MaxLength(64)
-  declare floorLabel?: string;
+  declare floorLabel?: string | null;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsUUID()
-  declare shiftId?: string;
+  declare shiftId?: string | null;
 
   @ApiPropertyOptional({ enum: SEAT_STATUS_VALUES })
   @IsOptional()
   @IsIn(SEAT_STATUS_VALUES)
   declare status?: (typeof SEAT_STATUS_VALUES)[number];
 
-  @ApiPropertyOptional({ maxLength: 255 })
+  @ApiPropertyOptional({ maxLength: 255, nullable: true })
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  declare maintenanceNote?: string;
+  declare maintenanceNote?: string | null;
 
   @ApiPropertyOptional({ example: '2026-11-01' })
   @IsOptional()

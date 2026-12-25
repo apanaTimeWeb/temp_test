@@ -8,7 +8,7 @@ export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Security Blacklist Roster</title>
+    <!DOCTYPE html><html><head><title>Security Blacklist Roster</title>
       <style>
         @page { size: landscape; margin: 10mm; }
         body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 15px; }
@@ -24,12 +24,12 @@ export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[
     </head>
     <body>
       <div class="header">
-        <div><div class="title">Smart Library Network · Restricted Members Blacklist</div><div class="subtitle">Confidential Disciplinary Record · Total Records: ${records.length}</div></div>
+        <div><div class="title">Restricted Members Blacklist</div><div class="subtitle">Confidential Disciplinary Record · Total Records: ${records.length}</div></div>
         <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Security:</strong> Central Access Control</div></div>
       </div>
       <table><thead><tr><th>Student Name</th><th>Phone</th><th>Reason</th><th>Reported By</th><th>Date</th><th>Prev Seat</th><th>Status</th></tr></thead>
       <tbody>${records.map((r) => `<tr><td><strong>${escapeBlacklistHtml(r.name)}</strong></td><td>${escapeBlacklistHtml(r.phone || '—')}</td><td>${escapeBlacklistHtml(r.reason)}</td><td>${escapeBlacklistHtml(r.blacklistedBy || 'Admin')}</td><td>${escapeBlacklistHtml(r.blacklistedOn || '—')}</td><td>${escapeBlacklistHtml(r.previousSeat || '—')}</td><td><span class="badge">${escapeBlacklistHtml(r.status || 'Blacklisted')}</span></td></tr>`).join('')}</tbody></table>
-      <div class="footer"><span>Smart Library Security & Compliance Registry</span><span>Page 1 of 1</span></div>
+      <div class="footer"><span>Security & Compliance Registry</span><span>Page 1 of 1</span></div>
       <script>window.onload = function() { window.print(); };</script>
     </body></html>
   `;
@@ -76,7 +76,7 @@ export function printDisciplinaryMemoHtml(record: AdminBlacklistRecord, category
     </head>
     <body>
       <div class="watermark">BLACKLISTED</div>
-      <div class="header"><div class="logo">Smart Library Network · Disciplinary Council</div><div class="subtitle">Central Governance & Security Administration</div><div class="badge-order">FORMAL EXPULSION & DISCIPLINARY ORDER</div></div>
+      <div class="header"><div class="logo">Library Network · Disciplinary Council</div><div class="subtitle">Central Governance & Security Administration</div><div class="badge-order">FORMAL EXPULSION & DISCIPLINARY ORDER</div></div>
       <div class="meta-grid">
         <div class="meta-item"><span class="meta-label">Member Name</span><span class="meta-val">${escapeBlacklistHtml(record.name)}</span></div>
         <div class="meta-item"><span class="meta-label">Registered Phone</span><span class="meta-val">${escapeBlacklistHtml(record.phone || '—')}</span></div>

@@ -348,6 +348,8 @@
     "seatStatusUpdated": "सीट {seatNo} को {status} चिह्नित किया गया",
     "seatDeletedNamed": "सीट {seatNo} हटा दी गई",
     "exportCsvSuccess": "{count} सीटें CSV में निर्यात की गईं",
-    "exportExcelSuccess": "{count} सीटें Excel (.xls) में निर्यात की गईं"
+    "exportExcelSuccess": "{count} सीटें Excel (.xls) में निर्यात की गईं",
+    "shiftOptionalLabel": "डिफ़ॉल्ट शिफ्ट (वैकल्पिक)",
+    "noDefaultShift": "कोई डिफ़ॉल्ट शिफ्ट नहीं (साझा डेस्क)"
   }
 }

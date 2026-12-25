@@ -14,11 +14,12 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 
 import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 import { AdminAccountingExpenseApprovalDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-approval.dto.js';
+import { AdminAccountingExpenseCategoryCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-category-create.dto.js';
 import { AdminAccountingExpenseCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-create.dto.js';
 import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminAccountingExpenseDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
+import type { AdminAccountingExpenseCategoryDomain, AdminAccountingExpenseDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 
 @ApiTags('Admin Accounting - Expenses')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -27,6 +28,22 @@ import type { AdminAccountingExpenseDomain } from '@/backend-admin/admin-modules
 @Controller('api/v1/admin/accounting/expenses')
 export class AdminAccountingExpensesCommandController {
   constructor(private readonly service: AdminAccountingExpensesService) {}
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @Post('categories')
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Create a custom expense category for the authenticated library' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'UUIDv4 idempotency key for retry-safe mutations' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Expense category created.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Category name already exists.' })
+  createCategory(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Body() body: AdminAccountingExpenseCategoryCreateDto,
+  ): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain>> {
+    return this.service.createCategory(libraryId, body, tenantContext?.actorId, tenantContext?.roles?.[0]);
+  }
 
   @UseInterceptors(IdempotencyInterceptor)
   @Post()

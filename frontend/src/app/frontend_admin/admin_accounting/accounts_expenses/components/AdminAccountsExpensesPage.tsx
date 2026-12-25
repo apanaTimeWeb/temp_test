@@ -177,8 +177,6 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
       <AdminAccountsExpensesHeaderSection
         onAddExpense={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.create)}
         canMutate={true}
-        onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
-        onExportExcel={() => exportAdminExpensesExcel(visibleExpenses, excelSuccessToast)}
       />
 
       {droppedRowCount > 0 && (
@@ -219,6 +217,8 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
             onCustomStartDateChange={setCustomStartDate}
             customEndDate={customEndDate}
             onCustomEndDateChange={setCustomEndDate}
+            onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
+            onExportExcel={() => exportAdminExpensesExcel(visibleExpenses, excelSuccessToast)}
           />
           <AdminAccountsExpensesTableSection
             expenses={visibleExpenses}

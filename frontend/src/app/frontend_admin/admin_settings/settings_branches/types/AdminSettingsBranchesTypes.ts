@@ -25,6 +25,7 @@ export interface AdminSettingsBranchRecord {
   status: 'Active' | 'Inactive';
   timing?: string;
   totalCapacity?: number;
+  activeSeatCount?: number;
 }
 
 export interface AdminSettingsBranchesHarnessProps {

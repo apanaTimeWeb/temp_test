@@ -190,13 +190,13 @@ export function AdminCommunicationWhatsappLogsViewModal({
               {viewLog.status === 'Failed' && (
                 <button
                   type="button"
-                  disabled={isRetrying}
+                  disabled
+                  title="Direct retry unavailable — failed dispatch records preserve audit evidence. Re-send from Templates or Notices."
                   data-testid={`admin_communication-modal-retry-${viewLog.id}`}
-                  onClick={() => onRetry(viewLog.id)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary opacity-50 cursor-not-allowed"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
-                  <span>Retry Dispatch</span>
+                  <span>Retry Dispatch (Unavailable)</span>
                 </button>
               )}
             </div>

@@ -78,7 +78,7 @@ export function exportStaffPayrollExcel(records: readonly StaffSalaryRecord[], s
     escapePayrollCsvCell(r.disbursedAt && !Number.isNaN(Date.parse(r.disbursedAt)) ? new Date(r.disbursedAt).toLocaleString(intlLocale) : '—'),
   ]);
   const lines = [
-    escapePayrollCsvCell('Smart Library Network - Staff Payroll Register'),
+    escapePayrollCsvCell('Staff Payroll Register'),
     `${escapePayrollCsvCell('Disbursement Period')},${escapePayrollCsvCell(selectedMonth || 'ALL')},${escapePayrollCsvCell('Generated')},${escapePayrollCsvCell(generatedAt)}`,
     '',
     headers.map(escapePayrollCsvCell).join(','),
@@ -89,8 +89,10 @@ export function exportStaffPayrollExcel(records: readonly StaffSalaryRecord[], s
   toast.success(`Exported ${records.length} payroll records as Excel-compatible CSV`, { id: 'admin-staff-payroll-excel' });
 }
 
-export function sharePayrollSlipWhatsApp(record: StaffSalaryRecord): void {
-  const slipText = `*Smart Library - Monthly Salary Slip*\n` +
+export function sharePayrollSlipWhatsApp(record: StaffSalaryRecord, phone?: string): void {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  const phonePath = digits.length >= 7 ? (digits.length === 10 ? `91${digits}` : digits) : '';
+  const slipText = `*Monthly Salary Slip*\n` +
     `Employee: ${record.staffName} (${record.staffId})\n` +
     `Designation: ${record.role}\nBranch: ${record.branchName}\nMonth: ${record.month}\n---------------------------\n` +
     `• Basic Salary: ₹${record.baseSalary.toLocaleString('en-IN')}\n` +
@@ -100,9 +102,9 @@ export function sharePayrollSlipWhatsApp(record: StaffSalaryRecord): void {
     `---------------------------\n*Net Take-Home: ₹${record.netPayable.toLocaleString('en-IN')}*\n` +
     `Status: ${record.status}\n` +
     `For bank transfer & UTR details, please check your salary slip in the portal.\n` +
-    `---------------------------\nOfficial system generated salary slip from Smart Library Network Administration.`;
+    `---------------------------\nOfficial system generated salary slip.`;
   if (typeof window !== 'undefined') {
-    const popup = window.open(`https://wa.me/?text=${encodeURIComponent(slipText)}`, '_blank', 'noopener,noreferrer');
+    const popup = window.open(`https://wa.me/${phonePath}?text=${encodeURIComponent(slipText)}`, '_blank', 'noopener,noreferrer');
     if (!popup) {
       toast.error('Popup was blocked by the browser. Please allow popups to open WhatsApp.', { id: 'admin-staff-payroll-wa-blocked' });
       return;

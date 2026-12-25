@@ -348,6 +348,8 @@
     "seatStatusUpdated": "Seat {seatNo} marked {status}",
     "seatDeletedNamed": "Seat {seatNo} deleted",
     "exportCsvSuccess": "Exported {count} seats to CSV",
-    "exportExcelSuccess": "Exported {count} seats to Excel (.xls)"
+    "exportExcelSuccess": "Exported {count} seats to Excel (.xls)",
+    "shiftOptionalLabel": "Default Shift (Optional)",
+    "noDefaultShift": "No default shift (shared desk)"
   }
 }

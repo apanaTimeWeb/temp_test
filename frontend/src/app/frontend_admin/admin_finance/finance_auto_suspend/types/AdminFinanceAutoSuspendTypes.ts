@@ -10,6 +10,7 @@ export interface AdminFinanceAutoSuspendConfig {
 
 export interface AdminFinanceAutoSuspendSuspendedStudent {
   id: number;
+  memberUuid?: string;
   studentId: number;
   studentName: string;
   smartId: string;

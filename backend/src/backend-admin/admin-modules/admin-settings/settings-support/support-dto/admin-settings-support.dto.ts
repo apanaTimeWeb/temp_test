@@ -44,6 +44,12 @@ export class AdminSettingsSupportReplyDto {
   declare message: string;
 }
 
+export class AdminSettingsSupportUpdateStatusDto {
+  @ApiProperty({ enum: ['OPEN', 'CLOSED'], example: 'CLOSED' })
+  @IsIn(['OPEN', 'CLOSED'])
+  declare status: 'OPEN' | 'CLOSED';
+}
+
 export class AdminSettingsSupportDetailQueryDto {
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

@@ -75,7 +75,8 @@ export function AdminAccountsSeatGapReportPage() {
   const totalLossLabel = useMemo(() => formatGroupedSeatGapLoss(visible, locale, reportCurrency), [visible, locale, reportCurrency]);
   const isInvalidCustomRange = Boolean(url.timeRange === 'custom' && serverDateRange.startDate && serverDateRange.endDate && serverDateRange.startDate > serverDateRange.endDate);
   const shiftLabel = useCallback((shift: string) => {
-    const key = ({ Morning: 'MORNING', Afternoon: 'AFTERNOON', Night: 'NIGHT', '24-Hour': 'TWENTY_FOUR_HOUR', Unassigned: 'UNASSIGNED' } as const)[shift as 'Morning' | 'Afternoon' | 'Night' | '24-Hour' | 'Unassigned'];
+    const normalized = shift.trim().toLowerCase().replace(/\s+shift$/i, '');
+    const key = ({ morning: 'MORNING', afternoon: 'AFTERNOON', evening: 'EVENING', night: 'NIGHT', 'full day': 'FULL_DAY', '24-hour': 'TWENTY_FOUR_HOUR', unassigned: 'UNASSIGNED' } as Record<string, 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT' | 'FULL_DAY' | 'TWENTY_FOUR_HOUR' | 'UNASSIGNED'>)[normalized];
     return key ? t(key) : shift || '—';
   }, [t]);
 
@@ -139,8 +140,8 @@ export function AdminAccountsSeatGapReportPage() {
       />
       <AdminAccountingSeatGapFilterSection
         shift={url.shiftFilter} shiftOptions={shiftOptions} status={url.statusFilter} search={url.search}
-        onSearchChange={url.setSearch} onFilterChange={url.updateFilter} onExport={exportCsv} canExport={true} exportBlockedLabel={t('EXPORT_BLOCKED')}
-        labels={{ shift: t('SHIFT'), status: t('STATUS'), allShifts: t('ALL_SHIFTS'), morning: t('MORNING'), afternoon: t('AFTERNOON'), night: t('NIGHT'), twentyFourHour: t('TWENTY_FOUR_HOUR'), unassigned: t('UNASSIGNED'), allStatus: t('ALL_STATUS'), vacant: t('VACANT'), maintenance: t('MAINTENANCE'), export: t('EXPORT') }}
+        onSearchChange={url.setSearch} onFilterChange={url.updateFilter} onExport={exportCsv} canExport={!isLoading && visible.length > 0} exportBlockedLabel={t('EXPORT_BLOCKED')}
+        labels={{ shift: t('SHIFT'), status: t('STATUS'), allShifts: t('ALL_SHIFTS'), morning: t('MORNING'), afternoon: t('AFTERNOON'), evening: t('EVENING'), night: t('NIGHT'), fullDay: t('FULL_DAY'), twentyFourHour: t('TWENTY_FOUR_HOUR'), unassigned: t('UNASSIGNED'), allStatus: t('ALL_STATUS'), vacant: t('VACANT'), maintenance: t('MAINTENANCE'), export: t('EXPORT') }}
       />
       {isTruncated && (
         <div role="status" className="flex items-center gap-2 rounded-xl border border-warning bg-warning-bg px-4 py-3 text-xs text-warning-text">

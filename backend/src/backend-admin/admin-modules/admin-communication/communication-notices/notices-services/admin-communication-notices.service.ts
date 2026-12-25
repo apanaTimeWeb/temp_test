@@ -93,12 +93,12 @@ export class AdminCommunicationNoticesService {
     return dto;
   }
   private normalizeChannels(raw?: string[]): string[] {
-    if (!raw) return ['WHATSAPP'];
+    if (!raw) return ['IN_APP'];
     const cleaned = [...new Set(raw.map((c) => c.trim().toUpperCase()).filter(Boolean))];
     for (const ch of cleaned) {
       if (!ALLOWED_CHANNELS.has(ch)) throw new AdminCommunicationNoticesValidationException(`Unsupported delivery channel: ${ch}`, [{ field: 'channels', message: `Unsupported channel ${ch}` }]);
     }
-    return cleaned.length > 0 ? cleaned : ['WHATSAPP'];
+    return cleaned.length > 0 ? cleaned : ['IN_APP'];
   }
   private async assertValidTillNotPast(m: EntityManager, libraryId: string, validTill: string, isBroadcast = false): Promise<void> {
     const today = await this.repository.getTenantBusinessDate(m, libraryId);
@@ -163,7 +163,7 @@ export class AdminCommunicationNoticesService {
     const scopedBranchId = actor?.scopedBranchId?.trim() ? this.assertUuid(actor.scopedBranchId, 'branchId') : undefined;
     const targetBranchId = resolveCreateTargetBranch(dto.branchId, dto.audienceScope, scopedBranchId);
     const [channels, ds, requestId] = [this.normalizeChannels(dto.channels), this.assertDb(), randomUUID()];
-    const createdByName = actor?.actorName?.trim().slice(0, 120) || trustedActor.actorRole;
+    const createdByName = actor?.actorName?.trim().slice(0, 120) || null;
     try {
       const created = await this.runInTx(ds, async (manager) => {
         await this.assertValidTillNotPast(manager, validLibraryId, dto.validTill);
@@ -248,13 +248,7 @@ export class AdminCommunicationNoticesService {
           buildNoticeAuditSnapshot(before),
           { branchId: touched.branch_id, audienceScope: touched.branch_id === null ? 'ALL_BRANCHES' : 'SINGLE_BRANCH', recipientCount, channels },
           { libraryId: validLibraryId, branchId: touched.branch_id, noticeId: touched.id, recipientCount, channels, actorId: trustedActor.actorId });
-        return {
-          id: touched.id,
-          title: touched.title,
-          recipientCount,
-          channels,
-          broadcastedAt: touched.updated_at instanceof Date ? touched.updated_at.toISOString() : String(touched.updated_at),
-        };
+        return { id: touched.id, title: touched.title, recipientCount, channels, broadcastedAt: touched.updated_at instanceof Date ? touched.updated_at.toISOString() : String(touched.updated_at) };
       });
       return { success: true, message: ADMIN_COMMUNICATION_NOTICES_MESSAGES.BROADCASTED, data: result, requestId, statusCode: HttpStatus.OK };
     } catch (err) { this.handleDbError(err); }

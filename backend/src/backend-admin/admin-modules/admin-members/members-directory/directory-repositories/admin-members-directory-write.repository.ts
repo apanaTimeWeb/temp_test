@@ -6,6 +6,7 @@ import { ADMIN_MEMBERS_DIRECTORY_EVENT_SCHEMA_VERSION } from '@/backend-admin/ad
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { AdminMembersDirectoryConflictException, AdminMembersDirectoryTransactionFailedException } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 import { mapMemberRow } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
+import { assertAdminApplicantNotBlacklisted } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-blacklist.helper.js';
 import { syncSubscriptionOnMemberUpdate } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-subscription-sync.helper.js';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
@@ -21,6 +22,7 @@ const MEMBER_RETURNING_COLS = `
   currency, consecutive_absent_days, created_at`;
 
 export async function insertMemberAndClaimResources(manager: EntityManager, input: MemberCreateInput): Promise<AdminMembersDirectoryDomain> {
+  await assertAdminApplicantNotBlacklisted(manager, input.libraryId, input.branchId, input.phone);
   if (input.planId) {
     const pRows = (await manager.query(`SELECT id::text AS id FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.planId])) as Array<{ id: string }>;
     if (!pRows[0]) throw new AdminMembersDirectoryConflictException('Referenced plan not found');
@@ -169,11 +171,7 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
   )) as Array<{ id: string }>;
   if (!rows[0]) return false;
   if (prevSeatId) {
-    await manager.query(
-      `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`,
-      [libraryId, prevSeatId],
-    );
+    await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, prevSeatId]);
   }
   await manager.query(`UPDATE public.admin_lockers SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
   await manager.query(`UPDATE public.manager_member_subscriptions SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum, deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);

@@ -30,11 +30,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback,useEffect,useMemo,useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { AdminAccountsExpensesCategoryModal } from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesCategoryModal';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 const CATEGORY_LABEL_KEYS: Readonly<Record<string, string>> = {
   Electricity: 'CATEGORY_ELECTRICITY',
+  Utilities: 'CATEGORY_UTILITIES',
   Maintenance: 'CATEGORY_MAINTENANCE',
   Stationery: 'CATEGORY_STATIONERY',
   Internet: 'CATEGORY_INTERNET',
@@ -60,10 +62,12 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const schema = useMemo(() => createAdminAccountingExpenseFormSchema((key: AdminAccountingExpenseValidationKey) => t(key)), [t]);
+  const now = new Date();
+  const todayLocalIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const form = useForm<AdminAccountingExpenseFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      date: new Date().toISOString().split('T')[0],
+      date: todayLocalIso,
       category: resolvedCategories[0]?.name ?? ADMIN_ACCOUNTING_EXPENSE_CATEGORIES[0],
       categoryId: resolvedCategories[0]?.id,
       description: '',
@@ -112,13 +116,12 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
     const base = Object.keys(ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_BY_CURRENCY);
     return base.includes(selectedCurrency) ? base : [selectedCurrency, ...base];
   }, [selectedCurrency]);
-  const enteredMinorPreview = toAdminAccountingMinorUnits(form.watch('amount') ?? 0, selectedCurrency, locale);
-  const showGovernanceWarning = autoApprovalLimitMinor === 0 || enteredMinorPreview > autoApprovalLimitMinor;
+  const isPettyCashChecked = Boolean(form.watch('isPettyCashRequest'));
+  const showGovernanceWarning = isPettyCashChecked;
   const formattedLimit = formatAdminAccountingCurrency(autoApprovalLimitMinor, locale, selectedCurrency);
 
   const handleSave = form.handleSubmit(async (values) => {
     const amountMinor = toAdminAccountingMinorUnits(values.amount, selectedCurrency, locale);
-    const requiresAdminApproval = autoApprovalLimitMinor === 0 || amountMinor > autoApprovalLimitMinor;
     const matchedCat = resolvedCategories.find((c) => c.name.toLowerCase() === values.category.toLowerCase());
     const newExpense: AdminAccountingExpense = {
       id: Date.now(),
@@ -132,7 +135,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
       paidBy: values.paidBy,
       mode: values.mode,
       notes: values.notes,
-      status: requiresAdminApproval || values.isPettyCashRequest ? 'PENDING_APPROVAL' : 'APPROVED',
+      status: values.isPettyCashRequest ? 'PENDING_APPROVAL' : 'APPROVED',
       branchName: values.branchName || defaultBranchName || undefined,
       requestedBy: values.paidBy,
       vendorName: values.vendorName || undefined,
@@ -178,7 +181,10 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
           {form.formState.errors.date && <p id="expense-date-error" role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.date.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-category">{t('CATEGORY')}</label>
+          <div className="flex items-center justify-between gap-2">
+            <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-category">{t('CATEGORY')}</label>
+            <AdminAccountsExpensesCategoryModal defaultCurrency={selectedCurrency} onCreated={(cat) => { form.setValue('category', cat.name, { shouldDirty: true, shouldValidate: true }); form.setValue('categoryId', cat.id, { shouldDirty: true }); }} />
+          </div>
           <div className="mt-1">
             <SearchableCombobox
               id="expense-category"

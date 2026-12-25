@@ -100,7 +100,12 @@
       "PERIOD_OCT_DEC": "अक्टूबर–दिसंबर",
       "PERIOD_JAN_MAR": "जनवरी–मार्च",
       "PERIOD_APR": "अप्रैल",
-      "PERIOD_TOTAL": "अवधि का कुल"
+      "PERIOD_TOTAL": "अवधि का कुल",
+      "SERIES_REFUNDS": "शुल्क रिफंड",
+      "CATEGORY_UTILITIES": "उपयोगिताएँ (यूटिलिटीज़)",
+      "CATEGORY_STATIONERY": "स्टेशनरी",
+      "CATEGORY_CLEANING": "सफ़ाई",
+      "CATEGORY_RENT": "किराया"
     },
     "COMMON": {
       "DEMO_NOTICE": "केवल डेमो पूर्वावलोकन। बदलाव स्थानीय रहेंगे और बैकएंड पर सहेजे नहीं जाएंगे।",
@@ -287,7 +292,10 @@
       "DROPPED_ROWS_WARNING": "अमान्य डेटा प्रारूप के कारण {count} खर्च रिकॉर्ड प्रदर्शित नहीं किए जा सके।",
       "FILTERED_SCOPE_BADGE": "फ़िल्टर किया गया",
       "HIGH_VALUE_TOOLTIP": "उच्च मूल्य (> {limit}) - व्यवस्थापक स्वीकृति आवश्यक",
-      "MANUAL_APPROVAL_BADGE": "स्वीकृति आवश्यक"
+      "MANUAL_APPROVAL_BADGE": "स्वीकृति आवश्यक",
+      "CATEGORY_UTILITIES": "उपयोगिताएँ (यूटिलिटीज़)",
+      "HEADER_BADGE": "परिचालन व्यय खाता बही",
+      "PRINT": "प्रिंट"
     },
     "EXPENSE_ADD": {
       "LIVE_UNAVAILABLE": "खर्च निर्माण सेवा अभी उपलब्ध नहीं है। कृपया पुनः प्रयास करें।",
@@ -335,7 +343,8 @@
       "UNSAVED_CHANGES_TITLE": "बिना सहेजे खर्च छोड़ें?",
       "UNSAVED_CHANGES_DESCRIPTION": "आपके बदलाव सहेजे नहीं गए हैं। क्या आप यह फ़ॉर्म छोड़कर बदलाव हटाना चाहते हैं?",
       "KEEP_EDITING": "संपादन जारी रखें",
-      "DISCARD_CHANGES": "बदलाव हटाएँ"
+      "DISCARD_CHANGES": "बदलाव हटाएँ",
+      "CATEGORY_UTILITIES": "उपयोगिताएँ (यूटिलिटीज़)"
     },
     "SEAT_GAP": {
       "LIVE_UNAVAILABLE": "लाइव सीट-गैप डेटा अभी लोड करने में असमर्थ। कृपया पुनः प्रयास करें।",

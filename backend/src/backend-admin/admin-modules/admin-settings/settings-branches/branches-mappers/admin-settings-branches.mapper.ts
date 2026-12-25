@@ -19,6 +19,7 @@ export interface AdminSettingsBranchDbRow {
   readonly manager_name: string | null;
   readonly timing_label: string | null;
   readonly total_capacity: number;
+  readonly active_seat_count?: number;
   readonly status: 'ACTIVE' | 'INACTIVE';
   readonly updated_at: Date | string;
 }
@@ -41,6 +42,7 @@ export class AdminSettingsBranchesMapper {
       managerName: row.manager_name,
       timingLabel: row.timing_label,
       totalCapacity: Number(row.total_capacity ?? 0),
+      ...(row.active_seat_count !== undefined ? { activeSeatCount: Number(row.active_seat_count) } : {}),
       status: row.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
       updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
     };

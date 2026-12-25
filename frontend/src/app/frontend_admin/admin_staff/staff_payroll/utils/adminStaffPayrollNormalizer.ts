@@ -33,7 +33,10 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
   return rows.map((raw) => {
     const bank = (raw.bankDetails && typeof raw.bankDetails === 'object' ? raw.bankDetails : {}) as Record<string, unknown>;
     const stats = (raw.attendanceStats && typeof raw.attendanceStats === 'object' ? raw.attendanceStats : {}) as Record<string, unknown>;
+    const summary = (raw.attendanceSummary && typeof raw.attendanceSummary === 'object' ? raw.attendanceSummary : {}) as Record<string, unknown>;
     const currency = typeof raw.currency === 'string' && raw.currency.trim() ? raw.currency.trim().toUpperCase() : 'INR';
+    const rawSuggestedLop = summary.suggestedLopMinor ?? raw.suggestedLopMinor;
+    const suggestedLop = rawSuggestedLop !== undefined && rawSuggestedLop !== null ? minorToMajor(rawSuggestedLop, currency) : undefined;
     return {
       id: String(raw.id ?? ''),
       staffId: resolveDisplayStaffCode(raw.staffCode, raw.staffId),
@@ -54,6 +57,7 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
         raw.advanceSalaryDeduction !== undefined
           ? toInt(raw.advanceSalaryDeduction)
           : minorToMajor(raw.advanceSalaryDeductionMinor ?? raw.advanceDeductionMinor, currency),
+      ...(suggestedLop !== undefined ? { suggestedLop } : {}),
       netPayable:
         raw.netPayable !== undefined
           ? toInt(raw.netPayable)

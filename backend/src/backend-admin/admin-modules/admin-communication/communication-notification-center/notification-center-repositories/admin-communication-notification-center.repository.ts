@@ -14,6 +14,7 @@ import {
   insertNotificationAuditLog,
   insertNotificationOutboxEvent,
   markAdminNotificationReadRow,
+  markAdminNotificationUnreadRow,
   markAllAdminNotificationsReadRows,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center-write.repository.js';
 
@@ -29,7 +30,7 @@ import type {
 /** [Scope: TENANT_DB] Thin injectable repository facade for communication-notification-center. */
 @Injectable()
 export class AdminCommunicationNotificationCenterRepository {
-  listNotifications(manager: EntityManager, filter: AdminNotificationListFilter): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number; unreadCount: number }> {
+  listNotifications(manager: EntityManager, filter: AdminNotificationListFilter): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number; unreadCount: number; totalAlerts: number; highPriorityCount: number; byCategory?: Record<string, number> }> {
     return listAdminNotifications(manager, filter);
   }
 
@@ -47,6 +48,10 @@ export class AdminCommunicationNotificationCenterRepository {
 
   markRead(manager: EntityManager, libraryId: string, id: string, userId: string, branchId?: string): Promise<AdminCommunicationNotificationDomain | null> {
     return markAdminNotificationReadRow(manager, libraryId, id, userId, branchId);
+  }
+
+  markUnread(manager: EntityManager, libraryId: string, id: string, userId: string, branchId?: string): Promise<AdminCommunicationNotificationDomain | null> {
+    return markAdminNotificationUnreadRow(manager, libraryId, id, userId, branchId);
   }
 
   markAllRead(manager: EntityManager, libraryId: string, userId: string, branchId?: string): Promise<{ updatedCount: number }> {

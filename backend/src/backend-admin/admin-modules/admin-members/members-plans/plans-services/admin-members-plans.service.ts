@@ -79,7 +79,7 @@ export class AdminMembersPlansService {
     return dto;
   }
 
-  private assertShiftRates(rates?: Record<string, number>): void {
+  private assertShiftRates(rates?: Record<string, number> | null): void {
     if (!rates) return;
     for (const [k, v] of Object.entries(rates)) {
       if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || !Number.isInteger(v)) {

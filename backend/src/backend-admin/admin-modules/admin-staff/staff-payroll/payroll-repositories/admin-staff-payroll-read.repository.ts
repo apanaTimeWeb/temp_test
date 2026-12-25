@@ -27,40 +27,29 @@ const PAYROLL_SELECT_COLS = `p.id, p.library_id, p.branch_id, p.staff_id, p.payr
 export class AdminStaffPayrollReadRepository {
   /** Lists paginated staff payroll entries with deterministic ordering. */
   async listPayrolls(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-    payrollMonth?: string,
-    status?: string,
-    limit = 25,
-    offset = 0,
-  ): Promise<{ items: AdminStaffPayrollDomain[]; total: number }> {
+    manager: EntityManager, libraryId: string, branchId?: string, payrollMonth?: string, status?: string, limit = 25, offset = 0, search?: string,
+  ): Promise<{ items: AdminStaffPayrollDomain[]; total: number; activeStaffCount: number }> {
     const params: unknown[] = [libraryId];
     let whereSql = ` WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
-      whereSql += ` AND p.branch_id = $${params.length}::uuid`;
+    if (branchId) { params.push(branchId); whereSql += ` AND p.branch_id = $${params.length}::uuid`; }
+    if (payrollMonth) { params.push(payrollMonth); whereSql += ` AND p.payroll_month = $${params.length}`; }
+    if (status) { params.push(status); whereSql += ` AND p.status = $${params.length}::public.admin_staff_payrolls_status_enum`; }
+    if (search?.trim()) {
+      params.push(`%${search.trim().replace(/[\\%_]/g, '\\$&')}%`);
+      const q = `$${params.length}`;
+      whereSql += ` AND (COALESCE(s.name, '') ILIKE ${q} ESCAPE '\\' OR COALESCE(s.staff_code, '') ILIKE ${q} ESCAPE '\\' OR COALESCE(s.role_label, '') ILIKE ${q} ESCAPE '\\')`;
     }
-    if (payrollMonth) {
-      params.push(payrollMonth);
-      whereSql += ` AND p.payroll_month = $${params.length}`;
-    }
-    if (status) {
-      params.push(status);
-      whereSql += ` AND p.status = $${params.length}::public.admin_staff_payrolls_status_enum`;
-    }
-    const countRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_staff_payrolls p${whereSql}`, params)) as Array<{ total: number }>;
+    const staffJoin = `LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id AND s.deleted_at IS NULL`;
+    const countRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_staff_payrolls p ${staffJoin}${whereSql}`, params)) as Array<{ total: number }>;
+    const headcountRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_staff WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [libraryId, branchId ?? null])) as Array<{ total: number }>;
     const rows = (await manager.query(
-      `SELECT ${PAYROLL_SELECT_COLS}
-         FROM public.admin_staff_payrolls p
+      `SELECT ${PAYROLL_SELECT_COLS} FROM public.admin_staff_payrolls p
          LEFT JOIN public.branches b ON b.id = p.branch_id AND b.library_id = p.library_id AND b.deleted_at IS NULL
-         LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id AND s.deleted_at IS NULL
-        ${whereSql}
-        ORDER BY p.payroll_month DESC, p.created_at DESC, p.id DESC
-        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+         ${staffJoin} ${whereSql}
+        ORDER BY p.payroll_month DESC, p.created_at DESC, p.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, limit, offset],
     )) as AdminStaffPayrollSqlRow[];
-    return { items: rows.map(mapAdminPayrollRowToDomain), total: Number(countRows[0]?.total ?? 0) };
+    return { items: rows.map(mapAdminPayrollRowToDomain), total: Number(countRows[0]?.total ?? 0), activeStaffCount: Number(headcountRows[0]?.total ?? 0) };
   }
 
   /** Fetches a single salary slip scoped to tenant library and optional branch. */

@@ -57,7 +57,7 @@ export function AdminCommunicationNoticesKpiGrid({
             <Building2 size={18} strokeWidth={2.2} />
           </div>
         </div>
-        <p className="relative z-10 mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-text-primary tabular-nums truncate">
+        <p className="relative z-10 mt-3 sm:mt-4 text-xl sm:text-2xl font-extrabold tracking-tight text-text-primary break-words leading-tight">
           {targetScopeLabel}
         </p>
         <p className="relative z-10 mt-3.5 pt-2.5 border-t border-border text-xs font-medium text-text-secondary">Notice recipient scope</p>

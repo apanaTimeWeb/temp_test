@@ -58,16 +58,24 @@ export default function AdminMembersDirectoryMemberMobileCards({
                 <button type="button" className="text-left font-semibold text-text-primary underline-offset-2 hover:underline hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectMember(member)}>
                   {displayValue(member.name)}
                 </button>
-                <div className="mt-0.5"><span className="font-mono text-xs text-text-secondary">{displayValue(member.id)}</span></div>
+                <div className="mt-0.5"><span className="font-mono text-xs text-text-secondary">{displayValue(member.memberCode ?? member.id)}</span></div>
               </div>
             </div>
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(member.status)}`}>{statusLabel(member.status)}</span>
+            <div className="flex flex-col items-end gap-1">
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadge(member.status)}`}>{statusLabel(member.status)}</span>
+              {member.feeStatus && member.feeStatus !== 'Paid' ? (
+                <span className="rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-xs font-semibold text-warning-text">{member.feeStatus}</span>
+              ) : null}
+            </div>
           </div>
 
           <dl className="grid grid-cols-1 gap-2 text-xs border-t border-border pt-2.5">
             <div className="flex items-center gap-1.5">
               <span className="text-text-secondary font-medium min-w-20">{t('TABLE_CONTACT')}:</span>
-              <dd className="break-words text-text-primary flex-1 font-mono">{displayValue(member.email)}</dd>
+              <dd className="break-words text-text-primary flex-1 font-mono">
+                <span className="block">{displayValue(member.email)}</span>
+                {member.phone ? <span className="block text-text-secondary">{member.phone}</span> : null}
+              </dd>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-text-secondary font-medium min-w-20 flex items-center gap-1"><CreditCard size={11} className="text-purple-text shrink-0" aria-hidden="true" /> {t('TABLE_PLAN')}:</span>
@@ -91,7 +99,7 @@ export default function AdminMembersDirectoryMemberMobileCards({
               <Pencil size={14} aria-hidden="true" /> {t('ACTION_EDIT_MEMBER')}
             </button>
             {member.email && (
-              <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 rounded-xl border border-border bg-purple-bg px-3 text-xs font-semibold text-purple-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={`Email ${member.name}`} title={`Email ${member.name}`}>
+              <a href={`mailto:${member.email}?subject=${encodeURIComponent('Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 rounded-xl border border-border bg-purple-bg px-3 text-xs font-semibold text-purple-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={`Email ${member.name}`} title={`Email ${member.name}`}>
                 <Mail size={14} aria-hidden="true" /> Email
               </a>
             )}
@@ -103,7 +111,7 @@ export default function AdminMembersDirectoryMemberMobileCards({
                 const digits = (member.phone || '').replace(/\D/g, '');
                 const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                 const phone = clean.length === 10 ? `91${clean}` : clean;
-                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Smart Library admin!`)}`, '_blank', 'noopener,noreferrer');
+                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Library Administration!`)}`, '_blank', 'noopener,noreferrer');
                 if (popup) popup.opener = null;
               }}
             >

@@ -26,9 +26,9 @@ export function resolvePaymentMajorAmount(
 }
 
 export function calculateInvoiceAmounts(payment: AdminFinancePayment): InvoiceCalculations {
-  const invoiceNumber = `INV-${payment.receiptNumber.replace(/^REC-/, '')}`;
+  const invoiceNumber = `INV-${payment.receiptNumber.replace(/^(REC|RCP)-/, '')}`;
   const currencyCode = payment.currencyCode ?? 'INR';
-  const totalAmount = resolvePaymentMajorAmount(payment.amount, currencyCode, payment.amountUnit ?? 'major');
+  const totalAmount = resolvePaymentMajorAmount(payment.amount + (payment.lateFee ?? 0), currencyCode, payment.amountUnit ?? 'major');
   const fractionDigits =
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: currencyCode }).resolvedOptions().maximumFractionDigits ?? 2;
   const scale = 10 ** fractionDigits;

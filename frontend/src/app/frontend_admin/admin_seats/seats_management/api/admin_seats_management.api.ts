@@ -101,6 +101,38 @@ export async function updateAdminSeatStatus(
   return res.data;
 }
 
+export interface AdminSeatShiftOption {
+  id: string;
+  branchId: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+}
+
+export async function fetchAdminSeatShifts(branchId?: string): Promise<AdminSeatShiftOption[]> {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  const qs = params.toString();
+  const res = await apiFetch<unknown>(`${ADMIN_SEATS_MANAGEMENT_API.SHIFTS}${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+  });
+  if (!res.success || !Array.isArray(res.data)) return [];
+  return res.data
+    .map((item) => {
+      const r = item as Record<string, unknown>;
+      return {
+        id: typeof r.id === 'string' ? r.id : '',
+        branchId: typeof r.branchId === 'string' ? r.branchId : '',
+        name: typeof r.name === 'string' ? r.name : '',
+        startTime: typeof r.startTime === 'string' ? r.startTime : '',
+        endTime: typeof r.endTime === 'string' ? r.endTime : '',
+      };
+    })
+    .filter((item) => Boolean(item.id && item.name));
+}
+
 export async function deleteAdminSeat(seatId: string, idempotencyKey: string): Promise<unknown> {
   const res = await apiFetch<unknown>(ADMIN_SEATS_MANAGEMENT_API.BY_ID(seatId), {
     method: 'DELETE',

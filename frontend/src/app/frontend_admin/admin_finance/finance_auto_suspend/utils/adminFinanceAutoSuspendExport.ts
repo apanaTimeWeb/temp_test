@@ -46,7 +46,9 @@ export function filterAndSortSuspendedStudents(
       (s.branchId && selectedBranch.id
         ? s.branchId.toLowerCase() === selectedBranch.id.toLowerCase()
         : Boolean(s.branch) && s.branch!.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase());
-    const matchShift = shiftFilter === 'all' || s.shift.toLowerCase() === shiftFilter.toLowerCase();
+    const rShift = s.shift.trim().toLowerCase();
+    const fShift = shiftFilter.trim().toLowerCase();
+    const matchShift = shiftFilter === 'all' || rShift === fShift || rShift.startsWith(`${fShift} `);
     const matchOverdue = s.daysOverdue >= minDays;
     const matchSearch =
       !q ||

@@ -151,7 +151,7 @@ describe('AdminAccountingExpenses unit suite', () => {
     }, ACTOR_ID, 'ADMIN');
     assert.equal(created.statusCode, HttpStatus.CREATED);
     assert.equal(created.data.mode, 'BANK');
-    assert.equal(created.data.status, 'PENDING_APPROVAL');
+    assert.equal(created.data.status, 'APPROVED');
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
     assert.ok(ins);
     assert.match(ins.sql, /b\.library_id\s*=\s*public\.admin_expenses\.library_id/);
@@ -159,17 +159,22 @@ describe('AdminAccountingExpenses unit suite', () => {
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
     assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], 'ACCOUNTING.EXPENSE.CREATED');
 
-    // Currency-aware auto-approval threshold: $1,500 USD (150000 minor) must NOT auto-approve!
+    // Admin explicit petty-cash request stays PENDING_APPROVAL even when amount <= threshold
+    const pettyCreated = await service.createExpense(LIBRARY_ID, {
+      branchId: BRANCH_ID, expenseDate: '2026-12-13', categoryName: 'Stationery',
+      description: 'Petty cash refill', amountMinor: 50000, mode: 'CASH', isPettyCashRequest: true,
+    }, ACTOR_ID, 'ADMIN');
+    assert.equal(pettyCreated.data.status, 'PENDING_APPROVAL');
+    // Non-Admin (MANAGER) currency-aware threshold: $1,500 USD & unconfigured CHF fail closed to PENDING_APPROVAL
     const usdCreated = await service.createExpense(LIBRARY_ID, {
       branchId: BRANCH_ID, expenseDate: '2026-12-13', categoryName: 'Software',
       description: 'Cloud license', amountMinor: 150000, currency: 'USD', mode: 'CARD',
-    }, ACTOR_ID, 'ADMIN');
+    }, ACTOR_ID, 'MANAGER');
     assert.equal(usdCreated.data.status, 'PENDING_APPROVAL');
-    // Unconfigured currency fails closed to PENDING_APPROVAL even for small amounts
     const xyzCreated = await service.createExpense(LIBRARY_ID, {
       branchId: BRANCH_ID, expenseDate: '2026-12-13', categoryName: 'Misc',
       description: 'Foreign receipt', amountMinor: 100, currency: 'CHF', mode: 'CASH',
-    }, ACTOR_ID, 'ADMIN');
+    }, ACTOR_ID, 'MANAGER');
     assert.equal(xyzCreated.data.status, 'PENDING_APPROVAL');
   });
 
@@ -179,7 +184,6 @@ describe('AdminAccountingExpenses unit suite', () => {
       query: async (sql: string, params: unknown[]) => {
         calls.push({ sql, params });
         if (sql.includes('COUNT(*)')) return [{ total: 1 }];
-        if (sql.includes('FROM public.users')) return [];
         if (sql.includes('FOR UPDATE OF e')) return params[1] === EXPENSE_ID ? [makeExpenseRow()] : [];
         if (sql.includes('SET status = $3')) return [[makeExpenseRow({ status: 'REJECTED', approved_by: ACTOR_ID, rejection_reason: 'No bill' })], 1];
         if (sql.includes('SET deleted_at = CURRENT_TIMESTAMP')) {
@@ -187,6 +191,7 @@ describe('AdminAccountingExpenses unit suite', () => {
             ? [[{ id: EXPENSE_ID, branch_id: BRANCH_ID, status: 'PENDING_APPROVAL', amount_minor: '250000', currency: 'INR', voucher_no: 'EXP-20261213-ABCDEF' }], 1]
             : [[], 0];
         }
+        if (sql.includes('FROM public.users') && !sql.includes('FROM public.admin_expenses')) return [];
         return [makeExpenseRow()];
       },
     } as unknown as EntityManager;
@@ -226,8 +231,8 @@ describe('AdminAccountingExpenses unit suite', () => {
     const approveMgr = {
       query: async (sql: string, params: unknown[]) => {
         if (sql.includes('INSERT INTO public.ledger_entries')) { ledgerCalls.push({ sql, params }); return []; }
-        if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
         if (sql.includes('FOR UPDATE OF e')) return [makeExpenseRow({ requested_by: 'other-user-id' })];
+        if (sql.includes('FROM public.users') && !sql.includes('FROM public.admin_expenses')) return [{ display_name: 'Priya Admin' }];
         if (sql.includes('SET status = $3')) return [[makeExpenseRow({ status: 'APPROVED', mode: 'UPI', approved_by: 'Priya Admin' })], 1];
         return [];
       },

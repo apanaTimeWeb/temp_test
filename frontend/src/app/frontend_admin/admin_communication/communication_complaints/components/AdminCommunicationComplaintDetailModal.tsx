@@ -1,13 +1,14 @@
 'use client';
 
 import type { Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
+import { printComplaintsReport } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsFiles';
 import { resolveComplaintCategory, resolvePriority } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsPresentation';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
-import { Building2, Calendar, Check, CheckCircle2, Clock, Copy, MapPin, MessageSquare, Printer, Share2, ShieldAlert, User, X } from 'lucide-react';
+import { Building2, Calendar, Check, CheckCircle2, Clock, Copy, Loader2, MapPin, MessageSquare, Printer, Share2, ShieldAlert, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -40,7 +41,11 @@ export function AdminCommunicationComplaintDetailModal({
 }: AdminCommunicationComplaintDetailModalProps) {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const [copied, setCopied] = useState(false);
+  const [noteTouched, setNoteTouched] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shortTicketId = (id: string) => (/^[0-9a-f]{8}-/i.test(id) ? id.slice(0, 8).toUpperCase() : id);
+
+  useEffect(() => { setNoteTouched(false); }, [resolveItem?.id]);
 
   useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
 
@@ -50,7 +55,7 @@ export function AdminCommunicationComplaintDetailModal({
 
   const handleCopyTicket = () => {
     if (!viewItem) return;
-    const text = `Library Grievance Ticket #${viewItem.id}\nBranch: ${displayValue(viewItem.branchName)}\nStudent: ${viewItem.student}\nSubject: ${viewItem.title}\nStatus: ${viewItem.status}\nDetails: ${viewItem.description}`;
+    const text = `Library Grievance Ticket #${shortTicketId(viewItem.id)}\nBranch: ${displayValue(viewItem.branchName)}\nStudent: ${viewItem.student}\nSubject: ${viewItem.title}\nStatus: ${viewItem.status}\nDetails: ${viewItem.description}`;
     const copy = navigator.clipboard?.writeText(text);
     if (copy) {
       void copy.then(() => {
@@ -65,7 +70,7 @@ export function AdminCommunicationComplaintDetailModal({
     const digits = (viewItem?.studentPhone ?? '').replace(/\D/g, '');
     if (!viewItem || !digits) return;
     const phoneParam = digits.length === 10 ? `91${digits}` : digits;
-    const msg = `*Library Grievance Update - Ticket #${viewItem.id}*\nHello ${viewItem.student}, regarding your ticket: "${viewItem.title}".\nCurrent Status: ${viewItem.status}\nBranch: ${displayValue(viewItem.branchName)}\n${viewItem.resolvedNote ? `Resolution: ${viewItem.resolvedNote}` : 'Our facility engineering team is actively investigating.'}`;
+    const msg = `*Library Grievance Update - Ticket #${shortTicketId(viewItem.id)}*\nHello ${viewItem.student}, regarding your ticket: "${viewItem.title}".\nCurrent Status: ${viewItem.status}\nBranch: ${displayValue(viewItem.branchName)}\n${viewItem.resolvedNote ? `Resolution: ${viewItem.resolvedNote}` : 'Our facility engineering team is actively investigating.'}`;
     const popup = window.open(`https://api.whatsapp.com/send?phone=${encodeURIComponent(phoneParam)}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   };
@@ -78,8 +83,8 @@ export function AdminCommunicationComplaintDetailModal({
             <div className="flex items-start justify-between border-b border-border pb-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary-text">
-                    Ticket #{viewItem.id}
+                  <span title={viewItem.id} className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary-text">
+                    Ticket #{shortTicketId(viewItem.id)}
                   </span>
                   {category && (
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${category.badgeClass}`}>
@@ -215,7 +220,7 @@ export function AdminCommunicationComplaintDetailModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => printComplaintsReport([viewItem], viewItem.branchName ?? 'All Branches')}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
                 >
                   <Printer size={13} aria-hidden="true" />
@@ -258,35 +263,15 @@ export function AdminCommunicationComplaintDetailModal({
             </div>
             <DialogDescription className="sr-only">Resolve complaint resolution dialog</DialogDescription>
             <div>
-              <label htmlFor="resolve-complaint-note" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
-                Resolution Notes / Remedial Action Taken
-              </label>
-              <textarea
-                id="resolve-complaint-note"
-                maxLength={1000}
-                value={resolveNote}
-                onChange={(e) => onChangeResolveNote(e.target.value)}
-                placeholder="e.g. AC technician replaced condenser capacitor. Room temperature restored to 22°C."
-                rows={3}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-              />
+              <label htmlFor="resolve-complaint-note" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">Resolution Notes / Remedial Action Taken</label>
+              <textarea id="resolve-complaint-note" maxLength={1000} value={resolveNote} onBlur={() => setNoteTouched(true)} onChange={(e) => { setNoteTouched(true); onChangeResolveNote(e.target.value); }} aria-invalid={noteTouched && !resolveNote.trim()} aria-describedby={noteTouched && !resolveNote.trim() ? 'resolve-complaint-note-error' : undefined} placeholder="e.g. AC technician replaced condenser capacitor. Room temperature restored to 22°C." rows={3} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              {noteTouched && !resolveNote.trim() && <p id="resolve-complaint-note-error" role="alert" className="mt-1.5 text-xs text-danger-text">Enter resolution notes before marking this grievance resolved.</p>}
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-border pt-3">
-              <button
-                type="button"
-                onClick={onCloseResolve}
-                className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={onConfirmResolve}
-                disabled={isMutating || !resolveNote.trim()}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40"
-              >
-                <CheckCircle2 size={14} aria-hidden="true" />
-                Confirm &amp; Mark Resolved
+              <button type="button" onClick={onCloseResolve} className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">Cancel</button>
+              <button type="button" onClick={onConfirmResolve} disabled={isMutating || !resolveNote.trim()} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40">
+                {isMutating ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
+                {isMutating ? 'Saving...' : 'Confirm & Mark Resolved'}
               </button>
             </div>
           </DialogContent>

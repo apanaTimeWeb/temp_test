@@ -109,31 +109,17 @@ export class AdminStaffPayrollService {
   }
 
   /** Lists paginated monthly staff payroll entries. */
-  async listPayrolls(
-    libraryId?: string,
-    branchId?: string,
-    payrollMonth?: string,
-    status?: string,
-    query?: AdminStaffPayrollListQueryDto,
-  ): Promise<ApiSuccess<AdminStaffPayrollDomain[]>> {
+  async listPayrolls(libraryId?: string, branchId?: string, payrollMonth?: string, status?: string, query?: AdminStaffPayrollListQueryDto): Promise<ApiSuccess<AdminStaffPayrollDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    let page = 1;
-    let limit = 100;
-    let offset = 0;
+    let page = 1; let limit = 100; let offset = 0;
+    try { ({ page, limit, offset } = parseNumberedPage({ ...(query?.page !== undefined ? { page: query.page } : {}), ...(query?.limit !== undefined ? { limit: query.limit } : {}) })); }
+    catch { throw new AdminStaffPayrollValidationException('Invalid pagination parameters'); }
     try {
-      ({ page, limit, offset } = parseNumberedPage({
-        ...(query?.page !== undefined ? { page: query.page } : {}),
-        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
-      }));
-    } catch {
-      throw new AdminStaffPayrollValidationException('Invalid pagination parameters');
-    }
-    try {
-      const { items, total } = await this.readRepository.listPayrolls(
-        this.assertDb().manager, validLibraryId, validBranchId, payrollMonth?.trim() || undefined, status?.trim() || undefined, limit, offset,
+      const { items, total, activeStaffCount } = await this.readRepository.listPayrolls(
+        this.assertDb().manager, validLibraryId, validBranchId, payrollMonth?.trim() || undefined, status?.trim() || undefined, limit, offset, query?.search?.trim() || undefined,
       );
-      return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.LISTED, data: items, meta: { ...buildPaginationMeta(total, page, limit), ...(typeof activeStaffCount === 'number' ? { activeStaffCount } : {}) }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) { this.mapPgError(err); }
   }
 
@@ -256,10 +242,15 @@ export class AdminStaffPayrollService {
       }
       const disbursed = await this.writeRepository.markDisbursed(manager, validLibraryId, payrollId, dto.paymentMethod, dto.transactionRef?.trim() ?? null, validBranchId);
       if (!disbursed) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
-      const journalId = await this.writeRepository.writeDoubleEntryLedger(manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'), existing.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, dto.paymentMethod);
+      const journalId = await this.writeRepository.writeDoubleEntryLedger(
+        manager, validLibraryId, BigInt(existing.net_amount_minor ?? '0'),
+        existing.currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, dto.paymentMethod,
+        { branchId: existing.branch_id ?? null, sourceId: existing.id, entryDate: null },
+      );
+      const noteText = dto.notes?.trim() || null;
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_PAYROLL_EVENTS.DISBURSED,
-        resourceId: disbursed.id, requestId, reason: `Disbursed payroll ${disbursed.id} via ${dto.paymentMethod}`,
+        resourceId: disbursed.id, requestId, reason: `Disbursed payroll ${disbursed.id} via ${dto.paymentMethod}${noteText ? ` — ${noteText}` : ''}`,
         oldValue: {
           status: existing.status, branchId: existing.branch_id, staffId: existing.staff_id ?? disbursed.staffId,
           grossAmountMinor: existing.gross_amount_minor ?? null, allowancesMinor: existing.allowances_minor ?? null,
@@ -270,9 +261,9 @@ export class AdminStaffPayrollService {
           status: disbursed.status, branchId: disbursed.branchId, staffId: disbursed.staffId,
           paymentMethod: dto.paymentMethod, transactionRef: disbursed.transactionRef ?? (dto.transactionRef?.trim() || null),
           disbursedAt: disbursed.disbursedAt ?? null, netAmountMinor: disbursed.netAmountMinor,
-          currency: disbursed.currency, journalId,
+          currency: disbursed.currency, journalId, ...(noteText ? { notes: noteText } : {}),
         },
-        payload: { libraryId: validLibraryId, branchId: disbursed.branchId, payrollId: disbursed.id, netAmountMinor: disbursed.netAmountMinor, currency: disbursed.currency, paymentMethod: dto.paymentMethod, transactionRef: disbursed.transactionRef ?? null, journalId, actorId: verifiedActor.actorId, requestId },
+        payload: { libraryId: validLibraryId, branchId: disbursed.branchId, payrollId: disbursed.id, netAmountMinor: disbursed.netAmountMinor, currency: disbursed.currency, paymentMethod: dto.paymentMethod, transactionRef: disbursed.transactionRef ?? null, journalId, actorId: verifiedActor.actorId, requestId, ...(noteText ? { notes: noteText } : {}) },
       });
       return { success: true, message: ADMIN_STAFF_PAYROLL_MESSAGES.DISBURSED, data: disbursed, requestId, statusCode: HttpStatus.OK };
     });

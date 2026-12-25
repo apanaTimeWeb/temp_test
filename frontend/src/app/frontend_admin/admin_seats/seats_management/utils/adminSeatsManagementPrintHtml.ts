@@ -38,7 +38,7 @@ export function printMasterSeatsRoster(filtered: readonly Seat[], branchLabel: s
     return;
   }
   printWindow.opener = null;
-  const title = labels?.title ?? 'Smart Library Network · Seats Master Inventory Roster';
+  const title = labels?.title ?? 'Seats Master Inventory Roster';
   const hdrs = labels?.headers ?? ['Seat Number', 'Branch', 'Operational Status', 'Assigned Student', 'Last Maintenance Log'];
   const dateStr = escapeSeatHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const html = `

@@ -5,21 +5,13 @@
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminSecurityFraudAlertsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityFraudAlerts';
 import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
-import {
-  AlertTriangle,
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  CheckCircle2,
-  Info,
-  Search,
-  ShieldAlert,
-} from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Info, Search, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type AuditSortField = 'timestamp' | 'severity' | 'actionTitle' | 'targetEntity' | 'managerName';
 
@@ -34,13 +26,13 @@ export function AdminSettingsSecurityAuditTrailPanel() {
   const branchParam = isAllBranches ? undefined : selectedBranchId;
   const { alerts: auditSource, isLoading, isError, error, reload } = useAdminSecurityFraudAlertsQuery(branchParam);
 
-  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
-  const [entityFilter, setEntityFilter] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [severityFilter, setSeverityFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('auditSev', 'ALL', { validValues: ['ALL', 'HIGH_RISK', 'MEDIUM_WARNING', 'LOW_INFO'] });
+  const [entityFilter, setEntityFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('auditEntity', 'ALL', { validValues: ['ALL', 'FEE_DISCOUNT', 'SEAT_STATUS', 'PAYMENT', 'SECURITY_DEPOSIT', 'EXPENSE_OVERRIDE'] });
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('auditQ', '');
   const [sortField, setSortField] = useState<AuditSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('auditPage', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('auditSize', 10);
 
   const toggleSort = (field: AuditSortField) => {
     setPage(0);
@@ -74,9 +66,13 @@ export function AdminSettingsSecurityAuditTrailPanel() {
     });
   }, [auditSource, severityFilter, entityFilter, searchQuery, sortField, sortDirection]);
 
+  const filterKeyRef = useRef(`${severityFilter}|${entityFilter}|${searchQuery}`);
   useEffect(() => {
+    const nextKey = `${severityFilter}|${entityFilter}|${searchQuery}`;
+    if (filterKeyRef.current === nextKey) return;
+    filterKeyRef.current = nextKey;
     setPage(0);
-  }, [severityFilter, entityFilter, searchQuery]);
+  }, [severityFilter, entityFilter, searchQuery, setPage]);
 
   const paginatedLogs = useMemo(
     () => filteredLogs.slice(page * pageSize, (page + 1) * pageSize),

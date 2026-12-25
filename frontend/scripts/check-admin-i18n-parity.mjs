@@ -74,6 +74,21 @@ for (const ef of localEnFiles) {
   if (missHi.length || missEn.length) {
     errors.push(`Local mismatch in ${path.relative(srcRoot, ef)}: missHi=${missHi.length}, missEn=${missEn.length}`);
   }
+  const firstKey = Object.keys(enObj)[0];
+  if (ef.includes('staff_attendance') || ef.includes('staff_payroll')) {
+    const ns = ef.includes('staff_attendance') ? 'ADMIN_STAFF_ATTENDANCE' : 'ADMIN_STAFF_PAYROLL';
+    const mergedNsEn = flatten(mEn.data[ns] ?? {});
+    const mergedNsHi = flatten(mHi.data[ns] ?? {});
+    const missMergedEn = Object.keys(le).filter((k) => !(k in mergedNsEn));
+    const missMergedHi = Object.keys(lh).filter((k) => !(k in mergedNsHi));
+    if (missMergedEn.length) errors.push(`${ns} missing in merged EN (${missMergedEn.length}): ${missMergedEn.slice(0, 5).join(', ')}`);
+    if (missMergedHi.length) errors.push(`${ns} missing in merged HI (${missMergedHi.length}): ${missMergedHi.slice(0, 5).join(', ')}`);
+  } else if (firstKey && firstKey in mEn.data) {
+    const missMergedEn = Object.keys(le).filter((k) => !(k in fEn));
+    const missMergedHi = Object.keys(lh).filter((k) => !(k in fHi));
+    if (missMergedEn.length) errors.push(`${path.relative(srcRoot, ef)} missing in merged EN (${missMergedEn.length}): ${missMergedEn.slice(0, 5).join(', ')}`);
+    if (missMergedHi.length) errors.push(`${path.relative(srcRoot, hf)} missing in merged HI (${missMergedHi.length}): ${missMergedHi.slice(0, 5).join(', ')}`);
+  }
 }
 
 if (errors.length > 0) {

@@ -52,7 +52,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
   const {
-    records, isLoading, isFetching, isError, errorMessage, refetch,
+    records, activeStaffCount, isLoading, isFetching, isError, errorMessage, refetch,
     isDisbursing, isUpdatingStatus, disburseSingle, disburseBulk, toggleHoldStatus,
   } = useAdminStaffPayrollData(effectiveBranchId);
 
@@ -75,30 +75,21 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   );
 
   const kpis: StaffPayrollKpiSummary = useMemo(() => {
-    let totalPayrollAmount = 0;
-    let disbursedAmount = 0;
-    let pendingAmount = 0;
-    let disbursedStaffCount = 0;
-    let pendingStaffCount = 0;
-    let totalDeductions = 0;
-
+    let totalPayrollAmount = 0; let disbursedAmount = 0; let pendingAmount = 0; let onHoldAmount = 0;
+    let disbursedStaffCount = 0; let pendingStaffCount = 0; let onHoldStaffCount = 0; let totalDeductions = 0;
     for (const r of scopeRecords) {
       totalPayrollAmount += r.netPayable;
       totalDeductions += r.deductions + (r.advanceSalaryDeduction || 0);
-      if (r.status === 'DISBURSED') {
-        disbursedAmount += r.netPayable;
-        disbursedStaffCount += 1;
-      } else {
-        pendingAmount += r.netPayable;
-        pendingStaffCount += 1;
-      }
+      if (r.status === 'DISBURSED') { disbursedAmount += r.netPayable; disbursedStaffCount += 1; }
+      else if (r.status === 'ON_HOLD') { onHoldAmount += r.netPayable; onHoldStaffCount += 1; }
+      else { pendingAmount += r.netPayable; pendingStaffCount += 1; }
     }
-
     return {
-      totalPayrollAmount, disbursedAmount, pendingAmount,
-      totalStaffCount: scopeRecords.length, disbursedStaffCount, pendingStaffCount, totalDeductions,
+      totalPayrollAmount, disbursedAmount, pendingAmount, onHoldAmount,
+      totalStaffCount: typeof activeStaffCount === 'number' ? activeStaffCount : scopeRecords.length,
+      disbursedStaffCount, pendingStaffCount, onHoldStaffCount, totalDeductions,
     };
-  }, [scopeRecords]);
+  }, [scopeRecords, activeStaffCount]);
 
   const handleDisburseConfirm = useCallback((input: DisburseSalaryInput) => {
     void disburseSingle(input).then((ok) => {

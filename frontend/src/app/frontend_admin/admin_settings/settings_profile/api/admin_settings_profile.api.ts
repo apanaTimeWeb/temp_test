@@ -17,6 +17,10 @@ export async function updateAdminProfile(
     contactEmail: string;
     contactPhone: string;
     bio?: string;
+    businessTimezone?: string;
+    currencyCode?: string;
+    initials?: string;
+    logoUrl?: string;
   },
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {

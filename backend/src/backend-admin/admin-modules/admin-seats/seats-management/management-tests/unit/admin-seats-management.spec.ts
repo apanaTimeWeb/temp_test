@@ -168,11 +168,20 @@ describe('AdminSeatsManagement unit suite', () => {
     assert.equal(metaUpd.statusCode, 200);
 
     occupied = false;
+    const shiftsRes = await service.listShifts(LIB_ID, BRANCH_ID);
+    assert.equal(shiftsRes.statusCode, 200);
+    assert.equal(queries.some((q) => q.sql.includes('FROM public.admin_shifts') && q.sql.includes('active = true')), true);
+    const clearShift = await service.updateSeat(LIB_ID, SEAT_ID, { shiftId: null }, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(clearShift.statusCode, 200);
+    const clearShiftQuery = queries.filter((q) => q.sql.startsWith('UPDATE public.admin_seats')).at(-1);
+    assert.ok(clearShiftQuery?.sql.includes('CASE WHEN $12::boolean THEN $5::uuid ELSE shift_id END'));
+    assert.equal(clearShiftQuery?.params[4], null);
+    assert.equal(clearShiftQuery?.params[11], true);
     const upd = await service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN', lastMaintenanceDate: '2026-12-15' }, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(upd.data.status, 'BROKEN');
     const del = await service.deleteSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(del.data.deleted, true);
-    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF s')).length, 9);
+    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF s')).length, 10);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.UPDATED'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.DELETED'), true);
     const updateAudit = queries.find((q) => q.sql.startsWith('INSERT INTO public.audit_logs') && q.params[4] === 'ADMIN.SEATS_MANAGEMENT.UPDATED');

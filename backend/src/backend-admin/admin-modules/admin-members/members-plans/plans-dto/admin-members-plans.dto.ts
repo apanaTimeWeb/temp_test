@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -52,10 +52,11 @@ export class AdminMembersPlanCreateDto {
   @IsString({ each: true })
   declare features?: string[];
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ nullable: true })
   @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsObject()
-  declare shiftRatesMinor?: Record<string, number>;
+  declare shiftRatesMinor?: Record<string, number> | null;
 
   @ApiPropertyOptional({ maxLength: 32 })
   @IsOptional()
@@ -105,10 +106,11 @@ export class AdminMembersPlanUpdateDto {
   @IsString({ each: true })
   declare features?: string[];
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ nullable: true })
   @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsObject()
-  declare shiftRatesMinor?: Record<string, number>;
+  declare shiftRatesMinor?: Record<string, number> | null;
 
   @ApiPropertyOptional({ maxLength: 32 })
   @IsOptional()

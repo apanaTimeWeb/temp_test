@@ -59,7 +59,7 @@ export class AdminStaffAttendanceReadRepository {
     status?: string,
     limit = 25,
     offset = 0,
-  ): Promise<{ items: AdminStaffAttendanceRecordDomain[]; total: number }> {
+  ): Promise<{ items: AdminStaffAttendanceRecordDomain[]; total: number; activeStaffCount: number }> {
     const params: unknown[] = [libraryId];
     let whereSql = ` WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL`;
     if (branchId) {
@@ -82,6 +82,12 @@ export class AdminStaffAttendanceReadRepository {
       `SELECT COUNT(*)::int AS total FROM public.admin_staff_attendance a${whereSql}`,
       params,
     )) as Array<{ total: number }>;
+    const activeRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_staff s
+        WHERE s.library_id = $1::uuid AND ($2::uuid IS NULL OR s.branch_id = $2::uuid)
+          AND s.status::text = 'ACTIVE' AND s.deleted_at IS NULL`,
+      [libraryId, branchId ?? null],
+    )) as Array<{ total: number }>;
     const rows = (await manager.query(
       `SELECT a.id, a.library_id, a.branch_id, a.staff_id, a.attendance_date, a.shift_name, a.shift_type,
               a.shift_timing, a.total_hours, a.status::text AS status, a.check_in_at, a.check_out_at,
@@ -95,7 +101,7 @@ export class AdminStaffAttendanceReadRepository {
         LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, limit, offset],
     )) as AdminStaffAttendanceSqlRow[];
-    return { items: rows.map(mapAttendanceRow), total: Number(countRows[0]?.total ?? 0) };
+    return { items: rows.map(mapAttendanceRow), total: Number(countRows[0]?.total ?? 0), activeStaffCount: Number(activeRows[0]?.total ?? 0) };
   }
 
   /** Lists paginated weekly shift roster slots with deterministic ordering. */

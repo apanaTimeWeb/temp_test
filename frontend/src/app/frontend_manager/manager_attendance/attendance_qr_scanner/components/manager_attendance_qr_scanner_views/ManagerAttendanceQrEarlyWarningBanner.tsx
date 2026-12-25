@@ -28,7 +28,7 @@ export function ManagerAttendanceQrEarlyWarningBanner({
       className="p-4 sm:p-5 rounded-2xl border-2 border-danger bg-danger-bg text-danger-text space-y-3"
     >
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-danger text-on-primary shrink-0">
+        <div className="p-2 rounded-xl bg-danger text-on-danger shrink-0">
           <ShieldAlert size={22} aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
@@ -63,7 +63,7 @@ export function ManagerAttendanceQrEarlyWarningBanner({
           type="button"
           disabled={isBusy}
           onClick={onOverride}
-          className="min-h-11 px-3.5 py-2 rounded-xl bg-danger text-on-primary text-xs font-bold motion-safe:transition-colors cursor-pointer shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+          className="min-h-11 px-3.5 py-2 rounded-xl bg-danger text-on-danger text-xs font-bold motion-safe:transition-colors cursor-pointer shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {tUi('early_warning_override')}
         </button>

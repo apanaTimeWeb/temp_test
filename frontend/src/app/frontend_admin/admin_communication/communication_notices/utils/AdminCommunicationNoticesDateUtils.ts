@@ -28,6 +28,7 @@ export function mapApiNoticesToUi(
     createdAt: string;
     validTill: string;
     branchName?: string | null;
+    superadminNoticeId?: string | null;
     channels?: string[] | null;
     priority?: string;
     isPinned?: boolean;
@@ -45,6 +46,7 @@ export function mapApiNoticesToUi(
     return {
       id: String(n.id),
       branchId: n.branchId ?? null,
+      superadminNoticeId: n.superadminNoticeId ?? null,
       audienceScope: isAllBranches ? 'ALL_BRANCHES' : 'SINGLE_BRANCH',
       title: n.title,
       message: n.message,

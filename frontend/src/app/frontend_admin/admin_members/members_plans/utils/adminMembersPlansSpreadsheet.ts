@@ -58,7 +58,7 @@ export function exportPlansCsv(visiblePlans: readonly AdminPlansPlan[]): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'smart-library-plans.csv';
+  anchor.download = 'membership-plans.csv';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
@@ -90,7 +90,7 @@ export function exportPlansExcel(visiblePlans: readonly AdminPlansPlan[]): void 
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'smart-library-plans.xls';
+  anchor.download = 'membership-plans.xls';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

@@ -88,10 +88,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     const discountValue = Number(coupon.discount_value);
     const couponCurrency = coupon.currency || 'INR';
     const discountMinor = computeCouponDiscountMinorBigInt(discountType, discountValue, Number(query.amountMinor ?? 0), couponCurrency);
-    return {
-      couponId: coupon.id, code: coupon.code, discountType, discountValue, discountMinor,
-      currency: couponCurrency, branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until,
-    };
+    return { couponId: coupon.id, code: coupon.code, discountType, discountValue, discountMinor, currency: couponCurrency, branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until };
   }
 
   async getAdmissionOptions(manager: EntityManager, libraryId: string, branchId: string): Promise<ManagerNewAdmissionOptionsDomain> {
@@ -103,8 +100,12 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
               COALESCE(duration_label, '') AS "durationLabel", name
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
         ORDER BY price_minor ASC, id ASC LIMIT 100`,
-      [libraryId],
+      [libraryId, branchId],
     )) as Array<{ id: string; name: string; priceMinor: string; durationDays: number; durationLabel: string }>;
     const shiftsRaw = (await manager.query(
       `SELECT id, name, start_time AS "startTime", end_time AS "endTime", capacity,

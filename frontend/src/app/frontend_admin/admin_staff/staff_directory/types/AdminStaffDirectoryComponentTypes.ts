@@ -64,6 +64,7 @@ export interface AdminStaffDirectoryCreateManagerFormProps {
   ) => AdminStaffDirectoryCreateManagerOutcome | Promise<AdminStaffDirectoryCreateManagerOutcome>;
   canCreate: boolean;
   onDirtyChange?: (isDirty: boolean) => void;
+  onCreatedFlowComplete?: () => void;
 }
 
 export interface AdminStaffDirectoryDetailLogsSectionProps { model: ReturnType<typeof useAdminStaffDirectory>; onBack: () => void; }
@@ -74,6 +75,8 @@ export interface AdminStaffDirectoryManagerTableProps {
   tab?: Extract<AdminStaffDirectoryTab, AdminStaffDirectoryManagerTableTabSubset>;
   onSelectManager: (manager: AdminStaffDirectoryManager) => void;
   onUpdateStatus?: (managerId: string, status: AdminStaffDirectoryManager['status']) => void;
+  onEditProfile?: (managerId: string, payload: { name: string; phone: string; roleLabel?: string; baseSalaryMinor?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } }) => Promise<boolean>;
+  isSavingProfile?: boolean;
   onResetPassword?: (managerId: string, payload: AdminStaffResetPasswordPayload) => Promise<AdminStaffResetPasswordResult>;
   isResettingPassword?: boolean;
   onDelete?: (managerId: string) => Promise<void> | void;

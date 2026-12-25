@@ -91,9 +91,16 @@ export function AdminAccountsDailySettlementPage() {
 
   const handleResetFilters = () => {
     setTabFilter('ALL');
-    setBranchFilter('ALL');
     setSearchQuery('');
     setDateMode('all');
+    if (isAllBranches || !selectedBranch) {
+      setBranchFilter('ALL');
+    } else {
+      const sName = selectedBranch.name.trim().toLowerCase();
+      const sId = selectedBranchId.trim().toLowerCase();
+      const matched = availableBranches.find((b) => b.id.trim().toLowerCase() === sId || (Boolean(sName) && b.name.trim().toLowerCase() === sName));
+      setBranchFilter(matched ? matched.id : selectedBranchId);
+    }
   };
 
   const matchesDateMode = (r: { date: string }) => {

@@ -27,13 +27,17 @@ interface AuthenticatedProfileRequest {
     readonly sub?: string;
     readonly role?: string;
     readonly roles?: string[];
+    readonly sessionId?: unknown;
+    readonly sid?: unknown;
   };
 }
 
 function extractActor(req?: AuthenticatedProfileRequest): AdminSettingsProfileActor {
   const actorId = req?.user?.actorId ?? req?.user?.sub;
   const actorRole = req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN;
-  return { actorId, actorRole };
+  const rawSid = req?.user?.sessionId ?? req?.user?.sid;
+  const sessionId = typeof rawSid === 'string' ? rawSid : undefined;
+  return { actorId, actorRole, sessionId };
 }
 
 @ApiTags('Admin Settings - Profile')

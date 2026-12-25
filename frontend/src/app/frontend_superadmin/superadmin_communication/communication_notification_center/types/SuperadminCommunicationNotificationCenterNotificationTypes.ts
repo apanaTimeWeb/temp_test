@@ -163,16 +163,9 @@ export interface DispatchNotificationDto {
 
 /** Per-library tenant messaging escrow wallet persisted in PostgreSQL */
 export interface TenantMessagingWallet {
-  id: string;
-  tenant: string;
-  code: string;
-  plan: string;
-  balance: number;
-  waCredits: number;
-  smsCredits: number;
-  monthlySpend: number;
-  status: 'Healthy' | 'Low' | 'Critical';
-  updatedAt?: string | null;
+  id: string; tenant: string; code: string; plan: string;
+  balance: number; waCredits: number; smsCredits: number; monthlySpend: number;
+  status: 'Healthy' | 'Low' | 'Critical'; updatedAt?: string | null;
 }
 
 /** Response envelope or array helper for communication APIs */
@@ -187,15 +180,9 @@ export type SuperadminCommunicationNotificationCategory = 'Finance' | 'CRM' | 'O
 export type SuperadminCommunicationNotificationPriority = 'High' | 'Medium' | NotificationPriority;
 
 export interface SuperadminCommunicationNotification {
-  id: string;
-  category: SuperadminCommunicationNotificationCategory;
-  icon: string;
-  titleKey: string;
-  descriptionKey: string;
-  timeKey: string;
-  priority: SuperadminCommunicationNotificationPriority;
-  link: string;
-  read: boolean;
+  id: string; category: SuperadminCommunicationNotificationCategory; icon: string;
+  titleKey: string; descriptionKey: string; timeKey: string;
+  priority: SuperadminCommunicationNotificationPriority; link: string; read: boolean;
 }
 
 export type SuperadminCommunicationNotificationFilter = 'All' | SuperadminCommunicationNotificationCategory | 'High Only';

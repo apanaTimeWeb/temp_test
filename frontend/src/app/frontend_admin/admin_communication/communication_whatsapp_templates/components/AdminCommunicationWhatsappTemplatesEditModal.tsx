@@ -10,7 +10,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, MessageSquare, X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export interface AdminCommunicationWhatsappTemplatesEditModalProps {
   showEditModal: boolean;
@@ -56,6 +56,25 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [titleError, setTitleError] = useState('');
   const [bodyError, setBodyError] = useState('');
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const insertTokenAtCursor = (token: string) => {
+    const el = bodyRef.current;
+    const start = el?.selectionStart ?? formBody.length;
+    const end = el?.selectionEnd ?? formBody.length;
+    setFormBody((prev) => {
+      const before = prev.slice(0, start);
+      const after = prev.slice(end);
+      const padBefore = before && !/\s$/.test(before) ? ' ' : '';
+      const padAfter = after && !/^\s/.test(after) ? ' ' : '';
+      const next = `${before}${padBefore}${token}${padAfter}${after}`;
+      return next.length <= ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS ? next : prev;
+    });
+    if (el) {
+      const caret = start + token.length + (start > 0 && !/\s$/.test(formBody.slice(0, start)) ? 1 : 0);
+      requestAnimationFrame(() => { el.focus(); el.setSelectionRange(caret, caret); });
+    }
+  };
 
   if (!showEditModal) return null;
 
@@ -209,6 +228,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
               </span>
             </div>
             <textarea
+              ref={bodyRef}
               id="wa-template-body"
               data-testid="admin_communication-wa-template-body-input"
               maxLength={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS}
@@ -231,10 +251,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                 <button
                   key={token}
                   type="button"
-                  onClick={() => setFormBody((prev) => {
-                    const next = prev ? `${prev} ${token}` : token;
-                    return next.length <= ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS ? next : prev;
-                  })}
+                  onClick={() => insertTokenAtCursor(token)}
                   className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-mono text-info-text hover:bg-info-bg hover:border-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
                   title={`Insert ${token}`}
                 >

@@ -16,6 +16,7 @@ import {
   ADMIN_ENQUIRIES_ENQUIRY_KANBAN_COLUMNS,
   ADMIN_ENQUIRIES_ENQUIRY_STATUS_FILTERS,
 } from '@/app/frontend_admin/admin_members/members_enquiries/constants/admin_members_enquiries.constants';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import useEnquiriesPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesPage';
 import type { Enquiry } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type { AdminEnquiriesEnquiryKanbanCardProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
@@ -39,7 +40,8 @@ export default function AdminEnquiriesPageView() {
   const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
     typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const model = useEnquiriesPage();
-  const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, importEnquiries, isLoading, isError, error, refetch } = model;
+  const { selectedBranch } = useAdminBranch();
+  const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, branchScoped, filtered, importEnquiries, isLoading, isError, error, refetch } = model;
   const [timeRange, setTimeRange] = useState<AdminCrmTimeRange>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -61,8 +63,8 @@ export default function AdminEnquiriesPageView() {
     return t(keys[status] ?? 'STATUS');
   };
 
-  const timeFiltered = useMemo(() => {
-    if (timeRange === 'all') return filtered;
+  const applyTimeRange = (list: readonly Enquiry[]) => {
+    if (timeRange === 'all') return list;
     const parseLocalDay = (raw: string): Date | null => {
       const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw.trim());
       if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0, 0);
@@ -74,7 +76,7 @@ export default function AdminEnquiriesPageView() {
     const startBound = customStartDate ? parseLocalDay(customStartDate) : null;
     const endBound = customEndDate ? parseLocalDay(customEndDate) : null;
     if (endBound) endBound.setHours(23, 59, 59, 999);
-    return filtered.filter((enq) => {
+    return list.filter((enq) => {
       if (!enq.addedDate) return false;
       const d = parseLocalDay(enq.addedDate);
       if (!d) return false;
@@ -100,7 +102,9 @@ export default function AdminEnquiriesPageView() {
       }
       return true;
     });
-  }, [filtered, timeRange, customStartDate, customEndDate]);
+  };
+  const kpiTimeFiltered = useMemo(() => applyTimeRange(branchScoped), [branchScoped, timeRange, customStartDate, customEndDate]);
+  const timeFiltered = useMemo(() => applyTimeRange(filtered), [filtered, timeRange, customStartDate, customEndDate]);
 
   const colTimeFiltered = (status: Enquiry['status']) => timeFiltered.filter((e) => e.status === status);
 
@@ -132,7 +136,7 @@ export default function AdminEnquiriesPageView() {
     <div className="w-full space-y-6 text-text-primary pb-10">
       <div className="min-w-0 space-y-6 text-text-primary">
         <AdminMembersEnquiriesHeaderKpis
-          timeFiltered={timeFiltered}
+          timeFiltered={kpiTimeFiltered}
           timeRange={timeRange}
           onChangeTimeRange={setTimeRange}
           customStartDate={customStartDate}
@@ -281,7 +285,7 @@ export default function AdminEnquiriesPageView() {
         onNavigateFullPage={(id) => { setSelectedEnquiryModal(null); router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.DETAIL(id)); }}
       />
       <AdminMembersEnquiriesBulkWhatsAppModal isOpen={isBulkWhatsAppOpen} onClose={() => setIsBulkWhatsAppOpen(false)} enquiries={timeFiltered} />
-      <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} defaultBranch="" />
+      <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} defaultBranch={selectedBranch?.name || ''} />
     </div>
   );
 }

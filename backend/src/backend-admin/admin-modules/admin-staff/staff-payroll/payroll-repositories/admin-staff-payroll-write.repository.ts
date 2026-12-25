@@ -105,8 +105,15 @@ export class AdminStaffPayrollWriteRepository {
     return rows[0] ? mapAdminPayrollRowToDomain(rows[0]) : null;
   }
 
-  /** Appends an immutable balanced double-entry journal to public.ledger_entries with channel-accurate credit account. */
-  async writeDoubleEntryLedger(manager: EntityManager, libraryId: string, netMinor: bigint, currency: string, paymentMethod?: string): Promise<string | null> {
+  /** Appends an immutable balanced double-entry journal to public.ledger_entries with channel-accurate credit account and metadata. */
+  async writeDoubleEntryLedger(
+    manager: EntityManager,
+    libraryId: string,
+    netMinor: bigint,
+    currency: string,
+    paymentMethod?: string,
+    meta?: { branchId?: string | null; sourceId?: string | null; entryDate?: string | null },
+  ): Promise<string | null> {
     if (netMinor <= 0n) return null;
     const journalId = randomUUID();
     const pm = (paymentMethod ?? 'CASH').trim().toUpperCase();
@@ -119,11 +126,11 @@ export class AdminStaffPayrollWriteRepository {
           : 'CASH_RECEIPTS';
     await manager.query(
       `INSERT INTO public.ledger_entries
-        (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+        (id, library_id, branch_id, journal_id, account_id, direction, amount_minor_units, currency, source_type, source_id, entry_date)
        VALUES
-        ($1::uuid, $2::uuid, $3::uuid, 'STAFF_PAYROLL_EXPENSE', 'DEBIT', $4::bigint, $5),
-        ($6::uuid, $2::uuid, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, netMinor.toString(), currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, randomUUID(), creditAccount],
+        ($1::uuid, $2::uuid, $8::uuid, $3::uuid, 'STAFF_PAYROLL_EXPENSE', 'DEBIT', $4::bigint, $5, 'STAFF_PAYROLL', $9::uuid, COALESCE($10::date, CURRENT_DATE)),
+        ($6::uuid, $2::uuid, $8::uuid, $3::uuid, $7, 'CREDIT', $4::bigint, $5, 'STAFF_PAYROLL', $9::uuid, COALESCE($10::date, CURRENT_DATE))`,
+      [randomUUID(), libraryId, journalId, netMinor.toString(), currency || ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY, randomUUID(), creditAccount, meta?.branchId ?? null, meta?.sourceId ?? null, meta?.entryDate ?? null],
     );
     return journalId;
   }

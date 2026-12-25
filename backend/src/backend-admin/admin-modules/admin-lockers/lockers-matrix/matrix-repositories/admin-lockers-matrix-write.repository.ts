@@ -121,15 +121,15 @@ export async function updateLockerRecord(
     await manager.query(
       `UPDATE public.admin_members
           SET locker_id = NULL, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND locker_id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, lockerId],
+        WHERE library_id = $1::uuid AND locker_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
+      [libraryId, lockerId, branchId ?? updated.branch_id ?? null],
     );
   } else if (patch.status === 'OCCUPIED' && updated.allotted_member_id) {
     await manager.query(
       `UPDATE public.admin_members
           SET locker_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, updated.allotted_member_id, lockerId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL`,
+      [libraryId, updated.allotted_member_id, lockerId, branchId ?? updated.branch_id ?? null],
     );
   }
 

@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from 'react';
 interface AdminShiftsManagementAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddShift: (shift: AdminShiftsShift) => void;
+  onAddShift: (shift: AdminShiftsShift) => void | boolean | Promise<void | boolean>;
   selectedBranchName?: string;
 }
 
@@ -42,6 +42,7 @@ export function AdminShiftsManagementAddModal({
   const [capacity, setCapacity] = useState(24);
   const [monthlyPrice, setMonthlyPrice] = useState(700);
   const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -95,8 +96,9 @@ export function AdminShiftsManagementAddModal({
 
   const handleClose = () => { onClose(); setFormError(null); };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (name.trim().length < 2) {
       setFormError(getLabel('addModalNameError', 'Please enter a shift title (at least 2 characters).'));
       const shiftInput = document.getElementById('shift-name-input');
@@ -107,14 +109,21 @@ export function AdminShiftsManagementAddModal({
       }
       return;
     }
-    onAddShift({
-      id: String(Date.now()), name: name.trim(), startTime, endTime, occupancy: 0,
-      capacity: Math.min(5000, Math.max(1, Number(capacity) || 24)), active: true, branchName: targetBranch,
-      ...(targetBranchId ? { branchId: targetBranchId } : {}),
-      monthlyPrice: Math.max(0, Number(monthlyPrice) || 0),
-    });
-    onClose();
-    setName(''); setStartTime('06:00'); setEndTime('12:00'); setCapacity(24); setMonthlyPrice(700); setFormError(null);
+    setIsSubmitting(true);
+    try {
+      const ok = await onAddShift({
+        id: String(Date.now()), name: name.trim(), startTime, endTime, occupancy: 0,
+        capacity: Math.min(5000, Math.max(1, Number(capacity) || 24)), active: true, branchName: targetBranch,
+        ...(targetBranchId ? { branchId: targetBranchId } : {}),
+        monthlyPrice: Math.max(0, Number(monthlyPrice) || 0),
+      });
+      if (ok !== false) {
+        onClose();
+        setName(''); setStartTime('06:00'); setEndTime('12:00'); setCapacity(24); setMonthlyPrice(700); setFormError(null);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -156,7 +165,7 @@ export function AdminShiftsManagementAddModal({
             </div>
             <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary">
               <Info size={13} className="text-info-text shrink-0" aria-hidden="true" />
-              <span><strong>{targetBranch}:</strong> Branch capacity is validated against active seat inventory on save.</span>
+              <span><strong>{targetBranch}:</strong> Shift capacity configures the desk slot ceiling for this branch.</span>
             </div>
           </div>
 
@@ -223,9 +232,9 @@ export function AdminShiftsManagementAddModal({
           />
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
-            <button type="button" className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors" onClick={handleClose}>{t('cancel')}</button>
-            <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
-              <CheckCircle2 size={15} aria-hidden="true" /> {getLabel('addModalCreateBtn', 'Create Shift')}
+            <button type="button" disabled={isSubmitting} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50" onClick={handleClose}>{t('cancel')}</button>
+            <button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50">
+              <CheckCircle2 size={15} aria-hidden="true" /> {isSubmitting ? 'Saving...' : getLabel('addModalCreateBtn', 'Create Shift')}
             </button>
           </div>
         </form>

@@ -168,11 +168,7 @@ export async function fetchSuperadminTenantWallets(): Promise<ApiResponse<Tenant
       const parsed = tenantMessagingWalletSchema.safeParse(item);
       if (parsed.success) validated.push(parsed.data);
     }
-    return {
-      ...(res as ApiResponse<unknown>),
-      success: true,
-      data: validated,
-    };
+    return { ...(res as ApiResponse<unknown>), success: true, data: validated };
   }
   throw toRequestError(res, 'Failed to load tenant messaging wallets');
 }

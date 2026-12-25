@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 
 const CATEGORY_TRANSLATION_KEY = {
   Electricity: 'CATEGORY_ELECTRICITY',
+  Utilities: 'CATEGORY_UTILITIES',
   Maintenance: 'CATEGORY_MAINTENANCE',
   Stationery: 'CATEGORY_STATIONERY',
   Internet: 'CATEGORY_INTERNET',

@@ -12,11 +12,19 @@ interface AdminCommunicationNoticesBranchBarProps {
   totalNotices?: number;
   search: string;
   onSearchChange: (val: string) => void;
+  statusFilter?: 'all' | 'Active' | 'Expired';
+  onStatusFilterChange?: (val: 'all' | 'Active' | 'Expired') => void;
+  priorityFilter?: 'all' | 'STANDARD' | 'URGENT' | 'EMERGENCY';
+  onPriorityFilterChange?: (val: 'all' | 'STANDARD' | 'URGENT' | 'EMERGENCY') => void;
 }
 
 export function AdminCommunicationNoticesBranchBar({
   search,
   onSearchChange,
+  statusFilter = 'all',
+  onStatusFilterChange,
+  priorityFilter = 'all',
+  onPriorityFilterChange,
 }: AdminCommunicationNoticesBranchBarProps) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -40,6 +48,23 @@ export function AdminCommunicationNoticesBranchBar({
           >
             ✕
           </button>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {onStatusFilterChange && (
+          <select aria-label="Filter notices by status" value={statusFilter} onChange={(e) => onStatusFilterChange(e.target.value as 'all' | 'Active' | 'Expired')} className="min-h-11 rounded-xl border border-border bg-input px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <option value="all">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Expired">Expired</option>
+          </select>
+        )}
+        {onPriorityFilterChange && (
+          <select aria-label="Filter notices by priority" value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value as 'all' | 'STANDARD' | 'URGENT' | 'EMERGENCY')} className="min-h-11 rounded-xl border border-border bg-input px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <option value="all">All Priorities</option>
+            <option value="STANDARD">Standard</option>
+            <option value="URGENT">Urgent</option>
+            <option value="EMERGENCY">Emergency</option>
+          </select>
         )}
       </div>
     </div>

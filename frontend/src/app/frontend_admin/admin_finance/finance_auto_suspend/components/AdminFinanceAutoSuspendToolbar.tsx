@@ -14,6 +14,7 @@ interface AdminFinanceAutoSuspendToolbarProps {
   filteredCount: number;
   searchQuery: string;
   shiftFilter: string;
+  shiftOptions?: string[];
   overdueFilter: string;
   hasActiveFilters: boolean;
   onToggleGraceDays: () => void;
@@ -37,6 +38,7 @@ export function AdminFinanceAutoSuspendToolbar({
   filteredCount,
   searchQuery,
   shiftFilter,
+  shiftOptions = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
   overdueFilter,
   hasActiveFilters,
   onToggleGraceDays,
@@ -134,7 +136,7 @@ export function AdminFinanceAutoSuspendToolbar({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
           <div className="flex items-center gap-2.5 flex-wrap">
             <Ban size={18} className="text-danger-text" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-text-primary tracking-tight">{t('TITLE')}</h2>
+            <h2 className="text-xl font-bold text-text-primary tracking-tight">{typeof t.has === 'function' && t.has('QUEUE_HEADING') ? t('QUEUE_HEADING') : 'Suspended & At-Risk Queue'}</h2>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
               <span className="w-1.5 h-1.5 rounded-full bg-danger-text" />
               {t('STUDENTS_UNIT', { count: filteredCount })}
@@ -173,11 +175,10 @@ export function AdminFinanceAutoSuspendToolbar({
             className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
-            <option value="Morning">{t('SHIFT_MORNING')}</option>
-            <option value="Afternoon">{t('SHIFT_AFTERNOON')}</option>
-            <option value="Evening">{t('SHIFT_EVENING')}</option>
-            <option value="Night">{t('SHIFT_NIGHT')}</option>
-            <option value="Full Day">{t('SHIFT_FULL_DAY')}</option>
+            {shiftOptions.map((opt) => {
+              const label = opt === 'Morning' ? t('SHIFT_MORNING') : opt === 'Afternoon' ? t('SHIFT_AFTERNOON') : opt === 'Evening' ? t('SHIFT_EVENING') : opt === 'Night' ? t('SHIFT_NIGHT') : opt === 'Full Day' ? t('SHIFT_FULL_DAY') : opt;
+              return <option key={opt} value={opt}>{label}</option>;
+            })}
           </select>
 
           <select

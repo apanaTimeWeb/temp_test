@@ -2,6 +2,7 @@
 
 import { resolveAdminMembersCouponsErrorMessage } from '@/app/frontend_admin/admin_members/members_coupons/utils/resolveAdminMembersCouponsErrorMessage';
 import { AdminCouponsDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsDialog';
+import { AdminMembersCouponsEditDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsEditDialog';
 import AdminCouponsOverviewSection, {
   formatAdminCouponsDate,
   formatAdminCouponsDiscount,
@@ -27,7 +28,7 @@ import type {
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
-import { Building2, Power, Trash2 } from 'lucide-react';
+import { Building2, Pencil, Power, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { Toaster, toast } from '@/lib/toast';
@@ -40,8 +41,9 @@ export default function AdminCouponsPage() {
   const t = useTranslations('ADMIN_COUPONS');
   const locale = useLocale();
   const { showForm, setShowForm } = useAdminMembersCouponsState();
-  const [dialogIntent, setDialogIntent] = useState<AdminCouponsCreateDialogIntent>('draft');
+  const [dialogIntent, setDialogIntent] = useState<AdminCouponsCreateDialogIntent>('create');
   const [couponToDelete, setCouponToDelete] = useState<AdminCouponsCoupon | null>(null);
+  const [couponToEdit, setCouponToEdit] = useState<AdminCouponsCoupon | null>(null);
   const couponsQuery = useAdminCouponsListQuery();
   const { createMutation, updateMutation, deleteMutation } = useAdminCouponsMutations();
   const coupons = couponsQuery.data ?? [];
@@ -101,10 +103,17 @@ export default function AdminCouponsPage() {
     setDialogIntent('create');
     setShowForm(true);
   };
-  const openDraftDialog = () => {
-    setDialogIntent('draft');
-    setShowForm(true);
-  };
+
+  const handleToggleCoupon = useCallback((target: AdminCouponsCoupon) => {
+    const nextApiStatus = target.status === 'Active' ? 'DISABLED' : 'ACTIVE';
+    updateMutation.mutate(
+      { id: target.id, payload: { status: nextApiStatus } },
+      {
+        onSuccess: () => { toast.success(`Coupon ${target.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' }); },
+        onError: (err) => { toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-toggle-error' }); },
+      },
+    );
+  }, [t, updateMutation]);
 
   const columns = useMemo<readonly DataGridColumn<AdminCouponsCoupon>[]>(() => [
     { field: 'code', headerName: t('COLUMN_CODE'), flex: 1.5, minWidth: 150, sortable: true },
@@ -132,7 +141,7 @@ export default function AdminCouponsPage() {
       sortable: true,
       cellRenderer: ({ data }) => {
         const branch = data.branchApplicability || 'All Branches';
-        const isGlobal = !branch || branch.toLowerCase().startsWith('all');
+        const isGlobal = !branch || ['all', 'all branches'].includes(branch.trim().toLowerCase());
         const badgeClass = isGlobal ? 'border-info bg-info-bg text-info-text' : 'border-border-focus bg-primary-subtle text-primary-text';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeClass}`}>
@@ -171,7 +180,7 @@ export default function AdminCouponsPage() {
     },
     {
       headerName: t('COLUMN_ACTIONS'),
-      minWidth: 135,
+      minWidth: 175,
       sortable: false,
       cellRenderer: ({ data }) => {
         const canToggle = data.status === 'Active' || data.status === 'Disabled';
@@ -180,22 +189,20 @@ export default function AdminCouponsPage() {
           <div className="flex items-center justify-end gap-1">
             <button
               type="button"
+              title={`Edit ${data.code}`}
+              aria-label={`Edit coupon ${data.code}`}
+              disabled={updateMutation.isPending}
+              onClick={() => setCouponToEdit(data)}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+            >
+              <Pencil size={17} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
               title={canToggle ? (data.status === 'Active' ? `Disable ${data.code}` : `Activate ${data.code}`) : `${data.status} coupons cannot be toggled`}
               aria-label={data.status === 'Active' ? `Disable coupon ${data.code}` : `Activate coupon ${data.code}`}
               disabled={updateMutation.isPending || !canToggle}
-              onClick={() => {
-                updateMutation.mutate(
-                  { id: data.id, payload: { status: nextApiStatus } },
-                  {
-                    onSuccess: () => {
-                      toast.success(`Coupon ${data.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' });
-                    },
-                    onError: (err) => {
-                      toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-toggle-error' });
-                    },
-                  },
-                );
-              }}
+              onClick={() => handleToggleCoupon(data)}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               <Power size={17} strokeWidth={2} aria-hidden="true" />
@@ -214,7 +221,7 @@ export default function AdminCouponsPage() {
         );
       },
     },
-  ], [locale, t, updateMutation]);
+  ], [locale, t, updateMutation.isPending, handleToggleCoupon]);
 
   return (
     <>
@@ -222,7 +229,10 @@ export default function AdminCouponsPage() {
       <div className="space-y-6">
         <AdminCouponsOverviewSection
           onCreateCoupon={openCreateDialog}
-          onValidateDraft={openDraftDialog}
+          onEditCoupon={setCouponToEdit}
+          onToggleCoupon={handleToggleCoupon}
+          onDeleteCoupon={setCouponToDelete}
+          isMutating={updateMutation.isPending || deleteMutation.isPending}
           coupons={visibleCoupons}
           columns={columns}
           isError={couponsQuery.isError}
@@ -240,6 +250,27 @@ export default function AdminCouponsPage() {
         couponCode={couponToDelete?.code ?? ''}
         onDeleteOpenChange={(open) => { if (!open) setCouponToDelete(null); }}
         onConfirmDelete={confirmDeleteCoupon}
+      />
+      <AdminMembersCouponsEditDialog
+        coupon={couponToEdit}
+        isSaving={updateMutation.isPending}
+        onClose={() => setCouponToEdit(null)}
+        onSave={(payload) => {
+          if (!couponToEdit) return;
+          const target = couponToEdit;
+          updateMutation.mutate(
+            { id: target.id, payload },
+            {
+              onSuccess: () => {
+                toast.success(`Coupon ${target.code} updated.`, { id: 'admin-coupons-edited' });
+                setCouponToEdit(null);
+              },
+              onError: (err) => {
+                toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-edit-error' });
+              },
+            },
+          );
+        }}
       />
     </>
   );

@@ -295,7 +295,9 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     assert.match(calls[0].sql, /'PAID', 'COMPLETED'/);
     assert.match(calls[0].sql, /'PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'/);
     assert.match(calls[0].sql, /WITH currency_ref AS/);
-    assert.equal((calls[0].sql.match(/currency = currency_ref\.code/g) ?? []).length, 3);
+    assert.match(calls[0].sql, /public\.admin_security_deposits/);
+    assert.match(calls[0].sql, /public\.admin_refunds/);
+    assert.equal((calls[0].sql.match(/currency = currency_ref\.code/g) ?? []).length, 5);
 
     const csvRes = await service.exportCsv(LIB_ID, { date: '2026-12-21' }, { actorId: ACTOR_ID });
     assert.equal(csvRes.data.count, 101);

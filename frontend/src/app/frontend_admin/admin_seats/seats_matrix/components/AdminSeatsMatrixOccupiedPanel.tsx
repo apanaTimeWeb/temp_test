@@ -126,7 +126,7 @@ export function AdminSeatsMatrixOccupiedPanel({
                     if (action === 'vacate') onVacate();
                     else onToggleMaintenance('maintenance');
                   }}
-                  className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50"
+                  className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 disabled:opacity-50"
                 >
                   {confirmAction === 'vacate' ? 'Release Seat' : 'Confirm Maintenance'}
                 </button>

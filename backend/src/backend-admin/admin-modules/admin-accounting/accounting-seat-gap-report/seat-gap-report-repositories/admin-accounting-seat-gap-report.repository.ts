@@ -119,7 +119,11 @@ export class AdminAccountingSeatGapReportRepository {
         s.zone_label AS floor_label,
         ${lastOccExpr}::text AS last_occupied_date,
         GREATEST(0, (${gapEndExpr} - ${gapStartExpr})${inclusiveGap ? ' + 1' : ''})::int AS gap_days,
-        COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
+        COALESCE(
+          sh.monthly_price_minor,
+          (SELECT ROUND(AVG(shb.monthly_price_minor))::bigint FROM public.admin_shifts shb WHERE shb.library_id = s.library_id AND shb.branch_id = s.branch_id AND shb.active = true AND shb.deleted_at IS NULL AND shb.monthly_price_minor > 0),
+          0
+        )::text AS monthly_price_minor,
         s.status AS seat_status,
         COALESCE(sh.currency, currency_ref.currency) AS currency,
         COUNT(*) OVER()::int AS total_count

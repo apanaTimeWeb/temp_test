@@ -4,6 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 
 export const ADMIN_ACCOUNTING_EXPENSE_CATEGORIES = [
   'Electricity',
+  'Utilities',
   'Maintenance',
   'Stationery',
   'Internet',

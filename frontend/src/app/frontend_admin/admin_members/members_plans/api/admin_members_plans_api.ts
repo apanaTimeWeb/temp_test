@@ -138,7 +138,7 @@ export async function createAdminPlan(
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
 }
-export async function updateAdminPlan(id: string, payload: { name?: string; priceMinor?: number; durationLabel?: string; durationDays?: number; features?: string[]; shiftRatesMinor?: Record<string, number>; multiShiftDiscount?: string; branchApplicability?: string; status?: 'ACTIVE' | 'INACTIVE' }, idempotencyKey: string): Promise<AdminPlansPlan> {
+export async function updateAdminPlan(id: string, payload: { name?: string; priceMinor?: number; durationLabel?: string; durationDays?: number; features?: string[]; shiftRatesMinor?: Record<string, number> | null; multiShiftDiscount?: string; branchApplicability?: string; status?: 'ACTIVE' | 'INACTIVE' }, idempotencyKey: string): Promise<AdminPlansPlan> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
   const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(detailFn(id), { method: 'PATCH', idempotencyKey, body: JSON.stringify(payload) });

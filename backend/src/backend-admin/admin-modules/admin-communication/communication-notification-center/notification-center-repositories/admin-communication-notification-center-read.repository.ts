@@ -35,7 +35,7 @@ const BY_ID_FOR_UPDATE_USER_SQL = `SELECT ${NOTIFICATION_COLUMNS}, COALESCE(nr.i
 export async function listAdminNotifications(
   manager: EntityManager,
   filter: AdminNotificationListFilter,
-): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number; unreadCount: number }> {
+): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number; unreadCount: number; totalAlerts: number; highPriorityCount: number; byCategory: Record<string, number> }> {
   const params: unknown[] = [filter.libraryId];
   let userJoinSql = '';
   let isReadExpr = 'n.is_read';
@@ -94,12 +94,33 @@ export async function listAdminNotifications(
     unreadPred = `nr.dismissed_at IS NULL AND COALESCE(nr.is_read, n.is_read) = false`;
   }
   const unreadRows = (await manager.query(
-    `SELECT COUNT(*)::int AS total FROM public.admin_notifications n${unreadUserJoin}
+    `SELECT COUNT(*) FILTER (WHERE ${unreadPred})::int AS total,
+            COUNT(*) FILTER (WHERE ${filter.userId ? 'nr.dismissed_at IS NULL' : 'TRUE'})::int AS total_alerts,
+            COUNT(*) FILTER (WHERE ${filter.userId ? 'nr.dismissed_at IS NULL AND ' : ''}n.priority = ANY($${unreadParams.length + 1}::public.admin_notifications_priority_enum[]))::int AS high_priority_count
+       FROM public.admin_notifications n${unreadUserJoin}
       WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
-        AND ${unreadPred} AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}`,
+        AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}`,
+    [...unreadParams, [AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]],
+  )) as Array<{ total?: number | string; total_alerts?: number | string; high_priority_count?: number | string }>;
+  const categoryRows = (await manager.query(
+    `SELECT n.category AS category, COUNT(*)::int AS cnt
+       FROM public.admin_notifications n${unreadUserJoin}
+      WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
+        AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}${filter.userId ? ' AND nr.dismissed_at IS NULL' : ''}
+      GROUP BY n.category`,
     unreadParams,
-  )) as Array<{ total?: number | string }>;
-  return { items: rows.map(mapAdminNotificationRow), total, unreadCount: Number(unreadRows[0]?.total ?? 0) };
+  )) as Array<{ category?: string; cnt?: number | string }>;
+  const byCategory: Record<string, number> = {};
+  for (const row of categoryRows) {
+    if (typeof row.category === 'string' && row.category.trim()) byCategory[row.category.trim()] = Number(row.cnt ?? 0);
+  }
+  return {
+    items: rows.map(mapAdminNotificationRow), total,
+    unreadCount: Number(unreadRows[0]?.total ?? 0),
+    totalAlerts: Number(unreadRows[0]?.total_alerts ?? total),
+    highPriorityCount: Number(unreadRows[0]?.high_priority_count ?? 0),
+    byCategory,
+  };
 }
 
 export async function getAdminNotificationByIdForUpdate(

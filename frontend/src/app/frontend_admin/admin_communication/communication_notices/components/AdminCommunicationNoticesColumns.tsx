@@ -21,7 +21,7 @@ export function buildAdminCommunicationNoticeColumns({
     {
       field: 'title',
       headerName: t('NOTICE_COLUMN_TITLE'),
-      width: 250,
+      width: 195,
       sortable: true,
       cellRenderer: (p: DataGridCellParams<Notice>) => {
         const isEmerg = p.data.priority === 'EMERGENCY' || p.data.isEmergency;
@@ -32,6 +32,11 @@ export function buildAdminCommunicationNoticeColumns({
               <span data-testid={`admin_communication-notice-pinned-${p.data.id}`} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-info-bg text-primary-text border border-primary whitespace-nowrap">
                 <Pin size={12} aria-hidden="true" />
                 {t('NOTICE_PINNED_BADGE')}
+              </span>
+            )}
+            {Boolean(p.data.superadminNoticeId) && (
+              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-surface-highlight text-text-secondary border border-border whitespace-nowrap">
+                Platform Synced
               </span>
             )}
             <span className={`font-semibold ${isEmerg ? 'text-danger-text font-bold' : 'text-primary-text'}`}>{p.data.title}</span>
@@ -53,19 +58,19 @@ export function buildAdminCommunicationNoticeColumns({
     {
       field: 'targetBranch',
       headerName: t('NOTICE_COLUMN_TARGET_BRANCH'),
-      width: 160,
+      width: 125,
       sortable: true,
       cellRenderer: (p: DataGridCellParams<Notice>) => (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-text-primary mt-2 whitespace-nowrap">
+        <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-text-primary mt-2 whitespace-nowrap truncate" title={p.data.targetBranch ?? t('NOTICE_ALL_BRANCHES')}>
           <Building2 size={12} className="text-primary-text shrink-0" />
-          <span>{p.data.targetBranch ?? t('NOTICE_ALL_BRANCHES')}</span>
+          <span className="truncate">{p.data.targetBranch ?? t('NOTICE_ALL_BRANCHES')}</span>
         </span>
       ),
     },
     {
       field: 'channels',
       headerName: t('NOTICE_COLUMN_CHANNELS'),
-      width: 130,
+      width: 100,
       sortable: false,
       cellRenderer: (p: DataGridCellParams<Notice>) => {
         const channels = p.data.channels ?? [];
@@ -100,7 +105,7 @@ export function buildAdminCommunicationNoticeColumns({
       field: 'message',
       headerName: t('NOTICE_COLUMN_MESSAGE'),
       flex: 1,
-      minWidth: 230,
+      minWidth: 160,
       cellRenderer: (p: DataGridCellParams<Notice>) => (
         <span className="text-text-secondary text-sm truncate block w-full pt-1" title={p.data.message}>
           {p.data.message}
@@ -110,12 +115,12 @@ export function buildAdminCommunicationNoticeColumns({
     {
       field: 'status',
       headerName: t('NOTICE_COLUMN_STATUS'),
-      width: 120,
+      width: 96,
       sortable: true,
       cellRenderer: (p: DataGridCellParams<Notice>) => (
         <span
           data-testid="admin_communication-page-state-001"
-          className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+          className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
             p.value === 'Active' ? 'bg-success-bg text-success-text border-success' : 'bg-warning-bg text-warning-text border-warning'
           } mt-2`}
         >
@@ -127,34 +132,37 @@ export function buildAdminCommunicationNoticeColumns({
     {
       field: 'validTill',
       headerName: t('NOTICE_COLUMN_VALID_TILL'),
-      width: 130,
+      width: 102,
       sortable: true,
-      cellRenderer: (p: DataGridCellParams<Notice>) => <span className="font-mono text-text-secondary text-sm">{p.data.validTill}</span>,
+      cellRenderer: (p: DataGridCellParams<Notice>) => <span className="font-mono text-text-secondary text-xs whitespace-nowrap">{p.data.validTill}</span>,
     },
     {
       field: 'postedBy',
       headerName: t('NOTICE_COLUMN_POSTED_BY'),
-      width: 130,
+      width: 100,
       sortable: true,
-      cellRenderer: (p: DataGridCellParams<Notice>) => <span className="text-text-secondary text-sm">{p.data.postedBy}</span>,
+      cellRenderer: (p: DataGridCellParams<Notice>) => <span className="block truncate text-text-secondary text-xs" title={p.data.postedBy}>{p.data.postedBy}</span>,
     },
     {
       field: 'postedDate',
       headerName: t('NOTICE_COLUMN_POSTED_DATE'),
-      width: 130,
+      width: 102,
       sortable: true,
-      cellRenderer: (p: DataGridCellParams<Notice>) => <span className="font-mono text-text-secondary text-sm">{p.data.postedDate}</span>,
+      cellRenderer: (p: DataGridCellParams<Notice>) => <span className="font-mono text-text-secondary text-xs whitespace-nowrap">{p.data.postedDate}</span>,
     },
     {
       headerName: t('NOTICE_COLUMN_ACTIONS'),
-      width: 150,
+      width: 138,
       sortable: false,
-      cellRenderer: (params: DataGridCellParams<Notice>) => (
+      cellRenderer: (params: DataGridCellParams<Notice>) => {
+        const isPlatformSynced = Boolean(params.data.superadminNoticeId);
+        return (
         <div className="h-full flex items-center gap-1.5">
           <button
             data-testid={`admin_communication-notice-edit-${params.data.id}`}
             type="button"
-            title={t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
+            disabled={isPlatformSynced}
+            title={isPlatformSynced ? 'Platform-synced notice is read-only' : t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
             onClick={(e) => { e.stopPropagation(); onEdit(params.data); }}
             aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
@@ -174,7 +182,8 @@ export function buildAdminCommunicationNoticeColumns({
           <button
             data-testid={`admin_communication-notice-delete-${params.data.id}`}
             type="button"
-            title={t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
+            disabled={isPlatformSynced}
+            title={isPlatformSynced ? 'Platform-synced notice is read-only' : t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
             onClick={(e) => { e.stopPropagation(); onDelete(params.data); }}
             aria-label={t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
@@ -182,7 +191,8 @@ export function buildAdminCommunicationNoticeColumns({
             <Trash2 size={16} strokeWidth={2} />
           </button>
         </div>
-      ),
+        );
+      },
     },
   ];
 }

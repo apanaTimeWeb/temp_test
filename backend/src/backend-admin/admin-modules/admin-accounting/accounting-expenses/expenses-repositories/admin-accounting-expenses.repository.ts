@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AdminAccountingExpensesReadRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-read.repository.js';
 import { AdminAccountingExpensesWriteRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-write.repository.js';
+import { insertExpenseCategoryRow, type CreateExpenseCategoryInput } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-category-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -68,6 +69,11 @@ export class AdminAccountingExpensesRepository {
   /** Locks and loads a single expense inside an active DB transaction. */
   getExpenseByIdForUpdate(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<AdminAccountingExpenseDomain | null> {
     return this.readRepo.getExpenseByIdForUpdate(manager, libraryId, expenseId, branchId);
+  }
+
+  /** Creates a custom tenant-scoped expense category. */
+  createCategory(manager: EntityManager, input: CreateExpenseCategoryInput): Promise<AdminAccountingExpenseCategoryDomain> {
+    return insertExpenseCategoryRow(manager, input);
   }
 
   /** Creates a new expense record. */

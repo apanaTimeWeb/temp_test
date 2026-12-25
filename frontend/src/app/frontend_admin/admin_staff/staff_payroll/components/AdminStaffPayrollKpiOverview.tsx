@@ -20,11 +20,11 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
   const progressPercent = kpis.totalPayrollAmount > 0 ? Math.round((kpis.disbursedAmount / kpis.totalPayrollAmount) * 100) : 0;
 
   const cards = [
-    { label: t('KPI_TOTAL_PAYROLL'), value: formatAdminStaffPayrollCurrency(kpis.totalPayrollAmount, 0, intlLocale), sub: t('KPI_SUB_TOTAL'), border: 'admin-kpi-surface--info', iconBg: 'border-info bg-info-bg text-info-text', valueColor: 'text-text-primary', Icon: Wallet },
-    { label: t('KPI_DISBURSED_AMOUNT'), value: formatAdminStaffPayrollCurrency(kpis.disbursedAmount, 0, intlLocale), sub: t('KPI_SUB_DISBURSED'), border: 'admin-kpi-surface--success', iconBg: 'border-success bg-success-bg text-success-text', valueColor: 'text-success-text', Icon: CheckCircle2 },
-    { label: t('KPI_PENDING_AMOUNT'), value: formatAdminStaffPayrollCurrency(kpis.pendingAmount, 0, intlLocale), sub: t('KPI_SUB_PENDING'), border: 'admin-kpi-surface--warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueColor: 'text-warning-text', Icon: Clock },
+    { label: t('KPI_TOTAL_PAYROLL'), value: formatAdminStaffPayrollCurrency(kpis.totalPayrollAmount, 2, intlLocale), sub: t('KPI_SUB_TOTAL'), border: 'admin-kpi-surface--info', iconBg: 'border-info bg-info-bg text-info-text', valueColor: 'text-text-primary', Icon: Wallet },
+    { label: t('KPI_DISBURSED_AMOUNT'), value: formatAdminStaffPayrollCurrency(kpis.disbursedAmount, 2, intlLocale), sub: t('KPI_SUB_DISBURSED'), border: 'admin-kpi-surface--success', iconBg: 'border-success bg-success-bg text-success-text', valueColor: 'text-success-text', Icon: CheckCircle2 },
+    { label: t('KPI_PENDING_AMOUNT'), value: formatAdminStaffPayrollCurrency(kpis.pendingAmount, 2, intlLocale), sub: kpis.onHoldStaffCount > 0 ? `${t('KPI_SUB_PENDING')} · ${t('STATUS_ON_HOLD')}: ${kpis.onHoldStaffCount} (${formatAdminStaffPayrollCurrency(kpis.onHoldAmount, 2, intlLocale)})` : t('KPI_SUB_PENDING'), border: 'admin-kpi-surface--warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueColor: 'text-warning-text', Icon: Clock },
     { label: t('KPI_TOTAL_STAFF'), value: kpis.totalStaffCount, sub: t('KPI_SUB_STAFF'), border: 'admin-kpi-surface--primary', iconBg: 'border-primary bg-info-bg text-primary-text', valueColor: 'text-text-primary', Icon: Users },
-    { label: t('KPI_TOTAL_DEDUCTIONS'), value: formatAdminStaffPayrollCurrency(kpis.totalDeductions, 0, intlLocale), sub: t('KPI_SUB_DEDUCTIONS'), border: 'admin-kpi-surface--danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueColor: 'text-danger-text', Icon: TrendingDown },
+    { label: t('KPI_TOTAL_DEDUCTIONS'), value: formatAdminStaffPayrollCurrency(kpis.totalDeductions, 2, intlLocale), sub: t('KPI_SUB_DEDUCTIONS'), border: 'admin-kpi-surface--danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueColor: 'text-danger-text', Icon: TrendingDown },
   ] as const;
 
   return (

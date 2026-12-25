@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminCommunicationNotificationCard } from '@/app/frontend_admin/admin_communication/communication_notification_center/components/AdminCommunicationNotificationCard';
+import { AdminCommunicationNotificationCreateModal } from '@/app/frontend_admin/admin_communication/communication_notification_center/components/AdminCommunicationNotificationCreateModal';
 import { AdminCommunicationNotificationCenterKpis } from '@/app/frontend_admin/admin_communication/communication_notification_center/components/AdminCommunicationNotificationCenterKpis';
 import { ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES } from '@/app/frontend_admin/admin_communication/communication_notification_center/constants/admin_communication_notification_center.constants';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
@@ -14,7 +15,7 @@ import {
   countUnreadAdminCommunicationNotifications,
   filterAdminCommunicationNotifications,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
-import { AlertTriangle, Bell, CheckCheck, Loader2, RefreshCw, Search } from 'lucide-react';
+import { AlertTriangle, Bell, BellPlus, CheckCheck, Loader2, RefreshCw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -31,11 +32,16 @@ export function AdminCommunicationNotificationCenterPage() {
   const rawCat = searchParams.get('category') as AdminCommunicationNotificationCategory | null;
   const urlCat: AdminCommunicationNotificationCategory = rawCat && VALID_CATEGORIES.has(rawCat) ? rawCat : 'All';
   const urlQ = searchParams.get('q') ?? '';
+  const urlUnread = searchParams.get('unread') === '1';
+  const rawPage = Number.parseInt(searchParams.get('page') ?? '1', 10);
+  const urlPage = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
   const [cat, setCat] = useState<AdminCommunicationNotificationCategory>(urlCat);
   const [searchQuery, setSearchQuery] = useState(urlQ);
   const [debouncedSearch, setDebouncedSearch] = useState(urlQ);
-  const [page, setPage] = useState(1);
+  const [unreadOnly, setUnreadOnly] = useState(urlUnread);
+  const [page, setPage] = useState(urlPage);
   const [dismissTargetId, setDismissTargetId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
   const lastPushedUrlRef = useRef<string>(searchParams.toString());
 
   useEffect(() => {
@@ -45,22 +51,25 @@ export function AdminCommunicationNotificationCenterPage() {
     setCat(urlCat);
     setSearchQuery(urlQ);
     setDebouncedSearch(urlQ);
-    setPage(1);
-  }, [searchParams, urlCat, urlQ]);
+    setUnreadOnly(urlUnread);
+    setPage(urlPage);
+  }, [searchParams, urlCat, urlQ, urlUnread, urlPage]);
 
   useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300); return () => clearTimeout(timer); }, [searchQuery]);
   useEffect(() => {
     const next = new URLSearchParams(searchParams.toString());
     if (cat !== 'All') next.set('category', cat); else next.delete('category');
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
+    if (unreadOnly) next.set('unread', '1'); else next.delete('unread');
+    if (page > 1) next.set('page', String(page)); else next.delete('page');
     const nextStr = next.toString();
     if (nextStr !== searchParams.toString()) {
       lastPushedUrlRef.current = nextStr;
       router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
     }
-  }, [cat, debouncedSearch, pathname, router, searchParams]);
+  }, [cat, debouncedSearch, unreadOnly, page, pathname, router, searchParams]);
 
-  const { notifs, unreadCount: serverUnreadCount, isLoading, isFetching, isError, errorMessage, isMarkingAll, pendingMarkReadIds, isDismissing, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead, dismissNotification } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
+  const { notifs, unreadCount: serverUnreadCount, totalAlerts: serverTotalAlerts, highPriorityCount: serverHighPriorityCount, byCategory, isLoading, isFetching, isError, errorMessage, isMarkingAll, pendingMarkReadIds, isDismissing, isCreating, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead, dismissNotification, createNotification } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch, unreadOnly });
 
   const branchFiltered = notifs.filter((n) => {
     if (isAllBranches || !selectedBranch) return true;
@@ -77,11 +86,14 @@ export function AdminCommunicationNotificationCenterPage() {
 
   const paginated = filtered.slice((page - 1) * NOTIFICATION_PAGE_SIZE, page * NOTIFICATION_PAGE_SIZE);
   const unread = serverUnreadCount ?? countUnreadAdminCommunicationNotifications(branchFiltered);
-  const highPriorityCount = branchFiltered.filter((n) => n.priority === 'High' || n.priority === 'Urgent').length;
+  const totalAlerts = serverTotalAlerts ?? branchFiltered.length;
+  const highPriorityCount = serverHighPriorityCount ?? branchFiltered.filter((n) => n.priority === 'High' || n.priority === 'Urgent').length;
   const getCategoryCount = (categoryId: AdminCommunicationNotificationCategory): number | null => {
-    if (cat !== 'All' && cat !== categoryId) return null;
-    if (categoryId === 'All') return branchFiltered.length;
+    if (categoryId === 'All') return totalAlerts;
     if (categoryId === 'High Only') return highPriorityCount;
+    if (byCategory) return byCategory[categoryId.toLowerCase()] ?? 0;
+    if (cat !== 'All' && cat !== categoryId) return null;
+    if (unreadOnly) return null;
     return branchFiltered.filter((n) => n.category === categoryId).length;
   };
 
@@ -113,13 +125,19 @@ export function AdminCommunicationNotificationCenterPage() {
           <p className="mt-1 text-xs sm:text-sm text-text-secondary">{t('NOTIFICATION_CENTER_UNREAD_COUNT', { count: unread })}</p>
         </div>
 
-        <button type="button" data-testid="admin_communication-page-control-001" onClick={() => void markAllRead()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 self-start sm:self-auto shadow-card cursor-pointer" disabled={unread === 0 || isMarkingAll}>
-          {isMarkingAll ? <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCheck size={15} strokeWidth={2} aria-hidden="true" />}
-          <span>{t('NOTIFICATION_CENTER_MARK_ALL_READ')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button type="button" data-testid="admin_communication-create-alert-btn" onClick={() => setCreateOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card cursor-pointer">
+            <BellPlus size={15} strokeWidth={2} aria-hidden="true" />
+            <span>Create Alert</span>
+          </button>
+          <button type="button" data-testid="admin_communication-page-control-001" onClick={() => void markAllRead()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 shadow-card cursor-pointer" disabled={unread === 0 || isMarkingAll}>
+            {isMarkingAll ? <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCheck size={15} strokeWidth={2} aria-hidden="true" />}
+            <span>{t('NOTIFICATION_CENTER_MARK_ALL_READ')}</span>
+          </button>
+        </div>
       </div>
 
-      <AdminCommunicationNotificationCenterKpis totalAlerts={branchFiltered.length} unreadCount={unread} highPriorityCount={highPriorityCount} />
+      <AdminCommunicationNotificationCenterKpis totalAlerts={totalAlerts} unreadCount={unread} highPriorityCount={highPriorityCount} />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -136,6 +154,9 @@ export function AdminCommunicationNotificationCenterPage() {
               </button>
             );
           })}
+          <button type="button" data-testid="admin_communication-notification-filter-unread" aria-pressed={unreadOnly} onClick={() => { setUnreadOnly((v) => !v); setPage(1); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer ${unreadOnly ? 'border border-warning bg-warning-bg text-warning-text shadow-card' : 'border border-border bg-card text-text-secondary hover:border-primary hover:text-text-primary hover:bg-surface-hover'}`}>
+            <span>Unread Only</span>
+          </button>
         </div>
         <div className="relative min-w-60 max-w-xs self-stretch sm:self-auto">
           <Search size={14} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
@@ -226,6 +247,14 @@ export function AdminCommunicationNotificationCenterPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AdminCommunicationNotificationCreateModal
+        open={createOpen}
+        isSaving={isCreating}
+        activeBranchId={!isAllBranches && selectedBranch?.id ? selectedBranch.id : undefined}
+        activeBranchName={!isAllBranches ? selectedBranch?.name : undefined}
+        onClose={() => setCreateOpen(false)}
+        onSubmit={createNotification}
+      />
     </div>
   );
 }

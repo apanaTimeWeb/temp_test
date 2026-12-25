@@ -7,6 +7,7 @@ export interface CreateSignInSessionInput {
   readonly userId: string;
   readonly expiresAtIso: string;
   readonly sessionTokenHash: string;
+  readonly ipAddress?: string | null;
 }
 
 /** Input record for rotating a refresh token hash inside `public.user_sessions`. */
@@ -41,6 +42,7 @@ export interface RecordSignInAttemptInput {
   readonly attemptedEmailMasked?: string | null;
   readonly status: 'SUCCESS' | 'FAILED';
   readonly failureReason: string | null;
+  readonly ipAddress?: string | null;
 }
 
 /** Stored idempotency row read from `public.idempotency_keys` (Rule 103). */

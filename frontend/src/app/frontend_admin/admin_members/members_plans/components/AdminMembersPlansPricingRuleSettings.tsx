@@ -172,6 +172,9 @@ export function AdminMembersPlansPricingRuleSettings() {
             <div>
               <p className="text-xs font-semibold text-text-primary">{t('PRICING_LOCKER_FEE')}</p>
               <p className="text-xs text-text-secondary">{t('PRICING_LOCKER_SUB')}</p>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {tOr('PRICING_LOCKER_FALLBACK_NOTE', 'Fallback only — Lockers Matrix policy takes priority when set')}
+              </p>
             </div>
           </div>
           {isEditing ? (

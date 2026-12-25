@@ -18,7 +18,8 @@ import type { AdminSupportAnnouncementDbRow } from '@/backend-admin/admin-module
 const TICKET_SELECT = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
   ticket_code, category, subject, description, priority::text AS priority, status::text AS status,
   replies_count, superadmin_ticket_id::text AS superadmin_ticket_id, messages, resolution_notes,
-  attachment_name, attachment_mime, attachment_size_bytes, created_at`;
+  attachment_name, attachment_mime, attachment_size_bytes,
+  created_by_user_id::text AS created_by_user_id, created_by_name, created_by_role, created_at`;
 
 @Injectable()
 export class AdminSettingsSupportReadRepository {

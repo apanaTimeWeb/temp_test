@@ -37,11 +37,7 @@ export function AdminMembersPlansPlanCard({
   const branchBadgeClass =
     branchLabel === allBranchesText
       ? 'border-info bg-info-bg text-info-text'
-      : branchLabel.includes('Downtown')
-        ? 'border-success bg-success-bg text-success-text'
-        : branchLabel.includes('Westside')
-          ? 'border-warning bg-warning-bg text-warning-text'
-          : 'border-border-focus bg-primary-subtle text-primary-text';
+      : 'border-border-focus bg-primary-subtle text-primary-text';
 
   return (
     <div

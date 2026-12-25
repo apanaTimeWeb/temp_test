@@ -195,6 +195,17 @@
     "SUB_STATEMENT_DOWNLOADED": "Subscription statement downloaded.",
     "REVOKE_SESSION_TITLE": "Revoke Session?",
     "REVOKE_SESSION_DESC": "This will immediately sign out that device from your admin account.",
-    "BTN_CANCEL": "Cancel"
+    "BTN_CANCEL": "Cancel",
+    "NAV_LIBRARY": "Library Details",
+    "LIBRARY_DETAILS_TITLE": "Library Details",
+    "LIBRARY_DETAILS_SUBTITLE": "Manage your library name, timezone, default currency, initials, and logo.",
+    "FIELD_LIBRARY_NAME": "Library Name",
+    "FIELD_BUSINESS_TIMEZONE": "Business Timezone",
+    "FIELD_CURRENCY_CODE": "Currency Code",
+    "FIELD_INITIALS": "Library Initials",
+    "FIELD_LOGO_URL": "Logo URL",
+    "BTN_SAVE_LIBRARY_DETAILS": "Save Library Details",
+    "LIBRARY_DETAILS_SAVED": "Library details updated successfully.",
+    "LIBRARY_DETAILS_ERROR": "Failed to save library details."
   }
 }

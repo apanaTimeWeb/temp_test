@@ -42,6 +42,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   const effectiveBranchId = selectedBranchId === 'all' && normalizedGlobalBranchId !== 'all' ? normalizedGlobalBranchId : selectedBranchId;
   const {
     records,
+    activeStaffCount,
     rosterSlots,
     leaveRequests,
     regularizeRecord,
@@ -89,11 +90,22 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   const kpis: StaffAttendanceKpiSummary = useMemo(() => {
     const totalRecords = filteredRecords.length;
-    const totalStaff = new Set(filteredRecords.map((r) => r.staffId)).size;
+    const totalStaff = typeof activeStaffCount === 'number'
+      ? activeStaffCount
+      : new Set([
+        ...filteredRoster.map((slot) => slot.staffId),
+        ...filteredRecords.map((r) => r.staffId),
+      ]).size;
     const presentCount = filteredRecords.filter((r) => r.status === 'PRESENT').length;
     const lateCount = filteredRecords.filter((r) => r.status === 'LATE').length;
     const absentCount = filteredRecords.filter((r) => r.status === 'ABSENT').length;
-    const onLeaveCount = filteredRecords.filter((r) => r.status === 'ON_LEAVE').length;
+    const onLeaveStaff = new Set(filteredRecords.filter((r) => r.status === 'ON_LEAVE').map((r) => r.staffId));
+    for (const leave of filteredLeaves) {
+      if (leave.status !== 'APPROVED') continue;
+      if (isDateFilterActive && selectedDate && (leave.startDate > selectedDate || leave.endDate < selectedDate)) continue;
+      onLeaveStaff.add(leave.staffId);
+    }
+    const onLeaveCount = onLeaveStaff.size;
     return {
       totalStaff,
       presentCount,
@@ -102,7 +114,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       onLeaveCount,
       attendanceRatePercent: totalRecords > 0 ? Math.round(((presentCount + lateCount) / totalRecords) * 100) : 0,
     };
-  }, [filteredRecords]);
+  }, [activeStaffCount, filteredRecords, filteredRoster, filteredLeaves, isDateFilterActive, selectedDate]);
 
   const handleRegularizeSubmit = useCallback((input: RegularizeAttendanceInput) => {
     void regularizeRecord(input).then((ok) => {

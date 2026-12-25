@@ -213,7 +213,11 @@ export class AdminSettingsProfileService {
         if (!user || !user.password_hash || !verifyScryptPassword(dto.currentPassword, user.password_hash)) {
           throw new AdminSettingsProfileValidationException('Current password is incorrect', { currentPassword: ['Current password is incorrect'] });
         }
-        await this.writeRepository.updateUserPassword(manager, verifiedActor.actorId, hashScryptPassword(dto.newPassword));
+        const rawSid = actor?.sessionId;
+        const exceptSessionId = typeof rawSid === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSid)
+          ? rawSid
+          : undefined;
+        await this.writeRepository.updateUserPassword(manager, verifiedActor.actorId, hashScryptPassword(dto.newPassword), exceptSessionId);
         await this.recordMutation(manager, {
           libraryId: scopedLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_PROFILE_EVENTS.PASSWORD_CHANGED,
           resourceType: 'users', resourceId: verifiedActor.actorId, requestId,
